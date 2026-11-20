@@ -11,7 +11,7 @@ from cuda.core.typing import IsStreamType
 
 __all__ = ['launch', 'host_launch']
 
-def launch(stream: Stream | GraphBuilder | IsStreamType, config: LaunchConfig, kernel: Kernel, *kernel_args) -> None:
+def launch(stream: Stream | GraphBuilder | IsStreamType, config: LaunchConfig, kernel: Kernel, *kernel_args, params: int | None=None) -> None:
     """Launches a :obj:`~_module.Kernel`
     object with launch-time configuration.
 
@@ -27,7 +27,30 @@ def launch(stream: Stream | GraphBuilder | IsStreamType, config: LaunchConfig, k
         Kernel to launch.
     *kernel_args : Any
         Variable length argument list that is provided to the
-        launching kernel.
+        launching kernel. Mutually exclusive with ``params``.
+    params : int, optional
+        Address of a pre-packed kernel parameter array, for callers that
+        already build one. The address must refer to an array of pointers,
+        one per kernel parameter in declaration order, each pointing to that
+        parameter's value; this is the ``kernelParams`` layout the CUDA driver
+        expects, and the same layout ``cuda.core`` builds internally from
+        ``kernel_args``. It is passed to the driver as is.
+
+        The caller owns the array and the values it points to, and must keep
+        both valid and unmoved until this call returns. ``cuda.core`` does not
+        copy, validate, or take a reference to either: it cannot see how many
+        parameters the array holds or what they point to, so a wrong address,
+        a short array, or a mismatch against the kernel's signature is
+        undefined behavior rather than an exception. Prefer ``kernel_args``
+        unless you are packing an ABI that a Python argument list cannot
+        express, such as one array expanding into several kernel parameters.
+
+        Mutually exclusive with ``kernel_args``.
+
+    Raises
+    ------
+    ValueError
+        If both ``kernel_args`` and ``params`` are given.
 
     """
 def host_launch(stream: Stream | GraphBuilder | IsStreamType, fn: Callable[..., object], *, user_data: int | BufferProtocol | None=None) -> None:
