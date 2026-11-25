@@ -6,6 +6,7 @@ import os
 from collections.abc import Iterable
 
 from cuda.pathfinder._binaries import supported_nvidia_binaries, windows_nsight
+from cuda.pathfinder._dynamic_libs.canary_probe import resolve_ctk_root_via_canary
 from cuda.pathfinder._utils.ctk_root_canary import CTK_ROOT_CANARY_ANCHOR_LIBNAMES
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
@@ -71,8 +72,6 @@ def _find_windows_compute_sanitizer(ctk_root: str) -> str | None:
 
 
 def _resolve_ctk_root_via_canary() -> str | None:
-    from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import resolve_ctk_root_via_canary
-
     ctk_root: str | None = resolve_ctk_root_via_canary(CTK_ROOT_CANARY_ANCHOR_LIBNAMES[0])
     return ctk_root
 
