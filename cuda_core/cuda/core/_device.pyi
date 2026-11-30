@@ -8,7 +8,7 @@ from cuda.core._device_resources import DeviceResources
 from cuda.core._event import Event, EventOptions
 from cuda.core._memory._buffer import Buffer, MemoryResource
 from cuda.core._stream import IsStreamType, Stream, StreamOptions
-from cuda.core._utils.cuda_utils import ComputeCapability
+from cuda.core._utils.cuda_utils import ComputeCapability, driver
 from cuda.core.graph import GraphBuilder
 from cuda.core.texture import (MipmappedArray, MipmappedArrayOptions,
                                OpaqueArray, OpaqueArrayOptions,
@@ -863,4 +863,10 @@ def _device_from_uuid(device_uuid: str) -> Device:
     ------
     RuntimeError
         If no device visible to this process has the UUID.
+    """
+def _set_device_attribute_for_testing(device: Device | int, attribute: driver.CUdevice_attribute, value: int | None) -> None:
+    """Make ``Device(device).properties`` report ``value`` for ``attribute``, or read the driver again for ``None``.
+
+    Test hook: seeds the attribute cache of the device's properties. Devices
+    are per thread, so the override is visible only to the calling thread.
     """
