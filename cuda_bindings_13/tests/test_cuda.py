@@ -30,7 +30,8 @@ def callableBinary(name):
     return shutil.which(name) is not None
 
 
-# This test is not currently run in any CI job
+# Canary for toolshed/find_skipped_tests.py: it must be reported as skipped in
+# every CI configuration, which shows that this suite ran. Do not remove.
 @pytest.mark.skipif(True, reason="Always skip!")
 def test_always_skip():
     pass
