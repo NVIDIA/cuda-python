@@ -577,6 +577,12 @@ def ipc_pool_memory_resource(request, ipc_device):
     yield from _ipc_memory_resource(request.param, ipc_device)
 
 
+@pytest.fixture
+def ipc_pinned_memory_resource(ipc_device):
+    """Provides an IPC-enabled pinned memory pool, or skips."""
+    yield from _ipc_memory_resource("pinned", ipc_device)
+
+
 @pytest.fixture(params=[_DEVICE_MR, _VIRTUAL_MR])
 def ipc_memory_resource_factory(request, ipc_device):
     """Provides a callable that creates fresh IPC-enabled resources of one kind; all are closed at teardown."""
