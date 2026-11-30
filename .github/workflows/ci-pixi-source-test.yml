@@ -313,14 +313,16 @@ jobs:
           # Fetch CCCL separately: checkout's filter does not apply to submodules.
           submodules: false
 
+      - name: Trust the checkout for container source builds
+        # checkout's temporary Git configuration does not reach later steps,
+        # so this must precede every later git command, including the
+        # submodule checkout.
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Checkout CCCL submodule
         run: |
           git submodule sync --recursive
           git submodule update --init --force --depth=1 --filter=blob:none --recursive
-
-      - name: Trust the checkout for container source builds
-        # checkout's temporary Git configuration does not reach later steps.
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Prepare selected CUDA environment
         env:
