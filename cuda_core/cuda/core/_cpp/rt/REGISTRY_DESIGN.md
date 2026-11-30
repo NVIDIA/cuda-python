@@ -15,7 +15,8 @@ together to map a raw driver handle all the way back to the original
 Python object. Both use weak references so they
 do not prevent cleanup. Entries are removed either explicitly (via
 `destroy()` or a Box destructor) or implicitly when the weak reference
-expires.
+expires. The one exception is a primary context's Box, which a separate table
+pins for the life of the process (see "Removing and replacing entries").
 
 ## Level 1: Driver Handle -> Resource Handle (C++)
 
@@ -50,8 +51,9 @@ thread may have dropped its own copy, leaving the last reference to that Box
 inside the call. `context_registry` uses
 this to keep one owning Box per live context (#3533): a Box that holds a
 primary-context retain or the owning green-context handle replaces a plain
-one, and nothing replaces an owning one. `get_primary_context()` therefore
-shares one retaining Box per primary context across all threads.
+one, and nothing replaces an owning one. A primary context's retaining Box is
+pinned for the life of the process (`pin_primary_context()` in `context.cpp`),
+so all threads share it and its retain is never released.
 
 ### Imports that wait for an in-flight release
 
