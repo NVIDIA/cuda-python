@@ -192,19 +192,19 @@ def test_primary_context_survives_thread_exit(init_cuda, lookup, use):
 def _concurrent_primary_retains_child(device_id):
     num_threads = 8
     barrier = threading.Barrier(num_threads)
+    contexts = []
 
-    def worker(_):
+    def worker():
         dev = Device(device_id)
         barrier.wait()
         dev.set_current()
-        return dev.context
+        contexts.append(dev.context)
 
     # An extra release of the primary context fails and is reported as a
     # CUDAWarning, so the block asserts that none was issued.
     with assert_no_cuda_warning():
-        # The workers block on the barrier, so each runs on its own thread.
-        with ThreadPoolExecutor(max_workers=num_threads) as pool:
-            contexts = list(pool.map(worker, range(num_threads)))
+        run_in_threads([worker] * num_threads, barrier=barrier, timeout=child_timeout_sec())
+        assert len(contexts) == num_threads
 
         held = contexts[0]
         contexts.clear()
@@ -219,9 +219,10 @@ def _concurrent_primary_retains_child(device_id):
         assert not _primary_active(device_id), "primary context still active after its last Context was dropped"
 
 
-@pytest.mark.agent_authored(model="claude-opus-5-5")
-def test_concurrent_set_current_shares_one_primary_retain(init_cuda):
-    """Concurrent Device.set_current() calls leave exactly one primary-context retain, held by the Context."""
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_concurrent_set_current_keeps_primary_active_after_threads_exit(init_cuda):
+    """After concurrent Device.set_current() calls, a held Context keeps the primary context active, and
+    dropping the last one releases it."""
     run_child(_concurrent_primary_retains_child, init_cuda.device_id)
 
 
