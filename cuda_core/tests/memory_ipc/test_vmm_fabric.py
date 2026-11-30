@@ -15,7 +15,7 @@ from helpers.child_processes import child_timeout_sec, kill_subprocesses, warmup
 
 from cuda.bindings import driver
 from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
-from cuda.core._device import _device_from_uuid
+from cuda.core._device import _device_from_uuid, _set_device_attribute_for_testing
 from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError, handle_return
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
@@ -350,21 +350,23 @@ def test_queued_buffer_does_not_pin(vmm_fabric_device):
             assert _read(fresh) == b"\x58" * 16
 
 
-# This test is not currently run in any CI job
 @pytest.mark.skipif(IS_WINDOWS or IS_WSL, reason="Fabric IPC requires Linux")
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_unsupported_fabric_construction(init_cuda):
-    unsupported = [
-        device
-        for device in Device.get_all_devices()
-        if device.properties.virtual_memory_management_supported and not device.properties.handle_type_fabric_supported
-    ]
-    if not unsupported:
-        pytest.skip("No visible VMM device without fabric handle support")
-    for device in unsupported:
+    # Every CI GPU supports fabric handles, so fake a device without them.
+    # Only the attribute value is faked; the constructor's check and error run.
+    device = Device()
+    if not device.properties.virtual_memory_management_supported:
+        pytest.skip("Device does not support virtual memory management")
+    fabric_supported = driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HANDLE_TYPE_FABRIC_SUPPORTED
+    _set_device_attribute_for_testing(device, fabric_supported, 0)
+    try:
+        assert not device.properties.handle_type_fabric_supported
         with pytest.raises(RuntimeError) as info:
             _resource(device)
-        message = str(info.value)
-        assert "NVLink fabric" in message
-        assert "accessible IMEX channel (/dev/nvidia-caps-imex-channels/channel*)" in message
-        assert f"device {device.device_id} reports no fabric handle support" in message
+    finally:
+        _set_device_attribute_for_testing(device, fabric_supported, None)
+    message = str(info.value)
+    assert "NVLink fabric" in message
+    assert "accessible IMEX channel (/dev/nvidia-caps-imex-channels/channel*)" in message
+    assert f"device {device.device_id} reports no fabric handle support" in message
