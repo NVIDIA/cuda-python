@@ -46,7 +46,7 @@ from cuda.core._utils.cuda_utils import (
     is_nested_sequence,
     is_sequence,
 )
-from cuda.core._utils.version import binding_version, driver_version
+from cuda.core._utils.version import driver_version
 from cuda.core.utils._cache_dir import _default_cache_dir
 from cuda.core.typing import ObjectCodeFormatType, CompilerBackendType, PCHStatusType, SourceCodeType
 
@@ -758,13 +758,8 @@ def _get_nvvm_module() -> object:
         raise RuntimeError("NVVM module is not available (previous import attempt failed)")
 
     try:
-        version = binding_version()
-        if version < (12, 9, 0):
-            raise RuntimeError(
-                f"NVVM bindings require cuda-bindings >= 12.9.0, but found {'.'.join(map(str, version))}. "
-                "Please update cuda-bindings to use NVVM features."
-            )
-
+        # Every cuda-bindings that cuda.core accepts provides cuda.bindings.nvvm.
+        # The probe checks that libnvvm itself loads.
         nvvm = _optional_cuda_import(
             "cuda.bindings.nvvm",
             probe_function=lambda module: module.version(),  # probe triggers libnvvm load
@@ -1046,15 +1041,6 @@ cdef object _nvrtc_compile_and_extract(
     return ObjectCode._init(bytes(data), target_type, symbol_mapping=symbol_mapping, name=name)
 
 
-cdef int _nvrtc_pch_apis_cached = -1  # -1 = unchecked
-
-cdef bint _has_nvrtc_pch_apis():
-    global _nvrtc_pch_apis_cached
-    if _nvrtc_pch_apis_cached < 0:
-        _nvrtc_pch_apis_cached = hasattr(nvrtc, "nvrtcGetPCHCreateStatus")
-    return _nvrtc_pch_apis_cached
-
-
 cdef object _read_pch_status(cynvrtc.nvrtcProgram prog):
     """Query nvrtcGetPCHCreateStatus and translate to a high-level string."""
     cdef cynvrtc.nvrtcResult err
@@ -1079,7 +1065,7 @@ cdef object Program_compile_nvrtc(Program self, str target_type, object name_exp
     )
 
     cdef bint pch_creation_possible = self._options.create_pch or self._options.pch
-    if not pch_creation_possible or not _has_nvrtc_pch_apis():
+    if not pch_creation_possible:
         self._pch_status = None
         return result
 
@@ -1114,7 +1100,7 @@ cdef object Program_compile_nvrtc(Program self, str target_type, object name_exp
     )
 
     status = _read_pch_status(retry_prog)
-    self._pch_status = status if status is not None else str(PCHStatusType.FAILED)
+    self._pch_status = str(status) if status is not None else str(PCHStatusType.FAILED)
     return result
 
 
@@ -1373,7 +1359,8 @@ cdef inline object _prepare_nvvm_options_impl(object opts, bint as_bytes):
     options = []
 
     # Options supported by NVVM
-    assert opts.arch is not None
+    if opts.arch is None:
+        raise RuntimeError("internal cuda.core error, please report: ProgramOptions.arch is None")
     arch = opts.arch
     if arch.startswith("sm_"):
         arch = f"compute_{arch[3:]}"
@@ -1462,6 +1449,30 @@ cdef inline object _prepare_nvvm_options_impl(object opts, bint as_bytes):
         unsupported.append("fdevice_syntax_only")
     if opts.minimal is not None and opts.minimal:
         unsupported.append("minimal")
+    if opts.no_cache is not None and opts.no_cache:
+        unsupported.append("no_cache")
+    if opts.fdevice_time_trace is not None:
+        unsupported.append("fdevice_time_trace")
+    if opts.device_float128 is not None and opts.device_float128:
+        unsupported.append("device_float128")
+    if opts.frandom_seed is not None:
+        unsupported.append("frandom_seed")
+    if opts.ofast_compile is not None:
+        unsupported.append("ofast_compile")
+    if opts.pch is not None and opts.pch:
+        unsupported.append("pch")
+    if opts.create_pch is not None:
+        unsupported.append("create_pch")
+    if opts.use_pch is not None:
+        unsupported.append("use_pch")
+    if opts.pch_dir is not None:
+        unsupported.append("pch_dir")
+    if opts.pch_verbose is not None:
+        unsupported.append("pch_verbose")
+    if opts.pch_messages is not None:
+        unsupported.append("pch_messages")
+    if opts.instantiate_templates_in_pch is not None:
+        unsupported.append("instantiate_templates_in_pch")
     if unsupported:
         raise CUDAError(f"The following options are not supported by NVVM backend: {', '.join(unsupported)}")
 

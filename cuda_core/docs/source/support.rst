@@ -45,7 +45,10 @@ CUDA Version Support
 example, ``cuda.core`` 1.x supports CUDA 12 and 13.
 
 In particular, what this entails is that all CUDA minor versions within the two major releases
-(12.x, 13.x) are supported by the same ``cuda-core`` package.
+(12.x, 13.x) are supported by the same ``cuda-core`` package at run time. Any CUDA driver and any
+CUDA Toolkit libraries of a supported major work with the same ``cuda-core`` wheel. The exception
+is ``cuda-bindings``, which has a minimum version per release. See
+:ref:`cuda-core-bindings-floor` below.
 
 When a new CUDA major version is released and support for the oldest major version is dropped,
 ``cuda.core`` will release a new major version (e.g., 1.x → 2.0.0).
@@ -59,14 +62,59 @@ When a new CUDA major version is released and support for the oldest major versi
      - 12, 13
 
 As with any CUDA library, certain features may impose additional requirements on the minimum
-``cuda-bindings``, CUDA library, or CUDA driver versions. Refer to the individual module
-documentation for details.
+CUDA library or CUDA driver versions. Refer to the individual module documentation for details.
+
+.. _cuda-core-bindings-floor:
+
+``cuda-bindings`` Version Requirements
+**************************************
+
+For each supported CUDA major version, each ``cuda-core`` release declares a minimum
+``cuda-bindings`` version, its *floor*. The floor is the oldest ``cuda-bindings`` release that
+meets two conditions. It was generated from the ``cuda.h`` major.minor that the published
+``cuda-core`` wheels are built against. It provides every ``cuda-bindings`` API and fix that
+``cuda-core`` needs. The ``minimal-sysctk12`` and ``minimal-sysctk13`` extras of ``cuda-core``
+in ``pyproject.toml`` declare the floors of the current release, and the ``cu12`` and ``cu13``
+extras include them. The build, the import-time check, this page, and CI all read them from
+there. pip and uv see a floor only when ``cuda-core`` is installed with one of these extras.
+
+.. list-table:: ``cuda-bindings`` floors
+   :header-rows: 1
+
+   * - ``cuda-core`` version
+     - CUDA 12
+     - CUDA 13
+   * - |release|
+     - ``cuda-bindings`` >= |cuda-bindings-floor-cu12|
+     - ``cuda-bindings`` >= |cuda-bindings-floor-cu13|
+
+- **At run time**, ``import cuda.core`` requires an installed ``cuda-bindings`` that meets three
+  conditions. It has the same major as the ``cuda-core`` build in use and is at least as new as
+  that build's floor. It was generated from a ``cuda.h`` at least as new, by major.minor, as the
+  one the build compiled against. The published wheels are built against the floor's header, so
+  the floor alone satisfies them. An older ``cuda-bindings`` fails at import with a message that
+  names the version found, the version required, and the ``pip`` command that fixes it.
+  ``cuda.core`` supports a newer ``cuda-bindings`` of the same major.
+- **At build time**, a source build requires ``cuda-bindings`` at or above the floor. It also
+  requires a ``cuda.h``, located through ``CUDA_PATH`` or ``CUDA_HOME``, of the same major.minor
+  as the header that ``cuda-bindings`` was generated from. Any other configuration fails the
+  build with a message that names what was found and what is required. ``cuda.core`` does not
+  support a build against a CUDA Toolkit older than the floor's minor.
+- **The CUDA driver.** The floor does not change the driver requirement. A ``cuda-core`` build
+  works with every driver of its CUDA major. An older driver can lack some of the build's
+  features. In that case ``cuda-core`` never crashes or returns a wrong result; depending on the
+  feature, it may raise an error or emulate the feature.
+
+A floor moves only for one of two reasons. A ``cuda-core`` release needs a newer
+``cuda-bindings`` API or fix, or its wheels are built against a newer CUDA minor version. A new
+``cuda-bindings`` release alone does not move a floor, and a ``cuda-core`` release alone does
+not. The :doc:`release notes <release>` list every move.
 
 Python Version Support
 ----------------------
 
 ``cuda.core`` supports all Python versions following the `CPython EOL schedule
-<https://devguide.python.org/versions/>`_. As of writing, Python 3.10 – 3.14 are supported.
+<https://devguide.python.org/versions/>`_. As of writing, Python 3.11 – 3.15 are supported.
 
 When a new Python feature version is released and the oldest supported version reaches EOL,
 ``cuda.core`` will bump its minor version accordingly.

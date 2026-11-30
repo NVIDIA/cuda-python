@@ -47,20 +47,25 @@ cdef object _tensor_bridge = None
 # Cache: type(obj) -> True/False for the torch tensor check.
 # Once a type is seen, we never re-check.
 cdef dict _torch_type_cache = {}
+cdef object _torch_tensor_type = None
 # Tri-state: None = not checked, True/False = result of version check
 cdef object _torch_version_ok = None
 
 cdef inline bint _torch_version_check():
-    """Return True if 2.3 <= torch <= 2.12 (known AOTI ABI range). Memoized.
+    """Return True if torch >= 2.3.  Memoized.
 
     Lower bound: AOTI functions we use were introduced in PyTorch 2.3.
-    Upper bound: the ``pyobj_to_aten_handle`` trick relies on the
-    THPVariable struct layout (PyObject_HEAD followed by at::Tensor cdata)
-    and the identity ``AtenTensorHandle == at::Tensor*``.  Both are
-    undocumented internals that could change in a future PyTorch version.
-    We cap at the latest version we have tested against; unknown versions
-    fall back to the standard DLPack/CAI paths.  Bump the upper bound
-    after verifying a new PyTorch release.
+
+    No upper bound.  The dispatch in ``_tensor_bridge.view_as_torch_tensor``
+    selects between two safe paths per torch version:
+
+    * torch >= 2.14 -- stable PyObject->Tensor C ABI shim
+      (``torch_tensor_from_pyobject`` + ``aoti_torch_delete_tensor_object``);
+      part of torch's stable contract, so any 2.14+ release is covered.
+    * torch 2.3-2.13 -- ``pyobj_to_aten_handle`` pointer-arithmetic trick,
+      validated against the two known THPVariable layouts
+      (``c10::MaybeOwned<at::Tensor>`` for 2.3-2.9; ``at::Tensor`` directly
+      for 2.10-2.13; see ``_get_cdata_extra_offset`` in ``_tensor_bridge.pyx``).
     """
     global _torch_version_ok
     if _torch_version_ok is not None:
@@ -72,10 +77,25 @@ cdef inline bint _torch_version_check():
     try:
         major, minor = int(torch.__version__.split(".")[0]), \
                        int(torch.__version__.split(".")[1])
-        _torch_version_ok = (2, 3) <= (major, minor) <= (2, 12)
+        _torch_version_ok = (major, minor) >= (2, 3)
     except (ValueError, IndexError):
         _torch_version_ok = False
     return <bint>_torch_version_ok
+
+
+cdef object _get_torch_tensor_type():
+    global _torch_tensor_type
+    with cython.critical_section(_torch_type_cache):
+        if _torch_tensor_type is None:
+            torch = sys.modules.get("torch")
+            tensor_type = getattr(torch, "Tensor", None)
+            if tensor_type is None:
+                # Torch may be imported after an earlier protocol-only call.
+                return None
+            _torch_tensor_type = tensor_type
+        if not _torch_version_check():
+            return None
+        return _torch_tensor_type
 
 
 cdef inline bint _is_torch_tensor(object obj):
@@ -84,8 +104,12 @@ cdef inline bint _is_torch_tensor(object obj):
     if cached is not None:
         return <bint>cached
     cdef str mod = tp.__module__ or ""
-    cdef bint result = mod.startswith("torch") and hasattr(obj, "data_ptr") \
-        and _torch_version_check()
+    cdef object tensor_type
+    cdef bint result = mod.startswith("torch") and hasattr(obj, "data_ptr")
+    if result:
+        tensor_type = _get_torch_tensor_type()
+        # The bridge requires a real Tensor, not just Tensor-like attributes.
+        result = tensor_type is not None and issubclass(tp, tensor_type)
     _torch_type_cache[tp] = result  # setdefault not needed for bools
     return result
 
@@ -291,7 +315,7 @@ cdef class StridedMemoryView:
     @classmethod
     def from_buffer(
         cls,
-        buffer : Buffer,
+        cyBuffer buffer not None : Buffer,
         shape : tuple[int, ...],
         strides : tuple[int, ...] | None = None,
         *,
@@ -418,8 +442,8 @@ cdef class StridedMemoryView:
 
     def copy_from(
         self,
-        other: StridedMemoryView,
-        stream: Stream,
+        StridedMemoryView other not None: StridedMemoryView,
+        stream: Stream | None,
         allocator: object = None,
         blocking: bool | None = None,
     ) -> None:
@@ -454,7 +478,7 @@ cdef class StridedMemoryView:
 
     def copy_to(
         self,
-        other: StridedMemoryView,
+        StridedMemoryView other not None: StridedMemoryView,
         stream: Stream | None = None,
         allocator: object = None,
         blocking: bool | None = None,
@@ -566,12 +590,18 @@ cdef class StridedMemoryView:
         """
         Returns Buffer instance with the underlying data.
         If the SMV was created from a Buffer, it will return the same Buffer instance.
+        If the SMV was imported via DLPack, it will return a new instance owned by this view.
         Otherwise, it will create a new instance with owner set to the exporting object.
         """
         cdef object buffer
         if self._buffer is None:
             if isinstance(self.exporting_obj, Buffer):
                 buffer = self.exporting_obj
+            elif self.dl_tensor != NULL:
+                # This view holds the consumed capsule and calls its deleter in
+                # __dealloc__; the exporting object need not keep the memory alive.
+                # Not cached: a cached Buffer owned by self would form a cycle.
+                return Buffer.from_handle(self.ptr, 0, owner=self)
             else:
                 buffer = Buffer.from_handle(self.ptr, 0, owner=self.exporting_obj)
             if self._buffer is None:
@@ -685,6 +715,10 @@ cdef inline int _smv_dtype_numpy_to_dlpack(object dtype_obj, DLDataType* out_dty
         if bits not in (64, 128):
             raise BufferError(f"Unsupported complex dtype: {np_dtype}")
         code = <uint8_t>kDLComplex
+    elif np_dtype.type is bfloat16:
+        # ml_dtypes bfloat16 has kind "V", so the kind chain cannot reach it;
+        # the byte-order check above has already run for it.
+        code = <uint8_t>kDLBfloat
     else:
         raise BufferError(f"Unsupported dtype for DLPack export: {np_dtype}")
 
@@ -899,22 +933,21 @@ cdef int _smv_managed_tensor_allocator(
 cdef int _smv_managed_tensor_from_py_object_no_sync(
     void* py_object,
     DLManagedTensorVersioned** out,
-) noexcept with gil:
+) except -1 with gil:
     cdef DLManagedTensorVersioned* dlm_tensor_ver = NULL
     if out == NULL:
-        cpython.PyErr_SetString(RuntimeError, b"out cannot be NULL")
-        return -1
+        raise RuntimeError("out cannot be NULL")
     out[0] = NULL
     cdef object obj = <object>py_object
     if not isinstance(obj, StridedMemoryView):
-        cpython.PyErr_SetString(TypeError, b"py_object must be a StridedMemoryView")
-        return -1
+        raise TypeError("py_object must be a StridedMemoryView")
     try:
         dlm_tensor_ver = _smv_allocate_dlm_tensor_versioned()
         _smv_fill_managed_tensor_versioned(dlm_tensor_ver, <StridedMemoryView>obj)
-    except Exception:
+    except BaseException:
+        # Rollback must also run for KeyboardInterrupt.
         _smv_versioned_deleter(dlm_tensor_ver)
-        return -1
+        raise
     out[0] = dlm_tensor_ver
     return 0
 
@@ -922,45 +955,33 @@ cdef int _smv_managed_tensor_from_py_object_no_sync(
 cdef int _smv_managed_tensor_to_py_object_no_sync(
     DLManagedTensorVersioned* tensor,
     void** out_py_object,
-) noexcept with gil:
-    cdef object capsule
-    cdef object py_view
+) except -1 with gil:
     if out_py_object == NULL:
-        cpython.PyErr_SetString(RuntimeError, b"out_py_object cannot be NULL")
-        return -1
+        raise RuntimeError("out_py_object cannot be NULL")
     out_py_object[0] = NULL
     if tensor == NULL:
-        cpython.PyErr_SetString(RuntimeError, b"tensor cannot be NULL")
-        return -1
-    try:
-        capsule = cpython.PyCapsule_New(
-            <void*>tensor,
-            DLPACK_VERSIONED_TENSOR_UNUSED_NAME,
-            _smv_pycapsule_deleter,
-        )
-        py_view = _smv_from_dlpack_capsule(capsule, capsule)
-        cpython.Py_INCREF(py_view)
-        out_py_object[0] = <void*>py_view
-    except Exception:
-        return -1
+        raise RuntimeError("tensor cannot be NULL")
+    cdef object capsule = cpython.PyCapsule_New(
+        <void*>tensor,
+        DLPACK_VERSIONED_TENSOR_UNUSED_NAME,
+        _smv_pycapsule_deleter,
+    )
+    cdef object py_view = _smv_from_dlpack_capsule(capsule, capsule)
+    cpython.Py_INCREF(py_view)
+    out_py_object[0] = <void*>py_view
     return 0
 
 
 cdef int _smv_dltensor_from_py_object_no_sync(
     void* py_object,
     DLTensor* out,
-) noexcept with gil:
+) except -1 with gil:
     if out == NULL:
-        cpython.PyErr_SetString(RuntimeError, b"out cannot be NULL")
-        return -1
+        raise RuntimeError("out cannot be NULL")
     cdef object obj = <object>py_object
     if not isinstance(obj, StridedMemoryView):
-        cpython.PyErr_SetString(TypeError, b"py_object must be a StridedMemoryView")
-        return -1
-    try:
-        _smv_setup_dltensor_borrowed(out, <StridedMemoryView>obj)
-    except Exception:
-        return -1
+        raise TypeError("py_object must be a StridedMemoryView")
+    _smv_setup_dltensor_borrowed(out, <StridedMemoryView>obj)
     return 0
 
 
@@ -968,10 +989,9 @@ cdef int _smv_current_work_stream(
     _DLDeviceType device_type,
     int32_t device_id,
     void** out_current_stream,
-) noexcept with gil:
+) except -1 with gil:
     if out_current_stream == NULL:
-        cpython.PyErr_SetString(RuntimeError, b"out_current_stream cannot be NULL")
-        return -1
+        raise RuntimeError("out_current_stream cannot be NULL")
     # cuda.core has no global/current stream state today.
     out_current_stream[0] = NULL
     return 0
@@ -1046,18 +1066,25 @@ cdef class _StridedMemoryViewProxy:
 
 cdef StridedMemoryView view_as_dlpack(obj, stream_ptr, view=None):
     cdef int dldevice, device_id
-    cdef bint is_device_accessible, is_readonly
+    cdef bint is_device_accessible, is_readonly = False
     is_device_accessible = False
+    # Callers may pass an int-convertible stream wrapper (e.g. numba-cuda's
+    # CUstream). Normalize it so the -1 and truthiness checks below see an int.
+    if stream_ptr is not None:
+        stream_ptr = int(stream_ptr)
     dldevice, device_id = obj.__dlpack_device__()
     if dldevice == _kDLCPU:
-        assert device_id == 0
+        if device_id != 0:
+            raise ValueError(f"__dlpack_device__() reported device_id {device_id} for a kDLCPU tensor; expected 0")
         device_id = -1
         if stream_ptr is None:
             raise BufferError("stream=None is ambiguous with view()")
         elif stream_ptr == -1:
             stream_ptr = None
     elif dldevice == _kDLCUDA:
-        assert device_id >= 0
+        if device_id < 0:
+            raise ValueError(
+                f"__dlpack_device__() reported device_id {device_id} for a kDLCUDA tensor; expected 0 or more")
         is_device_accessible = True
         # no need to check other stream values, it's a pass-through
         if stream_ptr is None:
@@ -1079,10 +1106,10 @@ cdef StridedMemoryView view_as_dlpack(obj, stream_ptr, view=None):
             stream=int(stream_ptr) if stream_ptr else None)
 
     cdef void* data = NULL
-    cdef DLTensor* dl_tensor
+    cdef DLTensor* dl_tensor = NULL
     cdef DLManagedTensorVersioned* dlm_tensor_ver
     cdef DLManagedTensor* dlm_tensor
-    cdef const char *used_name
+    cdef const char *used_name = NULL
     if cpython.PyCapsule_IsValid(
             capsule, DLPACK_VERSIONED_TENSOR_UNUSED_NAME):
         data = cpython.PyCapsule_GetPointer(
@@ -1100,7 +1127,7 @@ cdef StridedMemoryView view_as_dlpack(obj, stream_ptr, view=None):
         is_readonly = False
         used_name = DLPACK_TENSOR_USED_NAME
     else:
-        assert False
+        raise ValueError(f"__dlpack__() returned {capsule!r}, not an unconsumed DLPack capsule")
 
     cpython.PyCapsule_SetName(capsule, used_name)
 
@@ -1224,7 +1251,9 @@ cpdef StridedMemoryView view_as_cai(obj, stream_ptr, view=None):
         if stream is not None:
             producer_s = <intptr_t>(stream)
             consumer_s = <intptr_t>(stream_ptr)
-            assert producer_s > 0
+            if producer_s <= 0:
+                raise ValueError(
+                    f"__cuda_array_interface__ reported stream {stream}; expected None or a positive stream handle")
             # establish stream order
             if producer_s != consumer_s:
                 with nogil:

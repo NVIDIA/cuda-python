@@ -21,6 +21,7 @@ import threading
 
 import pytest
 from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.misc import run_in_threads
 
 from cuda.core import Buffer, Device
 
@@ -28,8 +29,9 @@ CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 THREADS = 4
 
-# these tests spawn new processes and files which fails for very many threads
-pytestmark = pytest.mark.parallel_threads_limit(4)
+# these tests spawn new processes and files which fails for very many threads;
+# child processes and IPC fixtures are shared across workers (#2784); cap at two threads
+pytestmark = pytest.mark.parallel_threads_limit(2)
 
 
 def child_main(queue):
@@ -49,13 +51,11 @@ def child_main(queue):
         barrier.wait()
         Buffer.from_ipc_descriptor(mr, descriptor, stream=device.default_stream).close()
 
-    threads = [threading.Thread(target=importer) for _ in range(THREADS)]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
-
-    device.sync()
+    try:
+        run_in_threads([importer] * THREADS, barrier=barrier)
+    finally:
+        # Drain the imported frees before the exporter frees its allocation.
+        device.sync()
 
 
 class TestIpcConcurrentImport:

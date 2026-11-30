@@ -1,115 +1,177 @@
 # Contributing to CUDA Python
 
-Thank you for your interest in contributing to CUDA Python! Based on the type of contribution, it will fall into two categories:
-
-1. You want to report a bug, feature request, or documentation issue:
-    - File an [issue](https://github.com/NVIDIA/cuda-python/issues/new/choose)
-    describing what you encountered or what you want to see changed.
-    - The NVIDIA team will evaluate the issues and triage them, scheduling
-    them for a release. If you believe the issue needs priority attention
-    comment on the issue to notify the team.
-2. You want to implement a feature, improvement, or bug fix:
-   - Before starting work on an existing issue, please comment on the issue to express your interest and wait to be assigned by a maintainer. This helps avoid redundant effort in case the issue is already being worked on by another contributor or an NVIDIA team member.
-   - Please refer to each component's guideline:
-       - [`cuda.core`](https://nvidia.github.io/cuda-python/cuda-core/latest/contribute.html)
-       - [`cuda.bindings`](https://nvidia.github.io/cuda-python/cuda-bindings/latest/contribute.html)<sup>[1](#footnote1)</sup>
-       - [`cuda.pathfinder`](https://nvidia.github.io/cuda-python/cuda-pathfinder/latest/contribute.html)
+Thank you for your interest in contributing to CUDA Python! Bug reports,
+reproducers, documentation improvements, and code changes are welcome.
 
 ## Table of Contents
 
 - [Contributing to CUDA Python](#contributing-to-cuda-python)
   - [Table of Contents](#table-of-contents)
+  - [Coordinate before implementing](#coordinate-before-implementing)
   - [Cloning the repository](#cloning-the-repository)
     - [Recommended clone](#recommended-clone)
-    - [Fixing an existing clone](#fixing-an-existing-clone)
+    - [Updating your clone](#updating-your-clone)
+    - [Why the clone matters](#why-the-clone-matters)
     - [Symptoms of a bad clone](#symptoms-of-a-bad-clone)
+  - [Transferring fixes between bindings roots](#transferring-fixes-between-bindings-roots)
+  - [Development on Windows](#development-on-windows)
+    - [Enabling git symlinks](#enabling-git-symlinks)
   - [Type stubs for cuda.core](#type-stubs-for-cudacore)
   - [Pre-commit](#pre-commit)
-    - [Pre-commit on Windows](#pre-commit-on-windows)
+  - [CodeRabbit](#coderabbit)
+    - [Review Guidance](#review-guidance)
+    - [Pull Request Reviews](#pull-request-reviews)
   - [Pixi lockfiles](#pixi-lockfiles)
+  - [Secret Scanning](#secret-scanning)
   - [Signing Your Work](#signing-your-work)
   - [Code signing](#code-signing)
   - [Developer Certificate of Origin (DCO)](#developer-certificate-of-origin-dco)
   - [CI infrastructure overview](#ci-infrastructure-overview)
     - [CI Pipeline Flow](#ci-pipeline-flow)
-    - [Pipeline Execution Details](#pipeline-execution-details)
-    - [Branch-specific Artifact Flow](#branch-specific-artifact-flow)
-      - [Main Branch](#main-branch)
-      - [Backport Branches](#backport-branches)
-    - [Key Infrastructure Details](#key-infrastructure-details)
+    - [CUDA-major Artifact Flow](#cuda-major-artifact-flow)
+    - [Integration on main](#integration-on-main)
   - [Code coverage](#code-coverage)
 
 
+## Coordinate before implementing
+
+Our review and CI capacities are limited. If you are contributing from outside NVIDIA:
+
+- **Existing issues:** comment and wait for a maintainer to assign it to you or
+  explicitly ask you to implement it. Check existing assignments and requests
+  to take the issue.
+- **New features, bug/documentation fixes, RFCs, or code updates/enhancements:** open an
+  issue, agree on scope and validation, and wait for the assignment before implementing.
+
+For obvious issues, opening a one-liner issue for tracking and assignment purposes is
+completely fine.
+
+For bug reports, please include a reproducer with a clear description for the expected
+versus observed behavior. Also include the CUDA driver version and the Python environment
+information (ex: `pip list`, `conda list`, ..., depending on how the environment was
+created).
+
+Please do not send unsolicited (i.e. without prior discussion and assignment) PRs, which
+could be closed without notice subject to the team's triage.
+
+NVIDIA contributors may use normal team planning and self-assignment.
+
+Keep changes focused, understand the complete diff, and report which checks
+ran and any validation gaps.
+
 ## Cloning the repository
+
+### Recommended clone
+
+**On native Windows (not WSL), first [enable symlink creation](#enabling-git-symlinks),
+including the Developer Mode registry check.** Complete that setup before
+running the clone command.
+
+With Git 2.36 or newer, run this from the directory where you want to
+create the checkout:
+
+```console
+$ git clone --config core.symlinks=true --config submodule.recurse=true --recurse-submodules --filter=blob:none --also-filter-submodules https://github.com/NVIDIA/cuda-python.git
+$ cd cuda-python
+```
+
+This recipe sets up the repository for source builds and development:
+
+- `core.symlinks=true` materializes symlinks during checkout, including the
+  build-critical `cuda_core/_build_shared.py`.
+- `--recurse-submodules` initializes the CCCL headers needed to build `cuda.core`.
+- `--filter=blob:none --also-filter-submodules` skips historical file
+  contents in the repository and CCCL. Git downloads those contents
+  when needed; commit history and release tags remain available.
+- `submodule.recurse=true` keeps initialized submodules in sync on `git pull`,
+  `git checkout`, and `git switch`.
+- The clone retains history and release tags for correct package versions.
+  Do not add `--depth` or `--no-tags`.
+
+Both configuration settings are stored in the new clone. Next, follow the
+build and test instructions for
+[`cuda.core`](https://nvidia.github.io/cuda-python/cuda-core/latest/install.html),
+[`cuda.bindings`](https://nvidia.github.io/cuda-python/cuda-bindings/latest/install.html), or
+[`cuda.pathfinder`](https://nvidia.github.io/cuda-python/cuda-pathfinder/latest/install.html).
+The bindings `latest` guide covers CUDA 13. For CUDA 12 development, start
+with [`cuda_bindings_12/`](cuda_bindings_12/). Both bindings roots require
+Python 3.11 or newer; use a separate environment for each CUDA major.
+
+### Updating your clone
+
+From the repository root, run:
+
+```console
+$ git pull --recurse-submodules
+$ git submodule update --init
+```
+
+The recommended clone configures `submodule.recurse=true`, so you can omit
+`--recurse-submodules` from `git pull`. The second command initializes any
+newly added submodules; it is usually a no-op.
+
+If you work from a fork, periodically fetch release tags from NVIDIA upstream
+so package versions stay current:
+
+```console
+$ git fetch --tags https://github.com/NVIDIA/cuda-python.git
+```
+
+### Why the clone matters
 
 Every package in this repository derives its version from git tags using
 [`setuptools-scm`](https://setuptools-scm.readthedocs.io/), so **how you clone
 determines whether you can build at all, and whether the version you build is
-correct.** Each package matches its own tag prefix:
+correct.** Packages select tags for their own release line:
 
 | Package | Tag pattern |
 | --- | --- |
-| `cuda-bindings`, `cuda-python` | `v*` (e.g. `v13.4.2`) |
+| `cuda-bindings` from `cuda_bindings_12/` | `v12.*` (e.g. `v12.9.10`) |
+| `cuda-bindings` from `cuda_bindings_13/` | `v13.*` (e.g. `v13.4.2`) |
+| `cuda-python` | The matching bindings selector, chosen explicitly with `CUDA_PYTHON_BUILD_MAJOR=12` or `13` |
 | `cuda-core` | `cuda-core-v*` (e.g. `cuda-core-v1.1.0`) |
 | `cuda-pathfinder` | `cuda-pathfinder-v*` (e.g. `cuda-pathfinder-v1.6.0`) |
 
-Each package sets `root = ".."` in its `[tool.setuptools_scm]` table, meaning the
-version is read from the *repository root* rather than the package directory. A
-working build therefore needs all of the following:
+Building `cuda-python` from a checkout or VCS archive requires
+`CUDA_PYTHON_BUILD_MAJOR=12` or `13`, including at commits tagged for both
+majors. For example, build the CUDA 12 metapackage from the repository root
+with `CUDA_PYTHON_BUILD_MAJOR=12 python -m pip wheel ./cuda_python`.
+The selected major must match the version resolved from the source.
+The resolved version determines dependencies: CUDA 12 depends on matching
+bindings, while CUDA 13 also depends on Core and Pathfinder. A standalone
+sdist retains its fixed version and dependency major and does not need this
+selector.
+
+The selectors are recorded in the bindings roots' `pyproject.toml` files and
+the metapackage's `pyproject.toml`; the metadata check keeps them aligned with
+`ci/versions.yml`. All packages read versions from the *repository root*,
+rather than their package directory. Builds from a Git checkout therefore
+need all of the following:
 
 1. **A real git clone.** Source zips and GitHub "Download ZIP" archives have no
-   git metadata and the build fails outright. (Tarballs produced by
-   `git archive` do work, thanks to the `.git_archival.txt` substitutions
-   configured in `.gitattributes`.)
+   git metadata and the build fails outright. Tarballs produced by
+   `git archive` still resolve a version via the `.git_archival.txt`
+   substitutions in `.gitattributes`, but they do not include submodule
+   contents, so they cannot compile `cuda.core`.
 2. **The full repository**, not just the package subdirectory, because the
    version lookup walks up to the repository root.
 3. **Tags, reaching back at least as far as the most recent tag** matching the
    package you are building. `git describe` needs to find that tag; the history
    between it and your checkout must be present too.
-
-### Recommended clone
-
-The default `git clone` gives you everything you need:
-
-```console
-$ git clone https://github.com/NVIDIA/cuda-python.git
-```
-
-
-
-### Fixing an existing clone
-
-If you already have a shallow clone:
-
-```console
-$ git fetch --unshallow --tags
-```
-
-If you are working from a personal fork, your fork's tags stop tracking upstream
-the moment new releases are cut, which silently yields a stale version. Fetch
-tags from upstream directly:
-
-```console
-$ git remote add upstream https://github.com/NVIDIA/cuda-python.git
-$ git fetch --tags upstream
-```
-
-Keep doing this periodically — a fork that was correct when you created it will
-drift.
+4. **The CCCL submodule** when building `cuda.core`. That package compiles
+   against the headers pinned in `cuda_core/third_party/cccl`.
 
 ### Symptoms of a bad clone
 
-Only case 3 below reports an error. The first two fail *silently*, producing a
-wrong version that surfaces much later as a confusing dependency-resolution or
-version-check failure:
+Incomplete history can fail version detection or produce a plausible but
+incorrect version that surfaces later as a dependency-resolution failure:
 
-1. **No tags reachable.** The build succeeds and produces a version starting at
-   `0.1.dev`: a `--depth 1` clone yields `0.1.dev1+g0d22cb444`, a full clone made
-   with `--no-tags` yields `0.1.dev2114+g0d22cb444`. Installing `cuda-python`
-   built this way then fails, because its `install_requires` pins
-   `cuda-bindings` to that same bogus version.
+1. **No matching tags reachable.** Depending on the package's SCM configuration,
+   the build can fail or produce a placeholder such as `0.1.dev...`. Fetching
+   tags is insufficient if the checkout lacks the ancestry connecting them to
+   the build. Check the selected release line, not just whether any tag exists.
 2. **Stale tags** (a fork that has not fetched upstream in a while): you get a
-   plausible-looking but wrong version, e.g. `13.0.4.dev650+g0d22cb44` when the
+   plausible-looking but wrong version, e.g. `13.4.1.dev7+g0d22cb44` when the
    real latest tag is `v13.4.2`. Nothing warns you. Note there is no leading
    `v` — `setuptools-scm` strips the tag prefix.
 3. **No git metadata** (source zip): the build fails with
@@ -127,6 +189,63 @@ hyphens replaced by underscores: `..._FOR_CUDA_BINDINGS`, `..._FOR_CUDA_CORE`,
 `..._FOR_CUDA_PATHFINDER`, `..._FOR_CUDA_PYTHON`. Use this only when you
 genuinely cannot provide tags; it is not a substitute for a correct clone.
 
+
+## Transferring fixes between bindings roots
+
+For a handwritten fix that applies to both majors, a path-relative patch can
+transfer the source-root portion of a commit, though you can copy the changes
+however is most convenient. From the repository root, with a clean worktree,
+replace `COMMIT` with the reviewed non-merge source commit:
+
+```console
+$ git format-patch -1 --stdout --relative=cuda_bindings_13 COMMIT -- cuda_bindings_13 > bindings-fix.patch
+$ git am --directory=cuda_bindings_12 bindings-fix.patch
+```
+
+Inspect the patch before applying it. The path restriction excludes changes
+outside the selected root; assess shared files separately. Resolve conflicts
+and review the result against the destination API and toolkit, then run the
+relevant tests. Swap the two roots for the reverse direction, and remove the
+temporary patch when finished. These commands copy handwritten changes;
+generated bindings must be regenerated from their generation source for each
+toolkit. Record matching changes or a concrete reason they do not apply.
+
+## Development on Windows
+
+This section collects Windows-specific guidance for contributors working
+outside of WSL. WSL contributors can follow the Linux flow in the rest of this
+document.
+
+### Enabling git symlinks
+
+The repository contains documentation and metadata symlinks, including
+`CLAUDE.md`, `cuda_python/README.md`, and the per-package `.git_archival.txt`
+files. It also currently tracks the build-critical
+`cuda_core/_build_shared.py` as a symlink to the canonical
+`cuda_bindings_13/_build_shared.py`. The core path may instead be maintained as a
+byte-for-byte identical copy, but the current tree uses a symlink. With
+`core.symlinks=false`, Git checks it out as a plain text file containing the
+target path, and `cuda-core` source builds and tests fail.
+
+[Activate Developer Mode](https://learn.microsoft.com/en-us/windows/advanced-settings/developer-mode)
+so Git can create symlinks without Administrator privileges. Then verify
+that Windows recorded Developer Mode in the machine-wide registry:
+
+```console
+$ reg.exe query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense
+```
+
+The output must show `AllowDevelopmentWithoutDevLicense` as a `REG_DWORD`
+with value `0x1`. If the value is missing or differs, Git may report
+`unable to create symlink ...: Permission denied` even when Windows Settings
+shows Developer Mode as enabled. In that case, run the following command
+once from an Administrator shell:
+
+```console
+$ reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+```
+
+Then return to [Recommended clone](#recommended-clone).
 
 ## Type stubs for cuda.core
 
@@ -150,13 +269,17 @@ A few things to keep in mind:
   --config-file cuda_core/pyproject.toml
 
 ## Pre-commit
-This project uses [pre-commit.ci](https://pre-commit.ci/) with GitHub Actions. All pull requests are automatically checked for pre-commit compliance, and any pre-commit failures will block merging until resolved.
+GitHub Actions runs pre-commit checks on Linux and Windows and checks
+documentation links for pull requests. Check failures must be resolved
+before merging.
 
 To set yourself up for running pre-commit checks locally and to catch issues before pushing your changes, follow these steps:
 
 * Install pre-commit with: `pip install pre-commit`
 * Run this once per checkout: `pre-commit install`
 * You can manually check all files at any time by running: `pre-commit run --all-files`
+
+On Windows, these commands work from PowerShell, cmd, or Git Bash.
 
 This command runs all configured hooks (such as linters and formatters) across your repository, letting you review and address issues before committing.
 
@@ -165,20 +288,57 @@ Installing the hook is required, not optional. Some of the automated checks
 keep the tree consistent if they run on *every* commit. Relying on manual
 `pre-commit run --all-files` invocations means these checks can be skipped
 between commits, leaving stale headers or out-of-date stubs in the history.
-If the hook isn't installed, `pre-commit run` (and CI) will print a visible
-warning reminding you to run `pre-commit install`.
+If the hook isn't installed, `pre-commit run` will print a visible warning
+reminding you to run `pre-commit install`.
 
-### Pre-commit on Windows
+C, C++ and CUDA sources are formatted with `clang-format` using the
+[`.clang-format`](.clang-format) at the repository root, which follows PEP 7
+except for a 120-column limit. The
+pre-commit hook installs its own pinned `clang-format` (from PyPI) into the
+hook environment, so no system-wide installation is required. Vendored code
+(for example `dlpack.h` and `cuda_core/third_party/`) is excluded in
+`.pre-commit-config.yaml`. To format in your editor, install the same version
+with `pip install clang-format==23.1.3`.
 
-For development on Windows (not WSL), the `lychee` pre-commit task will not work
-when running `pre-commit run --all-files`.  This problem does not occur if you
-install the pre-commit hook and run it automatically as part of your `git
-commit` workflow.  To resolve this, you can either:
+## CodeRabbit
 
-1. Run `pre-commit` in Git Bash, rather than directly in PowerShell or cmd
+This section explains how to use CodeRabbit for CUDA Python pull request review.
+For complete product documentation, see the
+[CodeRabbit documentation](https://docs.coderabbit.ai/).
 
-2. Skip it by setting the environment variable `SKIP` to `lychee`.  This would
-   be `$env:SKIP = "lychee"` in PowerShell or `set SKIP=lychee` in cmd.
+### Review Guidance
+
+We treat CodeRabbit feedback as review assistance, not as a merge requirement by
+itself. Maintainers remain responsible for deciding whether comments are
+actionable and whether a pull request has adequate tests and CI coverage.
+
+### Pull Request Reviews
+
+Automatic reviews may be disabled or restricted by the repository
+configuration. PR authors and maintainers can request a review explicitly by
+posting a comment on the pull request:
+
+```text
+@coderabbitai review
+```
+
+Use a full review when the pull request should be reviewed again from scratch:
+
+```text
+@coderabbitai full review
+```
+
+Other useful commands:
+
+- `@coderabbitai help` shows the current command reference.
+- `@coderabbitai configuration` shows the active configuration.
+- `@coderabbitai summary` can be placed in the pull request description as a
+  placeholder for the generated summary.
+- `@coderabbitai pause` and `@coderabbitai resume` pause or resume automatic
+  review behavior. This is useful when a pull request is still being updated
+  frequently and should not be reviewed again until it is ready.
+- `@coderabbitai ignore` can be placed in the pull request description to
+  disable automatic reviews.
 
 ## Pixi lockfiles
 
@@ -188,20 +348,10 @@ must stay in sync with their manifests and easy to review.
 
 Contributor expectations:
 
-- If a PR changes a `pixi.toml`, update the corresponding `pixi.lock` in the
-  same PR. Regenerating one lockfile:
-
-  ```console
-  $ pixi lock --manifest-path cuda_core
-  ```
-
-  Use `--manifest-path .` for the repository-root environment. Regenerate with
-  the pixi version pinned in `ci/pixi-version.env`: different pixi versions
-  write different canonical forms, such as the `pixi.lock` format version or
-  the generated platform alias names, and CI requires the committed bytes to
-  match what the pinned version produces. The pin must remain at least 0.71.0,
-  which supplies the content-addressed source-build cache used by CI and writes
-  the repository's version 7 lockfiles.
+- If a PR changes dependencies in a `pixi.toml`, update and validate the
+  corresponding `pixi.lock` in the same PR. Use the Pixi version pinned in
+  `ci/pixi-version.env`; review the affected solution rather than performing
+  an unrelated dependency refresh.
 - If a PR does not intentionally change pixi dependencies or metadata, do not
   include unrelated lockfile churn. `pixi run` can refresh a stale lockfile
   implicitly; revert that noise unless the refresh is the point of the change.
@@ -209,37 +359,14 @@ Contributor expectations:
 - Isolate large dependency refreshes from feature work when possible. Prefer a
   dedicated lockfile-only PR over mixing solver churn into an unrelated change.
 
-CI enforces the contract: `pixi lock --check` fails when a committed lockfile is
-stale, and pixi source-build jobs run with `PIXI_LOCKED=true` so they install from
-the committed lock rather than updating it during the job. If either check
-fails, regenerate and commit the affected lockfile.
-
-The freshness check additionally fails when the check itself rewrote a lockfile.
-`pixi lock --check` accepts a lock whose solution is current but whose bytes are
-not canonical for the pinned pixi version, quietly normalizing the file instead,
-which leaves every later pixi run rewriting the committed lockfile.
-
-A scheduled workflow (`CI: pixi lockfile refresh`) runs
-`pixi update --no-install` for every workspace in one job and opens one PR with
-all changed lockfiles, so broad dependency churn is reviewed as maintenance
-rather than landing inside unrelated feature work. The workflow can also be
-dispatched manually. Both lockfile workflows resolve their workspace lists
-through `ci/tools/list_pixi_workspaces.py`, which derives the inventory from the
-committed manifests, so a newly added workspace is picked up without editing a
-workflow.
-
-Refresh PRs use `GITHUB_TOKEN`. After one opens, a maintainer with write access
-must first select **Approve workflows to run** in the merge box, then assign
-themselves to the PR. Approval starts the queued `pull_request` runs; the
-human-generated `assigned` event creates the required
-**PR has assignee, labels, and milestone** `pull_request_target` check and gives
-the PR a clear owner.
-
-A future GitHub App integration could trigger both `pull_request` and
-`pull_request_target` workflows automatically.
-See GitHub's
-[token event documentation](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs)
-for the current behavior.
+Freshness enforcement and automated refreshes are temporarily suspended.
+The freshness workflow succeeds with a warning; it does not verify
+manifest/lock consistency. The refresh workflow has no schedule, and manual
+dispatch reports the suspension without changing dependencies or opening a PR.
+Source-build CI uses `PIXI_FROZEN=true` to consume committed lockfiles without
+solving them. Necessary dependency changes require manual review and validation.
+See the [maintenance pause and restoration criteria](ci/README.md#temporary-pixi-lockfile-maintenance-pause)
+before attempting a lockfile repair or refresh.
 
 ## Secret Scanning
 
@@ -313,130 +440,47 @@ By making a contribution to this project, I certify that:
 
 ## CI infrastructure overview
 
+For the principles behind the CI, see [CI design principles](ci/DESIGN.md).
+
 The CUDA Python project uses a comprehensive CI pipeline that builds, tests, and releases multiple components across different platforms. This section provides a visual overview of our CI infrastructure to help contributors understand the build and release process.
 
 ### CI Pipeline Flow
 
-![CUDA Python CI Pipeline Flow](ci/ci-pipeline.svg)
+The CI pipeline diagram is maintained as Mermaid source in [`ci/ci-pipeline.mmd`](ci/ci-pipeline.mmd).
 
-Alternative Mermaid diagram representation:
+The [CI workflow](.github/workflows/ci.yml) defines the supported platform,
+Python, and CUDA matrices. Build and test jobs run in parallel across their
+configured runners. Package selection and artifact validation are shared
+through the [CI tools](ci/README.md).
 
-```mermaid
-flowchart TD
-    %% Trigger Events
-    subgraph TRIGGER["🔄 TRIGGER EVENTS"]
-        T1["• Push to main branch"]
-        T2["• Pull request<br/>• Manual workflow dispatch"]
-        T1 --- T2
-    end
+### CUDA-major Artifact Flow
 
-    %% Build Stage
-    subgraph BUILD["🔨 BUILD STAGE"]
-        subgraph BUILD_PLATFORMS["Parallel Platform Builds"]
-            B1["linux-64<br/>(Self-hosted)"]
-            B2["linux-aarch64<br/>(Self-hosted)"]
-            B3["win-64<br/>(GitHub-hosted)"]
-        end
-        BUILD_DETAILS["• Python versions: 3.10, 3.11, 3.12, 3.13, 3.14<br/>• CUDA version: 13.0.0 (build-time)<br/>• Components: cuda-core, cuda-bindings,<br/>  cuda-pathfinder, cuda-python"]
-    end
+- CUDA 12.9 bindings live in `cuda_bindings_12/`; CUDA 13 bindings live in
+  `cuda_bindings_13/`. The registry assigns their maintenance and current roles.
+- Development CI rebuilds changed roots and affected dependents, reusing a
+  validated baseline for unaffected roots. Shared changes and scheduled runs
+  cover both CUDA majors.
+- A bindings tag selects one line's bindings and metapackage. Its release
+  validation uses published Pathfinder and does not require a CUDA Core or
+  other-major release.
+- Artifacts identify their Python version, toolkit, platform, and source SHA
+  where applicable. Release workflows require the exact tag's successful CI.
 
-    %% Artifact Storage
-    subgraph ARTIFACTS["📦 ARTIFACT STORAGE"]
-        subgraph GITHUB_ARTIFACTS["GitHub Artifacts"]
-            GA1["• Wheel files (.whl)<br/>• Test artifacts<br/>• Documentation<br/>(30-day retention)"]
-        end
-        subgraph GITHUB_CACHE["GitHub Cache"]
-            GC1["• Mini CTK cache"]
-        end
-    end
+### Integration on main
 
-    %% Test Stage
-    subgraph TEST["🧪 TEST STAGE"]
-        subgraph TEST_PLATFORMS["Parallel Platform Tests"]
-            TS1["linux-64<br/>(Self-hosted)"]
-            TS2["linux-aarch64<br/>(Self-hosted)"]
-            TS3["win-64<br/>(GitHub-hosted)"]
-        end
-        TEST_DETAILS["• Download wheels from artifacts<br/>• Test against multiple CUDA runtime versions<br/>• Run Python unit tests, Cython tests, examples"]
-        ARTIFACT_FLOWS["Artifact Flows:<br/>• cuda-pathfinder: main → backport<br/>• cuda-bindings: backport → main"]
-    end
+`main` integrates changes for both supported majors. Return applicable fixes
+to `main` and assess both source directories.
+The historical `12.9.x` branch stays frozen except for emergency fixes,
+which must be reconciled into `main`. New main CI and releases do not fetch
+package artifacts from that branch.
 
-    %% Release Pipeline
-    subgraph RELEASE["🚀 RELEASE PIPELINE"]
-        subgraph RELEASE_STAGES["Sequential Release Steps"]
-            R1["Validation<br/>• Artifact integrity<br/>• Git tag verification"]
-            R2["Publishing<br/>• PyPI/TestPyPI<br/>• Component or all releases"]
-            R3["Documentation<br/>• GitHub Pages<br/>• Release notes"]
-            R1 --> R2 --> R3
-        end
-        RELEASE_DETAILS["• Manual workflow dispatch with run ID<br/>• Supports individual component or full releases"]
-    end
-
-    %% Main Flow
-    TRIGGER --> BUILD
-    BUILD -.->|"wheel upload"| ARTIFACTS
-    ARTIFACTS -.-> TEST
-    TEST --> RELEASE
-
-    %% Artifact Flow Arrows (Cache Reuse)
-    GITHUB_CACHE -.->|"mini CTK reuse"| BUILD
-    GITHUB_CACHE -.->|"mini CTK reuse"| TEST
-
-    %% Artifact Flow Arrows (Wheel Fetch)
-    GITHUB_ARTIFACTS -.->|"wheel fetch"| TEST
-    GITHUB_ARTIFACTS -.->|"wheel fetch"| RELEASE
-
-    %% Styling
-    classDef triggerStyle fill:#e8f4fd,stroke:#2196F3,stroke-width:2px,color:#1976D2
-    classDef buildStyle fill:#f3e5f5,stroke:#9C27B0,stroke-width:2px,color:#7B1FA2
-    classDef artifactStyle fill:#fff3e0,stroke:#FF9800,stroke-width:2px,color:#F57C00
-    classDef testStyle fill:#e8f5e8,stroke:#4CAF50,stroke-width:2px,color:#388E3C
-    classDef releaseStyle fill:#ffebee,stroke:#f44336,stroke-width:2px,color:#D32F2F
-
-    class TRIGGER,T1,T2 triggerStyle
-    class BUILD,BUILD_PLATFORMS,B1,B2,B3,BUILD_DETAILS buildStyle
-    class ARTIFACTS,GITHUB_ARTIFACTS,GITHUB_CACHE,GA1,GC1 artifactStyle
-    class TEST,TEST_PLATFORMS,TS1,TS2,TS3,TEST_DETAILS,ARTIFACT_FLOWS testStyle
-    class RELEASE,RELEASE_STAGES,R1,R2,R3,RELEASE_DETAILS releaseStyle
-```
-
-### Pipeline Execution Details
-
-**Parallel Execution**: The CI pipeline leverages parallel execution to optimize build and test times:
-- **Build Stage**: Different architectures/operating systems (linux-64, linux-aarch64, win-64) are built in parallel across their respective runners
-- **Test Stage**: Different architectures/operating systems/CUDA versions are tested in parallel; documentation preview is also built in parallel with testing
-
-### Branch-specific Artifact Flow
-
-#### Main Branch
-- **Build** → **Test** → **Documentation** → **Potential Release**
-- Artifacts stored as `{component}-python{version}-{platform}-{sha}`
-- Full test coverage across all platforms and CUDA versions
-- **Artifact flow out**: `cuda-pathfinder` artifacts → backport branches
-
-#### Backport Branches
-- **Build** → **Test** → **Backport PR Creation**
-- Artifacts used for validation before creating backport pull requests
-- Maintains compatibility with older CUDA versions
-- **Artifact flow in**: `cuda-pathfinder` artifacts ← main branch
-- **Artifact flow out**: older `cuda-bindings` artifacts → main branch
-
-### Key Infrastructure Details
-
-- **Self-hosted runners**: Used for Linux builds and GPU testing (more resources, faster builds)
-- **GitHub-hosted runners**: Used for Windows builds and general tasks
-- **Artifact retention**: 30 days for GitHub Artifacts (wheels, docs, tests)
-- **Cache retention**: GitHub Cache for build dependencies and environments
-- **Security**: All commits must be signed, untrusted code blocked
-- **Parallel execution**: Matrix builds across Python versions and platforms
-- **Component isolation**: Each component (core, bindings, pathfinder, python) can be built/released independently
+The [bindings release guide](.github/RELEASE-bindings.md) covers release scope,
+source and control revisions, and validation. Follow the
+[shared regeneration and review guidance](ci/README.md#maintaining-both-bindings-roots)
+when changing either bindings directory.
 
 ## Code coverage
 
 Code coverage reports are produced nightly and posted to [GitHub Pages](https://nvidia.github.io/cuda-python/coverage).
 
 Known limitations: Code coverage is only run on Linux x86_64 with an a100 GPU.  We plan to add more platform and GPU coverage in the future.
-
----
-
-<a>1</a>: The `cuda-python` meta package shares the same license and the contributing guidelines as those of `cuda-bindings`.

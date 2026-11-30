@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 import pytest
 from helpers.graph_kernels import compile_common_kernels
-from helpers.memory import xfail_on_graph_mempool_oom
+from helpers.memory import skip_if_managed_mempool_unsupported, skip_if_mempool_unsupported
 from helpers.misc import try_create_condition
 
 from cuda.core import Device, LaunchConfig
@@ -42,30 +42,19 @@ from cuda.core.typing import GraphConditionalType, GraphMemoryType
 ALLOC_SIZE = 1024
 
 
-def _skip_if_no_mempool():
-    if not Device(0).properties.memory_pools_supported:
-        pytest.skip("Device does not support mempool operations")
-
-
-def _skip_if_no_managed_mempool():
-    _skip_if_no_mempool()
-    if not Device(0).properties.concurrent_managed_access:
-        pytest.skip("Device does not support managed memory pool operations")
-
-
 def _has_node_get_params():
-    from cuda.core._utils.version import binding_version, driver_version
+    from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 
-    return driver_version() >= (13, 2, 0) and binding_version() >= (13, 2, 0)
+    return BUILD_CUDA_MAJOR >= 13 and driver_version() >= (13, 2, 0)
 
 
 _HAS_NODE_GET_PARAMS = _has_node_get_params()
 
 
 def _bindings_major_version():
-    from cuda.core._utils.version import binding_version
+    from cuda.core._utils.version import BUILD_CUDA_MAJOR
 
-    return binding_version()[0]
+    return BUILD_CUDA_MAJOR
 
 
 _BINDINGS_MAJOR = _bindings_major_version()
@@ -205,16 +194,14 @@ _NONEMPTY_BUILDERS = [p for p in _ALL_BUILDERS if p.values[0] is not _build_empt
 @pytest.fixture(params=_ALL_BUILDERS)
 def graph_spec(request, init_cuda):
     if request.param is not _build_empty:
-        _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        return request.param()
+        skip_if_mempool_unsupported()
+    return request.param()
 
 
 @pytest.fixture(params=_NONEMPTY_BUILDERS)
 def nonempty_graph_spec(request, init_cuda):
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        return request.param()
+    skip_if_mempool_unsupported()
+    return request.param()
 
 
 # =============================================================================
@@ -279,7 +266,7 @@ def _build_alloc_node(g):
 
 
 def _build_alloc_managed_node(g):
-    _skip_if_no_managed_mempool()
+    skip_if_managed_mempool_unsupported()
     device_id = Device().device_id
     entry = g.allocate(ALLOC_SIZE)
     node = entry.allocate(ALLOC_SIZE, memory_type=GraphMemoryType.MANAGED)
@@ -471,7 +458,7 @@ _NODE_SPECS = [
     pytest.param(
         NodeSpec("alloc_managed", AllocNode, "CU_GRAPH_NODE_TYPE_MEM_ALLOC", _build_alloc_managed_node),
         id="alloc_managed",
-        marks=pytest.mark.skipif(_BINDINGS_MAJOR < 13, reason="managed alloc requires CUDA 13.0+ bindings"),
+        marks=pytest.mark.skipif(_BINDINGS_MAJOR < 13, reason="managed alloc requires the CUDA 13 build"),
     ),
     pytest.param(NodeSpec("free", FreeNode, "CU_GRAPH_NODE_TYPE_MEM_FREE", _build_free_node), id="free"),
     pytest.param(NodeSpec("memset", MemsetNode, "CU_GRAPH_NODE_TYPE_MEMSET", _build_memset_node), id="memset"),
@@ -567,10 +554,9 @@ _NODE_SPECS = [
 def node_spec(request, init_cuda):
     spec = request.param
     if spec.needs_mempool:
-        _skip_if_no_mempool()
+        skip_if_mempool_unsupported()
     g = GraphDefinition()
-    with xfail_on_graph_mempool_oom():
-        node, expected_attrs = spec.builder(g)
+    node, expected_attrs = spec.builder(g)
     return spec, g, node, expected_attrs
 
 
@@ -703,6 +689,8 @@ def test_node_type_preserved_by_pred_succ(node_spec):
         assert matched[0] is node
 
 
+# For node_spec values empty and host_callback_cfunc:
+# This test is not currently run in any CI job
 def test_node_attrs(node_spec):
     """Type-specific attributes have expected values after construction."""
     spec, g, node, expected_attrs = node_spec
@@ -716,6 +704,8 @@ def test_node_attrs(node_spec):
             assert actual == expected, f"{spec.name}.{attr}: expected {expected}, got {actual}"
 
 
+# For node_spec values empty and host_callback_cfunc:
+# This test is not currently run in any CI job
 def test_node_attrs_preserved_by_nodes(node_spec):
     """Type-specific attributes survive round-trip through graph_definition.nodes()."""
     spec, g, node, expected_attrs = node_spec
@@ -825,6 +815,34 @@ def test_graphdef_handle_valid(init_cuda):
     assert int(sample_graphdef.handle) != 0
 
 
+def test_graph_identity_attributes(init_cuda):
+    from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
+
+    definition = GraphDefinition()
+    node = definition.empty()
+    other = definition.empty()
+    graph = definition.instantiate()
+
+    try:
+        if BUILD_CUDA_MAJOR < 13 or driver_version() < (13, 1, 0):
+            with pytest.raises(NotImplementedError):
+                _ = definition.id
+            with pytest.raises(NotImplementedError):
+                _ = graph.id
+            with pytest.raises(NotImplementedError):
+                _ = node.local_id
+            with pytest.raises(NotImplementedError):
+                _ = node.tools_id
+            return
+        assert isinstance(definition.id, int)
+        assert isinstance(graph.id, int)
+        assert node.graph == definition
+        assert node.local_id != other.local_id
+        assert node.tools_id != other.tools_id
+    finally:
+        graph.close()
+
+
 def test_graphdef_entry_is_virtual(init_cuda):
     """Internal entry node is virtual (no pred/succ, type is None)."""
     sample_graphdef = GraphDefinition()
@@ -843,7 +861,7 @@ def test_graphdef_entry_is_virtual(init_cuda):
 def test_alloc_zero_size_fails(init_cuda):
     """Alloc with zero size raises error (CUDA limitation)."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
+    skip_if_mempool_unsupported()
     from cuda.core._utils.cuda_utils import CUDAError
 
     with pytest.raises(CUDAError):
@@ -853,22 +871,20 @@ def test_alloc_zero_size_fails(init_cuda):
 def test_free_creates_dependency(init_cuda):
     """Free node depends on its predecessor."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        alloc = sample_graphdef.allocate(ALLOC_SIZE)
-        free = alloc.deallocate(alloc.dptr)
+    skip_if_mempool_unsupported()
+    alloc = sample_graphdef.allocate(ALLOC_SIZE)
+    free = alloc.deallocate(alloc.dptr)
     assert alloc in free.pred
 
 
 def test_alloc_free_chain(init_cuda):
     """Alloc and free can be chained."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        a1 = sample_graphdef.allocate(ALLOC_SIZE)
-        a2 = a1.allocate(ALLOC_SIZE)
-        f2 = a2.deallocate(a2.dptr)
-        f1 = f2.deallocate(a1.dptr)
+    skip_if_mempool_unsupported()
+    a1 = sample_graphdef.allocate(ALLOC_SIZE)
+    a2 = a1.allocate(ALLOC_SIZE)
+    f2 = a2.deallocate(a2.dptr)
+    f1 = f2.deallocate(a1.dptr)
     assert a1 in a2.pred
     assert a2 in f2.pred
     assert f2 in f1.pred
@@ -896,10 +912,9 @@ def test_alloc_memory_type_invalid(init_cuda):
 def test_alloc_device_option(init_cuda, device_spec):
     """Device can be specified as int or Device object."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
+    skip_if_mempool_unsupported()
     device = Device()
-    with xfail_on_graph_mempool_oom(device):
-        node = sample_graphdef.allocate(ALLOC_SIZE, device=device_spec(device))
+    node = sample_graphdef.allocate(ALLOC_SIZE, device=device_spec(device))
     assert node.dptr != 0
 
 
@@ -907,21 +922,25 @@ def test_alloc_peer_access(mempool_device_x2):
     """AllocNode.peer_access reflects requested peers."""
     d0, d1 = mempool_device_x2
     g = GraphDefinition()
-    with xfail_on_graph_mempool_oom(d0):
-        node = g.allocate(ALLOC_SIZE, device=d0.device_id, peer_access=[d1.device_id])
+    node = g.allocate(ALLOC_SIZE, device=d0.device_id, peer_access=[d1.device_id])
     assert d1.device_id in node.peer_access
 
 
+# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
 def test_alloc_memory_type_host(init_cuda):
     """HOST graph alloc nodes reconstruct memory_type from the driver, not the Python argument."""
-    _skip_if_no_mempool()
+    skip_if_mempool_unsupported()
     from cuda.core._utils.cuda_utils import CUDAError
+    from cuda.core._utils.version import driver_version
+
+    # CUDA 12 rejects HOST pool properties before graph support is checked.
+    if driver_version() < (13, 0, 0):
+        pytest.skip("CUDA drivers before 13.0 reject HOST allocation properties")
 
     g = GraphDefinition()
     try:
-        with xfail_on_graph_mempool_oom():
-            node = g.allocate(ALLOC_SIZE, memory_type=GraphMemoryType.HOST)
+        node = g.allocate(ALLOC_SIZE, memory_type=GraphMemoryType.HOST)
     except CUDAError as e:
         if "CUDA_ERROR_NOT_SUPPORTED" in str(e):
             pytest.skip("Driver does not support graph alloc memory_type='host'")
@@ -949,10 +968,9 @@ def test_alloc_memory_type_host(init_cuda):
 def test_join_merges_branches(init_cuda, num_branches):
     """join() with multiple branches creates correct dependencies."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        branches = [sample_graphdef.allocate(ALLOC_SIZE) for _ in range(num_branches)]
-        joined = sample_graphdef.join(*branches)
+    skip_if_mempool_unsupported()
+    branches = [sample_graphdef.allocate(ALLOC_SIZE) for _ in range(num_branches)]
+    joined = sample_graphdef.join(*branches)
     assert isinstance(joined, EmptyNode)
     assert set(joined.pred) == set(branches)
 
@@ -1047,10 +1065,9 @@ def test_instantiate_empty_graph(init_cuda, inst_kwargs):
 def test_instantiate_with_nodes(init_cuda, inst_kwargs):
     """Graph with nodes can be instantiated."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        sample_graphdef.allocate(ALLOC_SIZE)
-        sample_graphdef.allocate(ALLOC_SIZE)
+    skip_if_mempool_unsupported()
+    sample_graphdef.allocate(ALLOC_SIZE)
+    sample_graphdef.allocate(ALLOC_SIZE)
     graph = _instantiate(sample_graphdef, inst_kwargs)
     assert graph is not None
 
@@ -1092,10 +1109,9 @@ def test_instantiate_and_execute_kernel(init_cuda, inst_kwargs):
 def test_instantiate_and_execute_alloc_free(init_cuda, inst_kwargs):
     """Graph with alloc/free can be executed."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        alloc = sample_graphdef.allocate(ALLOC_SIZE)
-        alloc.deallocate(alloc.dptr)
+    skip_if_mempool_unsupported()
+    alloc = sample_graphdef.allocate(ALLOC_SIZE)
+    alloc.deallocate(alloc.dptr)
 
     stream = Device().create_stream()
     graph = _instantiate_and_upload(sample_graphdef, inst_kwargs, stream)
@@ -1107,11 +1123,10 @@ def test_instantiate_and_execute_alloc_free(init_cuda, inst_kwargs):
 def test_instantiate_and_execute_memset(init_cuda, inst_kwargs):
     """Graph with alloc/memset/free can be executed."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        alloc = sample_graphdef.allocate(ALLOC_SIZE)
-        ms = alloc.memset(alloc.dptr, 0xAB, ALLOC_SIZE)
-        ms.deallocate(alloc.dptr)
+    skip_if_mempool_unsupported()
+    alloc = sample_graphdef.allocate(ALLOC_SIZE)
+    ms = alloc.memset(alloc.dptr, 0xAB, ALLOC_SIZE)
+    ms.deallocate(alloc.dptr)
 
     stream = Device().create_stream()
     graph = _instantiate_and_upload(sample_graphdef, inst_kwargs, stream)
@@ -1123,16 +1138,15 @@ def test_instantiate_and_execute_memset(init_cuda, inst_kwargs):
 def test_instantiate_and_execute_memcpy(init_cuda, inst_kwargs):
     """Graph with alloc/memset/memcpy/free can be executed and data is copied."""
     sample_graphdef = GraphDefinition()
-    _skip_if_no_mempool()
+    skip_if_mempool_unsupported()
     import ctypes
 
-    with xfail_on_graph_mempool_oom():
-        src_alloc = sample_graphdef.allocate(ALLOC_SIZE)
-        dst_alloc = sample_graphdef.allocate(ALLOC_SIZE)
-        dep = sample_graphdef.join(src_alloc, dst_alloc)
-        ms = dep.memset(src_alloc.dptr, 0xAB, ALLOC_SIZE)
-        cp = ms.memcpy(dst_alloc.dptr, src_alloc.dptr, ALLOC_SIZE)
-        cp.deallocate(src_alloc.dptr)
+    src_alloc = sample_graphdef.allocate(ALLOC_SIZE)
+    dst_alloc = sample_graphdef.allocate(ALLOC_SIZE)
+    dep = sample_graphdef.join(src_alloc, dst_alloc)
+    ms = dep.memset(src_alloc.dptr, 0xAB, ALLOC_SIZE)
+    cp = ms.memcpy(dst_alloc.dptr, src_alloc.dptr, ALLOC_SIZE)
+    cp.deallocate(src_alloc.dptr)
 
     stream = Device().create_stream()
     graph = _instantiate_and_upload(sample_graphdef, inst_kwargs, stream)
@@ -1350,7 +1364,7 @@ def test_instantiate_and_execute_if_then(init_cuda):
     """If-conditional node: body executes only when condition is non-zero."""
     sample_graphdef = GraphDefinition()
     _skip_unless_cc_90()
-    _skip_if_no_mempool()
+    skip_if_mempool_unsupported()
     import ctypes
 
     from helpers.graph_kernels import compile_conditional_kernels
@@ -1360,12 +1374,11 @@ def test_instantiate_and_execute_if_then(init_cuda):
     set_handle = mod.get_kernel("set_handle")
     add_one = mod.get_kernel("add_one")
 
-    with xfail_on_graph_mempool_oom():
-        alloc = sample_graphdef.allocate(ctypes.sizeof(ctypes.c_int))
-        ms = alloc.memset(alloc.dptr, 0, ctypes.sizeof(ctypes.c_int))
-        setter = ms.launch(LaunchConfig(grid=1, block=1), set_handle, condition, 1)
-        if_node = setter.if_then(condition)
-        if_node.then.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
+    alloc = sample_graphdef.allocate(ctypes.sizeof(ctypes.c_int))
+    ms = alloc.memset(alloc.dptr, 0, ctypes.sizeof(ctypes.c_int))
+    setter = ms.launch(LaunchConfig(grid=1, block=1), set_handle, condition, 1)
+    if_node = setter.if_then(condition)
+    if_node.then.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
 
     graph = sample_graphdef.instantiate()
     stream = Device().create_stream()
@@ -1384,7 +1397,7 @@ def test_instantiate_and_execute_if_else(init_cuda):
     """If-else node: then or else branch executes based on condition."""
     sample_graphdef = GraphDefinition()
     _skip_unless_cc_90()
-    _skip_if_no_mempool()
+    skip_if_mempool_unsupported()
     import ctypes
 
     from helpers.graph_kernels import compile_conditional_kernels
@@ -1394,14 +1407,13 @@ def test_instantiate_and_execute_if_else(init_cuda):
     set_handle = mod.get_kernel("set_handle")
     add_one = mod.get_kernel("add_one")
 
-    with xfail_on_graph_mempool_oom():
-        alloc = sample_graphdef.allocate(ctypes.sizeof(ctypes.c_int))
-        ms = alloc.memset(alloc.dptr, 0, ctypes.sizeof(ctypes.c_int))
-        setter = ms.launch(LaunchConfig(grid=1, block=1), set_handle, condition, 0)
-        ie_node = setter.if_else(condition)
-        ie_node.then.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
-        n1 = ie_node.else_.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
-        n1.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
+    alloc = sample_graphdef.allocate(ctypes.sizeof(ctypes.c_int))
+    ms = alloc.memset(alloc.dptr, 0, ctypes.sizeof(ctypes.c_int))
+    setter = ms.launch(LaunchConfig(grid=1, block=1), set_handle, condition, 0)
+    ie_node = setter.if_else(condition)
+    ie_node.then.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
+    n1 = ie_node.else_.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
+    n1.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
 
     graph = sample_graphdef.instantiate()
     stream = Device().create_stream()
@@ -1420,7 +1432,7 @@ def test_instantiate_and_execute_switch(init_cuda):
     """Switch node: selected branch executes based on condition value."""
     sample_graphdef = GraphDefinition()
     _skip_unless_cc_90()
-    _skip_if_no_mempool()
+    skip_if_mempool_unsupported()
     import ctypes
 
     from helpers.graph_kernels import compile_conditional_kernels
@@ -1430,13 +1442,12 @@ def test_instantiate_and_execute_switch(init_cuda):
     set_handle = mod.get_kernel("set_handle")
     add_one = mod.get_kernel("add_one")
 
-    with xfail_on_graph_mempool_oom():
-        alloc = sample_graphdef.allocate(ctypes.sizeof(ctypes.c_int))
-        ms = alloc.memset(alloc.dptr, 0, ctypes.sizeof(ctypes.c_int))
-        setter = ms.launch(LaunchConfig(grid=1, block=1), set_handle, condition, 2)
-        sw_node = setter.switch(condition, 4)
-        for branch in sw_node.branches:
-            branch.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
+    alloc = sample_graphdef.allocate(ctypes.sizeof(ctypes.c_int))
+    ms = alloc.memset(alloc.dptr, 0, ctypes.sizeof(ctypes.c_int))
+    setter = ms.launch(LaunchConfig(grid=1, block=1), set_handle, condition, 2)
+    sw_node = setter.switch(condition, 4)
+    for branch in sw_node.branches:
+        branch.launch(LaunchConfig(grid=1, block=1), add_one, alloc.dptr)
 
     graph = sample_graphdef.instantiate()
     stream = Device().create_stream()
@@ -1473,9 +1484,8 @@ def test_debug_dot_print_creates_file(init_cuda, tmp_path):
     """debug_dot_print writes a DOT file."""
     sample_graphdef = GraphDefinition()
     dot_file = tmp_path / "graph.dot"
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        sample_graphdef.allocate(ALLOC_SIZE)
+    skip_if_mempool_unsupported()
+    sample_graphdef.allocate(ALLOC_SIZE)
     sample_graphdef.debug_dot_print(str(dot_file))
     assert dot_file.exists()
     content = dot_file.read_text()
@@ -1486,9 +1496,8 @@ def test_debug_dot_print_with_options(init_cuda, tmp_path):
     """debug_dot_print accepts GraphDebugPrintOptions."""
     sample_graphdef = GraphDefinition()
     dot_file = tmp_path / "graph.dot"
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        sample_graphdef.allocate(ALLOC_SIZE)
+    skip_if_mempool_unsupported()
+    sample_graphdef.allocate(ALLOC_SIZE)
     options = GraphDebugPrintOptions(verbose=True, handles=True)
     sample_graphdef.debug_dot_print(str(dot_file), options)
     assert dot_file.exists()
@@ -1498,8 +1507,7 @@ def test_debug_dot_print_invalid_options(init_cuda, tmp_path):
     """debug_dot_print rejects invalid options type."""
     sample_graphdef = GraphDefinition()
     dot_file = tmp_path / "graph.dot"
-    _skip_if_no_mempool()
-    with xfail_on_graph_mempool_oom():
-        sample_graphdef.allocate(ALLOC_SIZE)
+    skip_if_mempool_unsupported()
+    sample_graphdef.allocate(ALLOC_SIZE)
     with pytest.raises(TypeError, match="options must be a GraphDebugPrintOptions"):
         sample_graphdef.debug_dot_print(str(dot_file), "invalid")

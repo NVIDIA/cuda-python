@@ -16,7 +16,7 @@ import cuda.core
 from cuda.core import Device, Kernel, Linker, LinkerOptions, ObjectCode, Program, ProgramOptions
 from cuda.core._program import _can_load_generated_ptx
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
-from cuda.core._utils.version import binding_version, driver_version
+from cuda.core._utils.version import driver_version
 
 try:
     import numba
@@ -65,7 +65,7 @@ nvfatbin_available = pytest.mark.skipif(not _is_nvfatbin_available(), reason="nv
 
 @pytest.fixture(scope="module")
 def cuda12_4_prerequisite_check():
-    return binding_version() >= (12, 0, 0) and driver_version() >= (12, 4, 0)
+    return driver_version() >= (12, 4, 0)
 
 
 @pytest.fixture(name="convert_path", params=[str, lambda p: p], ids=["str", "path"])
@@ -343,6 +343,19 @@ def test_read_only_kernel_attributes(get_saxpy_kernel_cubin, attr, expected_type
         assert isinstance(value, expected_type), f"Expected {attr} to be of type {expected_type}, but got {type(value)}"
         value = getattr(kernel.attributes[device.device_id], attr)
         assert isinstance(value, expected_type), f"Expected {attr} to be of type {expected_type}, but got {type(value)}"
+
+
+def test_device_node_update_supported(get_saxpy_kernel_cubin):
+    from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
+
+    kernel, _ = get_saxpy_kernel_cubin
+
+    for device in Device.get_all_devices():
+        if BUILD_CUDA_MAJOR < 13 or driver_version() < (13, 3, 0):
+            with pytest.raises(NotImplementedError):
+                _ = kernel.attributes[device].device_node_update_supported
+        else:
+            assert isinstance(kernel.attributes[device].device_node_update_supported, bool)
 
 
 def test_object_code_load_ptx(get_saxpy_kernel_ptx):
@@ -649,6 +662,7 @@ def test_occupancy_max_potential_block_size_constant(get_saxpy_kernel_cubin, blo
         kernel.occupancy.max_potential_block_size(invalid_dsmem, block_size_limit)
 
 
+# This test is not currently run in any CI job
 @pytest.mark.skipif(numba is None, reason="Test requires numba to be installed")
 @pytest.mark.parametrize("block_size_limit", [32, 64, 96, 120, 128, 277, 0])
 def test_occupancy_max_potential_block_size_b2dsize(get_saxpy_kernel_cubin, block_size_limit):
@@ -725,6 +739,12 @@ def test_module_serialization_roundtrip(get_saxpy_kernel_cubin):
     assert objcode.code == result.code
     assert objcode.symbol_mapping == result.symbol_mapping
     assert objcode.code_type == result.code_type
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_module_unpickle_rejects_unknown_code_type():
+    with pytest.raises(ValueError, match="code_type='bogus' is not supported"):
+        ObjectCode._reduce_helper(b"", "bogus", "", None)
 
 
 def test_kernel_from_handle(get_saxpy_kernel_cubin):
@@ -902,3 +922,33 @@ def test_kernel_keeps_library_alive(init_cuda):
     stream.sync()
 
     assert result[0] == 42, f"Expected 42, got {result[0]}"
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_kernel_equality_hash_and_repr(get_saxpy_kernel_cubin):
+    """Kernel identity follows the underlying CUkernel handle."""
+    kernel, objcode = get_saxpy_kernel_cubin
+    same = Kernel.from_handle(int(kernel.handle), objcode)
+    other = objcode.get_kernel("saxpy<double>")
+
+    assert kernel == same
+    assert hash(kernel) == hash(same)
+    assert kernel != other
+    assert kernel != object()
+    assert repr(kernel).startswith("<Kernel handle=")
+
+
+@pytest.mark.parametrize(
+    "payload,expected_error",
+    [(object(), TypeError), (b"not a CUDA device image", CUDAError)],
+    ids=["unsupported_type", "invalid_binary"],
+)
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_object_code_rejects_invalid_payload_on_load(init_cuda, payload, expected_error):
+    """Failed lazy loads reject invalid payloads consistently on every attempt."""
+    object_code = ObjectCode.from_cubin(payload)
+    assert object_code.code is payload
+    error_match = "str or bytes or bytearray" if expected_error is TypeError else "CUDA_ERROR_INVALID_IMAGE"
+    for _ in range(2):
+        with pytest.raises(expected_error, match=error_match):
+            object_code.get_kernel("missing_kernel")

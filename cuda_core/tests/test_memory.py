@@ -1,9 +1,16 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import concurrent.futures
 import ctypes
+import functools
+import gc
 import multiprocessing as mp
 import sys
+import textwrap
+import threading
+import warnings
+from contextlib import closing
 
 from cuda.bindings import driver
 
@@ -15,6 +22,7 @@ import platform
 import re
 
 import pytest
+from cuda_python_test_helpers.subprocess_runner import run_python_snippet
 from helpers import supports_ipc_mempool
 from helpers.buffers import (
     DummyDeviceMemoryResource,
@@ -29,19 +37,26 @@ from helpers.child_processes import child_timeout_sec, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.contexts import assert_no_cuda_warning, current_context_handle, no_current_context
 from helpers.memory import (
+    VMM_HANDLE_TYPE,
     create_managed_memory_resource_or_skip,
     create_pinned_memory_resource_or_xfail,
-    skip_if_managed_memory_unsupported,
+    skip_if_host_numa_pinned_memory_unsupported,
+    skip_if_managed_allocation_unsupported,
+    skip_if_managed_mempool_unsupported,
     skip_if_pinned_memory_unsupported,
 )
+from helpers.misc import run_in_threads
+from helpers.nanosleep_kernel import NanosleepKernel
 
 from cuda.core import (
     Buffer,
+    CUDAOutOfMemoryError,
     CUDAWarning,
     Device,
     DeviceMemoryResource,
     DeviceMemoryResourceOptions,
     GraphMemoryResource,
+    LaunchConfig,
     LegacyPinnedMemoryResource,
     ManagedBuffer,
     ManagedMemoryResource,
@@ -49,14 +64,19 @@ from cuda.core import (
     MemoryResource,
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
+    Program,
+    ProgramOptions,
+    StreamOptions,
+    VirtualMemoryBuffer,
     VirtualMemoryResource,
     VirtualMemoryResourceOptions,
+    launch,
 )
 from cuda.core._dlpack import DLDeviceType
 from cuda.core._memory._ipc import IPCBufferDescriptor
 from cuda.core._stream import default_stream
 from cuda.core._utils.cuda_utils import CUDAError, handle_return
-from cuda.core._utils.version import driver_version
+from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda.core.typing import (
     ManagedMemoryLocationType,
     VirtualMemoryAccessType,
@@ -66,7 +86,7 @@ from cuda.core.typing import (
     VirtualMemoryLocationType,
 )
 from cuda.core.utils import StridedMemoryView
-from cuda_python_test_helpers import IS_WINDOWS
+from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
 
 CHILD_TIMEOUT_SEC = child_timeout_sec()
 
@@ -129,6 +149,7 @@ def test_package_contents():
         "MemoryResource",
         "PinnedMemoryResource",
         "PinnedMemoryResourceOptions",
+        "VirtualMemoryBuffer",
         "VirtualMemoryResource",
         "VirtualMemoryResourceOptions",
     ]
@@ -149,9 +170,8 @@ def buffer_initialization(dummy_mr: MemoryResource):
     buffer.close()
 
 
-def test_buffer_initialization():
-    device = Device()
-    device.set_current()
+def test_buffer_initialization(init_cuda):
+    device = init_cuda
     buffer_initialization(DummyDeviceMemoryResource(device))
     buffer_initialization(DummyHostMemoryResource())
     buffer_initialization(DummyUnifiedMemoryResource(device))
@@ -168,10 +188,9 @@ def test_buffer_direct_init_forbidden():
 
 
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
-def test_buffer_context_manager_closes_on_exit():
+def test_buffer_context_manager_closes_on_exit(init_cuda):
     """``with buf`` yields the buffer, closes it on exit, and does not swallow inner exceptions."""
-    device = Device()
-    device.set_current()
+    device = init_cuda
     mr = DummyDeviceMemoryResource(device)
     buf = mr.allocate(size=64, stream=device.default_stream)
     with buf as entered:
@@ -187,10 +206,9 @@ def test_buffer_context_manager_closes_on_exit():
 
 
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
-def test_memory_resource_abstract_stubs():
+def test_memory_resource_abstract_stubs(init_cuda):
     """Every abstract MemoryResource member reports itself as unimplemented."""
-    device = Device()
-    device.set_current()
+    device = init_cuda
     mr = MemoryResource()
     stream = device.default_stream
     with pytest.raises(TypeError, match=r"^MemoryResource\.allocate must be implemented"):
@@ -228,9 +246,8 @@ def buffer_copy_to(dummy_mr: MemoryResource, device: Device, check=False):
     src_buffer.close()
 
 
-def test_buffer_copy_to():
-    device = Device()
-    device.set_current()
+def test_buffer_copy_to(init_cuda):
+    device = init_cuda
     buffer_copy_to(DummyDeviceMemoryResource(device), device)
     buffer_copy_to(DummyUnifiedMemoryResource(device), device)
     buffer_copy_to(DummyPinnedMemoryResource(device), device, check=True)
@@ -259,17 +276,15 @@ def buffer_copy_from(dummy_mr: MemoryResource, device, check=False):
     src_buffer.close()
 
 
-def test_buffer_copy_from():
-    device = Device()
-    device.set_current()
+def test_buffer_copy_from(init_cuda):
+    device = init_cuda
     buffer_copy_from(DummyDeviceMemoryResource(device), device)
     buffer_copy_from(DummyUnifiedMemoryResource(device), device)
     buffer_copy_from(DummyPinnedMemoryResource(device), device, check=True)
 
 
-def test_buffer_copy_to_size_mismatch_raises():
-    device = Device()
-    device.set_current()
+def test_buffer_copy_to_size_mismatch_raises(init_cuda):
+    device = init_cuda
     mr = DummyDeviceMemoryResource(device)
     stream = device.create_stream()
     src_buffer = mr.allocate(size=1024)
@@ -282,9 +297,8 @@ def test_buffer_copy_to_size_mismatch_raises():
     src_buffer.close()
 
 
-def test_buffer_copy_from_size_mismatch_raises():
-    device = Device()
-    device.set_current()
+def test_buffer_copy_from_size_mismatch_raises(init_cuda):
+    device = init_cuda
     mr = DummyDeviceMemoryResource(device)
     stream = device.create_stream()
     src_buffer = mr.allocate(size=1024)
@@ -332,7 +346,14 @@ def fill_env(request, init_cuda):
         mr = DummyUnifiedMemoryResource(device)
     else:
         mr = DummyPinnedMemoryResource(device)
-    return device, mr
+    try:
+        yield device, mr
+    finally:
+        # Defensive: drop the fixture-local MR reference promptly so the
+        # closed-by-dealloc object does not linger in this generator's frame.
+        # init_cuda's teardown also clears item.funcargs, so the test's own
+        # reference is released there regardless.
+        del mr
 
 
 _FILL_SIZE = 64  # Keep small; divisible by 1/2/4.
@@ -419,9 +440,8 @@ def buffer_close(dummy_mr: MemoryResource):
     assert buffer.memory_resource is None
 
 
-def test_buffer_close():
-    device = Device()
-    device.set_current()
+def test_buffer_close(init_cuda):
+    device = init_cuda
     buffer_close(DummyDeviceMemoryResource(device))
     buffer_close(DummyHostMemoryResource())
     buffer_close(DummyUnifiedMemoryResource(device))
@@ -440,7 +460,7 @@ def test_buffer_external_host():
 
 
 @pytest.mark.parametrize("change_device", [True, False])
-def test_buffer_external_device(change_device):
+def test_buffer_external_device(init_cuda, change_device):
     n = len(Device.get_all_devices())
     if n < 1:
         pytest.skip("No devices found")
@@ -464,7 +484,7 @@ def test_buffer_external_device(change_device):
 
 
 @pytest.mark.parametrize("change_device", [True, False])
-def test_buffer_external_pinned_alloc(change_device):
+def test_buffer_external_pinned_alloc(init_cuda, change_device):
     n = len(Device.get_all_devices())
     if n < 1:
         pytest.skip("No devices found")
@@ -626,9 +646,8 @@ def test_buffer_deallocation_stream_configuration_paths(configuration, destructi
 
 
 @pytest.mark.agent_authored(model="gpt-5.6")
-def test_set_deallocation_stream_rejects_none_and_closed_buffer():
-    device = Device()
-    device.set_current()
+def test_set_deallocation_stream_rejects_none_and_closed_buffer(init_cuda):
+    device = init_cuda
     stream = device.create_stream()
     mr = StubMemoryResource(device)
     buf = Buffer.from_handle(1, 1024, mr=mr, stream=stream)
@@ -766,15 +785,14 @@ def test_from_handle_stream_requires_mr(buffer_type):
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-4-6")
-def test_close_with_default_stream_requires_context():
+def test_close_with_default_stream_requires_context(init_cuda):
     """Buffer.close(stream=default_stream()) raises when no context is current.
 
     ``default_stream()`` has no bound context, so the close path must find
     a current context to anchor the free.  Without one it should raise rather
     than silently record an unusable stream handle.
     """
-    device = Device()
-    device.set_current()
+    device = init_cuda
     stream = device.create_stream()
     mr = StubMemoryResource(device)
     # Use a real stream at creation so _init succeeds without a current context later.
@@ -790,10 +808,9 @@ def test_close_with_default_stream_requires_context():
 
 @pytest.mark.agent_authored(model="cursor-grok-4.5")
 @pytest.mark.parametrize("buffer_type", [Buffer, ManagedBuffer])
-def test_from_handle_mr_default_stream_requires_context(buffer_type):
+def test_from_handle_mr_default_stream_requires_context(init_cuda, buffer_type):
     """Owning from_handle with the default stream needs a current context."""
-    device = Device()
-    device.set_current()
+    device = init_cuda
     mr = StubMemoryResource(device)
     with no_current_context():
         assert current_context_handle() == 0
@@ -873,10 +890,9 @@ def test_from_handle_host_only_mr_without_cuda_init(mr_cls):
 
 @pytest.mark.thread_unsafe(reason="records process-global warnings and mutates the context stack")
 @pytest.mark.agent_authored(model="gpt-5.6")
-def test_mr_deallocation_failure_warns():
+def test_mr_deallocation_failure_warns(init_cuda):
     """Destructor-path MR failures are contained and reported as CUDAWarning."""
-    device = Device()
-    device.set_current()
+    device = init_cuda
     FailingMR, _ = make_instrumented_memory_resource(deallocate_error=RuntimeError("expected deallocation failure"))
     buf = Buffer.from_handle(1, 1024, mr=FailingMR(device))
 
@@ -885,6 +901,29 @@ def test_mr_deallocation_failure_warns():
         match=r"mr\.deallocate\(0x[0-9a-f]+\) failed during Buffer destruction.*expected deallocation failure",
     ):
         buf.close()
+
+
+@pytest.mark.thread_unsafe(reason="records process-global warnings and mutates the context stack")
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_mr_deallocation_during_exception_keeps_the_exception(init_cuda):
+    """A Buffer released while an exception propagates leaves that exception in place.
+
+    The deleter calls ``mr.deallocate`` on the Python thread. It must start
+    with a clean error state and restore the pending exception afterwards.
+    Before the fix, reporting a failed ``deallocate`` cleared the pending
+    exception, and the caller returned an error with no exception set, which
+    Python reports as ``SystemError`` (found in review of #2917).
+    """
+    device = init_cuda
+    FailingMR, _ = make_instrumented_memory_resource(deallocate_error=RuntimeError("expected deallocation failure"))
+    mr = FailingMR(device)
+
+    def reject(buf):
+        raise TypeError("rejected")
+
+    with pytest.warns(CUDAWarning, match="expected deallocation failure"), pytest.raises(TypeError, match="rejected"):
+        # The temporary Buffer is released while TypeError propagates.
+        reject(Buffer.from_handle(1, 1024, mr=mr))
 
 
 @pytest.mark.thread_unsafe(reason="records process-global warnings and mutates the context stack")
@@ -1008,11 +1047,11 @@ def test_pool_buffer_deallocates_with_foreign_context(mempool_device_x2):
         alloc_dev.set_current()
 
 
-def test_memory_resource_and_owner_disallowed():
+def test_memory_resource_and_owner_disallowed(init_cuda):
     with pytest.raises(ValueError, match="cannot be both specified together"):
         a = (ctypes.c_byte * 20)()
         ptr = ctypes.addressof(a)
-        Buffer.from_handle(ptr, 20, mr=DummyDeviceMemoryResource(Device()), owner=a)
+        Buffer.from_handle(ptr, 20, mr=DummyDeviceMemoryResource(init_cuda), owner=a)
 
 
 def test_owner_close():
@@ -1026,9 +1065,8 @@ def test_owner_close():
     assert after == before
 
 
-def test_buffer_dunder_dlpack():
-    device = Device()
-    device.set_current()
+def test_buffer_dunder_dlpack(init_cuda):
+    device = init_cuda
     dummy_mr = DummyDeviceMemoryResource(device)
     buffer = dummy_mr.allocate(size=1024)
     capsule = buffer.__dlpack__()
@@ -1062,18 +1100,18 @@ def test_buffer_dunder_dlpack_device_success(DummyMR, expected):
     assert buffer.__dlpack_device__() == expected
 
 
-def test_buffer_dunder_dlpack_device_failure():
+def test_buffer_dunder_dlpack_device_failure(init_cuda):
     # avoids an error capturing the default stream with no context
-    Device().set_current()
+    # (init_cuda has already set a current context)
     dummy_mr = NullMemoryResource()
     buffer = dummy_mr.allocate(size=1024)
     with pytest.raises(BufferError, match=r"^buffer is neither device-accessible nor host-accessible$"):
         buffer.__dlpack_device__()
 
 
-def test_buffer_dlpack_failure_clean_up():
+def test_buffer_dlpack_failure_clean_up(init_cuda):
     # avoids an error capturing the default stream with no context
-    Device().set_current()
+    # (init_cuda has already set a current context)
     dummy_mr = NullMemoryResource()
     buffer = dummy_mr.allocate(size=1024)
     before = sys.getrefcount(buffer)
@@ -1086,11 +1124,10 @@ def test_buffer_dlpack_failure_clean_up():
     assert after == before
 
 
-def test_managed_buffer_dlpack_roundtrip_device_type():
+def test_managed_buffer_dlpack_roundtrip_device_type(init_cuda):
     """Verify that a managed Buffer round-trips through DLPack with kDLCUDAManaged."""
-    device = Device()
-    device.set_current()
-    skip_if_managed_memory_unsupported(device)
+    device = init_cuda
+    skip_if_managed_allocation_unsupported(device)
     mr = DummyUnifiedMemoryResource(device)
     buf = mr.allocate(size=1024)
 
@@ -1103,7 +1140,7 @@ def test_managed_buffer_dlpack_roundtrip_device_type():
     assert view.__dlpack_device__() == (int(DLDeviceType.kDLCUDAManaged), 0)
 
 
-def test_managed_memory_resource_buffer_dlpack_device_type():
+def test_managed_memory_resource_buffer_dlpack_device_type(init_cuda):
     """Verify that pool-allocated managed memory reports kDLCUDAManaged.
 
     Allocations from ManagedMemoryResource go through cuMemAllocFromPoolAsync
@@ -1112,25 +1149,44 @@ def test_managed_memory_resource_buffer_dlpack_device_type():
     managed via its memory resource so that DLPack consumers (e.g. CCCL's
     make_tma_descriptor) accept the buffer.
     """
-    device = Device()
-    device.set_current()
-    skip_if_managed_memory_unsupported(device)
-    mr = create_managed_memory_resource_or_skip(ManagedMemoryResourceOptions(preferred_location=device.device_id))
-    buf = mr.allocate(1024, stream=device.default_stream)
+    device = init_cuda
+    skip_if_managed_mempool_unsupported(device)
+    options = ManagedMemoryResourceOptions(preferred_location=device.device_id)
+    with closing(create_managed_memory_resource_or_skip(options)) as mr:
+        buf = mr.allocate(1024, stream=device.default_stream)
 
-    assert mr.is_managed
-    assert buf.is_managed
-    assert buf.__dlpack_device__() == (DLDeviceType.kDLCUDAManaged, 0)
+        assert mr.is_managed
+        assert buf.is_managed
+        assert buf.__dlpack_device__() == (DLDeviceType.kDLCUDAManaged, 0)
 
-    view = StridedMemoryView.from_any_interface(buf, stream_ptr=-1)
-    assert view.__dlpack_device__() == (int(DLDeviceType.kDLCUDAManaged), 0)
+        view = StridedMemoryView.from_any_interface(buf, stream_ptr=-1)
+        assert view.__dlpack_device__() == (int(DLDeviceType.kDLCUDAManaged), 0)
+        buf.close()
+        device.sync()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_managed_memory_resource_allocate_rejects_graph_builder(init_cuda):
+    device = init_cuda
+    skip_if_managed_mempool_unsupported(device)
+    mr = None
+    gb = None
+    try:
+        mr = create_managed_memory_resource_or_skip(ManagedMemoryResourceOptions(preferred_location=device.device_id))
+        gb = device.create_graph_builder()
+        with pytest.raises(TypeError, match="Only Stream is supported .*got GraphBuilder"):
+            mr.allocate(64, stream=gb)
+    finally:
+        if gb is not None:
+            gb.close()
+        if mr is not None:
+            mr.close()
 
 
 @pytest.mark.parametrize("mr_kind", ["device", "pinned"])
-def test_non_managed_resources_report_not_managed(mr_kind):
+def test_non_managed_resources_report_not_managed(init_cuda, mr_kind):
     """Non-managed memory resources must report is_managed=False."""
-    device = Device()
-    device.set_current()
+    device = init_cuda
     if not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
     if mr_kind == "device":
@@ -1149,18 +1205,16 @@ def test_non_managed_resources_report_not_managed(mr_kind):
 
 
 @pytest.mark.parametrize("use_device_object", [True, False])
-def test_device_memory_resource_initialization(use_device_object):
+def test_device_memory_resource_initialization(init_cuda, use_device_object):
     """Test that DeviceMemoryResource can be initialized successfully.
 
     This test verifies that the DeviceMemoryResource initializes properly,
     including the release threshold configuration for performance optimization.
     """
-    device = Device()
+    device = init_cuda
 
     if not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
-
-    device.set_current()
 
     # This should succeed and configure the memory pool release threshold.
     # The resource can be constructed from either a device or device ordinal.
@@ -1200,6 +1254,48 @@ def test_pinned_memory_resource_initialization(init_cuda):
     buffer.close()
 
 
+@thread_unsafe_on_windows
+@pytest.mark.human_reviewed
+@pytest.mark.parametrize("pool", ["current", "new", "new_numa"])
+def test_pinned_memory_resource_kernel_access(init_cuda, pool):
+    """A kernel on the current device reads and writes PinnedMemoryResource buffers (#3205)."""
+    device = init_cuda
+    skip_if_pinned_memory_unsupported(device)
+    if pool == "current":
+        options = None
+    elif pool == "new":
+        options = PinnedMemoryResourceOptions(max_size=POOL_SIZE)
+    else:
+        numa_id = device.properties.host_numa_id
+        if numa_id < 0 or not device.properties.host_numa_memory_pools_supported:
+            pytest.skip("Device does not support host NUMA memory pools")
+        options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, numa_id=numa_id)
+
+    code = r"""
+    extern "C" __global__ void double_plus_one(int* data, size_t n) {
+        size_t i = blockIdx.x * blockDim.x + threadIdx.x;
+        if (i < n) data[i] = data[i] * 2 + 1;
+    }
+    """
+    kernel = (
+        Program(code, "c++", ProgramOptions(arch=f"sm_{device.arch}")).compile("cubin").get_kernel("double_plus_one")
+    )
+
+    n = 1024
+    mr = create_pinned_memory_resource_or_xfail(options, xfail_device=device)
+    buffer = _allocate_pinned_buffer_or_xfail(mr, n * ctypes.sizeof(ctypes.c_int), device=device)
+    stream = device.default_stream
+    stream.sync()
+    data = (ctypes.c_int * n).from_address(int(buffer.handle))
+    data[:] = range(n)
+
+    launch(stream, LaunchConfig(grid=(n + 255) // 256, block=256), kernel, buffer, ctypes.c_size_t(n))
+    stream.sync()
+    assert data[:] == [2 * i + 1 for i in range(n)]
+    buffer.close()
+    mr.close()
+
+
 @pytest.mark.agent_authored(model="cursor-grok-4.5")
 def test_pinned_memory_resource_rejects_unsupported_host_pool(init_cuda):
     """allocate() must fail on devices without host memory pool support (see #2486)."""
@@ -1225,7 +1321,7 @@ def test_pinned_memory_resource_rejects_unsupported_host_pool(init_cuda):
 
 def test_managed_memory_resource_initialization(init_cuda):
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
 
@@ -1249,20 +1345,96 @@ def get_handle_type():
         return (("posix_fd", None),)
 
 
+MIB = 1024 * 1024
+
+
+def _vmm_device_or_skip():
+    device = Device()
+    device.set_current()
+    if not device.properties.virtual_memory_management_supported:
+        pytest.skip("Virtual memory management is not supported on this device")
+    return device
+
+
+def _vmm_resource(device, **options):
+    options.setdefault("handle_type", VMM_HANDLE_TYPE)
+    return VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(**options))
+
+
+def _vmm_fill(buf, value, *, offset=0, size=None):
+    """Write ``value`` to ``size`` bytes of ``buf`` at ``offset`` and wait for the write."""
+    size = buf.size - offset if size is None else size
+    handle_return(driver.cuMemsetD8(int(buf.handle) + offset, value, size))
+    handle_return(driver.cuCtxSynchronize())
+
+
+def _vmm_read(buf, offset, size):
+    """Copy ``size`` bytes of ``buf`` at ``offset`` to the host."""
+    host = (ctypes.c_ubyte * size)()
+    handle_return(driver.cuMemcpyDtoH(ctypes.addressof(host), int(buf.handle) + offset, size))
+    return bytes(host)
+
+
+def _vmm_assert_released(reservations):
+    """Assert that no mapping and no reservation remain for each ``(ptr, size)`` reservation.
+
+    Both queries ask the driver about one address, so no other process can
+    disturb them, unlike a device-wide free-memory count. A mapping lookup
+    fails once the range is unmapped, and freeing an address range fails once
+    it is no longer reserved. With every mapping gone and every buffer's own
+    reference released, the driver frees the physical memory.
+    """
+    for ptr, size in reservations:
+        status, handle = driver.cuMemRetainAllocationHandle(ptr)
+        if status == driver.CUresult.CUDA_SUCCESS:
+            handle_return(driver.cuMemRelease(handle))
+            pytest.fail(f"address {ptr:#x} is still mapped")
+        (status,) = driver.cuMemAddressFree(ptr, size)
+        assert status != driver.CUresult.CUDA_SUCCESS, f"range {ptr:#x}+{size:#x} was still reserved"
+
+
+def _vmm_reserve_at(addr, size):
+    """Reserve ``size`` bytes at ``addr``. Return the reservation, or None if the driver placed it elsewhere."""
+    ptr = handle_return(driver.cuMemAddressReserve(size, 0, addr, 0))
+    if int(ptr) != addr:
+        handle_return(driver.cuMemAddressFree(ptr, size))
+        return None
+    return ptr
+
+
+def _vmm_allocate_in_free_hole(device, size, extra):
+    """Allocate ``size`` bytes at the start of a free address range ``extra`` bytes longer.
+
+    Reserving and freeing a range finds free address space; a resource with
+    that address as its hint then places the buffer there, so the range right
+    after the buffer is known to be free. Sizes round up to the granularity.
+    Skips when the driver places the buffer elsewhere. Returns the resource
+    and the buffer.
+    """
+    probe = _vmm_resource(device).allocate(1)
+    gran = probe.size
+    probe.close()
+    size = -(-size // gran) * gran
+    total = size + -(-extra // gran) * gran
+    hole = handle_return(driver.cuMemAddressReserve(total, 0, 0, 0))
+    handle_return(driver.cuMemAddressFree(hole, total))
+    mr = _vmm_resource(device, addr_hint=int(hole))
+    buf = mr.allocate(size)
+    if int(buf.handle) != int(hole):
+        buf.close()
+        pytest.skip("the driver did not place the allocation at the requested address")
+    return mr, buf
+
+
 @pytest.mark.parametrize("use_device_object", [True, False])
 @pytest.mark.parametrize("handle_type", get_handle_type())
-def test_vmm_allocator_basic_allocation(use_device_object, handle_type):
+def test_vmm_allocator_basic_allocation(init_cuda, use_device_object, handle_type):
     """Test basic VMM allocation functionality.
 
     This test verifies that VirtualMemoryResource can allocate memory
     using CUDA VMM APIs with default configuration.
     """
-    device = Device()
-    device.set_current()
-
-    # Skip if virtual memory management is not supported
-    if not device.properties.virtual_memory_management_supported:
-        pytest.skip("Virtual memory management is not supported on this device")
+    device = _vmm_device_or_skip()
 
     handle_type, security_attribute = handle_type  # unpack
     options = VirtualMemoryResourceOptions(handle_type=handle_type)
@@ -1276,12 +1448,16 @@ def test_vmm_allocator_basic_allocation(use_device_object, handle_type):
     except NotImplementedError:
         assert handle_type == "win32"
         return
+    assert isinstance(buffer, VirtualMemoryBuffer)
     assert buffer.size >= 4096  # May be aligned up
     assert buffer.device_id == device.device_id
     assert buffer.memory_resource == vmm_mr
+    # POSIX file descriptors can be shared; Win32 KMT handles have no transport.
+    assert vmm_mr.is_ipc_enabled is (handle_type == "posix_fd")
 
     # Test deallocation
     buffer.close()
+    assert buffer.size == 0
 
     # Test multiple allocations
     buffers = []
@@ -1295,19 +1471,18 @@ def test_vmm_allocator_basic_allocation(use_device_object, handle_type):
         buf.close()
 
 
-def test_vmm_allocator_policy_configuration():
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.skipif(
+    IS_WSL, reason="GPUDirect RDMA is not supported on WSL, but some drivers report the capability there"
+)
+def test_vmm_allocator_policy_configuration(init_cuda):
     """Test VMM allocator with different policy configurations.
 
-    This test verifies that VirtualMemoryResource can be configured
-    with different allocation policies and that the configuration affects
-    the allocation behavior.
+    The resource applies its configuration to every allocation. A
+    configuration passed to ``modify_allocation`` applies to the chunk that
+    call adds, and the resource keeps its own (#2909).
     """
-    device = Device()
-    device.set_current()
-
-    # Skip if virtual memory management is not supported
-    if not device.properties.virtual_memory_management_supported:
-        pytest.skip("Virtual memory management is not supported on this device")
+    device = _vmm_device_or_skip()
 
     # Skip if GPU Direct RDMA is not supported
     if not device.properties.gpu_direct_rdma_supported:
@@ -1343,47 +1518,63 @@ def test_vmm_allocator_policy_configuration():
     assert buffer.size >= 8192
     assert buffer.device_id == device.device_id
 
-    # Test policy modification
+    # A read-only configuration for the chunk the grow adds.
     new_config = VirtualMemoryResourceOptions(
         allocation_type="pinned",
         location_type="device",
         granularity="recommended",
         gpu_direct_rdma=False,
-        handle_type="posix_fd" if not IS_WINDOWS else "win32_kmt",
+        handle_type=VMM_HANDLE_TYPE,
         peers=(),
         self_access="r",  # Read-only access
         peer_access="r",
     )
 
-    # Modify allocation policy
     try:
-        modified_buffer = vmm_mr.modify_allocation(buffer, 16384, config=new_config)
+        grown = vmm_mr.modify_allocation(buffer, buffer.size + 8192, config=new_config)
     except CUDAError as exc:
         msg = str(exc)
         if "CUDA_ERROR_UNKNOWN" in msg:
             pytest.xfail("TODO(#1300): Known to fail already with CTK 13.0 (Windows)")
         raise
-    assert modified_buffer.size >= 16384
-    assert vmm_mr.config == new_config
-    assert vmm_mr.config.self_access == "r"
+    assert grown.size >= buffer.size + 8192
+    # The resource keeps its own configuration.
+    assert vmm_mr.config == custom_config
+    # The chunk the input already mapped keeps read-write access; the chunk
+    # the grow added has the read-only access the per-call configuration asked for.
+    location = driver.CUmemLocation()
+    location.type = driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE
+    location.id = device.device_id
+    access = driver.CUmemAccess_flags
+    assert (
+        handle_return(driver.cuMemGetAccess(location, int(grown.handle))) == access.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
+    )
+    assert (
+        handle_return(driver.cuMemGetAccess(location, int(grown.handle) + buffer.size))
+        == access.CU_MEM_ACCESS_FLAGS_PROT_READ
+    )
+    _vmm_fill(grown, 0x42, size=buffer.size)
+    assert _vmm_read(grown, 0, 16) == bytes([0x42]) * 16
+    assert len(_vmm_read(grown, buffer.size, 16)) == 16
+    # A later allocation uses the resource's configuration, which is writable.
+    later = vmm_mr.allocate(4096)
+    _vmm_fill(later, 0x24)
 
     # Clean up
-    modified_buffer.close()
+    later.close()
+    buffer.close()
+    grown.close()
 
 
+@pytest.mark.agent_authored(model="claude-fable-5-1")
 @pytest.mark.parametrize("handle_type", get_handle_type())
-def test_vmm_allocator_grow_allocation(handle_type):
+def test_vmm_allocator_grow_allocation(init_cuda, handle_type):
     """Test VMM allocator's ability to grow existing allocations.
 
-    This test verifies that VirtualMemoryResource can grow existing
-    allocations while preserving the base pointer when possible.
+    ``modify_allocation`` returns a new buffer that aliases the input, which
+    stays open. A request the buffer already covers returns the buffer itself.
     """
-    device = Device()
-    device.set_current()
-
-    # Skip if virtual memory management is not supported (we need it for VMM)
-    if not device.properties.virtual_memory_management_supported:
-        pytest.skip("Virtual memory management is not supported on this device")
+    device = _vmm_device_or_skip()
 
     handle_type, security_attribute = handle_type  # unpack
     options = VirtualMemoryResourceOptions(handle_type=handle_type)
@@ -1391,154 +1582,671 @@ def test_vmm_allocator_grow_allocation(handle_type):
 
     # Create initial allocation
     try:
-        buffer = vmm_mr.allocate(2 * 1024 * 1024)
+        buffer = vmm_mr.allocate(2 * MIB)
     except NotImplementedError:
         assert handle_type == "win32"
         return
     original_size = buffer.size
 
     # Grow the allocation
-    grown_buffer = vmm_mr.modify_allocation(buffer, 4 * 1024 * 1024)
+    grown_buffer = vmm_mr.modify_allocation(buffer, 4 * MIB)
 
     # Verify growth
-    assert grown_buffer.size >= 4 * 1024 * 1024
+    assert grown_buffer is not buffer
+    assert grown_buffer.size >= 4 * MIB
     assert grown_buffer.size > original_size
-    # Because of the slow path, the pointer may change
-    # We cannot assert that the new pointer is the same,
-    # but we can assert that a new pointer was assigned
-    assert grown_buffer.handle is not None
+    # The input stays open, at its old size and address.
+    assert buffer.size == original_size
+    assert int(buffer.handle) != 0
 
-    # Test growing to same size (should return original buffer)
-    same_buffer = vmm_mr.modify_allocation(grown_buffer, 4 * 1024 * 1024)
-    assert same_buffer.size == grown_buffer.size
-
-    # Test growing to smaller size (should return original buffer)
-    smaller_buffer = vmm_mr.modify_allocation(grown_buffer, 2 * 1024 * 1024)
-    assert smaller_buffer.size == grown_buffer.size
+    # Requests the buffer already covers return a full alias, never the buffer
+    # itself, so closing the result never closes the input.
+    same = vmm_mr.modify_allocation(grown_buffer, 4 * MIB)
+    smaller = vmm_mr.modify_allocation(grown_buffer, 2 * MIB)
+    assert same is not grown_buffer and smaller is not grown_buffer
+    assert same.size == smaller.size == grown_buffer.size
+    assert int(same.handle) == int(smaller.handle) == int(grown_buffer.handle)
+    same.close()
+    smaller.close()
+    _vmm_fill(grown_buffer, 0x11)  # the input is still mapped
 
     # Clean up
+    buffer.close()
     grown_buffer.close()
 
 
-def test_vmm_allocator_grow_allocation_fast_path(init_cuda, monkeypatch):
-    """Exercise the VMM grow fast path with mocked driver calls.
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_grow_in_place_keeps_pointer(init_cuda):
+    """With free address space after the buffer, a grow extends it in place and keeps the pointer."""
+    device = _vmm_device_or_skip()
+    mr, buf = _vmm_allocate_in_free_hole(device, 2 * MIB, 4 * MIB)
+    size = buf.size
+    grown = mr.modify_allocation(buf, 2 * size)
+    if int(grown.handle) != int(buf.handle):
+        grown.close()
+        buf.close()
+        pytest.skip("the driver did not grant the adjacent address range")
+    assert grown.size == 2 * size
+    _vmm_fill(grown, 0x10)
+    assert _vmm_read(buf, 0, size) == bytes([0x10]) * size
+    buf.close()
+    grown.close()
 
-    The real driver usually rejects the adjacent reservation that reaches this
-    path, so the test supplies that precondition by construction and verifies
-    the successful commit bookkeeping.
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_grow_preserves_contents_and_aliases_input(init_cuda):
+    """A grown buffer sees the input's contents, and a write through either buffer is visible through the other."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    buf = mr.allocate(2 * MIB)
+    size = buf.size
+    _vmm_fill(buf, 0xAB)
+
+    grown = mr.modify_allocation(buf, size + 2 * MIB)
+    assert isinstance(grown, VirtualMemoryBuffer)
+    assert grown.size == 2 * size
+    assert _vmm_read(grown, 0, size) == bytes([0xAB]) * size
+
+    _vmm_fill(grown, 0xCD, size=size)
+    assert _vmm_read(buf, 0, size) == bytes([0xCD]) * size
+    _vmm_fill(grown, 0xEF, offset=size)
+    assert _vmm_read(grown, size, size) == bytes([0xEF]) * size
+
+    # Closing the input first leaves the result usable.
+    buf.close()
+    assert _vmm_read(grown, 0, 16) == bytes([0xCD]) * 16
+    grown.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+def test_vmm_grow_moves_when_adjacent_range_is_taken(init_cuda):
+    """When the address range after the buffer is taken, the grow maps the existing memory at a new address.
+
+    Neither the grow nor the closes emit a warning (#2877).
+    """
+    device = _vmm_device_or_skip()
+    mr, buf = _vmm_allocate_in_free_hole(device, 2 * MIB, 4 * MIB)
+    size = buf.size
+    _vmm_fill(buf, 0x5A)
+
+    decoy = _vmm_reserve_at(int(buf.handle) + size, size)
+    if decoy is None:
+        buf.close()
+        pytest.skip("the driver did not grant a reservation right after the buffer")
+    with assert_no_cuda_warning():
+        try:
+            grown = mr.modify_allocation(buf, 2 * size)
+        finally:
+            handle_return(driver.cuMemAddressFree(decoy, size))
+
+        # The range after the buffer was taken, so the grow had to move.
+        assert int(grown.handle) != int(buf.handle)
+        assert grown.size == 2 * size
+        assert _vmm_read(grown, 0, size) == bytes([0x5A]) * size
+        _vmm_fill(buf, 0x3C)
+        assert _vmm_read(grown, 0, size) == bytes([0x3C]) * size
+
+        # Closing the result first leaves the input usable.
+        grown.close()
+        assert _vmm_read(buf, 0, 16) == bytes([0x3C]) * 16
+        buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+def test_vmm_unaligned_and_repeated_grow_close_cleanly(init_cuda):
+    """An unaligned request rounds up to the granularity (#2907), a grown buffer
+    grows again (#2908), and every alias closes without a warning."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    with assert_no_cuda_warning():
+        buf = mr.allocate(1)
+        gran = buf.size
+        assert gran >= 1
+
+        second = mr.modify_allocation(buf, gran + 1)
+        assert second.size == 2 * gran
+        third = mr.modify_allocation(second, 3 * gran)
+        assert third.size == 3 * gran
+
+        # A second grow of the input builds its own result. The input's range
+        # is immutable, so this grow cannot reuse the chunk ``second`` added.
+        alias = mr.modify_allocation(buf, 2 * gran)
+        assert alias is not buf
+        assert alias.size == 2 * gran
+
+        # Every buffer maps the first chunk.
+        _vmm_fill(third, 0x77)
+        assert _vmm_read(alias, 0, gran) == bytes([0x77]) * gran
+
+        third.close()
+        buf.close()
+        alias.close()
+        second.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="spawns worker threads that grow shared buffers")
+def test_vmm_concurrent_grows_of_aliased_buffers_are_memory_safe(init_cuda):
+    """Growing and closing aliases of one buffer from several threads never crashes.
+
+    Reduced from the reproduction on PR #2917. A range is immutable, so a grow
+    reads the input's range and builds a new one, and ``modify_allocation``
+    never returns its input, so closing a result never closes a buffer another
+    thread is using. Which grow extends in place and which one moves depends on
+    the address space the driver has free, as for one thread; the process must
+    survive and every buffer must close cleanly.
+    """
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    nthreads = 4
+
+    def work(buf, i, gate):
+        gate.wait()
+        for j in range(6):
+            mr.modify_allocation(buf, (i * 8 + j + 2) * 2 * MIB).close()
+
+    with assert_no_cuda_warning():
+        for _ in range(8):
+            root = mr.allocate(2 * MIB)
+            alias = mr.modify_allocation(root, 8 * MIB)
+            gate = threading.Barrier(nthreads)
+            targets = [functools.partial(work, root if i % 2 else alias, i, gate) for i in range(nthreads)]
+            # A failure or timeout leaves the buffers open: a stuck thread may still use them.
+            run_in_threads(targets, barrier=gate, timeout=CHILD_TIMEOUT_SEC)
+            alias.close()
+            root.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_modify_allocation_rejects_foreign_or_closed_buffers(init_cuda):
+    """modify_allocation accepts only open buffers this resource returned."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    other_mr = _vmm_resource(device)
+    foreign = DummyDeviceMemoryResource(device).allocate(64)
+    sibling = other_mr.allocate(4096)
+    closed = mr.allocate(4096)
+    closed.close()
+    try:
+        with pytest.raises(TypeError):
+            mr.modify_allocation(foreign, 4096)
+        with pytest.raises(TypeError):
+            mr.modify_allocation(sibling, 8192)
+        with pytest.raises(RuntimeError, match="closed"):
+            mr.modify_allocation(closed, 8192)
+    finally:
+        foreign.close()
+        sibling.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_modify_allocation_validates_per_call_config(init_cuda):
+    """A per-call config passes the constructor's option checks and must keep the resource's location."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    buf = mr.allocate(4096)
+    ptr, size = int(buf.handle), buf.size
+    try:
+        with pytest.raises(ValueError, match="location_type"):
+            mr.modify_allocation(
+                buf, 2 * size, config=VirtualMemoryResourceOptions(location_type="host", handle_type=None)
+            )
+        if not device.properties.gpu_direct_rdma_supported:
+            with pytest.raises(RuntimeError, match="GPU Direct RDMA"):
+                mr.modify_allocation(
+                    buf,
+                    2 * size,
+                    config=VirtualMemoryResourceOptions(handle_type=VMM_HANDLE_TYPE, gpu_direct_rdma=True),
+                )
+        # The rejected requests leave the buffer untouched.
+        assert int(buf.handle) == ptr
+        assert buf.size == size
+    finally:
+        buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_host_modify_allocation_rejects_exportable_handle_type(init_cuda):
+    """On a host-located resource, a per-call config with an exportable handle type is rejected before any driver call."""
+    device = Device()
+    if not device.properties.host_virtual_memory_management_supported:
+        pytest.skip("Host virtual memory management is not supported on this device")
+    mr = VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(location_type="host", handle_type=None))
+    buf = mr.allocate(4096)
+    try:
+        with pytest.raises(ValueError, match="handle_type=None"):
+            mr.modify_allocation(
+                buf,
+                2 * buf.size,
+                config=VirtualMemoryResourceOptions(location_type="host", handle_type=VirtualMemoryHandleType.POSIX_FD),
+            )
+    finally:
+        buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+def test_vmm_allocate_zero_size(init_cuda):
+    """allocate(0) returns an empty buffer without a driver call; a grow of it inherits its stream."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    s = device.create_stream()
+    try:
+        buf = mr.allocate(0, stream=s)
+        assert isinstance(buf, VirtualMemoryBuffer)
+        assert buf.size == 0
+        assert int(buf.handle) == 0
+        grown = mr.modify_allocation(buf, 4096)
+        assert grown.size >= 4096
+        # The grown buffer's deallocation is ordered on the stream passed to
+        # allocate(0): its close waits for the work queued there. The sleep
+        # kernel does not touch the buffer, so a missing wait fails the event
+        # check instead of faulting. The close is wrapped so a skipped sync
+        # surfaces as a CUDAWarning instead of a bare event-check failure.
+        NanosleepKernel(device, sleep_duration_ms=200).launch(s)
+        done = s.record()
+        with assert_no_cuda_warning():
+            grown.close()
+        assert done.is_done
+        buf.close()
+    finally:
+        s.sync()
+        s.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_allocate_without_access_descriptors(init_cuda):
+    """self_access=None with no peers creates and maps memory; no access call is made."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device, self_access=None)
+    buf = mr.allocate(4096)
+    assert buf.size >= 4096
+    grown = mr.modify_allocation(buf, 2 * buf.size)
+    grown.close()
+    buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_close_on_capturing_stream_raises(init_cuda):
+    """An explicit close on a capturing stream raises and leaves the buffer open."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    buf = mr.allocate(4096)
+    gb = device.create_graph_builder().begin_building()
+    try:
+        with pytest.raises(RuntimeError, match="capturing stream"):
+            buf.close(gb)
+    finally:
+        gb.end_building()
+        gb.close()
+    assert int(buf.handle) != 0
+    buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+@pytest.mark.parametrize("close_input_first", [True, False])
+def test_vmm_close_synchronizes_recorded_streams(init_cuda, close_input_first):
+    """The closes that unmap wait for the work queued on every recorded stream (#2886).
+
+    A sleep kernel holds each stream. Whether the grow shared the range (one
+    close synchronizes both streams) or moved it (each close synchronizes its
+    own stream), both streams must be idle once both buffers are closed. The
+    kernels do not touch the buffers, so a missing wait fails the event checks
+    instead of faulting.
+    """
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    sleeper = NanosleepKernel(device, sleep_duration_ms=200)
+    s1 = device.create_stream()
+    s2 = device.create_stream()
+    try:
+        buf = mr.allocate(8 * MIB, stream=s1)
+        grown = mr.modify_allocation(buf, 2 * buf.size)
+        grown.set_deallocation_stream(s2)
+        first, second = (buf, grown) if close_input_first else (grown, buf)
+        with assert_no_cuda_warning():
+            sleeper.launch(s1)
+            done1 = s1.record()
+            sleeper.launch(s2)
+            done2 = s2.record()
+            first.close()
+            second.close()
+        assert done1.is_done
+        assert done2.is_done
+    finally:
+        s1.sync()
+        s2.sync()
+        s1.close()
+        s2.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+def test_vmm_deallocate_frees_wrapped_pointer(init_cuda):
+    """deallocate() unmaps and frees one reservation wrapped with Buffer.from_handle."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    prop = driver.CUmemAllocationProp()
+    prop.type = driver.CUmemAllocationType.CU_MEM_ALLOCATION_TYPE_PINNED
+    prop.location.type = driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE
+    prop.location.id = device.device_id
+    # The helper returns a plain int; the CUDA 13.0 bindings' struct setter
+    # accepts only the enum.
+    prop.requestedHandleTypes = driver.CUmemAllocationHandleType(
+        VirtualMemoryResourceOptions._handle_type_to_driver(VMM_HANDLE_TYPE)
+    )
+    size = handle_return(
+        driver.cuMemGetAllocationGranularity(
+            prop, driver.CUmemAllocationGranularity_flags.CU_MEM_ALLOC_GRANULARITY_RECOMMENDED
+        )
+    )
+    desc = driver.CUmemAccessDesc()
+    desc.location.type = prop.location.type
+    desc.location.id = prop.location.id
+    desc.flags = driver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
+
+    handle = handle_return(driver.cuMemCreate(size, prop, 0))
+    ptr = handle_return(driver.cuMemAddressReserve(size, 0, 0, 0))
+    handle_return(driver.cuMemMap(ptr, size, 0, handle, 0))
+    handle_return(driver.cuMemSetAccess(ptr, size, [desc], 1))
+    handle_return(driver.cuMemRelease(handle))  # the mapping keeps the memory alive
+
+    buf = Buffer.from_handle(ptr=int(ptr), size=size, mr=mr)
+    _vmm_fill(buf, 0x11)
+    with assert_no_cuda_warning():
+        buf.close()
+    _vmm_assert_released([(int(ptr), size)])
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_vmm_modify_allocation_rejects_non_buffer(init_cuda):
+    """``modify_allocation`` rejects inputs that are not Buffer objects."""
+    mr = _vmm_resource(_vmm_device_or_skip())
+    with pytest.raises(TypeError, match=r"Argument 'buf' has incorrect type .*Buffer, got object"):
+        mr.modify_allocation(object(), 4096)
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_vmm_modify_allocation_rejects_non_vmm_buffer(init_cuda):
+    """modify_allocation rejects non-VMM Buffers without closing them."""
+    mr = _vmm_resource(_vmm_device_or_skip())
+    stream = init_cuda.create_stream()
+    try:
+        buf = init_cuda.memory_resource.allocate(64, stream=stream)
+        try:
+            assert isinstance(buf, Buffer)
+            assert not isinstance(buf, VirtualMemoryBuffer)
+            with pytest.raises(TypeError, match="buf must be a VirtualMemoryBuffer"):
+                mr.modify_allocation(buf, 4096)
+            assert not buf.is_closed
+        finally:
+            buf.close(stream=stream)
+            stream.sync()
+    finally:
+        stream.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_buffers_alive_at_shutdown_are_freed_quietly(init_cuda):
+    """Buffers still referenced at interpreter exit are freed without a warning or an error."""
+    device = _vmm_device_or_skip()
+    code = textwrap.dedent(
+        f"""
+        import warnings
+
+        from cuda.core import CUDAWarning, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
+
+        warnings.simplefilter("error", CUDAWarning)
+        dev = Device({device.device_id})
+        dev.set_current()
+        mr = VirtualMemoryResource(dev, config=VirtualMemoryResourceOptions(handle_type={VMM_HANDLE_TYPE!r}))
+        keep = [mr.allocate(4096)]
+        keep.append(mr.modify_allocation(keep[0], 2 * keep[0].size))
+        """
+    )
+    # The runner starts the child in an empty directory, so the installed
+    # package is imported rather than the source tree the test runs from.
+    result = run_python_snippet(code, timeout=CHILD_TIMEOUT_SEC)
+    assert result.stderr == ""
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param({"addr_align": 3}, id="invalid-alignment"),
+        pytest.param({"peers": (-1,)}, id="invalid-peer"),
+    ],
+)
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_failed_vmm_allocation_does_not_block_another_resource(init_cuda, options):
+    """A failed allocation leaves its config unchanged and another VMM resource usable."""
+    device = _vmm_device_or_skip()
+    invalid_resource = _vmm_resource(device, **options)
+    error_match = "CUDA_ERROR_INVALID_VALUE" if "addr_align" in options else r"CUDA_ERROR_INVALID_(VALUE|DEVICE)"
+    with assert_no_cuda_warning(), pytest.raises(CUDAError, match=error_match):
+        invalid_resource.allocate(4096)
+    for name, value in options.items():
+        assert getattr(invalid_resource.config, name) == value
+
+    # Use a separate resource with valid options; the invalid configuration is unchanged.
+    resource = _vmm_resource(device)
+    buffer = resource.allocate(4096)
+    ptr, size = int(buffer.handle), buffer.size
+    try:
+        _vmm_fill(buffer, 0x5C)
+        assert _vmm_read(buffer, 0, 16) == bytes([0x5C]) * 16
+    finally:
+        with assert_no_cuda_warning():
+            buffer.close()
+    _vmm_assert_released([(ptr, size)])
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+def test_vmm_failed_grow_leaves_input_intact(init_cuda):
+    """A grow the driver rejects raises, unwinds what it created, and leaves the input untouched (#2345)."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    buf = mr.allocate(4096)
+    _vmm_fill(buf, 0x5C)
+    ptr, size = int(buf.handle), buf.size
+    # No address space of this size exists: the adjacent probe fails, and so
+    # does the reservation for the move. Nothing may be freed by hand.
+    with assert_no_cuda_warning(), pytest.raises(CUDAError):
+        mr.modify_allocation(buf, 1 << 62)
+    assert int(buf.handle) == ptr
+    assert buf.size == size
+    assert _vmm_read(buf, 0, 16) == bytes([0x5C]) * 16
+    with assert_no_cuda_warning():
+        buf.close()
+    _vmm_assert_released([(ptr, size)])
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_size_rounding_overflow_raises(init_cuda):
+    """A size whose rounding to the granularity does not fit in size_t raises instead of wrapping.
+
+    Without the check the rounded size wraps to zero: ``allocate`` would ask the
+    driver for zero bytes, and ``modify_allocation`` would treat the request as
+    already covered and return the input buffer.
+    """
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    too_large = 2**64 - 1
+    with pytest.raises(OverflowError):
+        mr.allocate(too_large)
+    buf = mr.allocate(4096)
+    try:
+        with pytest.raises(OverflowError):
+            mr.modify_allocation(buf, too_large)
+        assert buf.size >= 4096
+    finally:
+        buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+@pytest.mark.parametrize("mode", ["global", "thread_local"])
+def test_vmm_close_during_unrelated_capture_keeps_capture_valid(init_cuda, mode):
+    """Closing a buffer synchronizes its stream without invalidating a capture on another stream.
+
+    The driver treats cuStreamSynchronize as unsafe while a global-mode capture
+    is active anywhere, or a thread-local capture is active on this thread; the
+    range deleter runs the sync in relaxed mode so the unrelated capture
+    survives and end_building succeeds.
+    """
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    s = device.create_stream()
+    buf = mr.allocate(4096, stream=s)
+    gb = device.create_graph_builder().begin_building(mode=mode)
+    try:
+        with assert_no_cuda_warning():
+            buf.close()
+    finally:
+        # Raises if the close invalidated the capture.
+        gb.end_building()
+        gb.close()
+        s.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+def test_vmm_release_from_gc_on_capturing_stream_reports_and_unmaps(init_cuda):
+    """A release from garbage collection while the recorded stream is capturing warns once and unmaps.
+
+    Only an explicit close can raise; garbage collection skips the sync,
+    reports it, unmaps the range, and leaves the capture intact.
+    """
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    buf = mr.allocate(4096)
+    ptr, size = int(buf.handle), buf.size
+    gb = device.create_graph_builder().begin_building()
+    try:
+        buf.set_deallocation_stream(gb)
+        with warnings.catch_warnings(record=True) as records:
+            warnings.simplefilter("always", CUDAWarning)
+            del buf
+            gc.collect()
+        reports = [str(r.message) for r in records if issubclass(r.category, CUDAWarning)]
+        assert len(reports) == 1 and "capturing" in reports[0], reports
+    finally:
+        gb.end_building()
+        gb.close()
+    _vmm_assert_released([(ptr, size)])
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+def test_vmm_release_on_default_stream_during_blocking_capture_reports_and_unmaps(init_cuda):
+    """A release ordered on the default stream while a blocking stream in its context is capturing warns once and unmaps.
+
+    ``allocate()`` without a stream records the legacy default stream. While a
+    blocking stream in the same context is capturing, the driver reports any
+    legacy-stream operation as an implicit capture dependency, and a
+    synchronization would invalidate the capture. The release skips the
+    synchronization, reports it, unmaps the range, and leaves the capture
+    intact. Streams from ``Device.create_stream()`` are non-blocking by default
+    and never interact with the legacy stream, so this needs a blocking one.
+    """
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    buf = mr.allocate(4096)
+    ptr, size = int(buf.handle), buf.size
+    blocking = device.create_stream(options=StreamOptions(nonblocking=False))
+    gb = blocking.create_graph_builder().begin_building()
+    try:
+        with warnings.catch_warnings(record=True) as records:
+            warnings.simplefilter("always", CUDAWarning)
+            buf.close()
+        reports = [str(r.message) for r in records if issubclass(r.category, CUDAWarning)]
+        assert len(reports) == 1 and "legacy stream" in reports[0], reports
+    finally:
+        # Raises if the release invalidated the capture.
+        gb.end_building()
+        gb.close()
+        blocking.close()
+    _vmm_assert_released([(ptr, size)])
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_vmm_close_without_stream_argument_on_capturing_stream_raises(init_cuda):
+    """close() with no argument checks the recorded deallocation stream and refuses to close during its capture."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    buf = mr.allocate(4096)
+    gb = device.create_graph_builder().begin_building()
+    try:
+        buf.set_deallocation_stream(gb)
+        with pytest.raises(RuntimeError, match="capturing stream"):
+            buf.close()
+    finally:
+        gb.end_building()
+        gb.close()
+    assert int(buf.handle) != 0
+    buf.close()
+
+
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.parametrize("mode", ["allocate", "grow", "grow_moved"])
+def test_vmm_allocate_close_does_not_leak(init_cuda, mode):
+    """Closing every buffer of a range unmaps it and frees each reservation, with no teardown failure.
+
+    Each mode closes the buffers and then asks the driver about the exact
+    addresses the range used, instead of comparing a device-wide free-memory
+    count that other processes can move.
     """
     device = Device()
     if not device.properties.virtual_memory_management_supported:
         pytest.skip("Virtual memory management is not supported on this device")
 
-    vmm_mr = VirtualMemoryResource(
-        device,
-        config=VirtualMemoryResourceOptions(handle_type="win32_kmt" if IS_WINDOWS else "posix_fd"),
-    )
+    mr = _vmm_resource(device)
+    if mode == "grow_moved":
+        # Place a 2 MiB buffer at the start of a free hole and take the range
+        # right after it, so the grow has to move. The driver honors this
+        # placement for 2 MiB where it declined 8 MiB on Linux.
+        mr, buf = _vmm_allocate_in_free_hole(device, 2 * MIB, 4 * MIB)
+        decoy = _vmm_reserve_at(int(buf.handle) + buf.size, buf.size)
+        if decoy is None:
+            buf.close()
+            pytest.skip("the driver did not grant a reservation right after the buffer")
+        buffers = [buf]
+        try:
+            buffers.append(mr.modify_allocation(buf, 2 * buf.size))
+        finally:
+            handle_return(driver.cuMemAddressFree(decoy, buf.size))
+        assert int(buffers[1].handle) != int(buf.handle)
+    else:
+        buf = mr.allocate(8 * MIB)
+        buffers = [buf]
+        if mode == "grow":
+            buffers.append(mr.modify_allocation(buf, 2 * buf.size))
 
-    # Build the prop the same shape modify_allocation does, so the helper's
-    # cuMemCreate / _build_access_descriptors path sees production-like input.
-    prop = driver.CUmemAllocationProp()
-    prop.type = driver.CUmemAllocationType.CU_MEM_ALLOCATION_TYPE_PINNED
-    prop.location.type = driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE
-    prop.location.id = device.device_id
+    # The reservations the range holds: one per allocate, and one more per grow.
+    base, size = int(buf.handle), buf.size
+    reservations = [(base, size)]
+    if len(buffers) > 1:
+        grown = buffers[1]
+        if int(grown.handle) == base:
+            # Grew in place: a second reservation right after the first.
+            reservations.append((base + size, grown.size - size))
+        else:
+            reservations.append((int(grown.handle), grown.size))
 
-    SUCCESS = driver.CUresult.CUDA_SUCCESS
-    NEW_HANDLE = 0xBEEF
-    calls = []
-
-    def fake_create(size, p, flags):
-        calls.append(("create", size))
-        return (SUCCESS, NEW_HANDLE)
-
-    def fake_map(ptr, size, offset, handle, flags):
-        calls.append(("map", ptr, size, handle))
-        return (SUCCESS,)
-
-    def fake_set_access(ptr, size, descs, count):
-        calls.append(("set_access", ptr, size, count))
-        return (SUCCESS,)
-
-    # Cleanup entry points. Release runs on commit; unmap and address free
-    # remain rollback-only.
-    def fake_unmap(ptr, size):
-        calls.append(("unmap", ptr, size))
-        return (SUCCESS,)
-
-    def fake_release(handle):
-        calls.append(("release", handle))
-        return (SUCCESS,)
-
-    def fake_addr_free(ptr, size):
-        calls.append(("addr_free", ptr, size))
-        return (SUCCESS,)
-
-    monkeypatch.setattr(driver, "cuMemCreate", fake_create)
-    monkeypatch.setattr(driver, "cuMemMap", fake_map)
-    monkeypatch.setattr(driver, "cuMemSetAccess", fake_set_access)
-    monkeypatch.setattr(driver, "cuMemUnmap", fake_unmap)
-    monkeypatch.setattr(driver, "cuMemRelease", fake_release)
-    monkeypatch.setattr(driver, "cuMemAddressFree", fake_addr_free)
-
-    # A real Buffer carries C++-owned handle state we must not fabricate; the
-    # helper only reads and writes buf._size, so a light stand-in suffices.
-    class FakeBuffer:
-        def __init__(self, size):
-            self._size = size
-
-    original_size = 2 * 1024 * 1024
-    aligned_additional = 2 * 1024 * 1024
-    new_size = original_size + aligned_additional
-    new_ptr = 0x10_0000  # stand-in VA for the (mocked) contiguous extension
-
-    buf = FakeBuffer(original_size)
-    result = vmm_mr._grow_allocation_fast_path(buf, new_size, prop, aligned_additional, new_ptr)
-
-    # Fast-path contract: same buffer object, size updated in place.
-    assert result is buf
-    assert buf._size == new_size
-
-    # Successful commit: create, map, set access, and release the creation handle.
-    assert [c[0] for c in calls] == ["create", "map", "set_access", "release"]
-    assert ("create", aligned_additional) in calls
-    assert ("map", new_ptr, aligned_additional, NEW_HANDLE) in calls
-    assert ("set_access", new_ptr, aligned_additional, 1) in calls
-    assert ("release", NEW_HANDLE) in calls
+    # Deleters report a failed unmap, address free or release as a CUDAWarning.
+    with assert_no_cuda_warning():
+        for b in buffers:
+            b.close()
+    _vmm_assert_released(reservations)
 
 
-@pytest.mark.thread_unsafe(reason="cuMemGetInfo measures process-wide free memory")
-@pytest.mark.parametrize("grow", [False, True], ids=["allocate", "grow"])
-def test_vmm_allocate_close_does_not_leak(init_cuda, grow):
-    device = Device()
-    if not device.properties.virtual_memory_management_supported:
-        pytest.skip("Virtual memory management is not supported on this device")
-
-    mr = VirtualMemoryResource(
-        device,
-        config=VirtualMemoryResourceOptions(handle_type="win32_kmt" if IS_WINDOWS else "posix_fd"),
-    )
-    requested_size = 8 * 1024 * 1024
-
-    def allocate_and_close():
-        buf = mr.allocate(requested_size)
-        if grow:
-            buf = mr.modify_allocation(buf, 2 * buf.size)
-        aligned_size = buf.size
-        buf.close()
-        return aligned_size
-
-    aligned_size = allocate_and_close()  # Warm up and learn the aligned allocation size.
-
-    baseline = handle_return(driver.cuMemGetInfo())[0]
-    for _ in range(8):
-        allocate_and_close()
-    free = handle_return(driver.cuMemGetInfo())[0]
-
-    # Current main leaks aligned_size per iteration; the fixed path stays near baseline.
-    assert baseline - free < aligned_size
-
-
-def test_vmm_allocator_rdma_unsupported_exception():
+def test_vmm_allocator_rdma_unsupported_exception(init_cuda):
     """Test that VirtualMemoryResource throws an exception when RDMA is requested but device doesn't support it.
 
     This test verifies that the VirtualMemoryResource constructor throws a RuntimeError
@@ -1559,6 +2267,89 @@ def test_vmm_allocator_rdma_unsupported_exception():
     options = VirtualMemoryResourceOptions(gpu_direct_rdma=True)
     with pytest.raises(RuntimeError, match="GPU Direct RDMA is not supported on this device"):
         VirtualMemoryResource(device, config=options)
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings and mutates the context stack")
+def test_vmm_host_location_allocate_without_current_context(init_cuda):
+    """A host-located resource allocates and closes with no CUDA context current."""
+    device = Device()
+    if not device.properties.host_virtual_memory_management_supported:
+        pytest.skip("Host virtual memory management is not supported on this device")
+    mr = VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(location_type="host", handle_type=None))
+    with no_current_context(), assert_no_cuda_warning():
+        buf = mr.allocate(4096)
+        assert buf.size >= 4096
+        assert mr.is_host_accessible
+        buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+def test_vmm_host_location_grow_and_close(init_cuda):
+    """A host-located resource grows a buffer twice and every alias closes without a warning.
+
+    The first grow extends the range in place or moves it. The second grow is
+    forced to move when the driver grants a decoy reservation right after the
+    buffer, so the existing host allocations are remapped at a new address.
+    Host-located buffers record no default stream, so the closes unmap without
+    a synchronization.
+    """
+    device = Device()
+    if not device.properties.host_virtual_memory_management_supported:
+        pytest.skip("Host virtual memory management is not supported on this device")
+    mr = VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(location_type="host", handle_type=None))
+    with assert_no_cuda_warning():
+        buf = mr.allocate(4096)
+        size = buf.size
+        grown = mr.modify_allocation(buf, 2 * size)
+        assert isinstance(grown, VirtualMemoryBuffer)
+        assert grown.size == 2 * size
+        assert grown.is_host_accessible and not grown.is_device_accessible
+        assert grown.device_id == -1
+        # The input stays open at its old size.
+        assert buf.size == size
+        assert int(buf.handle) != 0
+
+        decoy = _vmm_reserve_at(int(grown.handle) + grown.size, size)
+        try:
+            moved = mr.modify_allocation(grown, 3 * size)
+        finally:
+            if decoy is not None:
+                handle_return(driver.cuMemAddressFree(decoy, size))
+        assert moved.size == 3 * size
+        if decoy is not None:
+            # The range after the buffer was taken, so the grow had to move.
+            assert int(moved.handle) != int(grown.handle)
+
+        buf.close()
+        grown.close()
+        moved.close()
+        assert moved.size == 0
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_device_memory_resource_out_of_memory_is_memory_error(init_cuda):
+    device = Device()
+    if not device.properties.memory_pools_supported:
+        pytest.skip("Device does not support mempool operations")
+    device.set_current()
+
+    mr = DeviceMemoryResource(device, options=DeviceMemoryResourceOptions(max_size=POOL_SIZE))
+    try:
+        # Larger than any device, and than the pool's max_size, which the
+        # driver rounds up to its allocation granularity.
+        with pytest.raises(MemoryError) as e:
+            mr.allocate(1 << 46, stream=device.default_stream)
+        assert isinstance(e.value, CUDAOutOfMemoryError)
+        assert isinstance(e.value, CUDAError)
+        assert "CUDA_ERROR_OUT_OF_MEMORY" in str(e.value)
+
+        # The failed request leaves the pool usable.
+        buffer = mr.allocate(POOL_SIZE // 2, stream=device.default_stream)
+        buffer.close()
+    finally:
+        mr.close()
 
 
 def test_device_memory_resource_with_options(init_cuda):
@@ -1660,55 +2451,55 @@ def test_pinned_memory_resource_with_options(init_cuda):
 
 def test_managed_memory_resource_with_options(init_cuda):
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
 
     # Test basic pool creation
     options = ManagedMemoryResourceOptions()
-    mr = create_managed_memory_resource_or_skip(options)
-    assert mr.is_device_accessible
-    assert mr.is_host_accessible
-    assert not mr.is_ipc_enabled
+    with closing(create_managed_memory_resource_or_skip(options)) as mr:
+        assert mr.is_device_accessible
+        assert mr.is_host_accessible
+        assert not mr.is_ipc_enabled
 
-    # Test allocation and deallocation
-    buffer1 = mr.allocate(1024, stream=device.default_stream)
-    assert buffer1.handle != 0
-    assert buffer1.size == 1024
-    assert buffer1.memory_resource == mr
-    buffer1.close()
+        # Test allocation and deallocation
+        buffer1 = mr.allocate(1024, stream=device.default_stream)
+        assert buffer1.handle != 0
+        assert buffer1.size == 1024
+        assert buffer1.memory_resource == mr
+        buffer1.close()
 
-    # Test multiple allocations
-    buffer1 = mr.allocate(1024, stream=device.default_stream)
-    buffer2 = mr.allocate(2048, stream=device.default_stream)
-    assert buffer1.handle != buffer2.handle
-    assert buffer1.size == 1024
-    assert buffer2.size == 2048
-    buffer1.close()
-    buffer2.close()
+        # Test multiple allocations
+        buffer1 = mr.allocate(1024, stream=device.default_stream)
+        buffer2 = mr.allocate(2048, stream=device.default_stream)
+        assert buffer1.handle != buffer2.handle
+        assert buffer1.size == 1024
+        assert buffer2.size == 2048
+        buffer1.close()
+        buffer2.close()
 
-    # Test stream-based allocation
-    stream = device.create_stream()
-    buffer = mr.allocate(1024, stream=stream)
-    assert buffer.handle != 0
-    buffer.close(stream)
+        # Test stream-based allocation
+        stream = device.create_stream()
+        buffer = mr.allocate(1024, stream=stream)
+        assert buffer.handle != 0
+        buffer.close(stream)
 
-    # Test memory copying between buffers from same pool
-    stream = device.create_stream()
-    src_buffer = mr.allocate(64, stream=stream)
-    dst_buffer = mr.allocate(64, stream=stream)
-    src_buffer.copy_to(dst_buffer, stream=stream)
-    device.sync()
-    dst_buffer.close()
-    src_buffer.close()
-    # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
-    device.sync()
+        # Test memory copying between buffers from same pool
+        stream = device.create_stream()
+        src_buffer = mr.allocate(64, stream=stream)
+        dst_buffer = mr.allocate(64, stream=stream)
+        src_buffer.copy_to(dst_buffer, stream=stream)
+        device.sync()
+        dst_buffer.close()
+        src_buffer.close()
+        # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
+        device.sync()
 
 
 def test_managed_memory_resource_preferred_location_default(init_cuda):
     """preferred_location property returns None when no preference is set."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     device.set_current()
 
     mr = create_managed_memory_resource_or_skip()
@@ -1718,44 +2509,44 @@ def test_managed_memory_resource_preferred_location_default(init_cuda):
 def test_managed_memory_resource_preferred_location_device(init_cuda):
     """preferred_location returns ("device", ordinal) for device preference."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     device.set_current()
 
     # Legacy style
     opts = ManagedMemoryResourceOptions(preferred_location=device.device_id)
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("device", device.device_id)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("device", device.device_id)
 
     # Explicit style
     opts = ManagedMemoryResourceOptions(
         preferred_location=device.device_id,
         preferred_location_type=ManagedMemoryLocationType.DEVICE,
     )
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("device", device.device_id)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("device", device.device_id)
 
 
 def test_managed_memory_resource_preferred_location_host(init_cuda):
     """preferred_location returns ("host", None) for host preference."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     device.set_current()
 
     # Legacy style
     opts = ManagedMemoryResourceOptions(preferred_location=-1)
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("host", None)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("host", None)
 
     # Explicit style
     opts = ManagedMemoryResourceOptions(preferred_location_type="host")
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("host", None)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("host", None)
 
 
 def test_managed_memory_resource_preferred_location_host_numa(init_cuda):
     """preferred_location returns ("host_numa", id) for NUMA preference."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     device.set_current()
 
     numa_id = device.properties.host_numa_id
@@ -1764,22 +2555,22 @@ def test_managed_memory_resource_preferred_location_host_numa(init_cuda):
 
     # Auto-resolved from current device
     opts = ManagedMemoryResourceOptions(preferred_location_type="host_numa")
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("host_numa", numa_id)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("host_numa", numa_id)
 
     # Explicit NUMA node ID
     opts = ManagedMemoryResourceOptions(
         preferred_location=numa_id,
         preferred_location_type="host_numa",
     )
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("host_numa", numa_id)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("host_numa", numa_id)
 
 
+@pytest.mark.skipif(BUILD_CUDA_MAJOR < 13, reason="ManagedMemoryResource requires CUDA 13.0 or later")
 def test_managed_memory_resource_preferred_location_validation(init_cuda):
     """Invalid preferred_location combinations raise errors."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
     device.set_current()
 
     # Invalid preferred_location_type
@@ -1833,12 +2624,12 @@ def test_managed_memory_resource_preferred_location_validation(init_cuda):
 
 
 @pytest.mark.thread_unsafe(reason="Uses mock.")
+@pytest.mark.skipif(BUILD_CUDA_MAJOR < 13, reason="ManagedMemoryResource requires CUDA 13.0 or later")
 def test_managed_memory_resource_host_numa_auto_resolve_failure(init_cuda):
     """host_numa with None raises RuntimeError when NUMA ID cannot be determined."""
     from unittest.mock import MagicMock, patch
 
     device = Device()
-    skip_if_managed_memory_unsupported(device)
     device.set_current()
 
     mock_dev = MagicMock()
@@ -1878,12 +2669,11 @@ def test_mempool_ipc_errors(mempool_device):
     device.sync()
 
 
-def test_pinned_mempool_ipc_basic():
+def test_pinned_mempool_ipc_basic(init_cuda):
     """Test basic IPC functionality for PinnedMemoryResource."""
-    device = Device()
-    device.set_current()
+    device = init_cuda
 
-    skip_if_pinned_memory_unsupported(device)
+    skip_if_host_numa_pinned_memory_unsupported(device)
 
     if platform.system() == "Windows":
         pytest.skip("IPC not implemented for Windows")
@@ -1921,10 +2711,9 @@ def test_pinned_mempool_ipc_basic():
     mr.close()
 
 
-def test_pinned_mempool_ipc_errors():
+def test_pinned_mempool_ipc_errors(init_cuda):
     """Test error cases when IPC operations are disabled for PinnedMemoryResource."""
-    device = Device()
-    device.set_current()
+    device = init_cuda
 
     skip_if_pinned_memory_unsupported(device)
 
@@ -1973,7 +2762,7 @@ def test_pinned_mr_numa_id_default_no_ipc(init_cuda):
 def test_pinned_mr_numa_id_default_with_ipc(init_cuda):
     """numa_id is derived from the current device when IPC is enabled."""
     device = Device()
-    skip_if_pinned_memory_unsupported(device)
+    skip_if_host_numa_pinned_memory_unsupported(device)
 
     if platform.system() == "Windows":
         pytest.skip("IPC not implemented for Windows")
@@ -1981,8 +2770,6 @@ def test_pinned_mr_numa_id_default_with_ipc(init_cuda):
         pytest.skip("Driver rejects IPC-enabled mempool creation on this platform")
 
     expected_numa_id = device.properties.host_numa_id
-    if expected_numa_id < 0:
-        pytest.skip("System does not support NUMA")
 
     mr = create_pinned_memory_resource_or_xfail(
         PinnedMemoryResourceOptions(ipc_enabled=True, max_size=POOL_SIZE), xfail_device=device
@@ -1994,11 +2781,9 @@ def test_pinned_mr_numa_id_default_with_ipc(init_cuda):
 def test_pinned_mr_numa_id_explicit(init_cuda):
     """Explicit numa_id is used regardless of ipc_enabled."""
     device = Device()
-    skip_if_pinned_memory_unsupported(device)
+    skip_if_host_numa_pinned_memory_unsupported(device)
 
     host_numa_id = device.properties.host_numa_id
-    if host_numa_id < 0:
-        pytest.skip("System does not support NUMA")
 
     mr = create_pinned_memory_resource_or_xfail(
         PinnedMemoryResourceOptions(numa_id=host_numa_id, max_size=POOL_SIZE), xfail_device=device
@@ -2033,6 +2818,8 @@ def test_pinned_mr_numa_id_negative_error(init_cuda):
         PinnedMemoryResource(PinnedMemoryResourceOptions(numa_id=-42))
 
 
+# For ManagedMR with ipc_enabled=True (all property names):
+# This test is not currently run in any CI job
 @pytest.mark.parametrize("ipc_enabled", [True, False])
 @pytest.mark.parametrize(
     "property_name,expected_type",
@@ -2057,7 +2844,7 @@ def test_mempool_attributes(ipc_enabled, memory_resource_factory, property_name,
     elif MR is PinnedMemoryResource:
         skip_if_pinned_memory_unsupported(device)
     elif MR is ManagedMemoryResource:
-        skip_if_managed_memory_unsupported(device)
+        skip_if_managed_mempool_unsupported(device)
 
     # ManagedMemoryResource does not support IPC
     if MR is ManagedMemoryResource and ipc_enabled:
@@ -2084,35 +2871,279 @@ def test_mempool_attributes(ipc_enabled, memory_resource_factory, property_name,
         mr = create_managed_memory_resource_or_skip(options)
         assert not mr.is_ipc_enabled
 
-    # Get the property value
-    value = getattr(mr.attributes, property_name)
+    with closing(mr):
+        # Get the property value
+        value = getattr(mr.attributes, property_name)
 
-    # Test type
-    assert isinstance(value, expected_type), f"{property_name} should return {expected_type}, got {type(value)}"
+        # Test type
+        assert isinstance(value, expected_type), f"{property_name} should return {expected_type}, got {type(value)}"
 
-    # Test value constraints
-    if expected_type is int:
-        assert value >= 0, f"{property_name} should be non-negative"
+        # Test value constraints
+        if expected_type is int:
+            assert value >= 0, f"{property_name} should be non-negative"
 
-    # Test memory usage properties with actual allocations
-    if property_name in ["reserved_mem_current", "used_mem_current"]:
-        # Allocate some memory and check if values increase
-        initial_value = value
-        buffer = None
-        try:
-            buffer = mr.allocate(1024, stream=device.default_stream)
-            new_value = getattr(mr.attributes, property_name)
-            assert new_value >= initial_value, f"{property_name} should increase or stay same after allocation"
-        finally:
-            if buffer is not None:
-                buffer.close()
+        # Test memory usage properties with actual allocations
+        if property_name in ["reserved_mem_current", "used_mem_current"]:
+            # Allocate some memory and check if values increase
+            initial_value = value
+            buffer = None
+            try:
+                buffer = mr.allocate(1024, stream=device.default_stream)
+                new_value = getattr(mr.attributes, property_name)
+                assert new_value >= initial_value, f"{property_name} should increase or stay same after allocation"
+            finally:
+                if buffer is not None:
+                    buffer.close()
 
-    # Test high watermark properties
-    if property_name in ["reserved_mem_high", "used_mem_high"]:
-        # High watermark should never be less than current
-        current_prop = property_name.replace("_high", "_current")
-        current_value = getattr(mr.attributes, current_prop)
-        assert value >= current_value, f"{property_name} should be >= {current_prop}"
+        # Test high watermark properties
+        if property_name in ["reserved_mem_high", "used_mem_high"]:
+            # High watermark should never be less than current
+            current_prop = property_name.replace("_high", "_current")
+            current_value = getattr(mr.attributes, current_prop)
+            assert value >= current_value, f"{property_name} should be >= {current_prop}"
+        device.sync()
+
+
+def _create_owned_pool_or_skip(memory_resource_factory, device):
+    MR, MRops = memory_resource_factory
+    if MR is DeviceMemoryResource:
+        if not device.properties.memory_pools_supported:
+            pytest.skip("Device does not support mempool operations")
+        return MR(device, options=MRops(max_size=POOL_SIZE))
+    if MR is PinnedMemoryResource:
+        skip_if_pinned_memory_unsupported(device)
+        return MR(options=MRops(max_size=POOL_SIZE))
+    skip_if_managed_mempool_unsupported(device)
+    return create_managed_memory_resource_or_skip(options=MRops())
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_mempool_attributes_set(memory_resource_factory):
+    device = Device()
+    device.set_current()
+    mr = _create_owned_pool_or_skip(memory_resource_factory, device)
+    attributes = mr.attributes
+    try:
+        for name in (
+            "reuse_follow_event_dependencies",
+            "reuse_allow_opportunistic",
+            "reuse_allow_internal_dependencies",
+        ):
+            for flag in (False, True):
+                setattr(attributes, name, flag)
+                assert getattr(attributes, name) is flag
+
+        attributes.release_threshold = 1 << 20
+        assert attributes.release_threshold == 1 << 20
+        attributes.release_threshold = 0
+        assert attributes.release_threshold == 0
+        for value in (-1, 2**64):
+            with pytest.raises(OverflowError):
+                attributes.release_threshold = value
+
+        for name in ("reserved_mem_high", "used_mem_high"):
+            with pytest.raises(AttributeError, match=f"'{name}' may only be set to zero"):
+                setattr(attributes, name, 1)
+        for name in ("reserved_mem_current", "used_mem_current"):
+            with pytest.raises(AttributeError):
+                setattr(attributes, name, 0)
+    finally:
+        mr.close()
+
+
+class _IntSubclass(int):
+    pass
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+@pytest.mark.parametrize(
+    "make_value",
+    [
+        pytest.param(lambda: True, id="bool"),
+        pytest.param(lambda: _IntSubclass(4096), id="int-subclass"),
+        pytest.param(lambda: np.uint64(4096), id="np-uint64"),
+    ],
+)
+def test_mempool_release_threshold_accepts_index_types(memory_resource_factory, make_value):
+    device = Device()
+    device.set_current()
+    mr = _create_owned_pool_or_skip(memory_resource_factory, device)
+    try:
+        value = make_value()
+        mr.attributes.release_threshold = value
+        assert mr.attributes.release_threshold == int(value)
+    finally:
+        mr.close()
+
+
+@pytest.mark.thread_unsafe(reason="CUDA legacy-default-stream mempool teardown/sync race (gh-3350)")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+@pytest.mark.parametrize("kind", ["reserved", "used"])
+def test_mempool_watermark_reset(memory_resource_factory, kind):
+    device = Device()
+    device.set_current()
+    mr = _create_owned_pool_or_skip(memory_resource_factory, device)
+    high, current = f"{kind}_mem_high", f"{kind}_mem_current"
+    try:
+        buffer = mr.allocate(POOL_SIZE // 2, stream=device.default_stream)
+        buffer.close()
+        device.sync()
+        # Return the freed memory so that the reserved watermark is above the
+        # current value too.
+        mr.trim()
+        assert getattr(mr.attributes, high) >= POOL_SIZE // 2
+        assert getattr(mr.attributes, current) < POOL_SIZE // 2
+
+        setattr(mr.attributes, high, 0)
+        assert getattr(mr.attributes, high) == getattr(mr.attributes, current)
+    finally:
+        mr.close()
+
+
+@pytest.mark.thread_unsafe(reason="CUDA legacy-default-stream mempool teardown/sync race (gh-3350)")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_mempool_trim(memory_resource_factory):
+    device = Device()
+    device.set_current()
+    mr = _create_owned_pool_or_skip(memory_resource_factory, device)
+    try:
+        # Keep freed memory reserved so that only trim() returns it.
+        mr.attributes.release_threshold = 2**64 - 1
+        buffer = mr.allocate(POOL_SIZE // 2, stream=device.default_stream)
+        buffer.close()
+        device.sync()
+        reserved = mr.attributes.reserved_mem_current
+        assert reserved > 0
+
+        mr.trim(min_bytes_to_keep=reserved)
+        assert mr.attributes.reserved_mem_current == reserved
+
+        mr.trim()
+        assert mr.attributes.reserved_mem_current == 0
+    finally:
+        mr.close()
+
+    with pytest.raises(RuntimeError, match="has been closed"):
+        mr.trim()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+@pytest.mark.thread_unsafe(reason="a global-mode capture affects every thread")
+@pytest.mark.parametrize(
+    ("mode", "caller"),
+    # A thread-local capture does not restrict other threads, so pairing it
+    # with other_thread would pass without relaxed mode.
+    [("global", "same_thread"), ("global", "other_thread"), ("thread_local", "same_thread")],
+)
+def test_mempool_calls_during_capture_keep_capture_valid(memory_resource_factory, mode, caller):
+    """Pool attribute reads, writes and trim() run in relaxed capture mode.
+
+    The driver refuses these calls, and invalidates the capture, while a
+    global-mode capture is active on any thread or a thread-local one on the
+    calling thread.
+    """
+    device = Device()
+    device.set_current()
+    mr = _create_owned_pool_or_skip(memory_resource_factory, device)
+
+    def use_pool():
+        device.set_current()
+        attributes = mr.attributes
+        attributes.release_threshold = attributes.release_threshold
+        attributes.reuse_allow_opportunistic = attributes.reuse_allow_opportunistic
+        attributes.used_mem_high = 0
+        mr.trim()
+
+    gb = device.create_graph_builder().begin_building(mode=mode)
+    try:
+        if caller == "same_thread":
+            use_pool()
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(use_pool).result()
+    finally:
+        # Raises if a pool call invalidated the capture.
+        gb.end_building()
+        gb.close()
+        mr.close()
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-4-6")
+@pytest.mark.thread_unsafe(reason="a global-mode capture affects every thread")
+@pytest.mark.parametrize(
+    ("mode", "caller"),
+    # A thread-local capture does not restrict other threads, so pairing it
+    # with other_thread would pass without relaxed mode.
+    [("global", "same_thread"), ("global", "other_thread"), ("thread_local", "same_thread")],
+)
+def test_pmr_construction_during_capture_keeps_capture_valid(init_cuda, mode, caller):
+    """PinnedMemoryResource() without options does not invalidate a capture on another thread.
+
+    Since #3405 construction calls cuMemPoolSetAccess, which the driver refuses
+    while a global-mode capture is active on any thread or a thread-local one on
+    the calling thread. The fix runs that call in relaxed capture mode (#3451).
+    """
+    device = Device()
+    skip_if_pinned_memory_unsupported(device)
+    device.set_current()
+
+    mr = None
+
+    def construct():
+        device.set_current()
+        nonlocal mr
+        mr = PinnedMemoryResource()
+
+    gb = device.create_graph_builder().begin_building(mode=mode)
+    try:
+        if caller == "same_thread":
+            construct()
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(construct).result()
+    finally:
+        # Raises if construction invalidated the capture.
+        gb.end_building()
+        gb.close()
+        if mr is not None:
+            mr.close()
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-4-6")
+@pytest.mark.thread_unsafe(reason="a global-mode capture affects every thread")
+@pytest.mark.parametrize("mode", ["global", "thread_local"])
+def test_pmr_construction_restores_capture_mode(init_cuda, mode):
+    """After construction the calling thread is back in its previous capture mode.
+
+    PinnedMemoryResource() switches the thread to relaxed mode around its
+    cuMemPoolSetAccess call (#3451) and must not leave it there.
+    """
+
+    def thread_capture_mode():
+        # Exchange the mode with relaxed twice to read without changing it.
+        relaxed = driver.CUstreamCaptureMode.CU_STREAM_CAPTURE_MODE_RELAXED
+        err, current = driver.cuThreadExchangeStreamCaptureMode(relaxed)
+        assert err == driver.CUresult.CUDA_SUCCESS
+        err, _ = driver.cuThreadExchangeStreamCaptureMode(current)
+        assert err == driver.CUresult.CUDA_SUCCESS
+        return current
+
+    device = Device()
+    skip_if_pinned_memory_unsupported(device)
+    device.set_current()
+
+    gb = device.create_graph_builder().begin_building(mode=mode)
+    mr = None
+    try:
+        before = thread_capture_mode()
+        mr = PinnedMemoryResource()
+        assert thread_capture_mode() == before
+    finally:
+        # Raises if construction invalidated the capture.
+        gb.end_building()
+        gb.close()
+        if mr is not None:
+            mr.close()
 
 
 def test_mempool_attributes_repr(memory_resource_factory):
@@ -2125,7 +3156,7 @@ def test_mempool_attributes_repr(memory_resource_factory):
     elif MR is PinnedMemoryResource:
         skip_if_pinned_memory_unsupported(device)
     elif MR is ManagedMemoryResource:
-        skip_if_managed_memory_unsupported(device)
+        skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
 
@@ -2136,16 +3167,18 @@ def test_mempool_attributes_repr(memory_resource_factory):
     elif MR is ManagedMemoryResource:
         mr = create_managed_memory_resource_or_skip(options=ManagedMemoryResourceOptions())
 
-    buffer1 = mr.allocate(64, stream=device.default_stream)
-    buffer2 = mr.allocate(64, stream=device.default_stream)
-    buffer1.close()
-    assert re.match(
-        r".*Attributes\(release_threshold=\d+, reserved_mem_current=\d+, reserved_mem_high=\d+, "
-        r"reuse_allow_internal_dependencies=(True|False), reuse_allow_opportunistic=(True|False), "
-        r"reuse_follow_event_dependencies=(True|False), used_mem_current=\d+, used_mem_high=\d+\)",
-        str(mr.attributes),
-    )
-    buffer2.close()
+    with closing(mr):
+        buffer1 = mr.allocate(64, stream=device.default_stream)
+        buffer2 = mr.allocate(64, stream=device.default_stream)
+        buffer1.close()
+        assert re.match(
+            r".*Attributes\(release_threshold=\d+, reserved_mem_current=\d+, reserved_mem_high=\d+, "
+            r"reuse_allow_internal_dependencies=(True|False), reuse_allow_opportunistic=(True|False), "
+            r"reuse_follow_event_dependencies=(True|False), used_mem_current=\d+, used_mem_high=\d+\)",
+            str(mr.attributes),
+        )
+        buffer2.close()
+        device.sync()
 
 
 def test_mempool_attributes_ownership(memory_resource_factory):
@@ -2158,7 +3191,7 @@ def test_mempool_attributes_ownership(memory_resource_factory):
     elif MR is PinnedMemoryResource:
         skip_if_pinned_memory_unsupported(device)
     elif MR is ManagedMemoryResource:
-        skip_if_managed_memory_unsupported(device)
+        skip_if_managed_mempool_unsupported(device)
 
     # Skip if IPC mempool is not supported on this platform/device (only relevant for DeviceMemoryResource)
     if MR is DeviceMemoryResource and not supports_ipc_mempool(device):
@@ -2241,17 +3274,20 @@ def test_memory_resource_alloc_zero_bytes(init_cuda, memory_resource_factory):
         skip_if_pinned_memory_unsupported(device)
         mr = create_pinned_memory_resource_or_xfail(xfail_device=device)
     elif MR is ManagedMemoryResource:
-        skip_if_managed_memory_unsupported(device)
+        skip_if_managed_mempool_unsupported(device)
         mr = create_managed_memory_resource_or_skip(MROps(preferred_location=device.device_id))
     else:
         assert MR is DeviceMemoryResource
         mr = MR(device)
 
-    buffer = mr.allocate(0, stream=device.default_stream)
-    device.sync()
-    assert buffer.handle >= 0
-    assert buffer.size == 0
-    assert buffer.device_id == mr.device_id
+    with closing(mr):
+        buffer = mr.allocate(0, stream=device.default_stream)
+        device.sync()
+        assert buffer.handle >= 0
+        assert buffer.size == 0
+        assert buffer.device_id == mr.device_id
+        buffer.close()
+        device.sync()
 
 
 def test_strided_memory_view_not_in_top_level_namespace():
@@ -2287,7 +3323,7 @@ def test_legacy_pinned_allocate_zero_size(init_cuda):
     assert int(buf.handle) == 0
 
 
-def test_legacy_pinned_device_id_is_not_applicable():
+def test_legacy_pinned_device_id_is_not_applicable(init_cuda):
     """LegacyPinnedMemoryResource.device_id is -1, as documented for memory not bound to a device."""
     mr = LegacyPinnedMemoryResource()
     assert mr.device_id == -1
@@ -2450,27 +3486,125 @@ def test_vmm_options_spec_validators_raise(method, spec, match):
         fn(spec)
 
 
+@pytest.mark.parametrize("system", ["Linux", "Windows"])
+@pytest.mark.thread_unsafe(reason="patches platform.system")
+def test_vmm_options_default_handle_type(monkeypatch, system):
+    monkeypatch.setattr(platform, "system", lambda: system)
+    options = VirtualMemoryResourceOptions()
+    expected = None if system == "Windows" else VirtualMemoryHandleType.POSIX_FD
+    assert options.handle_type == expected
+    assert VirtualMemoryResourceOptions(handle_type="win32_kmt").handle_type == "win32_kmt"
+    assert VirtualMemoryResourceOptions(handle_type=None).handle_type is None
+    with pytest.raises(ValueError):
+        VirtualMemoryResourceOptions(allocation_type=VirtualMemoryAllocationType.MANAGED)
+
+
 def test_vmm_options_handle_type_win32_raises():
     """_handle_type_to_driver raises NotImplementedError for 'win32'."""
     with pytest.raises(NotImplementedError, match="win32 is currently not supported"):
         VirtualMemoryResourceOptions._handle_type_to_driver("win32")
 
 
-@pytest.mark.agent_authored(model="claude-opus-5")
-@pytest.mark.parametrize("location_type", ["host", "host_numa", "host_numa_current"])
-def test_vmm_host_location_types_report_host_accessible(location_type):
-    """Every host-backed location type reports is_host_accessible.
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_vmm_options_store_peers_as_tuple():
+    """The options store a one-shot peers iterable as a tuple, so every reader sees all the peers."""
+    options = VirtualMemoryResourceOptions(peers=(peer for peer in (1, 2)))
+    assert options.peers == (1, 2)
 
-    __init__ classifies "host", "host_numa" and "host_numa_current" alike when
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.parametrize("location_type", ["host", "host_numa"])
+def test_vmm_host_location_types_report_host_accessible(init_cuda, location_type):
+    """Every host-backed location type reports is_host_accessible; only "host" needs handle_type=None.
+
+    __init__ classifies "host" and "host_numa" alike when
     deciding the resource is not bound to a device, so is_host_accessible must
     agree; otherwise a NUMA-located resource claims to be neither host- nor
-    device-accessible.
+    device-accessible. The driver rejects an exportable handle type for HOST
+    memory only, so an exportable default handle type is rejected at
+    construction for "host" and accepted for "host_numa". The Windows
+    default, None, is accepted for both location types.
     """
     device = Device()
     device.set_current()
-    mr = VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(location_type=location_type))
+    numa = {"numa_id": 0} if location_type == "host_numa" else {}
+    config = VirtualMemoryResourceOptions(location_type=location_type, **numa)
+    if location_type == "host" and config.handle_type is not None:
+        with pytest.raises(ValueError, match="handle_type=None"):
+            VirtualMemoryResource(device, config=config)
+    else:
+        VirtualMemoryResource(device, config=config)
+    mr = VirtualMemoryResource(
+        device, config=VirtualMemoryResourceOptions(location_type=location_type, handle_type=None, **numa)
+    )
     assert mr.device is None
     assert mr.is_host_accessible is True
+    assert mr.device_id == -1
+
+
+@pytest.mark.thread_unsafe(reason="records process-global warnings")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_vmm_host_numa_allocates_and_copies(init_cuda):
+    """A "host_numa" resource allocates on its NUMA node, and the host can use the memory.
+
+    The driver rejects CU_MEM_LOCATION_TYPE_HOST_NUMA with location id -1, so
+    the allocation works only if numa_id reaches the allocation properties
+    (#2694). The resource grants access to its own location only, so the data
+    goes through the host. A per-call config cannot move the buffer to another
+    node.
+    """
+    device = Device()
+    device.set_current()
+    props = device.properties
+    if not props.host_numa_virtual_memory_management_supported:
+        pytest.skip("Host NUMA virtual memory management is not supported on this device")
+    if props.host_numa_id < 0:
+        pytest.skip("The system reports no host NUMA node")
+    mr = VirtualMemoryResource(
+        device,
+        config=VirtualMemoryResourceOptions(location_type="host_numa", numa_id=props.host_numa_id, handle_type=None),
+    )
+    with assert_no_cuda_warning():
+        buf = mr.allocate(4096)
+        try:
+            assert buf.is_host_accessible
+            ctypes.memset(int(buf.handle), 0xAB, buf.size)
+            assert ctypes.string_at(int(buf.handle), buf.size) == b"\xab" * buf.size
+            other_node = VirtualMemoryResourceOptions(
+                location_type="host_numa", numa_id=props.host_numa_id + 1, handle_type=None
+            )
+            with pytest.raises(ValueError, match="config.numa_id"):
+                mr.modify_allocation(buf, 2 * buf.size, other_node)
+        finally:
+            buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_vmm_host_numa_current_rejected(init_cuda):
+    """The driver does not accept "host_numa_current" for physical allocations, so construction rejects it."""
+    device = Device()
+    device.set_current()
+    with pytest.raises(ValueError, match="does not accept it for physical allocations"):
+        VirtualMemoryResource(
+            device, config=VirtualMemoryResourceOptions(location_type="host_numa_current", handle_type=None)
+        )
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+@pytest.mark.parametrize(
+    ("options", "match"),
+    [
+        pytest.param({"location_type": "host_numa"}, "requires numa_id", id="host_numa-missing"),
+        pytest.param({"location_type": "host_numa", "numa_id": -1}, "numa_id must be >= 0", id="host_numa-negative"),
+        pytest.param({"location_type": "host", "numa_id": 0}, "only valid with", id="host-misplaced"),
+        pytest.param({"location_type": "device", "numa_id": 0}, "only valid with", id="device-misplaced"),
+    ],
+)
+def test_vmm_numa_id_validation(init_cuda, options, match):
+    """numa_id is required for "host_numa", must be non-negative, and is rejected for other location types."""
+    device = _vmm_device_or_skip()
+    with pytest.raises(ValueError, match=match):
+        VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(handle_type=None, **options))
 
 
 def test_device_memory_resource_peer_accessible_by_non_owned(mempool_device):

@@ -21,6 +21,8 @@ Devices and execution
    Device
    Host
    launch
+   host_launch
+   pack_host_copy_args
 
    :template: autosummary/cyclass.rst
 
@@ -51,6 +53,21 @@ Devices and execution
    default stream, and work launched on it can execute concurrently with work
    on other non-blocking streams.
 
+.. data:: HOST_COPY_FN
+
+   A ctypes function pointer with the ``CUhostFn`` prototype that copies host
+   memory. Pass it as ``fn`` to :func:`host_launch`,
+   :meth:`graph.GraphBuilder.callback`, or the other host callback methods,
+   with ``user_data`` from :func:`pack_host_copy_args`. It is compiled code, so
+   it runs without the GIL. It copies ``nbytes`` bytes from ``src`` to ``dst``
+   with ``memcpy``.
+
+   The driver may run all host functions of a context on one thread, in order,
+   whatever their stream. A long copy then delays every other host function in
+   that context, including Python callbacks. Split a large copy into chunks
+   that each take no longer than the other host functions can wait. Chunks of
+   a few MiB keep each copy well under a millisecond on current hosts.
+
 
 Memory management
 -----------------
@@ -62,6 +79,7 @@ Memory management
 
    Buffer
    ManagedBuffer
+   VirtualMemoryBuffer
    MemoryResource
    DeviceMemoryResource
    GraphMemoryResource
@@ -136,6 +154,15 @@ CPU overhead. Graphs can be constructed in two ways:
 edges. Both produce an executable :class:`~graph.Graph` that can be
 launched on a :class:`Stream`.
 
+With CUDA >= 13.1, graph definitions and
+executable graphs expose a read-only integer, ``id``. Nodes expose ``local_id``
+(unique within their graph) and ``tools_id`` (for profiler correlation).
+Use ``node.graph`` to obtain the containing graph definition; this view
+shares ownership of the underlying graph. IDs are ephemeral, driver-assigned.
+
+``kernel.attributes.device_node_update_supported`` reports whether a kernel
+supports device-side node updates. It requires CUDA >= 13.3.
+
 .. currentmodule:: cuda.core
 
 .. autosummary::
@@ -166,14 +193,15 @@ Parameter-bearing definition nodes expose subclass-specific ``update()``
 methods: :class:`~graph.KernelNode`, :class:`~graph.MemcpyNode`,
 :class:`~graph.MemsetNode`, :class:`~graph.ChildGraphNode`,
 :class:`~graph.EventRecordNode`, :class:`~graph.EventWaitNode`, and
-:class:`~graph.HostCallbackNode`. These methods require CUDA driver and
-``cuda.bindings`` versions 12.2 or newer. Updates affect future graph
+:class:`~graph.HostCallbackNode`. These methods require CUDA driver 12.2 or
+newer. Updates affect future graph
 instantiations; executable graphs that were already instantiated continue
 using their previous parameters and retained resources. Omitted optional
 arguments preserve their current values where supported.
-On CUDA 12.2 through 13.1, the intended CUDA context must be current when
-updating memcpy or memset nodes. CUDA driver and ``cuda.bindings`` versions
-13.2 and newer preserve the recorded context automatically.
+With CUDA driver 12.2 through 13.1, an update of a memcpy or memset node
+requires the intended CUDA context to be current. With the CUDA 13 build of
+``cuda.core`` and CUDA driver 13.2 or newer, updates preserve the recorded
+context.
 Multidimensional or array-backed memcpy nodes and clustered or cooperative
 kernel nodes cannot currently be updated. Clustered and cooperative kernel
 nodes also cannot currently be constructed explicitly.
@@ -217,8 +245,7 @@ Memcpy and memset updates use the current CUDA context, which must match the
 original node context.
 
 Kernel, memcpy, and memset views also provide ``is_enabled``, ``enable()``, and
-``disable()``. Executable-node updates require CUDA driver and
-``cuda.bindings`` versions 12.2 or newer.
+``disable()``. Executable-node updates require CUDA driver 12.2 or newer.
 
 .. autosummary::
    :toctree: generated/
@@ -325,6 +352,7 @@ reported as a warning instead.
    :toctree: generated/
 
    CUDAError
+   CUDAOutOfMemoryError
    NVRTCError
    CUDAWarning
 
@@ -334,8 +362,8 @@ CUDA process checkpointing
 
 The :mod:`cuda.core.checkpoint` module wraps the CUDA driver process
 checkpoint APIs. These APIs are intended for Linux process checkpoint and
-restore workflows, and require a CUDA driver with checkpoint API support and
-a ``cuda-bindings`` version that exposes those driver entry points.
+restore workflows. They require the CUDA 13 build of ``cuda.core`` and CUDA
+driver 12.8 or newer with checkpoint API support.
 
 Checkpointing is typically driven by a coordinator process acting on a target
 CUDA process, similar to attaching a debugger or sending a signal. The target
