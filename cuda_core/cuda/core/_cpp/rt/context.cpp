@@ -327,16 +327,19 @@ get_primary_context(int device_id)
     // after insert_or_get has released the registry's lock, so the deleter may
     // report through a pw_ wrapper.
     ContextHandle h = context_registry.insert_or_get(ctx, candidate, replace_if_upgrade(candidate));
-    candidate.reset();
-    box.reset();
 
-    // Update cache
+    // Update the cache before dropping a losing candidate. Dropping it releases
+    // its extra retain, and a failure report can run a hook that calls
+    // get_primary_context() again; that call must find the cache entry instead
+    // of retaining and releasing once more.
     if (use_cache) {
         if (idx >= primary_context_cache.entries.size()) {
             primary_context_cache.entries.resize(idx + 1);
         }
         primary_context_cache.entries[idx] = h;
     }
+    candidate.reset();
+    box.reset();
     return h;
 }
 
