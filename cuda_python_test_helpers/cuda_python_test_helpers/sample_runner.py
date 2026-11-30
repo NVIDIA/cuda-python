@@ -27,7 +27,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import pytest
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion
@@ -617,6 +616,9 @@ class SampleSuite:
         A waived sample skips. With ``fail_on_unmet_dependencies``, a sample
         waived because its PEP 723 dependencies are not installed fails instead.
         """
+        # Imported here so the standalone run_samples.py CLIs work without pytest.
+        import pytest
+
         if self.gpu_count == 0:
             pytest.skip("No CUDA GPU detected on the test runner")
 
