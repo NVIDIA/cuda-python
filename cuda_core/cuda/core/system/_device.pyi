@@ -1391,6 +1391,10 @@ class Device:
         bool
             The default Auto Boosted clocks behavior
 
+        .. version-deprecated:: 1.4.0
+            This property is deprecated and will be removed in a future release.
+            Use :meth:`set_application_clocks` and
+            :meth:`reset_application_clocks` to control Auto Boost behavior.
         """
     @property
     def current_clock_event_reasons(self) -> list[ClocksEventReasons]:

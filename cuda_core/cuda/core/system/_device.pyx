@@ -616,7 +616,18 @@ cdef class Device:
         bool
             The default Auto Boosted clocks behavior
 
+        .. version-deprecated:: 1.4.0
+            This property is deprecated and will be removed in a future release.
+            Use :meth:`set_application_clocks` and
+            :meth:`reset_application_clocks` to control Auto Boost behavior.
         """
+        warnings.warn(
+            "The `is_auto_boosted_clocks_enabled` property is deprecated and will be removed in a future "
+            "release. Use `set_application_clocks` and `reset_application_clocks` to control Auto Boost "
+            "behavior.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         current, default = nvml.device_get_auto_boosted_clocks_enabled(self._handle)
         return current == nvml.EnableState.FEATURE_ENABLED, default == nvml.EnableState.FEATURE_ENABLED
 

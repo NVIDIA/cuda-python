@@ -636,18 +636,6 @@ def test_get_inforom_version(subtests):
             inforom.validate()
 
 
-# This test is not currently run in any CI job
-def test_auto_boosted_clocks_enabled(subtests):
-    for device in system.Device.get_all_devices():
-        with subtests.test(device_index=device.index):
-            # This API is supported on KEPLER and newer, but it also seems
-            # unsupported elsewhere.
-            with unsupported_before(device, None):
-                current, default = device.is_auto_boosted_clocks_enabled
-            assert isinstance(current, bool)
-            assert isinstance(default, bool)
-
-
 def test_clock(subtests):
     for device in system.Device.get_all_devices():
         for clock_type in typing.ClockType:

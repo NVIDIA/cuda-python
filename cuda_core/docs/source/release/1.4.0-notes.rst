@@ -59,3 +59,13 @@ Fixes and enhancements
   later driver; with a CUDA 12 build or an older driver, imports behave as
   before.
   (`#3502 <https://github.com/NVIDIA/cuda-python/issues/3502>`__)
+
+Deprecated APIs
+---------------
+
+- Deprecated :attr:`system.Device.is_auto_boosted_clocks_enabled`. Only
+  Kepler GPUs report auto boosted clocks, and no supported driver runs on
+  them, so the property raises :class:`system.NotSupportedError` on every
+  current GPU. Use :meth:`system.Device.set_application_clocks` and
+  :meth:`system.Device.reset_application_clocks` to control Auto Boost
+  behavior.
