@@ -2818,37 +2818,44 @@ def test_pinned_mr_numa_id_negative_error(init_cuda):
         PinnedMemoryResource(PinnedMemoryResourceOptions(numa_id=-42))
 
 
-# For ManagedMR with ipc_enabled=True (all property names):
-# This test is not currently run in any CI job
-@pytest.mark.parametrize("ipc_enabled", [True, False])
+_MEMPOOL_RESOURCE_CLASSES = [
+    (DeviceMemoryResource, DeviceMemoryResourceOptions),
+    (PinnedMemoryResource, PinnedMemoryResourceOptions),
+    (ManagedMemoryResource, ManagedMemoryResourceOptions),
+]
+_MEMPOOL_ATTRIBUTES = [
+    ("reuse_follow_event_dependencies", bool),
+    ("reuse_allow_opportunistic", bool),
+    ("reuse_allow_internal_dependencies", bool),
+    ("release_threshold", int),
+    ("reserved_mem_current", int),
+    ("reserved_mem_high", int),
+    ("used_mem_current", int),
+    ("used_mem_high", int),
+]
+
+
 @pytest.mark.parametrize(
-    "property_name,expected_type",
+    "mr,mr_ops,property_name,expected_type,ipc_enabled",
     [
-        ("reuse_follow_event_dependencies", bool),
-        ("reuse_allow_opportunistic", bool),
-        ("reuse_allow_internal_dependencies", bool),
-        ("release_threshold", int),
-        ("reserved_mem_current", int),
-        ("reserved_mem_high", int),
-        ("used_mem_current", int),
-        ("used_mem_high", int),
+        (mr, mr_ops, name, kind, ipc_enabled)
+        for mr, mr_ops in _MEMPOOL_RESOURCE_CLASSES
+        for name, kind in _MEMPOOL_ATTRIBUTES
+        for ipc_enabled in (True, False)
+        # ManagedMemoryResource has no IPC option.
+        if mr is not ManagedMemoryResource or not ipc_enabled
     ],
 )
-def test_mempool_attributes(ipc_enabled, memory_resource_factory, property_name, expected_type):
+def test_mempool_attributes(init_cuda, mr, mr_ops, property_name, expected_type, ipc_enabled):
     """Test all properties of memory pool attributes for all memory resource types."""
-    MR, MRops = memory_resource_factory
     device = Device()
 
-    if MR is DeviceMemoryResource and not device.properties.memory_pools_supported:
+    if mr is DeviceMemoryResource and not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
-    elif MR is PinnedMemoryResource:
+    elif mr is PinnedMemoryResource:
         skip_if_pinned_memory_unsupported(device)
-    elif MR is ManagedMemoryResource:
+    elif mr is ManagedMemoryResource:
         skip_if_managed_mempool_unsupported(device)
-
-    # ManagedMemoryResource does not support IPC
-    if MR is ManagedMemoryResource and ipc_enabled:
-        pytest.skip(f"{MR.__name__} does not support IPC")
 
     device.set_current()
 
@@ -2858,22 +2865,22 @@ def test_mempool_attributes(ipc_enabled, memory_resource_factory, property_name,
     if ipc_enabled and not supports_ipc_mempool(device):
         pytest.skip("Driver rejects IPC-enabled mempool creation on this platform")
 
-    if MR is DeviceMemoryResource:
-        options = MRops(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
-        mr = MR(device, options=options)
-        assert mr.is_ipc_enabled == ipc_enabled
-    elif MR is PinnedMemoryResource:
-        options = MRops(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
-        mr = MR(options)
-        assert mr.is_ipc_enabled == ipc_enabled
-    elif MR is ManagedMemoryResource:
-        options = MRops()
-        mr = create_managed_memory_resource_or_skip(options)
-        assert not mr.is_ipc_enabled
+    if mr is DeviceMemoryResource:
+        options = mr_ops(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
+        resource = mr(device, options=options)
+        assert resource.is_ipc_enabled == ipc_enabled
+    elif mr is PinnedMemoryResource:
+        options = mr_ops(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
+        resource = mr(options)
+        assert resource.is_ipc_enabled == ipc_enabled
+    elif mr is ManagedMemoryResource:
+        options = mr_ops()
+        resource = create_managed_memory_resource_or_skip(options)
+        assert not resource.is_ipc_enabled
 
-    with closing(mr):
+    with closing(resource):
         # Get the property value
-        value = getattr(mr.attributes, property_name)
+        value = getattr(resource.attributes, property_name)
 
         # Test type
         assert isinstance(value, expected_type), f"{property_name} should return {expected_type}, got {type(value)}"
@@ -2888,8 +2895,8 @@ def test_mempool_attributes(ipc_enabled, memory_resource_factory, property_name,
             initial_value = value
             buffer = None
             try:
-                buffer = mr.allocate(1024, stream=device.default_stream)
-                new_value = getattr(mr.attributes, property_name)
+                buffer = resource.allocate(1024, stream=device.default_stream)
+                new_value = getattr(resource.attributes, property_name)
                 assert new_value >= initial_value, f"{property_name} should increase or stay same after allocation"
             finally:
                 if buffer is not None:
@@ -2899,7 +2906,7 @@ def test_mempool_attributes(ipc_enabled, memory_resource_factory, property_name,
         if property_name in ["reserved_mem_high", "used_mem_high"]:
             # High watermark should never be less than current
             current_prop = property_name.replace("_high", "_current")
-            current_value = getattr(mr.attributes, current_prop)
+            current_value = getattr(resource.attributes, current_prop)
             assert value >= current_value, f"{property_name} should be >= {current_prop}"
         device.sync()
 
