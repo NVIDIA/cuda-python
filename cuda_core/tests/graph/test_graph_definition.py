@@ -942,9 +942,8 @@ def test_alloc_memory_type_host(init_cuda):
         node = g.allocate(ALLOC_SIZE, memory_type=GraphMemoryType.HOST)
     except CUDAError as e:
         # Drivers up to and including CUDA 13.4 support graph allocations only
-        # in device memory, as documented on GraphMemoryType.HOST. Any other
-        # error fails the test; a driver that adds support runs the round-trip
-        # check below instead.
+        # in device memory. Any other error fails the test; a driver that adds
+        # support runs the round-trip check below instead.
         if "CUDA_ERROR_NOT_SUPPORTED" not in str(e):
             raise
         return
