@@ -300,6 +300,9 @@ cdef inline _MMR_init(ManagedMemoryResource self, options):
 
 cdef bint _concurrent_access_warned = False
 cdef object _concurrent_access_lock = threading.Lock()
+# Test hook: the CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS value to use
+# instead of the driver's (0 or 1), or -1 to read the driver.
+cdef int _concurrent_access_override = -1
 
 
 cdef inline _check_concurrent_managed_access():
@@ -313,13 +316,16 @@ cdef inline _check_concurrent_managed_access():
         if _concurrent_access_warned:
             return
 
-        # concurrent_managed_access is a system-level attribute for sm_60 and
-        # later, so any device will do.
-        with nogil:
-            HANDLE_RETURN(cydriver.cuDeviceGetAttribute(
-                &c_concurrent,
-                cydriver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS,
-                0))
+        if _concurrent_access_override >= 0:
+            c_concurrent = _concurrent_access_override
+        else:
+            # concurrent_managed_access is a system-level attribute for sm_60 and
+            # later, so any device will do.
+            with nogil:
+                HANDLE_RETURN(cydriver.cuDeviceGetAttribute(
+                    &c_concurrent,
+                    cydriver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS,
+                    0))
         if not c_concurrent:
             warnings.warn(
                 "This platform does not support concurrent managed memory access "
@@ -340,3 +346,18 @@ def reset_concurrent_access_warning() -> None:
     """Reset the concurrent access warning flag for testing purposes."""
     global _concurrent_access_warned
     _concurrent_access_warned = False
+
+
+def _set_concurrent_managed_access_for_testing(supported: bool | None) -> None:
+    """Override whether the concurrent-access warning check sees concurrent managed access.
+
+    Test hook: only the attribute value is faked; the warning, its category and
+    the once-per-process lock run for real. ``None`` reads the driver again.
+    """
+    global _concurrent_access_override
+    if supported is None:
+        _concurrent_access_override = -1
+    elif supported:
+        _concurrent_access_override = 1
+    else:
+        _concurrent_access_override = 0
