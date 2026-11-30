@@ -163,26 +163,30 @@ def test_get_power_management_limit(all_devices, subtests):
             nvml.device_get_power_management_limit(device)
 
 
+@pytest.mark.thread_unsafe(reason="Changes the device-wide power limit")
 def test_set_power_management_limit(all_devices, subtests):
     for device in all_devices:
-        with (
-            subtests.test(device_index=nvml.device_get_index(device)),
-            unsupported_before(device, None),
-        ):
-            limit = nvml.device_get_power_management_limit(device)
-            min_limit, max_limit = nvml.device_get_power_management_limit_constraints(device)
-            assert min_limit <= limit <= max_limit
-            # Re-applying the current limit is valid on every device and leaves
-            # the (possibly shared) GPU unchanged.
+        with subtests.test(device_index=nvml.device_get_index(device)):
+            with unsupported_before(device, None):
+                initial_limit = nvml.device_get_power_management_limit(device)
+                min_limit, max_limit = nvml.device_get_power_management_limit_constraints(device)
+                assert min_limit <= initial_limit <= max_limit
+                if min_limit == max_limit:
+                    pytest.skip("Device supports only one power limit")
+
+                try:
+                    nvml.device_set_power_management_limit_v2(device, nvml.PowerScope.GPU, min_limit)
+                except nvml.NoPermissionError:
+                    pytest.skip("No permission to set power management limit")
+
+            # The first write succeeded, so any later failure is a real failure.
             try:
-                nvml.device_set_power_management_limit_v2(device, nvml.PowerScope.GPU, limit)
-            except nvml.NoPermissionError:
-                pytest.skip("No permission to set power management limit")
-            try:
-                assert nvml.device_get_power_management_limit(device) == limit
+                assert nvml.device_get_power_management_limit(device) == min_limit
+                nvml.device_set_power_management_limit_v2(device, nvml.PowerScope.GPU, max_limit)
+                assert nvml.device_get_power_management_limit(device) == max_limit
             finally:
-                # Put the original limit back even if the readback fails or differs.
-                nvml.device_set_power_management_limit_v2(device, nvml.PowerScope.GPU, limit)
+                nvml.device_set_power_management_limit_v2(device, nvml.PowerScope.GPU, initial_limit)
+                assert nvml.device_get_power_management_limit(device) == initial_limit, "Power limit was not restored"
 
 
 def test_set_temperature_threshold(all_devices, subtests):
