@@ -434,6 +434,8 @@ Utility functions
    utils.prefetch_batch
    utils.discard_batch
    utils.discard_prefetch_batch
+   utils.register
+   utils.unregister
 
    :template: autosummary/cyclass.rst
 

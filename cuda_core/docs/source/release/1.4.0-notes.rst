@@ -6,6 +6,15 @@
 ``cuda.core`` 1.4.0 Release Notes
 =================================
 
+New features
+------------
+
+- :func:`utils.register` reports the CUDA driver's log messages for the
+  calling thread's ``cuda.core`` calls, either to a :class:`logging.Logger` or
+  as notes on the :class:`CUDAError` that a failing call raises.
+  :func:`utils.unregister` stops it. Requires a CUDA 12.9 or newer driver.
+  (`#671 <https://github.com/NVIDIA/cuda-python/issues/671>`__)
+
 Fixes and enhancements
 ----------------------
 
