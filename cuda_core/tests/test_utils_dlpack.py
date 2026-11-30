@@ -366,6 +366,7 @@ def torch_module():
 @pytest.mark.parametrize("module", ["application_adapter", "torch_adapter", "torch.adapters", "torchvision.adapters"])
 @pytest.mark.parametrize("has_data_ptr", [False, True])
 @pytest.mark.agent_authored(model="gpt-6")
+@pytest.mark.torch
 def test_protocol_adapter_uses_protocol_on_first_and_cached_import(entry, module, has_data_ptr, torch_module):
     """Non-Tensor adapters retain their protocol routing on repeated imports."""
 
@@ -401,6 +402,7 @@ def test_protocol_adapter_uses_protocol_on_first_and_cached_import(entry, module
 @pytest.mark.parametrize("entry", ["from_dlpack", "from_any_interface"])
 @pytest.mark.parametrize("legacy_dlpack", [False, True])
 @pytest.mark.agent_authored(model="gpt-6")
+@pytest.mark.torch
 def test_class_proxy_is_not_a_native_tensor(entry, legacy_dlpack, torch_module):
     """A proxy advertising Tensor through __class__ still uses its DLPack protocol."""
     from cuda_python_test_helpers.subprocess_runner import run_python_snippet
@@ -447,6 +449,7 @@ assert adapter.calls > 0
     [(None, False), ("torch_custom", False), ("application_tensor", False), ("application_tensor", True)],
 )
 @pytest.mark.agent_authored(model="gpt-6")
+@pytest.mark.torch
 def test_real_tensor_and_subclasses_keep_existing_routes(entry, module, legacy_dlpack, torch_module):
     """Real Tensors and subclasses preserve their data and existing import routes."""
     torch = torch_module
@@ -476,6 +479,7 @@ def test_real_tensor_and_subclasses_keep_existing_routes(entry, module, legacy_d
 @pytest.mark.parametrize("entry", ["from_cuda_array_interface", "from_any_interface"])
 @pytest.mark.parametrize("module", ["application_cuda", "torch_cuda_adapter", "torchvision.adapters"])
 @pytest.mark.agent_authored(model="gpt-6")
+@pytest.mark.torch
 def test_cuda_adapter_uses_real_device_storage(init_cuda, entry, module, torch_module):
     """Torch-looking CAI adapters import real device storage through their protocol."""
     source = np.arange(4, dtype=np.int32)
@@ -589,6 +593,7 @@ assert loader.calls == 0
 
 
 @pytest.mark.agent_authored(model="gpt-6")
+@pytest.mark.torch
 def test_torch_tensor_type_lookup_is_cached(torch_module):
     """Distinct candidate types reuse Torch metadata after a protocol-only import."""
     from cuda_python_test_helpers.subprocess_runner import run_python_snippet
