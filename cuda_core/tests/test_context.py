@@ -4,15 +4,17 @@
 import gc
 import threading
 import time
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from helpers.child_processes import run_child
+from helpers.child_processes import child_timeout_sec, run_child
 from helpers.contexts import assert_no_cuda_warning
+from helpers.misc import run_in_threads
 
 import cuda.core
 from cuda.bindings import driver
-from cuda.core import Device, Stream
+from cuda.core import CUDAWarning, Device, Stream
 from cuda.core._utils.cuda_utils import handle_return
 
 
@@ -221,3 +223,52 @@ def _concurrent_primary_retains_child(device_id):
 def test_concurrent_set_current_shares_one_primary_retain(init_cuda):
     """Concurrent Device.set_current() calls leave exactly one primary-context retain, held by the Context."""
     run_child(_concurrent_primary_retains_child, init_cuda.device_id)
+
+
+# The primary context's deleter runs on the thread that drops the last handle,
+# and for the last thread to exit that is native thread teardown, where running
+# a Python warning hook is unsafe (on Windows the loader lock is held). A failed
+# release must then be reported later, from the main thread. The release fails
+# here because the child releases cuda.core's only retain behind its back.
+def _deferred_release_report_child(device_id):
+    main_thread = threading.get_ident()
+    timeout = child_timeout_sec()
+    retained = threading.Event()
+    released = threading.Event()
+    reports = []
+
+    def show(message, category, filename, lineno, file=None, line=None):
+        reports.append((threading.get_ident(), str(message)))
+
+    def worker():
+        Device(device_id).set_current()
+        retained.set()
+        assert released.wait(timeout)
+
+    def release_behind_cuda_cores_back():
+        assert retained.wait(timeout)
+        handle_return(driver.cuDevicePrimaryCtxRelease(device_id))
+        released.set()
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("always", CUDAWarning)
+        warnings.showwarning = show
+        run_in_threads([worker, release_behind_cuda_cores_back], timeout=timeout)
+        # The worker's thread_local cache can be destroyed after its thread is
+        # joined, and the deferred report is delivered at a later bytecode
+        # boundary of the main thread.
+        deadline = time.monotonic() + 5.0
+        while not any("cuDevicePrimaryCtxRelease" in message for _, message in reports):
+            assert time.monotonic() < deadline, f"no release report was delivered: {reports}"
+            time.sleep(0.05)
+        time.sleep(0.5)
+
+    release_reports = [(thread, message) for thread, message in reports if "cuDevicePrimaryCtxRelease" in message]
+    assert len(release_reports) == 1, release_reports
+    assert release_reports[0][0] == main_thread, "the release failure was reported from a thread that was exiting"
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_failed_primary_release_at_thread_exit_is_reported_from_main_thread(init_cuda):
+    """A primary-context release that fails during thread exit is reported from the main thread."""
+    run_child(_deferred_release_report_child, init_cuda.device_id)

@@ -432,6 +432,7 @@ exactly one of these; none is ever dropped.
 | Cython, inside an `except` block whose rollback failed | `attach_rollback_failure(op, status, detail)` | Adds a note to the exception being handled. Reports instead if nothing is being handled. |
 | C++, a deleter or deferred cleanup | A `pw_*` wrapper, or `report_cuda_error()` / `report_message()` | Emits `CUDAWarning`. Never raises. |
 | Cython or Python, a `__dealloc__` or destructor-path callback | `warnings.warn(msg, CUDAWarning, stacklevel=2)` | Same. |
+| C++, a deleter that can run during native thread exit (a `thread_local` destructor) | Call the driver with `DRIVER_CALL`, and on failure hand a preallocated `DeferredCleanupItem` that reports to the deferred-cleanup queue | Warning hooks must not run during thread teardown: on Windows the loader lock is held, and a hook that starts a thread deadlocks. The report is delivered from the main thread. The primary context's deleter does this when `primary_context_cache_closed` is set. |
 | A CUDA user-object destructor callback | Nothing that needs the GIL. Hand the work to the deferred-cleanup queue with `Py_AddPendingCall` | CUDA forbids driver calls there, and acquiring the GIL there can deadlock with a GIL holder blocked in a driver call. GIL-free C API that only schedules work is fine. |
 
 ### `p_` versus `pw_`

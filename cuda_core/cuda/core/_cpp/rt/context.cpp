@@ -116,10 +116,29 @@ context_get_device(const ContextHandle &h_context, CUdevice *device) noexcept
 // ============================================================================
 
 namespace {
+// A release failure that could not be reported where it happened. The
+// deferred-cleanup queue destroys it on Python's main thread, and its
+// destructor reports the failure there.
+struct DeferredCudaReport final : DeferredCleanupItem {
+    char operation[kOperationNameSize] = {};
+    CUresult status = CUDA_SUCCESS;
+
+    ~DeferredCudaReport() noexcept override
+    {
+        if (status != CUDA_SUCCESS) {
+            report_cuda_error(operation, status);
+        }
+    }
+};
+
 struct ContextBox {
     CUcontext resource;
     GreenCtxHandle h_green_ctx;
     bool retains_primary = false;  // Owns one cuDevicePrimaryCtxRetain.
+    // Allocated with a retaining box, so that its deleter never allocates. The
+    // deleter hands it to the deferred-cleanup queue when it must not report
+    // a failed release itself. Mutable: the deleter sees a const box.
+    mutable std::unique_ptr<DeferredCudaReport> deferred_release;
 };
 
 struct GreenCtxBox {
@@ -306,14 +325,30 @@ get_primary_context(int device_id)
 
     // clang-format off
     auto box = std::shared_ptr<const ContextBox>(
-        new ContextBox{ctx, {}, true},
+        new ContextBox{ctx, {}, true, std::make_unique<DeferredCudaReport>()},
         [device_id](const ContextBox *b) {
             context_registry.unregister_handle(b->resource, &b->resource);
             // During interpreter shutdown, leave primary-context cleanup to
             // process teardown. Reporting a failure needs Python too.
             if (Py_IsInitialized() && !py_is_finalizing()) {
                 GILReleaseGuard gil;
-                pw_cuDevicePrimaryCtxRelease(device_id);
+                if (!primary_context_cache_closed) {
+                    pw_cuDevicePrimaryCtxRelease(device_id);
+                }
+                else {
+                    // This thread's cache is being destroyed, so the thread is
+                    // exiting. Native thread teardown must not run Python: a
+                    // warning hook that starts a thread would wait for a
+                    // thread that needs the loader lock this one holds on
+                    // Windows. Report the failure from the main thread.
+                    const CUresult status = DRIVER_CALL(cuDevicePrimaryCtxRelease, device_id);
+                    if (status != CUDA_SUCCESS && status != CUDA_ERROR_DEINITIALIZED) {
+                        DeferredCudaReport *report = b->deferred_release.release();
+                        report->status = status;
+                        format_operation(report->operation, sizeof(report->operation), "cuDevicePrimaryCtxRelease", device_id);
+                        enqueue_cleanup(static_cast<DeferredCleanupItem *>(report));
+                    }
+                }
             }
             delete b;
         }
