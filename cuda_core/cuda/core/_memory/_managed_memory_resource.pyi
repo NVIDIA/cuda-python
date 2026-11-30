@@ -121,9 +121,3 @@ class ManagedMemoryResource(_MemPool):
 
 def reset_concurrent_access_warning() -> None:
     """Reset the concurrent access warning flag for testing purposes."""
-def _set_concurrent_managed_access_for_testing(supported: bool | None) -> None:
-    """Override whether the concurrent-access warning check sees concurrent managed access.
-
-    Test hook: only the attribute value is faked; the warning, its category and
-    the once-per-process lock run for real. ``None`` reads the driver again.
-    """
