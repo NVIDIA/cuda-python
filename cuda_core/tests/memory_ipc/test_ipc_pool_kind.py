@@ -24,7 +24,6 @@ from helpers.memory import (
     drain_on_exit,
     enter_imported_pool,
     import_pool_resource,
-    is_pool_resource,
     pool_access_flags,
     skip_if_host_numa_pinned_memory_unsupported,
     skip_if_pool_location_query_unsupported,
@@ -313,16 +312,10 @@ class _IpcPoolFixtures:
         ipc_device.sync()
 
     @pytest.fixture
-    def pool_resource(self, ipc_memory_resource):
-        if not is_pool_resource(ipc_memory_resource):
-            pytest.skip("a VirtualMemoryResource has no memory pool to import")
-        return ipc_memory_resource
-
-    @pytest.fixture
-    def exported_buffer(self, ipc_device, pool_resource):
+    def exported_buffer(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
         stream = ipc_device.default_stream
-        buffer = pool_resource.allocate(NBYTES, stream=stream)
+        buffer = ipc_pool_memory_resource.allocate(NBYTES, stream=stream)
         stream.sync()
         yield buffer
         buffer.close(stream)
@@ -332,11 +325,11 @@ class TestIpcPoolMatchingImport(_IpcPoolFixtures):
     """Importing a pool with the exporter's class works whether or not the pool's kind can be checked."""
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_matching_import_works(self, pool_resource, exported_buffer):
+    def test_matching_import_works(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
             child_matching_import,
-            type(pool_resource),
-            pool_resource.allocation_handle,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
             exported_buffer.ipc_descriptor,
         )
 
@@ -345,11 +338,11 @@ class TestIpcPoolImportWithoutLocationQuery(_IpcPoolFixtures):
     """With a driver before 13.2, importing with the exporter's class works without the pool kind check."""
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_import_without_location_query(self, pool_resource, exported_buffer):
+    def test_import_without_location_query(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
             child_import_without_location_query,
-            type(pool_resource),
-            pool_resource.allocation_handle,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
             exported_buffer.ipc_descriptor,
         )
 
@@ -362,20 +355,20 @@ class TestIpcPoolKind(_IpcPoolFixtures):
         skip_if_pool_location_query_unsupported()
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_mismatched_import_raises(self, pool_resource, exported_buffer):
+    def test_mismatched_import_raises(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
             child_mismatched_import_raises,
-            type(pool_resource),
-            pool_resource.allocation_handle,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
             exported_buffer.ipc_descriptor,
         )
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_rejected_import_keeps_existing_import(self, pool_resource, exported_buffer):
+    def test_rejected_import_keeps_existing_import(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
             child_rejected_import_keeps_existing_import,
-            type(pool_resource),
-            pool_resource.allocation_handle,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
             exported_buffer.ipc_descriptor,
         )
 
