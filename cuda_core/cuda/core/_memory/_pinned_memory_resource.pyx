@@ -23,10 +23,12 @@ from cuda.core._utils.cuda_utils cimport (
     check_or_create_options,
     HANDLE_RETURN,
 )
+from libc.limits cimport INT_MAX
 from libcpp.vector cimport vector
 
 from dataclasses import dataclass
 import multiprocessing
+import operator
 import platform  # no-cython-lint
 import uuid
 
@@ -239,13 +241,18 @@ cdef class PinnedMemoryResource(_MemPool):
             The pool's kind is checked with a CUDA 13 build of ``cuda.core``
             and a 13.2 or later driver. Otherwise it is checked only when the
             handle's memory resource is already registered in this process.
+            Also raised if ``numa_id`` is not an integer.
         ValueError
-            If ``numa_id`` is negative, or differs from the node of the pool,
-            as reported by the driver or by the resource already registered in
-            this process for the handle.
+            If ``numa_id`` is negative or too large for a C ``int``, or
+            differs from the node of the pool, as reported by the driver or by
+            the resource already registered in this process for the handle.
         """
-        if numa_id is not None and numa_id < 0:
-            raise ValueError(f"numa_id must be >= 0, got {numa_id}")
+        if numa_id is not None:
+            # Reject a float or other non-integer instead of truncating it later.
+            numa_id = operator.index(numa_id)
+            # The node is stored as a C int once the pool is imported.
+            if not 0 <= numa_id <= INT_MAX:
+                raise ValueError(f"numa_id must be between 0 and {INT_MAX}, got {numa_id}")
 
         # cuMemPoolImportFromShareableHandle requires CUDA to be initialized, but in
         # a child process CUDA may not be initialized yet. For DeviceMemoryResource,

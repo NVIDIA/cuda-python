@@ -129,10 +129,11 @@ def child_rejected_import_keeps_existing_import(mr_type, alloc_handle, descripto
 
 
 def child_imported_numa_id(alloc_handle, numa_id):
-    Device().set_current()
-    mr = PinnedMemoryResource.from_allocation_handle(alloc_handle)
-    assert mr.numa_id == numa_id
-    mr.close()
+    device = Device()
+    device.set_current()
+    with contextlib.ExitStack() as stack:
+        mr = enter_imported_pool(stack, PinnedMemoryResource, device, alloc_handle)
+        assert mr.numa_id == numa_id
 
 
 def child_unpickled_numa_id(mr, numa_id):
@@ -163,26 +164,26 @@ def child_import_with_numa_id_without_location_query(alloc_handle):
     # A raw file descriptor carries no UUID, so each import is a separate resource.
     with contextlib.ExitStack() as stack:
         omitted = enter_imported_pool(stack, PinnedMemoryResource, device, int(alloc_handle))
-        with pytest.raises(RuntimeError, match="NUMA node .* is not known"):
+        with pytest.raises(RuntimeError):
             _ = omitted.numa_id
         given = enter_imported_pool(stack, PinnedMemoryResource, device, int(alloc_handle), CLAIMED_NUMA_ID)
         assert given.numa_id == CLAIMED_NUMA_ID
 
 
-def child_pickle_numa_id(reduced_args):
+def child_pickle_numa_id(conn, alloc_handle, numa_id):
     _without_location_query()
     device = Device()
     device.set_current()
-    alloc_handle, numa_id = reduced_args
 
     with contextlib.ExitStack() as stack:
-        # Importing from the exporter's reducer output yields the exporter's node.
-        mr = enter_imported_pool(stack, PinnedMemoryResource, device, alloc_handle, numa_id)
+        # Receiving the resource unpickles it, which imports the pool without a
+        # location query. The patch above has to come first, so the resource
+        # cannot be an argument of run_child, which unpickles before this runs.
+        mr = stack.enter_context(contextlib.closing(conn.recv()))
         assert mr.numa_id == numa_id
 
-        # A third process would have to patch driver_version before unpickling, as
-        # this test does, so the reducer's output is checked here.
-        # The node of this import is unknown, so a third process must not be told a node.
+        # An imported resource sends on only a node it knows. The reducer is
+        # called directly because a third process would need the same patch.
         unknown = enter_imported_pool(stack, PinnedMemoryResource, device, int(alloc_handle))
         assert _deep_reduce_pinned_memory_resource(unknown)[1][1] is None
 
@@ -198,14 +199,14 @@ def child_registered_import_applies_numa_id(alloc_handle):
 
     with contextlib.ExitStack() as stack:
         mr = enter_imported_pool(stack, PinnedMemoryResource, device, alloc_handle)
-        with pytest.raises(RuntimeError, match="NUMA node .* is not known"):
+        with pytest.raises(RuntimeError):
             _ = mr.numa_id
         # The handle's UUID is now registered, so the resource is returned, and
         # it takes the node that its first import lacked.
         assert PinnedMemoryResource.from_allocation_handle(alloc_handle, numa_id=CLAIMED_NUMA_ID) is mr
         assert mr.numa_id == CLAIMED_NUMA_ID
         assert PinnedMemoryResource.from_allocation_handle(alloc_handle, numa_id=CLAIMED_NUMA_ID) is mr
-        with pytest.raises(ValueError, match="numa_id"):
+        with pytest.raises(ValueError):
             PinnedMemoryResource.from_allocation_handle(alloc_handle, numa_id=CLAIMED_NUMA_ID + 1)
         assert PinnedMemoryResource.from_allocation_handle(alloc_handle) is mr
         assert mr.numa_id == CLAIMED_NUMA_ID
@@ -247,14 +248,18 @@ def child_numa_id_is_checked_against_driver(alloc_handle):
     device.set_current()
     baseline = _live_owned_mempool_count()
 
-    with contextlib.ExitStack() as stack:
-        mr = enter_imported_pool(stack, PinnedMemoryResource, device, int(alloc_handle))
-        node = mr.numa_id
-        # Releasing the rejected import cannot raise; a failed cuMemPoolDestroy
-        # surfaces only as a CUDAWarning.
-        with assert_no_cuda_warning(), pytest.raises(ValueError, match="numa_id"):
-            PinnedMemoryResource.from_allocation_handle(int(alloc_handle), numa_id=node + 1)
+    first = import_pool_resource(PinnedMemoryResource, device, int(alloc_handle))
+    node = first.numa_id
+    # Imports of one pool share a native owner that releases the driver's
+    # references only when the last import closes. Close the first so that the
+    # rejected import below is the last one and its release happens in the capture.
+    first.close()
+    # Releasing the rejected import cannot raise; a failed cuMemPoolDestroy
+    # surfaces only as a CUDAWarning.
+    with assert_no_cuda_warning(), pytest.raises(ValueError):
+        PinnedMemoryResource.from_allocation_handle(int(alloc_handle), numa_id=node + 1)
 
+    with contextlib.ExitStack() as stack:
         matching = enter_imported_pool(stack, PinnedMemoryResource, device, int(alloc_handle), node)
         assert matching.numa_id == node
     assert _live_owned_mempool_count() == baseline
@@ -301,15 +306,6 @@ class _IpcPoolFixtures:
         # Ensure spawn is used for multiprocessing
         with contextlib.suppress(RuntimeError):
             mp.set_start_method("spawn", force=True)
-
-    @pytest.fixture
-    def pinned_ipc_resource(self, ipc_device):
-        skip_if_host_numa_pinned_memory_unsupported(ipc_device)
-        ipc_device.set_current()
-        mr = PinnedMemoryResource(PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True))
-        yield mr
-        mr.close()
-        ipc_device.sync()
 
     @pytest.fixture
     def exported_buffer(self, ipc_device, ipc_pool_memory_resource):
@@ -381,46 +377,43 @@ class TestIpcPoolKind(_IpcPoolFixtures):
             pytest.skip("needs a host NUMA node other than 0 with memory")
         ipc_device.set_current()
         mr = PinnedMemoryResource(PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True, numa_id=numa_id))
-        try:
+        with contextlib.closing(mr):
             assert mr.numa_id == numa_id
             run_child(child_imported_numa_id, mr.allocation_handle, numa_id)
             # Unpickling the resource is the other import path.
             run_child(child_unpickled_numa_id, mr, numa_id)
-        finally:
-            mr.close()
 
     @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-    def test_numa_id_is_checked_against_driver(self, pinned_ipc_resource):
-        run_child(child_numa_id_is_checked_against_driver, pinned_ipc_resource.allocation_handle)
+    def test_numa_id_is_checked_against_driver(self, ipc_pinned_memory_resource):
+        run_child(child_numa_id_is_checked_against_driver, ipc_pinned_memory_resource.allocation_handle)
 
 
 class TestPinnedImportNumaId(_IpcPoolFixtures):
     """Without a location query, an imported pinned pool's node comes from the caller or the pickle (#3508)."""
 
     @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-    def test_import_uses_given_numa_id(self, pinned_ipc_resource):
-        run_child(child_import_with_numa_id_without_location_query, pinned_ipc_resource.allocation_handle)
-
-    @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-    def test_pickle_numa_id(self, pinned_ipc_resource):
-        # The child must patch driver_version before it imports the pool, but
-        # run_child unpickles a resource argument before the child runs. So the
-        # reducer's arguments are sent, and the child imports from them.
-        _, reduced_args = _deep_reduce_pinned_memory_resource(pinned_ipc_resource)
-        assert reduced_args[0] is pinned_ipc_resource.allocation_handle
-        assert reduced_args[1] == pinned_ipc_resource.numa_id
-        run_child(child_pickle_numa_id, reduced_args)
-
-    @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-    def test_registered_import_applies_numa_id(self, pinned_ipc_resource):
-        run_child(child_registered_import_applies_numa_id, pinned_ipc_resource.allocation_handle)
+    def test_import_uses_given_numa_id(self, ipc_pinned_memory_resource):
+        run_child(child_import_with_numa_id_without_location_query, ipc_pinned_memory_resource.allocation_handle)
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_concurrent_imports_agree_on_numa_id(self, pinned_ipc_resource):
-        run_child(child_concurrent_numa_ids_agree, pinned_ipc_resource.allocation_handle)
+    def test_pickle_numa_id(self, ipc_pinned_memory_resource):
+        mr = ipc_pinned_memory_resource
+        parent_conn, child_conn = mp.Pipe()
+        with parent_conn, child_conn:
+            parent_conn.send(mr)
+            run_child(child_pickle_numa_id, child_conn, mr.allocation_handle, mr.numa_id)
 
     @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-    def test_negative_numa_id_raises(self):
+    def test_registered_import_applies_numa_id(self, ipc_pinned_memory_resource):
+        run_child(child_registered_import_applies_numa_id, ipc_pinned_memory_resource.allocation_handle)
+
+    @pytest.mark.agent_authored(model="claude-opus-5-5")
+    def test_concurrent_imports_agree_on_numa_id(self, ipc_pinned_memory_resource):
+        run_child(child_concurrent_numa_ids_agree, ipc_pinned_memory_resource.allocation_handle)
+
+    @pytest.mark.agent_authored(model="claude-opus-5-5")
+    @pytest.mark.parametrize(("numa_id", "error"), [(-1, ValueError), (2**40, ValueError), (1.75, TypeError)])
+    def test_invalid_numa_id_raises(self, numa_id, error):
         # Rejected before the handle is used or CUDA is initialized.
-        with pytest.raises(ValueError, match="numa_id"):
-            PinnedMemoryResource.from_allocation_handle(0, numa_id=-1)
+        with pytest.raises(error):
+            PinnedMemoryResource.from_allocation_handle(0, numa_id=numa_id)

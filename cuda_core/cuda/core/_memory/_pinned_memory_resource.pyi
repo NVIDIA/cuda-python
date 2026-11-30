@@ -184,10 +184,11 @@ class PinnedMemoryResource(_MemPool):
             The pool's kind is checked with a CUDA 13 build of ``cuda.core``
             and a 13.2 or later driver. Otherwise it is checked only when the
             handle's memory resource is already registered in this process.
+            Also raised if ``numa_id`` is not an integer.
         ValueError
-            If ``numa_id`` is negative, or differs from the node of the pool,
-            as reported by the driver or by the resource already registered in
-            this process for the handle.
+            If ``numa_id`` is negative or too large for a C ``int``, or
+            differs from the node of the pool, as reported by the driver or by
+            the resource already registered in this process for the handle.
         """
     @property
     def allocation_handle(self) -> IPCAllocationHandle:
