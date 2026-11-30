@@ -55,13 +55,13 @@ swirling colors. Close the window (or press Escape) to exit.
 
 By default this sample runs for a bounded number of frames so it is
 CI-friendly; pass ``--interactive`` to run until the window is closed.
-Headless environments (no ``DISPLAY``) waive the sample.
+On Linux without ``DISPLAY``, it renders offscreen through EGL and checks
+the last frame.
 """
 
 import argparse
 import ctypes
 import os
-import platform
 import sys
 import time
 from pathlib import Path
@@ -78,8 +78,12 @@ try:
         launch,
     )
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "cuda_python_test_helpers"))
-    from cuda_python_test_helpers.graphics import gl_context_not_on_nvidia_gpu_reason
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Utilities"))
+    from graphics import (
+        gl_context_not_on_nvidia_gpu_reason,
+        use_headless_gl_if_no_display,
+        verify_frame_shows_pixel_buffer,
+    )
 except ImportError as e:
     print(f"Error: Required package not found: {e}")
     print("Please install from requirements.txt:")
@@ -305,12 +309,9 @@ def main():
     parser.add_argument("--device", type=int, default=0, help="CUDA device id")
     args = parser.parse_args()
 
-    # Waive the sample when there is no display available. On Linux we look
-    # at $DISPLAY; on other platforms we just try and let pyglet fail below
-    # if it cannot open a window.
-    if platform.system() == "Linux" and not os.environ.get("DISPLAY"):
-        print("No DISPLAY available; waiving GL interop sample.", file=sys.stderr)
-        sys.exit(EXIT_WAIVED)
+    # Without an X display (a headless CI runner, for example), render
+    # offscreen with an EGL context on the GPU behind the CUDA device.
+    headless = use_headless_gl_if_no_display(args.device)
 
     # --- Step 1: Set up CUDA (compile kernel, create stream) ---
     _dev, stream, kernel, config = setup_cuda(PLASMA_KERNEL_SOURCE, device_id=args.device)
@@ -402,6 +403,10 @@ def main():
 
         # Terminate after --frames iterations when not interactive.
         if not args.interactive and frames_rendered >= args.frames:
+            if headless:
+                # Nobody sees an offscreen frame, so check that it shows the
+                # kernel's output.
+                verify_frame_shows_pixel_buffer(pbo_id, WIDTH, HEIGHT)
             # Let pyglet finish the current refresh/flip before tearing down
             # the GL context and registered CUDA graphics resource.
             pyglet.app.exit()
