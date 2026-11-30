@@ -286,7 +286,8 @@ jobs:
     runs-on: "linux-amd64-gpu-l4-latest-1" # same label scheme as test-wheel-linux.yml
     timeout-minutes: 90
     container:
-      options: -u root --security-opt seccomp=unconfined --shm-size 16g
+      # /run/udev: cuFile 12.x needs the udev database; see test-wheel-linux.yml.
+      options: -u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro
       image: ubuntu:24.04
       env:
         NVIDIA_VISIBLE_DEVICES: ${{ env.NVIDIA_VISIBLE_DEVICES }}
