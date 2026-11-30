@@ -1,15 +1,16 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import contextlib
 import multiprocessing as mp
 from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import child_timeout_sec, kill_subprocesses
-from helpers.constants import POOL_SIZE
+from helpers.memory import drain_on_exit
 
-from cuda.core import Device, DeviceMemoryResource, DeviceMemoryResourceOptions
+from cuda.core import Device, VirtualMemoryResource
 
 CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
@@ -24,12 +25,11 @@ pytestmark = pytest.mark.parallel_threads_limit(2)
 class TestIpcSendBuffers:
     @pytest.mark.flaky(reruns=2)
     @pytest.mark.parametrize("nmrs", (1, NMRS))
-    def test_main(self, ipc_device, nmrs):
+    def test_main(self, ipc_device, ipc_memory_resource_factory, nmrs):
         """Test passing buffers sourced from multiple memory resources."""
-        # Set up several IPC-enabled memory pools.
+        # Set up several IPC-enabled memory resources.
         device = ipc_device
-        options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
-        mrs = [DeviceMemoryResource(device, options=options) for _ in range(nmrs)]
+        mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
         stream = device.default_stream
 
@@ -61,18 +61,18 @@ class TestIpcSendBuffers:
             for buffer in buffers:
                 buffer.close()
             stream.sync()
-            for mr in mrs:
-                mr.close()
 
     def child_main(self, device, buffers):
         device.set_current()
         stream = device.default_stream
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        for buffer in buffers:
-            pgen.verify_buffer(buffer, seed=False)
-            pgen.fill_buffer(buffer, seed=True)
-            buffer.close()
-        stream.sync()
+        with contextlib.ExitStack() as stack:
+            drain_on_exit(stack, stream)
+            for buffer in buffers:
+                stack.enter_context(buffer)
+            pgen = PatternGen(device, NBYTES, stream=stream)
+            for buffer in buffers:
+                pgen.verify_buffer(buffer, seed=False)
+                pgen.fill_buffer(buffer, seed=True)
 
 
 class TestIpcReexport:
@@ -89,6 +89,8 @@ class TestIpcReexport:
     re-exported from B to C.
     """
 
+    # For the VirtualMR parameter case:
+    # This test is not currently run in any CI job
     @pytest.mark.flaky(reruns=2)
     def test_main(self, ipc_device, ipc_memory_resource):
         # Set up the device.
@@ -97,6 +99,11 @@ class TestIpcReexport:
 
         # Allocate, fill a buffer.
         mr = ipc_memory_resource
+        if isinstance(mr, VirtualMemoryResource):
+            pytest.skip(
+                "an imported VirtualMemoryBuffer cannot be exported again: the driver does not export "
+                "imported allocations, and cuda.core does not forward the original descriptor"
+            )
         stream = device.default_stream
         pgen = PatternGen(device, NBYTES, stream=stream)
         buffer = mr.allocate(NBYTES, stream=stream)
