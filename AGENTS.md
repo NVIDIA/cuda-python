@@ -5,6 +5,9 @@ This file contains repository-wide guidance.
 When a subdirectory has its own `AGENTS.md`, treat that file as the primary
 guide for package-specific conventions and workflows.
 
+Every `AGENTS.md` needs a sibling `CLAUDE.md` whose only content is
+`@AGENTS.md`, so Claude Code loads it. Use a regular file, not a symlink.
+
 ## Package map
 
 - `cuda_pathfinder/`: Pure-Python library discovery and loading utilities.

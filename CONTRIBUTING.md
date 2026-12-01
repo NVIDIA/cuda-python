@@ -219,7 +219,7 @@ document.
 ### Enabling git symlinks
 
 The repository contains documentation and metadata symlinks, including
-`CLAUDE.md`, `cuda_python/README.md`, and the per-package `.git_archival.txt`
+`cuda_python/README.md` and the per-package `.git_archival.txt`
 files. It also currently tracks the build-critical
 `cuda_core/_build_shared.py` as a symlink to the canonical
 `cuda_bindings_13/_build_shared.py`. The core path may instead be maintained as a
