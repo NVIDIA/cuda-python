@@ -5,13 +5,9 @@ This file contains repository-wide guidance.
 When a subdirectory has its own `AGENTS.md`, treat that file as the primary
 guide for package-specific conventions and workflows.
 
-Every `AGENTS.md` needs a sibling `CLAUDE.md` whose only content is
-`@AGENTS.md`, so Claude Code loads it. Use a regular file, not a symlink.
-
-Claude Code expands that import only for the `CLAUDE.md` in the directory it
-was launched from, and not for ancestors' files. Start it at the repository
-root so this file is loaded; started in a subdirectory, it loads only that
-directory's `AGENTS.md`, so read the parent `AGENTS.md` files first.
+Every `AGENTS.md` needs a sibling `CLAUDE.md` that is a symlink to it, so
+Claude Code loads it, including the ancestors' files when it is launched in a
+subdirectory.
 
 ## Package map
 
