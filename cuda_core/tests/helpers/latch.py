@@ -4,6 +4,7 @@
 import contextlib
 import ctypes
 import gc
+import threading
 
 import pytest
 
@@ -97,6 +98,34 @@ class LatchKernel:
     @property
     def busy_wait_flag(self):
         return ctypes.cast(int(self.buffer.handle), ctypes.POINTER(ctypes.c_int32))
+
+
+class HostCallbackLatch:
+    """A host callback that holds a stream or graph launch until released.
+
+    Prefer :class:`LatchKernel` with :func:`hold_stream`. Use this when the
+    test must make host calls during the hold that may wait for the held work,
+    for example a ``gc.collect()`` whose effect on an in-flight launch is under
+    test; holding on the device would not make those calls safer. Pass the
+    instance as the callback, wait for :attr:`started`, and wrap the hold in
+    :func:`released_on_exit`. The callback gives up after ``timeout_sec`` and
+    reports that through :attr:`timed_out` rather than raising, since an
+    exception in a host callback cannot fail the test.
+    """
+
+    def __init__(self, timeout_sec):
+        self.timeout_sec = timeout_sec
+        self.started = threading.Event()
+        self._release = threading.Event()
+        self.timed_out = False
+
+    def __call__(self):
+        self.started.set()
+        self.timed_out = not self._release.wait(timeout=self.timeout_sec)
+
+    def release(self):
+        """Release the hold, allowing stream progress."""
+        self._release.set()
 
 
 @contextlib.contextmanager
