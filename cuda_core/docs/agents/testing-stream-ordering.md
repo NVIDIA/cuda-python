@@ -70,11 +70,14 @@ Both helpers fail the test with "the latch timed out instead of being released"
 if the hold ended by timeout. Do not hand-write release or cleanup code for a
 hold.
 
-Keep holds short where you can. A latch kernel that spins longer than about
-2 s can trigger the WDDM timeout detection on display GPUs. A longer timeout is
-fine where the test needs it, for example when child processes start during
-the hold, because a timed-out latch fails the test rather than passing it
-silently.
+Keep holds short where you can. On a GPU with a kernel run-time limit
+(`device.properties.kernel_exec_timeout`, typically a WDDM display GPU), a latch
+that spins longer than about 2 s triggers timeout detection and resets the GPU,
+which can disrupt other CUDA work instead of failing the test cleanly. A
+longer timeout is fine only where the hold itself stays short and the timeout
+is just a safety bound. A test that really needs a hold longer than about 2 s,
+for example while child processes start, should skip when
+`kernel_exec_timeout` is true.
 
 ## Show that the test can fail
 
