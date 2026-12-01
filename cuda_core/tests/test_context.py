@@ -255,9 +255,8 @@ def _deferred_release_report_child(device_id):
         warnings.simplefilter("always", CUDAWarning)
         warnings.showwarning = show
         run_in_threads([worker, release_behind_cuda_cores_back], timeout=timeout)
-        # The worker's thread_local cache can be destroyed after its thread is
-        # joined, and the deferred report is delivered at a later bytecode
-        # boundary of the main thread.
+        # The deferred report is delivered at a later bytecode boundary of the
+        # main thread.
         deadline = time.monotonic() + 5.0
         while not any("cuDevicePrimaryCtxRelease" in message for _, message in reports):
             assert time.monotonic() < deadline, f"no release report was delivered: {reports}"

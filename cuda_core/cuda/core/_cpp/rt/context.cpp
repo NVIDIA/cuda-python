@@ -301,6 +301,67 @@ struct PrimaryContextCache {
 };
 
 thread_local PrimaryContextCache primary_context_cache;
+
+// Release this thread's cached primary contexts while Python tears down the
+// thread state, before native thread exit. On Windows, thread_local destructors
+// run under the loader lock, where cuDevicePrimaryCtxRelease can hang, so the
+// destructor above is only a fallback. The cache is closed while the entries
+// drop, which makes the deleter defer failure reports to the main thread, and
+// reopened afterwards because a thread created outside Python can get a new
+// thread state later.
+constexpr const char *primary_context_cache_key = "cuda.core._primary_context_cache";
+thread_local bool primary_context_cache_hooked = false;
+
+void
+release_primary_context_cache_on_thread_state_clear(PyObject *capsule)
+{
+    // Python clears the thread state's dict on the thread itself. If the
+    // capsule outlives it and dies elsewhere, leave this cache to the
+    // destructor.
+    if (PyCapsule_GetPointer(capsule, primary_context_cache_key) != &primary_context_cache) {
+        return;
+    }
+    primary_context_cache_hooked = false;
+    const bool was_closed = primary_context_cache_closed;
+    primary_context_cache_closed = true;
+    {
+        std::vector<ContextHandle> doomed;
+        doomed.swap(primary_context_cache.entries);
+    }
+    primary_context_cache_closed = was_closed;
+}
+
+// Store a capsule in the current thread state's dict whose destructor releases
+// this thread's cache. Called with the GIL held. If this fails (out of memory),
+// the thread_local destructor still releases the cache.
+void
+hook_primary_context_cache_to_thread_state() noexcept
+{
+    if (primary_context_cache_hooked || !PyGILState_Check() || py_is_finalizing()) {
+        return;
+    }
+    PendingExceptionGuard pending;
+    PyObject *dict = PyThreadState_GetDict();  // borrowed
+    if (!dict) {
+        return;
+    }
+    PyObject *capsule = PyCapsule_New(
+        &primary_context_cache,
+        primary_context_cache_key,
+        &release_primary_context_cache_on_thread_state_clear
+    );
+    if (!capsule) {
+        return;
+    }
+    if (PyDict_SetItemString(dict, primary_context_cache_key, capsule) == 0) {
+        primary_context_cache_hooked = true;
+    }
+    else {
+        // Not stored: dropping it must not release the cache.
+        PyCapsule_SetDestructor(capsule, nullptr);
+    }
+    Py_DECREF(capsule);
+}
 }  // namespace
 
 ContextHandle
@@ -317,6 +378,9 @@ get_primary_context(int device_id)
     }
 
     // Cache miss - acquire primary context from driver
+    if (use_cache) {
+        hook_primary_context_cache_to_thread_state();
+    }
     GILReleaseGuard gil;
     CUcontext ctx;
     if (CUDA_SUCCESS != (err = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, device_id))) {
@@ -336,10 +400,10 @@ get_primary_context(int device_id)
                     pw_cuDevicePrimaryCtxRelease(device_id);
                 }
                 else {
-                    // This thread's cache is being destroyed, so the thread is
-                    // exiting. Native thread teardown must not run Python: a
+                    // This thread's cache is being released because the thread
+                    // is exiting. Thread teardown must not run Python: a
                     // warning hook that starts a thread would wait for a
-                    // thread that needs the loader lock this one holds on
+                    // thread that needs the loader lock this one may hold on
                     // Windows. Report the failure from the main thread.
                     const CUresult status = DRIVER_CALL(cuDevicePrimaryCtxRelease, device_id);
                     if (status != CUDA_SUCCESS && status != CUDA_ERROR_DEINITIALIZED) {
