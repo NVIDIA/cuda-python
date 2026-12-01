@@ -926,27 +926,65 @@ def test_alloc_peer_access(mempool_device_x2):
     assert d1.device_id in node.peer_access
 
 
-@pytest.mark.agent_authored(model="gpt-5.6-sol")
-def test_alloc_memory_type_host(init_cuda):
-    """HOST graph alloc nodes reconstruct memory_type from the driver, not the Python argument."""
-    skip_if_mempool_unsupported()
-    from cuda.core._utils.cuda_utils import CUDAError
+# Newest driver (major, minor) known to reject host-located graph allocation
+# nodes with CUDA_ERROR_NOT_SUPPORTED (#3588): checked on CUDA 13.2, 13.3 and
+# 13.4 drivers. Drivers past it are expected to support them, so
+# test_alloc_memory_type_host fails there if they don't. When a newer driver
+# still rejects them, raise this to that driver's version.
+_HOST_GRAPH_ALLOC_UNSUPPORTED_THROUGH = (13, 4)
+
+
+def _skip_unless_host_graph_alloc_driver():
+    """Skip on drivers that reject HOST pool properties outright."""
     from cuda.core._utils.version import driver_version
 
+    skip_if_mempool_unsupported()
     # CUDA 12 rejects HOST pool properties before graph support is checked.
     if driver_version() < (13, 0, 0):
         pytest.skip("CUDA drivers before 13.0 reject HOST allocation properties")
+
+
+def _host_graph_alloc_known_unsupported():
+    from cuda.core._utils.version import driver_version
+
+    return driver_version()[:2] <= _HOST_GRAPH_ALLOC_UNSUPPORTED_THROUGH
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_alloc_memory_type_host_not_supported(init_cuda):
+    """Drivers known to lack host-located graph allocations reject them with NOT_SUPPORTED."""
+    _skip_unless_host_graph_alloc_driver()
+    from cuda.core._utils.cuda_utils import CUDAError
+
+    if not _host_graph_alloc_known_unsupported():
+        pytest.skip("Driver is expected to support host-located graph allocations; see test_alloc_memory_type_host")
+
+    g = GraphDefinition()
+    with pytest.raises(CUDAError, match="CUDA_ERROR_NOT_SUPPORTED"):
+        g.allocate(ALLOC_SIZE, memory_type=GraphMemoryType.HOST)
+
+
+# This test is not currently run in any CI job
+@pytest.mark.agent_authored(model="gpt-5.6-sol")
+def test_alloc_memory_type_host(init_cuda):
+    """HOST graph alloc nodes reconstruct memory_type from the driver, not the Python argument."""
+    _skip_unless_host_graph_alloc_driver()
+    from cuda.core._utils.cuda_utils import CUDAError
+
+    if _host_graph_alloc_known_unsupported():
+        major, minor = _HOST_GRAPH_ALLOC_UNSUPPORTED_THROUGH
+        pytest.skip(f"No driver through CUDA {major}.{minor} supports host-located graph allocations (#3588)")
 
     g = GraphDefinition()
     try:
         node = g.allocate(ALLOC_SIZE, memory_type=GraphMemoryType.HOST)
     except CUDAError as e:
-        # Drivers up to and including CUDA 13.4 support graph allocations only
-        # in device memory. Any other error fails the test; a driver that adds
-        # support runs the round-trip check below instead.
         if "CUDA_ERROR_NOT_SUPPORTED" not in str(e):
             raise
-        return
+        pytest.fail(
+            "This driver still rejects host-located graph allocations; if that is expected, "
+            "raise _HOST_GRAPH_ALLOC_UNSUPPORTED_THROUGH to its version"
+        )
 
     expected_dptr = node.dptr
     succ = node.record(Device().create_event())
