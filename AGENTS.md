@@ -128,7 +128,8 @@ operations.
   them.
 - New unit tests carry exactly one authorship marker directly above each test
   function; agents use `@pytest.mark.agent_authored(model="<model>")`. Never
-  use module-level `pytestmark` for this. Details:
+  use module-level `pytestmark` for this. When a human adds or materially
+  changes a test, suggest `human_authored` or `human_reviewed`. Details:
   `.agents/docs/test-authorship-markers.md`.
 - For a review, report findings first, ordered by severity with file and line
   references; if there are none, say so and name residual risks.
@@ -146,7 +147,9 @@ operations.
 
 ## Detailed guides
 
-- `.agents/docs/version-lifecycle.md`: tags, alpha milestones, and
-  `setuptools-scm` version derivation.
-- `.agents/docs/conda-release-handoff.md`: conda-forge feedstock updates.
-- `.agents/docs/test-authorship-markers.md`: the three provenance markers.
+- [`.agents/docs/version-lifecycle.md`](.agents/docs/version-lifecycle.md):
+  tags, alpha milestones, and `setuptools-scm` version derivation.
+- [`.agents/docs/conda-release-handoff.md`](.agents/docs/conda-release-handoff.md):
+  conda-forge feedstock updates.
+- [`.agents/docs/test-authorship-markers.md`](.agents/docs/test-authorship-markers.md):
+  the three provenance markers.
