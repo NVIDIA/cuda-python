@@ -1,7 +1,8 @@
 # Conda release handoff
 
 Read this before you work on a conda-forge feedstock update for
-`cuda-bindings` or `cuda-python`.
+`cuda-bindings` or `cuda-python`. The root [`AGENTS.md`](../../AGENTS.md)
+holds the summary.
 
 Follow the [bindings Conda release guide](../../.github/RELEASE-bindings.md#publish-on-conda-forge)
 for `cuda-bindings` and `cuda-python`. Verify the requested version, published
