@@ -1,7 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import contextlib
 import ctypes
+import gc
 
 import pytest
 
@@ -95,3 +97,46 @@ class LatchKernel:
     @property
     def busy_wait_flag(self):
         return ctypes.cast(int(self.buffer.handle), ctypes.POINTER(ctypes.c_int32))
+
+
+@contextlib.contextmanager
+def released_on_exit(latch, stream):
+    """Release ``latch`` and synchronize ``stream`` when the block exits.
+
+    ``latch`` holds work on ``stream`` and provides ``release()`` and
+    ``timed_out``. A host call that waits for outstanding work blocks until the
+    latch times out (#3296), and the checks in the block then run against
+    completed work. If the latch timed out, fail with that instead of the
+    check's own message; the check's exception, if any, is chained.
+    """
+    try:
+        yield
+    finally:
+        latch.release()
+        stream.sync()
+        if latch.timed_out:
+            raise AssertionError(
+                "the latch timed out instead of being released: a host call most likely "
+                "blocked until then, so the checks made during the hold saw completed work"
+            )
+
+
+@contextlib.contextmanager
+def hold_stream(latch, stream):
+    """Hold ``stream`` with the :class:`LatchKernel` ``latch`` for the block.
+
+    Create the objects the block needs before entering it. A finalizer that
+    frees memory synchronizes the context, so if the cycle collector ran one
+    during the hold, the host would block until the latch timed out (#3296).
+    Collect now and keep the collector off until the latch is released.
+    """
+    gc.collect()
+    gc_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        latch.launch(stream)
+        with released_on_exit(latch, stream):
+            yield
+    finally:
+        if gc_enabled:
+            gc.enable()
