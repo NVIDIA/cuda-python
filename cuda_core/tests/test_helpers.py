@@ -14,7 +14,7 @@ from unittest.mock import Mock
 
 import pytest
 from helpers.buffers import PatternGen, compare_equal_buffers, make_scratch_buffer, thread_unsafe_on_windows
-from helpers.latch import LatchKernel
+from helpers.latch import LatchKernel, hold_stream
 from helpers.logging import TimestampedLogger
 from helpers.memory import create_managed_memory_resource_or_skip
 from helpers.misc import run_in_threads
@@ -48,26 +48,24 @@ def test_latchkernel(init_cuda):
     log = TimestampedLogger(enabled=ENABLE_LOGGING)
     log("begin")
     device = init_cuda
-    stream = device.create_stream()
     target = make_scratch_buffer(device, 0, NBYTES)
     zeros = make_scratch_buffer(device, 0, NBYTES)
     ones = make_scratch_buffer(device, 1, NBYTES)
-    latch = LatchKernel(device)
-    log("launching latch kernel")
-    latch.launch(stream)
-    log("launching copy (0->1) kernel")
-    target.copy_from(ones, stream=stream)
-    log("going to sleep")
-    time.sleep(1)
-    if device.properties.concurrent_managed_access:
-        # Host access to managed memory while a kernel is active is unsafe on
-        # devices without concurrent managed access.
-        log("checking target == 0")
-        assert compare_equal_buffers(target, zeros)
-    log("releasing latch and syncing")
-    latch.release()
-    stream.sync()
-    assert not latch.timed_out
+    # The timeout outlasts the 1 s sleep below, yet fails a stalled host call fast.
+    with closing(device.create_stream()) as stream, closing(LatchKernel(device, timeout_sec=10)) as latch:
+        log("launching latch kernel")
+        with hold_stream(latch, stream):
+            log("launching copy (0->1) kernel")
+            target.copy_from(ones, stream=stream)
+            # The sleep gives a broken latch time to let the copy through.
+            log("going to sleep")
+            time.sleep(1)
+            if device.properties.concurrent_managed_access:
+                # Host access to managed memory while a kernel is active is unsafe on
+                # devices without concurrent managed access.
+                log("checking target == 0")
+                assert compare_equal_buffers(target, zeros)
+            log("releasing latch and syncing")
     log("checking target == 1")
     assert compare_equal_buffers(target, ones)
     log("done")
