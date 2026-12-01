@@ -117,7 +117,10 @@ jobs:
       # Custom-DRIVER rows need --privileged --pid=host so install_gpu_driver.sh
       # can nsenter to the host for the install + refresh the toolkit bind mounts
       # back inside the container. Stock options for latest/earliest rows.
-      options: ${{ ((matrix.DRIVER == 'latest' || matrix.DRIVER == 'earliest') && '-u root --security-opt seccomp=unconfined --shm-size 16g') || '-u root --security-opt seccomp=unconfined --shm-size 16g --privileged --pid=host' }}
+      # /run/udev: cuFile 12.x (libcufile 1.14) looks up the block device behind
+      # a file in the udev database; without it, cuFileHandleRegister fails with
+      # CU_FILE_INTERNAL_ERROR on the workspace.
+      options: ${{ ((matrix.DRIVER == 'latest' || matrix.DRIVER == 'earliest') && '-u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro') || '-u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro --privileged --pid=host' }}
       image: ubuntu:24.04
       env:
         NVIDIA_VISIBLE_DEVICES: ${{ env.NVIDIA_VISIBLE_DEVICES }}
