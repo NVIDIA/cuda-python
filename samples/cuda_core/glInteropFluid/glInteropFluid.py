@@ -95,7 +95,6 @@ import colorsys
 import ctypes
 import math
 import os
-import platform
 import random
 import sys
 import time
@@ -123,8 +122,12 @@ from cuda.core.typing import (
     ReadModeType,
 )
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "cuda_python_test_helpers"))
-from cuda_python_test_helpers.graphics import gl_context_not_on_nvidia_gpu_reason
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Utilities"))
+from graphics import (
+    gl_context_not_on_nvidia_gpu_reason,
+    use_headless_gl_if_no_display,
+    verify_frame_shows_pixel_buffer,
+)
 
 # ---------------------------------------------------------------------------
 # Simulation parameters (feel free to change these)
@@ -549,10 +552,9 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    # Waive when no display is available (headless CI, Wayland-only, etc.).
-    if platform.system() == "Linux" and not os.environ.get("DISPLAY"):
-        print("No DISPLAY available; waiving glInteropFluid.", file=sys.stderr)
-        sys.exit(EXIT_WAIVED)
+    # Without an X display (a headless CI runner, for example), render
+    # offscreen with an EGL context on the GPU behind the CUDA device.
+    headless = use_headless_gl_if_no_display(0)
 
     # --- Step 1: Set up CUDA (compile kernels, create stream) ---
     dev, stream, kernels, config = setup_cuda()
@@ -969,6 +971,10 @@ def main(argv=None):
             fps_time = now
 
         if args.frames is not None and frames_rendered >= args.frames:
+            if headless:
+                # Nobody sees an offscreen frame, so check that it shows the
+                # kernel's output.
+                verify_frame_shows_pixel_buffer(pbo_id, WIDTH, HEIGHT)
             # Let pyglet finish the current refresh/flip before tearing down
             # the GL context and registered CUDA graphics resource.
             pyglet.app.exit()

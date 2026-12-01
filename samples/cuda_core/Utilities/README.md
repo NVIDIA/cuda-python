@@ -78,6 +78,35 @@ if not check_cuda_requirements():
     sys.exit(1)
 ```
 
+## OpenGL Interop Helpers (`graphics.py`)
+
+Helpers shared by the CUDA/OpenGL interop samples (`glInteropPlasma`,
+`glInteropFluid`, `glInteropMipmapLod`). They need `pyglet` and `numpy`:
+
+```python
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Utilities"))
+from graphics import (
+    gl_context_not_on_nvidia_gpu_reason,
+    use_headless_gl_if_no_display,
+    verify_frame_shows_pixel_buffer,
+)
+```
+
+- `use_headless_gl_if_no_display(cuda_device_ordinal)`: on Linux without
+  `DISPLAY`, switch pyglet to an offscreen EGL context on the GPU behind the
+  CUDA device. Call it before importing `pyglet.gl` or `pyglet.window`.
+  Returns `True` if headless mode was enabled.
+- `gl_context_not_on_nvidia_gpu_reason()`: return a reason to waive the
+  sample if the current GL context is not on an NVIDIA GPU, else `None`.
+- `verify_frame_shows_pixel_buffer(pbo_id, width, height)`: check that the
+  frame just drawn shows the CUDA-written pixel buffer; raises
+  `RuntimeError` otherwise. The samples use it when rendering offscreen,
+  where nobody sees the frame.
+
+Samples must not import `cuda_python_test_helpers`: it is a test-only package
+that users cannot install. The sample test harness fails any sample that
+imports it.
+
 ## Design Philosophy
 
 These utilities focus on common operations that are **not** part of `cuda.core` API:
