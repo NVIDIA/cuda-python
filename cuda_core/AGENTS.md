@@ -117,4 +117,5 @@ Read the matching file in `docs/agents/` before working in that area:
   channels, finalization.
 - `api-design.md`: adding, changing, or reviewing a public API.
 - `bindings-floor.md`: changing a `cuda-bindings` floor or a toolkit pin in
-  `ci/versions.yml`, and CUDA Toolkit minor bumps.
+  `ci/versions.yml`, CUDA Toolkit minor bumps, and relying on a newer
+  `cuda-bindings` API or bug fix (which can require a same-PR floor bump).

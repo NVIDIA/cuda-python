@@ -70,14 +70,21 @@ Both helpers fail the test with "the latch timed out instead of being released"
 if the hold ended by timeout. Do not hand-write release or cleanup code for a
 hold.
 
-Keep holds short where you can. On a GPU with a kernel run-time limit
+`LatchKernel` uses `__nanosleep` like `NanosleepKernel`, so it also needs
+compute capability 7.0 or newer; skip below that.
+
+Keep device-side holds short. On a GPU with a kernel run-time limit
 (`device.properties.kernel_exec_timeout`, typically a WDDM display GPU), a latch
-that spins longer than about 2 s triggers timeout detection and resets the GPU,
-which can disrupt other CUDA work instead of failing the test cleanly. A
-longer timeout is fine only where the hold itself stays short and the timeout
-is just a safety bound. A test that really needs a hold longer than about 2 s,
-for example while child processes start, should skip when
-`kernel_exec_timeout` is true.
+kernel that spins longer than about 2 s triggers
+[timeout detection and recovery](https://learn.microsoft.com/windows-hardware/drivers/display/timeout-detection-and-recovery),
+which resets the GPU and can invalidate other CUDA work instead of failing the
+test cleanly. The latch's own timeout does not prevent this. If a host driver
+call waits for the held work, nothing can release the latch, so its fallback
+timeout (60 s by default for `LatchKernel`) becomes the actual hold, and the
+watchdog fires first. Skip a test whose device-side hold can outlast the
+watchdog when `kernel_exec_timeout` is true, or hold with `HostCallbackLatch`,
+which does not keep a kernel running on the GPU. A hold longer than about 2 s,
+for example while child processes start, is such a case.
 
 ## Show that the test can fail
 

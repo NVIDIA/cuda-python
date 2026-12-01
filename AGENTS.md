@@ -8,6 +8,11 @@ guide for package-specific conventions and workflows.
 Every `AGENTS.md` needs a sibling `CLAUDE.md` whose only content is
 `@AGENTS.md`, so Claude Code loads it. Use a regular file, not a symlink.
 
+Claude Code expands that import only for the `CLAUDE.md` in the directory it
+was launched from, and not for ancestors' files. Start it at the repository
+root so this file is loaded; started in a subdirectory, it loads only that
+directory's `AGENTS.md`, so read the parent `AGENTS.md` files first.
+
 ## Package map
 
 - `cuda_pathfinder/`: Pure-Python library discovery and loading utilities.

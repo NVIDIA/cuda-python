@@ -30,15 +30,17 @@ owned pool or VA reservation that outlives its test fails the next `init_cuda`
 test with `UnreleasedMemoryResourceWarning`; releasing one created before the
 test started fails with `BaselineMemoryResourceReleasedWarning`. Leaks of
 default-pool wrappers and their buffers go undetected, so release them anyway.
-Details: `../docs/agents/testing-memory-pools.md`.
+Request `init_cuda` in any test that constructs a memory resource; it also
+checks resource lifetimes. Details: `../docs/agents/testing-memory-pools.md`.
 
 ## Tests that touch CUDA must establish their own context
 
 `init_cuda` pops the context on teardown, so a test that calls the driver
 without `init_cuda` (or its own `Device.set_current()`) inherits whatever the
 previous test left current. Under `pytest-randomly` that looks like flakiness.
-Allocating through `device.memory_resource` or `Device.allocate`, or
-constructing any memory resource, counts as touching CUDA.
+A test that manages its own context must tear it down. Allocating through
+`device.memory_resource` or `Device.allocate`, or constructing any memory
+resource, counts as touching CUDA and requires `init_cuda`.
 
 ## Shared test support
 
@@ -64,8 +66,9 @@ constructing any memory resource, counts as touching CUDA.
   `skip_if_managed_mempool_unsupported`,
   `skip_if_managed_allocation_unsupported`, `is_pool_resource`) instead of
   per-module copies.
-- Do not add `__init__.py` just because a directory has a `conftest.py`; in
-  directories without one, keep test-module basenames unique in the suite.
+- Do not add `__init__.py` just because a directory has a `conftest.py`. In
+  directories without `__init__.py`, keep test-module basenames unique in the
+  suite.
 
 ## Keep test hooks out of production code
 
