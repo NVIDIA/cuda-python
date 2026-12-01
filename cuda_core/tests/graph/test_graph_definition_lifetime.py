@@ -938,7 +938,9 @@ def test_inflight_launch_retains_attachments_until_completion(init_cuda, make_mr
             assert hold.started.wait(timeout=_FINALIZE_TIMEOUT)
             close_thread.start()
             assert close_started.wait(timeout=_FINALIZE_TIMEOUT)
-            time.sleep(0.05)
+            # close() must return while the launch is still held; the held launch keeps the allocation alive
+            close_thread.join(timeout=_FINALIZE_TIMEOUT)
+            assert not close_thread.is_alive()
             assert allocation_weak
     finally:
         if close_thread.ident is not None:
