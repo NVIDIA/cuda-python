@@ -136,15 +136,15 @@
   "Lb": "tests/memory_ipc/test_ipc_pool_kind.py::TestIpcPoolKind::test_rejected_import_keeps_existing_import[DeviceMR]|setup",
   "Mb": "tests/memory_ipc/test_ipc_pool_kind.py::TestIpcPoolMatchingImport::test_matching_import_works[DeviceMR]|setup",
   "Nb": "tests/memory_ipc/test_leaks.py::test_alloc_handle[DeviceMR]|setup",
-  "Ob": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_launch_failure-alloc_handle]|setup",
-  "Pb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_launch_failure-buffer]|setup",
-  "Qb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_launch_failure-buffer_desc]|setup",
-  "Rb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_launch_failure-mr]|setup",
-  "Sb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_reduce_failure-alloc_handle]|setup",
-  "Tb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_reduce_failure-buffer]|setup",
-  "Ub": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_reduce_failure-buffer_desc]|setup",
-  "Vb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_reduce_failure-mr]|setup",
-  "Wb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_success-alloc_handle]|setup",
+  "Ob": "tests/memory_ipc/test_leaks.py::test_pass_alloc_handle[DeviceMR-exec_launch_failure]|setup",
+  "Pb": "tests/memory_ipc/test_leaks.py::test_pass_alloc_handle[DeviceMR-exec_reduce_failure]|setup",
+  "Qb": "tests/memory_ipc/test_leaks.py::test_pass_alloc_handle[DeviceMR-exec_success]|setup",
+  "Rb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_launch_failure-buffer]|setup",
+  "Sb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_launch_failure-buffer_desc]|setup",
+  "Tb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_launch_failure-mr]|setup",
+  "Ub": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_reduce_failure-buffer]|setup",
+  "Vb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_reduce_failure-buffer_desc]|setup",
+  "Wb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_reduce_failure-mr]|setup",
   "Xb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_success-buffer]|setup",
   "Yb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_success-buffer_desc]|setup",
   "Zb": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_success-mr]|setup",
@@ -376,9 +376,9 @@
   "ke": "tests/memory_ipc/test_ipc_pool_kind.py::TestIpcPoolKind::test_rejected_import_keeps_existing_import[DeviceMR]|run",
   "le": "tests/memory_ipc/test_ipc_pool_kind.py::TestIpcPoolMatchingImport::test_matching_import_works[DeviceMR]|run",
   "me": "tests/memory_ipc/test_leaks.py::test_alloc_handle[DeviceMR]|run",
-  "ne": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_launch_failure-alloc_handle]|run",
-  "oe": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_reduce_failure-alloc_handle]|run",
-  "pe": "tests/memory_ipc/test_leaks.py::test_pass_object[DeviceMR-exec_success-alloc_handle]|run",
+  "ne": "tests/memory_ipc/test_leaks.py::test_pass_alloc_handle[DeviceMR-exec_launch_failure]|run",
+  "oe": "tests/memory_ipc/test_leaks.py::test_pass_alloc_handle[DeviceMR-exec_reduce_failure]|run",
+  "pe": "tests/memory_ipc/test_leaks.py::test_pass_alloc_handle[DeviceMR-exec_success]|run",
   "qe": "tests/memory_ipc/test_memory_ipc.py::TestIPCSharedAllocationHandleAndBufferDescriptors::test_main[DeviceMR]|run",
   "re": "tests/memory_ipc/test_errors.py::test_register_rejects_mismatched_uuid[DeviceMR]|run",
   "se": "tests/memory/test_copy_batch.py::TestCopyBatchCore::test_d2d_batch|run",
@@ -451,7 +451,7 @@
             <a id="nextFileLink" class="nav" href="z_6928e1fc216e3a2e__graph_memory_resource_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-11-30 01:01 +0000
+            created at 2026-12-01 02:02 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -693,7 +693,7 @@
     <p class="pln"><span class="n"><a id="t225" href="#t225">225</a></span><span class="t"><span class="txt">        &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t226" href="#t226">226</a></span><span class="t"><span class="txt">        from .._device import Device</span>&nbsp;</span><input type="checkbox" id="ctxs226"><span class="r"><label for="ctxs226" class="ctx">3 ctx</label></span><span class="ctxs">2@dc a </span></p>
     <p class="run"><span class="n"><a id="t227" href="#t227">227</a></span><span class="t"><span class="txt">        dev_id = Device(device_id).device_id</span>&nbsp;</span><input type="checkbox" id="ctxs227"><span class="r"><label for="ctxs227" class="ctx">3 ctx</label></span><span class="ctxs">2@dc a </span></p>
-    <p class="run"><span class="n"><a id="t228" href="#t228">228</a></span><span class="t"><span class="txt">        return &lt;DeviceMemoryResource&gt;(</span>&nbsp;</span><input type="checkbox" id="ctxs228"><span class="r"><label for="ctxs228" class="ctx">3 ctx</label></span><span class="ctxs">2@dc a </span></p>
+    <p class="run"><span class="n"><a id="t228" href="#t228">228</a></span><span class="t"><span class="txt">        return &lt;DeviceMemoryResource&gt;(</span>&nbsp;</span><input type="checkbox" id="ctxs228"><span class="r"><label for="ctxs228" class="ctx">2 ctx</label></span><span class="ctxs">1ca</span></p>
     <p class="run"><span class="n"><a id="t229" href="#t229">229</a></span><span class="t"><span class="txt">            _ipc.MP_from_allocation_handle(cls, alloc_handle, _DMR_init_imported, dev_id))</span>&nbsp;</span><input type="checkbox" id="ctxs229"><span class="r"><label for="ctxs229" class="ctx">3 ctx</label></span><span class="ctxs">2@dc a </span></p>
     <p class="pln"><span class="n"><a id="t230" href="#t230">230</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t231" href="#t231">231</a></span><span class="t"><span class="txt">    @property</span>&nbsp;</span><span class="r"></span></p>
@@ -703,10 +703,10 @@
     <p class="pln"><span class="n"><a id="t235" href="#t235">235</a></span><span class="t"><span class="txt">        The handle can be used to share the memory pool with other processes.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t236" href="#t236">236</a></span><span class="t"><span class="txt">        The handle is cached in this `MemoryResource` and owned by it.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t237" href="#t237">237</a></span><span class="t"><span class="txt">        &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t238" href="#t238">238</a></span><span class="t"><span class="txt">        MP_check_open(self)</span>&nbsp;</span><input type="checkbox" id="ctxs238"><span class="r"><label for="ctxs238" class="ctx">67 ctx</label></span><span class="ctxs">26db 7d8df s @dc a 9d!d#d$d[d]d^d_d`d{d|d}d~daebecedeeefegeheiejekelemene%d'doe(d)dpe*d+d,dqe-d.d/d:dg h ;d=d?di j k l d e z v m w n o </span></p>
-    <p class="run"><span class="n"><a id="t239" href="#t239">239</a></span><span class="t"><span class="txt">        if not self.is_ipc_enabled:</span>&nbsp;</span><input type="checkbox" id="ctxs239"><span class="r"><label for="ctxs239" class="ctx">66 ctx</label></span><span class="ctxs">26db 7d8df s @dc a 9d!d#d$d[d]d^d_d`d{d|d}d~daebecedeeefegeheiejekelemene%d'doe(d)dpe*d+d,dqe-d.d/d:dg h ;d=d?di j k l d e v m w n o </span></p>
+    <p class="run"><span class="n"><a id="t238" href="#t238">238</a></span><span class="t"><span class="txt">        MP_check_open(self)</span>&nbsp;</span><input type="checkbox" id="ctxs238"><span class="r"><label for="ctxs238" class="ctx">67 ctx</label></span><span class="ctxs">26db 7d8df s @dc a 9d!d#d$d[d]d^d_d`d{d|d}d~daebecedeeefegeheiejekelemeneoepe%d'd(d)d*d+d,dqe-d.d/d:dg h ;d=d?di j k l d e z v m w n o </span></p>
+    <p class="run"><span class="n"><a id="t239" href="#t239">239</a></span><span class="t"><span class="txt">        if not self.is_ipc_enabled:</span>&nbsp;</span><input type="checkbox" id="ctxs239"><span class="r"><label for="ctxs239" class="ctx">66 ctx</label></span><span class="ctxs">26db 7d8df s @dc a 9d!d#d$d[d]d^d_d`d{d|d}d~daebecedeeefegeheiejekelemeneoepe%d'd(d)d*d+d,dqe-d.d/d:dg h ;d=d?di j k l d e v m w n o </span></p>
     <p class="run"><span class="n"><a id="t240" href="#t240">240</a></span><span class="t"><span class="txt">            raise RuntimeError(&quot;Memory resource is not IPC-enabled&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs240"><span class="r"><label for="ctxs240" class="ctx">1 ctx</label></span><span class="ctxs">1v</span></p>
-    <p class="run"><span class="n"><a id="t241" href="#t241">241</a></span><span class="t"><span class="txt">        return self._ipc_data._alloc_handle</span>&nbsp;</span><input type="checkbox" id="ctxs241"><span class="r"><label for="ctxs241" class="ctx">65 ctx</label></span><span class="ctxs">26db 7d8df s @dc a 9d!d#d$d[d]d^d_d`d{d|d}d~daebecedeeefegeheiejekelemene%d'doe(d)dpe*d+d,dqe-d.d/d:dg h ;d=d?di j k l d e m w n o </span></p>
+    <p class="run"><span class="n"><a id="t241" href="#t241">241</a></span><span class="t"><span class="txt">        return self._ipc_data._alloc_handle</span>&nbsp;</span><input type="checkbox" id="ctxs241"><span class="r"><label for="ctxs241" class="ctx">65 ctx</label></span><span class="ctxs">26db 7d8df s @dc a 9d!d#d$d[d]d^d_d`d{d|d}d~daebecedeeefegeheiejekelemeneoepe%d'd(d)d*d+d,dqe-d.d/d:dg h ;d=d?di j k l d e m w n o </span></p>
     <p class="pln"><span class="n"><a id="t242" href="#t242">242</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t243" href="#t243">243</a></span><span class="t"><span class="txt">    @property</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t244" href="#t244">244</a></span><span class="t"><span class="txt">    def device_id(self) -&gt; int:</span>&nbsp;</span><span class="r"></span></p>
@@ -859,7 +859,7 @@
             <a class="nav" href="z_6928e1fc216e3a2e__graph_memory_resource_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-11-30 01:01 +0000
+            created at 2026-12-01 02:02 +0000
         </p>
     </div>
 </footer>
