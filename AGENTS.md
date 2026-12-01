@@ -150,7 +150,3 @@ operations.
   `setuptools-scm` version derivation.
 - `.agents/docs/conda-release-handoff.md`: conda-forge feedstock updates.
 - `.agents/docs/test-authorship-markers.md`: the three provenance markers.
-- `.agents/docs/general-agent-behavior.md`: generic working-style guidance
-  (autonomy, planning, exploration, output formatting, frontend work) for
-  agents without their own defaults. Repository rules in this file take
-  precedence.
