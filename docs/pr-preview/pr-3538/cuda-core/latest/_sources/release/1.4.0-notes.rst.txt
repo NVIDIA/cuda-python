@@ -95,7 +95,3 @@ Fixes and enhancements
   :class:`Context` that ``cuda.core`` did not create, for example the
   previous context returned by :meth:`Device.set_current`.
   (`#3533 <https://github.com/NVIDIA/cuda-python/issues/3533>`__)
-
-- ``cuDevicePrimaryCtxRelease`` failures are now reported as a
-  :class:`CUDAWarning` instead of being ignored.
-  (`#3533 <https://github.com/NVIDIA/cuda-python/issues/3533>`__)
