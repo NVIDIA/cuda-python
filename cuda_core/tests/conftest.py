@@ -36,6 +36,7 @@ pytest_plugins = ["cuda_python_test_helpers._pytest_plugin"]
 
 from helpers.constants import POOL_SIZE
 from helpers.memory import (
+    MEMPOOL_RESOURCE_CLASSES,
     BaselineMemoryResourceReleasedWarning,
     UnreleasedMemoryResourceWarning,
     skip_if_host_numa_pinned_memory_unsupported,
@@ -47,8 +48,6 @@ from cuda.core import (
     Device,
     DeviceMemoryResource,
     DeviceMemoryResourceOptions,
-    ManagedMemoryResource,
-    ManagedMemoryResourceOptions,
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
     VirtualMemoryResource,
@@ -630,13 +629,7 @@ def ipc_mempool_device_x2(mempool_device_x2):
         yield devices
 
 
-@pytest.fixture(
-    params=[
-        pytest.param((DeviceMemoryResource, DeviceMemoryResourceOptions), id="DeviceMR"),
-        pytest.param((PinnedMemoryResource, PinnedMemoryResourceOptions), id="PinnedMR"),
-        pytest.param((ManagedMemoryResource, ManagedMemoryResourceOptions), id="ManagedMR"),
-    ]
-)
+@pytest.fixture(params=[pytest.param((mr, mr_ops), id=name) for name, mr, mr_ops in MEMPOOL_RESOURCE_CLASSES])
 def memory_resource_factory(request, init_cuda):
     """Parametrized fixture providing memory resource types.
 

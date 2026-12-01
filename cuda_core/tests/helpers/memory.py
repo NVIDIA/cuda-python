@@ -7,10 +7,26 @@ import contextlib
 
 import pytest
 
-from cuda.core import Device, DeviceMemoryResource, ManagedMemoryResource, PinnedMemoryResource
+from cuda.core import (
+    Device,
+    DeviceMemoryResource,
+    DeviceMemoryResourceOptions,
+    ManagedMemoryResource,
+    ManagedMemoryResourceOptions,
+    PinnedMemoryResource,
+    PinnedMemoryResourceOptions,
+)
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda_python_test_helpers import IS_WINDOWS
+
+# (test id, resource class, options class) for each memory-pool-backed resource
+# type. The ids are what CI history keys on, so keep them stable.
+MEMPOOL_RESOURCE_CLASSES = [
+    ("DeviceMR", DeviceMemoryResource, DeviceMemoryResourceOptions),
+    ("PinnedMR", PinnedMemoryResource, PinnedMemoryResourceOptions),
+    ("ManagedMR", ManagedMemoryResource, ManagedMemoryResourceOptions),
+]
 
 # Shareable handle type for VirtualMemoryResource allocations on this platform.
 VMM_HANDLE_TYPE = "win32_kmt" if IS_WINDOWS else "posix_fd"

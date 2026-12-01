@@ -37,6 +37,7 @@ from helpers.child_processes import child_timeout_sec, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.contexts import assert_no_cuda_warning, current_context_handle, no_current_context
 from helpers.memory import (
+    MEMPOOL_RESOURCE_CLASSES,
     VMM_HANDLE_TYPE,
     create_managed_memory_resource_or_skip,
     create_pinned_memory_resource_or_xfail,
@@ -2818,11 +2819,6 @@ def test_pinned_mr_numa_id_negative_error(init_cuda):
         PinnedMemoryResource(PinnedMemoryResourceOptions(numa_id=-42))
 
 
-_MEMPOOL_RESOURCE_CLASSES = [
-    (DeviceMemoryResource, DeviceMemoryResourceOptions),
-    (PinnedMemoryResource, PinnedMemoryResourceOptions),
-    (ManagedMemoryResource, ManagedMemoryResourceOptions),
-]
 _MEMPOOL_ATTRIBUTES = [
     ("reuse_follow_event_dependencies", bool),
     ("reuse_allow_opportunistic", bool),
@@ -2838,9 +2834,9 @@ _MEMPOOL_ATTRIBUTES = [
 @pytest.mark.parametrize(
     "mr,mr_ops,property_name,expected_type,ipc_enabled",
     [
-        (mr, mr_ops, name, kind, ipc_enabled)
-        for mr, mr_ops in _MEMPOOL_RESOURCE_CLASSES
-        for name, kind in _MEMPOOL_ATTRIBUTES
+        pytest.param(mr, mr_ops, prop, kind, ipc_enabled, id=f"{name}-{prop}-{kind.__name__}-{ipc_enabled}")
+        for name, mr, mr_ops in MEMPOOL_RESOURCE_CLASSES
+        for prop, kind in _MEMPOOL_ATTRIBUTES
         for ipc_enabled in (True, False)
         # ManagedMemoryResource has no IPC option.
         if mr is not ManagedMemoryResource or not ipc_enabled
