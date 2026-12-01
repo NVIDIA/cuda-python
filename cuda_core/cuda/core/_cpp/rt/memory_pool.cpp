@@ -8,13 +8,10 @@
 #include "error.hpp"
 #include "internal.hpp"
 #include <atomic>
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <memory>
-#include <thread>
-
 namespace cuda_core::rt {
 
 using namespace detail;
@@ -34,16 +31,7 @@ struct MemoryPoolBox {
 // Read by the test suite to gate the per-test gc.collect(); atomic for
 // free-threaded builds.
 std::atomic<long long> g_live_owned_mempools{0};
-
-// See set_ipc_pool_release_delay_for_testing.
-std::atomic<unsigned int> g_ipc_pool_release_delay_us{0};
 }  // namespace
-
-void
-set_ipc_pool_release_delay_for_testing(unsigned int microseconds) noexcept
-{
-    g_ipc_pool_release_delay_us.store(microseconds, std::memory_order_relaxed);
-}
 
 // Helper to clear peer access before destroying a memory pool.
 // Works around nvbug 5698116: recycled pool handles inherit peer access state.
@@ -225,9 +213,6 @@ void
 release_owned_ipc_pool(const IpcMemoryPoolBox &box)
 {
     GILReleaseGuard gil;
-    if (unsigned int delay = g_ipc_pool_release_delay_us.load(std::memory_order_relaxed)) {
-        std::this_thread::sleep_for(std::chrono::microseconds(delay));
-    }
     clear_mempool_peer_access(box.resource, -1);
     const DestroyedImports destroyed = destroy_imports(box.resource, box.imports.load(std::memory_order_relaxed));
     g_live_owned_mempools.fetch_sub(1, std::memory_order_relaxed);

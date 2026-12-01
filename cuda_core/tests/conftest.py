@@ -56,7 +56,11 @@ from cuda.core import (
     _device,
 )
 from cuda.core._memory._buffer import _live_owned_mempool_count, _live_va_reservation_count
+from cuda.core._utils._testing import install_driver_fn_wrappers
 from cuda.core._utils.cuda_utils import handle_return
+
+# Before any test makes a driver call through cuda.core; see cuda.core._utils._testing.
+install_driver_fn_wrappers()
 
 
 def pytest_collection_finish(session):
@@ -529,13 +533,36 @@ def _close_memory_resource(mr):
         close()
 
 
-@pytest.fixture(
-    params=[
-        pytest.param("device", id="DeviceMR"),
-        pytest.param("pinned", id="PinnedMR"),
-        pytest.param("vmm", id="VirtualMR"),
-    ]
-)
+_DEVICE_MR = pytest.param("device", id="DeviceMR")
+_PINNED_MR = pytest.param("pinned", id="PinnedMR")
+_VIRTUAL_MR = pytest.param("vmm", id="VirtualMR")
+
+
+def _ipc_memory_resource(kind, device):
+    mr = _make_ipc_memory_resource(kind, device)
+    assert mr.is_ipc_enabled
+    yield mr
+    _close_memory_resource(mr)
+    # TODO(seberg): Make sure the `mr` and it's buffers are fully torn down.
+    # May be unnecessary as `mr.close()` is not parallel with other work.
+    device.sync()
+
+
+def _ipc_memory_resource_factory(kind, device):
+    created = []
+
+    def make():
+        mr = _make_ipc_memory_resource(kind, device)
+        created.append(mr)
+        return mr
+
+    yield make
+    for mr in created:
+        _close_memory_resource(mr)
+    device.sync()
+
+
+@pytest.fixture(params=[_DEVICE_MR, _PINNED_MR, _VIRTUAL_MR])
 def ipc_memory_resource(request, ipc_device):
     """Provides an IPC-enabled memory resource: a device pool, a pinned pool, or a VirtualMemoryResource.
 
@@ -543,36 +570,33 @@ def ipc_memory_resource(request, ipc_device):
     top of what :func:`ipc_device` requires; it skips otherwise. Tests that
     use the pool-only half of the IPC protocol (``allocation_handle``,
     ``from_allocation_handle``, the registry, ``uuid``, ``is_mapped`` on the
-    resource) guard or skip for it.
+    resource) use :func:`ipc_pool_memory_resource` instead.
     """
-    mr = _make_ipc_memory_resource(request.param, ipc_device)
-    assert mr.is_ipc_enabled
-    yield mr
-    _close_memory_resource(mr)
-    # TODO(seberg): Make sure the `mr` and it's buffers are fully torn down.
-    # May be unnecessary as `mr.close()` is not parallel with other work.
-    ipc_device.sync()
+    yield from _ipc_memory_resource(request.param, ipc_device)
 
 
-@pytest.fixture(
-    params=[
-        pytest.param("device", id="DeviceMR"),
-        pytest.param("vmm", id="VirtualMR"),
-    ]
-)
+@pytest.fixture(params=[_DEVICE_MR, _PINNED_MR])
+def ipc_pool_memory_resource(request, ipc_device):
+    """Provides an IPC-enabled memory pool: a device pool or a pinned pool."""
+    yield from _ipc_memory_resource(request.param, ipc_device)
+
+
+@pytest.fixture
+def ipc_pinned_memory_resource(ipc_device):
+    """Provides an IPC-enabled pinned memory pool, or skips."""
+    yield from _ipc_memory_resource("pinned", ipc_device)
+
+
+@pytest.fixture(params=[_DEVICE_MR, _VIRTUAL_MR])
 def ipc_memory_resource_factory(request, ipc_device):
     """Provides a callable that creates fresh IPC-enabled resources of one kind; all are closed at teardown."""
-    created = []
+    yield from _ipc_memory_resource_factory(request.param, ipc_device)
 
-    def make():
-        mr = _make_ipc_memory_resource(request.param, ipc_device)
-        created.append(mr)
-        return mr
 
-    yield make
-    for mr in created:
-        _close_memory_resource(mr)
-    ipc_device.sync()
+@pytest.fixture(params=[_DEVICE_MR])
+def ipc_pool_memory_resource_factory(request, ipc_device):
+    """Like :func:`ipc_memory_resource_factory`, for tests that use the pool-only half of the IPC protocol."""
+    yield from _ipc_memory_resource_factory(request.param, ipc_device)
 
 
 @pytest.fixture
