@@ -113,7 +113,7 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     BINDINGS_FLOOR_MINOR="$(cut -d '.' -f 2 <<< "${BINDINGS_FLOOR}")"
     if [[ "${test_module}" == "core" && "${TEST_CUDA_MAJOR}" == "${BUILD_CUDA_MAJOR}" && "${BINDINGS_FLOOR_MINOR}" -lt "${BUILD_CUDA_MINOR}" ]]; then
       # Every CTK minor bump (see "CUDA Toolkit minor bumps" in
-      # cuda_core/AGENTS.md) opens a window in which the floor's minor is below
+      # cuda_core/docs/agents/bindings-floor.md) opens a window in which the floor's minor is below
       # the minor the wheel was compiled against. No released cuda-bindings
       # at the floor can pass cuda.core's header check then, because it was
       # generated from older headers. Use the cuda-bindings built from this
