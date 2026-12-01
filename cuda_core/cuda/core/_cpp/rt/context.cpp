@@ -116,29 +116,10 @@ context_get_device(const ContextHandle &h_context, CUdevice *device) noexcept
 // ============================================================================
 
 namespace {
-// A release failure that could not be reported where it happened. The
-// deferred-cleanup queue destroys it on Python's main thread, and its
-// destructor reports the failure there.
-struct DeferredCudaReport final : DeferredCleanupItem {
-    char operation[kOperationNameSize] = {};
-    CUresult status = CUDA_SUCCESS;
-
-    ~DeferredCudaReport() noexcept override
-    {
-        if (status != CUDA_SUCCESS) {
-            report_cuda_error(operation, status);
-        }
-    }
-};
-
 struct ContextBox {
     CUcontext resource;
     GreenCtxHandle h_green_ctx;
     bool retains_primary = false;  // Owns one cuDevicePrimaryCtxRetain.
-    // Allocated with a retaining box, so that its deleter never allocates. The
-    // deleter hands it to the deferred-cleanup queue when it must not report
-    // a failed release itself. Mutable: the deleter sees a const box.
-    mutable std::unique_ptr<DeferredCudaReport> deferred_release;
 };
 
 struct GreenCtxBox {
@@ -274,113 +255,23 @@ create_green_ctx_handle_ref(CUgreenCtx green_ctx)
     return GreenCtxHandle(box, &box->resource);
 }
 
-namespace {
-// Set when the calling thread's primary-context cache is torn down. A plain
-// bool needs no destructor, so it stays readable for the whole thread exit.
-thread_local bool primary_context_cache_closed = false;
-
 // Thread-local cache of primary contexts indexed by device ID. A fast path in
 // front of the registry: every thread caches the same process-wide box.
-struct PrimaryContextCache {
-    std::vector<ContextHandle> entries;
-
-    PrimaryContextCache() = default;
-    PrimaryContextCache(const PrimaryContextCache &) = delete;
-    PrimaryContextCache &operator=(const PrimaryContextCache &) = delete;
-
-    // Releasing the last entry can run a CUDAWarning hook on this thread, and
-    // the hook may call get_primary_context(). Close the cache first and drop
-    // the entries from a local, so such a call bypasses the cache instead of
-    // reading one that is being destroyed.
-    ~PrimaryContextCache()
-    {
-        primary_context_cache_closed = true;
-        std::vector<ContextHandle> doomed;
-        doomed.swap(entries);
-    }
-};
-
-thread_local PrimaryContextCache primary_context_cache;
-
-// Release this thread's cached primary contexts while Python tears down the
-// thread state, before native thread exit. On Windows, thread_local destructors
-// run under the loader lock, where cuDevicePrimaryCtxRelease can hang, so the
-// destructor above is only a fallback. The cache is closed while the entries
-// drop, which makes the deleter defer failure reports to the main thread, and
-// reopened afterwards because a thread created outside Python can get a new
-// thread state later.
-constexpr const char *primary_context_cache_key = "cuda.core._primary_context_cache";
-thread_local bool primary_context_cache_hooked = false;
-
-void
-release_primary_context_cache_on_thread_state_clear(PyObject *capsule)
-{
-    // Python clears the thread state's dict on the thread itself. If the
-    // capsule outlives it and dies elsewhere, leave this cache to the
-    // destructor.
-    if (PyCapsule_GetPointer(capsule, primary_context_cache_key) != &primary_context_cache) {
-        return;
-    }
-    primary_context_cache_hooked = false;
-    const bool was_closed = primary_context_cache_closed;
-    primary_context_cache_closed = true;
-    {
-        std::vector<ContextHandle> doomed;
-        doomed.swap(primary_context_cache.entries);
-    }
-    primary_context_cache_closed = was_closed;
-}
-
-// Store a capsule in the current thread state's dict whose destructor releases
-// this thread's cache. Called with the GIL held. If this fails (out of memory),
-// the thread_local destructor still releases the cache.
-void
-hook_primary_context_cache_to_thread_state() noexcept
-{
-    if (primary_context_cache_hooked || !PyGILState_Check() || py_is_finalizing()) {
-        return;
-    }
-    PendingExceptionGuard pending;
-    PyObject *dict = PyThreadState_GetDict();  // borrowed
-    if (!dict) {
-        return;
-    }
-    PyObject *capsule = PyCapsule_New(
-        &primary_context_cache,
-        primary_context_cache_key,
-        &release_primary_context_cache_on_thread_state_clear
-    );
-    if (!capsule) {
-        return;
-    }
-    if (PyDict_SetItemString(dict, primary_context_cache_key, capsule) == 0) {
-        primary_context_cache_hooked = true;
-    }
-    else {
-        // Not stored: dropping it must not release the cache.
-        PyCapsule_SetDestructor(capsule, nullptr);
-    }
-    Py_DECREF(capsule);
-}
-}  // namespace
+static thread_local std::vector<ContextHandle> primary_context_cache;
 
 ContextHandle
 get_primary_context(int device_id)
 {
-    const bool use_cache = !primary_context_cache_closed;
     auto idx = static_cast<size_t>(device_id);
 
     // Check thread-local cache
-    if (use_cache && idx < primary_context_cache.entries.size()) {
-        if (auto cached = primary_context_cache.entries[idx]) {
+    if (idx < primary_context_cache.size()) {
+        if (auto cached = primary_context_cache[idx]) {
             return cached;
         }
     }
 
     // Cache miss - acquire primary context from driver
-    if (use_cache) {
-        hook_primary_context_cache_to_thread_state();
-    }
     GILReleaseGuard gil;
     CUcontext ctx;
     if (CUDA_SUCCESS != (err = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, device_id))) {
@@ -389,30 +280,14 @@ get_primary_context(int device_id)
 
     // clang-format off
     auto box = std::shared_ptr<const ContextBox>(
-        new ContextBox{ctx, {}, true, std::make_unique<DeferredCudaReport>()},
+        new ContextBox{ctx, {}, true},
         [device_id](const ContextBox *b) {
             context_registry.unregister_handle(b->resource, &b->resource);
             // During interpreter shutdown, leave primary-context cleanup to
-            // process teardown. Reporting a failure needs Python too.
+            // process teardown.
             if (Py_IsInitialized() && !py_is_finalizing()) {
                 GILReleaseGuard gil;
-                if (!primary_context_cache_closed) {
-                    pw_cuDevicePrimaryCtxRelease(device_id);
-                }
-                else {
-                    // This thread's cache is being released because the thread
-                    // is exiting. Thread teardown must not run Python: a
-                    // warning hook that starts a thread would wait for a
-                    // thread that needs the loader lock this one may hold on
-                    // Windows. Report the failure from the main thread.
-                    const CUresult status = DRIVER_CALL(cuDevicePrimaryCtxRelease, device_id);
-                    if (status != CUDA_SUCCESS && status != CUDA_ERROR_DEINITIALIZED) {
-                        DeferredCudaReport *report = b->deferred_release.release();
-                        report->status = status;
-                        format_operation(report->operation, sizeof(report->operation), "cuDevicePrimaryCtxRelease", device_id);
-                        enqueue_cleanup(static_cast<DeferredCleanupItem *>(report));
-                    }
-                }
+                DRIVER_CALL(cuDevicePrimaryCtxRelease, device_id);
             }
             delete b;
         }
@@ -422,23 +297,13 @@ get_primary_context(int device_id)
     // Keep one retaining box per primary context per process. If another
     // thread's box is live, use it, and dropping our candidate releases the
     // extra retain taken above; the live box still holds its own retain, so the
-    // driver's count never reaches zero. This runs with the GIL released and
-    // after insert_or_get has released the registry's lock, so the deleter may
-    // report through a pw_ wrapper.
+    // driver's count never reaches zero.
     ContextHandle h = context_registry.insert_or_get(ctx, candidate, replace_if_upgrade(candidate));
 
-    // Update the cache before dropping a losing candidate. Dropping it releases
-    // its extra retain, and a failure report can run a hook that calls
-    // get_primary_context() again; that call must find the cache entry instead
-    // of retaining and releasing once more.
-    if (use_cache) {
-        if (idx >= primary_context_cache.entries.size()) {
-            primary_context_cache.entries.resize(idx + 1);
-        }
-        primary_context_cache.entries[idx] = h;
+    if (idx >= primary_context_cache.size()) {
+        primary_context_cache.resize(idx + 1);
     }
-    candidate.reset();
-    box.reset();
+    primary_context_cache[idx] = h;
     return h;
 }
 
