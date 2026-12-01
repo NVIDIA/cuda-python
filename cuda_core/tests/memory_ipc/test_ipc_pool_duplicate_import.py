@@ -31,7 +31,6 @@ from helpers.memory import (
     drain_on_exit,
     enter_imported_pool,
     import_pool_resource,
-    is_pool_resource,
     pool_access_flags,
     pool_supported_devices,
 )
@@ -40,14 +39,22 @@ from helpers.misc import run_in_threads
 from cuda.bindings import driver
 from cuda.core import Buffer, Device, DeviceMemoryResource
 from cuda.core._memory._buffer import _live_owned_mempool_count
-from cuda.core._rt import _set_ipc_pool_release_delay_for_testing
+from cuda.core._utils._testing import (
+    arm_pool_release_gate,
+    disarm_pool_release_gate,
+    install_driver_fn_wrappers,
+    open_pool_release_gate,
+    wait_pool_release_gate_entered,
+)
 
 NBYTES = 64
 THREADS = 4
 ITERATIONS = 20
-# The owner's release sleeps this long in the race test, so the re-import overlaps it.
-RELEASE_DELAY_US = 50_000
-RACE_ITERATIONS = 3
+# How long the race test holds the release after the re-import's driver call.
+# A correct registry makes the re-import wait for the release, so the hold
+# always runs out; it only bounds how fast a broken registry's re-import must
+# finish to be caught.
+RELEASE_GRACE_SEC = 0.25
 REENTRY_ITERATIONS = 100
 LOOKUP_RACE_SECONDS = 0.5
 
@@ -121,6 +128,9 @@ def _race_reimport_with_last_release(mr_type, device, alloc_handle, descriptor):
     # The buffer is freed on another thread, which a per-thread default stream
     # would report as a cross-thread free.
     stream = device.create_stream()
+    # Only a hang reaches a gate timeout; it ends before run_child's timeout, so
+    # that a hang fails here with a message.
+    gate_timeout = child_timeout_sec() / 4
     # The stack closes in reverse order: the new buffer and resource, then the
     # stream after it has synchronized the pending frees.
     with contextlib.ExitStack() as stack:
@@ -130,6 +140,7 @@ def _race_reimport_with_last_release(mr_type, device, alloc_handle, descriptor):
         # The buffer holds the last reference to the pool once its resource is
         # closed, so closing the buffer releases the pool.
         with contextlib.closing(import_pool_resource(mr_type, device, int(alloc_handle))) as mr:
+            pool = int(mr.handle)
             outstanding = stack.enter_context(Buffer.from_ipc_descriptor(mr, descriptor, stream=stream))
         del mr
 
@@ -139,27 +150,38 @@ def _race_reimport_with_last_release(mr_type, device, alloc_handle, descriptor):
 
         def release():
             barrier.wait()
+            # The gate holds this release after its last reference is gone and
+            # before it revokes access, while the re-import below runs.
             outstanding.close()
 
         def reimport():
             Device().set_current()
             barrier.wait()
-            # Start once the release is under way, inside its delay.
-            time.sleep(RELEASE_DELAY_US / 4 / 1e6)
+            # Start once the release is held, past the point where it could be joined.
+            assert wait_pool_release_gate_entered(gate_timeout), "the release never reached its access revocation"
             # A raw file descriptor carries no UUID, so this is a real import,
             # through an object the releasing thread never sees.
-            mr = import_pool_resource(mr_type, device, int(alloc_handle))
+            try:
+                mr = import_pool_resource(mr_type, device, int(alloc_handle))
+            finally:
+                # Only an import that did not wait for the release gets here first.
+                open_pool_release_gate()
             reimported.append(mr)
             reimported_buffers.append(Buffer.from_ipc_descriptor(mr, descriptor, stream=stream))
 
+        arm_pool_release_gate(pool, gate_timeout, RELEASE_GRACE_SEC)
         try:
             run_in_threads([release, reimport], barrier=barrier)
         finally:
+            overlapped = disarm_pool_release_gate()
             # Own whatever the thread made, also when a thread failed.
             for mr in reimported:
                 stack.enter_context(contextlib.closing(mr))
             for buffer in reimported_buffers:
                 stack.enter_context(buffer)
+
+        # Without the overlap the race was not exercised, and a pass would mean nothing.
+        assert overlapped, "the re-import did not run while the release was held; the gate timed out"
 
         # The release has finished: its cleanup must have left the new import alone.
         # The final release revokes access one GPU at a time, so check every GPU the
@@ -173,14 +195,10 @@ def _race_reimport_with_last_release(mr_type, device, alloc_handle, descriptor):
 
 
 def child_reimport_races_last_release(mr_type, alloc_handle, descriptor):
-    with _child_device() as (device, _baseline):
-        _set_ipc_pool_release_delay_for_testing(RELEASE_DELAY_US)
-        try:
-            with assert_no_cuda_warning():
-                for _ in range(RACE_ITERATIONS):
-                    _race_reimport_with_last_release(mr_type, device, alloc_handle, descriptor)
-        finally:
-            _set_ipc_pool_release_delay_for_testing(0)
+    # A spawned child does not run conftest.py, which installs the wrappers.
+    install_driver_fn_wrappers()
+    with _child_device() as (device, _baseline), assert_no_cuda_warning():
+        _race_reimport_with_last_release(mr_type, device, alloc_handle, descriptor)
 
 
 def child_register_reentered_by_gc(mr_type, alloc_handle):
@@ -606,96 +624,113 @@ class TestIpcPoolDuplicateImport:
             mp.set_start_method("spawn", force=True)
 
     @pytest.fixture
-    def pool_resource(self, ipc_memory_resource):
-        if not is_pool_resource(ipc_memory_resource):
-            pytest.skip("a VirtualMemoryResource has no memory pool to import")
-        return ipc_memory_resource
-
-    @pytest.fixture
-    def exported_buffer(self, ipc_device, pool_resource):
+    def exported_buffer(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
         stream = ipc_device.default_stream
-        buffer = pool_resource.allocate(NBYTES, stream=stream)
+        buffer = ipc_pool_memory_resource.allocate(NBYTES, stream=stream)
         stream.sync()
         yield buffer
         buffer.close(stream)
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_closing_one_import_keeps_the_other_usable(self, pool_resource, exported_buffer):
+    def test_closing_one_import_keeps_the_other_usable(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
-            child_close_one_import, type(pool_resource), pool_resource.allocation_handle, exported_buffer.ipc_descriptor
+            child_close_one_import,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
+            exported_buffer.ipc_descriptor,
         )
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_closing_both_imports_with_an_outstanding_buffer(self, pool_resource, exported_buffer):
+    def test_closing_both_imports_with_an_outstanding_buffer(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
             child_close_both_imports_with_outstanding_buffer,
-            type(pool_resource),
-            pool_resource.allocation_handle,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
             exported_buffer.ipc_descriptor,
         )
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_reimport_racing_the_last_release_keeps_access(self, pool_resource, exported_buffer):
+    def test_reimport_racing_the_last_release_keeps_access(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
             child_reimport_races_last_release,
-            type(pool_resource),
-            pool_resource.allocation_handle,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
             exported_buffer.ipc_descriptor,
         )
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_registration_reentered_from_garbage_collection(self, ipc_device, pool_resource):
+    def test_registration_reentered_from_garbage_collection(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        run_child(child_register_reentered_by_gc, type(pool_resource), pool_resource.allocation_handle)
+        run_child(
+            child_register_reentered_by_gc, type(ipc_pool_memory_resource), ipc_pool_memory_resource.allocation_handle
+        )
 
     @pytest.mark.skipif(sys.version_info[:2] != (3, 11), reason="requires CPython 3.11's allocation-triggered GC")
     @pytest.mark.agent_authored(model="gpt-6.2-sol")
-    def test_gc_during_registration_allows_registry_lookup(self, ipc_device, pool_resource):
+    def test_gc_during_registration_allows_registry_lookup(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
         run_child(
-            child_gc_during_registration_allows_registry_lookup, type(pool_resource), pool_resource.allocation_handle
+            child_gc_during_registration_allows_registry_lookup,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
         )
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     @pytest.mark.parametrize("shared_handle", [False, True], ids=["separate_handles", "shared_handle"])
     @pytest.mark.parametrize("case", ["keep", "close", "fail"])
-    def test_registration_interrupted_at_every_use_of_its_key(self, ipc_device, pool_resource, case, shared_handle):
+    def test_registration_interrupted_at_every_use_of_its_key(
+        self, ipc_device, ipc_pool_memory_resource, case, shared_handle
+    ):
         ipc_device.set_current()
         run_child(
             child_register_interrupted_at_every_key_use,
-            type(pool_resource),
-            pool_resource.allocation_handle,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
             case,
             shared_handle,
         )
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_registry_entry_of_a_dropped_resource_is_removed(self, ipc_device, pool_resource):
+    def test_registry_entry_of_a_dropped_resource_is_removed(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        run_child(child_dead_registry_entry_is_removed, type(pool_resource), pool_resource.allocation_handle)
+        run_child(
+            child_dead_registry_entry_is_removed,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
+        )
 
     @pytest.mark.agent_authored(model="claude-fable-5-2")
-    def test_shared_handle_keeps_its_uuid_object_after_its_first_owner(self, ipc_device, pool_resource):
+    def test_shared_handle_keeps_its_uuid_object_after_its_first_owner(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        run_child(child_shared_handle_keeps_its_uuid_object, type(pool_resource), pool_resource.allocation_handle)
+        run_child(
+            child_shared_handle_keeps_its_uuid_object,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
+        )
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_lookups_racing_registrations_find_registered_resources(self, ipc_device, pool_resource):
+    def test_lookups_racing_registrations_find_registered_resources(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        run_child(child_lookups_race_registrations, type(pool_resource), pool_resource.allocation_handle)
+        run_child(
+            child_lookups_race_registrations, type(ipc_pool_memory_resource), ipc_pool_memory_resource.allocation_handle
+        )
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
-    def test_concurrent_imports_of_one_uuid_share_a_resource(self, ipc_device, pool_resource):
+    def test_concurrent_imports_of_one_uuid_share_a_resource(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        run_child(child_concurrent_uuid_imports, type(pool_resource), pool_resource.allocation_handle)
+        run_child(
+            child_concurrent_uuid_imports, type(ipc_pool_memory_resource), ipc_pool_memory_resource.allocation_handle
+        )
 
     # Releasing the last import of a pool with unsynchronized frees pending
     # leaves the driver holding the pool (#3514); the next import must still
     # grant device access.
     @pytest.mark.parametrize("import_path", ["single", "raw_handle", "concurrent_uuid"])
     @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-    def test_reimport_after_release_with_pending_free(self, ipc_device, pool_resource, exported_buffer, import_path):
+    def test_reimport_after_release_with_pending_free(
+        self, ipc_device, ipc_pool_memory_resource, exported_buffer, import_path
+    ):
         # The child holds the free with a LatchKernel. Check what it needs here:
         # a skip raised in the child would surface as a child failure.
         if helpers.CUDA_INCLUDE_PATH is None:
@@ -704,8 +739,8 @@ class TestIpcPoolDuplicateImport:
             pytest.skip("__nanosleep is only available starting Volta (sm70)")
         run_child(
             child_reimport_after_release_with_pending_free,
-            type(pool_resource),
-            pool_resource.allocation_handle,
+            type(ipc_pool_memory_resource),
+            ipc_pool_memory_resource.allocation_handle,
             exported_buffer.ipc_descriptor,
             import_path,
         )
