@@ -102,10 +102,8 @@ def test_registry_rejects_a_key_that_is_not_a_uuid(mempool_device, key):
         DeviceMemoryResource.from_registry(key)
 
 
-# For the VirtualMR parameter case:
-# This test is not currently run in any CI job
 @pytest.mark.human_authored
-def test_register_rejects_mismatched_uuid(ipc_memory_resource):
+def test_register_rejects_mismatched_uuid(ipc_pool_memory_resource):
     """register() rejects a UUID that does not match the resource's own.
 
     The check is an explicit ValueError (not a bare ``assert``) so it remains
@@ -113,9 +111,7 @@ def test_register_rejects_mismatched_uuid(ipc_memory_resource):
     (see #2697). Registering under a foreign key would otherwise rewrite the
     resource's UUID and silently corrupt the IPC registry.
     """
-    mr = ipc_memory_resource
-    if not is_pool_resource(mr):
-        pytest.skip("allocation handles and the registry are pool-only")
+    mr = ipc_pool_memory_resource
     assert mr.is_ipc_enabled
 
     # The resource must already carry its own UUID (assigned on creation).
@@ -136,7 +132,7 @@ def test_register_rejects_mismatched_uuid(ipc_memory_resource):
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_register_keeps_the_uuid_object_the_resource_already_has(ipc_memory_resource_factory):
+def test_register_keeps_the_uuid_object_the_resource_already_has(ipc_pool_memory_resource_factory):
     """register() under an equal UUID keeps the UUID object the resource already has.
 
     The UUID of an allocation handle is read without a lock. Replacing the
@@ -145,9 +141,7 @@ def test_register_keeps_the_uuid_object_the_resource_already_has(ipc_memory_reso
     """
     # A resource of its own: pytest-run-parallel shares fixtures between its
     # threads, and another thread could register a shared resource first.
-    mr = ipc_memory_resource_factory()
-    if not is_pool_resource(mr):
-        pytest.skip("allocation handles and the registry are pool-only")
+    mr = ipc_pool_memory_resource_factory()
 
     original = mr.uuid
     assert original is not None
@@ -180,13 +174,9 @@ def test_ipc_allocation_handle_state_tracks_close():
         os.close(write_fd)
 
 
-# For the VirtualMR parameter case:
-# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-5.6")
-def test_closed_ipc_allocation_handle_rejected_before_registry_hit(ipc_device, ipc_memory_resource):
-    mr = ipc_memory_resource
-    if not is_pool_resource(mr):
-        pytest.skip("allocation handles and the registry are pool-only")
+def test_closed_ipc_allocation_handle_rejected_before_registry_hit(ipc_device, ipc_pool_memory_resource):
+    mr = ipc_pool_memory_resource
     handle = IPCAllocationHandle._init(os.dup(int(mr.allocation_handle)), mr.uuid)
     assert mr.register(mr.uuid) is mr
     handle.close()
@@ -202,9 +192,8 @@ def test_closed_ipc_allocation_handle_rejected_before_registry_hit(ipc_device, i
 class ChildErrorHarness:
     """Test harness for checking errors in child processes. Subclasses override
     PARENT_ACTION, CHILD_ACTION, and ASSERT (see below for examples). A subclass
-    that exercises the pool half of the protocol sets POOL_ONLY."""
-
-    POOL_ONLY = False
+    that exercises the pool half of the protocol overrides ``ipc_memory_resource``
+    with ``ipc_pool_memory_resource``."""
 
     @pytest.mark.thread_unsafe(
         reason=(
@@ -220,8 +209,6 @@ class ChildErrorHarness:
         self.device = ipc_device
         self.mr = ipc_memory_resource
         self._extra_mrs = []
-        if self.POOL_ONLY and not is_pool_resource(self.mr):
-            pytest.skip("this scenario needs the pool half of the IPC protocol")
         # Clear stale 'buffer' left by a previous flaky-rerun attempt.
         # Its backing DeviceMemoryResource may already be closed, which causes
         # process.start() to fail when pickling self for spawn-mode IPC.
@@ -377,15 +364,16 @@ class TestImportBuffer(ChildErrorHarness):
         assert exc_msg.startswith("Argument 'ipc_descriptor' has incorrect type")
 
 
-# For the inherited test_main[VirtualMR] case:
-# This test is not currently run in any CI job
 class TestDanglingBuffer(ChildErrorHarness):
     """
     Error when importing a buffer object without registering its memory
     resource.
     """
 
-    POOL_ONLY = True  # plain pickle of a VMM buffer is refused (fds), and VMM has no registry
+    @pytest.fixture
+    def ipc_memory_resource(self, ipc_pool_memory_resource):
+        # Plain pickle of a VMM buffer is refused (fds), and VMM has no registry.
+        return ipc_pool_memory_resource
 
     def PARENT_ACTION(self, queue):
         options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
