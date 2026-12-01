@@ -6,6 +6,7 @@ from __future__ import annotations
 
 cimport cython
 from libc.stddef cimport size_t
+from libc.stdint cimport uintptr_t
 from libcpp.mutex cimport py_safe_call_once
 
 from collections import namedtuple
@@ -841,6 +842,45 @@ cdef class ObjectCode:
         with nogil:
             HANDLE_RETURN(cydriver.cuLibraryGetModule(&mod, as_cu(self._h_library)))
         return as_py(mod)
+
+    def get_global(self, name: str | bytes) -> tuple[int, int]:
+        """Return the device address and size of a ``__device__`` global.
+
+        Parameters
+        ----------
+        name : str or bytes
+            Name of the global as it appears in the compiled code. A global in
+            C++ code needs ``extern "C"`` or its mangled name.
+
+        Returns
+        -------
+        tuple[int, int]
+            The global's device address and its size in bytes. The address
+            belongs to the loaded module and stays valid while this object
+            does; it is not an allocation the caller frees.
+
+        Raises
+        ------
+        ~cuda.core.utils.CUDAError
+            If the module has no such global.
+
+        Notes
+        -----
+        The address can be read and written with the memory APIs, which is how
+        a compiler front end reaches a status flag or a configuration value its
+        generated kernels share.
+        """
+        assert_type_str_or_bytes_like(name)
+        if not isinstance(name, bytes):
+            name = bytes(name, encoding="utf-8") if isinstance(name, str) else bytes(name)
+        self._lazy_load_module()
+        cdef cydriver.CUdeviceptr dptr
+        cdef size_t nbytes
+        cdef const char* c_name = <const char*>name
+        with nogil:
+            HANDLE_RETURN(cydriver.cuLibraryGetGlobal(
+                &dptr, &nbytes, as_cu(self._h_library), c_name))
+        return int(<uintptr_t>dptr), int(nbytes)
 
     @property
     def code(self) -> CodeTypeT:

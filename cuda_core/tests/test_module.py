@@ -13,7 +13,19 @@ import numpy as np
 import pytest
 
 import cuda.core
-from cuda.core import Device, Kernel, Linker, LinkerOptions, ObjectCode, Program, ProgramOptions
+from cuda.core import (
+    Buffer,
+    Device,
+    Kernel,
+    LaunchConfig,
+    LegacyPinnedMemoryResource,
+    Linker,
+    LinkerOptions,
+    ObjectCode,
+    Program,
+    ProgramOptions,
+    launch,
+)
 from cuda.core._program import _can_load_generated_ptx
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import driver_version
@@ -966,3 +978,52 @@ def test_object_code_file_load_can_retry_after_missing_file(get_saxpy_kernel_cub
     kernel = code.get_kernel("saxpy<float>")
     assert int(kernel.handle) != 0
     assert kernel.attributes.max_threads_per_block > 0
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_get_global_returns_address_and_size(init_cuda):
+    """A device global is reachable by name from the loaded module."""
+    arch = "".join(f"{i}" for i in Device().compute_capability)
+    code = 'extern "C" __device__ int flag = 7;\nextern "C" __global__ void bump() { flag += 1; }\n'
+    program = Program(code, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+    mod = program.compile("cubin")
+
+    ptr, size = mod.get_global("flag")
+    assert ptr != 0
+    assert size == 4
+    # bytes and str name the same global
+    assert mod.get_global(b"flag") == (ptr, size)
+
+    dev = Device()
+    stream = dev.create_stream()
+    launch(stream, LaunchConfig(grid=1, block=1), mod.get_kernel("bump"))
+    stream.sync()
+
+    host = LegacyPinnedMemoryResource().allocate(4, stream=stream)
+    Buffer.from_handle(ptr, 4).copy_to(host, stream=stream)
+    stream.sync()
+    assert int(np.from_dlpack(host).view(np.int32)[0]) == 8
+
+    host.close(stream)
+    stream.close()
+    program.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_get_global_missing_name_raises(init_cuda):
+    arch = "".join(f"{i}" for i in Device().compute_capability)
+    program = Program('extern "C" __global__ void nop() {}', code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+    mod = program.compile("cubin")
+    with pytest.raises(CUDAError):
+        mod.get_global("not_a_global")
+    program.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_get_global_rejects_non_string_name(init_cuda):
+    arch = "".join(f"{i}" for i in Device().compute_capability)
+    program = Program('extern "C" __global__ void nop() {}', code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+    mod = program.compile("cubin")
+    with pytest.raises(TypeError):
+        mod.get_global(7)
+    program.close()

@@ -419,6 +419,33 @@ class ObjectCode:
             Module handle for the current CUDA context, suitable for legacy
             driver APIs that accept ``CUmodule``.
         """
+    def get_global(self, name: str | bytes) -> tuple[int, int]:
+        """Return the device address and size of a ``__device__`` global.
+
+        Parameters
+        ----------
+        name : str or bytes
+            Name of the global as it appears in the compiled code. A global in
+            C++ code needs ``extern "C"`` or its mangled name.
+
+        Returns
+        -------
+        tuple[int, int]
+            The global's device address and its size in bytes. The address
+            belongs to the loaded module and stays valid while this object
+            does; it is not an allocation the caller frees.
+
+        Raises
+        ------
+        ~cuda.core.utils.CUDAError
+            If the module has no such global.
+
+        Notes
+        -----
+        The address can be read and written with the memory APIs, which is how
+        a compiler front end reaches a status flag or a configuration value its
+        generated kernels share.
+        """
     @property
     def code(self) -> CodeTypeT:
         """Return the underlying code object."""
