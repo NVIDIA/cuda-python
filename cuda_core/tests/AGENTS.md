@@ -57,6 +57,9 @@ constructing any memory resource, counts as touching CUDA.
   `track_child_processes` for fixture cleanup.
 - Threads: use `run_in_threads` from `helpers.misc`, never hand-written
   start/join loops (a failing thread would otherwise not fail the test).
+- Stream delays and holds: use `NanosleepKernel` from
+  `helpers.nanosleep_kernel`, and `hold_stream`, `HostCallbackLatch`, and
+  `released_on_exit` from `helpers.latch`.
 - Skip guards: use those in `helpers/memory.py` (`skip_if_mempool_unsupported`,
   `skip_if_managed_mempool_unsupported`,
   `skip_if_managed_allocation_unsupported`, `is_pool_resource`) instead of
@@ -85,6 +88,20 @@ Details: `../docs/agents/testing-hooks.md`.
   re-raising.
 
 Details and examples: `../docs/agents/testing-skips-and-probes.md`.
+
+## Check stream ordering on the device, after completion
+
+- Do not judge whether device work is blocked, pending, or ordered from the
+  host while it runs: `Event.is_done` reports a never-recorded event as done,
+  host callbacks may or may not run one at a time, host driver calls can wait
+  for held work, and a sleep proves nothing.
+- Delay with `NanosleepKernel`, synchronize, then compare timing-enabled event
+  timestamps or values the kernels wrote.
+- To hold a stream from the host, use `hold_stream`, or `HostCallbackLatch`
+  with `released_on_exit`; create objects before the hold.
+- Break the ordering or revert the fix and confirm the test fails.
+
+Details and examples: `../docs/agents/testing-stream-ordering.md`.
 
 ## Assert on behavior, not implementation
 

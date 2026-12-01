@@ -37,8 +37,8 @@ To make a hard-to-reach path testable, use the first option that works:
    To make two threads overlap, block one wrapper until another wrapper
    observes the event it waits for, as `arm_pool_release_gate` does, instead
    of sleeping for a fixed time; bound each wait with a timeout and assert
-   afterwards that the event, not the timeout, ended it. Then temporarily
-   revert the fix the test guards and confirm the test fails: proving the
+   afterwards that the event, not the timeout, ended it. Then show that the
+   test can fail (see `testing-stream-ordering.md`): proving the
    overlap does not prove the test can see the bug.
 
 If none of these works, raise it in review before adding a hook, and explain
