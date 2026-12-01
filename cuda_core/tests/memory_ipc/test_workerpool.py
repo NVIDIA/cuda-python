@@ -10,7 +10,7 @@ import pytest
 from helpers.buffers import PatternGen
 from helpers.memory import drain_on_exit
 
-from cuda.core import Buffer, Device, VirtualMemoryResource
+from cuda.core import Buffer, Device
 
 NBYTES = 64
 NWORKERS = 2
@@ -133,15 +133,13 @@ class TestIpcWorkerPoolUsingRegistry:
         # Passing mrs implicitly registers them.
         pass
 
-    # For VirtualMR with nmrs=1 or nmrs=3:
-    # This test is not currently run in any CI job
+    # Pool-only: plain pickle cannot carry the file descriptors of a
+    # VirtualMemoryResource buffer, and VMM has no registry.
     @pytest.mark.flaky(reruns=2)
     @pytest.mark.parametrize("nmrs", (1, NMRS))
-    def test_main(self, ipc_device, ipc_memory_resource_factory, nmrs):
+    def test_main(self, ipc_device, ipc_pool_memory_resource_factory, nmrs):
         device = ipc_device
-        mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
-        if isinstance(mrs[0], VirtualMemoryResource):
-            pytest.skip("plain pickle cannot carry the file descriptors of a VirtualMemoryResource buffer")
+        mrs = [ipc_pool_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
         stream = device.default_stream
 
