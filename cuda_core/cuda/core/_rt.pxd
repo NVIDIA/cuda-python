@@ -345,6 +345,9 @@ cdef LibraryHandle get_kernel_library(const KernelHandle& h) noexcept nogil
 
 # Graph handles
 cdef GraphHandle create_graph_handle(cydriver.CUgraph graph) except+ nogil
+cdef cydriver.CUresult clone_graph_definition(
+    const GraphHandle& h_source, GraphHandle* out_clone) except+
+cdef cydriver.CUresult rollback_graph_clone(GraphHandle& h_clone) noexcept
 cdef GraphHandle create_child_graph_handle(
     cydriver.CUgraph child_graph, const GraphHandle& h_parent,
     cydriver.CUgraphNode owner_node) except+ nogil

@@ -20,10 +20,10 @@ from cuda.core._rt cimport (
     as_intptr,
     as_py,
     attach_rollback_failure,
+    clone_graph_definition,
     create_graph_handle,
     create_graph_node_handle,
-    graph_clone_attachments,
-    invalidate_root_graph_state,
+    rollback_graph_clone,
 )
 from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
 IF CUDA_CORE_BUILD_MAJOR >= 13:
@@ -389,25 +389,15 @@ cdef class GraphDefinition:
         """
         GD_check_valid(self)
         cdef GraphDefinition cloned = GraphDefinition.__new__(GraphDefinition)
-        cdef cydriver.CUgraph graph = NULL
         cdef cydriver.CUresult result
         try:
-            with nogil:
-                HANDLE_RETURN(cydriver.cuGraphClone(&graph, as_cu(self._h_graph)))
-            cloned._h_graph = create_graph_handle(graph)
-            HANDLE_RETURN(graph_clone_attachments(cloned._h_graph, self._h_graph))
+            HANDLE_RETURN(clone_graph_definition(self._h_graph, &cloned._h_graph))
         except:
-            if graph != NULL:
-                # attempt roollback
-                with nogil:
-                    result = cydriver.cuGraphDestroy(graph)
-                if result == cydriver.CUDA_SUCCESS:
-                    if cloned._h_graph:
-                        invalidate_root_graph_state(cloned._h_graph)
-                else:
-                    attach_rollback_failure(
-                        b"cuGraphDestroy", result,
-                        b"failed while rolling back a cloned graph")
+            result = rollback_graph_clone(cloned._h_graph)
+            if result != cydriver.CUDA_SUCCESS:
+                attach_rollback_failure(
+                    b"cuGraphDestroy", result,
+                    b"failed while rolling back a cloned graph; CUDA may still retain the clone and its attachments")
             raise
         return cloned
 

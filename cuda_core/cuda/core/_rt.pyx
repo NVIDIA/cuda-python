@@ -223,6 +223,10 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
     # Graph handles
     GraphHandle create_graph_handle "cuda_core::rt::create_graph_handle" (
         cydriver.CUgraph graph) except+ nogil
+    cydriver.CUresult clone_graph_definition "cuda_core::rt::clone_graph_definition" (
+        const GraphHandle& h_source, GraphHandle* out_clone) except+
+    cydriver.CUresult rollback_graph_clone "cuda_core::rt::rollback_graph_clone" (
+        GraphHandle& h_clone) noexcept
     GraphHandle create_child_graph_handle "cuda_core::rt::create_child_graph_handle" (
         cydriver.CUgraph child_graph, const GraphHandle& h_parent,
         cydriver.CUgraphNode owner_node) except+ nogil
