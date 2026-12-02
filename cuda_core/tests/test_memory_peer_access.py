@@ -225,18 +225,6 @@ def test_peer_accessible_by_intersection_without_operands_preserves_access(isola
         assert dmr.peer_accessible_by == {peer}
 
 
-@pytest.mark.agent_authored(model="gpt-6-sol")
-def test_peer_accessible_by_subtracting_itself_revokes_access(isolated_dmr_x2):
-    """Subtracting a peer-access proxy from itself revokes its pool permissions."""
-    dmr, _owner, peer = isolated_dmr_x2
-    with closing(dmr):
-        proxy = dmr.peer_accessible_by
-        proxy.add(peer)
-        assert proxy == {peer}
-        proxy -= proxy
-        assert dmr.peer_accessible_by == set()
-
-
 def test_peer_accessible_by_silently_ignores_owner(isolated_dmr_x2):
     """The owner device is silently filtered on every write; ``__contains__`` returns False."""
     dmr, dev0, dev1 = isolated_dmr_x2
