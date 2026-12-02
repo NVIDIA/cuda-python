@@ -13,7 +13,6 @@ import pytest
 from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import child_timeout_sec, kill_subprocesses, warmup_multiprocessing
 
-from cuda.bindings import driver
 from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
 from cuda.core._device import _device_from_uuid
 from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
