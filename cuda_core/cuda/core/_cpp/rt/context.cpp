@@ -10,6 +10,7 @@
 #include "internal.hpp"
 #include <cstddef>
 #include <memory>
+#include <mutex>
 #include <utility>
 #include <vector>
 
@@ -114,8 +115,64 @@ get_box(const ContextHandle &h) noexcept
     return reinterpret_cast<const ContextBox *>(reinterpret_cast<const char *>(p) - offsetof(ContextBox, resource));
 }
 
-// See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle)
+// See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle).
+// Holds every context except the primary contexts cuda.core has retained,
+// which live in primary_context_cache.
 HandleRegistry<CUcontext, ContextHandle> context_registry;
+
+// Process-wide cache of the primary contexts cuda.core has retained: one
+// owning handle per device, indexed by device ID and filled on first use. A
+// slot is written once and holds its retain until process exit.
+// primary_context_mutex guards the vector. Hold it for the vector access
+// only: never across a driver call, a report, or the release of a handle.
+struct PrimaryContextEntry {
+    CUcontext ctx = nullptr;
+    ContextHandle h;
+};
+std::mutex primary_context_mutex;
+std::vector<PrimaryContextEntry> primary_context_cache;
+
+// The cached primary context of a device, or an empty handle.
+ContextHandle
+lookup_primary_context(int device_id)
+{
+    const auto index = static_cast<size_t>(device_id);
+    std::scoped_lock lock(primary_context_mutex);
+    if (index < primary_context_cache.size()) {
+        return primary_context_cache[index].h;
+    }
+    return {};
+}
+
+// The cached primary context whose driver handle is ctx, or an empty handle.
+ContextHandle
+find_primary_context(CUcontext ctx)
+{
+    std::scoped_lock lock(primary_context_mutex);
+    for (const PrimaryContextEntry &entry : primary_context_cache) {
+        if (entry.ctx == ctx) {
+            return entry.h;
+        }
+    }
+    return {};
+}
+
+// Store h as the primary context of a device unless another thread already
+// stored one. Returns the handle that is cached afterwards.
+ContextHandle
+publish_primary_context(int device_id, CUcontext ctx, const ContextHandle &h)
+{
+    const auto index = static_cast<size_t>(device_id);
+    std::scoped_lock lock(primary_context_mutex);
+    if (index >= primary_context_cache.size()) {
+        primary_context_cache.resize(index + 1);
+    }
+    PrimaryContextEntry &entry = primary_context_cache[index];
+    if (!entry.h) {
+        entry = PrimaryContextEntry{ctx, h};
+    }
+    return entry.h;
+}
 
 // Create a context handle reference, with optional green context as source.
 ContextHandle
@@ -123,6 +180,9 @@ create_context_handle_ref(CUcontext ctx, GreenCtxHandle h_green_ctx)
 {
     if (!ctx) {
         return {};
+    }
+    if (auto h = find_primary_context(ctx)) {
+        return h;
     }
     if (auto h = context_registry.lookup(ctx)) {
         return h;
@@ -209,50 +269,40 @@ create_green_ctx_handle_ref(CUgreenCtx green_ctx)
     return GreenCtxHandle(box, &box->resource);
 }
 
-// Thread-local cache of primary contexts indexed by device ID
-static thread_local std::vector<ContextHandle> primary_context_cache;
-
 ContextHandle
 get_primary_context(int device_id)
 {
-    // Check thread-local cache
-    if (static_cast<size_t>(device_id) < primary_context_cache.size()) {
-        if (auto cached = primary_context_cache[device_id]) {
-            return cached;
+    ContextHandle h = lookup_primary_context(device_id);
+    if (!h) {
+        // Not retained yet. Retain with no lock held: the driver call can run
+        // Python (see driver_api.hpp).
+        GILReleaseGuard gil;
+        CUcontext ctx;
+        if (CUDA_SUCCESS != (err = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, device_id))) {
+            return {};
         }
-    }
 
-    // Cache miss - acquire primary context from driver
-    GILReleaseGuard gil;
-    CUcontext ctx;
-    if (CUDA_SUCCESS != (err = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, device_id))) {
-        return {};
-    }
-
-    // clang-format off
-    auto box = std::shared_ptr<const ContextBox>(
-        new ContextBox{ctx, {}},
-        [device_id](const ContextBox *b) {
-            context_registry.unregister_handle(b->resource);
-            // During interpreter shutdown, leave primary-context cleanup to
-            // process teardown. An unavailable table entry would need Python
-            // to report itself.
-            if (Py_IsInitialized() && !py_is_finalizing()) {
-                GILReleaseGuard gil;
-                DRIVER_CALL(cuDevicePrimaryCtxRelease, device_id);
+        // clang-format off
+        auto box = std::shared_ptr<const ContextBox>(
+            new ContextBox{ctx, {}},
+            [device_id](const ContextBox *b) {
+                // During interpreter shutdown, leave primary-context cleanup to
+                // process teardown. An unavailable table entry would need Python
+                // to report itself.
+                if (Py_IsInitialized() && !py_is_finalizing()) {
+                    GILReleaseGuard gil;
+                    DRIVER_CALL(cuDevicePrimaryCtxRelease, device_id);
+                }
+                delete b;
             }
-            delete b;
-        }
-    );
-    // clang-format on
-    auto h = ContextHandle(box, &box->resource);
-    context_registry.register_handle(ctx, h);
-
-    // Update cache
-    if (static_cast<size_t>(device_id) >= primary_context_cache.size()) {
-        primary_context_cache.resize(device_id + 1);
+        );
+        // clang-format on
+        // If another thread published first, its handle is returned and this
+        // thread's box dies at the end of this block, outside the lock and
+        // with the GIL still released, which drops the extra retain.
+        h = publish_primary_context(device_id, ctx, ContextHandle(box, &box->resource));
     }
-    primary_context_cache[device_id] = h;
+
     return h;
 }
 

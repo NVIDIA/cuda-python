@@ -33,6 +33,21 @@ Instances: `context_registry`, `stream_registry`, `event_registry`,
 `kernel_registry`, and, per `GraphBox`, one registry for its direct child
 graphs and one for its nodes.
 
+### Primary contexts
+
+Primary contexts that cuda.core has retained are not in `context_registry`.
+`get_primary_context` keeps one owning handle per device in a process-wide
+cache (`primary_context_cache` in `_cpp/rt/context.cpp`), filled on first use,
+and `create_context_handle_ref` searches that cache before the registry. The
+driver has one primary context per device per process, so one owner per
+process matches it; per-thread owners registered under the same `CUcontext`
+key would overwrite and erase each other's entries.
+
+`context_registry` holds every other context: green contexts, and contexts
+found current that cuda.core did not create. That includes a primary context
+another library made current before cuda.core retained it, which gets a
+non-owning handle until `get_primary_context` retains it.
+
 ### Imports that wait for an in-flight release
 
 IPC imports use `ReleasingHandleRegistry`, a variant whose entry outlives its
