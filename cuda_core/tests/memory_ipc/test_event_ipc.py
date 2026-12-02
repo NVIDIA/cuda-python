@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 
 import pytest
 from helpers.buffers import compare_equal_buffers, make_scratch_buffer, prefix_view
@@ -179,6 +179,10 @@ class TestIpcEventProperties:
 
         # Get the event. The parent keeps the original alive until the child exits.
         e = receive_with_timeout(conn)
+        # The imported event can gate a stream here, not only synchronize the host.
+        with closing(device.create_stream()) as stream:
+            stream.wait(e)
+            stream.sync()
         e.sync()
 
         # Send its properties.

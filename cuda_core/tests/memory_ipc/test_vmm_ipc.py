@@ -946,6 +946,26 @@ class TestEmptyBuffer:
         queue.put({"size": imported.size, "is_mapped": imported.is_mapped})
         imported.close()
 
+    @pytest.mark.agent_authored(model="claude-sonnet-5-5")
+    def test_import_records_its_stream(self, vmm_ipc_device):
+        """An empty import on a created stream records it: close() refuses while it captures."""
+        device = vmm_ipc_device
+        mr = _resource(device)
+        with ExitStack() as cleanup:
+            empty = cleanup.enter_context(mr.allocate(0))
+            stream = device.create_stream()
+            cleanup.callback(stream.close)
+            alias = Buffer.from_ipc_descriptor(mr, empty.ipc_descriptor, stream=stream)
+            cleanup.callback(alias.close)
+            builder = stream.create_graph_builder().begin_building()
+            try:
+                with pytest.raises(RuntimeError, match="capturing stream"):
+                    alias.close()
+            finally:
+                builder.end_building()
+                builder.close()
+            assert not alias.is_closed
+
 
 class TestDLPackConsumer:
     @pytest.mark.agent_authored(model="claude-fable-5-1")
