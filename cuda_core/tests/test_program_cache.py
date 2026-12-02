@@ -2795,28 +2795,14 @@ def test_make_program_cache_key_cold_nvjitlink_import_tracks_version(monkeypatch
 @pytest.mark.agent_authored(model="gpt-6-sol")
 def test_filestream_clear_tolerates_entry_vanishing_before_prune(tmp_path, monkeypatch):
     """``clear`` tolerates an entry vanishing between its snapshot and prune."""
-    from pathlib import Path
-
     from cuda.core.utils import FileStreamProgramCache
 
     with FileStreamProgramCache(tmp_path / "fc") as cache:
         cache[b"k"] = _fake_object_code(b"v")
         path = cache._path_for_key(b"k")
-        real_stat = Path.stat
-        calls = 0
-
-        def _stat(self, *args, **kwargs):
-            nonlocal calls
-            if self == path:
-                calls += 1
-                if calls == 2:
-                    path.unlink()
-                    raise FileNotFoundError(self)
-            return real_stat(self, *args, **kwargs)
-
-        monkeypatch.setattr(Path, "stat", _stat)
-        cache.clear()
-        assert calls >= 2, "race injection never reached clear()'s prune re-stat"
+        with _trap_nth_entry_stat(monkeypatch, [path], 2, Path.unlink) as trap:
+            cache.clear()
+        assert trap.path is not None, "race injection never reached clear()'s prune re-stat"
         assert not path.exists()
 
 
@@ -2940,8 +2926,6 @@ def test_filestream_iter_skips_shard_dir_that_vanishes(tmp_path, monkeypatch):
 @pytest.mark.agent_authored(model="gpt-6-sol")
 def test_filestream_open_with_size_cap_skips_vanished_entries(tmp_path, monkeypatch):
     """Opening a capped file cache skips entries that vanish during size accounting."""
-    from pathlib import Path
-
     from cuda.core.utils import FileStreamProgramCache
 
     root = tmp_path / "fc"
@@ -2951,22 +2935,12 @@ def test_filestream_open_with_size_cap_skips_vanished_entries(tmp_path, monkeypa
             cache[key] = value
         paths = {cache._path_for_key(key): key for key in values}
 
-    real_stat = Path.stat
-    vanished = None
-
-    def _stat(self, *args, **kwargs):
-        nonlocal vanished
-        if self in paths and vanished is None:
-            vanished = self
-            self.unlink()
-            raise FileNotFoundError(self)
-        return real_stat(self, *args, **kwargs)
-
-    monkeypatch.setattr(Path, "stat", _stat)
-    with FileStreamProgramCache(root, max_size_bytes=10_000) as cache:
-        assert vanished is not None, "race injection never reached the startup size scan"
-        assert not vanished.exists()
-        survivor_key = next(key for path, key in paths.items() if path != vanished)
+    with _trap_nth_entry_stat(monkeypatch, paths, 1, Path.unlink) as trap:
+        cache = FileStreamProgramCache(root, max_size_bytes=10_000)
+    with cache:
+        assert trap.path is not None, "race injection never reached the startup size scan"
+        assert not trap.path.exists()
+        survivor_key = next(key for path, key in paths.items() if path != trap.path)
         assert cache._tracked_size_bytes == len(values[survivor_key])
         assert cache[survivor_key] == values[survivor_key]
         cache[b"new"] = b"new"
@@ -3011,8 +2985,6 @@ def test_filestream_sweep_skips_permission_error_on_stale_tmp(tmp_path, monkeypa
 @pytest.mark.agent_authored(model="gpt-6-sol")
 def test_filestream_clear_skips_entry_that_vanishes_during_snapshot(tmp_path, monkeypatch):
     """File-cache clear skips entries that vanish during its snapshot scan."""
-    from pathlib import Path
-
     from cuda.core.utils import FileStreamProgramCache
 
     with FileStreamProgramCache(tmp_path / "fc") as cache:
@@ -3020,20 +2992,9 @@ def test_filestream_clear_skips_entry_that_vanishes_during_snapshot(tmp_path, mo
         cache[b"b"] = _fake_object_code(b"B")
         gone = cache._path_for_key(b"a")
         remaining = cache._path_for_key(b"b")
-        real_stat = Path.stat
-        vanished = False
-
-        def _stat(self, *args, **kwargs):
-            nonlocal vanished
-            if self == gone and not vanished:
-                vanished = True
-                self.unlink()
-                raise FileNotFoundError(self)
-            return real_stat(self, *args, **kwargs)
-
-        monkeypatch.setattr(Path, "stat", _stat)
-        cache.clear()
-        assert vanished, "race injection never reached clear()'s snapshot stat"
+        with _trap_nth_entry_stat(monkeypatch, [gone], 1, Path.unlink) as trap:
+            cache.clear()
+        assert trap.path is not None, "race injection never reached clear()'s snapshot stat"
         assert not gone.exists()
         assert not remaining.exists()
         assert cache.get(b"b") is None
