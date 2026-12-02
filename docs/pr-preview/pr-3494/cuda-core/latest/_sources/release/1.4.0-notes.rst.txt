@@ -9,6 +9,11 @@
 Fixes and enhancements
 ----------------------
 
+- ``StridedMemoryView`` now verifies the actual Tensor type before using the
+  PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
+  name and a ``data_ptr`` attribute now use their declared data exchange
+  protocol instead of failing or being passed to the native Tensor interface.
+
 - Kernels, :meth:`Buffer.fill` and asynchronous copies now work on
   :class:`PinnedMemoryResource` buffers on every device that supports the
   pool's kind of host memory pool, as on ``cudaMallocHost`` memory. In
@@ -54,3 +59,17 @@ Fixes and enhancements
   later driver; with a CUDA 12 build or an older driver, imports behave as
   before.
   (`#3502 <https://github.com/NVIDIA/cuda-python/issues/3502>`__)
+
+- An imported :class:`PinnedMemoryResource` reports the exporting resource's
+  NUMA node as ``numa_id`` also with a CUDA 12 build of ``cuda.core`` or a
+  driver before 13.2, where the pool's node cannot be queried. Unpickling a
+  resource now carries the node, and
+  :meth:`PinnedMemoryResource.from_allocation_handle` accepts an optional
+  ``numa_id`` argument for a raw allocation handle. If the handle's resource is
+  already registered in the process with an unknown node, the argument becomes
+  its node. ``from_allocation_handle`` raises ``TypeError`` for a ``numa_id``
+  that is not an integer, and ``ValueError`` for a negative or too large one
+  or one that differs from the pool's known node. When the node can be neither queried nor taken from the
+  argument, :attr:`PinnedMemoryResource.numa_id` now raises ``RuntimeError``
+  instead of returning 0, which was not known to be the pool's node.
+  (`#3508 <https://github.com/NVIDIA/cuda-python/issues/3508>`__)
