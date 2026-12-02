@@ -12,9 +12,10 @@ superseded.
     python -m ci.tools.check_latest_drivers --hash    # also hash new installers
     python -m ci.tools.check_latest_drivers --verify  # recompute pinned hashes
 
-``--hash`` downloads each newer installer and prints a replacement entry with
-its SHA-256. ``--verify`` downloads every pinned installer and checks its
-hash, for reviewing a pin bump.
+``--hash`` downloads each newer installer and prints its SHA-256 for the
+replacement entry. ``--verify`` downloads every pinned installer and checks
+its hash, for reviewing a pin bump. Installer URLs are built from the version
+by ``select_test_matrix.installer_url``, as CI builds them.
 
 Exit status: 0 when every pin is current (and verified), 1 when a pin is
 stale or a hash does not match, 2 on lookup errors.
@@ -35,7 +36,7 @@ from typing import Any
 
 import yaml
 
-from .select_test_matrix import installs_pinned_driver, latest_driver_entry
+from .select_test_matrix import installer_url, installs_pinned_driver, is_data_center_gpu, latest_driver_entry
 
 MATRIX_PATH = Path(__file__).resolve().parents[1] / "test-matrix.yml"
 LOOKUP_URL = "https://gfwsl.geforce.com/services_toolkit/services/com/nvidia/services/AjaxDriverService.php"
@@ -141,6 +142,7 @@ class EntryStatus:
     entry: dict[str, Any]
     arch: str
     gpus: list[str]
+    data_center: bool
     offered: str  # newest driver the lookup offers for every GPU of the entry
 
     @property
@@ -148,18 +150,15 @@ class EntryStatus:
         return self.entry["VERSION"]
 
     @property
+    def pinned_sha256(self) -> str:
+        return self.entry["SHA256"][self.arch]
+
+    @property
     def stale(self) -> bool:
         return parse_version(self.offered) > parse_version(self.pinned)
 
-    def new_url(self) -> str:
-        """Return the pinned installer URL with its version bumped to ``offered``."""
-        parsed = urllib.parse.urlparse(self.entry["INSTALLERS"][self.arch]["URL"])
-        directory, _, filename = parsed.path.rpartition("/")
-        base, _, version_dir = directory.rpartition("/")
-        if version_dir != self.pinned or self.pinned not in filename:
-            raise ValueError(f"installer URL {parsed.geturl()!r} is not laid out as <dir>/{self.pinned}/<file>")
-        path = f"{base}/{self.offered}/{filename.replace(self.pinned, self.offered)}"
-        return parsed._replace(path=path).geturl()
+    def url(self, version: str) -> str:
+        return installer_url(self.platform, self.arch, version, data_center=self.data_center)
 
 
 def check(matrix: dict[str, Any], fetch=fetch_offered_versions) -> list[EntryStatus]:
@@ -170,18 +169,25 @@ def check(matrix: dict[str, Any], fetch=fetch_offered_versions) -> list[EntrySta
             if gpu not in PRODUCTS and gpu not in NOT_IN_LOOKUP:
                 raise LookupError(f"no NVIDIA lookup IDs for GPU {gpu!r}; add it to PRODUCTS in {__file__}")
             entry = latest_driver_entry(entries, gpu)
-            if arch not in entry["INSTALLERS"]:
-                raise LookupError(f"latest-drivers entry {entry['VERSION']} has no {arch} installer for GPU {gpu!r}")
+            if arch not in entry["SHA256"]:
+                raise LookupError(f"latest-drivers entry {entry['VERSION']} has no {arch} SHA256 for GPU {gpu!r}")
             groups.setdefault((entries.index(entry), arch), []).append(gpu)
         for (index, arch), gpus in sorted(groups.items()):
+            version = entries[index]["VERSION"]
+            # One entry has one installer, so its GPUs must share a driver line.
+            lines = {is_data_center_gpu(gpu) for gpu in gpus}
+            if len(lines) != 1:
+                raise LookupError(
+                    f"latest-drivers entry {version} mixes data-center and desktop GPUs ({', '.join(gpus)}) on {arch}"
+                )
             # The pin has to suit every GPU of the entry, so the candidate is
             # the oldest of the per-GPU newest offers.
             looked_up = [gpu for gpu in gpus if gpu not in NOT_IN_LOOKUP]
             if not looked_up:
-                raise LookupError(f"no GPU of {platform}/{arch} entry {entries[index]['VERSION']} has lookup IDs")
+                raise LookupError(f"no GPU of {platform}/{arch} entry {version} has lookup IDs")
             newest = [fetch(gpu, platform, arch)[0] for gpu in looked_up]
             offered = min(newest, key=parse_version)
-            statuses.append(EntryStatus(platform, entries[index], arch, gpus, offered))
+            statuses.append(EntryStatus(platform, entries[index], arch, gpus, lines.pop(), offered))
     return statuses
 
 
@@ -200,21 +206,21 @@ def report(statuses: list[EntryStatus], *, hash_new: bool, verify: bool) -> int:
         if item.stale:
             status = 1
             print(f"STALE   {label}: pinned {item.pinned}, NVIDIA offers {item.offered}")
-            print(f"        new installer: {item.new_url()}")
+            print(f"        new installer: {item.url(item.offered)}")
             if hash_new:
-                print(f"        SHA256: '{sha256_of_url(item.new_url())}'")
+                print(f"        SHA256 {item.arch}: '{sha256_of_url(item.url(item.offered))}'")
         elif parse_version(item.offered) < parse_version(item.pinned):
             print(f"NOTE    {label}: pinned {item.pinned} is newer than NVIDIA's lookup offers ({item.offered})")
         else:
             print(f"CURRENT {label}: {item.pinned}")
         if verify:
-            installer = item.entry["INSTALLERS"][item.arch]
-            actual = sha256_of_url(installer["URL"])
-            if actual == installer["SHA256"]:
-                print(f"        verified {installer['URL']}")
+            url = item.url(item.pinned)
+            actual = sha256_of_url(url)
+            if actual == item.pinned_sha256:
+                print(f"        verified {url}")
             else:
                 status = 1
-                print(f"        SHA-256 MISMATCH for {installer['URL']}: computed {actual}")
+                print(f"        SHA-256 MISMATCH for {url}: computed {actual}")
     return status
 
 

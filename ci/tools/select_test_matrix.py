@@ -14,6 +14,18 @@ from typing import Any
 PREINSTALLED_DRIVERS = ("latest", "earliest")
 NO_DRIVER_INSTALL = {"DRIVER_INSTALL": "", "DRIVER_SHA256": "", "DRIVER_URL": ""}
 
+DOWNLOAD_ROOT = "https://us.download.nvidia.com"
+# Matrix GPU labels by the driver line NVIDIA publishes for them: the
+# data-center (/tesla/) driver, or the desktop driver for GeForce GPUs.
+DATA_CENTER_GPUS = frozenset(
+    {"a100", "gb300", "gh200", "h100", "h200", "l4", "rtx6000ada", "rtxa6000", "rtxpro6000", "t4", "v100"}
+)
+DESKTOP_GPUS = frozenset({"rtx2080", "rtx4090"})
+LINUX_MACHINES = {"amd64": "x86_64", "arm64": "aarch64"}
+# us.download.nvidia.com serves the aarch64 XFree86 drivers from
+# XFree86/aarch64/ (download.nvidia.com uses XFree86/Linux-aarch64/).
+XFREE86_DIRECTORIES = {"x86_64": "Linux-x86_64", "aarch64": "aarch64"}
+
 
 def is_wsl(row: dict[str, Any], platform: str) -> bool:
     return platform == "linux" and row.get("FLAVOR") == "wsl"
@@ -44,27 +56,68 @@ def latest_driver_entry(entries: list[dict[str, Any]], gpu: str) -> dict[str, An
     return defaults[0]
 
 
+def is_data_center_gpu(gpu: str) -> bool:
+    if gpu in DATA_CENTER_GPUS:
+        return True
+    if gpu in DESKTOP_GPUS:
+        return False
+    raise ValueError(f"GPU {gpu!r} is in neither DATA_CENTER_GPUS nor DESKTOP_GPUS in {__file__}")
+
+
+def installer_url(platform: str, arch: str, version: str, *, data_center: bool) -> str:
+    """Return the URL of NVIDIA's driver installer.
+
+    ``data_center`` selects the data-center (/tesla/) driver. Otherwise Linux
+    gets the XFree86 Unix driver and Windows the desktop (GeForce) driver.
+    """
+    if platform == "linux":
+        if arch not in LINUX_MACHINES:
+            raise ValueError(f"no Linux driver installer for ARCH {arch!r}")
+        machine = LINUX_MACHINES[arch]
+        filename = f"NVIDIA-Linux-{machine}-{version}.run"
+        if data_center:
+            return f"{DOWNLOAD_ROOT}/tesla/{version}/{filename}"
+        return f"{DOWNLOAD_ROOT}/XFree86/{XFREE86_DIRECTORIES[machine]}/{version}/{filename}"
+    if platform == "windows":
+        if arch != "amd64":
+            raise ValueError(f"no Windows driver installer for ARCH {arch!r}")
+        if data_center:
+            return f"{DOWNLOAD_ROOT}/tesla/{version}/{version}-data-center-tesla-desktop-winserver-2022-2025-dch-international.exe"
+        return f"{DOWNLOAD_ROOT}/Windows/{version}/{version}-desktop-win10-win11-64bit-international-dch-whql.exe"
+    raise ValueError(f"no driver installers for platform {platform!r}")
+
+
 def driver_install(row: dict[str, Any], latest_drivers: list[dict[str, Any]] | None, platform: str) -> dict[str, str]:
     """Return the driver a row installs before testing.
 
     ``DRIVER_INSTALL`` is empty when the row keeps the runner's pre-installed
-    driver. ``DRIVER_URL`` is empty when the install script builds the URL
-    from the version (custom ``DRIVER`` rows).
+    driver. Custom ``DRIVER`` versions come from the XFree86 archive on Linux
+    and the GPU's driver line on Windows; ``latest-drivers`` pins come from
+    the GPU's driver line on both.
     """
     driver = row["DRIVER"]
     if driver not in PREINSTALLED_DRIVERS:
-        return {"DRIVER_INSTALL": driver, "DRIVER_SHA256": row.get("DRIVER_SHA256", ""), "DRIVER_URL": ""}
+        data_center = platform == "windows" and is_data_center_gpu(row["GPU"])
+        return {
+            "DRIVER_INSTALL": driver,
+            "DRIVER_SHA256": row.get("DRIVER_SHA256", ""),
+            "DRIVER_URL": installer_url(platform, row["ARCH"], driver, data_center=data_center),
+        }
     # Matrices without latest-drivers (older nightly source commits) keep the
     # runner's driver for 'latest' rows, as they did when written.
     if latest_drivers is None or not installs_pinned_driver(row, platform):
         return NO_DRIVER_INSTALL
     entry = latest_driver_entry(latest_drivers, row["GPU"])
-    installer = entry["INSTALLERS"].get(row["ARCH"])
-    if installer is None:
-        raise ValueError(
-            f"latest-drivers entry {entry['VERSION']} has no {row['ARCH']} installer for GPU {row['GPU']!r}"
-        )
-    return {"DRIVER_INSTALL": entry["VERSION"], "DRIVER_SHA256": installer["SHA256"], "DRIVER_URL": installer["URL"]}
+    sha256 = entry["SHA256"].get(row["ARCH"])
+    if sha256 is None:
+        raise ValueError(f"latest-drivers entry {entry['VERSION']} has no {row['ARCH']} SHA256 for GPU {row['GPU']!r}")
+    return {
+        "DRIVER_INSTALL": entry["VERSION"],
+        "DRIVER_SHA256": sha256,
+        "DRIVER_URL": installer_url(
+            platform, row["ARCH"], entry["VERSION"], data_center=is_data_center_gpu(row["GPU"])
+        ),
+    }
 
 
 def select_test_matrix(

@@ -18,10 +18,8 @@
 #                  workflow is expected to skip this script for them.
 #   DRIVER_SHA256  Expected lowercase SHA-256 hex digest of the downloaded
 #                  driver installer.
-#   DRIVER_URL     Optional installer URL. DRIVER: 'latest' rows pass the
-#                  URL pinned in ci/test-matrix.yml latest-drivers (e.g. a
-#                  data-center driver under /tesla/). When unset, the URL is
-#                  built from DRIVER (the XFree86 Unix driver archive).
+#   DRIVER_URL     Installer URL for DRIVER, built by installer_url in
+#                  ci/tools/select_test_matrix.py.
 #   GPU_TYPE       Lower-case GPU label from the matrix (e.g. "v100", "l4",
 #                  "h100"). Used only to pick the kernel module flavor
 #                  (Volta needs the proprietary/legacy module; everything
@@ -39,6 +37,7 @@ set -euo pipefail
 
 : "${DRIVER:?DRIVER env var is required (e.g. 580.65.06)}"
 : "${DRIVER_SHA256:?DRIVER_SHA256 env var is required (64-char sha256 of the installer)}"
+: "${DRIVER_URL:?DRIVER_URL env var is required (the installer for DRIVER)}"
 : "${GPU_TYPE:?GPU_TYPE env var is required (e.g. l4)}"
 
 case "$DRIVER" in
@@ -59,15 +58,8 @@ case "$GPU_TYPE" in
 esac
 
 case "$(uname -m)" in
-  x86_64)
-    ARCH_DIR=Linux-x86_64
-    ARCH_SUFFIX=x86_64
-    ;;
-  aarch64)
-    # us.download.nvidia.com serves the aarch64 Unix drivers from
-    # XFree86/aarch64/ (download.nvidia.com uses XFree86/Linux-aarch64/).
-    ARCH_DIR=aarch64
-    ARCH_SUFFIX=aarch64
+  x86_64|aarch64)
+    ARCH_SUFFIX="$(uname -m)"
     ;;
   *)
     echo "::error::unsupported arch: $(uname -m)" >&2
@@ -75,11 +67,11 @@ case "$(uname -m)" in
     ;;
 esac
 
-URL="${DRIVER_URL:-https://us.download.nvidia.com/XFree86/${ARCH_DIR}/${VERSION}/NVIDIA-Linux-${ARCH_SUFFIX}-${VERSION}.run}"
+URL="$DRIVER_URL"
 
 # Re-elevate to root if needed (sudo is preinstalled on the runner image).
 if [ "$(id -u)" != 0 ]; then
-  exec sudo -E DRIVER="$DRIVER" DRIVER_SHA256="$DRIVER_SHA256" GPU_TYPE="$GPU_TYPE" "$0" "$@"
+  exec sudo -E DRIVER="$DRIVER" DRIVER_SHA256="$DRIVER_SHA256" DRIVER_URL="$DRIVER_URL" GPU_TYPE="$GPU_TYPE" "$0" "$@"
 fi
 
 echo "install_gpu_driver.sh is ALPHA -- it performs live modifications to the host driver stack and may cause issues" >&2

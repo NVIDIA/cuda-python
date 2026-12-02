@@ -4,11 +4,11 @@
 import pytest
 
 from ci.tools import check_latest_drivers
-from ci.tools.check_latest_drivers import EntryStatus, check, version_from_url
+from ci.tools.check_latest_drivers import check, version_from_url
 
 
-def installer(version):
-    return {"amd64": {"URL": f"https://us.download.nvidia.com/tesla/{version}/NVIDIA-Linux-x86_64-{version}.run"}}
+def tesla_url(version):
+    return f"https://us.download.nvidia.com/tesla/{version}/NVIDIA-Linux-x86_64-{version}.run"
 
 
 MATRIX = {
@@ -25,8 +25,8 @@ MATRIX = {
     },
     "latest-drivers": {
         "linux": [
-            {"VERSION": "620.70.10", "INSTALLERS": installer("620.70.10")},
-            {"GPUS": ["v100"], "VERSION": "580.196.11", "INSTALLERS": installer("580.196.11")},
+            {"VERSION": "620.70.10", "SHA256": {"amd64": "a" * 64}},
+            {"GPUS": ["v100"], "VERSION": "580.196.11", "SHA256": {"amd64": "b" * 64}},
         ]
     },
 }
@@ -35,7 +35,7 @@ MATRIX = {
 @pytest.mark.agent_authored(model="claude-opus-5-5")
 def test_version_comes_from_the_installer_directory():
     # The lookup's Version field reports this driver as "580.1960".
-    assert version_from_url(installer("580.196.11")["amd64"]["URL"]) == "580.196.11"
+    assert version_from_url(tesla_url("580.196.11")) == "580.196.11"
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
@@ -55,7 +55,7 @@ def test_a_pin_is_stale_only_once_every_gpu_it_covers_has_a_newer_driver():
     assert (default.offered, default.stale) == ("620.70.10", False)
     legacy = statuses[("v100",)]
     assert (legacy.offered, legacy.stale) == ("580.200.01", True)
-    assert legacy.new_url() == installer("580.200.01")["amd64"]["URL"]
+    assert legacy.url(legacy.offered) == tesla_url("580.200.01")
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
@@ -73,20 +73,21 @@ def test_pin_without_an_installer_for_a_row_arch_is_reported():
         "latest-drivers": MATRIX["latest-drivers"],
     }
 
-    with pytest.raises(LookupError, match="no arm64 installer for GPU 'l4'"):
+    with pytest.raises(LookupError, match="no arm64 SHA256 for GPU 'l4'"):
         check(matrix, lambda *_: ["620.70.10"])
 
 
-@pytest.mark.agent_authored(model="claude-sonnet-5-5")
-def test_new_url_bumps_only_the_version_directory_and_filename():
-    status = EntryStatus("linux", MATRIX["latest-drivers"]["linux"][0], "amd64", ["l4"], "625.10.01")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_an_entry_cannot_cover_gpus_on_different_driver_lines():
+    matrix = {
+        "windows": {
+            "nightly": [
+                {"ARCH": "amd64", "GPU": "l4", "DRIVER": "latest"},
+                {"ARCH": "amd64", "GPU": "rtx4090", "DRIVER": "latest"},
+            ]
+        },
+        "latest-drivers": {"windows": [{"VERSION": "621.14", "SHA256": {"amd64": "a" * 64}}]},
+    }
 
-    assert status.new_url() == installer("625.10.01")["amd64"]["URL"]
-
-
-@pytest.mark.agent_authored(model="claude-sonnet-5-5")
-def test_new_url_rejects_an_unexpected_layout():
-    entry = {"VERSION": "620.70.10", "INSTALLERS": {"amd64": {"URL": "https://example/other/NVIDIA-620.70.10.run"}}}
-
-    with pytest.raises(ValueError, match="not laid out"):
-        EntryStatus("linux", entry, "amd64", ["l4"], "625.10.01").new_url()
+    with pytest.raises(LookupError, match="mixes data-center and desktop GPUs"):
+        check(matrix, lambda *_: ["621.14"])
