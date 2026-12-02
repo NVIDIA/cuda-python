@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import contextlib
-import ctypes
 import multiprocessing as mp
 import multiprocessing.reduction
 import os
@@ -10,7 +9,7 @@ import pickle
 from contextlib import closing
 
 import pytest
-from helpers.buffers import PatternGen
+from helpers.buffers import PatternGen, read_device_bytes
 from helpers.child_processes import child_exporter, child_timeout_sec, kill_subprocesses, receive_with_timeout
 from helpers.constants import POOL_SIZE
 from helpers.contexts import current_context_handle, no_current_context
@@ -248,12 +247,6 @@ class TestObjectPassing:
             pgen.verify_buffer(buffer2, seed=True)
 
 
-def _read_buffer(buffer):
-    host = (ctypes.c_ubyte * NBYTES)()
-    handle_return(driver.cuMemcpyDtoH(ctypes.addressof(host), int(buffer.handle), NBYTES))
-    return bytes(host)
-
-
 def _export_buffer(connection, device_id):
     device = Device(device_id)
     device.set_current()
@@ -269,7 +262,7 @@ def _export_buffer(connection, device_id):
         connection.send(mr)
         connection.send_bytes(pickle.dumps(buffer))
         assert receive_with_timeout(connection) == "buffer-updated"
-        assert _read_buffer(buffer) == b"\x6b" * NBYTES
+        assert read_device_bytes(buffer, size=NBYTES) == b"\x6b" * NBYTES
         connection.send("update-verified")
         assert receive_with_timeout(connection) == "resource-closed"
 
@@ -290,7 +283,7 @@ def test_buffer_unpickle_initializes_missing_current_context(ipc_device):
                         assert current_context_handle() != 0
                         assert buffer.memory_resource is mapped_mr
                         assert buffer.device_id == ipc_device.device_id
-                        assert _read_buffer(buffer) == b"\x35" * NBYTES
+                        assert read_device_bytes(buffer, size=NBYTES) == b"\x35" * NBYTES
                         buffer.fill(0x6B, stream=ipc_device.default_stream)
                         ipc_device.default_stream.sync()
                     # Complete the imported free before allowing exporter teardown.
