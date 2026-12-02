@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import ctypes
 import threading
 
 import pytest
 
-from cuda.bindings import driver
+from cuda.bindings._v2 import driver
 from cuda_python_test_helpers import driver_version_less_than
 
 NUM_THREADS = 16
@@ -19,8 +20,14 @@ NUM_ITERATIONS = 500
 )
 @pytest.mark.thread_unsafe(reason="starts its own threads and needs them to overlap")
 def test_culogs_register_unregister_from_many_threads():
-    (err,) = driver.cuInit(0)
-    assert err == driver.CUresult.CUDA_SUCCESS
+    driver.init(0)
+
+    # A real C callback is needed: _v2 passes the function pointer to CUDA unchanged.
+    @ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t)
+    def callback(user_data, level, message, length):
+        pass
+
+    callback_address = ctypes.cast(callback, ctypes.c_void_p).value
 
     barrier = threading.Barrier(NUM_THREADS)
     failures = []
@@ -29,10 +36,8 @@ def test_culogs_register_unregister_from_many_threads():
         try:
             barrier.wait()
             for _ in range(NUM_ITERATIONS):
-                err, handle = driver.cuLogsRegisterCallback(0, None)
-                assert err == driver.CUresult.CUDA_SUCCESS
-                (err,) = driver.cuLogsUnregisterCallback(handle)
-                assert err == driver.CUresult.CUDA_SUCCESS
+                handle = driver.logs_register_callback(callback_address, 0)
+                driver.logs_unregister_callback(handle)
         except BaseException as e:
             failures.append(e)
 

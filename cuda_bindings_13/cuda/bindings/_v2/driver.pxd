@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d04fbba038b242acd39693eac40b62d470f40375379b1fa7886f416a4111cb24
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=494c68b1f4b0fe5b232b27b4d09d7810ca08ab6d74354f4c6262f908b159439a
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -159,7 +159,7 @@ ctypedef CUgraphExecUpdateResult _GraphExecUpdateResult
 ctypedef CUmemPool_attribute _MemPoolAttribute
 ctypedef CUmemcpyFlags _MemCpyFlags
 ctypedef CUmemcpySrcAccessOrder _MemCpySrcAccessOrder
-ctypedef CUmemcpy3DOperandType _MemCpy3DOperandType
+ctypedef CUmemcpy3DOperandType _MemCpy3dOperandType
 ctypedef CUgraphMem_attribute _GraphMemAttribute
 ctypedef CUgraphChildGraphNodeOwnership _GraphChildGraphNodeOwnership
 ctypedef CUflushGPUDirectRDMAWritesOptions _FlushGPUDirectRDMAWritesOptions
@@ -220,6 +220,7 @@ cpdef object mem_get_location_info(uint64_t ptr, size_t size, size_t summary_gra
 cpdef int thread_exchange_stream_capture_mode(int mode) except? -1
 cpdef list tex_ref_get_border_color(intptr_t h_tex_ref)
 cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags) except? 0
+cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph)
 cpdef object pointer_get_attribute(int attribute, uint64_t ptr)
 cpdef list pointer_get_attributes(attributes, uint64_t ptr)
 cpdef object mem_pool_get_attribute(intptr_t pool, int attr)
@@ -235,7 +236,7 @@ cpdef egl_stream_producer_present_frame(intptr_t conn, intptr_t eglframe, intptr
 cpdef egl_stream_producer_return_frame(intptr_t conn, intptr_t eglframe, intptr_t p_stream)
 cpdef graphics_resource_get_mapped_egl_frame(intptr_t egl_frame, intptr_t resource, unsigned int index, unsigned int mip_level)
 cpdef intptr_t device_get_nv_sci_sync_attributes(intptr_t nv_sci_sync_attr_list, int dev, int flags)
-cpdef object gl_get_devices_v2(int device_list)
+cpdef object gl_get_devices_v2(int device_list, unsigned int max_devices=*)
 
 cpdef str get_error_string(int error)
 cpdef str get_error_name(int error)
@@ -444,6 +445,7 @@ cpdef tuple stream_get_capture_info_v3(intptr_t h_stream)
 cpdef stream_update_capture_dependencies_v2(intptr_t h_stream, dependencies, dependency_data, unsigned int flags)
 cpdef stream_attach_mem_async(intptr_t h_stream, uint64_t dptr, size_t length, unsigned int flags)
 cpdef stream_query(intptr_t h_stream)
+cpdef stream_query_no_raise(intptr_t h_stream)
 cpdef stream_synchronize(intptr_t h_stream)
 cpdef stream_destroy_v2(intptr_t h_stream)
 cpdef stream_copy_attributes(intptr_t dst, intptr_t src)
@@ -453,6 +455,7 @@ cpdef intptr_t event_create(unsigned int flags) except? 0
 cpdef event_record(intptr_t h_event, intptr_t h_stream)
 cpdef event_record_with_flags(intptr_t h_event, intptr_t h_stream, unsigned int flags)
 cpdef event_query(intptr_t h_event)
+cpdef event_query_no_raise(intptr_t h_event)
 cpdef event_synchronize(intptr_t h_event)
 cpdef event_destroy_v2(intptr_t h_event)
 cpdef float event_elapsed_time_v2(intptr_t h_start, intptr_t h_end) except? -1.0
@@ -560,7 +563,6 @@ cpdef graph_upload(intptr_t h_graph_exec, intptr_t h_stream)
 cpdef graph_launch(intptr_t h_graph_exec, intptr_t h_stream)
 cpdef graph_exec_destroy(intptr_t h_graph_exec)
 cpdef graph_destroy(intptr_t h_graph)
-cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph)
 cpdef graph_kernel_node_copy_attributes(intptr_t dst, intptr_t src)
 cpdef object graph_kernel_node_get_attribute(intptr_t h_node, int attr)
 cpdef graph_kernel_node_set_attribute(intptr_t h_node, int attr, value)

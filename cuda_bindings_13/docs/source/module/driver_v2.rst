@@ -79,10 +79,12 @@ Data types used by CUDA driver
    MemPoolProps_v1
    MemPoolPtrExportData_v1
    MemCpyAttributes_v1
-   Offset3D_v1
-   Extent3D_v1
+   Offset3d_v1
+   Extent3d_v1
    MemCpy3dOperand_v1
    MemCpy3dBatchOp_v1
+   MemcpyBatchNodeParamsV1
+   FabricCpyBatchNodeParamsV1
    MemAllocNodeParams_v1
    MemAllocNodeParams_v2
    MemFreeNodeParams
@@ -164,6 +166,7 @@ Data types used by CUDA driver
    TensorMapInterleave
    TensorMapSwizzle
    TensorMapL2Promotion
+   TensorMapAllocClass
    TensorMapFloatOOBFill
    TensorMapIm2ColWideMode
    PointerAttributeAccessFlags
@@ -185,7 +188,8 @@ Data types used by CUDA driver
    MemPoolAttribute
    MemCpyFlags
    MemCpySrcAccessOrder
-   MemCpy3DOperandType
+   FabricCpyOperandType
+   MemCpy3dOperandType
    GraphMemAttribute
    GraphChildGraphNodeOwnership
    FlushGPUDirectRDMAWritesOptions
@@ -435,6 +439,7 @@ Please note that some functions are described in Primary Context Management sect
    :nosignatures:
 
    ctx_create_v4
+   ctx_create_v3
    ctx_destroy_v2
    ctx_push_current_v2
    ctx_pop_current_v2
@@ -582,6 +587,7 @@ This section describes the memory management functions of the low-level CUDA dri
    memcpy_batch_async
    memcpy_batch_async_v2
    memcpy_3d_batch_async_v2
+   fabric_cpy_batch_async
    memcpy_with_attributes_async
    memcpy_3d_with_attributes_async
    memset_d8_v2
@@ -844,6 +850,7 @@ This section describes the stream management functions of the low-level CUDA dri
    stream_update_capture_dependencies_v2
    stream_attach_mem_async
    stream_query
+   stream_query_no_raise
    stream_synchronize
    stream_destroy_v2
    stream_copy_attributes
@@ -863,6 +870,7 @@ This section describes the event management functions of the low-level CUDA driv
    event_record
    event_record_with_flags
    event_query
+   event_query_no_raise
    event_synchronize
    event_destroy_v2
    event_elapsed_time_v2
@@ -1105,6 +1113,7 @@ This section describes the tensor map object management functions of the low-lev
    tensor_map_encode_im2col
    tensor_map_encode_im2col_wide
    tensor_map_replace_address
+   tensor_map_set_allocation_class
 
 Peer Context Memory Access
 --------------------------
