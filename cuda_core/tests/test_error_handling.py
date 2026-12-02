@@ -20,7 +20,7 @@ from contextlib import contextmanager
 
 import pytest
 from helpers.constants import POOL_SIZE
-from helpers.contexts import assert_no_cuda_warning, current_context_handle
+from helpers.contexts import assert_no_cuda_warning, current_context_handle, no_current_context
 
 import cuda.core
 from cuda.core import (
@@ -55,18 +55,15 @@ def error_text(exc):
 def no_context_with_restore_fault(status=INVALID_CONTEXT):
     """Pop the current context and make the next restoration fail with ``status``.
 
-    On exit, drop whatever the failed restoration left current, clear an unused
-    fault, and push the popped context back.
+    On exit, clear an unused fault; ``no_current_context`` then drops whatever
+    the failed restoration left current and pushes the popped context back.
     """
-    previous = handle_return(driver.cuCtxPopCurrent())
-    assert current_context_handle() == 0
-    set_context_restore_fault(status)
-    try:
-        yield
-    finally:
-        set_context_restore_fault(0)
-        handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
-        handle_return(driver.cuCtxPushCurrent(previous))
+    with no_current_context():
+        set_context_restore_fault(status)
+        try:
+            yield
+        finally:
+            set_context_restore_fault(0)
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -237,15 +234,9 @@ def test_set_current_with_context_works_without_a_current_context(init_cuda):
     """set_current(ctx) binds in one driver call; no previous context means None."""
     dev = init_cuda
     ctx = dev.context
-    previous = handle_return(driver.cuCtxPopCurrent())
-    try:
-        assert current_context_handle() == 0
+    with no_current_context():
         assert dev.set_current(ctx) is None
         assert current_context_handle() == int(ctx.handle)
-    finally:
-        # Leave exactly one context on the stack, as the fixture expects.
-        handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
-        handle_return(driver.cuCtxPushCurrent(previous))
 
 
 @thread_unsafe_context_fault

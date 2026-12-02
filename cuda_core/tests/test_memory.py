@@ -854,17 +854,12 @@ def test_from_handle_host_only_mr_without_current_context(mr_cls):
     device.set_current()
     mr = mr_cls()
 
-    previous = handle_return(driver.cuCtxPopCurrent())
-    assert int(previous) != 0
-    try:
-        assert int(handle_return(driver.cuCtxGetCurrent())) == 0
+    with no_current_context():
         with assert_no_cuda_warning():
             buf = mr.allocate(64)
             assert buf.is_host_accessible
             buf.close()
-        assert int(handle_return(driver.cuCtxGetCurrent())) == 0
-    finally:
-        handle_return(driver.cuCtxSetCurrent(previous))
+        assert current_context_handle() == 0
 
 
 def _host_only_child_main(mr_cls):
