@@ -134,9 +134,10 @@ def no_current_context():
         raise RuntimeError("no_current_context requires a current CUDA context")
 
     previous = handle_return(driver.cuCtxPopCurrent())
+    if current_context_handle() != 0:
+        handle_return(driver.cuCtxPushCurrent(previous))
+        raise RuntimeError("no_current_context requires exactly one stacked CUDA context")
     try:
-        if current_context_handle() != 0:
-            raise RuntimeError("no_current_context requires exactly one stacked CUDA context")
         yield
     finally:
         while current_context_handle() != 0:
