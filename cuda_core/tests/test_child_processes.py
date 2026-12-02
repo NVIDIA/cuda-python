@@ -138,7 +138,7 @@ def test_run_child_kills_child_when_join_is_interrupted(monkeypatch, processes):
     _assert_closed(processes)
 
 
-@pytest.mark.agent_authored(model="claude-sonnet-5.5")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_child_exporter_round_trips_messages_and_closes_process(processes):
     with child_processes.child_with_process(_echo_once) as (connection, process):
         connection.send({"payload": 42})
@@ -147,7 +147,7 @@ def test_child_exporter_round_trips_messages_and_closes_process(processes):
     _assert_closed(processes)
 
 
-@pytest.mark.agent_authored(model="claude-sonnet-5.5")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_child_exporter_reports_failed_exit_and_closes_process(processes):
     with (
         pytest.raises(AssertionError, match="exited with code 7"),
@@ -157,7 +157,7 @@ def test_child_exporter_reports_failed_exit_and_closes_process(processes):
     _assert_closed(processes)
 
 
-@pytest.mark.agent_authored(model="claude-sonnet-5.5")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_receive_with_timeout_fails_and_kills_unresponsive_child(monkeypatch, processes):
     ready = mp.Event()
     _timeout_after_start(monkeypatch, ready)
@@ -170,14 +170,14 @@ def test_receive_with_timeout_fails_and_kills_unresponsive_child(monkeypatch, pr
     _assert_closed(processes)
 
 
-@pytest.mark.agent_authored(model="claude-sonnet-5.5")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_receive_with_timeout_raises_eof_when_child_exits_without_sending(processes):
     with pytest.raises(EOFError), child_processes.child_exporter(_exit_without_sending) as connection:
         child_processes.receive_with_timeout(connection)
     _assert_closed(processes)
 
 
-@pytest.mark.agent_authored(model="claude-sonnet-5.5")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_child_exporter_kills_hung_child_at_join(monkeypatch, processes):
     ready = mp.Event()
     _timeout_after_start(monkeypatch, ready)

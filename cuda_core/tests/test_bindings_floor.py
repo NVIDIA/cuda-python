@@ -360,22 +360,20 @@ class TestImportTimeCheck:
     failure into its import system, and checks the ImportError that `import cuda.core` raises.
     Issue #2783 asked for this test."""
 
-    @pytest.fixture
-    def fake_core_tree(self, tmp_path):
+    @staticmethod
+    def _fake_core_tree(root, builds):
         """Copy the files that cuda/core/__init__.py needs before it loads the build record
-        into a tree that a child can put first on PYTHONPATH. Each name in `builds` becomes an
-        empty build directory such as cu12. Returns the root of the tree."""
-
-        def make(builds):
-            core = tmp_path / "tree" / "cuda" / "core"
-            core.mkdir(parents=True)
-            for name in ("__init__.py", "_version.py", "_bindings_floor.py"):
-                shutil.copy(Path(floor_mod.__file__).parent / name, core)
-            for build in builds:
-                (core / f"cu{build}").mkdir()
-            return tmp_path / "tree"
-
-        return make
+        into a tree under `root` that a child can put first on PYTHONPATH. Each name in
+        `builds` becomes an empty build directory such as cu12. Returns the root of the tree.
+        `root` must be the test's own tmp_path: a fixture-level one is shared by the threads
+        that pytest-run-parallel starts for a single test."""
+        core = root / "tree" / "cuda" / "core"
+        core.mkdir(parents=True)
+        for name in ("__init__.py", "_version.py", "_bindings_floor.py"):
+            shutil.copy(Path(floor_mod.__file__).parent / name, core)
+        for build in builds:
+            (core / f"cu{build}").mkdir()
+        return root / "tree"
 
     @staticmethod
     def _build():
@@ -444,10 +442,12 @@ class TestImportTimeCheck:
             ([12], "has builds for CUDA 12, not for CUDA 13"),
         ],
     )
-    def test_missing_build_record_names_the_available_builds(self, tmp_path, fake_core_tree, builds, expected):
+    def test_missing_build_record_names_the_available_builds(self, tmp_path, builds, expected):
         """A package tree without this major's build record fails with the builds it does have."""
         error = self._import_error(
-            _fake_bindings("13.5.0", 13050) + _NO_BUILD_INFO, tmp_path, pythonpath=fake_core_tree(builds)
+            _fake_bindings("13.5.0", 13050) + _NO_BUILD_INFO,
+            tmp_path,
+            pythonpath=self._fake_core_tree(tmp_path, builds),
         )
         assert expected in error["message"]
         assert error["cause"] == ["ModuleNotFoundError", "cuda.core._build_info"]

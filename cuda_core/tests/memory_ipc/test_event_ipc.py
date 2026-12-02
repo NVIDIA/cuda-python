@@ -169,6 +169,9 @@ class TestIpcEventProperties:
             "context": None,
             "is_done": True,
         }
+        # Verify that an IPC-enabled event can gate a stream in this process.
+        stream.wait(e)
+        stream.sync()
 
     def child_main(self, conn):
         device = Device()
