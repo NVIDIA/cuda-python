@@ -116,8 +116,8 @@ get_box(const ContextHandle &h) noexcept
 }
 
 // See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle).
-// Holds every context except the primary contexts cuda.core has retained,
-// which live in primary_context_cache.
+// Holds green contexts only. Primary contexts cuda.core has retained live in
+// primary_context_cache, and plain handles are never registered.
 HandleRegistry<CUcontext, ContextHandle> context_registry;
 
 // Process-wide cache of the primary contexts cuda.core has retained: one
@@ -175,6 +175,13 @@ publish_primary_context(int device_id, CUcontext ctx, const ContextHandle &h)
 }
 
 // Create a context handle reference, with optional green context as source.
+// Only owning handles are findable: a retained primary context in
+// primary_context_cache, or a green context's box in context_registry. Any
+// other context gets a new plain handle that is not registered. It carries no
+// metadata, and Context compares raw CUcontext values, so sharing it would
+// gain nothing. A registered plain handle could outlive its context and later
+// be returned for a new green context at the same address, dropping that
+// context's only owner (#3533).
 ContextHandle
 create_context_handle_ref(CUcontext ctx, GreenCtxHandle h_green_ctx)
 {
@@ -184,8 +191,15 @@ create_context_handle_ref(CUcontext ctx, GreenCtxHandle h_green_ctx)
     if (auto h = find_primary_context(ctx)) {
         return h;
     }
+    // A live entry is a green context's box. Its deleter erases the entry
+    // before the green context can be destroyed, so the entry cannot belong to
+    // an earlier context at a reused address.
     if (auto h = context_registry.lookup(ctx)) {
         return h;
+    }
+    if (!h_green_ctx) {
+        auto box = std::make_shared<const ContextBox>(ContextBox{ctx, {}});
+        return ContextHandle(box, &box->resource);
     }
     // clang-format off
     auto box = std::shared_ptr<const ContextBox>(

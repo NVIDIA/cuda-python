@@ -43,10 +43,15 @@ driver has one primary context per device per process, so one owner per
 process matches it; per-thread owners registered under the same `CUcontext`
 key would overwrite and erase each other's entries.
 
-`context_registry` holds every other context: green contexts, and contexts
-found current that cuda.core did not create. That includes a primary context
-another library made current before cuda.core retained it, which gets a
-non-owning handle until `get_primary_context` retains it.
+`context_registry` holds green contexts only. A context that cuda.core neither
+retained nor created, such as one another library made current, gets a new
+non-owning handle on every lookup, and that handle is not registered. That
+includes a primary context another library made current before cuda.core
+retained it. A plain handle carries no metadata, and `Context` compares raw
+`CUcontext` values, so sharing it would gain nothing. A registered plain
+handle could outlive its context, and a lookup for a new green context that
+the driver created at the same address would then return it and drop the
+green context's only owner (#3533).
 
 ### Imports that wait for an in-flight release
 
