@@ -15,8 +15,13 @@
 #                  workflow is expected to skip this script for them.
 #   DRIVER_SHA256  Expected SHA-256 hex digest of the downloaded driver
 #                  installer.
+#   DRIVER_URL     Optional installer URL. DRIVER: 'latest' rows pass the
+#                  URL pinned in ci/test-matrix.yml latest-drivers. When
+#                  unset, GPU_TYPE selects the installer variant and the URL
+#                  is built from DRIVER.
 #   GPU_TYPE       Lower-case GPU label from the matrix (e.g. "l4", "rtx4090").
-#                  Selects the data-center vs desktop installer variant.
+#                  Selects the data-center vs desktop installer variant when
+#                  DRIVER_URL is unset.
 
 # Install the driver
 function Install-Driver {
@@ -39,20 +44,23 @@ function Install-Driver {
     $data_center_gpus = @('a100', 'h100', 'l4', 't4', 'v100', 'rtxa6000', 'rtx6000ada')
     $desktop_gpus = @('rtx2080', 'rtx4090', 'rtxpro6000')
 
-    if ($data_center_gpus -contains $gpu_type) {
+    if ($env:DRIVER_URL) {
+        Write-Output "Using pinned installer URL for GPU type: $gpu_type"
+        $url = $env:DRIVER_URL
+        $filename = Split-Path -Leaf ([System.Uri]$url).AbsolutePath
+    } elseif ($data_center_gpus -contains $gpu_type) {
         Write-Output "Data center GPU detected: $gpu_type"
         $filename="$version-data-center-tesla-desktop-winserver-2022-2025-dch-international.exe"
-        $server_path="tesla/$version"
+        $url="https://us.download.nvidia.com/tesla/$version/$filename"
     } elseif ($desktop_gpus -contains $gpu_type) {
         Write-Output "Desktop GPU detected: $gpu_type"
         $filename="$version-desktop-win10-win11-64bit-international-dch-whql.exe"
-        $server_path="Windows/$version"
+        $url="https://us.download.nvidia.com/Windows/$version/$filename"
     } else {
         Write-Output "Unknown GPU type: $gpu_type"
         exit 1
     }
 
-    $url="https://us.download.nvidia.com/$server_path/$filename"
     $filepath="C:\NVIDIA-Driver\$filename"
 
     Write-Output "Installing NVIDIA driver version $version for GPU type $gpu_type"

@@ -11,6 +11,61 @@ import os
 import sys
 from typing import Any
 
+PREINSTALLED_DRIVERS = ("latest", "earliest")
+NO_DRIVER_INSTALL = {"DRIVER_INSTALL": "", "DRIVER_SHA256": "", "DRIVER_URL": ""}
+
+
+def is_wsl(row: dict[str, Any], platform: str) -> bool:
+    return platform == "linux" and row.get("FLAVOR") == "wsl"
+
+
+def installs_pinned_driver(row: dict[str, Any], platform: str) -> bool:
+    """Whether a row installs its ``latest-drivers`` pin.
+
+    WSL uses the Windows host's driver; the job cannot replace it.
+    """
+    return row["DRIVER"] == "latest" and not is_wsl(row, platform)
+
+
+def latest_driver_entry(entries: list[dict[str, Any]], gpu: str) -> dict[str, Any]:
+    """Return the ``latest-drivers`` entry that applies to ``gpu``.
+
+    An entry listing ``gpu`` in its ``GPUS`` wins; otherwise the single entry
+    without ``GPUS`` is the default.
+    """
+    defaults = [entry for entry in entries if "GPUS" not in entry]
+    if len(defaults) != 1:
+        raise ValueError(f"latest-drivers needs exactly one entry without GPUS, found {len(defaults)}")
+    matches = [entry for entry in entries if gpu in entry.get("GPUS", ())]
+    if len(matches) > 1:
+        raise ValueError(f"latest-drivers lists GPU {gpu!r} in more than one entry")
+    if matches:
+        return matches[0]
+    return defaults[0]
+
+
+def driver_install(row: dict[str, Any], latest_drivers: list[dict[str, Any]] | None, platform: str) -> dict[str, str]:
+    """Return the driver a row installs before testing.
+
+    ``DRIVER_INSTALL`` is empty when the row keeps the runner's pre-installed
+    driver. ``DRIVER_URL`` is empty when the install script builds the URL
+    from the version (custom ``DRIVER`` rows).
+    """
+    driver = row["DRIVER"]
+    if driver not in PREINSTALLED_DRIVERS:
+        return {"DRIVER_INSTALL": driver, "DRIVER_SHA256": row.get("DRIVER_SHA256", ""), "DRIVER_URL": ""}
+    # Matrices without latest-drivers (older nightly source commits) keep the
+    # runner's driver for 'latest' rows, as they did when written.
+    if latest_drivers is None or not installs_pinned_driver(row, platform):
+        return NO_DRIVER_INSTALL
+    entry = latest_driver_entry(latest_drivers, row["GPU"])
+    installer = entry["INSTALLERS"].get(row["ARCH"])
+    if installer is None:
+        raise ValueError(
+            f"latest-drivers entry {entry['VERSION']} has no {row['ARCH']} installer for GPU {row['GPU']!r}"
+        )
+    return {"DRIVER_INSTALL": entry["VERSION"], "DRIVER_SHA256": installer["SHA256"], "DRIVER_URL": installer["URL"]}
+
 
 def select_test_matrix(
     rows: list[dict[str, Any]],
@@ -20,8 +75,13 @@ def select_test_matrix(
     build_type: str = "pull-request",
     test_mode: str = "standard",
     platform: str = "linux",
+    latest_drivers: list[dict[str, Any]] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Apply the workplan to rows already filtered by the workflow's jq filter."""
+    """Apply the workplan to rows already filtered by the workflow's jq filter.
+
+    ``latest_drivers`` is the platform's ``latest-drivers`` list from
+    ci/test-matrix.yml; ``DRIVER: 'latest'`` rows install the driver it pins.
+    """
     current_package = next(package for package in packages if package["release_status"] == "current")
     enabled = (
         {package["cuda_variant"]: True for package in packages}
@@ -65,14 +125,18 @@ def select_test_matrix(
         driver = source_row["DRIVER"]
         # Custom versions are installed after scheduling on a latest-driver
         # runner. WSL cannot perform that driver swap.
-        runner_driver = driver if driver in ("latest", "earliest") else "latest"
-        if platform == "linux" and runner_driver != driver and source_row.get("FLAVOR") == "wsl":
+        if driver in PREINSTALLED_DRIVERS:
+            runner_driver = driver
+        else:
+            runner_driver = "latest"
+        if runner_driver != driver and is_wsl(source_row, platform):
             raise ValueError("custom DRIVER is not supported with FLAVOR=wsl")
         selected.append(
             {
                 **source_row,
                 **{name: str(value).lower() for name, value in tests.items()},
                 "RUNNER_DRIVER": runner_driver,
+                **driver_install(source_row, latest_drivers, platform),
                 "BINDINGS_SOURCE": "local" if local else "floor",
                 "BINDINGS_SOURCE_DIR": root,
                 "BINDINGS_BUILD_VERSION": bindings["toolkit_version"],
@@ -116,6 +180,7 @@ def main() -> None:
             build_type=os.environ["BUILD_TYPE"],
             test_mode=os.environ["TEST_MODE"],
             platform=args.platform,
+            latest_drivers=json.loads(os.environ.get("LATEST_DRIVERS") or "null"),
         )
     except ValueError as error:
         parser.error(str(error))

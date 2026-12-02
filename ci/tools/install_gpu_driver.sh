@@ -18,6 +18,10 @@
 #                  workflow is expected to skip this script for them.
 #   DRIVER_SHA256  Expected lowercase SHA-256 hex digest of the downloaded
 #                  driver installer.
+#   DRIVER_URL     Optional installer URL. DRIVER: 'latest' rows pass the
+#                  URL pinned in ci/test-matrix.yml latest-drivers (e.g. a
+#                  data-center driver under /tesla/). When unset, the URL is
+#                  built from DRIVER (the XFree86 Unix driver archive).
 #   GPU_TYPE       Lower-case GPU label from the matrix (e.g. "v100", "l4",
 #                  "h100"). Used only to pick the kernel module flavor
 #                  (Volta needs the proprietary/legacy module; everything
@@ -60,7 +64,9 @@ case "$(uname -m)" in
     ARCH_SUFFIX=x86_64
     ;;
   aarch64)
-    ARCH_DIR=Linux-aarch64
+    # us.download.nvidia.com serves the aarch64 Unix drivers from
+    # XFree86/aarch64/ (download.nvidia.com uses XFree86/Linux-aarch64/).
+    ARCH_DIR=aarch64
     ARCH_SUFFIX=aarch64
     ;;
   *)
@@ -69,7 +75,7 @@ case "$(uname -m)" in
     ;;
 esac
 
-URL="https://us.download.nvidia.com/XFree86/${ARCH_DIR}/${VERSION}/NVIDIA-Linux-${ARCH_SUFFIX}-${VERSION}.run"
+URL="${DRIVER_URL:-https://us.download.nvidia.com/XFree86/${ARCH_DIR}/${VERSION}/NVIDIA-Linux-${ARCH_SUFFIX}-${VERSION}.run}"
 
 # Re-elevate to root if needed (sudo is preinstalled on the runner image).
 if [ "$(id -u)" != 0 ]; then
@@ -232,7 +238,7 @@ if [ -z "${_NVDRV_NSENTERED:-}" ] && in_container; then
   # ours lives in the GH workspace mount (container-only), so we pipe the
   # script body in via stdin instead -- the `< "$0"` fd is opened before
   # nsenter and stays valid across the namespace switch. Env vars (DRIVER,
-  # DRIVER_SHA256, GPU_TYPE, _NVDRV_NSENTERED) are inherited by the
+  # DRIVER_SHA256, DRIVER_URL, GPU_TYPE, _NVDRV_NSENTERED) are inherited by the
   # host-side bash.
   _NVDRV_NSENTERED=1 nsenter -t 1 -m -p -n -i -u -- bash -s < "$0" \
     || { echo "::error::host-side driver install failed (see output above; also check container has 'options: --privileged --pid=host')" >&2; exit 1; }

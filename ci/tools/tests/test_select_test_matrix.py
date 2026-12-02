@@ -3,7 +3,7 @@
 
 import pytest
 
-from ci.tools.select_test_matrix import select_test_matrix
+from ci.tools.select_test_matrix import latest_driver_entry, select_test_matrix
 
 PACKAGES = [
     {
@@ -119,3 +119,78 @@ def test_core_only_workplan_retains_floor_tests_without_enabling_local_binding_t
         assert row["TEST_CORE"] == "true"
         assert row["TEST_BINDINGS"] == row["TEST_PYTHON"] == "false"
         assert row["SUITES"] == "core12"
+
+
+LATEST_DRIVERS = [
+    {"VERSION": "620.70.10", "INSTALLERS": {"amd64": {"URL": "https://example/620.run", "SHA256": "a" * 64}}},
+    {
+        "GPUS": ["v100"],
+        "VERSION": "580.196.11",
+        "INSTALLERS": {"amd64": {"URL": "https://example/580.run", "SHA256": "b" * 64}},
+    },
+]
+
+
+def driver_rows(*specs):
+    return [
+        {"CUDA_VER": "12.9.1", "ARCH": "amd64", "GPU": gpu, "DRIVER": driver, **extra} for gpu, driver, extra in specs
+    ]
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_latest_rows_install_the_pinned_driver_for_their_gpu():
+    matrix = select_test_matrix(
+        driver_rows(
+            ("l4", "latest", {}),
+            ("v100", "latest", {}),
+            ("t4", "latest", {"FLAVOR": "wsl"}),
+            ("l4", "earliest", {}),
+            ("l4", "610.43.02", {"DRIVER_SHA256": "c" * 64}),
+        ),
+        PACKAGES,
+        build_type="nightly",
+        latest_drivers=LATEST_DRIVERS,
+    )
+
+    assert [(row["DRIVER_INSTALL"], row["DRIVER_SHA256"], row["DRIVER_URL"]) for row in matrix["include"]] == [
+        ("620.70.10", "a" * 64, "https://example/620.run"),
+        # GPUs dropped by the newest branch get their own pin.
+        ("580.196.11", "b" * 64, "https://example/580.run"),
+        # WSL cannot replace the host's driver; 'earliest' keeps the runner's.
+        ("", "", ""),
+        ("", "", ""),
+        # Custom versions keep their own hash and the script-built URL.
+        ("610.43.02", "c" * 64, ""),
+    ]
+    assert [row["RUNNER_DRIVER"] for row in matrix["include"]] == ["latest", "latest", "latest", "earliest", "latest"]
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_matrices_without_latest_drivers_keep_the_runner_driver():
+    # Nightly runs can select a source commit that predates latest-drivers.
+    row = select_test_matrix(driver_rows(("l4", "latest", {})), PACKAGES, build_type="nightly")["include"][0]
+
+    assert row["DRIVER_INSTALL"] == ""
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_latest_row_without_an_installer_for_its_arch_is_rejected():
+    rows = driver_rows(("l4", "latest", {}))
+    rows[0]["ARCH"] = "arm64"
+
+    with pytest.raises(ValueError, match="no arm64 installer for GPU 'l4'"):
+        select_test_matrix(rows, PACKAGES, build_type="nightly", latest_drivers=LATEST_DRIVERS)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.parametrize(
+    ("entries", "message"),
+    [
+        ([{"GPUS": ["v100"], "VERSION": "1"}], "found 0"),
+        ([{"VERSION": "1"}, {"VERSION": "2"}], "found 2"),
+        ([{"VERSION": "1"}, {"GPUS": ["v100"], "VERSION": "2"}, {"GPUS": ["v100"], "VERSION": "3"}], "more than one"),
+    ],
+)
+def test_latest_drivers_entries_are_validated(entries, message):
+    with pytest.raises(ValueError, match=message):
+        latest_driver_entry(entries, "v100")

@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: "CI: Check latest GPU drivers"
+
+# DRIVER: 'latest' test rows install the drivers pinned in latest-drivers in
+# ci/test-matrix.yml. This fails when NVIDIA publishes a newer driver for a GPU
+# those rows use; "CI: Track workflow health" then opens an issue. Update the
+# pins with `python -m ci.tools.check_latest_drivers --hash` (see
+# ci/test-matrix.yml).
+
+on:
+  schedule:
+    - cron: '23 7 1 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check latest-drivers pins
+    if: github.repository == 'NVIDIA/cuda-python'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python for CI tools
+        uses: ./.github/actions/setup-hardened-python
+        with:
+          python-version: "3.11"
+
+      - name: Install CI tool dependencies
+        run: python3 -m pip install -e './ci'
+
+      - name: Compare pins with NVIDIA's newest drivers
+        run: |
+          set -o pipefail
+          {
+            echo '### latest-drivers pins'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          python3 -m ci.tools.check_latest_drivers | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
