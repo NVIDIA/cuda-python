@@ -171,9 +171,9 @@ def isolated_dmr_x2(mempool_device_x2):
     proxy tests are not polluted by other tests sharing a default pool.
     """
     dev0, dev1 = mempool_device_x2
-    dmr = DeviceMemoryResource(dev0, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
-    dmr.peer_accessible_by = []
-    return dmr, dev0, dev1
+    with closing(DeviceMemoryResource(dev0, DeviceMemoryResourceOptions(max_size=POOL_SIZE))) as dmr:
+        dmr.peer_accessible_by = []
+        yield dmr, dev0, dev1
 
 
 def test_peer_accessible_by_mutable_set_interface(isolated_dmr_x2):
@@ -217,12 +217,11 @@ def test_peer_accessible_by_accepts_int_and_device(isolated_dmr_x2):
 def test_peer_accessible_by_intersection_without_operands_preserves_access(isolated_dmr_x2):
     """An intersection with no operands preserves the pool's existing peer access."""
     dmr, _owner, peer = isolated_dmr_x2
-    with closing(dmr):
-        proxy = dmr.peer_accessible_by
-        proxy.add(peer)
-        assert proxy == {peer}
-        proxy.intersection_update()
-        assert dmr.peer_accessible_by == {peer}
+    proxy = dmr.peer_accessible_by
+    proxy.add(peer)
+    assert proxy == {peer}
+    proxy.intersection_update()
+    assert dmr.peer_accessible_by == {peer}
 
 
 def test_peer_accessible_by_silently_ignores_owner(isolated_dmr_x2):
