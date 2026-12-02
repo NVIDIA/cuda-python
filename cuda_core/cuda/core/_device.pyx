@@ -1657,20 +1657,6 @@ def _device_from_uuid(device_uuid: str) -> Device:
     )
 
 
-def _set_device_attribute_for_testing(
-    device: Device | int, attribute: driver.CUdevice_attribute, value: int | None
-) -> None:
-    """Make ``Device(device).properties`` report ``value`` for ``attribute``, or read the driver again for ``None``.
-
-    Test hook: seeds the attribute cache of the device's properties. Devices
-    are per thread, so the override is visible only to the calling thread.
-    """
-    cdef DeviceProperties props = Device(device).properties
-    if value is None:
-        props._cache.pop(attribute, None)
-    else:
-        props._cache[attribute] = value
-
 
 cdef inline int Device_ensure_cuda_initialized() except? -1:
     """Initialize CUDA driver and check version compatibility (once per process)."""
