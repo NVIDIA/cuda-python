@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5c9a9ca2eded250d0101afc1dc3c243711668978c1b17c1ffd735477b996d5f1
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=efda4a75d69ea74394a7d34769bafc57c00c9508ee133b790d478625571512d1
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -20248,7 +20248,7 @@ cdef class StreamBatchMemOpParams_v1:
             wait_value_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = wait_value_base + i * wait_value_stride + wait_value_offset
-                wait_value_obj = StreamMemOpWaitValueParams.from_ptr(addr, owner=self, readonly=wait_value_readonly)
+                wait_value_obj = StreamMemOpWaitValueParams.from_ptr(addr, owner=self._data, readonly=wait_value_readonly)
                 wait_value_list.append(wait_value_obj)
             self._wait_value = tuple(wait_value_list)
         if self._data.size == 1:
@@ -20276,7 +20276,7 @@ cdef class StreamBatchMemOpParams_v1:
             write_value_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = write_value_base + i * write_value_stride + write_value_offset
-                write_value_obj = StreamMemOpWriteValueParams.from_ptr(addr, owner=self, readonly=write_value_readonly)
+                write_value_obj = StreamMemOpWriteValueParams.from_ptr(addr, owner=self._data, readonly=write_value_readonly)
                 write_value_list.append(write_value_obj)
             self._write_value = tuple(write_value_list)
         if self._data.size == 1:
@@ -20304,7 +20304,7 @@ cdef class StreamBatchMemOpParams_v1:
             flush_remote_writes_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = flush_remote_writes_base + i * flush_remote_writes_stride + flush_remote_writes_offset
-                flush_remote_writes_obj = StreamMemOpFlushRemoteWritesParams.from_ptr(addr, owner=self, readonly=flush_remote_writes_readonly)
+                flush_remote_writes_obj = StreamMemOpFlushRemoteWritesParams.from_ptr(addr, owner=self._data, readonly=flush_remote_writes_readonly)
                 flush_remote_writes_list.append(flush_remote_writes_obj)
             self._flush_remote_writes = tuple(flush_remote_writes_list)
         if self._data.size == 1:
@@ -20332,7 +20332,7 @@ cdef class StreamBatchMemOpParams_v1:
             memory_barrier_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = memory_barrier_base + i * memory_barrier_stride + memory_barrier_offset
-                memory_barrier_obj = StreamMemOpMemoryBarrierParams.from_ptr(addr, owner=self, readonly=memory_barrier_readonly)
+                memory_barrier_obj = StreamMemOpMemoryBarrierParams.from_ptr(addr, owner=self._data, readonly=memory_barrier_readonly)
                 memory_barrier_list.append(memory_barrier_obj)
             self._memory_barrier = tuple(memory_barrier_list)
         if self._data.size == 1:
@@ -20360,7 +20360,7 @@ cdef class StreamBatchMemOpParams_v1:
             atomic_reduction_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = atomic_reduction_base + i * atomic_reduction_stride + atomic_reduction_offset
-                atomic_reduction_obj = StreamMemOpAtomicReductionParams.from_ptr(addr, owner=self, readonly=atomic_reduction_readonly)
+                atomic_reduction_obj = StreamMemOpAtomicReductionParams.from_ptr(addr, owner=self._data, readonly=atomic_reduction_readonly)
                 atomic_reduction_list.append(atomic_reduction_obj)
             self._atomic_reduction = tuple(atomic_reduction_list)
         if self._data.size == 1:
@@ -20842,7 +20842,7 @@ cdef class ExecAffinityParam_v1:
             param_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = param_base + i * param_stride + param_offset
-                param_obj = _py_anon_pod10.from_ptr(addr, owner=self, readonly=param_readonly)
+                param_obj = _py_anon_pod10.from_ptr(addr, owner=self._data, readonly=param_readonly)
                 param_list.append(param_obj)
             self._param = tuple(param_list)
         if self._data.size == 1:
@@ -21874,7 +21874,7 @@ cdef class ArrayMapInfo_v1:
             resource_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = resource_base + i * resource_stride + resource_offset
-                resource_obj = _py_anon_pod32.from_ptr(addr, owner=self, readonly=resource_readonly)
+                resource_obj = _py_anon_pod32.from_ptr(addr, owner=self._data, readonly=resource_readonly)
                 resource_list.append(resource_obj)
             self._resource = tuple(resource_list)
         if self._data.size == 1:
@@ -21902,7 +21902,7 @@ cdef class ArrayMapInfo_v1:
             subresource_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = subresource_base + i * subresource_stride + subresource_offset
-                subresource_obj = _py_anon_pod33.from_ptr(addr, owner=self, readonly=subresource_readonly)
+                subresource_obj = _py_anon_pod33.from_ptr(addr, owner=self._data, readonly=subresource_readonly)
                 subresource_list.append(subresource_obj)
             self._subresource = tuple(subresource_list)
         if self._data.size == 1:
@@ -21930,7 +21930,7 @@ cdef class ArrayMapInfo_v1:
             mem_handle_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = mem_handle_base + i * mem_handle_stride + mem_handle_offset
-                mem_handle_obj = _py_anon_pod36.from_ptr(addr, owner=self, readonly=mem_handle_readonly)
+                mem_handle_obj = _py_anon_pod36.from_ptr(addr, owner=self._data, readonly=mem_handle_readonly)
                 mem_handle_list.append(mem_handle_obj)
             self._mem_handle = tuple(mem_handle_list)
         if self._data.size == 1:
@@ -22674,7 +22674,7 @@ cdef class DevResource_v1:
             sm_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = sm_base + i * sm_stride + sm_offset
-                sm_obj = DevSmResource.from_ptr(addr, owner=self, readonly=sm_readonly)
+                sm_obj = DevSmResource.from_ptr(addr, owner=self._data, readonly=sm_readonly)
                 sm_list.append(sm_obj)
             self._sm = tuple(sm_list)
         if self._data.size == 1:
@@ -22702,7 +22702,7 @@ cdef class DevResource_v1:
             wq_config_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = wq_config_base + i * wq_config_stride + wq_config_offset
-                wq_config_obj = DevWorkqueueConfigResource.from_ptr(addr, owner=self, readonly=wq_config_readonly)
+                wq_config_obj = DevWorkqueueConfigResource.from_ptr(addr, owner=self._data, readonly=wq_config_readonly)
                 wq_config_list.append(wq_config_obj)
             self._wq_config = tuple(wq_config_list)
         if self._data.size == 1:
@@ -22730,7 +22730,7 @@ cdef class DevResource_v1:
             wq_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = wq_base + i * wq_stride + wq_offset
-                wq_obj = DevWorkqueueResource.from_ptr(addr, owner=self, readonly=wq_readonly)
+                wq_obj = DevWorkqueueResource.from_ptr(addr, owner=self._data, readonly=wq_readonly)
                 wq_list.append(wq_obj)
             self._wq = tuple(wq_list)
         if self._data.size == 1:
@@ -24765,7 +24765,7 @@ cdef class MemAccessDesc_v1:
             location_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = location_base + i * location_stride + location_offset
-                location_obj = MemLocation_v1.from_ptr(addr, owner=self, readonly=location_readonly)
+                location_obj = MemLocation_v1.from_ptr(addr, owner=self._data, readonly=location_readonly)
                 location_list.append(location_obj)
             self._location = tuple(location_list)
         if self._data.size == 1:
@@ -26878,7 +26878,7 @@ cdef class MemCpy3dBatchOp_v1:
             src_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = src_base + i * src_stride + src_offset
-                src_obj = MemCpy3dOperand_v1.from_ptr(addr, owner=self, readonly=src_readonly)
+                src_obj = MemCpy3dOperand_v1.from_ptr(addr, owner=self._data, readonly=src_readonly)
                 src_list.append(src_obj)
             self._src = tuple(src_list)
         if self._data.size == 1:
@@ -26906,7 +26906,7 @@ cdef class MemCpy3dBatchOp_v1:
             dst_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = dst_base + i * dst_stride + dst_offset
-                dst_obj = MemCpy3dOperand_v1.from_ptr(addr, owner=self, readonly=dst_readonly)
+                dst_obj = MemCpy3dOperand_v1.from_ptr(addr, owner=self._data, readonly=dst_readonly)
                 dst_list.append(dst_obj)
             self._dst = tuple(dst_list)
         if self._data.size == 1:
@@ -26934,7 +26934,7 @@ cdef class MemCpy3dBatchOp_v1:
             extent_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = extent_base + i * extent_stride + extent_offset
-                extent_obj = Extent3D_v1.from_ptr(addr, owner=self, readonly=extent_readonly)
+                extent_obj = Extent3D_v1.from_ptr(addr, owner=self._data, readonly=extent_readonly)
                 extent_list.append(extent_obj)
             self._extent = tuple(extent_list)
         if self._data.size == 1:
@@ -28105,8 +28105,7 @@ cpdef object mem_get_location_info(uint64_t ptr, size_t size, size_t summary_gra
     defined by ``sampling_granularity`` within that region.
     The location information is returned in the ``location_out`` array, with one
     entry per summary region. The total number of locations returned will be
-    ceil(size/summary_granularity). The user is expected to allocate the
-    ``location_out`` array with sufficient memory.
+    ceil(size/summary_granularity).
     For example, with an address range of 1GB, a ``summary_granularity`` of 128MB,
     and a ``sampling_granularity`` of 2MB, the function will:.
 
@@ -28144,7 +28143,9 @@ cpdef object mem_get_location_info(uint64_t ptr, size_t size, size_t summary_gra
         sampling_granularity (size_t): Granularity in bytes at which to
             sample memory within each summary region.
 
-    Raises :class:`ValueError` if ``size`` or ``summary_granularity`` is 0.
+    Raises :class:`ValueError` if ``size`` or ``summary_granularity`` is 0, if
+    ``summary_granularity`` is greater than ``size``, or if ``sampling_granularity``
+    is greater than ``summary_granularity``. A ``sampling_granularity`` of 0 is valid.
 
     Returns:
         MemLocation_v1: Array of ``ceil(size / summary_granularity)`` entries,
@@ -28158,6 +28159,12 @@ cpdef object mem_get_location_info(uint64_t ptr, size_t size, size_t summary_gra
     cdef CUresult status
     if size == 0 or summary_granularity == 0:
         raise ValueError("size and summary_granularity must be greater than 0")
+    # Checked before the result is allocated, which has one entry per summary region, so that an invalid
+    # granularity does not try to allocate (up to size entries) before the driver would reject it.
+    if summary_granularity > size:
+        raise ValueError("summary_granularity must be less than or equal to size")
+    if sampling_granularity > summary_granularity:
+        raise ValueError("sampling_granularity must be less than or equal to summary_granularity")
     # The driver writes one entry per summary region, ceil(size / summary_granularity), so the
     # array is allocated to that length (computed so that it can't overflow).
     count = size // summary_granularity

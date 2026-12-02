@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a4971aa691e4c686a02376615fbb05c6590a30172e602c70c2da86430f664425
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ce86614bb227aa985418b262bf3bcedb2dff35ecf27fa302bf645ceabd5942cc
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -27238,7 +27238,7 @@ cdef class PwrModelMetricsPfpp1x:
             for i in range(self._data.size):
                 addr = estimated_metrics_base + i * estimated_metrics_stride + estimated_metrics_offset
                 n = int(estimated_metrics_sizes[i])
-                estimated_metrics_obj = PwrModelMetricsSamplePfpp1x.from_ptr(addr, n, owner=self, readonly=estimated_metrics_readonly)
+                estimated_metrics_obj = PwrModelMetricsSamplePfpp1x.from_ptr(addr, n, owner=self._data, readonly=estimated_metrics_readonly)
                 estimated_metrics_list.append(estimated_metrics_obj)
             self._estimated_metrics = tuple(estimated_metrics_list)
         if self._data.size == 1:
@@ -30316,7 +30316,7 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
             for i in range(self._data.size):
                 addr = estimated_metrics_base + i * estimated_metrics_stride + estimated_metrics_offset
                 n = int(estimated_metrics_sizes[i])
-                estimated_metrics_obj = PwrModelMetricsDlppm1x.from_ptr(addr, n, owner=self, readonly=estimated_metrics_readonly)
+                estimated_metrics_obj = PwrModelMetricsDlppm1x.from_ptr(addr, n, owner=self._data, readonly=estimated_metrics_readonly)
                 estimated_metrics_list.append(estimated_metrics_obj)
             self._estimated_metrics = tuple(estimated_metrics_list)
         if self._data.size == 1:
@@ -31193,7 +31193,7 @@ cdef class PerfMetricsSample:
             for i in range(self._data.size):
                 addr = controller_data_base + i * controller_data_stride + controller_data_offset
                 n = int(controller_data_sizes[i])
-                controller_data_obj = PerfMetricControllerSample.from_ptr(addr, n, owner=self, readonly=controller_data_readonly)
+                controller_data_obj = PerfMetricControllerSample.from_ptr(addr, n, owner=self._data, readonly=controller_data_readonly)
                 controller_data_list.append(controller_data_obj)
             self._controller_data = tuple(controller_data_list)
         if self._data.size == 1:
