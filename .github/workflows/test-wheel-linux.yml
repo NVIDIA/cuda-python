@@ -384,6 +384,15 @@ jobs:
           LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
         run: run-tests core
 
+      # EXPERIMENT (#3588): probe which host-located graph allocations this
+      # driver accepts. Not meant to merge.
+      - name: Probe host-located graph allocations (#3588 experiment)
+        if: ${{ inputs.test-mode == 'standard' }}
+        continue-on-error: true
+        run: |
+          nvidia-smi --query-gpu=name,driver_version --format=csv || true
+          python ci/tools/probe_graph_host_alloc.py 0
+
       - name: Ensure cuda-python installable
         if: ${{ inputs.test-mode == 'standard' && env.TEST_PYTHON == 'true' }}
         env:
