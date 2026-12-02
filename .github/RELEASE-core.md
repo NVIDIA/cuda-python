@@ -91,7 +91,8 @@ requirements are current.
 
 The `cu12`/`cu13` extras declare the `cuda-bindings` floors. A release
 does not raise a floor to the newest `cuda-bindings`; see "Bumping the
-cuda-bindings floor" in `cuda_core/AGENTS.md`. Check the floors instead:
+cuda-bindings floor" in `cuda_core/docs/agents/bindings-floor.md`. Check
+the floors instead:
 
 - The minor of each floor equals the minor of that major's toolkit pin
   in `ci/versions.yml`. If a floor's minor is lower, the toolkit-bump
