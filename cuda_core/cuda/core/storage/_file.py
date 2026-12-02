@@ -14,10 +14,20 @@ from collections import OrderedDict
 from collections.abc import Iterable
 from types import ModuleType, TracebackType
 
-from cuda.core import CUDAWarning, Stream
+from cuda.core import CUDAWarning, Device, Stream
+from cuda.core._context import Context
 from cuda.core._memory._buffer import Buffer
 
-from ._transfer import _allocate, _CountPool, _new_stream, _resize_output, _Transfer, _validate_stream
+from ._transfer import (
+    _allocate,
+    _allocate_sync,
+    _call_in_context,
+    _CountPool,
+    _file_context,
+    _resize_output,
+    _Transfer,
+    _validate_stream,
+)
 
 # cuObject and other remote storage backends can reuse the GPU buffer and
 # transfer lifetime machinery when they have compatible completion semantics.
@@ -34,7 +44,7 @@ _MODES = {
 }
 
 
-def open_file(path: _Path, mode: str = "rb", *, direct: bool = False) -> _File:
+def open_file(path: _Path, mode: str = "rb", *, device: Device | int, direct: bool = False) -> _File:
     """Open a regular binary file for transfers between disk and GPU memory.
 
     Parameters
@@ -44,6 +54,9 @@ def open_file(path: _Path, mode: str = "rb", *, direct: bool = False) -> _File:
     mode : str, optional
         Binary mode. Use ``"rb"`` to read, ``"wb"`` to create or truncate,
         or ``"xb"`` to create exclusively. Add ``+`` for read/write access.
+    device : Device or int
+        CUDA device or ordinal for transfers. The file retains the device's
+        configured context, or its primary context if it has no configured context.
     direct : bool, optional
         Open with Linux ``O_DIRECT``. cuFile chooses the transfer path based
         on the filesystem, hardware, and its configuration. It can use host
@@ -52,17 +65,32 @@ def open_file(path: _Path, mode: str = "rb", *, direct: bool = False) -> _File:
     Returns
     -------
     :class:`._File`
-        An open file for positional asynchronous and batch I/O. Use as a
+        An open file for positional synchronous, asynchronous, and batch I/O. Use as a
         context manager or call ``close()``.
 
     Notes
     -----
     Requires Linux and the cuFile runtime.
     """
-    return _open_file(path, mode, direct=direct, truncate=True)
+    device = _resolve_device(device)
+    return _open_file(
+        path, mode, direct=direct, truncate=True, device_id=device.device_id, context=_file_context(device)
+    )
 
 
-def _open_file(path: _Path, mode: str, *, direct: bool, truncate: bool) -> _File:
+def _resolve_device(device: Device | int) -> Device:
+    return device if isinstance(device, Device) else Device(operator.index(device))
+
+
+def _open_file(
+    path: _Path,
+    mode: str,
+    *,
+    direct: bool,
+    truncate: bool,
+    device_id: int | None = None,
+    context: Context | None = None,
+) -> _File:
     if sys.platform != "linux":
         raise RuntimeError("cuFile storage is available only on Linux")
     if mode in ("rb+", "wb+", "xb+"):
@@ -73,7 +101,7 @@ def _open_file(path: _Path, mode: str, *, direct: bool, truncate: bool) -> _File
 
     # Resolve the optional runtime before opening a path for writing.
     cufile.get_version()
-    file = _File(cufile, mode)
+    file = _File(cufile, mode, device_id, context)
     fd = os.open(path, _MODES[mode] | (os.O_DIRECT if direct else 0))
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
@@ -100,33 +128,19 @@ def _open_file(path: _Path, mode: str, *, direct: bool, truncate: bool) -> _File
     return file
 
 
-def open(path: _Path, mode: str = "rb", *, stream: Stream | None, direct: bool = False) -> _StreamFile:
-    """Open a binary GPU file with a cursor bound to a CUDA stream.
+def open(
+    path: _Path, mode: str = "rb", *, device: Device | int, stream: Stream | None = None, direct: bool = False
+) -> _StreamFile:
+    """Open a binary GPU file with a byte cursor.
 
-    Pass an explicit CUDA stream, or pass `stream=None` to create one on the
-    current context (device 0's primary context if none is current).
-    `mode` and `direct` have the same meaning as in :func:`open_file`.
-    Closing the returned object closes the underlying file and any stream
-    created by this function.
+    Pass a CUDA stream to set the default for asynchronous methods.
+    `mode`, `device`, and `direct` have the same meaning as in :func:`open_file`.
+    Closing the returned object closes the underlying file.
     """
-    owns_stream = stream is None
-    if stream is None:
-        stream = _new_stream()
-    else:
-        _validate_stream(stream)
-    with_file = None
-    try:
-        with_file = open_file(path, mode, direct=direct)
-        return _StreamFile(with_file, stream, owns_file=True, owns_stream=owns_stream)
-    except BaseException as error:
-        if with_file is not None:
-            with_file.__exit__(type(error), error, error.__traceback__)
-        if owns_stream:
-            try:
-                stream.close()
-            except Exception as cleanup:
-                error.add_note(f"closing the CUDA stream failed: {cleanup}")
-        raise
+    device = _resolve_device(device)
+    if stream is not None:
+        _validate_stream(stream, device.device_id)
+    return _StreamFile(open_file(path, mode, device=device, direct=direct), stream, owns_file=True)
 
 
 class _Request:
@@ -178,12 +192,18 @@ class _Request:
 
 
 class _File:
-    """A binary file for positional device I/O, returned by `open_file()`."""
+    """A binary file for positional device I/O, returned by `open_file()`.
 
-    def __init__(self, cufile: ModuleType, mode: str):
+    Blocking transfers use the file's CUDA context. Synchronize prior CUDA
+    work on the affected buffers before calling a blocking method.
+    """
+
+    def __init__(self, cufile: ModuleType, mode: str, device_id: int | None, context: Context | None):
         self._fd: int | None = None
         self._handle: int | None = None
         self._cufile = cufile
+        self._device_id = device_id
+        self._context = context
         self._readable = mode.startswith("r") or "+" in mode
         self._writable = not mode.startswith("r") or "+" in mode
         self._pending: OrderedDict[_Request, None] = OrderedDict()
@@ -286,7 +306,10 @@ class _File:
 
     def _transfer(self, buffer: Buffer, offset: int, size: int | None, *, writing: bool, stream: Stream) -> _Request:
         offset, size = self._prepare(buffer, offset, size, writing=writing)
-        _validate_stream(stream)
+        return self._submit_transfer(buffer, offset, size, writing=writing, stream=stream)
+
+    def _submit_transfer(self, buffer: Buffer, offset: int, size: int, *, writing: bool, stream: Stream) -> _Request:
+        self._check_stream(stream)
         if (
             size == 0
             and (buffer.size or buffer.handle)
@@ -324,6 +347,71 @@ class _File:
                 )
         return request
 
+    def _check_stream(self, stream: Stream) -> None:
+        _validate_stream(stream, -1 if self._device_id is None else self._device_id)
+
+    def _check_buffer_device(self, buffer: Buffer) -> None:
+        if self._device_id is not None and buffer.device_id != self._device_id:
+            raise ValueError("cuFile file and buffer must be on the same CUDA device")
+
+    def _read_size(self, offset: int, size: int | None) -> tuple[int, int]:
+        self._check_access(writing=False)
+        offset = operator.index(offset)
+        if not 0 <= offset <= _MAX_OFFSET:
+            raise ValueError("the file offset must fit in a nonnegative signed 64-bit offset")
+        size = max(0, self.size - offset) if size is None else operator.index(size)
+        if not 0 <= size <= _MAX_OFFSET - offset:
+            raise ValueError("invalid read size for the file offset")
+        return offset, size
+
+    def _require_context(self) -> Context:
+        context = self._context
+        if context is None:
+            raise RuntimeError("cuFile context required for async/stream-oriented API")
+        return context
+
+    def _transfer_sync(self, buffer: Buffer, offset: int, size: int | None, *, writing: bool) -> int:
+        offset, size = self._prepare(buffer, offset, size, writing=writing)
+        return _call_in_context(self._require_context(), self._transfer_sync_in_context, buffer, offset, size, writing)
+
+    def _transfer_sync_in_context(self, buffer: Buffer, offset: int, size: int, writing: bool) -> int:
+        if (buffer.size or buffer.handle) and (not buffer.is_device_accessible or buffer.is_host_accessible):
+            raise ValueError("cuFile I/O requires device-resident GPU memory")
+        if size == 0:
+            return 0
+        self._check_buffer_device(buffer)
+        io = self._cufile.write if writing else self._cufile.read
+        count: int = io(self._handle, buffer.handle, size, offset, 0)
+        if count < 0:
+            raise self._cufile.cuFileError(-count)
+        return count
+
+    def read(self, size: int | None = None, *, offset: int = 0) -> Buffer:
+        """Read up to `size` bytes at `offset` into a new GPU buffer.
+
+        Omit `size` to read up to the current EOF. The returned buffer's
+        size is the actual number of bytes read, including zero at EOF.
+        """
+        offset, size = self._read_size(offset, size)
+        buffer = _allocate_sync(size, self._require_context())
+        count = self.readinto(buffer, offset=offset)
+        _resize_output(buffer, count)
+        return buffer
+
+    def readinto(self, buffer: Buffer, *, offset: int = 0, size: int | None = None) -> int:
+        """Read into a GPU buffer at `offset` and return the actual byte count.
+
+        `size` defaults to the buffer's byte size. The read may be short at EOF.
+        """
+        return self._transfer_sync(buffer, offset, size, writing=False)
+
+    def write(self, buffer: Buffer, *, offset: int = 0, size: int | None = None) -> int:
+        """Write a GPU buffer at `offset` and return the actual byte count.
+
+        `size` defaults to the buffer's byte size.
+        """
+        return self._transfer_sync(buffer, offset, size, writing=True)
+
     def read_async(self, size: int | None = None, *, offset: int = 0, stream: Stream) -> tuple[Buffer, _Request]:
         """Allocate a GPU buffer and enqueue a positional read on `stream`.
 
@@ -332,13 +420,8 @@ class _File:
         and a request whose `result()` gives the valid byte count. The buffer
         retains its full capacity after a short read.
         """
-        self._check_access(writing=False)
-        offset = operator.index(offset)
-        if not 0 <= offset <= _MAX_OFFSET:
-            raise ValueError("the file offset must fit in a nonnegative signed 64-bit offset")
-        size = max(0, self.size - offset) if size is None else operator.index(size)
-        if not 0 <= size <= _MAX_OFFSET - offset:
-            raise ValueError("invalid read size for the file offset")
+        offset, size = self._read_size(offset, size)
+        self._check_stream(stream)
         buffer = _allocate(size, stream)
         return buffer, self.readinto_async(buffer, offset=offset, stream=stream)
 
@@ -359,20 +442,16 @@ class _File:
         """
         return self._transfer(buffer, offset, size, writing=True, stream=stream)
 
-    def writeinto_async(self, buffer: Buffer, *, offset: int = 0, stream: Stream, size: int | None = None) -> _Request:
-        """Write the supplied GPU buffer into this file, as in `write_async()`."""
-        return self.write_async(buffer, offset=offset, stream=stream, size=size)
-
     def read_batch(self, entries: Iterable[_FileEntry]) -> list[int]:
         """Read a batch of `(buffer, offset[, size])` entries from this file.
 
         Waits for the batch and returns byte counts in input order. See
         :func:`cuda.core.storage.read_batch` for ordering and error semantics.
         """
-        from ._batch import read_batch
+        from ._batch import _batch
 
         self._check_access(writing=False)
-        return read_batch((self, *entry) for entry in entries)
+        return _batch(((self, *entry) for entry in entries), writing=False, context=self._context)
 
     def write_batch(self, entries: Iterable[_FileEntry]) -> list[int]:
         """Write a batch of `(buffer, offset[, size])` entries into this file.
@@ -380,42 +459,44 @@ class _File:
         Waits for the batch and returns byte counts in input order. See
         :func:`cuda.core.storage.write_batch` for ordering and error semantics.
         """
-        from ._batch import write_batch
+        from ._batch import _batch
 
         self._check_access(writing=True)
-        return write_batch((self, *entry) for entry in entries)
+        return _batch(((self, *entry) for entry in entries), writing=True, context=self._context)
 
-    def streaming(self, stream: Stream | None) -> _StreamFile:
+    def streaming(self, stream: Stream | None = None) -> _StreamFile:
         """Return a file-like view with an independent cursor at byte zero.
 
-        Pass a CUDA stream or explicitly pass `None` to create one, as in
-        :func:`open`. Closing the view closes a stream it created and
-        leaves the backing file open. Closing the file invalidates the view.
+        Pass a CUDA stream to set the default for asynchronous methods.
+        Closing the view leaves the backing file open. Closing the file
+        invalidates the view.
         """
         if self.closed:
             raise ValueError("I/O on a closed cuFile file")
-        owns_stream = stream is None
-        if stream is None:
-            stream = _new_stream()
-        else:
-            _validate_stream(stream)
-        return _StreamFile(self, stream, owns_file=False, owns_stream=owns_stream)
+        if stream is not None:
+            self._check_stream(stream)
+        return _StreamFile(self, stream, owns_file=False)
 
 
 class _StreamFile:
-    """A binary file-like object whose GPU I/O is ordered on one CUDA stream."""
+    """A binary GPU file with a byte cursor and an optional CUDA stream.
 
-    def __init__(self, file: _File, stream: Stream, *, owns_file: bool, owns_stream: bool):
+    Blocking I/O uses the file's CUDA context. Synchronize prior CUDA work
+    on the buffers before calling a blocking method. Asynchronous methods
+    reserve the requested byte range at submission and advance the cursor by
+    its size. The request reports the actual byte count or error.
+    """
+
+    def __init__(self, file: _File, stream: Stream | None, *, owns_file: bool):
         self._file = file
         self._stream = stream
         self._owns_file = owns_file
-        self._owns_stream = owns_stream
         self._closed = False
         self._position = 0
 
     @property
-    def stream(self) -> Stream:
-        """The CUDA stream on which this object's I/O is submitted."""
+    def stream(self) -> Stream | None:
+        """The default CUDA stream for asynchronous I/O, if one was supplied."""
         return self._stream
 
     @property
@@ -438,15 +519,13 @@ class _StreamFile:
             exc.add_note(f"closing the streamed cuFile file failed: {cleanup}")
 
     def close(self) -> None:
-        """Close this view and any file or stream it owns."""
+        """Close this view and any file it owns."""
         try:
             if self._owns_file:
                 self._file.close()
         finally:
             if not self._owns_file or self._file.closed:
                 self._closed = True
-                if self._owns_stream:
-                    self._stream.close()
 
     def tell(self) -> int:
         """Return the current byte offset."""
@@ -477,12 +556,10 @@ class _StreamFile:
     def readinto(self, buffer: Buffer, size: int | None = None) -> int:
         """Read into a GPU buffer at the cursor, then advance by bytes read.
 
-        Enqueues the read on this object's stream and waits for it. Returns
-        the actual byte count, which can be less than `size` at EOF.
-        The default is the buffer's byte size.
+        Returns the actual byte count, which can be less than `size` at EOF.
+        The default size is the buffer's byte size.
         """
-        request = self._file.readinto_async(buffer, offset=self.tell(), stream=self._stream, size=size)
-        count = request.result()
+        count = self._file.readinto(buffer, offset=self.tell(), size=size)
         self._position += count
         return count
 
@@ -493,10 +570,8 @@ class _StreamFile:
         byte size is the actual number read, including zero at EOF.
         """
         size = operator.index(size)
-        buffer, request = self._file.read_async(None if size == -1 else size, offset=self.tell(), stream=self._stream)
-        count = request.result()
-        _resize_output(buffer, count)
-        self._position += count
+        buffer = self._file.read(None if size == -1 else size, offset=self.tell())
+        self._position += buffer.size
         return buffer
 
     def readuntil(self, end: int | None = None) -> Buffer:
@@ -506,20 +581,62 @@ class _StreamFile:
         by the actual bytes read. When it is already at or beyond `end`,
         return a zero-byte buffer.
         """
+        return self.read(self._size_until(end))
+
+    def _size_until(self, end: int | None) -> int:
         if end is None:
-            return self.read()
+            return -1
         end = operator.index(end)
         if not 0 <= end <= _MAX_OFFSET:
             raise ValueError("end must fit in a nonnegative signed 64-bit offset")
-        return self.read(max(0, end - self.tell()))
+        return max(0, end - self.tell())
 
     def write(self, buffer: Buffer, size: int | None = None) -> int:
         """Write from a GPU buffer at the cursor and advance by bytes written.
 
-        Enqueues the write on this object's stream and waits for it. The
-        default size is the buffer's byte size. Returns the actual byte count.
+        The default size is the buffer's byte size. Returns the actual byte count.
         """
-        request = self._file.write_async(buffer, offset=self.tell(), stream=self._stream, size=size)
-        count = request.result()
+        count = self._file.write(buffer, offset=self.tell(), size=size)
         self._position += count
         return count
+
+    def _resolve_stream(self, stream: Stream | None) -> Stream:
+        if stream is None:
+            stream = self._stream
+        if stream is None:
+            raise ValueError("asynchronous cuFile I/O requires a CUDA stream")
+        return stream
+
+    def read_async(self, size: int = -1, *, stream: Stream | None = None) -> tuple[Buffer, _Request]:
+        """Queue a read at the cursor and return a new buffer and its request.
+
+        The buffer has capacity `size`, or the remaining file size for `-1`.
+        Use the request's `result()` for the number of valid bytes.
+        """
+        size = operator.index(size)
+        buffer, request = self._file.read_async(
+            None if size == -1 else size, offset=self.tell(), stream=self._resolve_stream(stream)
+        )
+        self._position += buffer.size
+        return buffer, request
+
+    def readuntil_async(self, end: int | None = None, *, stream: Stream | None = None) -> tuple[Buffer, _Request]:
+        """Queue a read up to exclusive offset `end`, or up to the current EOF."""
+        return self.read_async(self._size_until(end), stream=stream)
+
+    def readinto_async(self, buffer: Buffer, size: int | None = None, *, stream: Stream | None = None) -> _Request:
+        """Queue a read into a GPU buffer at the cursor and return its request."""
+        return self._transfer_async(buffer, size, stream, writing=False)
+
+    def write_async(self, buffer: Buffer, size: int | None = None, *, stream: Stream | None = None) -> _Request:
+        """Queue a write from a GPU buffer at the cursor and return its request."""
+        return self._transfer_async(buffer, size, stream, writing=True)
+
+    def _transfer_async(self, buffer: Buffer, size: int | None, stream: Stream | None, *, writing: bool) -> _Request:
+        offset = self.tell()
+        offset, size = self._file._prepare(buffer, offset, size, writing=writing)
+        request = self._file._submit_transfer(
+            buffer, offset, size, writing=writing, stream=self._resolve_stream(stream)
+        )
+        self._position += size
+        return request

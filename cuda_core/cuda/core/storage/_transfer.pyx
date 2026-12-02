@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
+from collections.abc import Callable
+from typing import TypeVar
 
 cimport cython
 from cpython.ref cimport Py_DECREF, Py_INCREF
@@ -10,7 +12,7 @@ from libc.stdint cimport int64_t, intptr_t
 from libcpp.vector cimport vector
 
 from cuda.bindings cimport cydriver
-from cuda.core._context cimport Context
+from cuda.core._context cimport Context, Context_check_open
 from cuda.core._event cimport Event
 from cuda.core._memory._buffer cimport Buffer, Buffer_check_open, Buffer_from_deviceptr_handle
 from cuda.core._rt cimport (
@@ -22,13 +24,11 @@ from cuda.core._rt cimport (
     as_cu,
     attach_rollback_failure,
     clear_last_error_detail,
-    context_get_device,
     create_event_handle,
     deviceptr_alloc_from_pool,
     deviceptr_alloc_host,
     enter_context,
     exit_context,
-    get_current_context,
     get_device_mempool,
     get_last_error,
     get_primary_context,
@@ -37,21 +37,52 @@ from cuda.core._stream cimport Stream, Stream_check_open, Stream_is_default_toke
 from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
 
 
-def _new_stream():
-    from cuda.core import Device
+_T = TypeVar("_T")
 
-    Device(0)  # Initialize the driver without changing the current context.
-    cdef ContextHandle context
-    cdef cydriver.CUdevice device
-    with nogil:
-        context = get_current_context()
-        if not context:
-            HANDLE_RETURN(get_last_error())
-            context = get_primary_context(0)
-            if not context:
+
+def _file_context(device) -> Context:
+    cdef Context context = device._context
+    cdef int device_id = device.device_id
+    cdef ContextHandle handle
+    if context is not None:
+        Context_check_open(context)
+        handle = context._h_context
+    else:
+        with nogil:
+            handle = get_primary_context(device_id)
+            if not handle:
                 HANDLE_RETURN(get_last_error())
-        HANDLE_RETURN(context_get_device(context, &device))
-    return Stream._init(ctx=Context._from_handle(Context, context, device), device_id=device)
+        if not handle:
+            raise RuntimeError("internal cuda.core error, please report: missing cuFile context")
+    return Context._from_handle(Context, handle, device_id)
+
+
+def _allocate_sync(size_t size, Context context not None) -> Buffer:
+    from cuda.core._memory._synchronous_memory_resource import _SynchronousMemoryResource
+
+    resource = _SynchronousMemoryResource(context._device_id, context)
+    return resource.allocate(size)
+
+
+def _call_in_context(Context context not None, operation: Callable[..., _T], *args: object) -> _T:
+    cdef cydriver.CUcontext previous
+    cdef int changed
+    cdef cydriver.CUresult restore
+    Context_check_open(context)
+    with nogil:
+        HANDLE_RETURN(enter_context(context._h_context, &previous, &changed))
+    try:
+        result = operation(*args)
+    except:
+        with nogil:
+            restore = exit_context(previous, changed, cydriver.CUresult.CUDA_SUCCESS)
+            if restore != cydriver.CUresult.CUDA_SUCCESS:
+                clear_last_error_detail()
+                attach_rollback_failure(b"cuCtxSetCurrent", restore, b"restoring the caller's context")
+        raise
+    with nogil:
+        HANDLE_RETURN(exit_context(previous, changed, cydriver.CUresult.CUDA_SUCCESS))
+    return result
 
 
 cdef class _BatchOwners:
@@ -70,11 +101,16 @@ cdef class _BatchOwners:
         Py_INCREF(self)
 
 
-def _validate_stream(Stream stream not None):
+def _validate_stream(Stream stream not None, int expected_device=-1):
     Stream_check_open(stream)
     # Default stream tokens cannot identify the same queue from every thread.
     if Stream_is_default_token(stream):
         raise ValueError("cuFile requires an explicit CUDA stream")
+    cdef Context context
+    if expected_device >= 0:
+        context = stream.context
+        if context._device_id != expected_device:
+            raise ValueError("cuFile file and stream must be on the same CUDA device")
 
 
 cdef void _check_capture(cydriver.CUstream stream) except *:

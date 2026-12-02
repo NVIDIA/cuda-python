@@ -10,6 +10,7 @@ from cuda.core._memory._buffer import Buffer, MemoryResource
 from cuda.core._stream import IsStreamType, Stream, StreamOptions
 from cuda.core._utils.cuda_utils import ComputeCapability
 from cuda.core.graph import GraphBuilder
+from cuda.core.storage._file import _File, _Path, _StreamFile
 from cuda.core.texture import (MipmappedArray, MipmappedArrayOptions,
                                OpaqueArray, OpaqueArrayOptions,
                                ResourceDescriptor, SurfaceObject,
@@ -689,6 +690,17 @@ class Device:
         :obj:`~_stream.Stream`
             Newly created stream object.
 
+        """
+    def open_file(self, path: _Path, mode: str='rb', *, direct: bool=False) -> _File:
+        """Open a binary file for positional GPU I/O on this device.
+
+        See :func:`cuda.core.storage.open_file` for the mode and direct I/O options.
+        """
+    def open(self, path: _Path, mode: str='rb', *, stream: Stream | None=None, direct: bool=False) -> _StreamFile:
+        """Open a binary GPU file with a byte cursor on this device.
+
+        Pass a stream to set the default for asynchronous methods.
+        See :func:`cuda.core.storage.open` for the file options.
         """
     def create_event(self, options: EventOptions | None=None) -> Event:
         """Create an :obj:`~_event.Event` on this device without recording it to a :obj:`~_stream.Stream`.

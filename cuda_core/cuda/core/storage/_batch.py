@@ -7,10 +7,11 @@ from collections.abc import Iterable
 from contextlib import ExitStack
 from ctypes import addressof, c_ssize_t, c_uint
 
+from cuda.core._context import Context
 from cuda.core._memory._buffer import Buffer
 
 from ._file import _File, _open_file, _Path
-from ._transfer import _BatchOwners
+from ._transfer import _BatchOwners, _call_in_context
 
 _FileOrPath = _File | _Path
 _Entry = tuple[_FileOrPath, Buffer, int] | tuple[_FileOrPath, Buffer, int, int | None]
@@ -46,7 +47,7 @@ def write_batch(entries: Iterable[_Entry]) -> list[int]:
     return _batch(entries, writing=True)
 
 
-def _batch(entries: Iterable[_Entry], *, writing: bool) -> list[int]:
+def _batch(entries: Iterable[_Entry], *, writing: bool, context: Context | None = None) -> list[int]:
     with ExitStack() as files:
         opened: dict[bytes, _File] = {}
         counts: list[int] = []
@@ -68,14 +69,18 @@ def _batch(entries: Iterable[_Entry], *, writing: bool) -> list[int]:
             if (buffer.size or buffer.handle) and (not buffer.is_device_accessible or buffer.is_host_accessible):
                 raise ValueError("cuFile I/O requires device-resident GPU memory")
             if size:
+                file._check_buffer_device(buffer)
                 active.append((file, buffer, offset, size, len(counts)))
             counts.append(0)
         if active:
-            _submit_batch(active, counts, writing=writing)
+            if context is None:
+                _submit_batch(active, counts, writing)
+            else:
+                _call_in_context(context, _submit_batch, active, counts, writing)
         return counts
 
 
-def _submit_batch(active: list[tuple[_File, Buffer, int, int, int]], counts: list[int], *, writing: bool) -> None:
+def _submit_batch(active: list[tuple[_File, Buffer, int, int, int]], counts: list[int], writing: bool) -> None:
     cufile = active[0][0]._cufile
     count = len(active)
     params = cufile.IOParams(count)

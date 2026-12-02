@@ -8,7 +8,10 @@ GPU file I/O
 
 :func:`open_file` and :func:`open` transfer bytes between a regular filesystem
 file and device memory through NVIDIA cuFile. They accept binary modes and device-resident
-:class:`~cuda.core.Buffer` objects. The cuFile runtime is required on Linux.
+:class:`~cuda.core.Buffer` objects. Both take a required ``device=`` argument
+accepting a :class:`~cuda.core.Device` or a CUDA device ordinal. The same
+operations are available as :meth:`~cuda.core.Device.open_file` and
+:meth:`~cuda.core.Device.open`. The cuFile runtime is required on Linux.
 cuFile can stage data through host memory internally, depending on its
 configuration, the filesystem, and the hardware. Pass ``direct=True`` to
 request opening the file with ``O_DIRECT``.
@@ -43,11 +46,21 @@ Use :func:`open_file` for independent transfers at explicit byte offsets.
 The file's ``size`` attribute reports its current size in bytes. Wait for
 any pending writes before relying on their effect on the size.
 
+For blocking I/O, use ``read(size, offset=...)`` to allocate a GPU buffer,
+``readinto(buffer, offset=...)`` to fill an existing one, and
+``write(buffer, offset=...)`` to write from a buffer. Offsets default to
+zero. An omitted read size for an
+allocating read means read to the current EOF. The returned buffer's size
+is the actual number of bytes read. Methods that take an existing buffer
+default to its full size and return the actual byte count. These methods
+use ``cuFileRead`` or ``cuFileWrite`` in the file's CUDA context. Synchronize
+prior CUDA work on the affected buffers before calling.
+
 .. code-block:: python
 
    from cuda.core.storage import open_file
 
-   with open_file("frames.bin", "rb") as file:
+   with open_file("frames.bin", "rb", device=device) as file:
        frame_a, first = file.read_async(4096, offset=4096, stream=stream)
        second = file.readinto_async(frame_b, offset=8192, stream=stream)
        count_a = first.result()
@@ -56,8 +69,8 @@ any pending writes before relying on their effect on the size.
 ``read_async`` returns a new buffer and its request. The buffer has the requested
 capacity, or the file size minus the offset if no size was supplied. After a
 short read, only the prefix identified by the request's byte count contains new
-data. ``readinto_async`` reads into an existing buffer. ``write_async`` and
-``writeinto_async`` both write from a supplied GPU buffer. Operations on existing
+data. ``readinto_async`` reads into an existing buffer. ``write_async`` writes
+from a supplied GPU buffer. Operations on existing
 buffers default to the full buffer size. Pass ``size=`` to transfer a prefix.
 
 An asynchronous transfer is ordered with CUDA work submitted before and after
@@ -93,27 +106,33 @@ existing bytes outside the written ranges.
 
    from cuda.core.storage import open_file, read_batch
 
-   with open_file("a.bin") as a:
+   with open_file("a.bin", device=device) as a:
        counts = read_batch([(a, header, 0), ("b.bin", frame, 8192, 4096)])
        counts = a.read_batch([(header, 0), (frame, 4096)])
 
 Batch calls wait on the host and return byte counts in input order. Operations
-within a batch can run in any order. Synchronize earlier CUDA work on any
-affected buffers before submitting a batch. The active cuFile configuration
-determines the maximum number of nonempty entries in a batch.
+within a batch can run in any order. The file methods use the file's CUDA
+context, and the module-level functions use the caller's current context.
+Synchronize earlier CUDA work on any affected buffers before submitting a
+batch. The active cuFile configuration determines the maximum number of
+nonempty entries in a batch.
 
-Stream-bound files
-------------------
+Files with a byte cursor
+------------------------
 
-Bind a stream when opening the file to get a file-like object with a byte
-cursor. Each read or write submits the transfer to that stream, waits for its
-result, and advances the cursor by the actual byte count.
+Use :func:`open` for a file-like object with a byte cursor. Blocking reads and
+writes call ``cuFileRead`` and ``cuFileWrite`` and advance the cursor by the
+actual byte count. The file retains the device's configured context when
+opened, or uses that device's primary context if it has no configured
+context. Blocking I/O uses that context and restores the caller's previous
+context. Synchronize any prior CUDA work on the affected buffers before
+calling these methods.
 
 .. code-block:: python
 
    from cuda.core import storage
 
-   with storage.open("frames.bin", stream=None) as reader:
+   with storage.open("frames.bin", device=device) as reader:
        header = reader.read(4096)
        first_frame = reader.readuntil(8192)
        remaining = reader.read()
@@ -125,13 +144,22 @@ The returned buffer's size is the actual number of bytes read. Use
 ``readinto(buffer)`` to reuse a buffer or ``write(buffer)`` to write its bytes.
 The cursor supports ``seek()`` and ``tell()``.
 
-Both ``storage.open()`` and ``file.streaming()`` require an explicit stream
-argument. Pass ``None`` to create an owned CUDA stream on the current context,
-or on device 0's primary context when none is current. Closing a file from
-``storage.open()`` also closes its backing file. Each ``file.streaming()``
-view starts at byte zero and borrows the already-open file. Closing the
-backing file invalidates all its views. The caller must coordinate cursor
-mutations and closing a file with other operations on it.
+Use ``read_async()``, ``readuntil_async()``, ``readinto_async()``, or
+``write_async()`` for stream-ordered transfers. The stream must belong to
+the file's device. Pass it per call or set a default when opening the file
+or creating a ``file.streaming()`` view. Omitting the stream or passing
+``None`` leaves the file or view without a default stream. Each async call
+reserves its requested byte range and advances the cursor on submission.
+Use ``request.result()`` for the actual byte count or error. A short transfer
+leaves the cursor at the end of the reserved range. Allocating async reads
+return both the buffer and the request, and the buffer retains its full
+capacity.
+
+Closing a file from ``storage.open()`` also closes its backing file and waits
+for pending transfers. Each ``file.streaming()`` view starts at byte zero
+and borrows the already-open file, which retains its pending transfers.
+Closing the backing file invalidates all its views. The caller must
+coordinate cursor mutations and closing a file with other operations on it.
 
 API reference
 -------------
