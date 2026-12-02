@@ -1657,6 +1657,7 @@ def _device_from_uuid(device_uuid: str) -> Device:
     )
 
 
+
 cdef inline int Device_ensure_cuda_initialized() except? -1:
     """Initialize CUDA driver and check version compatibility (once per process)."""
     global _is_cuInit
