@@ -123,8 +123,8 @@ operations.
   `pytest`, or `pip`, so commands run in the repository-managed environment.
 - Prefer `rg` and `rg --files` for searching. Prefer `jq` (or `gh --jq`) over
   one-off Python for JSON.
-- Do not add broad catches or success-shaped fallbacks; propagate or surface
-  errors explicitly.
+- Do not add broad catches, success-shaped fallbacks, or silent early returns
+  on invalid input; propagate or surface errors explicitly.
 - Default to ASCII when editing or creating files. Only introduce non-ASCII
   characters when there is a clear justification and the file already uses
   them.
