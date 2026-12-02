@@ -118,6 +118,11 @@ def _arr_dtype(arr):
     return arr.dtype
 
 
+def _torch_param(*values, id):
+    """A pytest.param that needs PyTorch, so the nightly-pytorch CI job selects it."""
+    return pytest.param(*values, id=id, marks=pytest.mark.torch)
+
+
 def _cpu_array_samples():
     samples = [
         np.empty(3, dtype=np.int32),
@@ -132,16 +137,16 @@ def _cpu_array_samples():
     ]
     if torch is not None:
         samples += [
-            pytest.param(torch.arange(12, dtype=torch.float32), id="torch-1d"),
-            pytest.param(torch.arange(24, dtype=torch.float32).reshape(2, 3, 4), id="torch-nd"),
-            pytest.param(torch.tensor(42.0), id="torch-scalar"),
-            pytest.param(torch.empty(0, dtype=torch.float32), id="torch-empty"),
-            pytest.param(
+            _torch_param(torch.arange(12, dtype=torch.float32), id="torch-1d"),
+            _torch_param(torch.arange(24, dtype=torch.float32).reshape(2, 3, 4), id="torch-nd"),
+            _torch_param(torch.tensor(42.0), id="torch-scalar"),
+            _torch_param(torch.empty(0, dtype=torch.float32), id="torch-empty"),
+            _torch_param(
                 torch.arange(12, dtype=torch.float32).reshape(3, 4).t(),
                 id="torch-non-contiguous",
             ),
-            pytest.param(torch.arange(100, dtype=torch.int64)[10:20], id="torch-sliced"),
-            pytest.param(
+            _torch_param(torch.arange(100, dtype=torch.int64)[10:20], id="torch-sliced"),
+            _torch_param(
                 torch.arange(60, dtype=torch.float32).reshape(6, 10)[1:4, 2:7],
                 id="torch-sliced-2d",
             ),
@@ -206,25 +211,25 @@ def gpu_array_samples():
         ]
     if torch is not None:
         samples += [
-            pytest.param(torch.arange(12, dtype=torch.float32, device="cuda"), True, id="torch-1d"),
-            pytest.param(
+            _torch_param(torch.arange(12, dtype=torch.float32, device="cuda"), True, id="torch-1d"),
+            _torch_param(
                 torch.arange(24, dtype=torch.float32, device="cuda").reshape(2, 3, 4),
                 True,
                 id="torch-nd",
             ),
-            pytest.param(torch.tensor(42.0, dtype=torch.float32, device="cuda"), False, id="torch-scalar"),
-            pytest.param(torch.empty(0, dtype=torch.float32, device="cuda"), False, id="torch-empty"),
-            pytest.param(
+            _torch_param(torch.tensor(42.0, dtype=torch.float32, device="cuda"), False, id="torch-scalar"),
+            _torch_param(torch.empty(0, dtype=torch.float32, device="cuda"), False, id="torch-empty"),
+            _torch_param(
                 torch.arange(12, dtype=torch.float32, device="cuda").reshape(3, 4).t(),
                 True,
                 id="torch-non-contiguous",
             ),
-            pytest.param(
+            _torch_param(
                 torch.arange(100, dtype=torch.int64, device="cuda")[10:20],
                 True,
                 id="torch-sliced",
             ),
-            pytest.param(
+            _torch_param(
                 torch.arange(60, dtype=torch.float32, device="cuda").reshape(6, 10)[1:4, 2:7],
                 True,
                 id="torch-sliced-2d",
@@ -245,8 +250,6 @@ def gpu_array_ptr(arr):
 
 @pytest.mark.parametrize(("in_arr", "use_stream"), gpu_array_samples())
 class TestViewGPU:
-    # For the empty parameter set ([NOTSET]):
-    # This test is not currently run in any CI job
     def test_args_viewable_as_strided_memory_gpu(self, in_arr, use_stream):
         # TODO: use the device fixture?
         dev = Device()
@@ -261,8 +264,6 @@ class TestViewGPU:
 
         my_func(in_arr)
 
-    # For the empty parameter set ([NOTSET]):
-    # This test is not currently run in any CI job
     def test_strided_memory_view_cpu(self, in_arr, use_stream):
         # TODO: use the device fixture?
         dev = Device()
@@ -273,8 +274,6 @@ class TestViewGPU:
         view = StridedMemoryView.from_any_interface(in_arr, stream_ptr=s.handle if s else -1)
         self._check_view(view, in_arr, dev)
 
-    # For the empty parameter set ([NOTSET]):
-    # This test is not currently run in any CI job
     def test_strided_memory_view_init(self, in_arr, use_stream):
         # TODO: use the device fixture?
         dev = Device()
@@ -344,8 +343,6 @@ def test_strided_memory_view_exposes_dlpack_c_exchange_api_capsule():
 @pytest.mark.skipif(cp is None, reason="CuPy is not installed")
 @pytest.mark.parametrize("in_arr,use_stream", (*gpu_array_samples(),))
 class TestViewCudaArrayInterfaceGPU:
-    # For the empty parameter set ([NOTSET]):
-    # This test is not currently run in any CI job
     def test_cuda_array_interface_gpu(self, in_arr, use_stream):
         # TODO: use the device fixture?
         dev = Device()
@@ -761,7 +758,6 @@ def test_ml_dtypes_bfloat16_dlpack(init_cuda, slices):
         assert smv.strides == strides_in_counts
 
 
-# This test is not currently run in any CI job
 @pytest.mark.parametrize(
     "slices",
     [
@@ -771,6 +767,7 @@ def test_ml_dtypes_bfloat16_dlpack(init_cuda, slices):
 )
 @pytest.mark.skipif(ml_dtypes is None, reason="ml_dtypes is not installed")
 @pytest.mark.skipif(torch is None, reason="PyTorch is not installed")
+@pytest.mark.torch
 def test_ml_dtypes_bfloat16_torch_dlpack(init_cuda, slices):
     a = torch.tensor([1, 2, 3, 4, 5, 6], dtype=torch.bfloat16, device="cuda").reshape(2, 3)[slices]
     smv = StridedMemoryView.from_dlpack(a, stream_ptr=0)
@@ -962,7 +959,6 @@ def test_array_interface_mask_rejected():
 _torch_skip = pytest.mark.skipif(torch is None, reason="PyTorch is not installed")
 
 
-# This test is not currently run in any CI job
 @_torch_skip
 @pytest.mark.parametrize(
     "dtype",
@@ -985,6 +981,7 @@ _torch_skip = pytest.mark.skipif(torch is None, reason="PyTorch is not installed
         ),
     ],
 )
+@pytest.mark.torch
 def test_torch_tensor_bridge_dtypes(init_cuda, dtype):
     """Verify that dtype mapping via the tensor bridge matches torch's own dtype."""
     torch_dtype = getattr(torch, dtype)
@@ -1136,3 +1133,33 @@ def test_strided_memory_view_repr_with_none_dtype(init_cuda):
     r = repr(view)
     assert r.startswith("StridedMemoryView(ptr=")
     assert "dtype=NoneType" in r
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+@pytest.mark.parametrize("protocol", ["array-interface", "dlpack"])
+def test_strided_memory_view_class_exporter_preserves_storage_and_repr(protocol):
+    """A class-based exporter shares array storage and appears by name in repr."""
+    data = np.arange(6, dtype=np.int32)
+
+    class ClassExporter:
+        storage = data
+        __array_interface__ = data.__array_interface__
+
+        @classmethod
+        def __dlpack_device__(cls):
+            return cls.storage.__dlpack_device__()
+
+        @classmethod
+        def __dlpack__(cls, **kwargs):
+            return cls.storage.__dlpack__(**kwargs)
+
+    if protocol == "array-interface":
+        view = StridedMemoryView.from_array_interface(ClassExporter)
+    else:
+        view = StridedMemoryView.from_dlpack(ClassExporter, stream_ptr=-1)
+    actual = np.from_dlpack(view)
+    assert view.exporting_obj is ClassExporter
+    assert view.ptr == data.ctypes.data
+    np.testing.assert_array_equal(actual, data)
+    assert np.shares_memory(actual, data)
+    assert f"exporting_obj={ClassExporter.__module__}.{ClassExporter.__name__}" in repr(view)

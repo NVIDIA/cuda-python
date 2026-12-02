@@ -1,14 +1,16 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import contextlib
 import multiprocessing as mp
 from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.memory import drain_on_exit
 
-from cuda.core import Device, VirtualMemoryResource
+from cuda.core import Device
 
 CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
@@ -63,12 +65,14 @@ class TestIpcSendBuffers:
     def child_main(self, device, buffers):
         device.set_current()
         stream = device.default_stream
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        for buffer in buffers:
-            pgen.verify_buffer(buffer, seed=False)
-            pgen.fill_buffer(buffer, seed=True)
-            buffer.close()
-        stream.sync()
+        with contextlib.ExitStack() as stack:
+            drain_on_exit(stack, stream)
+            for buffer in buffers:
+                stack.enter_context(buffer)
+            pgen = PatternGen(device, NBYTES, stream=stream)
+            for buffer in buffers:
+                pgen.verify_buffer(buffer, seed=False)
+                pgen.fill_buffer(buffer, seed=True)
 
 
 class TestIpcReexport:
@@ -85,21 +89,17 @@ class TestIpcReexport:
     re-exported from B to C.
     """
 
-    # For the VirtualMR parameter case:
-    # This test is not currently run in any CI job
+    # An imported VirtualMemoryBuffer cannot be exported again: the driver does
+    # not export imported allocations. test_vmm_ipc.py::TestReexport checks
+    # that this raises a clear error.
     @pytest.mark.flaky(reruns=2)
-    def test_main(self, ipc_device, ipc_memory_resource):
+    def test_main(self, ipc_device, ipc_pool_memory_resource):
         # Set up the device.
         device = ipc_device
         device.set_current()
 
         # Allocate, fill a buffer.
-        mr = ipc_memory_resource
-        if isinstance(mr, VirtualMemoryResource):
-            pytest.skip(
-                "an imported VirtualMemoryBuffer cannot be exported again: the driver does not export "
-                "imported allocations, and cuda.core does not forward the original descriptor"
-            )
+        mr = ipc_pool_memory_resource
         stream = device.default_stream
         pgen = PatternGen(device, NBYTES, stream=stream)
         buffer = mr.allocate(NBYTES, stream=stream)
