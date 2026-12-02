@@ -121,7 +121,8 @@ knowledge_base:
   code_guidelines:
     filePatterns:
       - "AGENTS.md"
-      - ".agents/docs/*.md"
+      - files: ".agents/docs/*.md"
+        applyTo: "**"
       - "CONTRIBUTING.md"
       - "cuda_bindings_13/AGENTS.md"
       - "cuda_core/AGENTS.md"

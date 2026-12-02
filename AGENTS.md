@@ -70,12 +70,14 @@ shared snippet, not the surrounding file.
 
 ## Versions and releases
 
-- Package versions come from reachable Git tags via `setuptools-scm`. Do not
-  add custom tag parsing or manufacture versions, never push synthetic tags,
-  and never move or replace a pushed tag. Tag namespaces: `vX.Y.Z...`
-  (`cuda-bindings`, `cuda-python`), `cuda-core-vX.Y.Z...`,
-  `cuda-pathfinder-vX.Y.Z...`. Read `.agents/docs/version-lifecycle.md` before
-  creating a tag or changing version derivation.
+- Package versions come from reachable Git tags via `setuptools-scm`. Use
+  its standard tag parsing and let it derive the version when an appropriate
+  tag is reachable. Read `.agents/docs/version-lifecycle.md` before creating
+  a tag or changing version derivation. The guide defines when an internal
+  preview build may use a local synthetic tag. Never push a synthetic tag
+  or move or replace a pushed tag. Use the package's established tag
+  namespace (`vX.Y.Z...` for `cuda-bindings` and `cuda-python`,
+  `cuda-core-vX.Y.Z...`, or `cuda-pathfinder-vX.Y.Z...`).
 - For conda-forge feedstock updates of `cuda-bindings` or `cuda-python`, read
   `.agents/docs/conda-release-handoff.md`. A feedstock merge is a publication
   action: merge only when authorized.
@@ -126,11 +128,12 @@ operations.
 - Default to ASCII when editing or creating files. Only introduce non-ASCII
   characters when there is a clear justification and the file already uses
   them.
-- New unit tests carry exactly one authorship marker directly above each test
-  function; agents use `@pytest.mark.agent_authored(model="<model>")`. Never
-  use module-level `pytestmark` for this. When a human adds or materially
-  changes a test, suggest `human_authored` or `human_reviewed`. Details:
-  `.agents/docs/test-authorship-markers.md`.
+- Each new unit test carries one authorship marker. Place it directly above
+  the test function, or mark the class once if all its test methods share
+  the same provenance. Agents use `@pytest.mark.agent_authored(model="<model>")`
+  for tests they write. Never use module-level `pytestmark` for provenance.
+  When a human adds or materially changes a test, suggest `human_authored` or
+  `human_reviewed` as appropriate. See `.agents/docs/test-authorship-markers.md`.
 - For a review, report findings first, ordered by severity with file and line
   references; if there are none, say so and name residual risks.
 
