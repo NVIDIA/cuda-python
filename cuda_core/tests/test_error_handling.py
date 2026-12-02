@@ -174,20 +174,14 @@ def test_independent_cleanup_failures_are_reported_separately(mempool_device):
     mr = DeviceMemoryResource(dev, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
     buffers = [mr.allocate(256, stream=default_stream()) for _ in range(2)]
     handles = [int(buf.handle) for buf in buffers]
-    previous = handle_return(driver.cuCtxPopCurrent())
-    try:
-        with warnings.catch_warnings(record=True) as records:
-            warnings.simplefilter("default", CUDAWarning)
-            for buf in buffers:
-                set_context_restore_fault(INVALID_CONTEXT)
-                buf.close()
-                # The failed restoration left the device's context current; clear it
-                # so the next release also has to switch and fail the same way.
-                handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
-    finally:
-        set_context_restore_fault(0)
-        handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
-        handle_return(driver.cuCtxPushCurrent(previous))
+    with no_context_with_restore_fault(), warnings.catch_warnings(record=True) as records:
+        warnings.simplefilter("default", CUDAWarning)
+        for buf in buffers:
+            set_context_restore_fault(INVALID_CONTEXT)
+            buf.close()
+            # The failed restoration left the device's context current; clear it
+            # so the next release also has to switch and fail the same way.
+            handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
     messages = [str(record.message) for record in records if issubclass(record.category, CUDAWarning)]
     assert len(messages) == 2, messages
     assert all(f"{handle:#x}" in message for handle, message in zip(handles, messages)), messages

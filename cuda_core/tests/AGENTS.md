@@ -38,7 +38,11 @@ checks resource lifetimes. Details: `../docs/agents/testing-memory-pools.md`.
 `init_cuda` pops the context on teardown, so a test that calls the driver
 without `init_cuda` (or its own `Device.set_current()`) inherits whatever the
 previous test left current. Under `pytest-randomly` that looks like flakiness.
-A test that manages its own context must tear it down. Allocating through
+A test that manages its own context must tear it down. To clear or swap the
+current context temporarily, use `no_current_context` or `use_context` from
+`helpers.contexts`, not hand-rolled `cuCtxPop/Push/SetCurrent` with a
+`finally`: a failed check inside it would corrupt the caller's context stack.
+Tests that inspect or rebuild the stack itself are exempt. Allocating through
 `device.memory_resource` or `Device.allocate`, or constructing any memory
 resource, counts as touching CUDA and requires `init_cuda`.
 
