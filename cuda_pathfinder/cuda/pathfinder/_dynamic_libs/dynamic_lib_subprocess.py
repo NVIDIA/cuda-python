@@ -76,10 +76,8 @@ def _load_nvidia_dynamic_lib_for_test(libname: str) -> str:
 
     loaded_dl_no_cache = _load_lib_no_cache(libname)
     supported_libs = SUPPORTED_WINDOWS_DLLS if IS_WINDOWS else SUPPORTED_LINUX_SONAMES
-    # The already-loaded probe must find the handle obtained above, and report
-    # it with the provenance of the call that actually loaded the library.
-    if loaded_dl_no_cache is not loaded_dl_fresh and libname in supported_libs:
-        raise RuntimeError("loaded_dl_no_cache is not loaded_dl_fresh")
+    if not loaded_dl_no_cache.was_already_loaded_from_elsewhere and libname in supported_libs:
+        raise RuntimeError("not loaded_dl_no_cache.was_already_loaded_from_elsewhere")
     abs_path_no_cache = loaded_dl_no_cache.abs_path
     if not isinstance(abs_path_no_cache, str):
         raise RuntimeError(f"loaded_dl_no_cache.abs_path is not a string: {abs_path_no_cache!r}")

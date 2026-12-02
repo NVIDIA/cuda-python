@@ -23,17 +23,6 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
             terminalreporter.line(f"INFO {msg}")
 
 
-@pytest.fixture(autouse=True)
-def _clear_loaded_by_pathfinder_record():
-    # Tests fake loads with made-up handles; do not let one test's record
-    # change how another test's already-loaded probe is reported.
-    from cuda.pathfinder._dynamic_libs import load_nvidia_dynamic_lib as load_nvidia_dynamic_lib_module
-
-    load_nvidia_dynamic_lib_module._loaded_by_pathfinder.clear()
-    yield
-    load_nvidia_dynamic_lib_module._loaded_by_pathfinder.clear()
-
-
 @pytest.fixture
 def info_summary_append(request):
     def _append(message):
