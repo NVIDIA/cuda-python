@@ -23,7 +23,6 @@ from cuda.core import (
     PinnedMemoryResource,
     VirtualMemoryResource,
 )
-from cuda.core._utils.cuda_utils import driver, handle_return
 
 CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
@@ -277,21 +276,16 @@ def test_buffer_unpickle_initializes_missing_current_context(ipc_device):
             original_context = current_context_handle()
             # Deserialize the MR beforehand so only Buffer restoration can initialize the context.
             with no_current_context():
-                try:
-                    assert current_context_handle() == 0
-                    with closing(pickle.loads(payload)) as buffer:  # noqa: S301 - bytes from our own child
-                        assert current_context_handle() != 0
-                        assert buffer.memory_resource is mapped_mr
-                        assert buffer.device_id == ipc_device.device_id
-                        assert read_device_bytes(buffer, size=NBYTES) == b"\x35" * NBYTES
-                        buffer.fill(0x6B, stream=ipc_device.default_stream)
-                        ipc_device.default_stream.sync()
-                    # Complete the imported free before allowing exporter teardown.
+                assert current_context_handle() == 0
+                with closing(pickle.loads(payload)) as buffer:  # noqa: S301 - bytes from our own child
+                    assert current_context_handle() != 0
+                    assert buffer.memory_resource is mapped_mr
+                    assert buffer.device_id == ipc_device.device_id
+                    assert read_device_bytes(buffer, size=NBYTES) == b"\x35" * NBYTES
+                    buffer.fill(0x6B, stream=ipc_device.default_stream)
                     ipc_device.default_stream.sync()
-                finally:
-                    # no_current_context restores the old stack; pop only the context created here.
-                    if current_context_handle():
-                        handle_return(driver.cuCtxPopCurrent())
+                # Complete the imported free before allowing exporter teardown.
+                ipc_device.default_stream.sync()
             assert current_context_handle() == original_context
             connection.send("buffer-updated")
             assert receive_with_timeout(connection) == "update-verified"
