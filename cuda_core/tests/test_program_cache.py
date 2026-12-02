@@ -3,9 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import abc
+import contextlib
 import functools
 import os
 import time
+from pathlib import Path
 
 import pytest
 from helpers.misc import run_in_threads
@@ -1152,6 +1154,38 @@ def _fake_object_code(payload: bytes = b"fake-cubin", name: str = "unit"):
     return ObjectCode._init(payload, "cubin", name=name)
 
 
+class _StatTrap:
+    """Records which path ``_trap_nth_entry_stat`` fired on (``None`` until it fires)."""
+
+    def __init__(self):
+        self.path = None
+
+
+@contextlib.contextmanager
+def _trap_nth_entry_stat(monkeypatch, paths, n, action):
+    """Patch ``Path.stat`` to call ``action(path)`` before the ``n``-th stat of any of ``paths``.
+
+    Only stats of existing files count, and the trap fires once, on whichever
+    path reaches ``n`` first. The patched stat then proceeds normally, so an
+    ``action`` that unlinks the file makes that stat raise ``FileNotFoundError``.
+    """
+    real_stat = Path.stat
+    counts = dict.fromkeys(paths, 0)
+    trap = _StatTrap()
+
+    def _stat(self, *args, **kwargs):
+        if trap.path is None and self in counts and os.path.exists(self):
+            counts[self] += 1
+            if counts[self] == n:
+                trap.path = self
+                action(self)
+        return real_stat(self, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "stat", _stat)
+        yield trap
+
+
 # ---------------------------------------------------------------------------
 # FileStreamProgramCache -- single-process CRUD
 # ---------------------------------------------------------------------------
@@ -1699,37 +1733,32 @@ def test_filestream_cache_clear_does_not_break_concurrent_writer(tmp_path):
     assert target.exists()
 
 
-@pytest.mark.agent_authored(model="gpt-6-sol")
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.stat process-wide")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_filestream_cache_size_cap_does_not_unlink_replaced_file(tmp_path, monkeypatch):
     """Eviction preserves a concurrent replacement and accounts for its changed size."""
     from cuda.core.utils import FileStreamProgramCache
 
+    values = {b"a": b"a" * 100, b"b": b"b" * 100, b"c": b"c" * 100}
+    replacement = b"replacement" * 3
     with FileStreamProgramCache(tmp_path / "fc", max_size_bytes=250) as cache:
-        cache[b"a"] = b"a" * 100
-        cache[b"b"] = b"b" * 100
-        victim = cache._path_for_key(b"a")
-        st = victim.stat()
-        os.utime(victim, ns=(st.st_atime_ns - 10_000_000_000, st.st_mtime_ns))
-        iter_entry_paths = cache._iter_entry_paths
-        replacement_done = False
-        replacement = b"replacement" * 3
+        cache[b"a"] = values[b"a"]
+        cache[b"b"] = values[b"b"]
+        paths = {cache._path_for_key(key): key for key in values}
 
-        def replace_after_snapshot():
-            nonlocal replacement_done
-            yield from iter_entry_paths()
-            if not replacement_done:
-                staged = tmp_path / "replacement"
-                staged.write_bytes(replacement)
-                os.replace(staged, victim)
-                replacement_done = True
+        def _replace(path):
+            staged = tmp_path / "replacement"
+            staged.write_bytes(replacement)
+            os.replace(staged, path)
 
-        with monkeypatch.context() as patch:
-            patch.setattr(cache, "_iter_entry_paths", replace_after_snapshot)
-            cache[b"c"] = b"c" * 100
-            assert replacement_done, "replacement did not occur after the eviction snapshot"
-        assert cache[b"a"] == replacement
-        assert cache[b"b"] == b"b" * 100
-        assert cache[b"c"] == b"c" * 100
+        # The size-cap scan stats every entry once; eviction re-stats the entry
+        # it is about to unlink. Which entry that is follows atime, which other
+        # processes (e.g. on-access scanners on relatime mounts) can change.
+        with _trap_nth_entry_stat(monkeypatch, paths, 2, _replace) as trap:
+            cache[b"c"] = values[b"c"]
+        assert trap.path is not None, "replacement did not occur before eviction's re-stat"
+        for path, key in paths.items():
+            assert cache[key] == (replacement if path == trap.path else values[key])
         assert cache._tracked_size_bytes == len(replacement) + 200
 
 
@@ -3011,38 +3040,26 @@ def test_filestream_clear_skips_entry_that_vanishes_during_snapshot(tmp_path, mo
 
 
 @pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.stat process-wide")
-@pytest.mark.agent_authored(model="gpt-6-sol")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_filestream_write_over_cap_skips_vanished_files(tmp_path, monkeypatch):
     """File-cache eviction skips entries that vanish before unlink."""
-    from pathlib import Path
-
     from cuda.core.utils import FileStreamProgramCache
 
+    values = {b"a": b"a" * 100, b"b": b"b" * 100, b"c": b"c" * 100}
     with FileStreamProgramCache(tmp_path / "fc", max_size_bytes=250) as cache:
-        cache[b"a"] = b"a" * 100
-        cache[b"b"] = b"b" * 100
-        gone = cache._path_for_key(b"a")
-        st = gone.stat()
-        os.utime(gone, ns=(st.st_atime_ns - 10_000_000_000, st.st_mtime_ns))
-        real_stat = Path.stat
-        n_stat = {"n": 0}
-
-        def _stat(self, *args, **kwargs):
-            # Let the scan see the file, then remove it on the eviction re-stat.
-            if self == gone:
-                n_stat["n"] += 1
-                if n_stat["n"] == 2:
-                    self.unlink()
-                    raise FileNotFoundError(self)
-            return real_stat(self, *args, **kwargs)
-
-        monkeypatch.setattr(Path, "stat", _stat)
-        cache[b"c"] = b"c" * 100  # must not raise
-        assert n_stat["n"] > 1, "race injection never reached eviction's re-stat"
-        monkeypatch.setattr(Path, "stat", real_stat)
-        assert not gone.exists()
-        assert cache.get(b"b") == b"b" * 100
-        assert cache.get(b"c") == b"c" * 100
+        cache[b"a"] = values[b"a"]
+        cache[b"b"] = values[b"b"]
+        paths = {cache._path_for_key(key): key for key in values}
+        # The size-cap scan stats every entry once; eviction re-stats the entry
+        # it is about to unlink. Which entry that is follows atime, which other
+        # processes (e.g. on-access scanners on relatime mounts) can change.
+        with _trap_nth_entry_stat(monkeypatch, paths, 2, Path.unlink) as trap:
+            cache[b"c"] = values[b"c"]  # must not raise
+        assert trap.path is not None, "race injection never reached eviction's re-stat"
+        assert not trap.path.exists()
+        for path, key in paths.items():
+            if path != trap.path:
+                assert cache.get(key) == values[key]
         assert cache._tracked_size_bytes == 200
 
 
