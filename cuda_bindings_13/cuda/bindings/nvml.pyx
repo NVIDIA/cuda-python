@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ff7d21ec5bb874cde23f472c16a4d9b23f6e51e2fdba9b28be92894e73bbc1ec
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a4971aa691e4c686a02376615fbb05c6590a30172e602c70c2da86430f664425
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -16,7 +16,6 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
-cimport cpython.memoryview as _cyb_cpython_memoryview
 from cython cimport view as _cyb_view
 from libc.stdint cimport intptr_t
 from libc.stdlib cimport (
@@ -33,6 +32,38 @@ from libc.string cimport (
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
 import numpy as _numpy
+
+cdef class _cyb_MemoryHolder:
+    cdef void* _ptr
+    cdef Py_ssize_t _size
+    cdef Py_ssize_t _itemsize
+    cdef bint _readonly
+    cdef object _owner
+
+    def __cinit__(self, intptr_t ptr, Py_ssize_t size, bint readonly, object owner):
+        self._ptr = <void*>ptr
+        self._size = size
+        self._itemsize = 1
+        self._readonly = readonly
+        self._owner = owner
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        if self._readonly and (flags & _cyb_cpython.PyBUF_WRITABLE) == _cyb_cpython.PyBUF_WRITABLE:
+            raise BufferError("The memory is read-only")
+        buffer.buf = self._ptr
+        buffer.format = 'B'
+        buffer.internal = NULL
+        buffer.itemsize = 1
+        buffer.len = self._size
+        buffer.ndim = 1
+        buffer.obj = self
+        buffer.readonly = self._readonly
+        buffer.shape = &self._size
+        buffer.strides = &self._itemsize
+        buffer.suboffsets = NULL
+
+    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
+        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -4375,14 +4406,13 @@ cdef class ProcessInfo:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef ProcessInfo obj = ProcessInfo.__new__(ProcessInfo)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlProcessInfo_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlProcessInfo_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=process_info_dtype_record)
         obj._owner = owner
         return obj
@@ -4590,14 +4620,13 @@ cdef class ProcessDetail_v1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef ProcessDetail_v1 obj = ProcessDetail_v1.__new__(ProcessDetail_v1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlProcessDetail_v1_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlProcessDetail_v1_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=process_detail_v1_dtype_record)
         obj._owner = owner
         return obj
@@ -5297,14 +5326,13 @@ cdef class BridgeChipInfo:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef BridgeChipInfo obj = BridgeChipInfo.__new__(BridgeChipInfo)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlBridgeChipInfo_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlBridgeChipInfo_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=bridge_chip_info_dtype_record)
         obj._owner = owner
         return obj
@@ -5726,14 +5754,13 @@ cdef class _py_anon_pod0:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef _py_anon_pod0 obj = _py_anon_pod0.__new__(_py_anon_pod0)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(cuda_bindings_nvml__anon_pod0) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(cuda_bindings_nvml__anon_pod0) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=_py_anon_pod0_dtype_record)
         obj._owner = owner
         return obj
@@ -6065,14 +6092,13 @@ cdef class ClkMonFaultInfo:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef ClkMonFaultInfo obj = ClkMonFaultInfo.__new__(ClkMonFaultInfo)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlClkMonFaultInfo_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlClkMonFaultInfo_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=clk_mon_fault_info_dtype_record)
         obj._owner = owner
         return obj
@@ -6484,14 +6510,13 @@ cdef class ProcessUtilizationSample:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef ProcessUtilizationSample obj = ProcessUtilizationSample.__new__(ProcessUtilizationSample)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlProcessUtilizationSample_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlProcessUtilizationSample_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=process_utilization_sample_dtype_record)
         obj._owner = owner
         return obj
@@ -6741,14 +6766,13 @@ cdef class ProcessUtilizationInfo_v1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef ProcessUtilizationInfo_v1 obj = ProcessUtilizationInfo_v1.__new__(ProcessUtilizationInfo_v1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlProcessUtilizationInfo_v1_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlProcessUtilizationInfo_v1_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=process_utilization_info_v1_dtype_record)
         obj._owner = owner
         return obj
@@ -7668,14 +7692,13 @@ cdef class _py_anon_pod1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef _py_anon_pod1 obj = _py_anon_pod1.__new__(_py_anon_pod1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(cuda_bindings_nvml__anon_pod1) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(cuda_bindings_nvml__anon_pod1) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=_py_anon_pod1_dtype_record)
         obj._owner = owner
         return obj
@@ -8243,14 +8266,13 @@ cdef class VgpuProcessUtilizationSample:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef VgpuProcessUtilizationSample obj = VgpuProcessUtilizationSample.__new__(VgpuProcessUtilizationSample)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlVgpuProcessUtilizationSample_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlVgpuProcessUtilizationSample_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=vgpu_process_utilization_sample_dtype_record)
         obj._owner = owner
         return obj
@@ -8526,14 +8548,13 @@ cdef class VgpuProcessUtilizationInfo_v1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef VgpuProcessUtilizationInfo_v1 obj = VgpuProcessUtilizationInfo_v1.__new__(VgpuProcessUtilizationInfo_v1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlVgpuProcessUtilizationInfo_v1_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlVgpuProcessUtilizationInfo_v1_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=vgpu_process_utilization_info_v1_dtype_record)
         obj._owner = owner
         return obj
@@ -9051,14 +9072,13 @@ cdef class VgpuSchedulerLogEntry:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef VgpuSchedulerLogEntry obj = VgpuSchedulerLogEntry.__new__(VgpuSchedulerLogEntry)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlVgpuSchedulerLogEntry_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlVgpuSchedulerLogEntry_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=vgpu_scheduler_log_entry_dtype_record)
         obj._owner = owner
         return obj
@@ -10652,14 +10672,13 @@ cdef class HwbcEntry:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef HwbcEntry obj = HwbcEntry.__new__(HwbcEntry)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlHwbcEntry_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlHwbcEntry_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=hwbc_entry_dtype_record)
         obj._owner = owner
         return obj
@@ -11323,14 +11342,13 @@ cdef class UnitFanInfo:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef UnitFanInfo obj = UnitFanInfo.__new__(UnitFanInfo)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlUnitFanInfo_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlUnitFanInfo_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=unit_fan_info_dtype_record)
         obj._owner = owner
         return obj
@@ -11674,14 +11692,13 @@ cdef class SystemEventData_v1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef SystemEventData_v1 obj = SystemEventData_v1.__new__(SystemEventData_v1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlSystemEventData_v1_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlSystemEventData_v1_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=system_event_data_v1_dtype_record)
         obj._owner = owner
         return obj
@@ -12122,14 +12139,13 @@ cdef class EncoderSessionInfo:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef EncoderSessionInfo obj = EncoderSessionInfo.__new__(EncoderSessionInfo)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlEncoderSessionInfo_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlEncoderSessionInfo_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=encoder_session_info_dtype_record)
         obj._owner = owner
         return obj
@@ -12589,14 +12605,13 @@ cdef class FBCSessionInfo:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef FBCSessionInfo obj = FBCSessionInfo.__new__(FBCSessionInfo)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlFBCSessionInfo_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlFBCSessionInfo_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=fbc_session_info_dtype_record)
         obj._owner = owner
         return obj
@@ -14933,14 +14948,13 @@ cdef class GpuInstancePlacement:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef GpuInstancePlacement obj = GpuInstancePlacement.__new__(GpuInstancePlacement)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlGpuInstancePlacement_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlGpuInstancePlacement_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=gpu_instance_placement_dtype_record)
         obj._owner = owner
         return obj
@@ -15384,14 +15398,13 @@ cdef class ComputeInstancePlacement:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef ComputeInstancePlacement obj = ComputeInstancePlacement.__new__(ComputeInstancePlacement)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlComputeInstancePlacement_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlComputeInstancePlacement_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=compute_instance_placement_dtype_record)
         obj._owner = owner
         return obj
@@ -16597,14 +16610,13 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef EccSramUniqueUncorrectedErrorEntry_v1 obj = EccSramUniqueUncorrectedErrorEntry_v1.__new__(EccSramUniqueUncorrectedErrorEntry_v1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlEccSramUniqueUncorrectedErrorEntry_v1_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlEccSramUniqueUncorrectedErrorEntry_v1_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=ecc_sram_unique_uncorrected_error_entry_v1_dtype_record)
         obj._owner = owner
         return obj
@@ -17148,14 +17160,13 @@ cdef class NvlinkFirmwareVersion:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef NvlinkFirmwareVersion obj = NvlinkFirmwareVersion.__new__(NvlinkFirmwareVersion)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlNvlinkFirmwareVersion_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlNvlinkFirmwareVersion_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=nvlink_firmware_version_dtype_record)
         obj._owner = owner
         return obj
@@ -17699,14 +17710,13 @@ cdef class VgpuSchedulerLogEntry_v2:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef VgpuSchedulerLogEntry_v2 obj = VgpuSchedulerLogEntry_v2.__new__(VgpuSchedulerLogEntry_v2)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlVgpuSchedulerLogEntry_v2_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlVgpuSchedulerLogEntry_v2_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=vgpu_scheduler_log_entry_v2_dtype_record)
         obj._owner = owner
         return obj
@@ -19090,14 +19100,13 @@ cdef class PmgrPwrTuple:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PmgrPwrTuple obj = PmgrPwrTuple.__new__(PmgrPwrTuple)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPmgrPwrTuple_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPmgrPwrTuple_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=pmgr_pwr_tuple_dtype_record)
         obj._owner = owner
         return obj
@@ -19263,14 +19272,13 @@ cdef class RailMetrics:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef RailMetrics obj = RailMetrics.__new__(RailMetrics)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlRailMetrics_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlRailMetrics_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=rail_metrics_dtype_record)
         obj._owner = owner
         return obj
@@ -19422,14 +19430,13 @@ cdef class PwrModelMetricsDlppm1xPerf:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PwrModelMetricsDlppm1xPerf obj = PwrModelMetricsDlppm1xPerf.__new__(PwrModelMetricsDlppm1xPerf)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPwrModelMetricsDlppm1xPerf_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPwrModelMetricsDlppm1xPerf_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=pwr_model_metrics_dlppm1x_perf_dtype_record)
         obj._owner = owner
         return obj
@@ -19593,14 +19600,13 @@ cdef class PwrModelMetricsSamplePfpp1x:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PwrModelMetricsSamplePfpp1x obj = PwrModelMetricsSamplePfpp1x.__new__(PwrModelMetricsSamplePfpp1x)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPwrModelMetricsSamplePfpp1x_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPwrModelMetricsSamplePfpp1x_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=pwr_model_metrics_sample_pfpp1x_dtype_record)
         obj._owner = owner
         return obj
@@ -19766,14 +19772,13 @@ cdef class PwrModelOperatingPointPfpp1x:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PwrModelOperatingPointPfpp1x obj = PwrModelOperatingPointPfpp1x.__new__(PwrModelOperatingPointPfpp1x)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPwrModelOperatingPointPfpp1x_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPwrModelOperatingPointPfpp1x_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=pwr_model_operating_point_pfpp1x_dtype_record)
         obj._owner = owner
         return obj
@@ -21501,14 +21506,13 @@ cdef class NvlinkTelemetrySample_v1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef NvlinkTelemetrySample_v1 obj = NvlinkTelemetrySample_v1.__new__(NvlinkTelemetrySample_v1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlNvlinkTelemetrySample_v1_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlNvlinkTelemetrySample_v1_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=nvlink_telemetry_sample_v1_dtype_record)
         obj._owner = owner
         return obj
@@ -23210,14 +23214,13 @@ cdef class Sample:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef Sample obj = Sample.__new__(Sample)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlSample_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlSample_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=sample_dtype_record)
         obj._owner = owner
         return obj
@@ -23431,14 +23434,13 @@ cdef class VgpuInstanceUtilizationSample:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef VgpuInstanceUtilizationSample obj = VgpuInstanceUtilizationSample.__new__(VgpuInstanceUtilizationSample)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlVgpuInstanceUtilizationSample_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlVgpuInstanceUtilizationSample_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=vgpu_instance_utilization_sample_dtype_record)
         obj._owner = owner
         return obj
@@ -23676,14 +23678,13 @@ cdef class VgpuInstanceUtilizationInfo_v1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef VgpuInstanceUtilizationInfo_v1 obj = VgpuInstanceUtilizationInfo_v1.__new__(VgpuInstanceUtilizationInfo_v1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlVgpuInstanceUtilizationInfo_v1_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlVgpuInstanceUtilizationInfo_v1_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=vgpu_instance_utilization_info_v1_dtype_record)
         obj._owner = owner
         return obj
@@ -23917,14 +23918,13 @@ cdef class FieldValue:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef FieldValue obj = FieldValue.__new__(FieldValue)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlFieldValue_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlFieldValue_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=field_value_dtype_record)
         obj._owner = owner
         return obj
@@ -25588,14 +25588,13 @@ cdef class GridLicensableFeature:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef GridLicensableFeature obj = GridLicensableFeature.__new__(GridLicensableFeature)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlGridLicensableFeature_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlGridLicensableFeature_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=grid_licensable_feature_dtype_record)
         obj._owner = owner
         return obj
@@ -27134,14 +27133,13 @@ cdef class CoreRailMetrics:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef CoreRailMetrics obj = CoreRailMetrics.__new__(CoreRailMetrics)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlCoreRailMetrics_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlCoreRailMetrics_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=core_rail_metrics_dtype_record)
         obj._owner = owner
         return obj
@@ -27354,14 +27352,13 @@ cdef class PwrModelMetricsPfpp1x:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PwrModelMetricsPfpp1x obj = PwrModelMetricsPfpp1x.__new__(PwrModelMetricsPfpp1x)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPwrModelMetricsPfpp1x_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPwrModelMetricsPfpp1x_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=pwr_model_metrics_pfpp1x_dtype_record)
         obj._owner = owner
         return obj
@@ -28441,14 +28438,13 @@ cdef class PRMCounter_v1:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PRMCounter_v1 obj = PRMCounter_v1.__new__(PRMCounter_v1)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPRMCounter_v1_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPRMCounter_v1_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=prm_counter_v1_dtype_record)
         obj._owner = owner
         return obj
@@ -30063,14 +30059,13 @@ cdef class PwrModelMetricsDlppm1x:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PwrModelMetricsDlppm1x obj = PwrModelMetricsDlppm1x.__new__(PwrModelMetricsDlppm1x)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPwrModelMetricsDlppm1x_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPwrModelMetricsDlppm1x_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=pwr_model_metrics_dlppm1x_dtype_record)
         obj._owner = owner
         return obj
@@ -30220,14 +30215,13 @@ cdef class PerfMetricsPfpp1xSample:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PerfMetricsPfpp1xSample obj = PerfMetricsPfpp1xSample.__new__(PerfMetricsPfpp1xSample)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPerfMetricsPfpp1xSample_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPerfMetricsPfpp1xSample_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=perf_metrics_pfpp1x_sample_dtype_record)
         obj._owner = owner
         return obj
@@ -30388,14 +30382,13 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PwrModelMetricsDlppm1xDramclkEstimates obj = PwrModelMetricsDlppm1xDramclkEstimates.__new__(PwrModelMetricsDlppm1xDramclkEstimates)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPwrModelMetricsDlppm1xDramclkEstimates_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPwrModelMetricsDlppm1xDramclkEstimates_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=pwr_model_metrics_dlppm1x_dramclk_estimates_dtype_record)
         obj._owner = owner
         return obj
@@ -30607,14 +30600,13 @@ cdef class ObservedMetrics:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef ObservedMetrics obj = ObservedMetrics.__new__(ObservedMetrics)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlObservedMetrics_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlObservedMetrics_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=observed_metrics_dtype_record)
         obj._owner = owner
         return obj
@@ -30764,14 +30756,13 @@ cdef class PerfMetricsDlppc2xSample:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PerfMetricsDlppc2xSample obj = PerfMetricsDlppc2xSample.__new__(PerfMetricsDlppc2xSample)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPerfMetricsDlppc2xSample_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPerfMetricsDlppc2xSample_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=perf_metrics_dlppc2x_sample_dtype_record)
         obj._owner = owner
         return obj
@@ -31101,14 +31092,13 @@ cdef class PerfMetricControllerSample:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PerfMetricControllerSample obj = PerfMetricControllerSample.__new__(PerfMetricControllerSample)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPerfMetricControllerSample_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPerfMetricControllerSample_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=perf_metric_controller_sample_dtype_record)
         obj._owner = owner
         return obj
@@ -31269,14 +31259,13 @@ cdef class PerfMetricsSample:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PerfMetricsSample obj = PerfMetricsSample.__new__(PerfMetricsSample)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(nvmlPerfMetricsSample_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(nvmlPerfMetricsSample_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=perf_metrics_sample_dtype_record)
         obj._owner = owner
         return obj

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=f45b69c67c66d7bd6050b1db926a709e9328fccdbb5365bbe35072ed41f2dbfe
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3b82343cfc05f6e4e8fa6a1316b58cc3a3221c9afa7edae4fe696f0d798a2022
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -21,17 +21,12 @@ from libc.stdint cimport (
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
 cdef class _cyb_BufferGuard:
-    """Holds an export of a buffer for as long as it lives.
-
-    `buf` is `None` (NULL), a Python `int` (an address, which is not held), or a contiguous buffer.
-    With `wrap_errors`, any failure to get the buffer (or its size, if `size` is not -1) is a `ValueError`.
-    """
     cdef _cyb_cpython.Py_buffer _view
     cdef bint _held
     cdef void* ptr
     cdef Py_ssize_t nbytes
 
-    def __cinit__(self, buf, Py_ssize_t size, bint readonly, bint wrap_errors):
+    def __cinit__(self, buf, size_t size, bint check_size, bint readonly, bint wrap_errors):
         cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
         self._held = False
         self.ptr = NULL
@@ -43,18 +38,23 @@ cdef class _cyb_BufferGuard:
             return
         if not readonly:
             flags |= _cyb_cpython.PyBUF_WRITABLE
-        adj = "writable " if not readonly else ""
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if size != -1:
-                assert self._view.len == size
+            if check_size and <size_t>self._view.len != size:
+                raise ValueError("buffer size does not match the expected size")
         except Exception as e:
+            adj = ""
+            if not readonly:
+                adj = "writable "
             if wrap_errors:
+                size_msg = ""
+                if check_size:
+                    size_msg = f", of size {size}"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
-                    f"buffer (a ctypes object, NumPy array, bytes, ...), of size {size}"
+                    f"buffer (a ctypes object, NumPy array, bytes, ...){size_msg}"
                 ) from e
             if not isinstance(e, BufferError):
                 raise
@@ -211,7 +211,7 @@ cpdef add_data(intptr_t handle, int input_type, data, size_t size, name):
 
     .. seealso:: `nvJitLinkAddData`
     """
-    cdef _cyb_BufferGuard _data_guard_ = _cyb_BufferGuard(data, size, True, True)
+    cdef _cyb_BufferGuard _data_guard_ = _cyb_BufferGuard(data, size, True, True, True)
     cdef void* _data_ = _data_guard_.ptr
     if not isinstance(name, str):
         raise TypeError("name must be a Python str")
@@ -286,7 +286,7 @@ cpdef get_linked_cubin(intptr_t handle, cubin):
 
     .. seealso:: `nvJitLinkGetLinkedCubin`
     """
-    cdef _cyb_BufferGuard _cubin_guard_ = _cyb_BufferGuard(cubin, -1, False, True)
+    cdef _cyb_BufferGuard _cubin_guard_ = _cyb_BufferGuard(cubin, 0, False, False, True)
     cdef void* _cubin_ = _cubin_guard_.ptr
     with nogil:
         __status__ = nvJitLinkGetLinkedCubin(<Handle>handle, <void*>_cubin_)
@@ -325,7 +325,7 @@ cpdef get_linked_ptx(intptr_t handle, ptx):
 
     .. seealso:: `nvJitLinkGetLinkedPtx`
     """
-    cdef _cyb_BufferGuard _ptx_guard_ = _cyb_BufferGuard(ptx, -1, False, True)
+    cdef _cyb_BufferGuard _ptx_guard_ = _cyb_BufferGuard(ptx, 0, False, False, True)
     cdef void* _ptx_ = _ptx_guard_.ptr
     with nogil:
         __status__ = nvJitLinkGetLinkedPtx(<Handle>handle, <char*>_ptx_)
@@ -362,7 +362,7 @@ cpdef get_error_log(intptr_t handle, log):
 
     .. seealso:: `nvJitLinkGetErrorLog`
     """
-    cdef _cyb_BufferGuard _log_guard_ = _cyb_BufferGuard(log, -1, False, True)
+    cdef _cyb_BufferGuard _log_guard_ = _cyb_BufferGuard(log, 0, False, False, True)
     cdef void* _log_ = _log_guard_.ptr
     with nogil:
         __status__ = nvJitLinkGetErrorLog(<Handle>handle, <char*>_log_)
@@ -399,7 +399,7 @@ cpdef get_info_log(intptr_t handle, log):
 
     .. seealso:: `nvJitLinkGetInfoLog`
     """
-    cdef _cyb_BufferGuard _log_guard_ = _cyb_BufferGuard(log, -1, False, True)
+    cdef _cyb_BufferGuard _log_guard_ = _cyb_BufferGuard(log, 0, False, False, True)
     cdef void* _log_ = _log_guard_.ptr
     with nogil:
         __status__ = nvJitLinkGetInfoLog(<Handle>handle, <char*>_log_)
@@ -459,7 +459,7 @@ cpdef get_linked_ltoir(intptr_t handle, ltoir):
 
     .. seealso:: `nvJitLinkGetLinkedLTOIR`
     """
-    cdef _cyb_BufferGuard _ltoir_guard_ = _cyb_BufferGuard(ltoir, -1, False, True)
+    cdef _cyb_BufferGuard _ltoir_guard_ = _cyb_BufferGuard(ltoir, 0, False, False, True)
     cdef void* _ltoir_ = _ltoir_guard_.ptr
     with nogil:
         __status__ = nvJitLinkGetLinkedLTOIR(<Handle>handle, <void*>_ltoir_)
