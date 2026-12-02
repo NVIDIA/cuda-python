@@ -3,12 +3,14 @@
 
 import concurrent.futures
 import ctypes
+import functools
 import gc
 import multiprocessing as mp
 import sys
 import textwrap
 import threading
 import warnings
+from contextlib import closing
 
 from cuda.bindings import driver
 
@@ -35,12 +37,16 @@ from helpers.child_processes import child_timeout_sec, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.contexts import assert_no_cuda_warning, current_context_handle, no_current_context
 from helpers.memory import (
+    MEMPOOL_RESOURCE_CLASSES,
     VMM_HANDLE_TYPE,
     create_managed_memory_resource_or_skip,
     create_pinned_memory_resource_or_xfail,
-    skip_if_managed_memory_unsupported,
+    skip_if_host_numa_pinned_memory_unsupported,
+    skip_if_managed_allocation_unsupported,
+    skip_if_managed_mempool_unsupported,
     skip_if_pinned_memory_unsupported,
 )
+from helpers.misc import run_in_threads
 from helpers.nanosleep_kernel import NanosleepKernel
 
 from cuda.core import (
@@ -71,7 +77,7 @@ from cuda.core._dlpack import DLDeviceType
 from cuda.core._memory._ipc import IPCBufferDescriptor
 from cuda.core._stream import default_stream
 from cuda.core._utils.cuda_utils import CUDAError, handle_return
-from cuda.core._utils.version import driver_version
+from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda.core.typing import (
     ManagedMemoryLocationType,
     VirtualMemoryAccessType,
@@ -1122,7 +1128,7 @@ def test_buffer_dlpack_failure_clean_up(init_cuda):
 def test_managed_buffer_dlpack_roundtrip_device_type(init_cuda):
     """Verify that a managed Buffer round-trips through DLPack with kDLCUDAManaged."""
     device = init_cuda
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_allocation_unsupported(device)
     mr = DummyUnifiedMemoryResource(device)
     buf = mr.allocate(size=1024)
 
@@ -1145,22 +1151,25 @@ def test_managed_memory_resource_buffer_dlpack_device_type(init_cuda):
     make_tma_descriptor) accept the buffer.
     """
     device = init_cuda
-    skip_if_managed_memory_unsupported(device)
-    mr = create_managed_memory_resource_or_skip(ManagedMemoryResourceOptions(preferred_location=device.device_id))
-    buf = mr.allocate(1024, stream=device.default_stream)
+    skip_if_managed_mempool_unsupported(device)
+    options = ManagedMemoryResourceOptions(preferred_location=device.device_id)
+    with closing(create_managed_memory_resource_or_skip(options)) as mr:
+        buf = mr.allocate(1024, stream=device.default_stream)
 
-    assert mr.is_managed
-    assert buf.is_managed
-    assert buf.__dlpack_device__() == (DLDeviceType.kDLCUDAManaged, 0)
+        assert mr.is_managed
+        assert buf.is_managed
+        assert buf.__dlpack_device__() == (DLDeviceType.kDLCUDAManaged, 0)
 
-    view = StridedMemoryView.from_any_interface(buf, stream_ptr=-1)
-    assert view.__dlpack_device__() == (int(DLDeviceType.kDLCUDAManaged), 0)
+        view = StridedMemoryView.from_any_interface(buf, stream_ptr=-1)
+        assert view.__dlpack_device__() == (int(DLDeviceType.kDLCUDAManaged), 0)
+        buf.close()
+        device.sync()
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
 def test_managed_memory_resource_allocate_rejects_graph_builder(init_cuda):
     device = init_cuda
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     mr = None
     gb = None
     try:
@@ -1313,7 +1322,7 @@ def test_pinned_memory_resource_rejects_unsupported_host_pool(init_cuda):
 
 def test_managed_memory_resource_initialization(init_cuda):
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
 
@@ -1733,30 +1742,22 @@ def test_vmm_concurrent_grows_of_aliased_buffers_are_memory_safe(init_cuda):
     device = _vmm_device_or_skip()
     mr = _vmm_resource(device)
     nthreads = 4
-    errors = []
 
     def work(buf, i, gate):
-        try:
-            gate.wait()
-            for j in range(6):
-                mr.modify_allocation(buf, (i * 8 + j + 2) * 2 * MIB).close()
-        except BaseException as exc:  # pragma: no cover - surfaced below
-            errors.append(exc)
+        gate.wait()
+        for j in range(6):
+            mr.modify_allocation(buf, (i * 8 + j + 2) * 2 * MIB).close()
 
     with assert_no_cuda_warning():
         for _ in range(8):
             root = mr.allocate(2 * MIB)
             alias = mr.modify_allocation(root, 8 * MIB)
             gate = threading.Barrier(nthreads)
-            threads = [threading.Thread(target=work, args=(root if i % 2 else alias, i, gate)) for i in range(nthreads)]
-            for t in threads:
-                t.start()
-            for t in threads:
-                t.join(timeout=CHILD_TIMEOUT_SEC)
-            assert not any(t.is_alive() for t in threads), "a grow thread did not finish"
+            targets = [functools.partial(work, root if i % 2 else alias, i, gate) for i in range(nthreads)]
+            # A failure or timeout leaves the buffers open: a stuck thread may still use them.
+            run_in_threads(targets, barrier=gate, timeout=CHILD_TIMEOUT_SEC)
             alias.close()
             root.close()
-    assert errors == []
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -1831,6 +1832,8 @@ def test_vmm_host_modify_allocation_rejects_exportable_handle_type(init_cuda):
 def test_vmm_allocate_zero_size(init_cuda):
     """allocate(0) returns an empty buffer without a driver call; a grow of it inherits its stream."""
     device = _vmm_device_or_skip()
+    if device.compute_capability.major < 7:
+        pytest.skip("__nanosleep is only available starting Volta (sm70)")
     mr = _vmm_resource(device)
     s = device.create_stream()
     try:
@@ -1898,6 +1901,8 @@ def test_vmm_close_synchronizes_recorded_streams(init_cuda, close_input_first):
     instead of faulting.
     """
     device = _vmm_device_or_skip()
+    if device.compute_capability.major < 7:
+        pytest.skip("__nanosleep is only available starting Volta (sm70)")
     mr = _vmm_resource(device)
     sleeper = NanosleepKernel(device, sleep_duration_ms=200)
     s1 = device.create_stream()
@@ -2451,55 +2456,55 @@ def test_pinned_memory_resource_with_options(init_cuda):
 
 def test_managed_memory_resource_with_options(init_cuda):
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
 
     # Test basic pool creation
     options = ManagedMemoryResourceOptions()
-    mr = create_managed_memory_resource_or_skip(options)
-    assert mr.is_device_accessible
-    assert mr.is_host_accessible
-    assert not mr.is_ipc_enabled
+    with closing(create_managed_memory_resource_or_skip(options)) as mr:
+        assert mr.is_device_accessible
+        assert mr.is_host_accessible
+        assert not mr.is_ipc_enabled
 
-    # Test allocation and deallocation
-    buffer1 = mr.allocate(1024, stream=device.default_stream)
-    assert buffer1.handle != 0
-    assert buffer1.size == 1024
-    assert buffer1.memory_resource == mr
-    buffer1.close()
+        # Test allocation and deallocation
+        buffer1 = mr.allocate(1024, stream=device.default_stream)
+        assert buffer1.handle != 0
+        assert buffer1.size == 1024
+        assert buffer1.memory_resource == mr
+        buffer1.close()
 
-    # Test multiple allocations
-    buffer1 = mr.allocate(1024, stream=device.default_stream)
-    buffer2 = mr.allocate(2048, stream=device.default_stream)
-    assert buffer1.handle != buffer2.handle
-    assert buffer1.size == 1024
-    assert buffer2.size == 2048
-    buffer1.close()
-    buffer2.close()
+        # Test multiple allocations
+        buffer1 = mr.allocate(1024, stream=device.default_stream)
+        buffer2 = mr.allocate(2048, stream=device.default_stream)
+        assert buffer1.handle != buffer2.handle
+        assert buffer1.size == 1024
+        assert buffer2.size == 2048
+        buffer1.close()
+        buffer2.close()
 
-    # Test stream-based allocation
-    stream = device.create_stream()
-    buffer = mr.allocate(1024, stream=stream)
-    assert buffer.handle != 0
-    buffer.close(stream)
+        # Test stream-based allocation
+        stream = device.create_stream()
+        buffer = mr.allocate(1024, stream=stream)
+        assert buffer.handle != 0
+        buffer.close(stream)
 
-    # Test memory copying between buffers from same pool
-    stream = device.create_stream()
-    src_buffer = mr.allocate(64, stream=stream)
-    dst_buffer = mr.allocate(64, stream=stream)
-    src_buffer.copy_to(dst_buffer, stream=stream)
-    device.sync()
-    dst_buffer.close()
-    src_buffer.close()
-    # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
-    device.sync()
+        # Test memory copying between buffers from same pool
+        stream = device.create_stream()
+        src_buffer = mr.allocate(64, stream=stream)
+        dst_buffer = mr.allocate(64, stream=stream)
+        src_buffer.copy_to(dst_buffer, stream=stream)
+        device.sync()
+        dst_buffer.close()
+        src_buffer.close()
+        # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
+        device.sync()
 
 
 def test_managed_memory_resource_preferred_location_default(init_cuda):
     """preferred_location property returns None when no preference is set."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     device.set_current()
 
     mr = create_managed_memory_resource_or_skip()
@@ -2509,44 +2514,44 @@ def test_managed_memory_resource_preferred_location_default(init_cuda):
 def test_managed_memory_resource_preferred_location_device(init_cuda):
     """preferred_location returns ("device", ordinal) for device preference."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     device.set_current()
 
     # Legacy style
     opts = ManagedMemoryResourceOptions(preferred_location=device.device_id)
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("device", device.device_id)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("device", device.device_id)
 
     # Explicit style
     opts = ManagedMemoryResourceOptions(
         preferred_location=device.device_id,
         preferred_location_type=ManagedMemoryLocationType.DEVICE,
     )
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("device", device.device_id)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("device", device.device_id)
 
 
 def test_managed_memory_resource_preferred_location_host(init_cuda):
     """preferred_location returns ("host", None) for host preference."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     device.set_current()
 
     # Legacy style
     opts = ManagedMemoryResourceOptions(preferred_location=-1)
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("host", None)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("host", None)
 
     # Explicit style
     opts = ManagedMemoryResourceOptions(preferred_location_type="host")
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("host", None)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("host", None)
 
 
 def test_managed_memory_resource_preferred_location_host_numa(init_cuda):
     """preferred_location returns ("host_numa", id) for NUMA preference."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     device.set_current()
 
     numa_id = device.properties.host_numa_id
@@ -2555,22 +2560,22 @@ def test_managed_memory_resource_preferred_location_host_numa(init_cuda):
 
     # Auto-resolved from current device
     opts = ManagedMemoryResourceOptions(preferred_location_type="host_numa")
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("host_numa", numa_id)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("host_numa", numa_id)
 
     # Explicit NUMA node ID
     opts = ManagedMemoryResourceOptions(
         preferred_location=numa_id,
         preferred_location_type="host_numa",
     )
-    mr = create_managed_memory_resource_or_skip(opts)
-    assert mr.preferred_location == ("host_numa", numa_id)
+    with closing(create_managed_memory_resource_or_skip(opts)) as mr:
+        assert mr.preferred_location == ("host_numa", numa_id)
 
 
+@pytest.mark.skipif(BUILD_CUDA_MAJOR < 13, reason="ManagedMemoryResource requires CUDA 13.0 or later")
 def test_managed_memory_resource_preferred_location_validation(init_cuda):
     """Invalid preferred_location combinations raise errors."""
     device = Device()
-    skip_if_managed_memory_unsupported(device)
     device.set_current()
 
     # Invalid preferred_location_type
@@ -2624,12 +2629,12 @@ def test_managed_memory_resource_preferred_location_validation(init_cuda):
 
 
 @pytest.mark.thread_unsafe(reason="Uses mock.")
+@pytest.mark.skipif(BUILD_CUDA_MAJOR < 13, reason="ManagedMemoryResource requires CUDA 13.0 or later")
 def test_managed_memory_resource_host_numa_auto_resolve_failure(init_cuda):
     """host_numa with None raises RuntimeError when NUMA ID cannot be determined."""
     from unittest.mock import MagicMock, patch
 
     device = Device()
-    skip_if_managed_memory_unsupported(device)
     device.set_current()
 
     mock_dev = MagicMock()
@@ -2673,7 +2678,7 @@ def test_pinned_mempool_ipc_basic(init_cuda):
     """Test basic IPC functionality for PinnedMemoryResource."""
     device = init_cuda
 
-    skip_if_pinned_memory_unsupported(device)
+    skip_if_host_numa_pinned_memory_unsupported(device)
 
     if platform.system() == "Windows":
         pytest.skip("IPC not implemented for Windows")
@@ -2762,7 +2767,7 @@ def test_pinned_mr_numa_id_default_no_ipc(init_cuda):
 def test_pinned_mr_numa_id_default_with_ipc(init_cuda):
     """numa_id is derived from the current device when IPC is enabled."""
     device = Device()
-    skip_if_pinned_memory_unsupported(device)
+    skip_if_host_numa_pinned_memory_unsupported(device)
 
     if platform.system() == "Windows":
         pytest.skip("IPC not implemented for Windows")
@@ -2770,8 +2775,6 @@ def test_pinned_mr_numa_id_default_with_ipc(init_cuda):
         pytest.skip("Driver rejects IPC-enabled mempool creation on this platform")
 
     expected_numa_id = device.properties.host_numa_id
-    if expected_numa_id < 0:
-        pytest.skip("System does not support NUMA")
 
     mr = create_pinned_memory_resource_or_xfail(
         PinnedMemoryResourceOptions(ipc_enabled=True, max_size=POOL_SIZE), xfail_device=device
@@ -2783,11 +2786,9 @@ def test_pinned_mr_numa_id_default_with_ipc(init_cuda):
 def test_pinned_mr_numa_id_explicit(init_cuda):
     """Explicit numa_id is used regardless of ipc_enabled."""
     device = Device()
-    skip_if_pinned_memory_unsupported(device)
+    skip_if_host_numa_pinned_memory_unsupported(device)
 
     host_numa_id = device.properties.host_numa_id
-    if host_numa_id < 0:
-        pytest.skip("System does not support NUMA")
 
     mr = create_pinned_memory_resource_or_xfail(
         PinnedMemoryResourceOptions(numa_id=host_numa_id, max_size=POOL_SIZE), xfail_device=device
@@ -2822,35 +2823,39 @@ def test_pinned_mr_numa_id_negative_error(init_cuda):
         PinnedMemoryResource(PinnedMemoryResourceOptions(numa_id=-42))
 
 
-@pytest.mark.parametrize("ipc_enabled", [True, False])
+_MEMPOOL_ATTRIBUTES = [
+    ("reuse_follow_event_dependencies", bool),
+    ("reuse_allow_opportunistic", bool),
+    ("reuse_allow_internal_dependencies", bool),
+    ("release_threshold", int),
+    ("reserved_mem_current", int),
+    ("reserved_mem_high", int),
+    ("used_mem_current", int),
+    ("used_mem_high", int),
+]
+
+
 @pytest.mark.parametrize(
-    "property_name,expected_type",
+    "mr,mr_ops,property_name,expected_type,ipc_enabled",
     [
-        ("reuse_follow_event_dependencies", bool),
-        ("reuse_allow_opportunistic", bool),
-        ("reuse_allow_internal_dependencies", bool),
-        ("release_threshold", int),
-        ("reserved_mem_current", int),
-        ("reserved_mem_high", int),
-        ("used_mem_current", int),
-        ("used_mem_high", int),
+        pytest.param(mr, mr_ops, prop, kind, ipc_enabled, id=f"{name}-{prop}-{kind.__name__}-{ipc_enabled}")
+        for name, mr, mr_ops in MEMPOOL_RESOURCE_CLASSES
+        for prop, kind in _MEMPOOL_ATTRIBUTES
+        for ipc_enabled in (True, False)
+        # ManagedMemoryResource has no IPC option.
+        if mr is not ManagedMemoryResource or not ipc_enabled
     ],
 )
-def test_mempool_attributes(ipc_enabled, memory_resource_factory, property_name, expected_type):
+def test_mempool_attributes(init_cuda, mr, mr_ops, property_name, expected_type, ipc_enabled):
     """Test all properties of memory pool attributes for all memory resource types."""
-    MR, MRops = memory_resource_factory
     device = Device()
 
-    if MR is DeviceMemoryResource and not device.properties.memory_pools_supported:
+    if mr is DeviceMemoryResource and not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
-    elif MR is PinnedMemoryResource:
+    elif mr is PinnedMemoryResource:
         skip_if_pinned_memory_unsupported(device)
-    elif MR is ManagedMemoryResource:
-        skip_if_managed_memory_unsupported(device)
-
-    # ManagedMemoryResource does not support IPC
-    if MR is ManagedMemoryResource and ipc_enabled:
-        pytest.skip(f"{MR.__name__} does not support IPC")
+    elif mr is ManagedMemoryResource:
+        skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
 
@@ -2860,48 +2865,50 @@ def test_mempool_attributes(ipc_enabled, memory_resource_factory, property_name,
     if ipc_enabled and not supports_ipc_mempool(device):
         pytest.skip("Driver rejects IPC-enabled mempool creation on this platform")
 
-    if MR is DeviceMemoryResource:
-        options = MRops(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
-        mr = MR(device, options=options)
-        assert mr.is_ipc_enabled == ipc_enabled
-    elif MR is PinnedMemoryResource:
-        options = MRops(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
-        mr = MR(options)
-        assert mr.is_ipc_enabled == ipc_enabled
-    elif MR is ManagedMemoryResource:
-        options = MRops()
-        mr = create_managed_memory_resource_or_skip(options)
-        assert not mr.is_ipc_enabled
+    if mr is DeviceMemoryResource:
+        options = mr_ops(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
+        resource = mr(device, options=options)
+        assert resource.is_ipc_enabled == ipc_enabled
+    elif mr is PinnedMemoryResource:
+        options = mr_ops(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
+        resource = mr(options)
+        assert resource.is_ipc_enabled == ipc_enabled
+    elif mr is ManagedMemoryResource:
+        options = mr_ops()
+        resource = create_managed_memory_resource_or_skip(options)
+        assert not resource.is_ipc_enabled
 
-    # Get the property value
-    value = getattr(mr.attributes, property_name)
+    with closing(resource):
+        # Get the property value
+        value = getattr(resource.attributes, property_name)
 
-    # Test type
-    assert isinstance(value, expected_type), f"{property_name} should return {expected_type}, got {type(value)}"
+        # Test type
+        assert isinstance(value, expected_type), f"{property_name} should return {expected_type}, got {type(value)}"
 
-    # Test value constraints
-    if expected_type is int:
-        assert value >= 0, f"{property_name} should be non-negative"
+        # Test value constraints
+        if expected_type is int:
+            assert value >= 0, f"{property_name} should be non-negative"
 
-    # Test memory usage properties with actual allocations
-    if property_name in ["reserved_mem_current", "used_mem_current"]:
-        # Allocate some memory and check if values increase
-        initial_value = value
-        buffer = None
-        try:
-            buffer = mr.allocate(1024, stream=device.default_stream)
-            new_value = getattr(mr.attributes, property_name)
-            assert new_value >= initial_value, f"{property_name} should increase or stay same after allocation"
-        finally:
-            if buffer is not None:
-                buffer.close()
+        # Test memory usage properties with actual allocations
+        if property_name in ["reserved_mem_current", "used_mem_current"]:
+            # Allocate some memory and check if values increase
+            initial_value = value
+            buffer = None
+            try:
+                buffer = resource.allocate(1024, stream=device.default_stream)
+                new_value = getattr(resource.attributes, property_name)
+                assert new_value >= initial_value, f"{property_name} should increase or stay same after allocation"
+            finally:
+                if buffer is not None:
+                    buffer.close()
 
-    # Test high watermark properties
-    if property_name in ["reserved_mem_high", "used_mem_high"]:
-        # High watermark should never be less than current
-        current_prop = property_name.replace("_high", "_current")
-        current_value = getattr(mr.attributes, current_prop)
-        assert value >= current_value, f"{property_name} should be >= {current_prop}"
+        # Test high watermark properties
+        if property_name in ["reserved_mem_high", "used_mem_high"]:
+            # High watermark should never be less than current
+            current_prop = property_name.replace("_high", "_current")
+            current_value = getattr(resource.attributes, current_prop)
+            assert value >= current_value, f"{property_name} should be >= {current_prop}"
+        device.sync()
 
 
 def _create_owned_pool_or_skip(memory_resource_factory, device):
@@ -2913,7 +2920,7 @@ def _create_owned_pool_or_skip(memory_resource_factory, device):
     if MR is PinnedMemoryResource:
         skip_if_pinned_memory_unsupported(device)
         return MR(options=MRops(max_size=POOL_SIZE))
-    skip_if_managed_memory_unsupported(device)
+    skip_if_managed_mempool_unsupported(device)
     return create_managed_memory_resource_or_skip(options=MRops())
 
 
@@ -3156,7 +3163,7 @@ def test_mempool_attributes_repr(memory_resource_factory):
     elif MR is PinnedMemoryResource:
         skip_if_pinned_memory_unsupported(device)
     elif MR is ManagedMemoryResource:
-        skip_if_managed_memory_unsupported(device)
+        skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
 
@@ -3167,16 +3174,18 @@ def test_mempool_attributes_repr(memory_resource_factory):
     elif MR is ManagedMemoryResource:
         mr = create_managed_memory_resource_or_skip(options=ManagedMemoryResourceOptions())
 
-    buffer1 = mr.allocate(64, stream=device.default_stream)
-    buffer2 = mr.allocate(64, stream=device.default_stream)
-    buffer1.close()
-    assert re.match(
-        r".*Attributes\(release_threshold=\d+, reserved_mem_current=\d+, reserved_mem_high=\d+, "
-        r"reuse_allow_internal_dependencies=(True|False), reuse_allow_opportunistic=(True|False), "
-        r"reuse_follow_event_dependencies=(True|False), used_mem_current=\d+, used_mem_high=\d+\)",
-        str(mr.attributes),
-    )
-    buffer2.close()
+    with closing(mr):
+        buffer1 = mr.allocate(64, stream=device.default_stream)
+        buffer2 = mr.allocate(64, stream=device.default_stream)
+        buffer1.close()
+        assert re.match(
+            r".*Attributes\(release_threshold=\d+, reserved_mem_current=\d+, reserved_mem_high=\d+, "
+            r"reuse_allow_internal_dependencies=(True|False), reuse_allow_opportunistic=(True|False), "
+            r"reuse_follow_event_dependencies=(True|False), used_mem_current=\d+, used_mem_high=\d+\)",
+            str(mr.attributes),
+        )
+        buffer2.close()
+        device.sync()
 
 
 def test_mempool_attributes_ownership(memory_resource_factory):
@@ -3189,7 +3198,7 @@ def test_mempool_attributes_ownership(memory_resource_factory):
     elif MR is PinnedMemoryResource:
         skip_if_pinned_memory_unsupported(device)
     elif MR is ManagedMemoryResource:
-        skip_if_managed_memory_unsupported(device)
+        skip_if_managed_mempool_unsupported(device)
 
     # Skip if IPC mempool is not supported on this platform/device (only relevant for DeviceMemoryResource)
     if MR is DeviceMemoryResource and not supports_ipc_mempool(device):
@@ -3272,17 +3281,20 @@ def test_memory_resource_alloc_zero_bytes(init_cuda, memory_resource_factory):
         skip_if_pinned_memory_unsupported(device)
         mr = create_pinned_memory_resource_or_xfail(xfail_device=device)
     elif MR is ManagedMemoryResource:
-        skip_if_managed_memory_unsupported(device)
+        skip_if_managed_mempool_unsupported(device)
         mr = create_managed_memory_resource_or_skip(MROps(preferred_location=device.device_id))
     else:
         assert MR is DeviceMemoryResource
         mr = MR(device)
 
-    buffer = mr.allocate(0, stream=device.default_stream)
-    device.sync()
-    assert buffer.handle >= 0
-    assert buffer.size == 0
-    assert buffer.device_id == mr.device_id
+    with closing(mr):
+        buffer = mr.allocate(0, stream=device.default_stream)
+        device.sync()
+        assert buffer.handle >= 0
+        assert buffer.size == 0
+        assert buffer.device_id == mr.device_id
+        buffer.close()
+        device.sync()
 
 
 def test_strided_memory_view_not_in_top_level_namespace():
@@ -3754,3 +3766,29 @@ def test_dmr_ipc_enabled_unsupported_raises(mempool_device):
     with pytest.raises(RuntimeError, match="IPC is not available"):
         # uncapped-pool-ok: IPC support is checked before the pool is created
         DeviceMemoryResource(mempool_device, DeviceMemoryResourceOptions(ipc_enabled=True))
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+@pytest.mark.parametrize("null_pointer", [None, 0])
+def test_vmm_deallocate_empty_range_preserves_live_allocation(init_cuda, null_pointer):
+    """Deallocating a null pointer leaves a live VMM allocation usable."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device)
+    with mr.allocate(32) as buf:
+        _vmm_fill(buf, 0x4D, size=32)
+        mr.deallocate(null_pointer, 32, stream=device.default_stream)
+        assert _vmm_read(buf, 0, 32) == b"\x4d" * 32
+        _vmm_fill(buf, 0x6B, size=32)
+        assert _vmm_read(buf, 0, 32) == b"\x6b" * 32
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+@pytest.mark.parametrize("location", ["device", "host"])
+def test_vmm_repr_reports_device_binding(init_cuda, location):
+    """A VMM resource repr reports its device binding, including unbound host resources."""
+    device = _vmm_device_or_skip()
+    mr = _vmm_resource(device, location_type=location, handle_type=None)
+    expected_device = device if location == "device" else None
+    assert mr.device == expected_device
+    assert "VirtualMemoryResource" in repr(mr)
+    assert f"device={expected_device}" in repr(mr)

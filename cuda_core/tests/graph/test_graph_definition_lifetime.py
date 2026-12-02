@@ -14,6 +14,7 @@ from contextlib import closing
 import pytest
 from cuda_python_test_helpers.subprocess_runner import run_python_snippet
 from helpers.graph_kernels import compile_common_kernels
+from helpers.latch import HostCallbackLatch, released_on_exit
 from helpers.memory import VMM_HANDLE_TYPE, skip_if_managed_mempool_unsupported, skip_if_mempool_unsupported
 from helpers.misc import try_create_condition
 
@@ -899,7 +900,7 @@ def test_inflight_launch_retains_attachments_until_completion(init_cuda, make_mr
     outlives ``buf.close()`` until the launch completes and the graph is gone.
     For a virtual memory buffer that release also unmaps the range.
     """
-    from cuda.core._utils._weak_handles import weak_handle
+    from cuda.core._utils._testing import weak_handle
 
     dev = Device()
     mr = make_mr(dev)
@@ -907,26 +908,18 @@ def test_inflight_launch_retains_attachments_until_completion(init_cuda, make_mr
     dev.default_stream.sync()
     dptr = int(buf.handle)
     allocation_weak = weak_handle(buf)
-    callback_started = threading.Event()
-    release_callback = threading.Event()
-
-    def blocking_callback():
-        callback_started.set()
-        assert release_callback.wait(timeout=_FINALIZE_TIMEOUT)
+    # The close() during the launch is under test, so hold it on the host.
+    hold = HostCallbackLatch(timeout_sec=_FINALIZE_TIMEOUT)
 
     graph_def = GraphDefinition()
     copy_node = graph_def.memcpy(dptr, dptr + 4, 4, dst_owner=buf, src_owner=buf)
-    callback_node = copy_node.callback(blocking_callback)
+    callback_node = copy_node.callback(hold)
     graph = graph_def.instantiate()
 
     buf.close()
-    del buf, blocking_callback, callback_node, copy_node, graph_def
+    del buf, callback_node, copy_node, graph_def
     gc.collect()
     assert allocation_weak
-
-    stream = dev.create_stream()
-    graph.launch(stream)
-    assert callback_started.wait(timeout=_FINALIZE_TIMEOUT)
 
     close_started = threading.Event()
     close_errors = []
@@ -939,15 +932,20 @@ def test_inflight_launch_retains_attachments_until_completion(init_cuda, make_mr
             close_errors.append(exc)
 
     close_thread = threading.Thread(target=close_graph, args=(graph,))
-    close_thread.start()
-    assert close_started.wait(timeout=_FINALIZE_TIMEOUT)
+    stream = dev.create_stream()
+    graph.launch(stream)
     try:
-        time.sleep(0.05)
-        assert allocation_weak
+        with released_on_exit(hold, stream):
+            assert hold.started.wait(timeout=_FINALIZE_TIMEOUT)
+            close_thread.start()
+            assert close_started.wait(timeout=_FINALIZE_TIMEOUT)
+            # close() must return while the launch is still held; the held launch keeps the allocation alive
+            close_thread.join(timeout=_FINALIZE_TIMEOUT)
+            assert not close_thread.is_alive()
+            assert allocation_weak
     finally:
-        release_callback.set()
-        stream.sync()
-        close_thread.join(timeout=_FINALIZE_TIMEOUT)
+        if close_thread.ident is not None:
+            close_thread.join(timeout=_FINALIZE_TIMEOUT)
 
     assert not close_thread.is_alive()
     assert close_errors == []
@@ -963,7 +961,7 @@ def test_memcpy_node_retains_vmm_range_across_grow(init_cuda):
     buffer creates an alias; closing both buffers leaves the node as the last
     owner, so the range stays mapped until the graph that retains it is gone.
     """
-    from cuda.core._utils._weak_handles import weak_handle
+    from cuda.core._utils._testing import weak_handle
 
     dev = Device()
     mr = _virtual_memory_resource(dev)
@@ -1612,12 +1610,12 @@ def test_memcpy_buffer_allocations_released_after_graph_destroyed(init_cuda):
     """Destroying the graph frees both memcpy operand allocations.
 
     Each operand's device-pointer handle is observed via a weak handle
-    (see ``cuda.core._utils._weak_handles``), so release is checked at the
+    (see ``cuda.core._utils._testing``), so release is checked at the
     reference-count level rather than through a driver side effect. With both
     Buffer wrappers closed, the node attachment is the only remaining owner;
     destroying the graph releases it and the weak handles expire.
     """
-    from cuda.core._utils._weak_handles import weak_handle
+    from cuda.core._utils._testing import weak_handle
 
     skip_if_mempool_unsupported()
     dev = Device()

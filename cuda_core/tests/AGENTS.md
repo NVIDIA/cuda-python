@@ -1,278 +1,114 @@
 # cuda.core test suite
 
 Package-wide conventions live in `../AGENTS.md`; repository-wide ones in
-`../../AGENTS.md`. This file covers conventions specific to the tests.
+`../../AGENTS.md`. This file covers conventions specific to the tests. Each
+section below is a summary; read the linked file in `../docs/agents/` before
+working in that area.
 
 ## Never create an uncapped memory pool
 
-A memory pool created without `max_size` reserves virtual address space similar
-in size to the installed physical device memory regardless of what the test
-actually allocates. The reservation is charged to the process address space
-even though it is not backed by physical memory, and it is not returned until
-the pool is destroyed *and* the stream-ordered frees of its outstanding
-allocations retire. The whole suite shares one process and one device, so these
-reservations accumulate across tests.
+Every owned pool reserves address space for the whole (single-process) run
+until it is destroyed. When a test needs its own pool, cap it:
+`DeviceMemoryResourceOptions(max_size=POOL_SIZE)` with `POOL_SIZE` from
+`helpers.constants`. `ci/tools/check_mempool_hygiene.py` enforces this.
 
-When a test needs its own pool, use the suite-wide cap from
-`helpers/constants.py`:
+- `DeviceMemoryResource(dev)` with no options wraps the default pool and is
+  free. Passing *any* options object, even an empty one, creates a new pool.
+  Do not add `max_size` to a call that passes no options.
+- A test that also uses the graph memory pool should prefer a capped owned
+  pool over the default-pool wrapper. Managed pools cannot be capped and are
+  exempt.
+- Annotate a deliberate exemption with `# uncapped-pool-ok: <reason>`.
 
-```python
-from helpers.constants import POOL_SIZE
-
-mr = DeviceMemoryResource(dev, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
-```
-
-`helpers/constants.py` re-exports `POOL_SIZE` from
-`cuda_python_test_helpers.memory`, where the `cuda.bindings` tests import it
-too. Use a larger value only if a test genuinely requires it, and prefer adding
-a shared constant over redefining one per module.
-
-### Passing no options is different from passing empty options
-
-`DeviceMemoryResource(dev)` with no options does **not** create a pool. It
-wraps the device's existing default mempool (`_mempool_owned` is false) and
-costs no additional address space. Passing *any* options object creates a new
-owned pool, and a new pool without `max_size` is uncapped:
-
-```python
-DeviceMemoryResource(dev)  # wraps default pool, free
-DeviceMemoryResource(dev, DeviceMemoryResourceOptions())  # NEW uncapped pool, expensive
-DeviceMemoryResource(dev, {"ipc_enabled": True})  # NEW uncapped pool, expensive
-```
-
-Do not add `max_size` to a call that currently passes no options: that
-converts a free default-pool wrapper into a new pool and makes things worse.
-
-### Managed pools are exempt
-
-`cuMemPoolCreate` requires `CUmemPoolProps.maxSize` to be zero for managed
-pools, so `ManagedMemoryResourceOptions` has no `max_size` option. Managed
-pools cannot be right-sized and are not checked.
-
-### Document exemptions
-
-When a call is deliberately exempt -- most often because it sits inside
-`pytest.raises` and no pool is ever created -- annotate it:
-
-```python
-with pytest.raises(RuntimeError, match="IPC is not available"):
-    # uncapped-pool-ok: raises before the pool is created
-    DeviceMemoryResource(mempool_device, DeviceMemoryResourceOptions(ipc_enabled=True))
-```
+Details and examples: `../docs/agents/testing-memory-pools.md`.
 
 ## Release resources at test boundaries
 
-The `init_cuda` fixture in `conftest.py` runs `gc.collect()` and
-`cuCtxSynchronize()` before popping the context. The collect runs only when the
-count of live owned driver resources (owned memory pools or VA reservations,
-tracked in the C++ layer) has changed since setup, so do not rely on it as a
-substitute for cleaning up explicitly: prefer context managers for resources
-whose lifetime fits a single scope, and keep pool lifetimes inside the test
-that creates them. The collected items and imported modules are frozen after
-collection, so the collect covers only objects created during the run.
-
-An owned memory pool or VA reservation that outlives a test without `init_cuda`
-makes the next `init_cuda` test fail with `UnreleasedMemoryResourceWarning`, and
-an `init_cuda` test that releases one created before it started fails with
-`BaselineMemoryResourceReleasedWarning` (both escalated to errors in
-`pytest.ini`). Other resources -- wrappers of the device default pool,
-`MemoryResource` subclasses that hold no pool, and their buffers -- are not
-counted, so leaking one goes undetected. Release what you construct regardless,
-and request `init_cuda` in any test that constructs a memory resource (see
-"Tests that touch CUDA must establish their own context").
-
-## Shared test support
-
-See also: https://docs.pytest.org/en/stable/reference/fixtures.html#conftest-py-sharing-fixtures-across-multiple-files
-
-Follow these rules when adding or moving shared test code:
-
-- Never import from a `conftest.py`.
-- Put suite-wide fixtures and pytest hooks in `tests/conftest.py`. Put fixtures
-  needed only by one test subtree in that subtree's nearest `conftest.py`.
-- Put a pytest hook in a nested `conftest.py` only if pytest supports that hook
-  there. If the hook receives suite-wide data, explicitly limit its effects to
-  the intended subtree.
-- Code used only to implement fixtures or hooks may remain in the same
-  `conftest.py`. Put functions and constants imported by test modules in
-  `tests/helpers/` instead.
-- Import helpers explicitly from the test root, for example:
-  `from helpers.memory import create_managed_memory_resource_or_skip`.
-- Reuse `run_child` and `noop` from `helpers.child_processes` for synchronous
-  child-process tests. The runner applies the sanitizer-aware timeout, kills
-  surviving children before asserting success, and closes process handles.
-  Before measuring file-descriptor counts around spawned processes, call
-  `warmup_multiprocessing` from the same module to start the persistent
-  resource-tracker pipe outside the baseline. Keep explicit process management
-  when the test needs to communicate with a running child or inspect its lifetime;
-  use `kill_subprocesses` before assertions and `track_child_processes` for
-  fixture cleanup so a stuck child cannot block IPC resource teardown.
-- Use the skip guards in `helpers/memory.py` instead of per-module copies:
-  `skip_if_mempool_unsupported`, `skip_if_managed_mempool_unsupported` (a
-  property check only; it never constructs a managed resource), and
-  `is_pool_resource` to tell pool-backed resources from VMM ones.
-- Search `tests/helpers/` and `cuda_python_test_helpers/` for prior art
-  before adding a new helper; consolidate duplicates across
-
-  packages into `cuda_python_test_helpers` (both `cuda_core` and
-  `cuda-bindings` test environments already depend on it).
-- Fixtures in a nested `conftest.py` are available to tests in its directory
-  and descendants; fixtures from applicable parent `conftest.py` files remain
-  available.
-- Do not add `__init__.py` solely because a test directory contains a
-  `conftest.py`.
-- In directories without `__init__.py`, keep test-module basenames unique
-  within this test suite.
-
-## Skip only real setup failures
-
-`pytest.skip(reason)` records the test as SKIPPED with `reason` in the
-report. A helper that wraps `yield` in `except Exception: pytest.skip(...)`
-therefore records every test-body failure as a skip — a real regression, a
-`TypeError`, an `AttributeError` all become "SKIPPED: <reason>" instead of
-"FAILED", and the suite goes green regardless of whether the code under
-test works.
-
-Catch only the specific exception that legitimately means "not available",
-and only around the setup call — never around `yield`:
-
-```python
-@contextlib.contextmanager
-def _gl_context():
-    try:
-        win, tex_id = _setup_gl_texture()  # setup only
-    except (pyglet.NoSuchConfigException, GLContextError) as e:
-        pytest.skip(f"GL unavailable: {e}")
-    try:
-        yield tex_id  # body exceptions propagate
-    finally:
-        _cleanup(win, tex_id)
-```
-
-The exception names in the example are illustrative — `GLContextError`
-is not a real pyglet class. Match real pyglet exception names by type, or
-use the shared `is_gl_context_unavailable` helper in
-`cuda_python_test_helpers.graphics`.
-
-`GLException` is pyglet's generic GL-error class, raised after any GL call that reports an error
-(`GL_INVALID_ENUM`, etc.). Do **not** include it in the "GL unavailable" set — it hides real bugs in GL allocation code as skips.
-
-Platform-specific "library not loadable" manifestations (genuine "GL unavailable"):
-
-- Linux without libGL/libEGL: `ImportError('Library "GL" not found.')` / `ImportError('Library "EGL" not found.')` from `pyglet/lib.py`.
-- Windows without opengl32.dll: `FileNotFoundError` from `ctypes.windll.opengl32`; on Python 3.12+ `ctypes.LibraryLoader` re-raises `AttributeError("opengl32")`.
-
-When a CUDA call's error means "feature refused by this driver" (e.g.
-`CUDA_ERROR_OPERATING_SYSTEM` for CUDA-GL interop on WSL), skip at the call
-site with a narrow catch on the specific error, not inside the GL helper —
-see `_register_gl_buffer` / `_register_gl_image` in `tests/test_graphics.py`.
-
-## `importorskip` is for optional dependencies only
-
-`pytest.importorskip("X")` is correct when `X` is genuinely optional
-(platform-gated binding, parametrized "test each available module"). It is
-dead code when `X` is a declared test or runtime dependency: the skip then
-fires only when the environment is broken, which is the case you want to fail
-loudly, not hide. Use a bare top-level `import` for declared deps.
-
-Before adding `importorskip`, check `cuda_core/pyproject.toml`'s `test`
-and `test-cu*` groups and `cuda_core`'s `dependencies`. If the target is
-listed, import it directly.
-
-## Capability probes must not swallow real bugs
-
-A probe function that answers "is feature X available?" by catching
-`Exception` and returning `False` will report "not available" even when the
-probed API failed for a real, unexpected reason — silently enabling a skip
-that hides the bug. Catch only the exception that genuinely means "not
-available", and split the checks so each catch is narrow:
-
-```python
-def _is_nvfatbin_available():
-    from cuda.bindings._internal.utils import FunctionNotFoundError
-    from cuda.pathfinder import DynamicLibNotFoundError
-
-    try:
-        from cuda.bindings import nvfatbin
-    except ImportError:
-        return False
-    try:
-        nvfatbin.version()
-    except (DynamicLibNotFoundError, FunctionNotFoundError):
-        # libnvfatbin not loadable, or nvFatbinVersion symbol missing.
-        return False
-    return True
-```
-
-Catch only the exceptions that mean "not installed / not loadable".
-A genuine API-status failure (e.g. `nvfatbin.nvFatbinError` from a
-successfully loaded library) must propagate so a real bug is not hidden
-as "unavailable".
-
-For a probe that calls a CUDA API returning a `CUresult`, let `handle_return`
-raise on any non-success result and classify only a successful bitmask
-lacking the documented bit as `False`; other failures propagate so a real driver bug is not hidden as "unsupported":
-
-```python
-@functools.cache
-def supports_ipc_mempool(device_id):
-    from cuda.bindings import driver
-
-    handle_return(driver.cuInit(0))
-    dev_id = int(getattr(device_id, "device_id", device_id))
-    attr = driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_MEMPOOL_SUPPORTED_HANDLE_TYPES
-    mask = handle_return(driver.cuDeviceGetAttribute(attr, dev_id))
-    posix_fd = driver.CUmemAllocationHandleType.CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR
-    return (int(mask) & int(posix_fd)) != 0
-```
-
-Do not catch `ImportError` for a hard runtime dependency (e.g.
-`cuda.bindings` for `cuda.core`) — that is a broken environment and should
-surface at collection time.
-
-## Clean up partial setup on failure
-
-If a setup step allocates a resource (GL object, window, file handle) and a later
-step fails, clean up the partial resource before re-raising so it does not
-leak. Wrap the allocation in `try/except` and delete the generated object in
-the `except` before re-raising:
-
-```python
-def _allocate_gl_buffer(win, nbytes):
-    from pyglet.gl import gl as _gl
-
-    buf_id = _gl.GLuint(0)
-    try:
-        _gl.glGenBuffers(1, ctypes.byref(buf_id))
-        _gl.glBindBuffer(_gl.GL_ARRAY_BUFFER, buf_id.value)
-        _gl.glBufferData(_gl.GL_ARRAY_BUFFER, nbytes, None, _gl.GL_DYNAMIC_DRAW)
-        return buf_id
-    except Exception:
-        if buf_id.value:
-            with contextlib.suppress(Exception):
-                _gl.glDeleteBuffers(1, ctypes.byref(buf_id))
-        raise
-```
-
-Initialize handles to `None` before the protected region so the `finally`
-cleanup does not `NameError` when allocation raises before returning a handle.
+Release what a test constructs inside that test, preferably with context
+managers; do not rely on the `gc.collect()` in the `init_cuda` fixture. An
+owned pool or VA reservation that outlives its test fails the next `init_cuda`
+test with `UnreleasedMemoryResourceWarning`; releasing one created before the
+test started fails with `BaselineMemoryResourceReleasedWarning`. Leaks of
+default-pool wrappers and their buffers go undetected, so release them anyway.
+Request `init_cuda` in any test that constructs a memory resource; it also
+checks resource lifetimes. Details: `../docs/agents/testing-memory-pools.md`.
 
 ## Tests that touch CUDA must establish their own context
 
-The `init_cuda` fixture pops the CUDA context on teardown, so a test
-that calls a CUDA API without `init_cuda` (or an explicit
-`Device.set_current()`) inherits whatever context the previous test happened
-to leave current on the thread — possibly none. With `pytest-randomly` that
-makes the pass/fail outcome depend on test order, so it moves seed to seed and
-looks like flakiness. Request `init_cuda` for any test that calls into the
-driver, or set up and tear down a context yourself. Allocating through
+`init_cuda` pops the context on teardown, so a test that calls the driver
+without `init_cuda` (or its own `Device.set_current()`) inherits whatever the
+previous test left current. Under `pytest-randomly` that looks like flakiness.
+A test that manages its own context must tear it down. Allocating through
 `device.memory_resource` or `Device.allocate`, or constructing any memory
 resource, counts as touching CUDA and requires `init_cuda`.
 
+## Shared test support
+
+- Never import from a `conftest.py`. Suite-wide fixtures and hooks go in
+  `tests/conftest.py`; fixtures for one subtree go in its nearest
+  `conftest.py`. A hook in a nested `conftest.py` must be one pytest supports
+  there and must limit its effects to that subtree.
+- Functions and constants imported by test modules go in `tests/helpers/`;
+  import them from the test root (`from helpers.memory import ...`).
+- Search `tests/helpers/` and `cuda_python_test_helpers/` before adding a
+  helper; move helpers shared with `cuda-bindings` into
+  `cuda_python_test_helpers`.
+- Child processes: use `run_child`/`noop` from `helpers.child_processes`; call
+  `warmup_multiprocessing` before measuring file descriptors; with manual
+  process management use `kill_subprocesses` before assertions and
+  `track_child_processes` for fixture cleanup.
+- Threads: use `run_in_threads` from `helpers.misc`, never hand-written
+  start/join loops (a failing thread would otherwise not fail the test).
+- Stream delays and holds: use `NanosleepKernel` from
+  `helpers.nanosleep_kernel`, and `hold_stream`, `HostCallbackLatch`, and
+  `released_on_exit` from `helpers.latch`.
+- Skip guards: use those in `helpers/memory.py` (`skip_if_mempool_unsupported`,
+  `skip_if_managed_mempool_unsupported`,
+  `skip_if_managed_allocation_unsupported`, `is_pool_resource`) instead of
+  per-module copies.
+- Do not add `__init__.py` just because a directory has a `conftest.py`. In
+  directories without `__init__.py`, keep test-module basenames unique in the
+  suite.
+
+## Keep test hooks out of production code
+
+No `*_for_testing` functions, test-only globals or thread-locals, test-only
+parameters or branches, or test-only `extern` declarations in `cuda/core/`.
+Instead, in this order: drive the path through the public API; pass an object
+the code calls back into; use `cuda/core/_utils/_testing.pyx`; or wrap a driver
+function there. Ask in review before adding a hook.
+Details: `../docs/agents/testing-hooks.md`.
+
+## Skips and capability probes must not hide failures
+
+- Catch only the specific "not available" exception, and only around setup,
+  never around `yield`. Never treat pyglet's `GLException` as "unavailable".
+- Use `pytest.importorskip` only for genuinely optional dependencies, not for
+  anything in `cuda_core/pyproject.toml`'s dependencies or test groups.
+- A capability probe catches only "not installed / not loadable" errors; let
+  `handle_return` raise on any other driver status.
+- If setup allocates a resource and a later step fails, release it before
+  re-raising.
+
+Details and examples: `../docs/agents/testing-skips-and-probes.md`.
+
+## Check stream ordering on the device, after completion
+
+- Do not judge whether device work is blocked, pending, or ordered from the
+  host while it runs: `Event.is_done` reports a never-recorded event as done,
+  host callbacks may or may not run one at a time, host driver calls can wait
+  for held work, and a sleep proves nothing.
+- Delay with `NanosleepKernel`, synchronize, then compare timing-enabled event
+  timestamps or values the kernels wrote.
+- To hold a stream from the host, use `hold_stream`, or `HostCallbackLatch`
+  with `released_on_exit`; create objects before the hold.
+- Break the ordering or revert the fix and confirm the test fails.
+
+Details and examples: `../docs/agents/testing-stream-ordering.md`.
+
 ## Assert on behavior, not implementation
 
-Pin on observable behavior the contract guarantees — return values, raised
+Pin on observable behavior the contract guarantees: return values, raised
 exception types, public state transitions. Avoid asserting on internal
 call counts, private helper invocation order, or error message substrings
-that are not part of the contract. A refactor that preserves behavior but
-changes internals should not break the test.
+that are not part of the contract.

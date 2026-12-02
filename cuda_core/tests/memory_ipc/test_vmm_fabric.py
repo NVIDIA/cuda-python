@@ -15,7 +15,7 @@ from helpers.child_processes import child_timeout_sec, kill_subprocesses, warmup
 
 from cuda.bindings import driver
 from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
-from cuda.core._device import _device_from_uuid
+from cuda.core._device import _device_from_uuid, _set_device_attribute_for_testing
 from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError, handle_return
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
@@ -113,6 +113,7 @@ def _round_trip(mode, owner_uuid, payload):
         return result
 
 
+# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_export_shape(vmm_fabric_device):
     device = vmm_fabric_device
@@ -173,6 +174,7 @@ def test_descriptor_pickle_and_validation():
             descriptor.from_handles(handles, sizes, size=size)
 
 
+# This test is not currently run in any CI job
 @pytest.mark.parametrize("mode", ["queue", "pipe", "argument", "pool"])
 @pytest.mark.parametrize("send_buffer", [False, True], ids=["descriptor", "buffer"])
 @pytest.mark.thread_unsafe(reason="counts process-global file descriptors")
@@ -192,6 +194,7 @@ def test_cross_process(vmm_fabric_device, mode, send_buffer):
         assert len(os.listdir("/proc/self/fd")) == before
 
 
+# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_second_gpu_and_wrong_owner(vmm_fabric_device_x2):
     owner, peer = vmm_fabric_device_x2
@@ -236,6 +239,7 @@ def test_handle_type_mismatch(vmm_ipc_device):
 
 
 # Fixed patterns: a random first byte of 0x01 would read as the driver's own handle type and take another error path.
+# This test is not currently run in any CI job
 @pytest.mark.parametrize("handle", [bytes(64), b"\xff" * 64], ids=["zero", "ones"])
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_garbage(vmm_fabric_device, handle):
@@ -248,6 +252,7 @@ def test_garbage(vmm_fabric_device, handle):
         _check_import_error(info.value)
 
 
+# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_stale_descriptor(vmm_fabric_device):
     device = vmm_fabric_device
@@ -259,6 +264,7 @@ def test_stale_descriptor(vmm_fabric_device):
     _check_import_error(info.value)
 
 
+# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_reexport_imported_derivatives(vmm_fabric_device):
     device = vmm_fabric_device
@@ -276,6 +282,7 @@ def test_reexport_imported_derivatives(vmm_fabric_device):
                 pickle.dumps(imported)
 
 
+# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_buffer_pickle(vmm_fabric_device):
     device = vmm_fabric_device
@@ -303,6 +310,7 @@ def _child_stale_queue(queue, ready, outgoing):
     outgoing.close()
 
 
+# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_queued_buffer_does_not_pin(vmm_fabric_device):
     device = vmm_fabric_device
@@ -345,17 +353,20 @@ def test_queued_buffer_does_not_pin(vmm_fabric_device):
 @pytest.mark.skipif(IS_WINDOWS or IS_WSL, reason="Fabric IPC requires Linux")
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_unsupported_fabric_construction(init_cuda):
-    unsupported = [
-        device
-        for device in Device.get_all_devices()
-        if device.properties.virtual_memory_management_supported and not device.properties.handle_type_fabric_supported
-    ]
-    if not unsupported:
-        pytest.skip("No visible VMM device without fabric handle support")
-    for device in unsupported:
+    # Every CI GPU supports fabric handles, so fake a device without them.
+    # Only the attribute value is faked; the constructor's check and error run.
+    device = Device()
+    if not device.properties.virtual_memory_management_supported:
+        pytest.skip("Device does not support virtual memory management")
+    fabric_supported = driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HANDLE_TYPE_FABRIC_SUPPORTED
+    _set_device_attribute_for_testing(device, fabric_supported, 0)
+    try:
+        assert not device.properties.handle_type_fabric_supported
         with pytest.raises(RuntimeError) as info:
             _resource(device)
-        message = str(info.value)
-        assert "NVLink fabric" in message
-        assert "accessible IMEX channel (/dev/nvidia-caps-imex-channels/channel*)" in message
-        assert f"device {device.device_id} reports no fabric handle support" in message
+    finally:
+        _set_device_attribute_for_testing(device, fabric_supported, None)
+    message = str(info.value)
+    assert "NVLink fabric" in message
+    assert "accessible IMEX channel (/dev/nvidia-caps-imex-channels/channel*)" in message
+    assert f"device {device.device_id} reports no fabric handle support" in message

@@ -27,6 +27,7 @@
 
 from cpython.object cimport PyObject
 from libc.stddef cimport size_t
+from libcpp cimport bool as cpp_bool
 
 from cuda.bindings cimport cydriver
 from cuda.bindings cimport cynvrtc
@@ -57,15 +58,9 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
         const char* operation, long code) noexcept nogil
     void attach_rollback_failure "cuda_core::rt::attach_rollback_failure" (
         const char* operation, cydriver.CUresult status, const char* detail) noexcept nogil
-    # Alias for calls made from this module: calling the pxd-declared name here
-    # would make Cython emit a conflicting static prototype for it.
-    void _attach_rollback_failure_local "cuda_core::rt::attach_rollback_failure" (
-        const char* operation, cydriver.CUresult status, const char* detail) noexcept nogil
     const char* take_last_error_detail "cuda_core::rt::take_last_error_detail" (
         cydriver.CUresult status) noexcept nogil
     void clear_last_error_detail "cuda_core::rt::clear_last_error_detail" () noexcept nogil
-    void set_context_restore_fault_for_testing "cuda_core::rt::set_context_restore_fault_for_testing" (
-        cydriver.CUresult status) noexcept nogil
 
     # Context handles
     ContextHandle create_context_handle_ref "cuda_core::rt::create_context_handle_ref" (
@@ -126,11 +121,11 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
         const cydriver.CUipcEventHandle& ipc_handle, bint is_blocking_sync) except+ nogil
 
     # Event metadata getters
-    bint get_event_timing_enabled "cuda_core::rt::get_event_timing_enabled" (
+    cpp_bool get_event_timing_enabled "cuda_core::rt::get_event_timing_enabled" (
         const EventHandle& h) noexcept nogil
-    bint get_event_is_blocking_sync "cuda_core::rt::get_event_is_blocking_sync" (
+    cpp_bool get_event_is_blocking_sync "cuda_core::rt::get_event_is_blocking_sync" (
         const EventHandle& h) noexcept nogil
-    bint get_event_ipc_enabled "cuda_core::rt::get_event_ipc_enabled" (
+    cpp_bool get_event_ipc_enabled "cuda_core::rt::get_event_ipc_enabled" (
         const EventHandle& h) noexcept nogil
     int get_event_device_id "cuda_core::rt::get_event_device_id" (
         const EventHandle& h) noexcept nogil
@@ -183,7 +178,7 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
         const cydriver.CUmemAccessDesc* descs, size_t count) except+ nogil
     size_t mem_allocation_size "cuda_core::rt::mem_allocation_size" (
         const MemAllocationHandle& h) noexcept nogil
-    bint mem_allocation_is_imported "cuda_core::rt::mem_allocation_is_imported" (
+    cpp_bool mem_allocation_is_imported "cuda_core::rt::mem_allocation_is_imported" (
         const MemAllocationHandle& h) noexcept nogil
     MemAllocationHandle import_mem_allocation_handle "cuda_core::rt::import_mem_allocation_handle" (
         void* os_handle, cydriver.CUmemAllocationHandleType handle_type, size_t size,
@@ -345,24 +340,3 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
 
 
 initialize_deferred_cleanup()
-
-
-def _set_context_restore_fault_for_testing(int status):
-    """Make the next context restoration on this thread fail with ``status``.
-
-    Test hook for the context save/restore paths in the handle layer. The
-    injected failure leaves the target context current, exactly as a failing
-    ``cuCtxSetCurrent`` would, so callers must restore the context themselves.
-    """
-    set_context_restore_fault_for_testing(<cydriver.CUresult>status)
-
-
-def _attach_rollback_failure_for_testing(int status):
-    """Attach a failed CUDA call to the exception being handled, or report it.
-
-    Test hook for ``attach_rollback_failure()``. Called inside an ``except``
-    block it adds a note to the exception being handled (Python 3.11+); anywhere
-    else it emits a ``CUDAWarning``.
-    """
-    _attach_rollback_failure_local(
-        b"cuTestOperation", <cydriver.CUresult>status, b"failed while testing")

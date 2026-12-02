@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+cimport cython
 from cuda.bindings cimport cydriver
 from cuda.core._memory._buffer cimport Buffer
 from cuda.core._memory._memory_pool cimport (
@@ -22,9 +23,12 @@ from cuda.core._utils.cuda_utils cimport (
     check_or_create_options,
     HANDLE_RETURN,
 )
+from libc.limits cimport INT_MAX
+from libcpp.vector cimport vector
 
 from dataclasses import dataclass
 import multiprocessing
+import operator
 import platform  # no-cython-lint
 import uuid
 
@@ -102,11 +106,14 @@ cdef class PinnedMemoryResource(_MemPool):
     :class:`LegacyPinnedMemoryResource`.
 
     The driver makes a host memory pool accessible only from the host by
-    default, so the resource grants the device that is current when it is
-    created read and write access to the pool. Kernels on other devices cannot
-    access its buffers. Without options, the grant applies to the driver's
-    current pool, which the whole process shares. Construction without options
-    does not affect a CUDA graph capture in progress on any thread.
+    default, so the resource grants read and write access to the pool to every
+    device that supports this kind of host memory pool (host NUMA memory pools
+    if the pool is placed on a NUMA node), as ``cudaMallocHost`` does. Access
+    is per process, so a resource imported with :meth:`from_allocation_handle`,
+    including by unpickling, makes the same grant in the importing process.
+    Without options, the grant applies to the driver's current pool, which the
+    whole process shares. Construction without options does not affect a CUDA
+    graph capture in progress on any thread.
 
     To create an IPC-Enabled memory resource (MR) that is capable of sharing
     allocations between processes, specify ``ipc_enabled=True`` in the initializer
@@ -150,7 +157,7 @@ cdef class PinnedMemoryResource(_MemPool):
             raise TypeError("Cannot allocate from a mapped IPC-enabled memory resource")
         cdef Stream s = Stream_accept(stream)
         device = s.device
-        if not _host_pool_supported(device, self._numa_id):
+        if not _host_pool_supported(device, self._numa_id >= 0):
             raise RuntimeError(
                 f"CUDA device {device.device_id} does not support the requested "
                 "host memory pool for PinnedMemoryResource. Use "
@@ -194,12 +201,14 @@ cdef class PinnedMemoryResource(_MemPool):
 
     @classmethod
     def from_allocation_handle(
-        cls, alloc_handle: int | IPCAllocationHandle
+        cls, alloc_handle: int | IPCAllocationHandle, numa_id: int | None = None
     ) -> PinnedMemoryResource:
         """Create a host-pinned memory resource from an allocation handle.
 
         Construct a new `PinnedMemoryResource` instance that imports a memory
-        pool from a shareable handle. The memory pool is marked as owned.
+        pool from a shareable handle. The memory pool is marked as owned. Every
+        device in this process that supports pools at the pool's host location
+        is granted read and write access to the imported pool.
 
         Parameters
         ----------
@@ -207,11 +216,44 @@ cdef class PinnedMemoryResource(_MemPool):
             The shareable handle of the host-pinned memory resource to import. If an
             integer is supplied, it must represent a valid platform-specific
             handle. It is the caller's responsibility to close that handle.
+        numa_id : int | None, optional
+            The host NUMA node the exporting process placed the pool on, that
+            is, the exporting resource's :attr:`numa_id`. Node IDs are the same
+            in every process on the host. The pool's node is read from the
+            driver when possible (a CUDA 13 build of ``cuda.core`` and a 13.2
+            or later driver); otherwise this value is the imported resource's
+            :attr:`numa_id`. Unpickling a resource passes the exporter's node
+            automatically if it was known. If the handle's resource is already
+            registered in this process with an unknown node, this value becomes
+            its node. If the node comes from neither the driver nor this
+            argument, the import succeeds but :attr:`numa_id` raises
+            ``RuntimeError``. Must be >= 0 if given.
 
         Returns
         -------
             A new host-pinned memory resource instance with the imported handle.
+
+        Raises
+        ------
+        TypeError
+            If the handle refers to a device memory pool, which must be
+            imported with :meth:`DeviceMemoryResource.from_allocation_handle`.
+            The pool's kind is checked with a CUDA 13 build of ``cuda.core``
+            and a 13.2 or later driver. Otherwise it is checked only when the
+            handle's memory resource is already registered in this process.
+            Also raised if ``numa_id`` is not an integer.
+        ValueError
+            If ``numa_id`` is negative or too large for a C ``int``, or
+            differs from the node of the pool, as reported by the driver or by
+            the resource already registered in this process for the handle.
         """
+        if numa_id is not None:
+            # Reject a float or other non-integer instead of truncating it later.
+            numa_id = operator.index(numa_id)
+            # The node is stored as a C int once the pool is imported.
+            if not 0 <= numa_id <= INT_MAX:
+                raise ValueError(f"numa_id must be between 0 and {INT_MAX}, got {numa_id}")
+
         # cuMemPoolImportFromShareableHandle requires CUDA to be initialized, but in
         # a child process CUDA may not be initialized yet. For DeviceMemoryResource,
         # this is not a concern because most likely when retrieving the device_id the
@@ -220,7 +262,10 @@ cdef class PinnedMemoryResource(_MemPool):
         HANDLE_RETURN(cydriver.cuInit(0))
 
         cdef PinnedMemoryResource mr = <PinnedMemoryResource>(
-            _ipc.MP_from_allocation_handle(cls, alloc_handle))
+            _ipc.MP_from_allocation_handle(cls, alloc_handle, _PMR_init_imported, numa_id))
+        # The import hook does not run for a resource that is already registered,
+        # whether found at the start or registered by a concurrent import.
+        _PMR_apply_numa_id(mr, numa_id)
         return mr
 
     @property
@@ -241,13 +286,32 @@ cdef class PinnedMemoryResource(_MemPool):
         return -1
 
     @property
+    @cython.critical_section
     def numa_id(self) -> int:
-        """The host NUMA node ID used for pool placement, or -1 for OS-managed placement."""
+        """The host NUMA node ID used for pool placement, or -1 for OS-managed placement.
+
+        For a resource imported with :meth:`from_allocation_handle`, the node
+        comes from the driver if the pool's location can be queried (a CUDA 13
+        build of ``cuda.core`` and a 13.2 or later driver), otherwise from the
+        ``numa_id`` argument of :meth:`from_allocation_handle`, which unpickling
+        passes automatically if the exporter's node was known.
+
+        Raises
+        ------
+        RuntimeError
+            If the resource was imported and none of these sources gave the
+            pool's node.
+        """
+        if not self._numa_id_known:
+            raise RuntimeError(
+                "The NUMA node of this imported memory pool is not known in this "
+                "process. Pass numa_id to PinnedMemoryResource.from_allocation_handle "
+                "to name the node the exporting process placed the pool on.")
         return self._numa_id
 
     @property
     def is_device_accessible(self) -> bool:
-        """Return True. The device that is current when the resource is created can read and write its buffers."""
+        """Return True. Every device that supports this kind of host memory pool can read and write its buffers."""
         return True
 
     @property
@@ -256,10 +320,10 @@ cdef class PinnedMemoryResource(_MemPool):
         return True
 
 
-cdef inline bint _host_pool_supported(device, int numa_id):
+cdef inline bint _host_pool_supported(device, bint host_numa):
     return (
         device.properties.host_numa_memory_pools_supported
-        if numa_id >= 0
+        if host_numa
         else device.properties.host_memory_pools_supported
     )
 
@@ -275,7 +339,6 @@ cdef inline _PMR_init(PinnedMemoryResource self, options):
     cdef size_t max_size = 0
     cdef cydriver.CUmemLocationType loc_type
     cdef int numa_id = -1
-    cdef cydriver.CUmemAccessDesc access
 
     if opts is not None:
         ipc_enabled = opts.ipc_enabled
@@ -303,6 +366,7 @@ cdef inline _PMR_init(PinnedMemoryResource self, options):
         loc_type = cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_HOST
 
     self._numa_id = numa_id
+    self._numa_id_known = True
 
     if opts is None:
         MP_init_current_pool(
@@ -321,21 +385,85 @@ cdef inline _PMR_init(PinnedMemoryResource self, options):
             max_size,
         )
 
+    _PMR_grant_device_access(self, numa_id >= 0, False)
+
+
+cdef inline int _PMR_grant_device_access(
+        PinnedMemoryResource self, bint host_numa, bint imported) except? -1:
     # A pool on a host location is accessible only from the host by default
-    # (see cuMemPoolCreate), so grant the current device read/write access. A
-    # device without host pool support cannot allocate from it anyway.
-    dev = Device()
-    if _host_pool_supported(dev, numa_id):
-        access.location = cumemlocation_from_id(
-            cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE, dev.device_id)
-        access.flags = cydriver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
-        MP_set_access(self, &access, 1)
+    # (see cuMemPoolCreate), and access is per process, so both the creating
+    # and the importing process grant read/write access to every device that
+    # supports this kind of host pool, as cudaMallocHost memory is. Other
+    # devices cannot use the pool.
+    from .._device import Device
+
+    cdef cydriver.CUmemAccessDesc desc
+    cdef vector[cydriver.CUmemAccessDesc] access
+    desc.flags = cydriver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
+    for dev in Device.get_all_devices():
+        if _host_pool_supported(dev, host_numa):
+            desc.location = cumemlocation_from_id(
+                cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE, dev.device_id)
+            access.push_back(desc)
+    if not access.empty():
+        MP_set_access(self, access.data(), access.size(), imported)
+    return 0
+
+
+cdef inline int _PMR_apply_numa_id(PinnedMemoryResource self, object numa_id) except? -1:
+    # A node the caller passed must agree with a node that is known. A resource
+    # whose node is unknown, such as one registered by an earlier import that
+    # was given no node, takes the caller's node.
+    # Concurrent imports of one handle share this resource, so on a free-threaded
+    # build the check and the write are one step. Otherwise two imports with
+    # different nodes could both find the node unknown and both succeed.
+    cdef int node
+    if numa_id is None:
+        return 0
+    node = numa_id
+    with cython.critical_section(self):
+        if not self._numa_id_known:
+            self._numa_id = node
+            self._numa_id_known = True
+        elif self._numa_id != node:
+            raise ValueError(
+                f"numa_id {node} does not match the NUMA node of the memory pool, "
+                f"which is {self._numa_id}")
+    return 0
+
+
+cdef int _PMR_init_imported(_MemPool mr, object numa_id) except? -1:
+    cdef PinnedMemoryResource self = <PinnedMemoryResource>mr
+    cdef cydriver.CUmemLocation loc
+    # IPC-enabled pinned pools created by cuda.core are always placed on a host
+    # NUMA node. Without a location query (a CUDA 12 build or a driver before
+    # 13.2), the pool's kind is not checked and the node is the one the caller
+    # passed, if any. Otherwise it is unknown and the numa_id property raises.
+    cdef bint host_numa = True
+    if _ipc.MP_check_import_location(self, True, &loc):
+        host_numa = loc.type == cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_HOST_NUMA
+        self._numa_id = loc.id if host_numa else -1
+        self._numa_id_known = True
+        _PMR_apply_numa_id(self, numa_id)
+    elif numa_id is not None:
+        self._numa_id = numa_id
+        self._numa_id_known = True
+    return _PMR_grant_device_access(self, host_numa, True)
 
 
 def _deep_reduce_pinned_memory_resource(mr: object) -> tuple[object, ...]:
     check_multiprocessing_start_method()
-    alloc_handle = mr.allocation_handle
-    return mr.from_allocation_handle, (alloc_handle,)
+    cdef PinnedMemoryResource pmr = <PinnedMemoryResource>mr
+    alloc_handle = pmr.allocation_handle
+    # NUMA node IDs are the same in every process on the host, so the node needs
+    # no translation as a device ordinal does. An unknown node is not sent, so
+    # that the importer does not mistake a placeholder for the pool's node, and
+    # neither is -1, which from_allocation_handle rejects.
+    numa_id = None
+    with cython.critical_section(pmr):
+        if pmr._numa_id_known and pmr._numa_id >= 0:
+            numa_id = pmr._numa_id
+    return pmr.from_allocation_handle, (alloc_handle, numa_id)
 
 
 multiprocessing.reduction.register(PinnedMemoryResource, _deep_reduce_pinned_memory_resource)
