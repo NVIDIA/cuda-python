@@ -7,6 +7,7 @@ import functools
 import struct
 import subprocess
 import sys
+import threading
 from typing import TYPE_CHECKING
 
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS
@@ -51,6 +52,45 @@ _CANARY_PROBE_TIMEOUT_SECONDS = 10.0
 # conda, CUDA_PATH, canary) and go straight to system search.
 _DRIVER_ONLY_LIBNAMES = frozenset(name for name, desc in LIB_DESCRIPTORS.items() if desc.packaged_with == "driver")
 
+# Libraries loaded by this module, by name. The OS can tell that a library is
+# in the process, but not who loaded it; overlapping calls for the same library
+# need this record to tell a Pathfinder load from a load by another component.
+_loaded_by_pathfinder: dict[str, LoadedDL] = {}
+# Makes "load and record" and "probe and look up" atomic with respect to each other.
+_loaded_by_pathfinder_lock = threading.Lock()
+
+
+def _check_if_already_loaded(desc: LibDescriptor) -> LoadedDL | None:
+    """Return the library if it is already in the process, with its true provenance.
+
+    A library that an overlapping call loaded through this module is returned
+    as that call recorded it. The handle must match, so a different copy of
+    the library is still reported as loaded from elsewhere.
+    """
+    with _loaded_by_pathfinder_lock:
+        loaded = LOADER.check_if_already_loaded_from_elsewhere(desc)
+        if loaded is None:
+            return None
+        ours = _loaded_by_pathfinder.get(desc.name)
+        if ours is not None and ours._handle_uint == loaded._handle_uint:
+            return ours
+        return loaded
+
+
+def _load_with_abs_path(desc: LibDescriptor, found_path: str, found_via: str) -> LoadedDL:
+    with _loaded_by_pathfinder_lock:
+        loaded = LOADER.load_with_abs_path(desc, found_path, found_via)
+        _loaded_by_pathfinder[desc.name] = loaded
+        return loaded
+
+
+def _load_with_system_search(desc: LibDescriptor) -> LoadedDL | None:
+    with _loaded_by_pathfinder_lock:
+        loaded = LOADER.load_with_system_search(desc)
+        if loaded is not None:
+            _loaded_by_pathfinder[desc.name] = loaded
+        return loaded
+
 
 def _load_driver_lib_no_cache(desc: LibDescriptor) -> LoadedDL:
     """Load an NVIDIA driver library (system-search only).
@@ -60,10 +100,10 @@ def _load_driver_lib_no_cache(desc: LibDescriptor) -> LoadedDL:
     native loader mechanisms, so the full CTK search cascade (site-packages,
     conda, CUDA_PATH, canary) is unnecessary.
     """
-    loaded = LOADER.check_if_already_loaded_from_elsewhere(desc)
+    loaded = _check_if_already_loaded(desc)
     if loaded is not None:
         return loaded
-    loaded = LOADER.load_with_system_search(desc)
+    loaded = _load_with_system_search(desc)
     if loaded is not None:
         return loaded
     raise DynamicLibNotFoundError(
@@ -171,12 +211,12 @@ def _load_lib_no_cache(libname: str) -> LoadedDL:
     ctx = SearchContext(desc)
 
     # An already-loaded library bypasses the wheel and conda search.
-    loaded = LOADER.check_if_already_loaded_from_elsewhere(desc)
+    loaded = _check_if_already_loaded(desc)
     find = None
     if loaded is None:
         find = run_find_steps(ctx, EARLY_FIND_STEPS)
         # Another component may have loaded the library during discovery.
-        loaded = LOADER.check_if_already_loaded_from_elsewhere(desc)
+        loaded = _check_if_already_loaded(desc)
 
     load_dependencies(desc, load_nvidia_dynamic_lib)
     if loaded is not None:
@@ -184,20 +224,20 @@ def _load_lib_no_cache(libname: str) -> LoadedDL:
 
     # Phase 3: Load from found path, or fall back to system search + late find.
     if find is not None:
-        return LOADER.load_with_abs_path(desc, find.abs_path, find.found_via)
+        return _load_with_abs_path(desc, find.abs_path, find.found_via)
 
-    loaded = LOADER.load_with_system_search(desc)
+    loaded = _load_with_system_search(desc)
     if loaded is not None:
         return loaded
 
     find = run_find_steps(ctx, LATE_FIND_STEPS)
     if find is not None:
-        return LOADER.load_with_abs_path(desc, find.abs_path, find.found_via)
+        return _load_with_abs_path(desc, find.abs_path, find.found_via)
 
     if desc.ctk_root_canary_anchor_libnames:
         canary_abs_path = _try_ctk_root_canary(ctx)
         if canary_abs_path is not None:
-            return LOADER.load_with_abs_path(desc, canary_abs_path, "system-ctk-root")
+            return _load_with_abs_path(desc, canary_abs_path, "system-ctk-root")
 
     ctx.raise_not_found()
 
