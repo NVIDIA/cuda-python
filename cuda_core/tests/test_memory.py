@@ -1860,20 +1860,34 @@ def test_vmm_allocate_without_access_descriptors(init_cuda):
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
-def test_vmm_close_on_capturing_stream_raises(init_cuda):
-    """An explicit close on a capturing stream raises and leaves the buffer open."""
+@pytest.mark.parametrize("stream_source", ["explicit", "recorded"])
+def test_vmm_close_on_capturing_stream_raises(init_cuda, stream_source):
+    """Closing on a capturing stream raises and leaves the buffer open.
+
+    "explicit" passes the capturing builder to close(); "recorded" calls close()
+    with no stream while the stream recorded at allocation is capturing.
+    """
     device = _vmm_device_or_skip()
     mr = _vmm_resource(device)
-    buf = mr.allocate(4096)
-    gb = device.create_graph_builder().begin_building()
+    stream = device.create_stream() if stream_source == "recorded" else None
     try:
-        with pytest.raises(RuntimeError, match="capturing stream"):
-            buf.close(gb)
+        buf = mr.allocate(4096, stream=stream)
+        gb = (stream or device).create_graph_builder().begin_building()
+        try:
+            with pytest.raises(RuntimeError, match="capturing stream"):
+                if stream_source == "explicit":
+                    buf.close(gb)
+                else:
+                    buf.close()
+        finally:
+            gb.end_building()
+            gb.close()
+        assert not buf.is_closed
+        assert int(buf.handle) != 0
+        buf.close()
     finally:
-        gb.end_building()
-        gb.close()
-    assert int(buf.handle) != 0
-    buf.close()
+        if stream is not None:
+            stream.close()
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")

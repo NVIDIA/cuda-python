@@ -916,8 +916,7 @@ class TestRawFileDescriptorTransport:
 
 class TestEmptyBuffer:
     @pytest.mark.agent_authored(model="claude-fable-5-1")
-    @pytest.mark.parametrize("nondefault_stream", [False, True], ids=["default-stream", "created-stream"])
-    def test_round_trip(self, vmm_ipc_device, nondefault_stream):
+    def test_round_trip(self, vmm_ipc_device):
         """An empty buffer exports no allocations and imports as an empty mapped buffer."""
         device = vmm_ipc_device
         mr = _resource(device)
@@ -929,22 +928,10 @@ class TestEmptyBuffer:
             assert desc.sizes == ()
             assert desc.handles == ()
             assert desc.fds == ()
-            stream = device.create_stream() if nondefault_stream else device.default_stream
-            if nondefault_stream:
-                cleanup.callback(stream.close)
-            alias = Buffer.from_ipc_descriptor(mr, desc, stream=stream)
+            alias = Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
             cleanup.callback(alias.close)
             assert alias.size == 0
             assert alias.is_mapped
-            if nondefault_stream:
-                with ExitStack() as capture_cleanup:
-                    builder = stream.create_graph_builder()
-                    capture_cleanup.callback(builder.close)
-                    builder.begin_building()
-                    capture_cleanup.callback(builder.end_building)
-                    with pytest.raises(RuntimeError, match="capturing stream"):
-                        alias.close()
-                assert not alias.is_closed
             alias.close()
             queue = mp.Queue()
             cleanup.callback(queue.close)
