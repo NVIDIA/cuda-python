@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-from contextlib import ExitStack, closing
+from contextlib import ExitStack
 
 import pytest
 from helpers.buffers import compare_equal_buffers, make_scratch_buffer, prefix_view
@@ -137,7 +137,8 @@ def test_event_timing_disabled(ipc_event_device, options):
 class TestIpcEventProperties:
     """
     Check that an imported event preserves its properties and can be
-    synchronized and queried in the child process.
+    synchronized and queried in the child process. Waiting on an imported
+    event, and the ordering that establishes, is checked by TestEventIpc.
     """
 
     @pytest.mark.flaky(reruns=2)
@@ -179,10 +180,6 @@ class TestIpcEventProperties:
 
         # Get the event. The parent keeps the original alive until the child exits.
         e = receive_with_timeout(conn)
-        # The imported event can gate a stream here, not only synchronize the host.
-        with closing(device.create_stream()) as stream:
-            stream.wait(e)
-            stream.sync()
         e.sync()
 
         # Send its properties.
