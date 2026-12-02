@@ -315,7 +315,7 @@ Source builds need the matching tag and the history connecting it to the
 checkout; fetching tags alone does not repair shallow ancestry.
 No version override or local preview-tag preparation is needed.
 Follow the
-[Git-derived version lifecycle](../AGENTS.md#git-derived-version-lifecycle).
+[Git-derived version lifecycle](../.agents/docs/version-lifecycle.md).
 
 ## Paired Release Notes
 
