@@ -412,6 +412,22 @@ def ipc_device(init_cuda):
         yield device
 
 
+@pytest.fixture
+def ipc_event_device(init_cuda):
+    """Obtains a device that supports IPC events, or skips.
+
+    Unlike ``ipc_device``, this does not require IPC-capable memory pools, so
+    it suits tests that exchange only events. It tracks spawned child processes
+    and kills any survivors at teardown, as ``ipc_device`` does.
+    """
+    from helpers.child_processes import track_child_processes
+
+    if not init_cuda.properties.ipc_event_supported:
+        pytest.skip("Device does not support IPC events")
+    with track_child_processes():
+        yield init_cuda
+
+
 def _require_vmm_ipc_device(device):
     """Return ``device`` if it can export VMM allocations as POSIX file descriptors, otherwise skip."""
     from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
