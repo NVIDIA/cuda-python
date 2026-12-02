@@ -8,4 +8,4 @@ Highlights
 ----------
 
 * ``cuda-python`` 13.6.0 pulls in ``cuda-bindings`` 13.6.0. See the
-  ``cuda-bindings`` 13.6.0 release notes for the changes.
+  ``cuda-bindings`` 13.6.0 release notes for the new APIs and other changes.

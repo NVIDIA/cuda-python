@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=792b62167f798373916a1aed770d160aa74bad6a297a02bcb27bbf5ce58d744d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=1425f5433d2ea6477fce8e73d86a3fe48ae5388085703dd7e1030ba2ab5732bf
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -38,12 +38,17 @@ from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 import numpy as _numpy
 
 cdef class _cyb_BufferGuard:
+    """Holds an export of a buffer for as long as it lives.
+
+    `buf` is `None` (NULL), a Python `int` (an address, which is not held), or a contiguous buffer.
+    With `wrap_errors`, any failure to get the buffer (or its size, if `size` is not -1) is a `ValueError`.
+    """
     cdef _cyb_cpython.Py_buffer _view
     cdef bint _held
     cdef void* ptr
     cdef Py_ssize_t nbytes
 
-    def __cinit__(self, buf, size_t size, bint check_size, bint readonly, bint wrap_errors):
+    def __cinit__(self, buf, Py_ssize_t size, bint readonly, bint wrap_errors):
         cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
         self._held = False
         self.ptr = NULL
@@ -55,23 +60,18 @@ cdef class _cyb_BufferGuard:
             return
         if not readonly:
             flags |= _cyb_cpython.PyBUF_WRITABLE
+        adj = "writable " if not readonly else ""
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if size != -1:
+                assert self._view.len == size
         except Exception as e:
-            adj = ""
-            if not readonly:
-                adj = "writable "
             if wrap_errors:
-                size_msg = ""
-                if check_size:
-                    size_msg = f", of size {size}"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
-                    f"buffer (a ctypes object, NumPy array, bytes, ...){size_msg}"
+                    f"buffer (a ctypes object, NumPy array, bytes, ...), of size {size}"
                 ) from e
             if not isinstance(e, BufferError):
                 raise
@@ -1852,7 +1852,7 @@ cpdef intptr_t mem_register(intptr_t dev_handle, intptr_t ptr, size_t size, uint
 
 
 cpdef intptr_t module_load_from_memory(intptr_t dev_handle, p_module, size_t module_size, uint32_t flags) except *:
-    cdef _cyb_BufferGuard _p_module_guard_ = _cyb_BufferGuard(p_module, module_size, True, True, True)
+    cdef _cyb_BufferGuard _p_module_guard_ = _cyb_BufferGuard(p_module, module_size, True, True)
     cdef void* _p_module_ = _p_module_guard_.ptr
     cdef Module h_module
     with nogil:

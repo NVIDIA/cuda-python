@@ -21,13 +21,18 @@ def get_cuda_native_handle(obj: Any) -> int:
     Parameters
     ----------
     obj : Any
-        CUDA Python object
+        CUDA Python object. A plain :class:`int`, such as a handle returned by
+        :mod:`cuda.bindings._v2.driver` or :mod:`cuda.bindings._v2.runtime`, is
+        already a native handle and is returned unchanged.
 
     Returns
     -------
     int : The object address.
     """
     obj_type = type(obj)
+    # The _v2 bindings represent handles as plain ints.
+    if obj_type is int:
+        return obj
     try:
         getter = _handle_getters[obj_type]
     except KeyError:

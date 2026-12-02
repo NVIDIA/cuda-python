@@ -3,7 +3,7 @@
 
 .. This code was automatically generated with version 12.9.0. Do not modify it directly.
 
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=affffcac1b4f63be04d52abd3e2d68e4894201885b07fd382b7f98ba48e2eb92
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=28ad110f247242ce994c24dce2293532b946c46b9555891d6e6b865c967e42cf
 -------
 runtime
 -------
@@ -4915,10 +4915,6 @@ Data types used by CUDA Runtime
 Device Management
 -----------------
 
-impl_private
-
-
-
 MANBRIEF device management functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF
 
 
@@ -5287,10 +5283,6 @@ This section describes the peer device memory access functions of the CUDA runti
 OpenGL Interoperability
 -----------------------
 
-impl_private  
-
-
-
 This section describes the OpenGL interoperability functions of the CUDA runtime application programming interface. Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
 
 .. autoclass:: cuda.bindings.runtime.cudaGLDeviceList
@@ -5551,10 +5543,6 @@ This section describes the library management functions of the CUDA runtime appl
 C++ API Routines
 ----------------
 C++-style interface built on top of CUDA runtime API.
-impl_private
-
-
-
 MANBRIEF C++ high level API functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF
 
 

@@ -8,9 +8,9 @@ Migrating to the ``_v2`` Bindings
 ------------------------------------
 
 The ``cuda.bindings._v2`` package provides new bindings for the CUDA driver API
-(:doc:`driver_v2 <driver_v2>`) and NVRTC (:doc:`nvrtc_v2 <nvrtc_v2>`). They cover the
-same C APIs as the existing :doc:`driver <driver>` and :doc:`nvrtc <nvrtc>`
-modules but follow a more Pythonic design. This guide lists what changed so that
+(:doc:`driver_v2 <driver_v2>`), the CUDA runtime API (:doc:`runtime_v2 <runtime_v2>`) and NVRTC
+(:doc:`nvrtc_v2 <nvrtc_v2>`). They cover the same C APIs as the existing :doc:`driver <driver>`,
+:doc:`runtime <runtime>` and :doc:`nvrtc <nvrtc>` modules but follow a more Pythonic design. This guide lists what changed so that
 existing code can be ported.
 
 Overview of changes
@@ -20,11 +20,12 @@ Errors are raised as exceptions
 -------------------------------
 
 Legacy functions return a tuple that starts with a result code, such as
-``(CUresult.CUDA_SUCCESS, value)``. The new functions never return a result code.
+``(CUresult.CUDA_SUCCESS, value)`` or ``(cudaError_t.cudaSuccess, value)``. The new functions never return a result code.
 A failing call raises an exception instead. The exceptions derive from ``DriverError`` for the
-driver and ``NvrtcError`` for NVRTC, and there is one subclass per error code, for
+driver, ``CudaError`` for the runtime and ``NvrtcError`` for NVRTC, and there is one subclass per error code, for
 example ``InvalidDeviceError``. The numeric status is available as ``e.status``
-(a plain ``int``).
+(a plain ``int``). The few functions that report an expected condition through their return
+value are listed under *Status codes* in the *Driver* and *Runtime* sections.
 
 Return values
 -------------
@@ -37,14 +38,14 @@ noted in the tables below.
 Naming
 ------
 
-- Functions use ``snake_case`` with the ``cu``/``nvrtc`` prefix removed
-  (``cuStreamCreate`` becomes ``stream_create``). Driver functions keep the version suffix of
+- Functions use ``snake_case`` with the ``cu``/``cuda``/``nvrtc`` prefix removed
+  (``cuStreamCreate`` and ``cudaStreamCreate`` become ``stream_create``). Driver functions keep the version suffix of
   the C symbol (``mem_alloc_v2``), whereas the legacy module drops it.
 - Parameters and struct members use ``snake_case``. A parameter that is a Python keyword gets a
   trailing underscore (``from_``). Python builtin names such as ``type`` and ``object`` are kept as they are.
   A struct member whose name would shadow an attribute of the class (``ptr``) or of the NumPy array that backs
   struct arrays (``data``, ``flags``, ``size``, ``device``) also gets a trailing underscore (``flags_``, ``data_``).
-- Enumeration classes and structs use ``CamelCase`` with the ``CU``/``nvrtc`` prefix removed.
+- Enumeration classes and structs use ``CamelCase`` with the ``CU``/``cuda``/``nvrtc`` prefix removed.
   Structs keep their C version suffix (``MemLocation_v1``) and there is a single class per
   versioned C type instead of several aliases.
 - Enumeration members lose their common C prefix (``CU_DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK``
@@ -57,7 +58,8 @@ Naming
 Handles are plain integers
 --------------------------
 
-Handle types such as ``CUcontext``, ``CUstream``, ``CUevent``, ``CUmodule``, ``CUdeviceptr`` and
+Handle types such as ``CUcontext``, ``CUstream``, ``CUevent``, ``CUmodule``, ``CUdeviceptr``,
+``cudaStream_t``, ``cudaEvent_t``, ``cudaGraph_t``, ``cudaMemPool_t`` and
 ``nvrtcProgram`` are no longer classes. Functions return them as ``int`` and accept only ``int``.
 Legacy functions accepted ``None`` for a null handle. The new functions raise ``TypeError`` for ``None``;
 pass ``0`` instead (for example ``stream_synchronize(0)`` for the default stream).
@@ -79,24 +81,71 @@ property (replacing ``getPtr()``), and can be created from existing memory with 
 is either a raw address (an ``int``) or the struct object itself. Wrapper objects of the legacy classes cannot be
 passed in their place.
 
+Arrays and buffers
+------------------
+
+Legacy functions took a Python list for an array and, for many of them, a separate parameter that gave the number of
+elements, or the size of a buffer in bytes. The new functions take only the array or buffer and use its length as the
+count, so those count and size parameters are removed. They are not listed one by one in the tables below. If several
+arguments describe the same elements (for example ``from_``, ``to`` and ``edge_data`` of
+``graph_add_dependencies``), their lengths must be equal, otherwise a ``ValueError`` is raised. What an argument
+accepts depends on its element type:
+
+- An array of handles, pointers, sizes or other scalars (``dependencies``, ``from_``, ``to``, ``dptrs``, ``sizes``,
+  ``options``, ``option_values`` and so on) is a Python sequence, such as a ``list`` or a ``tuple``, of ``int`` (or of
+  the matching enumeration for option names). A raw address raises ``TypeError``, because the length would be unknown.
+  Where an array is optional, ``None`` means no elements.
+- An array of structs (``edge_data``, ``dependency_data``, ``desc``, ``op_list``, ``prefetch_locs`` and so on) is an
+  instance of the struct class, or ``None`` for NULL. A struct instance wraps an array: ``MemAccessDesc_v1(3)`` holds
+  three elements, a default-constructed instance holds one, and ``len()`` gives the element count. A list of struct
+  objects is not accepted. To wrap existing memory, use ``from_data()`` or ``from_ptr()``.
+- A buffer whose size is derived from it (``param_setv``'s ``ptr`` and so on) is any object that supports the buffer
+  protocol, such as ``bytes`` or a NumPy array, or ``None`` for NULL. A raw address raises ``TypeError``.
+
 Strings and constants
 ---------------------
 
 - ``get_error_string`` and ``get_error_name`` return ``str``, where the legacy functions returned ``bytes``.
-- The ``#define`` constants that the legacy driver module exposed as module attributes (``CU_MEMHOSTALLOC_PORTABLE`` and
-  so on) are now members of enumerations grouped by purpose, for example ``MemHostAllocFlags.PORTABLE``. Only a
-  few ungrouped constants remain at module level, keeping their C names: ``CUDA_VERSION``, ``CU_IPC_HANDLE_SIZE``,
-  ``CU_TENSOR_MAP_NUM_QWORDS``, ``CU_LAUNCH_KERNEL_REQUIRED_BLOCK_DIM``, ``CUDA_EGL_INFINITE_TIMEOUT`` and ``MAX_PLANES``.
+- The ``#define`` constants that the legacy modules exposed as module attributes (``CU_MEMHOSTALLOC_PORTABLE`` and
+  so on, or ``cudaHostAllocPortable`` in the runtime module) are now members of enumerations grouped by purpose, for example ``MemHostAllocFlags.PORTABLE``. Only a
+  few ungrouped constants remain at module level, keeping their C names. In the driver module these are ``CUDA_VERSION``, ``CU_IPC_HANDLE_SIZE``,
+  ``CU_TENSOR_MAP_NUM_QWORDS``, ``CU_LAUNCH_KERNEL_REQUIRED_BLOCK_DIM``, ``CUDA_EGL_INFINITE_TIMEOUT``, ``MAX_PLANES`` and, from CUDA 13.5, ``CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY``.
+  The runtime module keeps ``CUDART_VERSION``, ``CUDA_EGL_MAX_PLANES``, ``CUDA_IPC_HANDLE_SIZE`` and, from CUDA 13.5, ``DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY`` (legacy ``cudaDevSmResourceGroupLocalityDomainIdAny``).
 
 Driver
 ======
 
 The ``cuda.bindings._v2.driver`` module replaces ``cuda.bindings.driver``. The deprecated driver APIs (texture references, surface references, ``cuLaunch*`` and ``cuParam*`` functions, ``cuCtxAttach``, and so on) are also available and follow the same rules. They are listed in the *Deprecated functions* table below.
 
+Arrays
+------
+
+See *Arrays and buffers* above. The JIT and library option arrays (``options`` and ``option_values`` of
+``module_load_data_ex``, ``link_create_v2``, ``link_add_data_v2`` and ``link_add_file_v2``, and ``jit_options``,
+``jit_options_values``, ``library_options`` and ``library_option_values`` of ``library_load_data`` and
+``library_load_from_file``) are sequences of the same length, so the legacy ``numOptions``, ``numJitOptions`` and
+``numLibraryOptions`` parameters are removed.
+
+Status codes
+------------
+
+Errors raise, with the following exceptions to the rule:
+
+- ``stream_query`` and ``event_query`` raise ``NotReadyError`` while work is pending. ``stream_query_no_raise`` and
+  ``event_query_no_raise`` return the status code as an ``int`` instead, which suits polling loops. These are the only
+  functions with a ``_no_raise`` variant.
+- ``graph_exec_update_v2`` does not raise when the update fails because the graph violates the constraints of graph
+  update (``Result.ERROR_GRAPH_EXEC_UPDATE_FAILURE``). The returned ``GraphExecUpdateResultInfo_v1`` says why. Legacy
+  returned the error code together with the info, so code that compared the code must now check ``result`` of the
+  returned info instead.
+- ``get_error_string`` and ``get_error_name`` raise ``InvalidValueError`` for an unknown error code. Legacy returned
+  ``CUDA_ERROR_INVALID_VALUE`` together with ``None``. The runtime functions of the same name return the string
+  ``"unrecognized error code"``.
+
 Functions
 ---------
 
-Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module generally exposes only the unsuffixed name, while the new module keeps the suffix, so one legacy function can map to several new ones. A few legacy functions (``cuCtxGetDevice_v2`` and similar) already carry the suffix. They have their own rows and map to the new function of the same name. Only changes to parameters and return values beyond the general rules above are noted. Renamed parameters are not listed.
+Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module generally exposes only the unsuffixed name, while the new module keeps the suffix, so one legacy function can map to several new ones. A few legacy functions (``cuCtxGetDevice_v2`` and similar) already carry the suffix. They have their own rows and map to the new function of the same name. Parameters that only give the number of elements of an array, or the size of a buffer, are removed (see *Arrays and buffers* above). Only changes to parameters and return values beyond the general rules above are noted. Renamed parameters are not listed.
 
 .. list-table::
    :header-rows: 1
@@ -272,7 +321,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuDevSmResourceSplit``
      - ``dev_sm_resource_split``
-     -
+     - Parameters removed: ``nbGroups``. Returns ``(resources, remainder)``. The group count is no longer returned.
    * - ``cuDevSmResourceSplitByCount``
      - ``dev_sm_resource_split_by_count``
      - Parameters removed: ``nbGroups``. Returns ``(resources, remainder)``. The group count is no longer returned.
@@ -419,7 +468,10 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuEventQuery``
      - ``event_query``
-     -
+     - Raises ``NotReadyError`` while the event has not completed. Returns ``None`` when it has.
+   * - ``cuEventQuery``
+     - ``event_query_no_raise``
+     - Returns the status code as an ``int`` (``0`` when the event has completed, ``Result.ERROR_NOT_READY`` while it is pending) instead of raising.
    * - ``cuEventRecord``
      - ``event_record``
      -
@@ -435,6 +487,12 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
    * - ``cuExternalMemoryGetMappedMipmappedArray``
      - ``external_memory_get_mapped_mipmapped_array``
      -
+   * - ``cuFabricCpyBatchAsync``
+     - ``fabric_cpy_batch_async``
+     -
+   * - ``CUfabricCpyOperandType``
+     - ``FabricCpyOperandType``
+     - ``CU_FABRIC_COPY_OPERAND_TYPE_``
    * - ``cuFlushGPUDirectRDMAWrites``
      - ``flush_gpu_direct_rdma_writes``
      -
@@ -614,7 +672,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuGraphExecUpdate``
      - ``graph_exec_update_v2``
-     -
+     - Returns a ``GraphExecUpdateResultInfo_v1``. A failed update that is caused by the graph violating the constraints of graph update (``Result.ERROR_GRAPH_EXEC_UPDATE_FAILURE``) does not raise, because the returned ``result``, ``error_node`` and ``error_from_node`` say why it failed. Any other error raises. The legacy function returned the error code together with the info.
    * - ``cuGraphExternalSemaphoresSignalNodeGetParams``
      - ``graph_external_semaphores_signal_node_get_params``
      -
@@ -629,10 +687,10 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuGraphGetEdges``
      - ``graph_get_edges``
-     - Parameters removed: ``numEdges``. Returns ``(from, to, edge_data)``. The edge count is no longer returned.
+     - Parameters removed: ``numEdges``. Returns ``(from_, to, edge_data)``. The edge count is no longer returned.
    * - ``cuGraphGetEdges``
      - ``graph_get_edges_v2``
-     - Parameters removed: ``numEdges``. Returns ``(from, to, edge_data)``. The edge count is no longer returned.
+     - Parameters removed: ``numEdges``. Returns ``(from_, to, edge_data)``. The edge count is no longer returned.
    * - ``cuGraphGetId``
      - ``graph_get_id``
      -
@@ -1448,7 +1506,10 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuStreamQuery``
      - ``stream_query``
-     -
+     - Raises ``NotReadyError`` while the stream has pending work. Returns ``None`` when it is idle.
+   * - ``cuStreamQuery``
+     - ``stream_query_no_raise``
+     - Returns the status code as an ``int`` (``0`` when the stream is idle, ``Result.ERROR_NOT_READY`` while work is pending) instead of raising.
    * - ``cuStreamSetAttribute``
      - ``stream_set_attribute``
      -
@@ -1482,6 +1543,9 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
    * - ``cuSurfObjectGetResourceDesc``
      - ``surf_object_get_resource_desc``
      -
+   * - ``CUtensorMapAllocClass``
+     - ``TensorMapAllocClass``
+     - ``CU_TENSOR_MAP_ALLOC_CLASS_``
    * - ``cuTensorMapEncodeIm2col``
      - ``tensor_map_encode_im2col``
      -
@@ -1493,6 +1557,9 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuTensorMapReplaceAddress``
      - ``tensor_map_replace_address``
+     -
+   * - ``cuTensorMapSetAllocationClass``
+     - ``tensor_map_set_allocation_class``
      -
    * - ``cuTexObjectCreate``
      - ``tex_object_create``
@@ -1542,6 +1609,9 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
    * - *(none)*
      - ``graph_instantiate_with_flags``
      - Legacy exposes this C function as ``cuGraphInstantiate``.
+   * - *(none)*
+     - ``ctx_create_v3``
+     - Legacy does not expose ``cuCtxCreate_v3``. ``cuCtxCreate`` maps to ``ctx_create_v4``.
 
 Deprecated functions
 --------------------
@@ -2077,6 +2147,23 @@ The legacy module exposes several aliases for the same class (``X``, ``X_st``, `
    * - ``flags``
      - ``flags_``
 
+.. rubric:: ``CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`` -> ``FabricCpyBatchNodeParamsV1``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+   * - ``gCtx``
+     - ``g_ctx``
+   * - ``numOps``
+     - ``num_ops``
+   * - ``opList``
+     - ``op_list``
+
 .. rubric:: ``CUDA_GRAPH_INSTANTIATE_PARAMS`` -> ``GraphInstantiateParams``
 
 .. list-table::
@@ -2368,6 +2455,21 @@ The legacy module exposes several aliases for the same class (``X``, ``X_st``, `
    * - ``srcZ``
      - ``src_z``
 
+.. rubric:: ``CUDA_MEMCPY_BATCH_NODE_PARAMS_V1`` -> ``MemcpyBatchNodeParamsV1``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``attrsIdxs``
+     - ``attrs_idxs``
+   * - ``gCtx``
+     - ``g_ctx``
+   * - ``numAttrs``
+     - ``num_attrs``
+
 .. rubric:: ``CUDA_MEMCPY_NODE_PARAMS`` -> ``MemCpyNodeParams``
 
 .. list-table::
@@ -2528,7 +2630,7 @@ The legacy module exposes several aliases for the same class (``X``, ``X_st``, `
 
 .. rubric:: ``CUexecAffinitySmCount_v1`` -> ``ExecAffinitySmCount_v1``
 
-.. rubric:: ``CUextent3D_v1`` -> ``Extent3D_v1``
+.. rubric:: ``CUextent3D_v1`` -> ``Extent3d_v1``
 
 .. rubric:: ``CUgraphEdgeData`` -> ``GraphEdgeData``
 
@@ -2794,7 +2896,7 @@ The legacy module exposes several aliases for the same class (``X``, ``X_st``, `
    * - ``size``
      - ``size_``
 
-.. rubric:: ``CUoffset3D_v1`` -> ``Offset3D_v1``
+.. rubric:: ``CUoffset3D_v1`` -> ``Offset3d_v1``
 
 .. rubric:: ``CUstreamBatchMemOpParams_v1`` -> ``StreamBatchMemOpParams_v1``
 
@@ -3199,7 +3301,7 @@ Enumeration members lose the common C prefix shown in the *Prefix removed* colum
      - ``MemAttachFlags``
      - ``CU_MEM_ATTACH_``
    * - ``CUmemcpy3DOperandType``
-     - ``MemCpy3DOperandType``
+     - ``MemCpy3dOperandType``
      - ``CU_MEMCPY_OPERAND_TYPE_``
    * - ``CUmemcpyFlags``
      - ``MemCpyFlags``
@@ -3356,6 +3458,2602 @@ Enumeration members lose the common C prefix shown in the *Prefix removed* colum
      - New
    * - ``CU_GRAPH_COND_TYPE_IF``
      - ``IF_``
+
+Runtime
+=======
+
+The ``cuda.bindings._v2.runtime`` module replaces ``cuda.bindings.runtime``. The general rules above apply. The deprecated runtime APIs (``cudaMemcpyToArray`` and so on) are also available and are listed in the *Functions* table below.
+
+Arrays
+------
+
+See *Arrays and buffers* above. The option arrays of ``library_load_data`` and ``library_load_from_file``
+(``jit_options``, ``jit_options_values``, ``library_options`` and ``library_option_values``) are still plain addresses
+with explicit counts.
+
+Struct members that hold pointers are plain ``int`` addresses of memory that the caller owns: ``KernelNodeParams.kernel_params`` and ``extra``, ``ExternalSemaphoreSignalNodeParams.ext_sem_array`` and ``params_array`` (and the corresponding wait and ``V2`` structs), ``MemAllocNodeParams.access_descs`` and ``HostNodeParams.user_data``. ``ConditionalNodeParams.ph_graph_out`` is the address of a CUDA-owned array that CUDA fills in when the node is added. Legacy accepted Python objects for some of these, such as a list of semaphores or a ``(values, types)`` tuple of kernel arguments. Struct members that are arrays of structs, such as ``EglFrame.plane_desc`` and ``EglFrame.frame.p_pitch``, are views that support ``len()`` and indexing. Assigning to one copies from another such view; a list of structs is not accepted.
+
+Status codes
+------------
+
+Three groups of functions report an expected condition through their return value instead of raising:
+
+- ``get_last_error`` and ``peek_at_last_error`` return the earlier error as an ``int`` (``0`` for success).
+- ``stream_query`` and ``event_query`` raise ``NotReadyError`` while work is pending. ``stream_query_no_raise`` and ``event_query_no_raise`` return the status code as an ``int`` instead, which suits polling loops. These are the only functions with a ``_no_raise`` variant.
+- ``graph_exec_update`` does not raise when the update fails because the graph violates the constraints of graph update. The returned ``GraphExecUpdateResultInfo`` says why.
+
+Functions
+---------
+
+Parameters that only give the number of elements of an array are removed (see *Arrays* above). Renamed parameters are not listed. Only changes to parameters and return values beyond the general rules above are noted.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 30 40
+
+   * - Legacy
+     - New
+     - Notes
+   * - ``cudaArrayGetInfo``
+     - ``array_get_info``
+     -
+   * - ``cudaArrayGetMemoryRequirements``
+     - ``array_get_memory_requirements``
+     -
+   * - ``cudaArrayGetPlane``
+     - ``array_get_plane``
+     -
+   * - ``cudaArrayGetSparseProperties``
+     - ``array_get_sparse_properties``
+     -
+   * - ``cudaChooseDevice``
+     - ``choose_device``
+     -
+   * - ``cudaCreateChannelDesc``
+     - ``create_channel_desc``
+     -
+   * - ``cudaCreateSurfaceObject``
+     - ``create_surface_object``
+     -
+   * - ``cudaCreateTextureObject``
+     - ``create_texture_object``
+     -
+   * - ``cudaCtxResetPersistingL2Cache``
+     - ``ctx_reset_persisting_l2cache``
+     -
+   * - ``cudaDestroyExternalMemory``
+     - ``destroy_external_memory``
+     -
+   * - ``cudaDestroyExternalSemaphore``
+     - ``destroy_external_semaphore``
+     -
+   * - ``cudaDestroySurfaceObject``
+     - ``destroy_surface_object``
+     -
+   * - ``cudaDestroyTextureObject``
+     - ``destroy_texture_object``
+     -
+   * - ``cudaDevResourceGenerateDesc``
+     - ``dev_resource_generate_desc``
+     - Parameters removed: ``nbResources``.
+   * - ``cudaDevSmResourceSplit``
+     - ``dev_sm_resource_split``
+     - Parameters removed: ``nbGroups``. ``groupParams`` takes a ``DevSmResourceGroupParams`` (which can hold several elements) or ``None``. Returns ``(result, remainder)``.
+   * - ``cudaDevSmResourceSplitByCount``
+     - ``dev_sm_resource_split_by_count``
+     - Parameters removed: ``nbGroups``. Returns ``(result, remainder)``. The group count is no longer returned.
+   * - ``cudaDeviceCanAccessPeer``
+     - ``device_can_access_peer``
+     -
+   * - ``cudaDeviceDisablePeerAccess``
+     - ``device_disable_peer_access``
+     -
+   * - ``cudaDeviceEnablePeerAccess``
+     - ``device_enable_peer_access``
+     -
+   * - ``cudaDeviceFlushGPUDirectRDMAWrites``
+     - ``device_flush_gpu_direct_rdma_writes``
+     -
+   * - ``cudaDeviceGetAttribute``
+     - ``device_get_attribute``
+     -
+   * - ``cudaDeviceGetByPCIBusId``
+     - ``device_get_by_pci_bus_id``
+     -
+   * - ``cudaDeviceGetCacheConfig``
+     - ``device_get_cache_config``
+     -
+   * - ``cudaDeviceGetDefaultMemPool``
+     - ``device_get_default_mem_pool``
+     -
+   * - ``cudaDeviceGetDevResource``
+     - ``device_get_dev_resource``
+     -
+   * - ``cudaDeviceGetExecutionCtx``
+     - ``device_get_execution_ctx``
+     -
+   * - ``cudaDeviceGetGraphMemAttribute``
+     - ``device_get_graph_mem_attribute``
+     -
+   * - ``cudaDeviceGetHostAtomicCapabilities``
+     - ``device_get_host_atomic_capabilities``
+     - Parameters removed: ``count``.
+   * - ``cudaDeviceGetLimit``
+     - ``device_get_limit``
+     -
+   * - ``cudaDeviceGetMemPool``
+     - ``device_get_mem_pool``
+     -
+   * - ``cudaDeviceGetNvSciSyncAttributes``
+     - ``device_get_nv_sci_sync_attributes``
+     - Returns the populated ``nv_sci_sync_attr_list`` handle.
+   * - ``cudaDeviceGetP2PAtomicCapabilities``
+     - ``device_get_p2p_atomic_capabilities``
+     - Parameters removed: ``count``.
+   * - ``cudaDeviceGetP2PAttribute``
+     - ``device_get_p2p_attribute``
+     -
+   * - ``cudaDeviceGetPCIBusId``
+     - ``device_get_pci_bus_id``
+     -
+   * - ``cudaDeviceGetSharedMemConfig``
+     - ``device_get_shared_mem_config``
+     -
+   * - ``cudaDeviceGetStreamPriorityRange``
+     - ``device_get_stream_priority_range``
+     -
+   * - ``cudaDeviceGetTexture1DLinearMaxWidth``
+     - ``device_get_texture_1d_linear_max_width``
+     -
+   * - ``cudaDeviceGraphMemTrim``
+     - ``device_graph_mem_trim``
+     -
+   * - ``cudaDeviceRegisterAsyncNotification``
+     - ``device_register_async_notification``
+     -
+   * - ``cudaDeviceReset``
+     - ``device_reset``
+     -
+   * - ``cudaDeviceSetCacheConfig``
+     - ``device_set_cache_config``
+     -
+   * - ``cudaDeviceSetGraphMemAttribute``
+     - ``device_set_graph_mem_attribute``
+     -
+   * - ``cudaDeviceSetLimit``
+     - ``device_set_limit``
+     -
+   * - ``cudaDeviceSetMemPool``
+     - ``device_set_mem_pool``
+     -
+   * - ``cudaDeviceSetSharedMemConfig``
+     - ``device_set_shared_mem_config``
+     -
+   * - ``cudaDeviceSynchronize``
+     - ``device_synchronize``
+     -
+   * - ``cudaDeviceUnregisterAsyncNotification``
+     - ``device_unregister_async_notification``
+     -
+   * - ``cudaDriverGetVersion``
+     - ``driver_get_version``
+     -
+   * - ``cudaEGLStreamConsumerAcquireFrame``
+     - ``egl_stream_consumer_acquire_frame``
+     - Parameters removed: ``pCudaResource``. Returns the CUDA resource handle.
+   * - ``cudaEGLStreamConsumerConnect``
+     - ``egl_stream_consumer_connect``
+     -
+   * - ``cudaEGLStreamConsumerConnectWithFlags``
+     - ``egl_stream_consumer_connect_with_flags``
+     -
+   * - ``cudaEGLStreamConsumerDisconnect``
+     - ``egl_stream_consumer_disconnect``
+     -
+   * - ``cudaEGLStreamConsumerReleaseFrame``
+     - ``egl_stream_consumer_release_frame``
+     -
+   * - ``cudaEGLStreamProducerConnect``
+     - ``egl_stream_producer_connect``
+     -
+   * - ``cudaEGLStreamProducerDisconnect``
+     - ``egl_stream_producer_disconnect``
+     -
+   * - ``cudaEGLStreamProducerPresentFrame``
+     - ``egl_stream_producer_present_frame``
+     -
+   * - ``cudaEGLStreamProducerReturnFrame``
+     - ``egl_stream_producer_return_frame``
+     - Parameters removed: ``eglframe``. Returns the frame as an ``EglFrame``.
+   * - ``cudaEventCreate``
+     - ``event_create``
+     -
+   * - ``cudaEventCreateFromEGLSync``
+     - ``event_create_from_egl_sync``
+     -
+   * - ``cudaEventCreateWithFlags``
+     - ``event_create_with_flags``
+     -
+   * - ``cudaEventDestroy``
+     - ``event_destroy``
+     -
+   * - ``cudaEventElapsedTime``
+     - ``event_elapsed_time``
+     -
+   * - ``cudaEventQuery``
+     - ``event_query``
+     - Raises ``NotReadyError`` while the event has not completed. Returns ``None`` when it has.
+   * - ``cudaEventQuery``
+     - ``event_query_no_raise``
+     - Returns the status code as an ``int`` (``0`` when the event has completed, ``Error.ERROR_NOT_READY`` while it is pending) instead of raising.
+   * - ``cudaEventRecord``
+     - ``event_record``
+     -
+   * - ``cudaEventRecordWithFlags``
+     - ``event_record_with_flags``
+     -
+   * - ``cudaEventSynchronize``
+     - ``event_synchronize``
+     -
+   * - ``cudaExecutionCtxDestroy``
+     - ``execution_ctx_destroy``
+     -
+   * - ``cudaExecutionCtxGetDevResource``
+     - ``execution_ctx_get_dev_resource``
+     -
+   * - ``cudaExecutionCtxGetDevice``
+     - ``execution_ctx_get_device``
+     -
+   * - ``cudaExecutionCtxGetId``
+     - ``execution_ctx_get_id``
+     -
+   * - ``cudaExecutionCtxRecordEvent``
+     - ``execution_ctx_record_event``
+     -
+   * - ``cudaExecutionCtxStreamCreate``
+     - ``execution_ctx_stream_create``
+     -
+   * - ``cudaExecutionCtxSynchronize``
+     - ``execution_ctx_synchronize``
+     -
+   * - ``cudaExecutionCtxWaitEvent``
+     - ``execution_ctx_wait_event``
+     -
+   * - ``cudaExternalMemoryGetMappedBuffer``
+     - ``external_memory_get_mapped_buffer``
+     -
+   * - ``cudaExternalMemoryGetMappedMipmappedArray``
+     - ``external_memory_get_mapped_mipmapped_array``
+     -
+   * - ``cudaFree``
+     - ``free``
+     -
+   * - ``cudaFreeArray``
+     - ``free_array``
+     -
+   * - ``cudaFreeAsync``
+     - ``free_async``
+     -
+   * - ``cudaFreeHost``
+     - ``free_host``
+     -
+   * - ``cudaFreeMipmappedArray``
+     - ``free_mipmapped_array``
+     -
+   * - ``cudaFuncGetAttributes``
+     - ``func_get_attributes``
+     -
+   * - ``cudaFuncGetParamCount``
+     - ``func_get_param_count``
+     -
+   * - ``cudaFuncSetAttribute``
+     - ``func_set_attribute``
+     -
+   * - ``cudaFuncSetCacheConfig``
+     - ``func_set_cache_config``
+     -
+   * - ``cudaFuncSetSharedMemConfig``
+     - ``func_set_shared_mem_config``
+     -
+   * - ``cudaGLGetDevices``
+     - ``gl_get_devices``
+     - Parameters removed: ``cudaDeviceCount``, which is replaced by the new parameter ``max_devices`` (default 64). Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
+   * - ``cudaGetChannelDesc``
+     - ``get_channel_desc``
+     -
+   * - ``cudaGetDevice``
+     - ``get_device``
+     -
+   * - ``cudaGetDeviceCount``
+     - ``get_device_count``
+     -
+   * - ``cudaGetDeviceFlags``
+     - ``get_device_flags``
+     -
+   * - ``cudaGetDeviceProperties``
+     - ``get_device_properties``
+     - Returns a ``DeviceProp``. Its ``name`` is a ``str`` (legacy: ``bytes``).
+   * - ``cudaGetDriverEntryPoint``
+     - ``get_driver_entry_point``
+     -
+   * - ``cudaGetDriverEntryPointByVersion``
+     - ``get_driver_entry_point_by_version``
+     -
+   * - ``cudaGetErrorName``
+     - ``get_error_name``
+     - Takes the error code as an ``int``. Returns ``str`` (legacy returned ``bytes``).
+   * - ``cudaGetErrorString``
+     - ``get_error_string``
+     - Takes the error code as an ``int``. Returns ``str`` (legacy returned ``bytes``).
+   * - ``cudaGetExportTable``
+     - ``get_export_table``
+     -
+   * - ``cudaGetKernel``
+     - ``get_kernel``
+     -
+   * - ``cudaGetLastError``
+     - ``get_last_error``
+     - Returns the error code as an ``int`` (``0`` for success) instead of raising, because the call reports an earlier error and does not fail itself.
+   * - ``cudaGetMipmappedArrayLevel``
+     - ``get_mipmapped_array_level``
+     -
+   * - ``cudaGetSurfaceObjectResourceDesc``
+     - ``get_surface_object_resource_desc``
+     -
+   * - ``cudaGetTextureObjectResourceDesc``
+     - ``get_texture_object_resource_desc``
+     -
+   * - ``cudaGetTextureObjectResourceViewDesc``
+     - ``get_texture_object_resource_view_desc``
+     -
+   * - ``cudaGetTextureObjectTextureDesc``
+     - ``get_texture_object_texture_desc``
+     -
+   * - ``cudaGraphAddChildGraphNode``
+     - ``graph_add_child_graph_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddDependencies``
+     - ``graph_add_dependencies``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddEmptyNode``
+     - ``graph_add_empty_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddEventRecordNode``
+     - ``graph_add_event_record_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddEventWaitNode``
+     - ``graph_add_event_wait_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddExternalSemaphoresSignalNode``
+     - ``graph_add_external_semaphores_signal_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddExternalSemaphoresWaitNode``
+     - ``graph_add_external_semaphores_wait_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddHostNode``
+     - ``graph_add_host_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddKernelNode``
+     - ``graph_add_kernel_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddMemAllocNode``
+     - ``graph_add_mem_alloc_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddMemFreeNode``
+     - ``graph_add_mem_free_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddMemcpyNode``
+     - ``graph_add_memcpy_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddMemcpyNode1D``
+     - ``graph_add_memcpy_node_1d``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddMemsetNode``
+     - ``graph_add_memset_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphAddNode``
+     - ``graph_add_node``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphChildGraphNodeGetGraph``
+     - ``graph_child_graph_node_get_graph``
+     -
+   * - ``cudaGraphClone``
+     - ``graph_clone``
+     -
+   * - ``cudaGraphConditionalHandleCreate``
+     - ``graph_conditional_handle_create``
+     -
+   * - ``cudaGraphConditionalHandleCreate_v2``
+     - ``graph_conditional_handle_create_v2``
+     -
+   * - ``cudaGraphCreate``
+     - ``graph_create``
+     -
+   * - ``cudaGraphDebugDotPrint``
+     - ``graph_debug_dot_print``
+     -
+   * - ``cudaGraphDestroy``
+     - ``graph_destroy``
+     -
+   * - ``cudaGraphDestroyNode``
+     - ``graph_destroy_node``
+     -
+   * - ``cudaGraphEventRecordNodeGetEvent``
+     - ``graph_event_record_node_get_event``
+     -
+   * - ``cudaGraphEventRecordNodeSetEvent``
+     - ``graph_event_record_node_set_event``
+     -
+   * - ``cudaGraphEventWaitNodeGetEvent``
+     - ``graph_event_wait_node_get_event``
+     -
+   * - ``cudaGraphEventWaitNodeSetEvent``
+     - ``graph_event_wait_node_set_event``
+     -
+   * - ``cudaGraphExecChildGraphNodeSetParams``
+     - ``graph_exec_child_graph_node_set_params``
+     -
+   * - ``cudaGraphExecDestroy``
+     - ``graph_exec_destroy``
+     -
+   * - ``cudaGraphExecEventRecordNodeSetEvent``
+     - ``graph_exec_event_record_node_set_event``
+     -
+   * - ``cudaGraphExecEventWaitNodeSetEvent``
+     - ``graph_exec_event_wait_node_set_event``
+     -
+   * - ``cudaGraphExecExternalSemaphoresSignalNodeSetParams``
+     - ``graph_exec_external_semaphores_signal_node_set_params``
+     -
+   * - ``cudaGraphExecExternalSemaphoresWaitNodeSetParams``
+     - ``graph_exec_external_semaphores_wait_node_set_params``
+     -
+   * - ``cudaGraphExecGetFlags``
+     - ``graph_exec_get_flags``
+     -
+   * - ``cudaGraphExecGetId``
+     - ``graph_exec_get_id``
+     -
+   * - ``cudaGraphExecHostNodeSetParams``
+     - ``graph_exec_host_node_set_params``
+     -
+   * - ``cudaGraphExecKernelNodeSetParams``
+     - ``graph_exec_kernel_node_set_params``
+     -
+   * - ``cudaGraphExecMemcpyNodeSetParams``
+     - ``graph_exec_memcpy_node_set_params``
+     -
+   * - ``cudaGraphExecMemcpyNodeSetParams1D``
+     - ``graph_exec_memcpy_node_set_params_1d``
+     -
+   * - ``cudaGraphExecMemsetNodeSetParams``
+     - ``graph_exec_memset_node_set_params``
+     -
+   * - ``cudaGraphExecNodeSetParams``
+     - ``graph_exec_node_set_params``
+     -
+   * - ``cudaGraphExecUpdate``
+     - ``graph_exec_update``
+     - Returns a ``GraphExecUpdateResultInfo``. A failed update that is caused by the graph violating the constraints of graph update (``Error.ERROR_GRAPH_EXEC_UPDATE_FAILURE``) does not raise, because the returned ``result``, ``error_node`` and ``error_from_node`` say why it failed. Any other error raises.
+   * - ``cudaGraphExternalSemaphoresSignalNodeGetParams``
+     - ``graph_external_semaphores_signal_node_get_params``
+     -
+   * - ``cudaGraphExternalSemaphoresSignalNodeSetParams``
+     - ``graph_external_semaphores_signal_node_set_params``
+     -
+   * - ``cudaGraphExternalSemaphoresWaitNodeGetParams``
+     - ``graph_external_semaphores_wait_node_get_params``
+     -
+   * - ``cudaGraphExternalSemaphoresWaitNodeSetParams``
+     - ``graph_external_semaphores_wait_node_set_params``
+     -
+   * - ``cudaGraphGetEdges``
+     - ``graph_get_edges``
+     - Parameters removed: ``numEdges``. Returns ``(from_, to, edge_data)``. The edge count is no longer returned.
+   * - ``cudaGraphGetId``
+     - ``graph_get_id``
+     -
+   * - ``cudaGraphGetNodes``
+     - ``graph_get_nodes``
+     - Parameters removed: ``numNodes``. Returns a list of node handles. The count is no longer returned.
+   * - ``cudaGraphGetRootNodes``
+     - ``graph_get_root_nodes``
+     - Parameters removed: ``pNumRootNodes``. Returns a list of node handles. The count is no longer returned.
+   * - ``cudaGraphHostNodeGetParams``
+     - ``graph_host_node_get_params``
+     -
+   * - ``cudaGraphHostNodeSetParams``
+     - ``graph_host_node_set_params``
+     -
+   * - ``cudaGraphInstantiate``
+     - ``graph_instantiate``
+     -
+   * - ``cudaGraphInstantiateWithFlags``
+     - ``graph_instantiate_with_flags``
+     -
+   * - ``cudaGraphInstantiateWithParams``
+     - ``graph_instantiate_with_params``
+     -
+   * - ``cudaGraphKernelNodeCopyAttributes``
+     - ``graph_kernel_node_copy_attributes``
+     -
+   * - ``cudaGraphKernelNodeGetAttribute``
+     - ``graph_kernel_node_get_attribute``
+     -
+   * - ``cudaGraphKernelNodeGetParams``
+     - ``graph_kernel_node_get_params``
+     -
+   * - ``cudaGraphKernelNodeSetAttribute``
+     - ``graph_kernel_node_set_attribute``
+     -
+   * - ``cudaGraphKernelNodeSetParams``
+     - ``graph_kernel_node_set_params``
+     -
+   * - ``cudaGraphLaunch``
+     - ``graph_launch``
+     -
+   * - ``cudaGraphMemAllocNodeGetParams``
+     - ``graph_mem_alloc_node_get_params``
+     -
+   * - ``cudaGraphMemFreeNodeGetParams``
+     - ``graph_mem_free_node_get_params``
+     -
+   * - ``cudaGraphMemcpyNodeGetParams``
+     - ``graph_memcpy_node_get_params``
+     -
+   * - ``cudaGraphMemcpyNodeSetParams``
+     - ``graph_memcpy_node_set_params``
+     -
+   * - ``cudaGraphMemcpyNodeSetParams1D``
+     - ``graph_memcpy_node_set_params_1d``
+     -
+   * - ``cudaGraphMemsetNodeGetParams``
+     - ``graph_memset_node_get_params``
+     -
+   * - ``cudaGraphMemsetNodeSetParams``
+     - ``graph_memset_node_set_params``
+     -
+   * - ``cudaGraphNodeFindInClone``
+     - ``graph_node_find_in_clone``
+     -
+   * - ``cudaGraphNodeGetContainingGraph``
+     - ``graph_node_get_containing_graph``
+     -
+   * - ``cudaGraphNodeGetDependencies``
+     - ``graph_node_get_dependencies``
+     - Parameters removed: ``pNumDependencies``. Returns ``(dependencies, edge_data)``. The count is no longer returned.
+   * - ``cudaGraphNodeGetDependentNodes``
+     - ``graph_node_get_dependent_nodes``
+     - Parameters removed: ``pNumDependentNodes``. Returns ``(dependents, edge_data)``. The count is no longer returned.
+   * - ``cudaGraphNodeGetEnabled``
+     - ``graph_node_get_enabled``
+     -
+   * - ``cudaGraphNodeGetLocalId``
+     - ``graph_node_get_local_id``
+     -
+   * - ``cudaGraphNodeGetParams``
+     - ``graph_node_get_params``
+     -
+   * - ``cudaGraphNodeGetToolsId``
+     - ``graph_node_get_tools_id``
+     -
+   * - ``cudaGraphNodeGetType``
+     - ``graph_node_get_type``
+     -
+   * - ``cudaGraphNodeSetEnabled``
+     - ``graph_node_set_enabled``
+     -
+   * - ``cudaGraphNodeSetParams``
+     - ``graph_node_set_params``
+     -
+   * - ``cudaGraphReleaseUserObject``
+     - ``graph_release_user_object``
+     -
+   * - ``cudaGraphRemoveDependencies``
+     - ``graph_remove_dependencies``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaGraphRetainUserObject``
+     - ``graph_retain_user_object``
+     -
+   * - ``cudaGraphUpload``
+     - ``graph_upload``
+     -
+   * - ``cudaGraphicsEGLRegisterImage``
+     - ``graphics_egl_register_image``
+     -
+   * - ``cudaGraphicsGLRegisterBuffer``
+     - ``graphics_gl_register_buffer``
+     -
+   * - ``cudaGraphicsGLRegisterImage``
+     - ``graphics_gl_register_image``
+     -
+   * - ``cudaGraphicsMapResources``
+     - ``graphics_map_resources``
+     - Parameters removed: ``count``.
+   * - ``cudaGraphicsResourceGetMappedEglFrame``
+     - ``graphics_resource_get_mapped_egl_frame``
+     -
+   * - ``cudaGraphicsResourceGetMappedMipmappedArray``
+     - ``graphics_resource_get_mapped_mipmapped_array``
+     -
+   * - ``cudaGraphicsResourceGetMappedPointer``
+     - ``graphics_resource_get_mapped_pointer``
+     -
+   * - ``cudaGraphicsResourceSetMapFlags``
+     - ``graphics_resource_set_map_flags``
+     -
+   * - ``cudaGraphicsSubResourceGetMappedArray``
+     - ``graphics_sub_resource_get_mapped_array``
+     -
+   * - ``cudaGraphicsUnmapResources``
+     - ``graphics_unmap_resources``
+     - Parameters removed: ``count``.
+   * - ``cudaGraphicsUnregisterResource``
+     - ``graphics_unregister_resource``
+     -
+   * - ``cudaGraphicsVDPAURegisterOutputSurface``
+     - ``graphics_vdpau_register_output_surface``
+     -
+   * - ``cudaGraphicsVDPAURegisterVideoSurface``
+     - ``graphics_vdpau_register_video_surface``
+     -
+   * - ``cudaGreenCtxCreate``
+     - ``green_ctx_create``
+     -
+   * - ``cudaHostAlloc``
+     - ``host_alloc``
+     -
+   * - ``cudaHostGetDevicePointer``
+     - ``host_get_device_pointer``
+     -
+   * - ``cudaHostGetFlags``
+     - ``host_get_flags``
+     -
+   * - ``cudaHostRegister``
+     - ``host_register``
+     -
+   * - ``cudaHostUnregister``
+     - ``host_unregister``
+     -
+   * - ``cudaImportExternalMemory``
+     - ``import_external_memory``
+     -
+   * - ``cudaImportExternalSemaphore``
+     - ``import_external_semaphore``
+     -
+   * - ``cudaInitDevice``
+     - ``init_device``
+     -
+   * - ``cudaIpcCloseMemHandle``
+     - ``ipc_close_mem_handle``
+     -
+   * - ``cudaIpcGetEventHandle``
+     - ``ipc_get_event_handle``
+     -
+   * - ``cudaIpcGetMemHandle``
+     - ``ipc_get_mem_handle``
+     -
+   * - ``cudaIpcOpenEventHandle``
+     - ``ipc_open_event_handle``
+     -
+   * - ``cudaIpcOpenMemHandle``
+     - ``ipc_open_mem_handle``
+     -
+   * - ``cudaKernelSetAttributeForDevice``
+     - ``kernel_set_attribute_for_device``
+     -
+   * - ``cudaLaunchHostFunc``
+     - ``launch_host_func``
+     -
+   * - ``cudaLaunchHostFunc_v2``
+     - ``launch_host_func_v2``
+     -
+   * - ``cudaLibraryEnumerateKernels``
+     - ``library_enumerate_kernels``
+     - Parameters removed: ``numKernels``.
+   * - ``cudaLibraryGetGlobal``
+     - ``library_get_global``
+     -
+   * - ``cudaLibraryGetKernel``
+     - ``library_get_kernel``
+     -
+   * - ``cudaLibraryGetKernelCount``
+     - ``library_get_kernel_count``
+     -
+   * - ``cudaLibraryGetManaged``
+     - ``library_get_managed``
+     -
+   * - ``cudaLibraryGetUnifiedFunction``
+     - ``library_get_unified_function``
+     -
+   * - ``cudaLibraryLoadData``
+     - ``library_load_data``
+     -
+   * - ``cudaLibraryLoadFromFile``
+     - ``library_load_from_file``
+     -
+   * - ``cudaLibraryUnload``
+     - ``library_unload``
+     -
+   * - ``cudaLogsCurrent``
+     - ``logs_current``
+     -
+   * - ``cudaLogsDumpToFile``
+     - ``logs_dump_to_file``
+     -
+   * - ``cudaLogsDumpToMemory``
+     - ``logs_dump_to_memory``
+     -
+   * - ``cudaLogsRegisterCallback``
+     - ``logs_register_callback``
+     -
+   * - ``cudaLogsUnregisterCallback``
+     - ``logs_unregister_callback``
+     -
+   * - ``cudaMalloc``
+     - ``malloc``
+     -
+   * - ``cudaMalloc3D``
+     - ``malloc_3d``
+     -
+   * - ``cudaMalloc3DArray``
+     - ``malloc_3d_array``
+     -
+   * - ``cudaMallocArray``
+     - ``malloc_array``
+     -
+   * - ``cudaMallocAsync``
+     - ``malloc_async``
+     -
+   * - ``cudaMallocFromPoolAsync``
+     - ``malloc_from_pool_async``
+     -
+   * - ``cudaMallocHost``
+     - ``malloc_host``
+     -
+   * - ``cudaMallocManaged``
+     - ``malloc_managed``
+     -
+   * - ``cudaMallocMipmappedArray``
+     - ``malloc_mipmapped_array``
+     -
+   * - ``cudaMallocPitch``
+     - ``malloc_pitch``
+     -
+   * - ``cudaMemAdvise``
+     - ``mem_advise``
+     -
+   * - ``cudaMemDiscardAndPrefetchBatchAsync``
+     - ``mem_discard_and_prefetch_batch_async``
+     - Parameters removed: ``count``, ``numPrefetchLocs``.
+   * - ``cudaMemDiscardBatchAsync``
+     - ``mem_discard_batch_async``
+     - Parameters removed: ``count``.
+   * - ``cudaMemGetDefaultMemPool``
+     - ``mem_get_default_mem_pool``
+     -
+   * - ``cudaMemGetInfo``
+     - ``mem_get_info``
+     -
+   * - ``cudaMemGetLocationInfo``
+     - ``mem_get_location_info``
+     - Parameters removed: ``location_out``. Returns the array of ``MemLocation`` entries.
+   * - ``cudaMemGetMemPool``
+     - ``mem_get_mem_pool``
+     -
+   * - ``cudaMemPoolCreate``
+     - ``mem_pool_create``
+     -
+   * - ``cudaMemPoolDestroy``
+     - ``mem_pool_destroy``
+     -
+   * - ``cudaMemPoolExportPointer``
+     - ``mem_pool_export_pointer``
+     -
+   * - ``cudaMemPoolExportToShareableHandle``
+     - ``mem_pool_export_to_shareable_handle``
+     -
+   * - ``cudaMemPoolGetAccess``
+     - ``mem_pool_get_access``
+     -
+   * - ``cudaMemPoolGetAttribute``
+     - ``mem_pool_get_attribute``
+     - Returns the value as an ``int`` (legacy returned a ``cuuint64_t`` for some attributes).
+   * - ``cudaMemPoolImportFromShareableHandle``
+     - ``mem_pool_import_from_shareable_handle``
+     -
+   * - ``cudaMemPoolImportPointer``
+     - ``mem_pool_import_pointer``
+     -
+   * - ``cudaMemPoolSetAccess``
+     - ``mem_pool_set_access``
+     - Parameters removed: ``count``.
+   * - ``cudaMemPoolSetAttribute``
+     - ``mem_pool_set_attribute``
+     - ``value`` is a plain ``int``, which is converted to the type of the attribute (legacy took a ``cuuint64_t`` or an ``int``, depending on the attribute).
+   * - ``cudaMemPoolTrimTo``
+     - ``mem_pool_trim_to``
+     -
+   * - ``cudaMemPrefetchAsync``
+     - ``mem_prefetch_async``
+     -
+   * - ``cudaMemPrefetchBatchAsync``
+     - ``mem_prefetch_batch_async``
+     - Parameters removed: ``count``, ``numPrefetchLocs``.
+   * - ``cudaMemRangeGetAttribute``
+     - ``mem_range_get_attribute``
+     -
+   * - ``cudaMemRangeGetAttributes``
+     - ``mem_range_get_attributes``
+     - Parameters removed: ``numAttributes``. Returns a list with one value per attribute.
+   * - ``cudaMemSetMemPool``
+     - ``mem_set_mem_pool``
+     -
+   * - ``cudaMemcpy``
+     - ``memcpy``
+     -
+   * - ``cudaMemcpy2D``
+     - ``memcpy_2d``
+     -
+   * - ``cudaMemcpy2DArrayToArray``
+     - ``memcpy_2d_array_to_array``
+     -
+   * - ``cudaMemcpy2DAsync``
+     - ``memcpy_2d_async``
+     -
+   * - ``cudaMemcpy2DFromArray``
+     - ``memcpy_2d_from_array``
+     -
+   * - ``cudaMemcpy2DFromArrayAsync``
+     - ``memcpy_2d_from_array_async``
+     -
+   * - ``cudaMemcpy2DToArray``
+     - ``memcpy_2d_to_array``
+     -
+   * - ``cudaMemcpy2DToArrayAsync``
+     - ``memcpy_2d_to_array_async``
+     -
+   * - ``cudaMemcpy3D``
+     - ``memcpy_3d``
+     -
+   * - ``cudaMemcpy3DAsync``
+     - ``memcpy_3d_async``
+     -
+   * - ``cudaMemcpy3DBatchAsync``
+     - ``memcpy_3d_batch_async``
+     - Parameters removed: ``numOps``.
+   * - ``cudaMemcpy3DPeer``
+     - ``memcpy_3d_peer``
+     -
+   * - ``cudaMemcpy3DPeerAsync``
+     - ``memcpy_3d_peer_async``
+     -
+   * - ``cudaMemcpy3DWithAttributesAsync``
+     - ``memcpy_3d_with_attributes_async``
+     -
+   * - ``cudaMemcpyArrayToArray``
+     - ``memcpy_array_to_array``
+     -
+   * - ``cudaMemcpyAsync``
+     - ``memcpy_async``
+     -
+   * - ``cudaMemcpyBatchAsync``
+     - ``memcpy_batch_async``
+     - Parameters removed: ``count``, ``numAttrs``.
+   * - ``cudaMemcpyFromArray``
+     - ``memcpy_from_array``
+     -
+   * - ``cudaMemcpyFromArrayAsync``
+     - ``memcpy_from_array_async``
+     -
+   * - ``cudaMemcpyPeer``
+     - ``memcpy_peer``
+     -
+   * - ``cudaMemcpyPeerAsync``
+     - ``memcpy_peer_async``
+     -
+   * - ``cudaMemcpyToArray``
+     - ``memcpy_to_array``
+     -
+   * - ``cudaMemcpyToArrayAsync``
+     - ``memcpy_to_array_async``
+     -
+   * - ``cudaMemcpyWithAttributesAsync``
+     - ``memcpy_with_attributes_async``
+     -
+   * - ``cudaMemset``
+     - ``memset``
+     -
+   * - ``cudaMemset2D``
+     - ``memset_2d``
+     -
+   * - ``cudaMemset2DAsync``
+     - ``memset_2d_async``
+     -
+   * - ``cudaMemset3D``
+     - ``memset_3d``
+     -
+   * - ``cudaMemset3DAsync``
+     - ``memset_3d_async``
+     -
+   * - ``cudaMemsetAsync``
+     - ``memset_async``
+     -
+   * - ``cudaMipmappedArrayGetMemoryRequirements``
+     - ``mipmapped_array_get_memory_requirements``
+     -
+   * - ``cudaMipmappedArrayGetSparseProperties``
+     - ``mipmapped_array_get_sparse_properties``
+     -
+   * - ``cudaOccupancyAvailableDynamicSMemPerBlock``
+     - ``occupancy_available_dynamic_smem_per_block``
+     -
+   * - ``cudaOccupancyMaxActiveBlocksPerMultiprocessor``
+     - ``occupancy_max_active_blocks_per_multiprocessor``
+     -
+   * - ``cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags``
+     - ``occupancy_max_active_blocks_per_multiprocessor_with_flags``
+     -
+   * - ``cudaPeekAtLastError``
+     - ``peek_at_last_error``
+     - Returns the error code as an ``int`` (``0`` for success) instead of raising, because the call reports an earlier error and does not fail itself.
+   * - ``cudaPointerGetAttributes``
+     - ``pointer_get_attributes``
+     -
+   * - ``cudaProfilerStart``
+     - ``profiler_start``
+     -
+   * - ``cudaProfilerStop``
+     - ``profiler_stop``
+     -
+   * - ``cudaRuntimeGetVersion``
+     - ``runtime_get_version``
+     -
+   * - ``cudaSetDevice``
+     - ``set_device``
+     -
+   * - ``cudaSetDeviceFlags``
+     - ``set_device_flags``
+     -
+   * - ``cudaSignalExternalSemaphoresAsync``
+     - ``signal_external_semaphores_async``
+     - Parameters removed: ``numExtSems``.
+   * - ``cudaStreamAddCallback``
+     - ``stream_add_callback``
+     -
+   * - ``cudaStreamAttachMemAsync``
+     - ``stream_attach_mem_async``
+     -
+   * - ``cudaStreamBeginCapture``
+     - ``stream_begin_capture``
+     -
+   * - ``cudaStreamBeginCaptureToGraph``
+     - ``stream_begin_capture_to_graph``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaStreamBeginRecaptureToGraph``
+     - ``stream_begin_recapture_to_graph``
+     -
+   * - ``cudaStreamCopyAttributes``
+     - ``stream_copy_attributes``
+     -
+   * - ``cudaStreamCreate``
+     - ``stream_create``
+     -
+   * - ``cudaStreamCreateWithFlags``
+     - ``stream_create_with_flags``
+     -
+   * - ``cudaStreamCreateWithPriority``
+     - ``stream_create_with_priority``
+     -
+   * - ``cudaStreamDestroy``
+     - ``stream_destroy``
+     -
+   * - ``cudaStreamEndCapture``
+     - ``stream_end_capture``
+     -
+   * - ``cudaStreamGetAttribute``
+     - ``stream_get_attribute``
+     -
+   * - ``cudaStreamGetCaptureInfo``
+     - ``stream_get_capture_info``
+     - Returns a 5-tuple ``(status, id, graph, dependencies, edge_data)``. The dependency count is no longer returned.
+   * - ``cudaStreamGetDevResource``
+     - ``stream_get_dev_resource``
+     -
+   * - ``cudaStreamGetDevice``
+     - ``stream_get_device``
+     -
+   * - ``cudaStreamGetFlags``
+     - ``stream_get_flags``
+     -
+   * - ``cudaStreamGetId``
+     - ``stream_get_id``
+     -
+   * - ``cudaStreamGetPriority``
+     - ``stream_get_priority``
+     -
+   * - ``cudaStreamIsCapturing``
+     - ``stream_is_capturing``
+     -
+   * - ``cudaStreamQuery``
+     - ``stream_query``
+     - Raises ``NotReadyError`` while the stream has pending work. Returns ``None`` when it is idle.
+   * - ``cudaStreamQuery``
+     - ``stream_query_no_raise``
+     - Returns the status code as an ``int`` (``0`` when the stream is idle, ``Error.ERROR_NOT_READY`` while work is pending) instead of raising.
+   * - ``cudaStreamSetAttribute``
+     - ``stream_set_attribute``
+     -
+   * - ``cudaStreamSynchronize``
+     - ``stream_synchronize``
+     -
+   * - ``cudaStreamUpdateCaptureDependencies``
+     - ``stream_update_capture_dependencies``
+     - Parameters removed: ``numDependencies``.
+   * - ``cudaStreamWaitEvent``
+     - ``stream_wait_event``
+     -
+   * - ``cudaThreadExchangeStreamCaptureMode``
+     - ``thread_exchange_stream_capture_mode``
+     -
+   * - ``cudaUserObjectCreate``
+     - ``user_object_create``
+     -
+   * - ``cudaUserObjectRelease``
+     - ``user_object_release``
+     -
+   * - ``cudaUserObjectRetain``
+     - ``user_object_retain``
+     -
+   * - ``cudaVDPAUGetDevice``
+     - ``vdpau_get_device``
+     -
+   * - ``cudaVDPAUSetVDPAUDevice``
+     - ``vdpau_set_vdpau_device``
+     -
+   * - ``cudaWaitExternalSemaphoresAsync``
+     - ``wait_external_semaphores_async``
+     - Parameters removed: ``numExtSems``.
+   * - ``getLocalRuntimeVersion``
+     - ``get_local_runtime_version``
+     -
+   * - ``make_cudaExtent``
+     - ``make_extent``
+     -
+   * - ``make_cudaPitchedPtr``
+     - ``make_pitched_ptr``
+     -
+   * - ``make_cudaPos``
+     - ``make_pos``
+     -
+   * - *(none)*
+     - ``func_get_name``
+     - Legacy does not expose ``cudaFuncGetName``.
+   * - *(none)*
+     - ``func_get_param_info``
+     - Legacy does not expose ``cudaFuncGetParamInfo``.
+
+Classes
+-------
+
+The legacy module exposes several aliases for the same class (``X``, ``X_st``). Only one legacy name per class is shown. Handle types such as ``cudaStream_t`` and ``cudaEvent_t`` have no class in the new module (see above), and neither do the other classes that only wrapped a C scalar: ``cudaSurfaceObject_t``, ``cudaTextureObject_t``, ``cudaGraphConditionalHandle``, ``cudaLogIterator``, the callback types (``cudaHostFn_t``, ``cudaStreamCallback_t``, ``cudaLogsCallback_t`` and so on) and the EGL, OpenGL and VDPAU types. All of these are plain ``int`` values. Each class is followed by its renamed members. Members that are not listed keep their name apart from the general rename to ``snake_case``.
+
+.. rubric:: ``cudaAccessPolicyWindow`` -> ``AccessPolicyWindow``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``hitProp``
+     - ``hit_prop``
+   * - ``hitRatio``
+     - ``hit_ratio``
+   * - ``missProp``
+     - ``miss_prop``
+
+.. rubric:: ``cudaArrayMemoryRequirements`` -> ``ArrayMemoryRequirements``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``size``
+     - ``size_``
+
+.. rubric:: ``cudaArraySparseProperties`` -> ``ArraySparseProperties``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+   * - ``miptailFirstLevel``
+     - ``miptail_first_level``
+   * - ``miptailSize``
+     - ``miptail_size``
+   * - ``tileExtent``
+     - ``tile_extent``
+
+.. rubric:: ``cudaAsyncNotificationInfo`` -> ``AsyncNotificationInfo``
+
+.. rubric:: ``cudaChannelFormatDesc`` -> ``ChannelFormatDesc``
+
+.. rubric:: ``cudaChildGraphNodeParams`` -> ``ChildGraphNodeParams``
+
+.. rubric:: ``cudaConditionalNodeParams`` -> ``ConditionalNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``phGraph_out``
+     - ``ph_graph_out``
+   * - ``size``
+     - ``size_``
+
+.. rubric:: ``cudaDeviceProp`` -> ``DeviceProp``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``ECCEnabled``
+     - ``ecc_enabled``
+   * - ``accessPolicyMaxWindowSize``
+     - ``access_policy_max_window_size``
+   * - ``asyncEngineCount``
+     - ``async_engine_count``
+   * - ``canMapHostMemory``
+     - ``can_map_host_memory``
+   * - ``canUseHostPointerForRegisteredMem``
+     - ``can_use_host_pointer_for_registered_mem``
+   * - ``clusterLaunch``
+     - ``cluster_launch``
+   * - ``computePreemptionSupported``
+     - ``compute_preemption_supported``
+   * - ``concurrentKernels``
+     - ``concurrent_kernels``
+   * - ``concurrentManagedAccess``
+     - ``concurrent_managed_access``
+   * - ``cooperativeLaunch``
+     - ``cooperative_launch``
+   * - ``deferredMappingCudaArraySupported``
+     - ``deferred_mapping_cuda_array_supported``
+   * - ``deviceNumaConfig``
+     - ``device_numa_config``
+   * - ``deviceNumaId``
+     - ``device_numa_id``
+   * - ``directManagedMemAccessFromHost``
+     - ``direct_managed_mem_access_from_host``
+   * - ``globalL1CacheSupported``
+     - ``global_l1cache_supported``
+   * - ``gpuDirectRDMAFlushWritesOptions``
+     - ``gpu_direct_rdma_flush_writes_options``
+   * - ``gpuDirectRDMASupported``
+     - ``gpu_direct_rdma_supported``
+   * - ``gpuDirectRDMAWritesOrdering``
+     - ``gpu_direct_rdma_writes_ordering``
+   * - ``gpuPciDeviceID``
+     - ``gpu_pci_device_id``
+   * - ``gpuPciSubsystemID``
+     - ``gpu_pci_subsystem_id``
+   * - ``hostNativeAtomicSupported``
+     - ``host_native_atomic_supported``
+   * - ``hostNumaId``
+     - ``host_numa_id``
+   * - ``hostNumaMultinodeIpcSupported``
+     - ``host_numa_multinode_ipc_supported``
+   * - ``hostRegisterReadOnlySupported``
+     - ``host_register_read_only_supported``
+   * - ``hostRegisterSupported``
+     - ``host_register_supported``
+   * - ``ipcEventSupported``
+     - ``ipc_event_supported``
+   * - ``isMultiGpuBoard``
+     - ``is_multi_gpu_board``
+   * - ``l2CacheSize``
+     - ``l2cache_size``
+   * - ``localL1CacheSupported``
+     - ``local_l1cache_supported``
+   * - ``luidDeviceNodeMask``
+     - ``luid_device_node_mask``
+   * - ``managedMemory``
+     - ``managed_memory``
+   * - ``maxBlocksPerMultiProcessor``
+     - ``max_blocks_per_multi_processor``
+   * - ``maxGridSize``
+     - ``max_grid_size``
+   * - ``maxSurface1D``
+     - ``max_surface1d``
+   * - ``maxSurface1DLayered``
+     - ``max_surface1d_layered``
+   * - ``maxSurface2D``
+     - ``max_surface2d``
+   * - ``maxSurface2DLayered``
+     - ``max_surface2d_layered``
+   * - ``maxSurface3D``
+     - ``max_surface3d``
+   * - ``maxSurfaceCubemap``
+     - ``max_surface_cubemap``
+   * - ``maxSurfaceCubemapLayered``
+     - ``max_surface_cubemap_layered``
+   * - ``maxTexture1D``
+     - ``max_texture1d``
+   * - ``maxTexture1DLayered``
+     - ``max_texture1d_layered``
+   * - ``maxTexture1DMipmap``
+     - ``max_texture1d_mipmap``
+   * - ``maxTexture2D``
+     - ``max_texture2d``
+   * - ``maxTexture2DGather``
+     - ``max_texture2d_gather``
+   * - ``maxTexture2DLayered``
+     - ``max_texture2d_layered``
+   * - ``maxTexture2DLinear``
+     - ``max_texture2d_linear``
+   * - ``maxTexture2DMipmap``
+     - ``max_texture2d_mipmap``
+   * - ``maxTexture3D``
+     - ``max_texture3d``
+   * - ``maxTexture3DAlt``
+     - ``max_texture3d_alt``
+   * - ``maxTextureCubemap``
+     - ``max_texture_cubemap``
+   * - ``maxTextureCubemapLayered``
+     - ``max_texture_cubemap_layered``
+   * - ``maxThreadsDim``
+     - ``max_threads_dim``
+   * - ``maxThreadsPerBlock``
+     - ``max_threads_per_block``
+   * - ``maxThreadsPerMultiProcessor``
+     - ``max_threads_per_multi_processor``
+   * - ``memPitch``
+     - ``mem_pitch``
+   * - ``memoryBusWidth``
+     - ``memory_bus_width``
+   * - ``memoryPoolSupportedHandleTypes``
+     - ``memory_pool_supported_handle_types``
+   * - ``memoryPoolsSupported``
+     - ``memory_pools_supported``
+   * - ``mpsEnabled``
+     - ``mps_enabled``
+   * - ``multiGpuBoardGroupID``
+     - ``multi_gpu_board_group_id``
+   * - ``multiProcessorCount``
+     - ``multi_processor_count``
+   * - ``pageableMemoryAccess``
+     - ``pageable_memory_access``
+   * - ``pageableMemoryAccessUsesHostPageTables``
+     - ``pageable_memory_access_uses_host_page_tables``
+   * - ``pciBusID``
+     - ``pci_bus_id``
+   * - ``pciDeviceID``
+     - ``pci_device_id``
+   * - ``pciDomainID``
+     - ``pci_domain_id``
+   * - ``persistingL2CacheMaxSize``
+     - ``persisting_l2cache_max_size``
+   * - ``regsPerBlock``
+     - ``regs_per_block``
+   * - ``regsPerMultiprocessor``
+     - ``regs_per_multiprocessor``
+   * - ``reservedSharedMemPerBlock``
+     - ``reserved_shared_mem_per_block``
+   * - ``sharedMemPerBlock``
+     - ``shared_mem_per_block``
+   * - ``sharedMemPerBlockOptin``
+     - ``shared_mem_per_block_optin``
+   * - ``sharedMemPerMultiprocessor``
+     - ``shared_mem_per_multiprocessor``
+   * - ``sparseCudaArraySupported``
+     - ``sparse_cuda_array_supported``
+   * - ``streamPrioritiesSupported``
+     - ``stream_priorities_supported``
+   * - ``surfaceAlignment``
+     - ``surface_alignment``
+   * - ``tccDriver``
+     - ``tcc_driver``
+   * - ``textureAlignment``
+     - ``texture_alignment``
+   * - ``texturePitchAlignment``
+     - ``texture_pitch_alignment``
+   * - ``timelineSemaphoreInteropSupported``
+     - ``timeline_semaphore_interop_supported``
+   * - ``totalConstMem``
+     - ``total_const_mem``
+   * - ``totalGlobalMem``
+     - ``total_global_mem``
+   * - ``unifiedAddressing``
+     - ``unified_addressing``
+   * - ``unifiedFunctionPointers``
+     - ``unified_function_pointers``
+   * - ``warpSize``
+     - ``warp_size``
+
+.. rubric:: ``cudaDevResource`` -> ``DevResource``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``nextResource``
+     - ``next_resource``
+   * - ``wqConfig``
+     - ``wq_config``
+
+.. rubric:: ``cudaDevSmResource`` -> ``DevSmResource``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+   * - ``localityDomainId``
+     - ``locality_domain_id``
+   * - ``minSmPartitionSize``
+     - ``min_sm_partition_size``
+   * - ``smCoscheduledAlignment``
+     - ``sm_coscheduled_alignment``
+   * - ``smCount``
+     - ``sm_count``
+
+.. rubric:: ``cudaDevSmResourceGroupParams`` -> ``DevSmResourceGroupParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``coscheduledSmCount``
+     - ``coscheduled_sm_count``
+   * - ``flags``
+     - ``flags_``
+   * - ``localityDomainId``
+     - ``locality_domain_id``
+   * - ``preferredCoscheduledSmCount``
+     - ``preferred_coscheduled_sm_count``
+   * - ``smCount``
+     - ``sm_count``
+
+.. rubric:: ``cudaDevWorkqueueConfigResource`` -> ``DevWorkqueueConfigResource``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``device``
+     - ``device_``
+   * - ``sharingScope``
+     - ``sharing_scope``
+   * - ``wqConcurrencyLimit``
+     - ``wq_concurrency_limit``
+
+.. rubric:: ``cudaDevWorkqueueResource`` -> ``DevWorkqueueResource``
+
+.. rubric:: ``cudaEglFrame`` -> ``EglFrame``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``eglColorFormat``
+     - ``egl_color_format``
+   * - ``frameType``
+     - ``frame_type``
+   * - ``planeCount``
+     - ``plane_count``
+   * - ``planeDesc``
+     - ``plane_desc``
+
+.. rubric:: ``cudaEglPlaneDesc`` -> ``EglPlaneDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``channelDesc``
+     - ``channel_desc``
+   * - ``numChannels``
+     - ``num_channels``
+
+.. rubric:: ``cudaEventRecordNodeParams`` -> ``EventRecordNodeParams``
+
+.. rubric:: ``cudaEventWaitNodeParams`` -> ``EventWaitNodeParams``
+
+.. rubric:: ``cudaExtent`` -> ``Extent``
+
+.. rubric:: ``cudaExternalMemoryBufferDesc`` -> ``ExternalMemoryBufferDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+   * - ``size``
+     - ``size_``
+
+.. rubric:: ``cudaExternalMemoryHandleDesc`` -> ``ExternalMemoryHandleDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+   * - ``size``
+     - ``size_``
+
+.. rubric:: ``cudaExternalMemoryMipmappedArrayDesc`` -> ``ExternalMemoryMipmappedArrayDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+   * - ``formatDesc``
+     - ``format_desc``
+   * - ``numLevels``
+     - ``num_levels``
+
+.. rubric:: ``cudaExternalSemaphoreHandleDesc`` -> ``ExternalSemaphoreHandleDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+
+.. rubric:: ``cudaExternalSemaphoreSignalNodeParams`` -> ``ExternalSemaphoreSignalNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``extSemArray``
+     - ``ext_sem_array``
+   * - ``numExtSems``
+     - ``num_ext_sems``
+   * - ``paramsArray``
+     - ``params_array``
+
+.. rubric:: ``cudaExternalSemaphoreSignalNodeParamsV2`` -> ``ExternalSemaphoreSignalNodeParamsV2``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``extSemArray``
+     - ``ext_sem_array``
+   * - ``numExtSems``
+     - ``num_ext_sems``
+   * - ``paramsArray``
+     - ``params_array``
+
+.. rubric:: ``cudaExternalSemaphoreSignalParams`` -> ``ExternalSemaphoreSignalParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+
+.. rubric:: ``cudaExternalSemaphoreWaitNodeParams`` -> ``ExternalSemaphoreWaitNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``extSemArray``
+     - ``ext_sem_array``
+   * - ``numExtSems``
+     - ``num_ext_sems``
+   * - ``paramsArray``
+     - ``params_array``
+
+.. rubric:: ``cudaExternalSemaphoreWaitNodeParamsV2`` -> ``ExternalSemaphoreWaitNodeParamsV2``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``extSemArray``
+     - ``ext_sem_array``
+   * - ``numExtSems``
+     - ``num_ext_sems``
+   * - ``paramsArray``
+     - ``params_array``
+
+.. rubric:: ``cudaExternalSemaphoreWaitParams`` -> ``ExternalSemaphoreWaitParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+
+.. rubric:: ``cudaFuncAttributes`` -> ``FuncAttributes``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``binaryVersion``
+     - ``binary_version``
+   * - ``cacheModeCA``
+     - ``cache_mode_ca``
+   * - ``clusterDimMustBeSet``
+     - ``cluster_dim_must_be_set``
+   * - ``clusterSchedulingPolicyPreference``
+     - ``cluster_scheduling_policy_preference``
+   * - ``constSizeBytes``
+     - ``const_size_bytes``
+   * - ``deviceNodeUpdateStatus``
+     - ``device_node_update_status``
+   * - ``localSizeBytes``
+     - ``local_size_bytes``
+   * - ``maxDynamicSharedSizeBytes``
+     - ``max_dynamic_shared_size_bytes``
+   * - ``maxThreadsPerBlock``
+     - ``max_threads_per_block``
+   * - ``nonPortableClusterSizeAllowed``
+     - ``non_portable_cluster_size_allowed``
+   * - ``numRegs``
+     - ``num_regs``
+   * - ``preferredShmemCarveout``
+     - ``preferred_shmem_carveout``
+   * - ``ptxVersion``
+     - ``ptx_version``
+   * - ``requiredClusterDepth``
+     - ``required_cluster_depth``
+   * - ``requiredClusterHeight``
+     - ``required_cluster_height``
+   * - ``requiredClusterWidth``
+     - ``required_cluster_width``
+   * - ``sharedMemoryMode``
+     - ``shared_memory_mode``
+   * - ``sharedSizeBytes``
+     - ``shared_size_bytes``
+
+.. rubric:: ``cudaGraphEdgeData`` -> ``GraphEdgeData``
+
+.. rubric:: ``cudaGraphExecUpdateResultInfo`` -> ``GraphExecUpdateResultInfo``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``errorFromNode``
+     - ``error_from_node``
+   * - ``errorNode``
+     - ``error_node``
+
+.. rubric:: ``cudaGraphInstantiateParams`` -> ``GraphInstantiateParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``errNode_out``
+     - ``err_node_out``
+   * - ``flags``
+     - ``flags_``
+   * - ``uploadStream``
+     - ``upload_stream``
+
+.. rubric:: ``cudaGraphKernelNodeUpdate`` -> ``GraphKernelNodeUpdate``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``updateData``
+     - ``update_data``
+
+.. rubric:: ``cudaGraphNodeParams`` -> ``GraphNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``eventRecord``
+     - ``event_record``
+   * - ``eventWait``
+     - ``event_wait``
+   * - ``extSemSignal``
+     - ``ext_sem_signal``
+   * - ``extSemWait``
+     - ``ext_sem_wait``
+
+.. rubric:: ``cudaGraphRecaptureCallbackData`` -> ``GraphRecaptureCallbackData``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``callbackFunc``
+     - ``callback_func``
+   * - ``userData``
+     - ``user_data``
+
+.. rubric:: ``cudaHostNodeParams`` -> ``HostNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``userData``
+     - ``user_data``
+
+.. rubric:: ``cudaHostNodeParamsV2`` -> ``HostNodeParamsV2``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``syncMode``
+     - ``sync_mode``
+   * - ``userData``
+     - ``user_data``
+
+.. rubric:: ``cudaIpcEventHandle_t`` -> ``IpcEventHandle``
+
+.. rubric:: ``cudaIpcMemHandle_t`` -> ``IpcMemHandle``
+
+.. rubric:: ``cudaKernelNodeAttrValue`` -> ``KernelNodeAttrValue``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``accessPolicyWindow``
+     - ``access_policy_window``
+   * - ``clusterDim``
+     - ``cluster_dim``
+   * - ``clusterSchedulingPolicyPreference``
+     - ``cluster_scheduling_policy_preference``
+   * - ``deviceUpdatableKernelNode``
+     - ``device_updatable_kernel_node``
+   * - ``launchCompletionEvent``
+     - ``launch_completion_event``
+   * - ``memSyncDomain``
+     - ``mem_sync_domain``
+   * - ``memSyncDomainMap``
+     - ``mem_sync_domain_map``
+   * - ``nvlinkUtilCentricScheduling``
+     - ``nvlink_util_centric_scheduling``
+   * - ``pad``
+     - *(removed)*
+   * - ``portableClusterSizeMode``
+     - ``portable_cluster_size_mode``
+   * - ``preferredClusterDim``
+     - ``preferred_cluster_dim``
+   * - ``programmaticEvent``
+     - ``programmatic_event``
+   * - ``programmaticStreamSerializationAllowed``
+     - ``programmatic_stream_serialization_allowed``
+   * - ``sharedMemCarveout``
+     - ``shared_mem_carveout``
+   * - ``sharedMemoryMode``
+     - ``shared_memory_mode``
+   * - ``syncPolicy``
+     - ``sync_policy``
+
+.. rubric:: ``cudaKernelNodeParams`` -> ``KernelNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``blockDim``
+     - ``block_dim``
+   * - ``gridDim``
+     - ``grid_dim``
+   * - ``kernelParams``
+     - ``kernel_params``
+   * - ``sharedMemBytes``
+     - ``shared_mem_bytes``
+
+.. rubric:: ``cudaKernelNodeParamsV2`` -> ``KernelNodeParamsV2``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``blockDim``
+     - ``block_dim``
+   * - ``cuFunc``
+     - ``cu_func``
+   * - ``functionType``
+     - ``function_type``
+   * - ``gridDim``
+     - ``grid_dim``
+   * - ``kernelParams``
+     - ``kernel_params``
+   * - ``sharedMemBytes``
+     - ``shared_mem_bytes``
+
+.. rubric:: ``cudaLaunchAttribute`` -> ``LaunchAttribute``
+
+.. rubric:: ``cudaLaunchAttributeValue`` -> ``LaunchAttributeValue``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``accessPolicyWindow``
+     - ``access_policy_window``
+   * - ``clusterDim``
+     - ``cluster_dim``
+   * - ``clusterSchedulingPolicyPreference``
+     - ``cluster_scheduling_policy_preference``
+   * - ``deviceUpdatableKernelNode``
+     - ``device_updatable_kernel_node``
+   * - ``launchCompletionEvent``
+     - ``launch_completion_event``
+   * - ``memSyncDomain``
+     - ``mem_sync_domain``
+   * - ``memSyncDomainMap``
+     - ``mem_sync_domain_map``
+   * - ``nvlinkUtilCentricScheduling``
+     - ``nvlink_util_centric_scheduling``
+   * - ``pad``
+     - *(removed)*
+   * - ``portableClusterSizeMode``
+     - ``portable_cluster_size_mode``
+   * - ``preferredClusterDim``
+     - ``preferred_cluster_dim``
+   * - ``programmaticEvent``
+     - ``programmatic_event``
+   * - ``programmaticStreamSerializationAllowed``
+     - ``programmatic_stream_serialization_allowed``
+   * - ``sharedMemCarveout``
+     - ``shared_mem_carveout``
+   * - ``sharedMemoryMode``
+     - ``shared_memory_mode``
+   * - ``syncPolicy``
+     - ``sync_policy``
+
+.. rubric:: ``cudaLaunchMemSyncDomainMap`` -> ``LaunchMemSyncDomainMap``
+
+.. rubric:: ``cudalibraryHostUniversalFunctionAndDataTable`` -> ``LibraryHostUniversalFunctionAndDataTable``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``dataTable``
+     - ``data_table``
+   * - ``dataWindowSize``
+     - ``data_window_size``
+   * - ``functionTable``
+     - ``function_table``
+   * - ``functionWindowSize``
+     - ``function_window_size``
+
+.. rubric:: ``cudaMemAccessDesc`` -> ``MemAccessDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+
+.. rubric:: ``cudaMemAllocNodeParams`` -> ``MemAllocNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``accessDescCount``
+     - ``access_desc_count``
+   * - ``accessDescs``
+     - ``access_descs``
+   * - ``poolProps``
+     - ``pool_props``
+
+.. rubric:: ``cudaMemAllocNodeParamsV2`` -> ``MemAllocNodeParamsV2``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``accessDescCount``
+     - ``access_desc_count``
+   * - ``accessDescs``
+     - ``access_descs``
+   * - ``poolProps``
+     - ``pool_props``
+
+.. rubric:: ``cudaMemcpy3DBatchOp`` -> ``MemCpy3dBatchOp``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+   * - ``srcAccessOrder``
+     - ``src_access_order``
+
+.. rubric:: ``cudaMemcpy3DOperand`` -> ``MemCpy3dOperand``
+
+.. rubric:: ``cudaMemcpy3DParms`` -> ``MemCpy3dParms``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``dstArray``
+     - ``dst_array``
+   * - ``dstPos``
+     - ``dst_pos``
+   * - ``dstPtr``
+     - ``dst_ptr``
+   * - ``srcArray``
+     - ``src_array``
+   * - ``srcPos``
+     - ``src_pos``
+   * - ``srcPtr``
+     - ``src_ptr``
+
+.. rubric:: ``cudaMemcpy3DPeerParms`` -> ``MemCpy3dPeerParms``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``dstArray``
+     - ``dst_array``
+   * - ``dstDevice``
+     - ``dst_device``
+   * - ``dstPos``
+     - ``dst_pos``
+   * - ``dstPtr``
+     - ``dst_ptr``
+   * - ``srcArray``
+     - ``src_array``
+   * - ``srcDevice``
+     - ``src_device``
+   * - ``srcPos``
+     - ``src_pos``
+   * - ``srcPtr``
+     - ``src_ptr``
+
+.. rubric:: ``cudaMemcpyAttributes`` -> ``MemCpyAttributes``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``dstLocHint``
+     - ``dst_loc_hint``
+   * - ``flags``
+     - ``flags_``
+   * - ``srcAccessOrder``
+     - ``src_access_order``
+   * - ``srcLocHint``
+     - ``src_loc_hint``
+
+.. rubric:: ``cudaMemcpyBatchNodeParams`` -> ``MemCpyBatchNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``attrsIdxs``
+     - ``attrs_idxs``
+   * - ``numAttrs``
+     - ``num_attrs``
+
+.. rubric:: ``cudaMemcpyNodeParams`` -> ``MemCpyNodeParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``copyParams``
+     - ``copy_params``
+   * - ``flags``
+     - ``flags_``
+
+.. rubric:: ``cudaMemFabricHandle_t`` -> ``MemFabricHandle``
+
+.. rubric:: ``cudaMemFreeNodeParams`` -> ``MemFreeNodeParams``
+
+.. rubric:: ``cudaMemLocation`` -> ``MemLocation``
+
+.. rubric:: ``cudaMemPoolProps`` -> ``MemPoolProps``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``allocType``
+     - ``alloc_type``
+   * - ``handleTypes``
+     - ``handle_types``
+   * - ``maxSize``
+     - ``max_size``
+   * - ``win32SecurityAttributes``
+     - ``win32security_attributes``
+
+.. rubric:: ``cudaMemPoolPtrExportData`` -> ``MemPoolPtrExportData``
+
+.. rubric:: ``cudaMemsetParams`` -> ``MemsetParams``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``elementSize``
+     - ``element_size``
+
+.. rubric:: ``cudaMemsetParamsV2`` -> ``MemsetParamsV2``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``elementSize``
+     - ``element_size``
+
+.. rubric:: ``cudaOffset3D`` -> ``Offset3d``
+
+.. rubric:: ``cudaPitchedPtr`` -> ``PitchedPtr``
+
+.. rubric:: ``cudaPointerAttributes`` -> ``PointerAttributes``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``device``
+     - ``device_``
+   * - ``devicePointer``
+     - ``device_pointer``
+   * - ``hostPointer``
+     - ``host_pointer``
+   * - ``localityDomainOrdinal``
+     - ``locality_domain_ordinal``
+
+.. rubric:: ``cudaPos`` -> ``Pos``
+
+.. rubric:: ``cudaResourceDesc`` -> ``ResourceDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``flags``
+     - ``flags_``
+   * - ``resType``
+     - ``res_type``
+
+.. rubric:: ``cudaResourceViewDesc`` -> ``ResourceViewDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``firstLayer``
+     - ``first_layer``
+   * - ``firstMipmapLevel``
+     - ``first_mipmap_level``
+   * - ``lastLayer``
+     - ``last_layer``
+   * - ``lastMipmapLevel``
+     - ``last_mipmap_level``
+
+.. rubric:: ``cudaStreamAttrValue`` -> ``StreamAttrValue``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``accessPolicyWindow``
+     - ``access_policy_window``
+   * - ``clusterDim``
+     - ``cluster_dim``
+   * - ``clusterSchedulingPolicyPreference``
+     - ``cluster_scheduling_policy_preference``
+   * - ``deviceUpdatableKernelNode``
+     - ``device_updatable_kernel_node``
+   * - ``launchCompletionEvent``
+     - ``launch_completion_event``
+   * - ``memSyncDomain``
+     - ``mem_sync_domain``
+   * - ``memSyncDomainMap``
+     - ``mem_sync_domain_map``
+   * - ``nvlinkUtilCentricScheduling``
+     - ``nvlink_util_centric_scheduling``
+   * - ``pad``
+     - *(removed)*
+   * - ``portableClusterSizeMode``
+     - ``portable_cluster_size_mode``
+   * - ``preferredClusterDim``
+     - ``preferred_cluster_dim``
+   * - ``programmaticEvent``
+     - ``programmatic_event``
+   * - ``programmaticStreamSerializationAllowed``
+     - ``programmatic_stream_serialization_allowed``
+   * - ``sharedMemCarveout``
+     - ``shared_mem_carveout``
+   * - ``sharedMemoryMode``
+     - ``shared_memory_mode``
+   * - ``syncPolicy``
+     - ``sync_policy``
+
+.. rubric:: ``cudaTextureDesc`` -> ``TextureDesc``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy member
+     - New member
+   * - ``addressMode``
+     - ``address_mode``
+   * - ``borderColor``
+     - ``border_color``
+   * - ``disableTrilinearOptimization``
+     - ``disable_trilinear_optimization``
+   * - ``filterMode``
+     - ``filter_mode``
+   * - ``maxAnisotropy``
+     - ``max_anisotropy``
+   * - ``maxMipmapLevelClamp``
+     - ``max_mipmap_level_clamp``
+   * - ``minMipmapLevelClamp``
+     - ``min_mipmap_level_clamp``
+   * - ``mipmapFilterMode``
+     - ``mipmap_filter_mode``
+   * - ``mipmapLevelBias``
+     - ``mipmap_level_bias``
+   * - ``normalizedCoords``
+     - ``normalized_coords``
+   * - ``readMode``
+     - ``read_mode``
+   * - ``sRGB``
+     - ``s_rgb``
+   * - ``seamlessCubemap``
+     - ``seamless_cubemap``
+
+.. rubric:: ``CUuuid`` -> ``Uuid``
+
+.. rubric:: ``dim3`` -> ``Dim3``
+
+
+Enumerations
+------------
+
+Enumeration members lose the common C prefix shown in the *Prefix removed* column and are written in ``UPPER_SNAKE_CASE``. For example ``cudaDevAttrMaxThreadsPerBlock`` becomes ``DeviceAttr.MAX_THREADS_PER_BLOCK`` and ``cudaErrorNotReady`` becomes ``Error.ERROR_NOT_READY``. The old full C names are not kept as aliases. The ``#define`` constants that the legacy module exposed as module attributes (``cudaHostAllocMapped`` and so on) are now members of enumerations grouped by purpose, for example ``HostAllocFlags.MAPPED``. Members that changed in any other way are listed under the enumeration. Outputs that hold an enumeration value are returned as plain ``int`` values. 
+
+.. list-table::
+   :header-rows: 1
+   :widths: 38 32 30
+
+   * - Legacy
+     - New
+     - Prefix removed
+   * - ``cudaAccessProperty``
+     - ``AccessProperty``
+     - ``cudaAccessProperty``
+   * - ``cudaAsyncNotificationType``
+     - ``AsyncNotificationType``
+     - ``cudaAsyncNotificationType``
+   * - ``cudaAtomicOperation``
+     - ``AtomicOperation``
+     - ``cudaAtomicOperation``
+   * - ``cudaAtomicOperationCapability``
+     - ``AtomicOperationCapability``
+     - ``cudaAtomicCapability``
+   * - ``cudaCGScope``
+     - ``CGScope``
+     - ``cudaCGScope``
+   * - ``cudaChannelFormatKind``
+     - ``ChannelFormatKind``
+     - ``cudaChannelFormatKind``
+   * - ``cudaClusterSchedulingPolicy``
+     - ``ClusterSchedulingPolicy``
+     - ``cudaClusterSchedulingPolicy``
+   * - ``cudaComputeMode``
+     - ``ComputeMode``
+     - ``cudaComputeMode``
+   * - ``cudaDataType``
+     - ``DataType``
+     - ``CUDA_``
+   * - ``cudaDeviceAttr``
+     - ``DeviceAttr``
+     - ``cudaDevAttr``
+   * - ``cudaDeviceNumaConfig``
+     - ``DeviceNumaConfig``
+     - ``cudaDeviceNumaConfig``
+   * - ``cudaDeviceP2PAttr``
+     - ``DeviceP2PAttr``
+     - ``cudaDevP2PAttr``
+   * - ``cudaDevResourceType``
+     - ``DevResourceType``
+     - ``cudaDevResourceType``
+   * - ``cudaDevSmResourceGroup_flags``
+     - ``DevSmResourceGroupFlags``
+     - ``cudaDevSmResourceGroup``
+   * - ``cudaDevSmResourceSplitByCount_flags``
+     - ``DevSmResourceSplitByCountFlags``
+     - ``cudaDevSmResourceSplit``
+   * - ``cudaDevWorkqueueConfigScope``
+     - ``DevWorkqueueConfigScope``
+     - ``cudaDevWorkqueueConfigScope``
+   * - ``cudaDriverEntryPointQueryResult``
+     - ``DriverEntryPointQueryResult``
+     - ``cudaDriverEntryPoint``
+   * - ``cudaEglColorFormat``
+     - ``EglColorFormat``
+     - ``cudaEglColorFormat``
+   * - ``cudaEglFrameType``
+     - ``EglFrameType``
+     - ``cudaEglFrameType``
+   * - ``cudaEglResourceLocationFlags``
+     - ``EglResourceLocationFlags``
+     - ``cudaEglResourceLocation``
+   * - ``cudaEmulationMantissaControl``
+     - ``EmulationMantissaControl``
+     - ``CUDA_EMULATION_MANTISSA_CONTROL_``
+   * - ``cudaEmulationSpecialValuesSupport``
+     - ``EmulationSpecialValuesSupport``
+     - ``CUDA_EMULATION_SPECIAL_VALUES_SUPPORT_``
+   * - ``cudaEmulationStrategy``
+     - ``EmulationStrategy``
+     - ``CUDA_EMULATION_STRATEGY_``
+   * - ``cudaError_t``
+     - ``Error``
+     - ``cuda``
+   * - ``cudaExternalMemoryHandleType``
+     - ``ExternalMemoryHandleType``
+     - ``cudaExternalMemoryHandleType``
+   * - ``cudaExternalSemaphoreHandleType``
+     - ``ExternalSemaphoreHandleType``
+     - ``cudaExternalSemaphoreHandleType``
+   * - ``cudaFabricOpStatusInfo``
+     - ``FabricOpStatusInfo``
+     - ``cudaFabricOpStatusInfo``
+   * - ``cudaFabricOpStatusSource``
+     - ``FabricOpStatusSource``
+     - ``cudaFabricOpStatusSource``
+   * - ``cudaFlushGPUDirectRDMAWritesOptions``
+     - ``FlushGPUDirectRDMAWritesOptions``
+     - ``cudaFlushGPUDirectRDMAWritesOption``
+   * - ``cudaFlushGPUDirectRDMAWritesScope``
+     - ``FlushGPUDirectRDMAWritesScope``
+     - ``cudaFlushGPUDirectRDMAWritesTo``
+   * - ``cudaFlushGPUDirectRDMAWritesTarget``
+     - ``FlushGPUDirectRDMAWritesTarget``
+     - ``cudaFlushGPUDirectRDMAWritesTarget``
+   * - ``cudaFuncAttribute``
+     - ``FuncAttribute``
+     - ``cudaFuncAttribute``
+   * - ``cudaFuncCache``
+     - ``FuncCache``
+     - ``cudaFuncCachePrefer``
+   * - ``cudaGetDriverEntryPointFlags``
+     - ``GetDriverEntryPointFlags``
+     - ``cudaEnable``
+   * - ``cudaGLDeviceList``
+     - ``GLDeviceList``
+     - ``cudaGLDeviceList``
+   * - ``cudaGLMapFlags``
+     - ``GLMapFlags``
+     - ``cudaGLMapFlags``
+   * - ``cudaGPUDirectRDMAWritesOrdering``
+     - ``GPUDirectRDMAWritesOrdering``
+     - ``cudaGPUDirectRDMAWritesOrdering``
+   * - ``cudaGraphChildGraphNodeOwnership``
+     - ``GraphChildGraphNodeOwnership``
+     - ``cudaGraphChildGraphOwnership``
+   * - ``cudaGraphConditionalHandleFlags``
+     - ``GraphConditionalHandleFlags``
+     - ``cudaGraphCond``
+   * - ``cudaGraphConditionalNodeType``
+     - ``GraphConditionalNodeType``
+     - ``cudaGraphCondType``
+   * - ``cudaGraphDebugDotFlags``
+     - ``GraphDebugDotFlags``
+     - ``cudaGraphDebugDotFlags``
+   * - ``cudaGraphDependencyType``
+     - ``GraphDependencyType``
+     - ``cudaGraphDependencyType``
+   * - ``cudaGraphExecUpdateResult``
+     - ``GraphExecUpdateResult``
+     - ``cudaGraphExecUpdate``
+   * - ``cudaGraphicsCubeFace``
+     - ``GraphicsCubeFace``
+     - ``cudaGraphicsCubeFace``
+   * - ``cudaGraphicsMapFlags``
+     - ``GraphicsMapFlags``
+     - ``cudaGraphicsMapFlags``
+   * - ``cudaGraphicsRegisterFlags``
+     - ``GraphicsRegisterFlags``
+     - ``cudaGraphicsRegisterFlags``
+   * - ``cudaGraphInstantiateFlags``
+     - ``GraphInstantiateFlags``
+     - ``cudaGraphInstantiateFlag``
+   * - ``cudaGraphInstantiateResult``
+     - ``GraphInstantiateResult``
+     - ``cudaGraphInstantiate``
+   * - ``cudaGraphKernelNodeField``
+     - ``GraphKernelNodeField``
+     - ``cudaGraphKernelNodeField``
+   * - ``cudaGraphMemAttributeType``
+     - ``GraphMemAttributeType``
+     - ``cudaGraphMemAttr``
+   * - ``cudaGraphNodeType``
+     - ``GraphNodeType``
+     - ``cudaGraphNodeType``
+   * - ``cudaGraphRecaptureStatus``
+     - ``GraphRecaptureStatus``
+     - ``cudaGraphRecapture``
+   * - ``cudaHostTaskSyncMode``
+     - ``HostTaskSyncMode``
+     - ``cudaHostTask``
+   * - ``cudaJit_CacheMode``
+     - ``JitCacheMode``
+     - ``cudaJitCacheOption``
+   * - ``cudaJit_Fallback``
+     - ``JitFallback``
+     - ``cudaPrefer``
+   * - ``cudaJitOption``
+     - ``JitOption``
+     - ``cudaJit``
+   * - ``cudaKernelFunctionType``
+     - ``KernelFunctionType``
+     - ``cudaKernelFunctionType``
+   * - ``cudaKernelNodeAttrID``
+     - ``KernelNodeAttrID``
+     - ``cudaLaunchAttribute``
+   * - ``cudaLaunchAttributeID``
+     - ``LaunchAttributeID``
+     - ``cudaLaunchAttribute``
+   * - ``cudaLaunchAttributePortableClusterMode``
+     - ``LaunchAttributePortableClusterMode``
+     - ``cudaLaunchPortableClusterMode``
+   * - ``cudaLaunchMemSyncDomain``
+     - ``LaunchMemSyncDomain``
+     - ``cudaLaunchMemSyncDomain``
+   * - ``cudaLibraryOption``
+     - ``LibraryOption``
+     - ``cudaLibrary``
+   * - ``cudaLimit``
+     - ``Limit``
+     - ``cudaLimit``
+   * - ``cudaLogLevel``
+     - ``LogLevel``
+     - ``cudaLogLevel``
+   * - ``cudaMemAccessFlags``
+     - ``MemAccessFlags``
+     - ``cudaMemAccessFlagsProt``
+   * - ``cudaMemAllocationHandleType``
+     - ``MemAllocationHandleType``
+     - ``cudaMemHandleType``
+   * - ``cudaMemAllocationType``
+     - ``MemAllocationType``
+     - ``cudaMemAllocationType``
+   * - ``cudaMemcpy3DOperandType``
+     - ``MemCpy3dOperandType``
+     - ``cudaMemcpyOperandType``
+   * - ``cudaMemcpyFlags``
+     - ``MemCpyFlags``
+     - ``cudaMemcpyFlag``
+   * - ``cudaMemcpyKind``
+     - ``MemCpyKind``
+     - ``cudaMemcpy``
+   * - ``cudaMemcpySrcAccessOrder``
+     - ``MemCpySrcAccessOrder``
+     - ``cudaMemcpySrcAccessOrder``
+   * - ``cudaMemLocationType``
+     - ``MemLocationType``
+     - ``cudaMemLocationType``
+   * - ``cudaMemoryAdvise``
+     - ``MemoryAdvise``
+     - ``cudaMemAdvise``
+   * - ``cudaMemoryType``
+     - ``MemoryType``
+     - ``cudaMemoryType``
+   * - ``cudaMemPoolAttr``
+     - ``MemPoolAttr``
+     - ``cudaMemPoolAttr``
+   * - ``cudaMemRangeAttribute``
+     - ``MemRangeAttribute``
+     - ``cudaMemRangeAttribute``
+   * - ``cudaResourceType``
+     - ``ResourceType``
+     - ``cudaResourceType``
+   * - ``cudaResourceViewFormat``
+     - ``ResourceViewFormat``
+     - ``cudaResViewFormat``
+   * - ``cudaRoundMode``
+     - ``RoundMode``
+     - ``cudaRound``
+   * - ``cudaSharedCarveout``
+     - ``SharedCarveout``
+     - ``cudaSharedmemCarveout``
+   * - ``cudaSharedMemConfig``
+     - ``SharedMemConfig``
+     - ``cudaSharedMemBankSize``
+   * - ``cudaSharedMemoryMode``
+     - ``SharedMemoryMode``
+     - ``cudaSharedMemoryMode``
+   * - ``cudaStreamAttrID``
+     - ``StreamAttrID``
+     - ``cudaLaunchAttribute``
+   * - ``cudaStreamCaptureMode``
+     - ``StreamCaptureMode``
+     - ``cudaStreamCaptureMode``
+   * - ``cudaStreamCaptureStatus``
+     - ``StreamCaptureStatus``
+     - ``cudaStreamCaptureStatus``
+   * - ``cudaStreamUpdateCaptureDependenciesFlags``
+     - ``StreamUpdateCaptureDependenciesFlags``
+     - ``cudaStream``
+   * - ``cudaSurfaceBoundaryMode``
+     - ``SurfaceBoundaryMode``
+     - ``cudaBoundaryMode``
+   * - ``cudaSurfaceFormatMode``
+     - ``SurfaceFormatMode``
+     - ``cudaFormatMode``
+   * - ``cudaSynchronizationPolicy``
+     - ``SynchronizationPolicy``
+     - ``cudaSyncPolicy``
+   * - ``cudaTextureAddressMode``
+     - ``TextureAddressMode``
+     - ``cudaAddressMode``
+   * - ``cudaTextureFilterMode``
+     - ``TextureFilterMode``
+     - ``cudaFilterMode``
+   * - ``cudaTextureReadMode``
+     - ``TextureReadMode``
+     - ``cudaReadMode``
+   * - ``cudaUserObjectFlags``
+     - ``UserObjectFlags``
+     - ``cudaUserObject``
+   * - ``cudaUserObjectRetainFlags``
+     - ``UserObjectRetainFlags``
+     - ``cudaGraphUserObject``
+   * - *(module constants ``cudaArray*``)*
+     - ``ArrayFlags``
+     - ``cudaArray``
+   * - *(module constants ``cudaArraySparsePropertiesSingleMipTail``)*
+     - ``ArraySparsePropertiesFlags``
+     - ``cudaArraySparseProperties``
+   * - *(module constants ``cudaCpuDeviceId``, ``cudaInvalidDeviceId``)*
+     - ``SpecialDevice``
+     - ``cuda`` and the ``DeviceId`` suffix
+   * - *(module constants ``cudaDevice*``)*
+     - ``DeviceFlags``
+     - ``cudaDevice``
+   * - *(module constants ``cudaEvent*``)*
+     - ``EventFlags``
+     - ``cudaEvent``
+   * - *(module constants ``cudaEventRecordDefault``, ``cudaEventRecordExternal``)*
+     - ``EventRecordFlags``
+     - ``cudaEventRecord``
+   * - *(module constants ``cudaEventWaitDefault``, ``cudaEventWaitExternal``)*
+     - ``EventWaitFlags``
+     - ``cudaEventWait``
+   * - *(module constants ``cudaExternalMemoryDedicated``)*
+     - ``ExternalMemoryFlags``
+     - ``cudaExternalMemory``
+   * - *(module constants ``cudaExternalSemaphoreSignalSkipNvSciBufMemSync``)*
+     - ``ExternalSemaphoreSignalFlags``
+     - ``cudaExternalSemaphoreSignal``
+   * - *(module constants ``cudaExternalSemaphoreWaitSkipNvSciBufMemSync``)*
+     - ``ExternalSemaphoreWaitFlags``
+     - ``cudaExternalSemaphoreWait``
+   * - *(module constants ``cudaGraphKernelNodePortDefault``, ``cudaGraphKernelNodePortLaunchCompletion``, ``cudaGraphKernelNodePortProgrammatic``)*
+     - ``GraphKernelNodePort``
+     - ``cudaGraphKernelNodePort``
+   * - *(module constants ``cudaHostAlloc*``)*
+     - ``HostAllocFlags``
+     - ``cudaHostAlloc``
+   * - *(module constants ``cudaHostRegister*``)*
+     - ``HostRegisterFlags``
+     - ``cudaHostRegister``
+   * - *(module constants ``cudaInitDeviceFlagsAreValid``)*
+     - ``InitDeviceFlags``
+     - ``cudaInitDevice``
+   * - *(module constants ``cudaIpcMemLazyEnablePeerAccess``)*
+     - ``IpcMemFlags``
+     - ``cudaIpcMem``
+   * - *(module constants ``cudaKernelNodeAttribute*``)*
+     - ``KernelNodeAttrID``
+     - ``cudaKernelNodeAttribute``
+   * - *(module constants ``cudaMemAttachGlobal``, ``cudaMemAttachHost``, ``cudaMemAttachSingle``)*
+     - ``MemAttachFlags``
+     - ``cudaMemAttach``
+   * - *(module constants ``cudaMemPoolCreateUsageHwDecompress``)*
+     - ``MemPoolCreateUsage``
+     - ``cudaMemPoolCreateUsage``
+   * - *(module constants ``cudaNvSciSyncAttrSignal``, ``cudaNvSciSyncAttrWait``)*
+     - ``NvSciSyncAttr``
+     - ``cudaNvSciSyncAttr``
+   * - *(module constants ``cudaOccupancyDefault``, ``cudaOccupancyDisableCachingOverride``)*
+     - ``OccupancyFlags``
+     - ``cudaOccupancy``
+   * - *(module constants ``cudaPeerAccessDefault``)*
+     - ``PeerAccessFlags``
+     - ``cudaPeerAccess``
+   * - *(module constants ``cudaStreamAttribute*``)*
+     - ``StreamAttrID``
+     - ``cudaStreamAttribute``
+   * - *(module constants ``cudaStreamDefault``, ``cudaStreamNonBlocking``)*
+     - ``StreamFlags``
+     - ``cudaStream``
+   * - *(module constants ``cudaStreamLegacy``, ``cudaStreamPerThread``)*
+     - ``SpecialStream``
+     - ``cudaStream``
+   * - *(module constants ``cudaSurface*``)*
+     - ``SurfaceType``
+     - ``cudaSurface``
+   * - *(module constants ``cudaTexture*``)*
+     - ``TextureType``
+     - ``cudaTexture``
+
+.. rubric:: ``cudaMemPoolAttr`` -> ``MemPoolAttr``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy
+     - New
+   * - ``cudaMemPoolReuseFollowEventDependencies``
+     - ``REUSE_FOLLOW_EVENT_DEPENDENCIES``
+   * - ``cudaMemPoolReuseAllowOpportunistic``
+     - ``REUSE_ALLOW_OPPORTUNISTIC``
+   * - ``cudaMemPoolReuseAllowInternalDependencies``
+     - ``REUSE_ALLOW_INTERNAL_DEPENDENCIES``
+
+.. rubric:: *(module constants)* -> ``DeviceFlags``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy
+     - New
+   * - ``cudaDeviceBlockingSync``
+     - ``SCHEDULE_BLOCKING_SYNC``
+
+.. rubric:: *(module constants)* -> ``SurfaceType``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy
+     - New
+   * - ``cudaSurfaceTypeCubemap``
+     - ``CUBEMAP``
+   * - ``cudaSurfaceTypeCubemapLayered``
+     - ``CUBEMAP_LAYERED``
+
+.. rubric:: *(module constants)* -> ``TextureType``
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Legacy
+     - New
+   * - ``cudaTextureTypeCubemap``
+     - ``CUBEMAP``
+   * - ``cudaTextureTypeCubemapLayered``
+     - ``CUBEMAP_LAYERED``
 
 NVRTC
 =====
