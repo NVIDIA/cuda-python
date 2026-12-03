@@ -34,6 +34,7 @@ except ImportError as e:
 pytest_plugins = ["cuda_python_test_helpers._pytest_plugin"]
 # END SYNCED PYTEST PLUGIN BOOTSTRAP
 
+from helpers import sticky_oom
 from helpers.constants import POOL_SIZE
 from helpers.memory import (
     MEMPOOL_RESOURCE_CLASSES,
@@ -86,6 +87,7 @@ def pytest_runtest_makereport(item, call):
     from helpers import oom_diagnostics
 
     oom_diagnostics.record_if_oom(item, call, report)
+    _stop_if_driver_is_stuck_in_oom(item, call, report)
     return report
 
 
@@ -93,6 +95,77 @@ def pytest_terminal_summary(terminalreporter):
     from helpers import oom_diagnostics
 
     oom_diagnostics.report_terminal_summary(terminalreporter)
+    if _sticky_oom_nodeid is not None:
+        terminalreporter.write_line("")
+        terminalreporter.write_line(
+            f"Driver stuck in CUDA_ERROR_OUT_OF_MEMORY after {_sticky_oom_nodeid} (NVBugs 7092346, "
+            f"#3472); stopped with exit code {sticky_oom.STICKY_OOM_EXIT_CODE} so CI can resume "
+            "in a fresh process."
+        )
+
+
+# NVBugs 7092346: on Windows a host pinned pool can leave the process stuck in
+# OOM. Stop the run at the first failing test that shows it and exit with a
+# dedicated code; ci/tools/run-tests restarts and skips the finished tests.
+# See helpers/sticky_oom.py.
+_sticky_oom_nodeid = None
+_failed_nodeids = set()
+_rerun_nodeids = set()
+# Tests whose current attempt failed with OOM, in any phase. Such a failure may
+# be a symptom of the stuck driver, so the test runs again after a restart; a
+# genuine OOM fails again there.
+_oom_nodeids = set()
+
+
+def _stop_if_driver_is_stuck_in_oom(item, call, report):
+    global _sticky_oom_nodeid
+    if _sticky_oom_nodeid is not None or not sticky_oom.is_affected_platform():
+        return
+    if sticky_oom.is_oom_failure(report, call) and sticky_oom.process_is_stuck_in_oom():
+        _sticky_oom_nodeid = item.nodeid
+        item.session.shouldstop = f"driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346) at {item.nodeid}"
+
+
+def pytest_runtest_logstart(nodeid, location):
+    # pytest-rerunfailures calls logstart and logfinish once per attempt.
+    _rerun_nodeids.discard(nodeid)
+    _oom_nodeids.discard(nodeid)
+
+
+def pytest_runtest_logreport(report):
+    # Logged outcomes, not makereport's: pytest-rerunfailures relabels a failed
+    # attempt that it will rerun as "rerun" in between.
+    if report.outcome == "rerun":
+        _rerun_nodeids.add(report.nodeid)
+    elif report.failed:
+        _failed_nodeids.add(report.nodeid)
+        if sticky_oom.OOM_MARKER in report.longreprtext:
+            _oom_nodeids.add(report.nodeid)
+
+
+def pytest_runtest_logfinish(nodeid, location):
+    # An attempt that is going to be rerun has not finished the test, and neither
+    # has the one that exposed the stuck driver or one that failed with OOM
+    # before the stuck state was detected (e.g. in a teardown, which has no
+    # current context to probe): all must run again.
+    if nodeid in _rerun_nodeids or nodeid in _oom_nodeids or nodeid == _sticky_oom_nodeid:
+        return
+    sticky_oom.record_finished(nodeid, failed=nodeid in _failed_nodeids)
+
+
+def pytest_collection_modifyitems(config, items):
+    finished = sticky_oom.finished_nodeids()
+    if not finished:
+        return
+    kept = [item for item in items if item.nodeid not in finished]
+    config.hook.pytest_deselected(items=[item for item in items if item.nodeid in finished])
+    items[:] = kept
+
+
+def pytest_sessionfinish(session, exitstatus):
+    # Only a stop for this reason: an internal or usage error must not be retried.
+    if _sticky_oom_nodeid is not None and exitstatus in (pytest.ExitCode.TESTS_FAILED, pytest.ExitCode.INTERRUPTED):
+        session.exitstatus = sticky_oom.STICKY_OOM_EXIT_CODE
 
 
 def _wrap_worker_cuda_test(func):
