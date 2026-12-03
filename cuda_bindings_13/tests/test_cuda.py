@@ -1386,6 +1386,26 @@ def test_array_member_assignment_and_aliased_dealloc():
     assert outer.num_attrs == 8
 
 
+@pytest.mark.agent_authored(model="gpt-6")
+def test_mem_decompress_params_from_ptr_copies_without_owner():
+    source = driver.MemDecompressParams()
+    source.src_num_bytes = 13
+
+    result = driver.MemDecompressParams.from_ptr(source.ptr)
+    source.src_num_bytes = 27
+
+    assert result.src_num_bytes == 13
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_mem_decompress_params_from_ptr_accepts_positional_readonly():
+    source = driver.MemDecompressParams()
+    result = driver.MemDecompressParams.from_ptr(source.ptr, True)
+
+    with pytest.raises(ValueError, match="read-only"):
+        result.src_num_bytes = 13
+
+
 @pytest.mark.skipif(driver.CUDA_VERSION < 13050, reason="Graph batch node parameters require CUDA 13.5 headers")
 @pytest.mark.parametrize(
     "member_name,wrapper_name,dtype_name,count_name",
