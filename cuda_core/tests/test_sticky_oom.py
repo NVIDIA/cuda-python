@@ -11,36 +11,40 @@ import pytest
 from helpers import sticky_oom
 
 
-@pytest.mark.parametrize("non_oom_failure", [True, False], ids=["mixed", "oom-only"])
+@pytest.mark.parametrize(
+    ("probe_confirms_sticky_oom", "failure_repeats"),
+    [(True, False), (True, True), (False, False)],
+    ids=["clears", "repeats", "no-restart"],
+)
 @pytest.mark.agent_authored(model="gpt-6.2-sol")
-def test_sticky_oom_keeps_non_oom_failure(tmp_path, non_oom_failure):
-    # Run the actual hooks in a separate session with no live driver probes.
-    test_file = tmp_path / "test_mixed.py"
+def test_sticky_oom_retries_non_oom_failure(tmp_path, probe_confirms_sticky_oom, failure_repeats):
+    # Run the actual hooks in separate processes with no live driver probes.
+    test_file = tmp_path / "test_retry.py"
     test_file.write_text(
         f"""\
-import pytest
+import os
+
 from helpers import oom_diagnostics, sticky_oom
 
+restarting = os.environ["STICKY_OOM_TEST_RESTART"] == "1"
 sticky_oom.IS_WINDOWS = True
-sticky_oom.process_is_stuck_in_oom = lambda: True
+sticky_oom.process_is_stuck_in_oom = lambda: {probe_confirms_sticky_oom!r}
 oom_diagnostics.record_if_oom = lambda *args: None
 
-@pytest.fixture
-def cleanup():
-    yield
-    raise RuntimeError("CUDA_ERROR_OUT_OF_MEMORY")
+def test_already_passed():
+    assert not restarting, "a completed test should be skipped"
 
-def test_mixed(cleanup):
-    if {non_oom_failure!r}:
-        raise AssertionError("real failure")  # Not CUDA_ERROR_OUT_OF_MEMORY
+def test_non_oom():
+    if not restarting or {failure_repeats!r}:
+        raise AssertionError("non-OOM failure")  # Not CUDA_ERROR_OUT_OF_MEMORY
 
 def test_trigger():
-    raise RuntimeError("CUDA_ERROR_OUT_OF_MEMORY")
+    if not restarting:
+        raise RuntimeError("CUDA_ERROR_OUT_OF_MEMORY: restart trigger")
 """,
         encoding="utf-8",
     )
     done_file = tmp_path / "finished.txt"
-    failed_file = tmp_path / f"{done_file.name}{sticky_oom.FAILED_SUFFIX}"
     tests_dir = pathlib.Path(__file__).parent
     env = {
         **os.environ,
@@ -49,21 +53,33 @@ def test_trigger():
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         "PYTHONPATH": os.pathsep.join(filter(None, (str(tests_dir), os.environ.get("PYTHONPATH")))),
     }
-    result = subprocess.run(  # noqa: S603 - trusted interpreter and test-owned arguments
-        [sys.executable, "-m", "pytest", "--noconftest", "-p", "conftest", "-q", test_file.name],
-        capture_output=True,
-        cwd=tmp_path,
-        env=env,
-        text=True,
-        timeout=30,
-    )
-    assert result.returncode == sticky_oom.STICKY_OOM_EXIT_CODE, result.stdout + result.stderr
-    assert not done_file.exists()
-    if non_oom_failure:
-        assert failed_file.is_file(), result.stdout
-        assert failed_file.read_text(encoding="utf-8").splitlines() == ["test_mixed.py::test_mixed"]
-    else:
-        assert not failed_file.exists()
+
+    def run_pytest(restart):
+        return subprocess.run(  # noqa: S603 - trusted interpreter and test-owned arguments
+            [sys.executable, "-m", "pytest", "--noconftest", "-p", "conftest", "-q", test_file.name],
+            capture_output=True,
+            cwd=tmp_path,
+            env={**env, "STICKY_OOM_TEST_RESTART": str(int(restart))},
+            text=True,
+            timeout=30,
+        )
+
+    first = run_pytest(restart=False)
+    expected = sticky_oom.STICKY_OOM_EXIT_CODE if probe_confirms_sticky_oom else pytest.ExitCode.TESTS_FAILED
+    assert first.returncode == expected, first.stdout + first.stderr
+    assert "non-OOM failure" in first.stdout
+    assert "CUDA_ERROR_OUT_OF_MEMORY: restart trigger" in first.stdout
+    assert done_file.read_text(encoding="utf-8").splitlines() == ["test_retry.py::test_already_passed"]
+
+    if probe_confirms_sticky_oom:
+        second = run_pytest(restart=True)
+        expected = pytest.ExitCode.TESTS_FAILED if failure_repeats else pytest.ExitCode.OK
+        assert second.returncode == expected, second.stdout + second.stderr
+        assert ("non-OOM failure" in second.stdout) is failure_repeats
+        finished = ["test_retry.py::test_already_passed", "test_retry.py::test_trigger"]
+        if not failure_repeats:
+            finished.append("test_retry.py::test_non_oom")
+        assert sorted(done_file.read_text(encoding="utf-8").splitlines()) == sorted(finished)
 
 
 @pytest.mark.parametrize(

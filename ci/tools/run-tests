@@ -28,14 +28,14 @@ STICKY_OOM_EXIT_CODE=75
 MAX_STICKY_OOM_RESTARTS=3
 
 # Usage: run_pytest_with_restarts <junit-basename> <pytest command...>
-# Each attempt writes its own JUnit file; a restart skips tests earlier attempts finished.
-# Any other pytest exit code is returned unchanged.
+# Each attempt writes its own JUnit file; a restart skips tests completed without failure.
+# Other pytest exit codes are returned unchanged unless pytest passed and log folding failed.
 run_pytest_with_restarts() {
   local junit_base="${1}"
   shift
   local done_file="${TEST_RESULTS_DIR}/${junit_base}-finished.txt"
   local attempt=0 junit rc fold_rc fold_failed=0
-  rm -f "${done_file}" "${done_file}.failed"
+  rm -f "${done_file}"
   while true; do
     junit="${TEST_RESULTS_DIR}/${junit_base}.xml"
     if [[ ${attempt} -gt 0 ]]; then
@@ -53,12 +53,6 @@ run_pytest_with_restarts() {
       if [[ ${rc} -eq 0 && ${fold_failed} -ne 0 ]]; then
         echo "Folding the pytest log failed (exit ${fold_failed})" >&2
         return "${fold_failed}"
-      fi
-      # Earlier attempts' failures are not rerun: they must still fail the run.
-      if [[ ${attempt} -gt 0 && ${rc} -eq 0 && -s "${done_file}.failed" ]]; then
-        echo "Tests failed in an earlier attempt (listed in ${done_file}.failed)" >&2
-        cat "${done_file}.failed" >&2
-        return 1
       fi
       return "${rc}"
     fi
