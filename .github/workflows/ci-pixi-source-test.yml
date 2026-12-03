@@ -286,7 +286,8 @@ jobs:
     runs-on: "linux-amd64-gpu-l4-latest-1" # same label scheme as test-wheel-linux.yml
     timeout-minutes: 90
     container:
-      options: -u root --security-opt seccomp=unconfined --shm-size 16g
+      # /run/udev: cuFile 12.x needs the udev database; see test-wheel-linux.yml.
+      options: -u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro
       image: ubuntu:24.04
       env:
         NVIDIA_VISIBLE_DEVICES: ${{ env.NVIDIA_VISIBLE_DEVICES }}
@@ -313,14 +314,16 @@ jobs:
           # Fetch CCCL separately: checkout's filter does not apply to submodules.
           submodules: false
 
+      - name: Trust the checkout for container source builds
+        # checkout's temporary Git configuration does not reach later steps,
+        # so this must precede every later git command, including the
+        # submodule checkout.
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Checkout CCCL submodule
         run: |
           git submodule sync --recursive
           git submodule update --init --force --depth=1 --filter=blob:none --recursive
-
-      - name: Trust the checkout for container source builds
-        # checkout's temporary Git configuration does not reach later steps.
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Prepare selected CUDA environment
         env:
