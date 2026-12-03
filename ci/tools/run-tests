@@ -20,6 +20,43 @@ fold_pytest_log() {
   python "${CI_TOOLS_DIR}/fold_pytest_sections.py"
 }
 
+# Windows drivers can get stuck in CUDA_ERROR_OUT_OF_MEMORY for the rest of a process
+# (NVBugs 7092346, NVIDIA/cuda-python#3472). cuda_core/tests/conftest.py then stops pytest
+# with this exit code; run_pytest_with_restarts reruns the unfinished tests in a fresh
+# process. Mirrors STICKY_OOM_EXIT_CODE in cuda_core/tests/helpers/sticky_oom.py.
+STICKY_OOM_EXIT_CODE=75
+MAX_STICKY_OOM_RESTARTS=3
+
+# Usage: run_pytest_with_restarts <junit-basename> <pytest command...>
+# Each attempt writes its own JUnit file; a restart skips tests earlier attempts finished.
+# Any other pytest exit code is returned unchanged.
+run_pytest_with_restarts() {
+  local junit_base="${1}"
+  shift
+  local done_file="${TEST_RESULTS_DIR}/${junit_base}-finished.txt"
+  local attempt=0 junit rc
+  rm -f "${done_file}"
+  while true; do
+    junit="${TEST_RESULTS_DIR}/${junit_base}.xml"
+    if [[ ${attempt} -gt 0 ]]; then
+      junit="${TEST_RESULTS_DIR}/${junit_base}-restart${attempt}.xml"
+    fi
+    set +e
+    CUDA_CORE_TEST_DONE_FILE="${done_file}" "$@" --junitxml "${junit}" | fold_pytest_log
+    rc=${PIPESTATUS[0]}
+    set -e
+    if [[ ${rc} -ne ${STICKY_OOM_EXIT_CODE} ]]; then
+      return "${rc}"
+    fi
+    attempt=$((attempt + 1))
+    if [[ ${attempt} -gt ${MAX_STICKY_OOM_RESTARTS} ]]; then
+      echo "Driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346); giving up after ${MAX_STICKY_OOM_RESTARTS} restarts" >&2
+      return "${rc}"
+    fi
+    echo "Driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346); restarting pytest (${attempt}/${MAX_STICKY_OOM_RESTARTS}) to run the unfinished tests"
+  done
+}
+
 # JUnit XML, one file per suite. The test workflows upload this directory as an
 # artifact: a machine-readable record of the run for follow-up tooling.
 TEST_RESULTS_DIR="$(pwd)/test-results"
@@ -187,7 +224,7 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     echo "Installed packages before core tests:"
     pip list
     echo "Running core tests"
-    ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-core.xml" tests/ | fold_pytest_log
+    run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" tests/
     # Compiled Cython tests require the bindings used to build them. Older
     # toolkit rows intentionally exercise published floor bindings instead.
     if [[ "${SKIP_CYTHON_TEST}" == 0 ]]; then
