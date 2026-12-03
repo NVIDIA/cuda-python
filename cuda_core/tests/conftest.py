@@ -110,6 +110,7 @@ def pytest_terminal_summary(terminalreporter):
 # See helpers/sticky_oom.py.
 _sticky_oom_nodeid = None
 _failed_nodeids = set()
+_rerun_nodeids = set()
 
 
 def _stop_if_driver_is_stuck_in_oom(item, call, report):
@@ -121,17 +122,26 @@ def _stop_if_driver_is_stuck_in_oom(item, call, report):
         item.session.shouldstop = f"driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346) at {item.nodeid}"
 
 
+def pytest_runtest_logstart(nodeid, location):
+    # pytest-rerunfailures calls logstart and logfinish once per attempt.
+    _rerun_nodeids.discard(nodeid)
+
+
 def pytest_runtest_logreport(report):
     # Logged outcomes, not makereport's: pytest-rerunfailures relabels a failed
     # attempt that it will rerun as "rerun" in between.
-    if report.failed:
+    if report.outcome == "rerun":
+        _rerun_nodeids.add(report.nodeid)
+    elif report.failed:
         _failed_nodeids.add(report.nodeid)
 
 
 def pytest_runtest_logfinish(nodeid, location):
-    # The test that exposed the stuck driver is not finished: it reruns.
-    if nodeid != _sticky_oom_nodeid:
-        sticky_oom.record_finished(nodeid, failed=nodeid in _failed_nodeids)
+    # An attempt that is going to be rerun has not finished the test, and neither
+    # has the one that exposed the stuck driver: both must run again.
+    if nodeid in _rerun_nodeids or nodeid == _sticky_oom_nodeid:
+        return
+    sticky_oom.record_finished(nodeid, failed=nodeid in _failed_nodeids)
 
 
 def pytest_collection_modifyitems(config, items):
@@ -144,7 +154,8 @@ def pytest_collection_modifyitems(config, items):
 
 
 def pytest_sessionfinish(session, exitstatus):
-    if _sticky_oom_nodeid is not None:
+    # Only a stop for this reason: an internal or usage error must not be retried.
+    if _sticky_oom_nodeid is not None and exitstatus in (pytest.ExitCode.TESTS_FAILED, pytest.ExitCode.INTERRUPTED):
         session.exitstatus = sticky_oom.STICKY_OOM_EXIT_CODE
 
 

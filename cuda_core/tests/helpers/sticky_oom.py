@@ -49,17 +49,15 @@ def process_is_stuck_in_oom():
     """True if context-wide calls return OOM, which a genuine allocation failure never does.
 
     Needs a current context; returns False without one, so the next failing
-    test (the cascade produces many) gets another chance. Never raises and
-    never changes the current context.
+    test (the cascade produces many) gets another chance. Never changes the
+    current context. A broken probe raises rather than reporting a healthy
+    driver.
     """
-    try:
-        err, ctx = driver.cuCtxGetCurrent()
-        if err != driver.CUresult.CUDA_SUCCESS or ctx is None or int(ctx) == 0:
-            return False
-        (sync_err,) = driver.cuCtxSynchronize()
-        mem_err = driver.cuMemGetInfo()[0]
-    except Exception:
+    err, ctx = driver.cuCtxGetCurrent()
+    if err != driver.CUresult.CUDA_SUCCESS or ctx is None or int(ctx) == 0:
         return False
+    (sync_err,) = driver.cuCtxSynchronize()
+    mem_err = driver.cuMemGetInfo()[0]
     return sync_err == _OOM and mem_err == _OOM
 
 
@@ -78,11 +76,12 @@ def record_finished(nodeid, failed=False):
     """
     path = os.environ.get(DONE_FILE_ENV)
     if path:
-        with open(path, "a", encoding="utf-8") as f:
-            f.write(nodeid + "\n")
+        # The failure first: if this raises, the test is not finished and reruns.
         if failed:
             with open(path + FAILED_SUFFIX, "a", encoding="utf-8") as f:
                 f.write(nodeid + "\n")
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(nodeid + "\n")
 
 
 def finished_nodeids():

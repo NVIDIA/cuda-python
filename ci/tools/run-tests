@@ -43,8 +43,11 @@ run_pytest_with_restarts() {
     fi
     set +e
     CUDA_CORE_TEST_DONE_FILE="${done_file}" "$@" --junitxml "${junit}" | fold_pytest_log
-    rc=${PIPESTATUS[0]}
+    rc=${PIPESTATUS[0]} fold_rc=${PIPESTATUS[1]}
     set -e
+    if [[ ${fold_rc} -ne 0 && ${rc} -eq 0 ]]; then
+      rc=${fold_rc}
+    fi
     if [[ ${rc} -ne ${STICKY_OOM_EXIT_CODE} ]]; then
       # Earlier attempts' failures are not rerun: they must still fail the run.
       if [[ ${attempt} -gt 0 && ${rc} -eq 0 && -s "${done_file}.failed" ]]; then
