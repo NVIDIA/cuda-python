@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2310,11 +2311,11 @@
 <h1>cuda.bindings._v2.driver.mem_set_access<a class="headerlink" href="#cuda-bindings-v2-driver-mem-set-access" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cuda.bindings._v2.driver.mem_set_access">
-<span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">mem_set_access</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uint64_t</span> <span class="pre">ptr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">desc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">count</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings._v2.driver.mem_set_access" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">mem_set_access</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uint64_t</span> <span class="pre">ptr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">desc</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings._v2.driver.mem_set_access" title="Link to this definition">#</a></dt>
 <dd><p>Set the access flags for each location specified in <code class="docutils literal notranslate"><span class="pre">desc</span></code> for the given virtual address range.</p>
 <p>Given the virtual address range via <code class="docutils literal notranslate"><span class="pre">ptr</span></code> and <code class="docutils literal notranslate"><span class="pre">size</span></code>, and the locations in
-the array given by <code class="docutils literal notranslate"><span class="pre">desc</span></code> and <code class="docutils literal notranslate"><span class="pre">count</span></code>, set the access flags for the target
-locations. The range must be a fully mapped address range containing all
+the array given by <code class="docutils literal notranslate"><span class="pre">desc</span></code> and <code class="docutils literal notranslate"><span class="pre">len(desc)</span></code>, set the access flags for the
+target locations. The range must be a fully mapped address range containing all
 allocations created by <code class="docutils literal notranslate"><span class="pre">cuMemMap</span></code> / <code class="docutils literal notranslate"><span class="pre">cuMemCreate</span></code>. Users cannot specify
 <code class="docutils literal notranslate"><span class="pre">CU_MEM_LOCATION_TYPE_HOST_NUMA</span></code> accessibility for allocations created on
 with other location types. Note: When <code class="docutils literal notranslate"><span class="pre">CUmemAccessDesc.CUmemLocation.type</span></code> is
@@ -2331,9 +2332,13 @@ recommended that <code class="docutils literal notranslate"><span class="pre">pt
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ptr</strong> (<em>uint64_t</em>) – Starting address for the virtual address range.</p></li>
 <li><p><strong>size</strong> (<em>size_t</em>) – Length of the virtual address range.</p></li>
-<li><p><strong>desc</strong> (<em>intptr_t</em>) – Array of <code class="docutils literal notranslate"><span class="pre">CUmemAccessDesc</span></code> that describe how to
-change the.</p></li>
-<li><p><strong>count</strong> (<em>size_t</em>) – Number of <code class="docutils literal notranslate"><span class="pre">CUmemAccessDesc</span></code> in <code class="docutils literal notranslate"><span class="pre">desc</span></code>.</p></li>
+<li><p><strong>desc</strong> (<a class="reference internal" href="cuda.bindings._v2.driver.MemAccessDesc_v1.html#cuda.bindings._v2.driver.MemAccessDesc_v1" title="cuda.bindings._v2.driver.MemAccessDesc_v1"><em>MemAccessDesc_v1</em></a>) – <p>Array of <code class="docutils literal notranslate"><span class="pre">CUmemAccessDesc</span></code> that
+describe how to change the. It must be:</p>
+<ul>
+<li><p>a <a class="reference internal" href="cuda.bindings._v2.driver.MemAccessDesc_v1.html#cuda.bindings._v2.driver.MemAccessDesc_v1" title="cuda.bindings._v2.driver.MemAccessDesc_v1"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemAccessDesc_v1</span></code></a>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
 </ul>
 </dd>
 </dl>

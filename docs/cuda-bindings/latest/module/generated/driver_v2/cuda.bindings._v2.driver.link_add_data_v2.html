@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2315,12 +2316,10 @@
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">state</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">type</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">data</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">size</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">num_options</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">options</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">option_values</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">option_values</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings._v2.driver.link_add_data_v2" title="Link to this definition">#</a></dt>
@@ -2336,14 +2335,22 @@ compiled from PTX, and does not accept any of <code class="docutils literal notr
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>state</strong> (<em>intptr_t</em>) – A pending linker action.</p></li>
 <li><p><strong>type</strong> (<a class="reference internal" href="cuda.bindings._v2.driver.JitInputType.html#cuda.bindings._v2.driver.JitInputType" title="cuda.bindings._v2.driver.JitInputType"><em>JitInputType</em></a>) – The type of the input data.</p></li>
-<li><p><strong>data</strong> (<em>intptr_t</em>) – The input data. PTX must be NULL-terminated.</p></li>
-<li><p><strong>size</strong> (<em>size_t</em>) – The length of the input data.</p></li>
+<li><p><strong>data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><em>bytes</em></a>) – The input data. PTX must be NULL-terminated.</p></li>
 <li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><em>bytes</em></a>) – An optional name for this input in log messages.</p></li>
-<li><p><strong>num_options</strong> (<em>unsigned int</em>) – Size of options.</p></li>
-<li><p><strong>options</strong> (<em>intptr_t</em>) – Options to be applied only for this input
-(overrides options from <code class="docutils literal notranslate"><span class="pre">cuLinkCreate</span></code>).</p></li>
-<li><p><strong>option_values</strong> (<em>intptr_t</em>) – Array of option values, each cast to
-void *.</p></li>
+<li><p><strong>options</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Options to be applied only for this input
+(overrides options from <code class="docutils literal notranslate"><span class="pre">cuLinkCreate</span></code>). It must be:</p>
+<ul>
+<li><p>a Python sequence of <code class="docutils literal notranslate"><span class="pre">JitOption</span></code>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
+<li><p><strong>option_values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Array of option values, each cast to void
+*. It must be:</p>
+<ul>
+<li><p>a Python sequence of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>s (as pointer addresses), or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
 </ul>
 </dd>
 </dl>

@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2310,18 +2311,10 @@
 <h1>cuda.bindings._v2.driver.link_create_v2<a class="headerlink" href="#cuda-bindings-v2-driver-link-create-v2" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cuda.bindings._v2.driver.link_create_v2">
-<span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">link_create_v2</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">num_options</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">options</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">option_values</span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">intptr_t</span></span></span><a class="headerlink" href="#cuda.bindings._v2.driver.link_create_v2" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">link_create_v2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">option_values</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">intptr_t</span></span></span><a class="headerlink" href="#cuda.bindings._v2.driver.link_create_v2" title="Link to this definition">#</a></dt>
 <dd><p>Creates a pending JIT linker invocation.</p>
 <p>If the call is successful, the caller owns the returned <code class="docutils literal notranslate"><span class="pre">CUlinkState</span></code>, which
-should eventually be destroyed with <code class="docutils literal notranslate"><span class="pre">cuLinkDestroy</span></code>. The device code machine
+should eventually be destroyed with <a class="reference internal" href="cuda.bindings._v2.driver.link_destroy.html#cuda.bindings._v2.driver.link_destroy" title="cuda.bindings._v2.driver.link_destroy"><code class="xref py py-func docutils literal notranslate"><span class="pre">link_destroy()</span></code></a>. The device code machine
 size (32 or 64 bit) will match the calling application.
 Both linker and compiler options may be specified. Compiler options will be
 applied to inputs to this linker action which must be compiled from PTX. The
@@ -2332,16 +2325,27 @@ The data passed in via <code class="docutils literal notranslate"><span class="p
 as relocatable (-rdc=true to nvcc) when linking the final cubin during
 <code class="docutils literal notranslate"><span class="pre">cuLinkComplete</span></code> and will have similar consequences as offline relocatable
 device code linking.
-<code class="docutils literal notranslate"><span class="pre">option_values</span></code> must remain valid for the life of the <code class="docutils literal notranslate"><span class="pre">CUlinkState</span></code> if
-output options are used. No other references to inputs are maintained after
-this call returns.</p>
+The option values are copied, and the copy is kept until the <code class="docutils literal notranslate"><span class="pre">CUlinkState</span></code> is
+destroyed, so <code class="docutils literal notranslate"><span class="pre">option_values</span></code> may be a temporary. The buffers that the values
+point to (for example, a log buffer) are not copied, and must remain valid for
+the life of the <code class="docutils literal notranslate"><span class="pre">CUlinkState</span></code>. The values that the driver writes back (for
+example, the accumulated log sizes) are not returned.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>num_options</strong> (<em>unsigned int</em>) – Size of options arrays.</p></li>
-<li><p><strong>options</strong> (<em>intptr_t</em>) – Array of linker and compiler options.</p></li>
-<li><p><strong>option_values</strong> (<em>intptr_t</em>) – Array of option values, each cast to
-void *.</p></li>
+<li><p><strong>options</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Array of linker and compiler options. It must be:</p>
+<ul>
+<li><p>a Python sequence of <a class="reference internal" href="cuda.bindings._v2.driver.JitOption.html#cuda.bindings._v2.driver.JitOption" title="cuda.bindings._v2.driver.JitOption"><code class="xref py py-class docutils literal notranslate"><span class="pre">JitOption</span></code></a>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
+<li><p><strong>option_values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Array of option values, each cast to void
+*, with the same length as <code class="docutils literal notranslate"><span class="pre">options</span></code>. It must be:</p>
+<ul>
+<li><p>a Python sequence of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>s (as pointer addresses), or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

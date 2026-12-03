@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2328,8 +2329,7 @@ the API determines the most common location by sampling memory at intervals
 defined by <code class="docutils literal notranslate"><span class="pre">sampling_granularity</span></code> within that region.
 The location information is returned in the <code class="docutils literal notranslate"><span class="pre">location_out</span></code> array, with one
 entry per summary region. The total number of locations returned will be
-ceil(size/summary_granularity). The user is expected to allocate the
-<code class="docutils literal notranslate"><span class="pre">location_out</span></code> array with sufficient memory.
+ceil(size/summary_granularity).
 For example, with an address range of 1GB, a <code class="docutils literal notranslate"><span class="pre">summary_granularity</span></code> of 128MB,
 and a <code class="docutils literal notranslate"><span class="pre">sampling_granularity</span></code> of 2MB, the function will:.</p>
 <ul class="simple">
@@ -2369,15 +2369,20 @@ summarize location information.</p></li>
 sample memory within each summary region.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><dl class="simple">
-<dt>Array to store location information, one entry</dt><dd><p>per summary region.</p>
+</dl>
+<p>Raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a> if <code class="docutils literal notranslate"><span class="pre">size</span></code> or <code class="docutils literal notranslate"><span class="pre">summary_granularity</span></code> is 0, if
+<code class="docutils literal notranslate"><span class="pre">summary_granularity</span></code> is greater than <code class="docutils literal notranslate"><span class="pre">size</span></code>, or if <code class="docutils literal notranslate"><span class="pre">sampling_granularity</span></code>
+is greater than <code class="docutils literal notranslate"><span class="pre">summary_granularity</span></code>. A <code class="docutils literal notranslate"><span class="pre">sampling_granularity</span></code> of 0 is valid.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><dl class="simple">
+<dt>Array of <code class="docutils literal notranslate"><span class="pre">ceil(size</span> <span class="pre">/</span> <span class="pre">summary_granularity)</span></code> entries,</dt><dd><p>one per summary region.</p>
 </dd>
 </dl>
 </p>
 </dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="../../driver.html#cuda.bindings.driver.CUmemLocation_v1" title="cuda.bindings.driver.CUmemLocation_v1">CUmemLocation_v1</a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cuda.bindings._v2.driver.MemLocation_v1.html#cuda.bindings._v2.driver.MemLocation_v1" title="cuda.bindings._v2.driver.MemLocation_v1">MemLocation_v1</a></p>
 </dd>
 </dl>
 <div class="admonition seealso">

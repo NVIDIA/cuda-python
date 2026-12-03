@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2314,20 +2315,19 @@
 
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">params_array</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">count</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">flags</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">stream</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">size_t</span></span></span><a class="headerlink" href="#cuda.bindings._v2.driver.mem_batch_decompress_async" title="Link to this definition">#</a></dt>
-<dd><p>Submit a batch of <code class="docutils literal notranslate"><span class="pre">count</span></code> independent decompression operations.</p>
-<p>Each of the <code class="docutils literal notranslate"><span class="pre">count</span></code> decompression operations is described by a single entry
-in the <code class="docutils literal notranslate"><span class="pre">params_array</span></code> array. Once the batch has been submitted, the function
-will return, and decompression will happen asynchronously w.r.t. the CPU. To
-the work completion tracking mechanisms in the CUDA driver, the batch will be
-considered a single unit of work and processed according to stream semantics,
-i.e., it is not possible to query the completion of individual decompression
-operations within a batch.
+<dd><p>Submit a batch of <code class="docutils literal notranslate"><span class="pre">len(params_array)</span></code> independent decompression operations.</p>
+<p>Each of the <code class="docutils literal notranslate"><span class="pre">len(params_array)</span></code> decompression operations is described by a
+single entry in the <code class="docutils literal notranslate"><span class="pre">params_array</span></code> array. Once the batch has been submitted,
+the function will return, and decompression will happen asynchronously w.r.t.
+the CPU. To the work completion tracking mechanisms in the CUDA driver, the
+batch will be considered a single unit of work and processed according to
+stream semantics, i.e., it is not possible to query the completion of
+individual decompression operations within a batch.
 The memory pointed to by each of <code class="docutils literal notranslate"><span class="pre">CUmemDecompressParams.src</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CUmemDecompressParams.dst</span></code>, and <code class="docutils literal notranslate"><span class="pre">CUmemDecompressParams.dstActBytes</span></code>, must
 be capable of usage with the hardware decompress feature. That is, for each of
@@ -2348,9 +2348,13 @@ how to ensure this, see the documentation for the allocator of interest.</p></li
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>params_array</strong> (<em>intptr_t</em>) – The array of structures describing the
-independent decompression operations.</p></li>
-<li><p><strong>count</strong> (<em>size_t</em>) – The number of entries in <code class="docutils literal notranslate"><span class="pre">params_array</span></code> array.</p></li>
+<li><p><strong>params_array</strong> (<a class="reference internal" href="cuda.bindings._v2.driver.MemDecompressParams.html#cuda.bindings._v2.driver.MemDecompressParams" title="cuda.bindings._v2.driver.MemDecompressParams"><em>MemDecompressParams</em></a>) – <p>The array of structures
+describing the independent decompression operations. It must be:</p>
+<ul>
+<li><p>a <a class="reference internal" href="cuda.bindings._v2.driver.MemDecompressParams.html#cuda.bindings._v2.driver.MemDecompressParams" title="cuda.bindings._v2.driver.MemDecompressParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemDecompressParams</span></code></a>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
 <li><p><strong>flags</strong> (<em>unsigned int</em>) – Must be 0.</p></li>
 <li><p><strong>stream</strong> (<em>intptr_t</em>) – The stream where the work will be enqueued.</p></li>
 </ul>

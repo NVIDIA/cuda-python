@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2313,9 +2314,8 @@
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">mem_discard_batch_async</span></span><span class="sig-paren">(</span>
 
 <dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">dptrs</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">sizes</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">count</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">dptrs</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">sizes</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">long</span> <span class="pre">flags</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">h_stream</span></span></em>,</dd>
 </dl>
@@ -2337,17 +2337,26 @@ part of the range, will return an indeterminate value. Note that any reads,
 writes or prefetches to any part of the memory range that occur simultaneously
 with the discard operation result in undefined behavior.
 Performs memory discard on address ranges specified in <code class="docutils literal notranslate"><span class="pre">dptrs</span></code> and <code class="docutils literal notranslate"><span class="pre">sizes</span></code>.
-Both arrays must be of the same length as specified by <code class="docutils literal notranslate"><span class="pre">count</span></code>. Each memory
-range specified must refer to managed memory allocated via
+Both arrays must be of the same length as specified by <code class="docutils literal notranslate"><span class="pre">len(dptrs)</span></code>. Each
+memory range specified must refer to managed memory allocated via
 <code class="docutils literal notranslate"><span class="pre">cuMemAllocManaged</span></code> or declared via managed variables or it may also refer to
 system-allocated memory when all devices have a non-zero value for
 <code class="docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dptrs</strong> (<em>intptr_t</em>) – Array of pointers to be discarded.</p></li>
-<li><p><strong>sizes</strong> (<em>intptr_t</em>) – Array of sizes for memory discard operations.</p></li>
-<li><p><strong>count</strong> (<em>size_t</em>) – Size of <code class="docutils literal notranslate"><span class="pre">dptrs</span></code> and <code class="docutils literal notranslate"><span class="pre">sizes</span></code> arrays.</p></li>
+<li><p><strong>dptrs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Array of pointers to be discarded. It must be:</p>
+<ul>
+<li><p>a Python sequence of <code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">long</span></code>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
+<li><p><strong>sizes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Array of sizes for memory discard operations. It must be:</p>
+<ul>
+<li><p>a Python sequence of <code class="docutils literal notranslate"><span class="pre">size_t</span></code>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
 <li><p><strong>flags</strong> (<em>unsigned long long</em>) – Flags reserved for future use. Must be
 zero.</p></li>
 <li><p><strong>h_stream</strong> (<em>intptr_t</em>) – The stream to enqueue the operations in. Must

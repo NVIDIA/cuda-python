@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2310,14 +2311,7 @@
 <h1>cuda.bindings._v2.driver.dev_resource_generate_desc<a class="headerlink" href="#cuda-bindings-v2-driver-dev-resource-generate-desc" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cuda.bindings._v2.driver.dev_resource_generate_desc">
-<span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">dev_resource_generate_desc</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">resources</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">nb_resources</span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">intptr_t</span></span></span><a class="headerlink" href="#cuda.bindings._v2.driver.dev_resource_generate_desc" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">dev_resource_generate_desc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resources</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">intptr_t</span></span></span><a class="headerlink" href="#cuda.bindings._v2.driver.dev_resource_generate_desc" title="Link to this definition">#</a></dt>
 <dd><p>Generate a resource descriptor.</p>
 <p>Generates a single resource descriptor with the set of resources specified in
 <code class="docutils literal notranslate"><span class="pre">resources</span></code>. The generated resource descriptor is necessary for the creation
@@ -2327,7 +2321,7 @@ A successful API call must have:.</p>
 <ul class="simple">
 <li><p>A valid output pointer for the <code class="docutils literal notranslate"><span class="pre">ph_desc</span></code> descriptor as well as a valid
 array of <code class="docutils literal notranslate"><span class="pre">resources</span></code> pointers, with the array size passed in
-<code class="docutils literal notranslate"><span class="pre">nb_resources</span></code>. If multiple resources are provided in <code class="docutils literal notranslate"><span class="pre">resources</span></code>, the
+<code class="docutils literal notranslate"><span class="pre">len(resources)</span></code>. If multiple resources are provided in <code class="docutils literal notranslate"><span class="pre">resources</span></code>, the
 device they came from must be the same, otherwise
 CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION is returned. If multiple resources
 are provided in <code class="docutils literal notranslate"><span class="pre">resources</span></code> and they are of type
@@ -2341,12 +2335,13 @@ process.
 Note: The API is not supported on 32-bit platforms.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>resources</strong> (<em>intptr_t</em>) – Array of resources to be included in the
-descriptor.</p></li>
-<li><p><strong>nb_resources</strong> (<em>unsigned int</em>) – Number of resources passed in
-<code class="docutils literal notranslate"><span class="pre">resources</span></code>.</p></li>
+<dd class="field-odd"><p><strong>resources</strong> (<a class="reference internal" href="cuda.bindings._v2.driver.DevResource_v1.html#cuda.bindings._v2.driver.DevResource_v1" title="cuda.bindings._v2.driver.DevResource_v1"><em>DevResource_v1</em></a>) – <p>Array of resources to be included in
+the descriptor. It must be:</p>
+<ul class="simple">
+<li><p>a <a class="reference internal" href="cuda.bindings._v2.driver.DevResource_v1.html#cuda.bindings._v2.driver.DevResource_v1" title="cuda.bindings._v2.driver.DevResource_v1"><code class="xref py py-class docutils literal notranslate"><span class="pre">DevResource_v1</span></code></a>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
 </ul>
+</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Output descriptor.</p>

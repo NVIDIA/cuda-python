@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2313,30 +2314,32 @@
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">device_get_p2p_atomic_capabilities</span></span><span class="sig-paren">(</span>
 
 <dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">operations</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">count</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">operations</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">src_device</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">dst_device</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">unsigned</span> <span class="pre">int</span></span></span><a class="headerlink" href="#cuda.bindings._v2.driver.device_get_p2p_atomic_capabilities" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings._v2.driver.device_get_p2p_atomic_capabilities" title="Link to this definition">#</a></dt>
 <dd><p>Queries details about atomic operations supported between two devices.</p>
 <p>Returns in <code class="docutils literal notranslate"><span class="pre">*capabilities</span></code> the details about requested atomic <code class="docutils literal notranslate"><span class="pre">*operations</span></code>
 over the the link between <code class="docutils literal notranslate"><span class="pre">src_device</span></code> and <code class="docutils literal notranslate"><span class="pre">dst_device</span></code>. The allocated size
-of <code class="docutils literal notranslate"><span class="pre">*operations</span></code> and <code class="docutils literal notranslate"><span class="pre">*capabilities</span></code> must be <code class="docutils literal notranslate"><span class="pre">count</span></code>.
+of <code class="docutils literal notranslate"><span class="pre">*operations</span></code> and <code class="docutils literal notranslate"><span class="pre">*capabilities</span></code> must be <code class="docutils literal notranslate"><span class="pre">len(operations)</span></code>.
 For each <code class="docutils literal notranslate"><span class="pre">CUatomicOperation</span></code> in <code class="docutils literal notranslate"><span class="pre">*operations</span></code>, the corresponding result in
 <code class="docutils literal notranslate"><span class="pre">*capabilities</span></code> will be a bitmask indicating which of
 <code class="docutils literal notranslate"><span class="pre">CUatomicOperationCapability</span></code> the link supports natively.
 Returns <code class="docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_DEVICE</span></code> if <code class="docutils literal notranslate"><span class="pre">src_device</span></code> or <code class="docutils literal notranslate"><span class="pre">dst_device</span></code> are
 not valid or if they represent the same device.
 Returns <code class="docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code> if <code class="docutils literal notranslate"><span class="pre">*capabilities</span></code> or <code class="docutils literal notranslate"><span class="pre">*operations</span></code> is
-NULL, if <code class="docutils literal notranslate"><span class="pre">count</span></code> is 0, or if any of <code class="docutils literal notranslate"><span class="pre">*operations</span></code> is not valid.</p>
+NULL, if <code class="docutils literal notranslate"><span class="pre">len(operations)</span></code> is 0, or if any of <code class="docutils literal notranslate"><span class="pre">*operations</span></code> is not valid.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>operations</strong> (<em>intptr_t</em>) – Requested operations.</p></li>
-<li><p><strong>count</strong> (<em>unsigned int</em>) – Count of requested operations and size of
-capabilities.</p></li>
+<li><p><strong>operations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Requested operations. It must be:</p>
+<ul>
+<li><p>a Python sequence of <code class="docutils literal notranslate"><span class="pre">AtomicOperation</span></code>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
 <li><p><strong>src_device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The source device of the target link.</p></li>
 <li><p><strong>dst_device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The destination device of the target link.</p></li>
 </ul>

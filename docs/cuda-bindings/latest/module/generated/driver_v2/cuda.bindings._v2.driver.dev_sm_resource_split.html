@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2313,7 +2314,6 @@
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">dev_sm_resource_split</span></span><span class="sig-paren">(</span>
 
 <dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">nb_groups</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">input</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">flags</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">group_params</span></span></em>,</dd>
@@ -2322,16 +2322,16 @@
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span></span><a class="headerlink" href="#cuda.bindings._v2.driver.dev_sm_resource_split" title="Link to this definition">#</a></dt>
 <dd><p>Splits a <code class="docutils literal notranslate"><span class="pre">CU_DEV_RESOURCE_TYPE_SM</span></code> resource into structured groups.</p>
 <p>This API will split a resource of <code class="docutils literal notranslate"><span class="pre">CU_DEV_RESOURCE_TYPE_SM</span></code> into
-<code class="docutils literal notranslate"><span class="pre">nb_groups</span></code> structured device resource groups (the <code class="docutils literal notranslate"><span class="pre">result</span></code> array), as well
-as an optional <code class="docutils literal notranslate"><span class="pre">remainder</span></code>, according to a set of requirements specified in
-the <code class="docutils literal notranslate"><span class="pre">group_params</span></code> array. The term “structured” is a trait that specifies the
-<code class="docutils literal notranslate"><span class="pre">result</span></code> has SMs that are co-scheduled together. This co-scheduling can be
-specified via the <code class="docutils literal notranslate"><span class="pre">coscheduledSmCount</span></code> field of the <code class="docutils literal notranslate"><span class="pre">group_params</span></code>
-structure, while the <code class="docutils literal notranslate"><span class="pre">smCount</span></code> will specify how many SMs are required in
-total for that result. The remainder is always “unstructured”, it does not have
-any set guarantees with respect to co-scheduling and those properties will need
-to either be queried via the occupancy set of APIs or further split into
-structured groups by this API.
+<code class="docutils literal notranslate"><span class="pre">len(group_params)</span></code> structured device resource groups (the <code class="docutils literal notranslate"><span class="pre">result</span></code> array),
+as well as an optional <code class="docutils literal notranslate"><span class="pre">remainder</span></code>, according to a set of requirements
+specified in the <code class="docutils literal notranslate"><span class="pre">group_params</span></code> array. The term “structured” is a trait that
+specifies the <code class="docutils literal notranslate"><span class="pre">result</span></code> has SMs that are co-scheduled together. This
+co-scheduling can be specified via the <code class="docutils literal notranslate"><span class="pre">coscheduledSmCount</span></code> field of the
+<code class="docutils literal notranslate"><span class="pre">group_params</span></code> structure, while the <code class="docutils literal notranslate"><span class="pre">smCount</span></code> will specify how many SMs are
+required in total for that result. The remainder is always “unstructured”, it
+does not have any set guarantees with respect to co-scheduling and those
+properties will need to either be queried via the occupancy set of APIs or
+further split into structured groups by this API.
 The API has a discovery mode for use cases where it is difficult to know ahead
 of time what the SM count should be. Discovery happens when the <code class="docutils literal notranslate"><span class="pre">smCount</span></code>
 field of a given <code class="docutils literal notranslate"><span class="pre">group_params</span></code> array entry is set to 0 - the smCount will be
@@ -2341,22 +2341,22 @@ valid result array and with a NULL <code class="docutils literal notranslate"><s
 useful in situations where the smCount will end up being zero, which is an
 invalid value to create a result entry with, but allowed for discovery purposes
 when the <code class="docutils literal notranslate"><span class="pre">result</span></code> is NULL.
-The <code class="docutils literal notranslate"><span class="pre">group_params</span></code> array is evaluated from index 0 to <code class="docutils literal notranslate"><span class="pre">nb_groups</span></code> - 1. For
-each index in the <code class="docutils literal notranslate"><span class="pre">group_params</span></code> array, the API will evaluate which SMs may
-be a good fit based on constraints and assign those SMs to <code class="docutils literal notranslate"><span class="pre">result</span></code>. This
-evaluation order is important to consider when using discovery mode, as it
+The <code class="docutils literal notranslate"><span class="pre">group_params</span></code> array is evaluated from index 0 to <code class="docutils literal notranslate"><span class="pre">len(group_params)</span></code> -
+1. For each index in the <code class="docutils literal notranslate"><span class="pre">group_params</span></code> array, the API will evaluate which
+SMs may be a good fit based on constraints and assign those SMs to <code class="docutils literal notranslate"><span class="pre">result</span></code>.
+This evaluation order is important to consider when using discovery mode, as it
 helps discover the remaining SMs.
 For a valid call:.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">result</span></code> should point to a <code class="docutils literal notranslate"><span class="pre">CUdevResource</span></code> array of size <code class="docutils literal notranslate"><span class="pre">nb_groups</span></code>,
-or alternatively, may be NULL, if the developer wishes for only the
-group_params entries to be updated.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">result</span></code> should point to a <code class="docutils literal notranslate"><span class="pre">CUdevResource</span></code> array of size
+<code class="docutils literal notranslate"><span class="pre">len(group_params)</span></code>, or alternatively, may be NULL, if the developer wishes
+for only the group_params entries to be updated.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">input</span></code> should be a valid <code class="docutils literal notranslate"><span class="pre">CU_DEV_RESOURCE_TYPE_SM</span></code> resource that
 originates from querying the green context, device context, or device.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">remainder</span></code> group may be NULL.</p></li>
 <li><p>There are no API <code class="docutils literal notranslate"><span class="pre">flags</span></code> at this time, so the value passed in should be 0.</p></li>
-<li><p>A <code class="docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></code> array of size <code class="docutils literal notranslate"><span class="pre">nb_groups</span></code>. Each entry
-must be zero-initialized.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></code> array of size <code class="docutils literal notranslate"><span class="pre">len(group_params)</span></code>.
+Each entry must be zero-initialized.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">smCount:</span></code> must be either 0 or in the range of [2,inputSmCount] where
 inputSmCount is the amount of SMs the <code class="docutils literal notranslate"><span class="pre">input</span></code> resource has. <code class="docutils literal notranslate"><span class="pre">smCount</span></code>
 must be a multiple of 2, as well as a multiple of <code class="docutils literal notranslate"><span class="pre">coscheduledSmCount</span></code> if
@@ -2425,14 +2425,18 @@ recommended to accomplish this with a single call wherever possible.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>nb_groups</strong> (<em>unsigned int</em>) – Specifies the number of groups in
-<code class="docutils literal notranslate"><span class="pre">result</span></code> and <code class="docutils literal notranslate"><span class="pre">group_params</span></code>.</p></li>
 <li><p><strong>input</strong> (<em>intptr_t</em>) – Input SM resource to be split. Must be a valid
 <code class="docutils literal notranslate"><span class="pre">CU_DEV_RESOURCE_TYPE_SM</span></code> resource.</p></li>
 <li><p><strong>flags</strong> (<em>unsigned int</em>) – Flags specifying how the API should behave.
 The value should be 0 for now.</p></li>
-<li><p><strong>group_params</strong> (<em>intptr_t</em>) – Description of how the SMs should be
-split and assigned to the corresponding result entry.</p></li>
+<li><p><strong>group_params</strong> (<a class="reference internal" href="cuda.bindings._v2.driver.DevSmResourceGroupParams.html#cuda.bindings._v2.driver.DevSmResourceGroupParams" title="cuda.bindings._v2.driver.DevSmResourceGroupParams"><em>DevSmResourceGroupParams</em></a>) – <p>Description of how the
+SMs should be split and assigned to the corresponding result
+entry. It must be:</p>
+<ul>
+<li><p>a <a class="reference internal" href="cuda.bindings._v2.driver.DevSmResourceGroupParams.html#cuda.bindings._v2.driver.DevSmResourceGroupParams" title="cuda.bindings._v2.driver.DevSmResourceGroupParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">DevSmResourceGroupParams</span></code></a>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

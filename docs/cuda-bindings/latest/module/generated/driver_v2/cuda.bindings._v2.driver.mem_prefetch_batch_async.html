@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=eec3a6e8"></script>
+    <script src="../../../_static/documentation_options.js?v=284ea27a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev138';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev140';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,6 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.6.0-notes.html">13.6.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.3-notes.html">13.4.3</a></li>
@@ -2313,12 +2314,10 @@
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.driver.</span></span><span class="sig-name descname"><span class="pre">mem_prefetch_batch_async</span></span><span class="sig-paren">(</span>
 
 <dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">dptrs</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">sizes</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">count</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">dptrs</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">sizes</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">prefetch_locs</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">prefetch_loc_idxs</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">num_prefetch_locs</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">prefetch_loc_idxs</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">long</span> <span class="pre">flags</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">intptr_t</span> <span class="pre">h_stream</span></span></em>,</dd>
 </dl>
@@ -2333,41 +2332,60 @@ the API will return an error.
 The semantics of the individual prefetch operations are as described in
 <code class="docutils literal notranslate"><span class="pre">cuMemPrefetchAsync</span></code>.
 Performs memory prefetch on address ranges specified in <code class="docutils literal notranslate"><span class="pre">dptrs</span></code> and
-<code class="docutils literal notranslate"><span class="pre">sizes</span></code>. Both arrays must be of the same length as specified by <code class="docutils literal notranslate"><span class="pre">count</span></code>.
-Each memory range specified must refer to managed memory allocated via
-<code class="docutils literal notranslate"><span class="pre">cuMemAllocManaged</span></code> or declared via managed variables or it may also refer to
-system-allocated memory when all devices have a non-zero value for
-<code class="docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS</span></code>. The prefetch location for every
-operation in the batch is specified in the <code class="docutils literal notranslate"><span class="pre">prefetch_locs</span></code> array. Each entry
-in this array can apply to more than one operation. This can be done by
+<code class="docutils literal notranslate"><span class="pre">sizes</span></code>. Both arrays must be of the same length as specified by
+<code class="docutils literal notranslate"><span class="pre">len(dptrs)</span></code>. Each memory range specified must refer to managed memory
+allocated via <code class="docutils literal notranslate"><span class="pre">cuMemAllocManaged</span></code> or declared via managed variables or it may
+also refer to system-allocated memory when all devices have a non-zero value
+for <code class="docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS</span></code>. The prefetch location for
+every operation in the batch is specified in the <code class="docutils literal notranslate"><span class="pre">prefetch_locs</span></code> array. Each
+entry in this array can apply to more than one operation. This can be done by
 specifying in the <code class="docutils literal notranslate"><span class="pre">prefetch_loc_idxs</span></code> array, the index of the first prefetch
 operation that the corresponding entry in the <code class="docutils literal notranslate"><span class="pre">prefetch_locs</span></code> array applies
 to. Both <code class="docutils literal notranslate"><span class="pre">prefetch_locs</span></code> and <code class="docutils literal notranslate"><span class="pre">prefetch_loc_idxs</span></code> must be of the same length
-as specified by <code class="docutils literal notranslate"><span class="pre">num_prefetch_locs</span></code>. For example, if a batch has 10
+as specified by <code class="docutils literal notranslate"><span class="pre">len(prefetch_locs)</span></code>. For example, if a batch has 10
 prefetches listed in dptrs/sizes, the first 4 of which are to be prefetched to
 one location and the remaining 6 are to be prefetched to another, then
-<code class="docutils literal notranslate"><span class="pre">num_prefetch_locs</span></code> will be 2, <code class="docutils literal notranslate"><span class="pre">prefetch_loc_idxs</span></code> will be {0, 4} and
+<code class="docutils literal notranslate"><span class="pre">len(prefetch_locs)</span></code> will be 2, <code class="docutils literal notranslate"><span class="pre">prefetch_loc_idxs</span></code> will be {0, 4} and
 <code class="docutils literal notranslate"><span class="pre">prefetch_locs</span></code> will contain the two locations. Note the first entry in
 <code class="docutils literal notranslate"><span class="pre">prefetch_loc_idxs</span></code> must always be 0. Also, each entry must be greater than
-the previous entry and the last entry should be less than <code class="docutils literal notranslate"><span class="pre">count</span></code>.
-Furthermore, <code class="docutils literal notranslate"><span class="pre">num_prefetch_locs</span></code> must be lesser than or equal to <code class="docutils literal notranslate"><span class="pre">count</span></code>.</p>
+the previous entry and the last entry should be less than <code class="docutils literal notranslate"><span class="pre">len(dptrs)</span></code>.
+Furthermore, <code class="docutils literal notranslate"><span class="pre">len(prefetch_locs)</span></code> must be lesser than or equal to
+<code class="docutils literal notranslate"><span class="pre">len(dptrs)</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dptrs</strong> (<em>intptr_t</em>) – Array of pointers to be prefetched.</p></li>
-<li><p><strong>sizes</strong> (<em>intptr_t</em>) – Array of sizes for memory prefetch operations.</p></li>
-<li><p><strong>count</strong> (<em>size_t</em>) – Size of <code class="docutils literal notranslate"><span class="pre">dptrs</span></code> and <code class="docutils literal notranslate"><span class="pre">sizes</span></code> arrays.</p></li>
-<li><p><strong>prefetch_locs</strong> (<em>intptr_t</em>) – Array of locations to prefetch to.</p></li>
-<li><p><strong>prefetch_loc_idxs</strong> (<em>intptr_t</em>) – Array of indices to specify which
+<li><p><strong>dptrs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Array of pointers to be prefetched. It must be:</p>
+<ul>
+<li><p>a Python sequence of <code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">long</span></code>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
+<li><p><strong>sizes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Array of sizes for memory prefetch operations. It must be:</p>
+<ul>
+<li><p>a Python sequence of <code class="docutils literal notranslate"><span class="pre">size_t</span></code>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
+<li><p><strong>prefetch_locs</strong> (<a class="reference internal" href="cuda.bindings._v2.driver.MemLocation_v1.html#cuda.bindings._v2.driver.MemLocation_v1" title="cuda.bindings._v2.driver.MemLocation_v1"><em>MemLocation_v1</em></a>) – <p>Array of locations to prefetch to. It must be:</p>
+<ul>
+<li><p>a <a class="reference internal" href="cuda.bindings._v2.driver.MemLocation_v1.html#cuda.bindings._v2.driver.MemLocation_v1" title="cuda.bindings._v2.driver.MemLocation_v1"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemLocation_v1</span></code></a>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
+<li><p><strong>prefetch_loc_idxs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – <p>Array of indices to specify which
 operands each entry in the <code class="docutils literal notranslate"><span class="pre">prefetch_locs</span></code> array applies to.
 The locations specified in prefetch_locs[k] will be applied to
 copies starting from prefetch_loc_idxs[k] through
 prefetch_loc_idxs[k+1] - 1. Also
-prefetch_locs[num_prefetch_locs - 1] will apply to prefetches
-starting from prefetch_loc_idxs[num_prefetch_locs - 1] through
-count - 1.</p></li>
-<li><p><strong>num_prefetch_locs</strong> (<em>size_t</em>) – Size of <code class="docutils literal notranslate"><span class="pre">prefetch_locs</span></code> and
-<code class="docutils literal notranslate"><span class="pre">prefetch_loc_idxs</span></code> arrays.</p></li>
+prefetch_locs[<code class="docutils literal notranslate"><span class="pre">len(prefetch_locs)</span></code> - 1] will apply to
+prefetches starting from
+prefetch_loc_idxs[<code class="docutils literal notranslate"><span class="pre">len(prefetch_locs)</span></code> - 1] through
+<code class="docutils literal notranslate"><span class="pre">len(dptrs)</span></code> - 1. It must be:</p>
+<ul>
+<li><p>a Python sequence of <code class="docutils literal notranslate"><span class="pre">size_t</span></code>, or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL.</p></li>
+</ul>
+</p></li>
 <li><p><strong>flags</strong> (<em>unsigned long long</em>) – Flags reserved for future use. Must be
 zero.</p></li>
 <li><p><strong>h_stream</strong> (<em>intptr_t</em>) – The stream to enqueue the operations in. Must
