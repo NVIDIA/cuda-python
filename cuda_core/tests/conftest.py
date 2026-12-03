@@ -115,6 +115,10 @@ _rerun_nodeids = set()
 # be a symptom of the stuck driver, so the test runs again after a restart; a
 # genuine OOM fails again there.
 _oom_nodeids = set()
+# Tests whose current attempt had a failure that does not mention OOM. The stuck
+# driver does not cause those, so they fail the run even if the test passes after
+# a restart.
+_non_oom_failed_nodeids = set()
 
 
 def _stop_if_driver_is_stuck_in_oom(item, call, report):
@@ -130,6 +134,7 @@ def pytest_runtest_logstart(nodeid, location):
     # pytest-rerunfailures calls logstart and logfinish once per attempt.
     _rerun_nodeids.discard(nodeid)
     _oom_nodeids.discard(nodeid)
+    _non_oom_failed_nodeids.discard(nodeid)
 
 
 def pytest_runtest_logreport(report):
@@ -141,14 +146,21 @@ def pytest_runtest_logreport(report):
         _failed_nodeids.add(report.nodeid)
         if sticky_oom.OOM_MARKER in report.longreprtext:
             _oom_nodeids.add(report.nodeid)
+        else:
+            _non_oom_failed_nodeids.add(report.nodeid)
 
 
 def pytest_runtest_logfinish(nodeid, location):
-    # An attempt that is going to be rerun has not finished the test, and neither
-    # has the one that exposed the stuck driver or one that failed with OOM
-    # before the stuck state was detected (e.g. in a teardown, which has no
-    # current context to probe): all must run again.
-    if nodeid in _rerun_nodeids or nodeid in _oom_nodeids or nodeid == _sticky_oom_nodeid:
+    # An attempt that is going to be rerun has not finished the test.
+    if nodeid in _rerun_nodeids:
+        return
+    # Neither has the one that exposed the stuck driver or one that failed with
+    # OOM before the stuck state was detected (e.g. in a teardown, which has no
+    # current context to probe): these run again. A failure that the stuck driver
+    # did not cause is kept, so that it fails the run even if the rerun passes.
+    if nodeid in _oom_nodeids or nodeid == _sticky_oom_nodeid:
+        if nodeid in _non_oom_failed_nodeids:
+            sticky_oom.record_failed(nodeid)
         return
     sticky_oom.record_finished(nodeid, failed=nodeid in _failed_nodeids)
 

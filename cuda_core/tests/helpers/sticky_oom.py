@@ -69,18 +69,28 @@ def is_oom_failure(report, call):
     return OOM_MARKER in str(call.excinfo.value)
 
 
+def record_failed(nodeid):
+    """List a failed test in ``<resume file>.failed``, if CI asked for a resume file.
+
+    ``ci/tools/run-tests`` fails the run if this file is not empty, even if the
+    last attempt passes.
+    """
+    path = os.environ.get(DONE_FILE_ENV)
+    if path:
+        with open(path + FAILED_SUFFIX, "a", encoding="utf-8") as f:
+            f.write(nodeid + "\n")
+
+
 def record_finished(nodeid, failed=False):
     """Append a finished test to the resume file, if CI asked for one.
 
-    A failed test is also listed in ``<resume file>.failed``, so that
-    ``ci/tools/run-tests`` can fail the run even if the last attempt passes.
+    A failed test is also listed in the ``.failed`` file (see :func:`record_failed`).
     """
     path = os.environ.get(DONE_FILE_ENV)
     if path:
         # The failure first: if this raises, the test is not finished and reruns.
         if failed:
-            with open(path + FAILED_SUFFIX, "a", encoding="utf-8") as f:
-                f.write(nodeid + "\n")
+            record_failed(nodeid)
         with open(path, "a", encoding="utf-8") as f:
             f.write(nodeid + "\n")
 
