@@ -5,6 +5,7 @@ import os
 import pathlib
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 from helpers import sticky_oom
@@ -27,8 +28,6 @@ oom_diagnostics.record_if_oom = lambda *args: None
 @pytest.fixture
 def cleanup():
     yield
-    if not {non_oom_failure!r}:
-        raise ExceptionGroup("teardown", [RuntimeError("CUDA_ERROR_OUT_OF_MEMORY")])
     raise RuntimeError("CUDA_ERROR_OUT_OF_MEMORY")
 
 def test_mixed(cleanup):
@@ -65,3 +64,18 @@ def test_trigger():
         assert failed_file.read_text(encoding="utf-8").splitlines() == ["test_mixed.py::test_mixed"]
     else:
         assert not failed_file.exists()
+
+
+@pytest.mark.parametrize(
+    ("second_error", "is_oom"),
+    [(sticky_oom.OOM_MARKER, True), ("unrelated failure", False)],
+    ids=["oom-only", "mixed"],
+)
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_sticky_oom_classifies_grouped_failures(second_error, is_oom):
+    with pytest.raises(ExceptionGroup) as excinfo:
+        raise ExceptionGroup("teardown", [RuntimeError(sticky_oom.OOM_MARKER), RuntimeError(second_error)])
+
+    report = SimpleNamespace(failed=True)
+    call = SimpleNamespace(excinfo=excinfo)
+    assert sticky_oom.is_oom_failure(report, call) is is_oom

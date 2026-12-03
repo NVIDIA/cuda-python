@@ -89,8 +89,9 @@ def pytest_runtest_makereport(item, call):
     oom_diagnostics.record_if_oom(item, call, report)
     # Keep the classification on the report so logreport can use the actual
     # exception while still honoring the final outcome from pytest-rerunfailures.
-    report.cuda_core_oom_failure = sticky_oom.is_oom_failure(report, call)
-    if call.when in ("setup", "call") and report.cuda_core_oom_failure:
+    is_oom = sticky_oom.is_oom_failure(report, call)
+    report.cuda_core_oom_failure = is_oom
+    if is_oom and report.when in ("setup", "call"):
         _stop_if_driver_is_stuck_in_oom(item)
     return report
 
