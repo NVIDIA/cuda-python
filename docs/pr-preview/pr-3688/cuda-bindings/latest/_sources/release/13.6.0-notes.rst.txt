@@ -1,0 +1,25 @@
+.. SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+.. SPDX-License-Identifier: Apache-2.0
+
+.. module:: cuda.bindings
+
+``cuda-bindings`` 13.6.0 Release notes
+======================================
+
+Changes
+-------
+
+- :func:`cuda.bindings.utils.get_cuda_native_handle` now accepts a plain ``int``
+  and returns it unchanged, since the ``_v2`` bindings represent handles as
+  integers.
+
+Prerelease feature
+------------------
+
+A new version of the ``runtime`` API is available as
+``cuda.bindings._v2.runtime``.  Like the ``nvrtc`` and ``driver`` ``_v2`` APIs,
+it raises exceptions rather than returning error codes, uses PEP8-compliant
+naming, and is more performant.  This API is still experimental and subject to
+change.
+
+See the :ref:`v2 migration guide <v2-migration>` for details on migrating to new API.
