@@ -29,6 +29,8 @@ from cuda_python_test_helpers import IS_WINDOWS
 # Not a pytest exit code (0-5) and not a signal. Mirrored in ci/tools/run-tests.
 STICKY_OOM_EXIT_CODE = 75
 DONE_FILE_ENV = "CUDA_CORE_TEST_DONE_FILE"
+# Mirrored in ci/tools/run-tests.
+FAILED_SUFFIX = ".failed"
 OOM_MARKER = "CUDA_ERROR_OUT_OF_MEMORY"
 
 _OOM = driver.CUresult.CUDA_ERROR_OUT_OF_MEMORY
@@ -68,12 +70,19 @@ def is_oom_failure(report, call):
     return OOM_MARKER in str(call.excinfo.value)
 
 
-def record_finished(nodeid):
-    """Append a finished test to the resume file, if CI asked for one."""
+def record_finished(nodeid, failed=False):
+    """Append a finished test to the resume file, if CI asked for one.
+
+    A failed test is also listed in ``<resume file>.failed``, so that
+    ``ci/tools/run-tests`` can fail the run even if the last attempt passes.
+    """
     path = os.environ.get(DONE_FILE_ENV)
     if path:
         with open(path, "a", encoding="utf-8") as f:
             f.write(nodeid + "\n")
+        if failed:
+            with open(path + FAILED_SUFFIX, "a", encoding="utf-8") as f:
+                f.write(nodeid + "\n")
 
 
 def finished_nodeids():

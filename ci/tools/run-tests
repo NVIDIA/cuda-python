@@ -35,7 +35,7 @@ run_pytest_with_restarts() {
   shift
   local done_file="${TEST_RESULTS_DIR}/${junit_base}-finished.txt"
   local attempt=0 junit rc
-  rm -f "${done_file}"
+  rm -f "${done_file}" "${done_file}.failed"
   while true; do
     junit="${TEST_RESULTS_DIR}/${junit_base}.xml"
     if [[ ${attempt} -gt 0 ]]; then
@@ -46,6 +46,12 @@ run_pytest_with_restarts() {
     rc=${PIPESTATUS[0]}
     set -e
     if [[ ${rc} -ne ${STICKY_OOM_EXIT_CODE} ]]; then
+      # Earlier attempts' failures are not rerun: they must still fail the run.
+      if [[ ${attempt} -gt 0 && ${rc} -eq 0 && -s "${done_file}.failed" ]]; then
+        echo "Tests failed in an earlier attempt (listed in ${done_file}.failed)" >&2
+        cat "${done_file}.failed" >&2
+        return 1
+      fi
       return "${rc}"
     fi
     attempt=$((attempt + 1))
