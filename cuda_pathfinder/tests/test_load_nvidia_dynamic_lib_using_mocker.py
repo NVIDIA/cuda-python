@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import os
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,7 @@ from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import (
     _load_lib_no_cache,
     _resolve_system_loaded_abs_path_in_subprocess,
 )
-from cuda.pathfinder._dynamic_libs.search_platform import WindowsSearchPlatform
+from cuda.pathfinder._dynamic_libs.search_platform import LinuxSearchPlatform, WindowsSearchPlatform
 from cuda.pathfinder._dynamic_libs.search_steps import EARLY_FIND_STEPS, SearchContext
 from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
 
@@ -340,3 +341,73 @@ def test_unloaded_library_search_failure_precedes_dependency_loading(mocker):
     assert exc_info.value is failure
     probe.assert_called_once()
     load_dependencies.assert_not_called()
+
+
+def _make_wheel_dir_unlistable(tmp_path, mocker):
+    """Offer one wheel directory to the site-packages search and make listing it fail."""
+    wheel_dir = tmp_path / "unreadable-wheel"
+    wheel_dir.mkdir()
+    real_listdir = os.listdir
+
+    def listdir(path):
+        if str(path) == str(wheel_dir):
+            raise PermissionError(13, "Permission denied", str(wheel_dir))
+        return real_listdir(path)
+
+    mocker.patch(
+        "cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages",
+        return_value=[str(wheel_dir)],
+    )
+    mocker.patch("cuda.pathfinder._dynamic_libs.search_platform.os.listdir", side_effect=listdir)
+    return wheel_dir
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_already_loaded_library_survives_unlistable_wheel_dir_of_optional_dependency(tmp_path, mocker, monkeypatch):
+    """cudnn is loaded, its optional nvrtc is not, and nvrtc's wheel directory cannot be listed."""
+    cudnn_loaded = _make_loaded_dl("/opt/elsewhere/libcudnn.so.9", "was-already-loaded-from-elsewhere")
+    mocker.patch.object(
+        load_mod.LOADER,
+        "check_if_already_loaded_from_elsewhere",
+        side_effect=lambda desc: cudnn_loaded if desc.name == "cudnn" else None,
+    )
+    wheel_dir = _make_wheel_dir_unlistable(tmp_path, mocker)
+    monkeypatch.delenv("CONDA_PREFIX", raising=False)
+    mocker.patch.object(load_mod.LOADER, "load_with_system_search", return_value=None)
+    mocker.patch(f"{_MODULE}.LATE_FIND_STEPS", ())
+    mocker.patch(f"{_MODULE}._resolve_system_loaded_abs_path_in_subprocess", return_value=None)
+    load_with_abs_path = mocker.patch.object(load_mod.LOADER, "load_with_abs_path")
+    nvrtc_errors = []
+
+    def load_dependency(name):
+        if name != "nvrtc":
+            return _make_loaded_dl(name, "dependency")
+        try:
+            return _load_lib_no_cache("nvrtc")
+        except Exception as exc:
+            nvrtc_errors.append(exc)
+            raise
+
+    mocker.patch(f"{_MODULE}.load_nvidia_dynamic_lib", side_effect=load_dependency)
+
+    assert _load_lib_no_cache("cudnn") is cudnn_loaded
+    load_with_abs_path.assert_not_called()
+    # The unlistable directory is reported in the suppressed not-found error, not hidden.
+    (nvrtc_error,) = nvrtc_errors
+    assert type(nvrtc_error) is DynamicLibNotFoundError
+    assert f'listdir("{wheel_dir}"):' in str(nvrtc_error)
+    assert "LISTDIR FAILED: PermissionError" in str(nvrtc_error)
+
+
+@pytest.mark.parametrize("platform", (LinuxSearchPlatform(), WindowsSearchPlatform(target_arch="x64")), ids=type)
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_find_in_lib_dir_reports_an_unlistable_directory_as_a_miss(tmp_path, mocker, platform):
+    wheel_dir = _make_wheel_dir_unlistable(tmp_path, mocker)
+    error_messages, attachments = [], []
+
+    found = platform.find_in_lib_dir(str(wheel_dir), load_mod.LIB_DESCRIPTORS["nvrtc"], error_messages, attachments)
+
+    assert found is None
+    assert len(error_messages) == 1
+    assert attachments[0] == f'  listdir("{wheel_dir}"):'
+    assert attachments[1].startswith("    LISTDIR FAILED: PermissionError")
