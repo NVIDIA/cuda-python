@@ -7,9 +7,6 @@ from libc.stdint cimport intptr_t
 from libcpp.utility cimport move
 from cython.operator cimport dereference as deref
 
-import numpy as _numpy
-
-
 cdef extern from *:
     """
     #if defined(__clang__)
@@ -89,6 +86,8 @@ cdef int acquire_contiguous_buffer(object obj, Py_buffer* view) except -1:
     try:
         cpython.PyObject_GetBuffer(obj, view, cpython.PyBUF_ANY_CONTIGUOUS)
     except (BufferError, ValueError):
+        # Imported lazily: numpy is not a build-time dependency of consumers such as cuda.core
+        import numpy as _numpy
         cpython.PyObject_GetBuffer(_numpy.ascontiguousarray(obj), view, cpython.PyBUF_ANY_CONTIGUOUS)
     return 0
 
