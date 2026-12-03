@@ -26,6 +26,8 @@ import pathlib
 from cuda.bindings import driver
 from cuda_python_test_helpers import IS_WINDOWS
 
+from .contexts import current_context_handle
+
 # Not a pytest exit code (0-5) and not a signal. Mirrored in ci/tools/run-tests.
 STICKY_OOM_EXIT_CODE = 75
 DONE_FILE_ENV = "CUDA_CORE_TEST_DONE_FILE"
@@ -51,10 +53,9 @@ def process_is_stuck_in_oom():
     Needs a current context; returns False without one, so the next failing
     test (the cascade produces many) gets another chance. Never changes the
     current context. A broken probe raises rather than reporting a healthy
-    driver.
+    driver; ``cuCtxGetCurrent`` still succeeds in the stuck state.
     """
-    err, ctx = driver.cuCtxGetCurrent()
-    if err != driver.CUresult.CUDA_SUCCESS or ctx is None or int(ctx) == 0:
+    if current_context_handle() == 0:
         return False
     (sync_err,) = driver.cuCtxSynchronize()
     mem_err = driver.cuMemGetInfo()[0]
