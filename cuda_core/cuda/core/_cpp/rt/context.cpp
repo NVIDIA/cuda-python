@@ -123,23 +123,38 @@ HandleRegistry<CUcontext, ContextHandle> context_registry;
 // Process-wide cache of the primary contexts cuda.core has retained: one
 // owning handle per device, indexed by device ID and filled on first use. A
 // slot is written once and holds its retain until process exit.
-// primary_context_mutex guards the vector. Hold it for the vector access
-// only: never across a driver call, a report, or the release of a handle.
+// mutex guards entries. Hold it for the vector access only: never across a
+// driver call, a report, or the release of a handle.
 struct PrimaryContextEntry {
     CUcontext ctx = nullptr;
     ContextHandle h;
 };
-std::mutex primary_context_mutex;
-std::vector<PrimaryContextEntry> primary_context_cache;
+struct PrimaryContextCache {
+    std::mutex mutex;
+    std::vector<PrimaryContextEntry> entries;
+};
+
+// Never destroyed, so a cached box's deleter never runs and its retain lasts
+// until process teardown. Destroying the cache at exit would release the
+// retains from static destructors after Python has finalized, and a thread
+// still in nogil code could reach a destroyed mutex or vector. The static
+// pointer keeps the memory reachable for leak checkers.
+PrimaryContextCache &
+primary_context_cache()
+{
+    static auto *cache = new PrimaryContextCache;
+    return *cache;
+}
 
 // The cached primary context of a device, or an empty handle.
 ContextHandle
 lookup_primary_context(int device_id)
 {
     const auto index = static_cast<size_t>(device_id);
-    std::scoped_lock lock(primary_context_mutex);
-    if (index < primary_context_cache.size()) {
-        return primary_context_cache[index].h;
+    PrimaryContextCache &cache = primary_context_cache();
+    std::scoped_lock lock(cache.mutex);
+    if (index < cache.entries.size()) {
+        return cache.entries[index].h;
     }
     return {};
 }
@@ -148,8 +163,9 @@ lookup_primary_context(int device_id)
 ContextHandle
 find_primary_context(CUcontext ctx)
 {
-    std::scoped_lock lock(primary_context_mutex);
-    for (const PrimaryContextEntry &entry : primary_context_cache) {
+    PrimaryContextCache &cache = primary_context_cache();
+    std::scoped_lock lock(cache.mutex);
+    for (const PrimaryContextEntry &entry : cache.entries) {
         if (entry.ctx == ctx) {
             return entry.h;
         }
@@ -163,11 +179,12 @@ ContextHandle
 publish_primary_context(int device_id, CUcontext ctx, const ContextHandle &h)
 {
     const auto index = static_cast<size_t>(device_id);
-    std::scoped_lock lock(primary_context_mutex);
-    if (index >= primary_context_cache.size()) {
-        primary_context_cache.resize(index + 1);
+    PrimaryContextCache &cache = primary_context_cache();
+    std::scoped_lock lock(cache.mutex);
+    if (index >= cache.entries.size()) {
+        cache.entries.resize(index + 1);
     }
-    PrimaryContextEntry &entry = primary_context_cache[index];
+    PrimaryContextEntry &entry = cache.entries[index];
     if (!entry.h) {
         entry = PrimaryContextEntry{ctx, h};
     }
@@ -300,12 +317,8 @@ get_primary_context(int device_id)
         auto box = std::shared_ptr<const ContextBox>(
             new ContextBox{ctx, {}},
             [device_id](const ContextBox *b) {
-                // During interpreter shutdown, leave primary-context cleanup to
-                // process teardown. Reporting a failure needs Python too.
-                if (Py_IsInitialized() && !py_is_finalizing()) {
-                    GILReleaseGuard gil;
-                    pw_cuDevicePrimaryCtxRelease(device_id);
-                }
+                GILReleaseGuard gil;
+                pw_cuDevicePrimaryCtxRelease(device_id);
                 delete b;
             }
         );
