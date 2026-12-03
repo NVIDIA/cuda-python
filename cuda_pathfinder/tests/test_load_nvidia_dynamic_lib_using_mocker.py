@@ -278,11 +278,12 @@ def test_cupti_search_order_conda_before_cuda_home(tmp_path, mocker, monkeypatch
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_already_loaded_library_is_returned_without_searching_the_disk(mocker):
+def test_already_loaded_library_skips_the_disk_search_but_loads_dependencies(mocker):
     """An unreadable search location must not break a library that is already loaded."""
+    desc = load_mod.LIB_DESCRIPTORS["cublas"]
     already_loaded = _make_loaded_dl("/opt/elsewhere/libcublas.so.13", "was-already-loaded-from-elsewhere")
     mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=already_loaded)
-    mocker.patch(f"{_MODULE}.load_dependencies")
+    load_dependencies = mocker.patch(f"{_MODULE}.load_dependencies")
     unreadable = mocker.patch(
         "cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages",
         side_effect=PermissionError("site-packages is not readable"),
@@ -290,19 +291,7 @@ def test_already_loaded_library_is_returned_without_searching_the_disk(mocker):
 
     assert _load_lib_no_cache("cublas") is already_loaded
     unreadable.assert_not_called()
-
-
-@pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_already_loaded_library_still_loads_its_dependencies(mocker):
-    """Skipping the search must not skip the dependencies."""
-    already_loaded = _make_loaded_dl("/opt/elsewhere/libcublas.so.13", "was-already-loaded-from-elsewhere")
-    mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=already_loaded)
-    load_dependencies = mocker.patch(f"{_MODULE}.load_dependencies")
-    run_find_steps = mocker.patch(f"{_MODULE}.run_find_steps")
-
-    assert _load_lib_no_cache("cublas") is already_loaded
-    load_dependencies.assert_called_once()
-    run_find_steps.assert_not_called()
+    load_dependencies.assert_called_once_with(desc, load_mod.load_nvidia_dynamic_lib)
 
 
 @pytest.mark.parametrize("find_succeeds", [True, False], ids=["wheel-found", "wheel-missed"])

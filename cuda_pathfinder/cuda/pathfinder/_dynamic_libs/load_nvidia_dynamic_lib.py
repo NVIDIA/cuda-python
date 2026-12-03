@@ -182,7 +182,7 @@ def _load_lib_no_cache(libname: str) -> LoadedDL:
     if loaded is not None:
         return loaded
 
-    # Phase 3: Load from found path, or fall back to system search + late find.
+    # Load from found path, or fall back to system search + late find.
     if find is not None:
         return LOADER.load_with_abs_path(desc, find.abs_path, find.found_via)
 
