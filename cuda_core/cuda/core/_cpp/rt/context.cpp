@@ -301,11 +301,10 @@ get_primary_context(int device_id)
             new ContextBox{ctx, {}},
             [device_id](const ContextBox *b) {
                 // During interpreter shutdown, leave primary-context cleanup to
-                // process teardown. An unavailable table entry would need Python
-                // to report itself.
+                // process teardown. Reporting a failure needs Python too.
                 if (Py_IsInitialized() && !py_is_finalizing()) {
                     GILReleaseGuard gil;
-                    DRIVER_CALL(cuDevicePrimaryCtxRelease, device_id);
+                    pw_cuDevicePrimaryCtxRelease(device_id);
                 }
                 delete b;
             }
