@@ -18,15 +18,17 @@ from http.client import HTTPException, HTTPResponse
 from pathlib import Path
 from typing import TypeVar
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from packaging.utils import parse_wheel_filename
 from packaging.version import Version
 
 from .bindings_config import parse_prefixed_version
-from .check_tagged_release_notes import COMPONENTS
+from .check_tagged_release_notes import COMPONENTS, check_release_notes
 
-_PYPI = "https://pypi.org/pypi"
+_INDEX_APIS = {"PyPI": "https://pypi.org/pypi", "TestPyPI": "https://test.pypi.org/pypi"}
+_PAIRED_COMPONENTS = ("cuda-bindings", "cuda-python")
 _DOCS = "https://nvidia.github.io/cuda-python"
 _REPO = "NVIDIA/cuda-python"
 _RELEASES_API = f"https://api.github.com/repos/{_REPO}/releases/tags"
@@ -108,8 +110,13 @@ def _compare_wheels(actual: dict[str, str], expected: dict[str, str]) -> list[st
     ]
 
 
-def _read_pypi(component: str, version: Version, expected: dict[str, str] | None) -> dict[str, str]:
+def _read_index(index: str, component: str, version: Version, expected: dict[str, str] | None) -> dict[str, str]:
+    url = f"{_INDEX_APIS[index]}/{component}/{version}/json"
+
     def parse(response):
+        requested, actual = urlsplit(url), urlsplit(response.geturl())
+        if (actual.scheme, actual.netloc) != (requested.scheme, requested.netloc):
+            raise VerificationError(f"index redirected to {actual.scheme}://{actual.netloc}")
         files = json.load(response)["urls"]
         wheels = {
             entry["filename"]: entry["digests"]["sha256"]
@@ -121,7 +128,7 @@ def _read_pypi(component: str, version: Version, expected: dict[str, str] | None
             raise PublicationPendingError("missing non-yanked wheels: " + ", ".join(missing))
         return _wheel_hashes(wheels, component, version)
 
-    return _read(f"{_PYPI}/{component}/{version}/json", parse)
+    return _read(url, parse)
 
 
 def _docs_urls(component: str, version: Version) -> list[str]:
@@ -136,6 +143,27 @@ def _docs_urls(component: str, version: Version) -> list[str]:
     if component == "cuda-pathfinder" or version.is_postrelease:
         return [landing]
     return [landing, f"{landing}release/{version}-notes.html"]
+
+
+def preview_paired_body(tag: str, repo_root: Path, bindings_package: dict) -> str:
+    version, components = _tag_components(tag)
+    if components != _PAIRED_COMPONENTS:
+        raise ValueError(f"Expected a shared bindings and metapackage release tag, got {tag!r}")
+
+    sections = [f"# CUDA Python {version}"]
+    for component in components:
+        problems = check_release_notes(tag, component, repo_root, bindings_package)
+        if problems:
+            details = ", ".join(f"{path} ({reason})" for path, reason in problems)
+            raise ValueError(f"{component} release notes for {tag}: {details}")
+
+        docs, *notes = _docs_urls(component, version)
+        links = [f"- [Documentation]({docs})", f"- [PyPI](https://pypi.org/project/{component}/{version}/)"]
+        if notes:
+            links.insert(0, f"- [Release notes]({notes[0]})")
+        sections.append(f"## {component}\n\n" + "\n".join(links))
+
+    return "\n\n".join(sections)
 
 
 def _github_assets(tag: str) -> dict:
@@ -169,16 +197,20 @@ def _audit(
     errors = []
     public_wheels = {}
     for component in components:
-        try:
-            wheels = _read_pypi(component, version, staged_wheels)
-            differences = _compare_wheels(wheels, staged_wheels) if staged_wheels is not None else []
-            if differences:
-                errors.extend(f"PyPI {component} {version}: {difference}" for difference in differences)
-            else:
-                public_wheels[component] = wheels
-                passed.append(f"PyPI {component} {version}: {len(wheels)} non-yanked wheels")
-        except (VerificationError, ValueError, KeyError) as exc:
-            errors.append(f"PyPI {component} {version}: {exc}")
+        indexes = ("TestPyPI", "PyPI") if staged_wheels is not None and component in _PAIRED_COMPONENTS else ("PyPI",)
+        for index in indexes:
+            label = f"{index} {component} {version}"
+            try:
+                wheels = _read_index(index, component, version, staged_wheels)
+                differences = _compare_wheels(wheels, staged_wheels) if staged_wheels is not None else []
+                if differences:
+                    errors.extend(f"{label}: {difference}" for difference in differences)
+                else:
+                    if index == "PyPI":
+                        public_wheels[component] = wheels
+                    passed.append(f"{label}: {len(wheels)} non-yanked wheels")
+            except (VerificationError, ValueError, KeyError) as exc:
+                errors.append(f"{label}: {exc}")
 
         for url in _docs_urls(component, version):
             try:
@@ -246,6 +278,10 @@ def main(argv: list[str] | None = None) -> int:
     manifest.add_argument("--component", required=True, choices=COMPONENTS)
     manifest.add_argument("--mode", required=True, choices=_MODES)
     manifest.add_argument("--wheel-dir", required=True, type=Path)
+    preview = subcommands.add_parser("preview-paired-body", help="render a shared GitHub release body for review")
+    preview.add_argument("--tag", required=True)
+    preview.add_argument("--repo-root", required=True, type=Path)
+    preview.add_argument("--bindings-package", required=True)
     verify = subcommands.add_parser("verify", help="check the public results of a release")
     target = verify.add_mutually_exclusive_group(required=True)
     target.add_argument("--manifest", type=Path)
@@ -255,6 +291,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "make-manifest":
             print(json.dumps(make_manifest(args.tag, args.component, args.mode, args.wheel_dir)))
+            return 0
+        if args.command == "preview-paired-body":
+            bindings_package = json.loads(args.bindings_package)
+            print(preview_paired_body(args.tag, args.repo_root, bindings_package))
             return 0
         if args.manifest is not None:
             passed, errors = verify_manifest(json.loads(args.manifest.read_text(encoding="utf-8")))

@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 from urllib.error import HTTPError
+from urllib.response import addinfourl
 
 import pytest
 
@@ -25,6 +26,10 @@ def _pypi_url(component):
     return f"https://pypi.org/pypi/{component}/{VERSION}/json"
 
 
+def _testpypi_url(component):
+    return f"https://test.pypi.org/pypi/{component}/{VERSION}/json"
+
+
 def _pypi_response(name, digest=DIGEST):
     return {
         "urls": [
@@ -38,6 +43,7 @@ def public_server(monkeypatch):
     responses = {
         _pypi_url("cuda-bindings"): _pypi_response(BINDINGS),
         _pypi_url("cuda-python"): _pypi_response(METAPACKAGE),
+        _testpypi_url("cuda-bindings"): _pypi_response(BINDINGS),
         RELEASE_API: {
             "draft": False,
             "tag_name": TAG,
@@ -63,7 +69,10 @@ def public_server(monkeypatch):
             raise HTTPError(url, 404, "Not found", {}, None)
         if isinstance(payload, list):
             payload = payload.pop(0)
-        return io.BytesIO(payload if isinstance(payload, bytes) else json.dumps(payload).encode())
+        if isinstance(payload, tuple):
+            url, payload = payload
+        data = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
+        return addinfourl(io.BytesIO(data), {}, url)
 
     monkeypatch.setattr(verify_release, "urlopen", urlopen)
     monkeypatch.setattr(verify_release.time, "sleep", lambda _: None)
@@ -94,10 +103,49 @@ def test_automatic_report_compares_selected_release_to_staged_wheels(public_serv
     else:
         assert errors == [f"PyPI cuda-bindings {VERSION}: SHA-256 mismatch for {BINDINGS}"]
     assert requested == [
+        _testpypi_url("cuda-bindings"),
         _pypi_url("cuda-bindings"),
         f"https://nvidia.github.io/cuda-python/cuda-bindings/{VERSION}/",
         f"https://nvidia.github.io/cuda-python/cuda-bindings/{VERSION}/release/{VERSION}-notes.html",
     ]
+
+
+@pytest.mark.agent_authored(model="GPT-6")
+@pytest.mark.parametrize("redirect", [False, True])
+def test_testpypi_verification_requires_wheels_from_testpypi(public_server, redirect):
+    manifest = {"tag": TAG, "component": "cuda-bindings", "mode": "full-release", "wheels": {BINDINGS: DIGEST}}
+    responses, _ = public_server
+    testpypi_url = _testpypi_url("cuda-bindings")
+    if redirect:
+        pypi_url = _pypi_url("cuda-bindings")
+        responses[testpypi_url] = (pypi_url, responses[pypi_url])
+        expected_error = "index redirected to https://pypi.org"
+    else:
+        del responses[testpypi_url]
+        expected_error = "HTTP 404"
+
+    passed, errors = verify_release.verify_manifest(manifest)
+    assert f"PyPI cuda-bindings {VERSION}: 1 non-yanked wheels" in passed
+    assert len(errors) == 1
+    assert errors[0].startswith("TestPyPI cuda-bindings")
+    assert expected_error in errors[0]
+
+
+@pytest.mark.agent_authored(model="GPT-6")
+def test_paired_body_requires_both_tagged_notes(tmp_path):
+    bindings_package = {"package_root": "cuda_bindings_12", "release_version": VERSION}
+    for package in ("cuda_bindings_12", "cuda_python"):
+        path = tmp_path / package / "docs" / "source" / "release" / f"{VERSION}-notes.rst"
+        path.parent.mkdir(parents=True)
+        path.write_text(f"{package} release notes", encoding="utf-8")
+
+    body = verify_release.preview_paired_body(TAG, tmp_path, bindings_package)
+    assert f"https://nvidia.github.io/cuda-python/cuda-bindings/{VERSION}/release/{VERSION}-notes.html" in body
+    assert f"https://nvidia.github.io/cuda-python/{VERSION}/release/{VERSION}-notes.html" in body
+
+    path.unlink()
+    with pytest.raises(ValueError, match=r"cuda-python release notes.*\(missing\)"):
+        verify_release.preview_paired_body(TAG, tmp_path, bindings_package)
 
 
 @pytest.mark.agent_authored(model="GPT-6")

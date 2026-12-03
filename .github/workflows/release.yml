@@ -50,6 +50,10 @@ on:
         required: false
         type: string
         default: ""
+      preview-paired-release-body:
+        description: "Dry-run only: preview the shared GitHub release body for cuda-bindings and cuda-python"
+        type: boolean
+        default: false
 
 concurrency:
   # Serialize releases per component without canceling an active run.
@@ -158,6 +162,8 @@ jobs:
           RELEASE_GIT_TAG: ${{ inputs.git-tag }}
           RELEASE_REPOSITORY: ${{ github.repository }}
           DRY_RUN_DOCS_BRANCH: ${{ inputs.dry-run-docs-branch }}
+          PREVIEW_PAIRED_RELEASE_BODY: ${{ inputs.preview-paired-release-body }}
+          RELEASE_COMPONENT: ${{ inputs.component }}
         run: |
           if [[ "$RELEASE_ACTION" == "full-release" && -n "$DRY_RUN_DOCS_BRANCH" ]]; then
             echo "error: dry-run-docs-branch is only valid with release-action=dry-run" >&2
@@ -165,6 +171,11 @@ jobs:
           fi
           if [[ "$RELEASE_ACTION" == "dry-run" && -n "$DRY_RUN_DOCS_BRANCH" && ! "$DRY_RUN_DOCS_BRANCH" =~ ^gh-pages-[[:alnum:]._/-]+$ ]]; then
             echo "error: dry-run-docs-branch must be a non-production gh-pages-* branch" >&2
+            exit 1
+          fi
+          if [[ "$PREVIEW_PAIRED_RELEASE_BODY" == "true" ]] &&
+             [[ "$RELEASE_ACTION" != "dry-run" || ( "$RELEASE_COMPONENT" != "cuda-bindings" && "$RELEASE_COMPONENT" != "cuda-python" ) ]]; then
+            echo "error: preview-paired-release-body requires a bindings or metapackage dry run" >&2
             exit 1
           fi
           git check-ref-format "refs/tags/$RELEASE_GIT_TAG"
@@ -247,6 +258,16 @@ jobs:
             echo "::error::The Pathfinder release-note checker must emit a non-empty version output"
             exit 1
           }
+
+      - name: Preview the paired GitHub release body
+        if: ${{ inputs.release-action == 'dry-run' && inputs.preview-paired-release-body && (inputs.component == 'cuda-bindings' || inputs.component == 'cuda-python') }}
+        env:
+          BINDINGS_PACKAGE: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
+          RELEASE_TAG: ${{ inputs.git-tag }}
+        run: |
+          body=$(python -m ci.tools.verify_release preview-paired-body \
+            --tag="$RELEASE_TAG" --repo-root release-source --bindings-package "$BINDINGS_PACKAGE")
+          printf '## GitHub release body preview\n\n%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
 
   ensure-pathfinder-draft:
     name: Prepare Pathfinder release draft
