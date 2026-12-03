@@ -41,7 +41,9 @@ cache (`primary_context_cache` in `_cpp/rt/context.cpp`), filled on first use,
 and `create_context_handle_ref` searches that cache before the registry. The
 driver has one primary context per device per process, so one owner per
 process matches it; per-thread owners registered under the same `CUcontext`
-key would overwrite and erase each other's entries.
+key would overwrite and erase each other's entries. The cache assumes that no
+code outside cuda.core calls `cuDevicePrimaryCtxReset`; it does not detect a
+reset, and cuda.core has no reset API.
 
 `context_registry` holds green contexts only. A context that cuda.core neither
 retained nor created, such as one another library made current, gets a new
