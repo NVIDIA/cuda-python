@@ -36,6 +36,7 @@ pytest_plugins = ["cuda_python_test_helpers._pytest_plugin"]
 
 from helpers.constants import POOL_SIZE
 from helpers.memory import (
+    MEMPOOL_RESOURCE_CLASSES,
     BaselineMemoryResourceReleasedWarning,
     UnreleasedMemoryResourceWarning,
     skip_if_host_numa_pinned_memory_unsupported,
@@ -47,8 +48,6 @@ from cuda.core import (
     Device,
     DeviceMemoryResource,
     DeviceMemoryResourceOptions,
-    ManagedMemoryResource,
-    ManagedMemoryResourceOptions,
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
     VirtualMemoryResource,
@@ -56,7 +55,11 @@ from cuda.core import (
     _device,
 )
 from cuda.core._memory._buffer import _live_owned_mempool_count, _live_va_reservation_count
+from cuda.core._utils._testing import install_driver_fn_wrappers
 from cuda.core._utils.cuda_utils import handle_return
+
+# Before any test makes a driver call through cuda.core; see cuda.core._utils._testing.
+install_driver_fn_wrappers()
 
 
 def pytest_collection_finish(session):
@@ -409,6 +412,22 @@ def ipc_device(init_cuda):
         yield device
 
 
+@pytest.fixture
+def ipc_event_device(init_cuda):
+    """Obtains a device that supports IPC events, or skips.
+
+    Unlike ``ipc_device``, this does not require IPC-capable memory pools, so
+    it suits tests that exchange only events. It tracks spawned child processes
+    and kills any survivors at teardown, as ``ipc_device`` does.
+    """
+    from helpers.child_processes import track_child_processes
+
+    if not init_cuda.properties.ipc_event_supported:
+        pytest.skip("Device does not support IPC events")
+    with track_child_processes():
+        yield init_cuda
+
+
 def _require_vmm_ipc_device(device):
     """Return ``device`` if it can export VMM allocations as POSIX file descriptors, otherwise skip."""
     from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
@@ -577,6 +596,12 @@ def ipc_pool_memory_resource(request, ipc_device):
     yield from _ipc_memory_resource(request.param, ipc_device)
 
 
+@pytest.fixture
+def ipc_pinned_memory_resource(ipc_device):
+    """Provides an IPC-enabled pinned memory pool, or skips."""
+    yield from _ipc_memory_resource("pinned", ipc_device)
+
+
 @pytest.fixture(params=[_DEVICE_MR, _VIRTUAL_MR])
 def ipc_memory_resource_factory(request, ipc_device):
     """Provides a callable that creates fresh IPC-enabled resources of one kind; all are closed at teardown."""
@@ -644,13 +669,7 @@ def ipc_mempool_device_x2(mempool_device_x2):
         yield devices
 
 
-@pytest.fixture(
-    params=[
-        pytest.param((DeviceMemoryResource, DeviceMemoryResourceOptions), id="DeviceMR"),
-        pytest.param((PinnedMemoryResource, PinnedMemoryResourceOptions), id="PinnedMR"),
-        pytest.param((ManagedMemoryResource, ManagedMemoryResourceOptions), id="ManagedMR"),
-    ]
-)
+@pytest.fixture(params=[pytest.param((mr, mr_ops), id=name) for name, mr, mr_ops in MEMPOOL_RESOURCE_CLASSES])
 def memory_resource_factory(request, init_cuda):
     """Parametrized fixture providing memory resource types.
 

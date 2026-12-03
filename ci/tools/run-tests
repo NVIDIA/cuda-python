@@ -113,7 +113,7 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     BINDINGS_FLOOR_MINOR="$(cut -d '.' -f 2 <<< "${BINDINGS_FLOOR}")"
     if [[ "${test_module}" == "core" && "${TEST_CUDA_MAJOR}" == "${BUILD_CUDA_MAJOR}" && "${BINDINGS_FLOOR_MINOR}" -lt "${BUILD_CUDA_MINOR}" ]]; then
       # Every CTK minor bump (see "CUDA Toolkit minor bumps" in
-      # cuda_core/AGENTS.md) opens a window in which the floor's minor is below
+      # cuda_core/docs/agents/bindings-floor.md) opens a window in which the floor's minor is below
       # the minor the wheel was compiled against. No released cuda-bindings
       # at the floor can pass cuda.core's header check then, because it was
       # generated from older headers. Use the cuda-bindings built from this
@@ -235,6 +235,13 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
         PIP_ARGS+=("torch==${TORCH_VER}")
       fi
       PIP_ARGS+=(--extra-index-url "https://download.pytorch.org/whl/${TORCH_CUDA}")
+      # multiGPUGradientAverage sample: launched with Open MPI's
+      # `mpirun --allow-run-as-root -np 2` (cuda_core/tests/example_tests/test_args.json).
+      # The PyPI openmpi wheel (Linux only) provides mpirun; mpi4py binds to it.
+      # It needs 2 GPUs, so it runs only on 2-GPU nightly-pytorch rows.
+      if [[ "$(uname -s)" == Linux ]]; then
+        PIP_ARGS+=(mpi4py openmpi)
+      fi
     elif [[ "${test_module}" == "nightly-numba-cuda" ]]; then
       echo "Installing pathfinder + bindings + core + test deps + numba-cuda"
       # numba-cuda's test-cuXX group deps (can't use --group for a wheel install):

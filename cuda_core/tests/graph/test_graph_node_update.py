@@ -5,7 +5,6 @@
 
 import ctypes
 import gc
-import threading
 import time
 import weakref
 from collections.abc import Callable
@@ -13,11 +12,12 @@ from dataclasses import dataclass
 
 import pytest
 from helpers.graph_kernels import compile_common_kernels
+from helpers.latch import HostCallbackLatch, released_on_exit
 from helpers.nanosleep_kernel import NanosleepKernel
 
 from cuda.core import Device, DeviceMemoryResource, EventOptions, LaunchConfig, LegacyPinnedMemoryResource
 from cuda.core._memory._synchronous_memory_resource import _SynchronousMemoryResource
-from cuda.core._utils._weak_handles import weak_handle
+from cuda.core._utils._testing import weak_handle
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import driver_version
 from cuda.core.graph import (
@@ -1323,12 +1323,8 @@ def test_inflight_launch_defers_replaced_executable_owners(init_cuda):
     if driver_version() < (12, 2, 0):
         pytest.skip("individual graph node updates require CUDA 12.2+")
 
-    callback_started = threading.Event()
-    callback_release = threading.Event()
-
-    def blocking_callback():
-        callback_started.set()
-        assert callback_release.wait(timeout=30)
+    # The gc.collect() during the launch is under test, so hold it on the host.
+    hold = HostCallbackLatch(timeout_sec=30)
 
     kernel = compile_common_kernels().get_kernel("add_one")
     config = LaunchConfig(grid=1, block=1)
@@ -1339,7 +1335,7 @@ def test_inflight_launch_defers_replaced_executable_owners(init_cuda):
     inflight_weak = weak_handle(inflight)
 
     source = GraphDefinition()
-    kernel_node = source.callback(blocking_callback).launch(config, kernel, original)
+    kernel_node = source.callback(hold).launch(config, kernel, original)
     graph = source.instantiate()
     graph[kernel_node].update(config=config, kernel=kernel, args=(inflight,))
     del inflight
@@ -1350,15 +1346,11 @@ def test_inflight_launch_defers_replaced_executable_owners(init_cuda):
     replacement.callback(lambda: None).launch(config, kernel, future)
     stream = init_cuda.create_stream()
     graph.launch(stream)
-    assert callback_started.wait(timeout=5)
-
-    try:
+    with released_on_exit(hold, stream):
+        assert hold.started.wait(timeout=5)
         graph.update(replacement)
         gc.collect()
         assert inflight_weak
-    finally:
-        callback_release.set()
-        stream.sync()
 
     _wait_until(lambda: not inflight_weak)
 
@@ -1453,12 +1445,9 @@ def test_closing_executable_during_launch_defers_owner_release(init_cuda):
     if driver_version() < (12, 2, 0):
         pytest.skip("individual graph node updates require CUDA 12.2+")
 
-    callback_started = threading.Event()
-    callback_release = threading.Event()
-
-    def blocking_callback():
-        callback_started.set()
-        assert callback_release.wait(timeout=30)
+    # The close() and gc.collect() during the launch are under test, so hold it
+    # on the host.
+    hold = HostCallbackLatch(timeout_sec=30)
 
     kernel = compile_common_kernels().get_kernel("add_one")
     config = LaunchConfig(grid=1, block=1)
@@ -1468,7 +1457,7 @@ def test_closing_executable_during_launch_defers_owner_release(init_cuda):
     inflight_weak = weak_handle(inflight)
 
     source = GraphDefinition()
-    kernel_node = source.callback(blocking_callback).launch(config, kernel, original)
+    kernel_node = source.callback(hold).launch(config, kernel, original)
     graph = source.instantiate()
     graph[kernel_node].update(config=config, kernel=kernel, args=(inflight,))
     del inflight
@@ -1477,17 +1466,13 @@ def test_closing_executable_during_launch_defers_owner_release(init_cuda):
 
     stream = init_cuda.create_stream()
     graph.launch(stream)
-    assert callback_started.wait(timeout=5)
-
-    try:
+    with released_on_exit(hold, stream):
+        assert hold.started.wait(timeout=5)
         # The launch still writes through the buffer the update attached, so
         # closing the executable must not retire the accumulator yet.
         graph.close()
         gc.collect()
         assert inflight_weak
-    finally:
-        callback_release.set()
-        stream.sync()
 
     _wait_until(lambda: not inflight_weak)
 
