@@ -15,7 +15,9 @@ CUDA major, `cuda-core`, or `cuda-pathfinder`.
 
 Select a tested source commit containing the intended package directory.
 Record the source commit, intended tag, selected package root, release owner,
-and accepted changes in the release checklist.
+and accepted changes in the release checklist. Use the
+[release verification runbook](../.agents/docs/bindings-release-verification.md)
+to gather evidence before tagging and before announcing completion.
 
 ## Apply fixes across CUDA-major directories
 
@@ -64,8 +66,8 @@ intended toolkit inputs. Follow the
    workflows leave the draft for the release owner to publish.
 7. [Publish both packages on conda-forge](#publish-on-conda-forge) for this
    release line.
-8. Finish post-release QA and announcements and return every applicable fix
-   to `main`.
+8. Finish post-release QA, record the verification results in the checklist,
+   announce completion, and return every applicable fix to `main`.
 
 For a bindings `vX.Y.Z` tag, tag CI validates that line's bindings documentation.
 Validate the metapackage documentation in the separate `component=cuda-python`

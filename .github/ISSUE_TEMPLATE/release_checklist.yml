@@ -10,7 +10,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This checklist is for cuda-core releases as well as cuda-bindings patches. See [RELEASE-core.md](../RELEASE-core.md) for cuda.core and [RELEASE-bindings.md](../RELEASE-bindings.md) for bindings release scope, stabilization branches, and validation.
+        This checklist is for cuda-core releases as well as cuda-bindings patches. See [RELEASE-core.md](../RELEASE-core.md) for cuda.core and [RELEASE-bindings.md](../RELEASE-bindings.md) for bindings release scope, stabilization branches, and validation. For bindings and metapackage releases, use the [release verification runbook](https://github.com/NVIDIA/cuda-python/blob/main/.agents/docs/bindings-release-verification.md) to collect evidence before tagging and before announcing completion.
 
   - type: checkboxes
     id: subpackage-tasks
@@ -30,6 +30,7 @@ body:
         - label: Open or find the conda-forge feedstock PR for the release, verify CI, and merge it
         - label: Verify the released package versions install from conda-forge and record the result
         - label: Post-release QA
+        - label: For bindings and metapackage releases, record the verification results and any open findings
         - label: Finalize the announcement update
         - label: Send out the announcement internally (on `#swcuda-python`)
         - label: Send out the announcement externally (GitHub Release -> Announcement)
