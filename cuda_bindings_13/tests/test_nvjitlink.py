@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import ctypes
 from contextlib import contextmanager
 
 import pytest
@@ -110,6 +111,23 @@ def test_create_and_destroy(option):
 def test_create_and_destroy_bytes_options():
     with nvjitlink_session(1, [b"-arch=sm_80"]) as handle:
         assert handle != 0
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_create_uses_original_option_sequence():
+    option = ctypes.create_string_buffer(b"-arch=sm_80")
+    options = []
+
+    class OptionAddress:
+        def __index__(self):
+            # Visiting this extra element fails before any out-of-bounds write.
+            options.append(None)
+            return ctypes.addressof(option)
+
+    options.append(OptionAddress())
+    with nvjitlink_session(1, options) as handle:
+        assert handle != 0
+        assert len(options) == 2
 
 
 @pytest.mark.parametrize("option", ARCHITECTURES)
