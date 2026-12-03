@@ -87,7 +87,11 @@ def pytest_runtest_makereport(item, call):
     from helpers import oom_diagnostics
 
     oom_diagnostics.record_if_oom(item, call, report)
-    _stop_if_driver_is_stuck_in_oom(item, call, report)
+    # Keep the classification on the report so logreport can use the actual
+    # exception while still honoring the final outcome from pytest-rerunfailures.
+    report.cuda_core_oom_failure = sticky_oom.is_oom_failure(report, call)
+    if call.when in ("setup", "call") and report.cuda_core_oom_failure:
+        _stop_if_driver_is_stuck_in_oom(item)
     return report
 
 
@@ -115,17 +119,17 @@ _rerun_nodeids = set()
 # be a symptom of the stuck driver, so the test runs again after a restart; a
 # genuine OOM fails again there.
 _oom_nodeids = set()
-# Tests whose current attempt had a failure that does not mention OOM. The stuck
+# Tests whose current attempt had a non-OOM failure. The stuck
 # driver does not cause those, so they fail the run even if the test passes after
 # a restart.
 _non_oom_failed_nodeids = set()
 
 
-def _stop_if_driver_is_stuck_in_oom(item, call, report):
+def _stop_if_driver_is_stuck_in_oom(item):
     global _sticky_oom_nodeid
     if _sticky_oom_nodeid is not None or not sticky_oom.is_affected_platform():
         return
-    if sticky_oom.is_oom_failure(report, call) and sticky_oom.process_is_stuck_in_oom():
+    if sticky_oom.process_is_stuck_in_oom():
         _sticky_oom_nodeid = item.nodeid
         item.session.shouldstop = f"driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346) at {item.nodeid}"
 
@@ -144,7 +148,7 @@ def pytest_runtest_logreport(report):
         _rerun_nodeids.add(report.nodeid)
     elif report.failed:
         _failed_nodeids.add(report.nodeid)
-        if sticky_oom.OOM_MARKER in report.longreprtext:
+        if getattr(report, "cuda_core_oom_failure", False):
             _oom_nodeids.add(report.nodeid)
         else:
             _non_oom_failed_nodeids.add(report.nodeid)

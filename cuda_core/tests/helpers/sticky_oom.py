@@ -62,11 +62,16 @@ def process_is_stuck_in_oom():
     return sync_err == _OOM and mem_err == _OOM
 
 
+def _exception_is_oom(exc):
+    # Pytest can group multiple teardown errors. Retry only if all of them are OOMs.
+    if isinstance(exc, BaseExceptionGroup):
+        return all(_exception_is_oom(child) for child in exc.exceptions)
+    return OOM_MARKER in str(exc)
+
+
 def is_oom_failure(report, call):
-    """True if ``report`` is a failed setup or call phase whose exception mentions OOM."""
-    if not report.failed or call.excinfo is None or call.when not in ("setup", "call"):
-        return False
-    return OOM_MARKER in str(call.excinfo.value)
+    """Classify a failed phase from its exception, not its rendered traceback."""
+    return report.failed and call.excinfo is not None and _exception_is_oom(call.excinfo.value)
 
 
 def record_failed(nodeid):
