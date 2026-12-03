@@ -42,6 +42,18 @@ def _assert_repr_nonempty(subject):
     assert len(r) > 0
 
 
+def _assert_isub_self_empties(subject):
+    """``subject -= subject`` empties a populated subject in place.
+
+    Removing items from the subject while iterating over it would skip members.
+    """
+    assert len(subject) > 0, "precondition: subject must be populated"
+    proxy = subject
+    subject -= subject
+    assert subject is proxy
+    _assert_empty(subject)
+
+
 def assert_mutable_set_interface(subject, items):
     """Exercise every MutableSet method on *subject* against a reference set.
 
@@ -163,6 +175,9 @@ def assert_mutable_set_interface(subject, items):
     assert set(subject) == ref
 
     _assert_repr_nonempty(subject)
+
+    # -- in-place difference with itself (-= self) --
+    _assert_isub_self_empties(subject)
 
 
 def assert_single_member_mutable_set_interface(subject, member, non_member):
@@ -316,3 +331,6 @@ def assert_single_member_mutable_set_interface(subject, member, non_member):
     assert set(subject) == ref
 
     _assert_repr_nonempty(subject)
+
+    # -- in-place difference with itself (-= self) --
+    _assert_isub_self_empties(subject)
