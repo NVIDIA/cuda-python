@@ -175,6 +175,23 @@ def test_cuda_cuModuleLoadDataEx():
         driver.module_unload(mod)
 
 
+@pytest.mark.parametrize("loader_name", ["library_load_data", "library_load_from_file"])
+@pytest.mark.agent_authored(model="gpt-6")
+def test_library_option_count_uses_converted_array(loader_name):
+    loader = getattr(driver, loader_name)
+    options = [0]
+
+    class ClearOptions:
+        def __index__(self):
+            options.clear()
+            return 0
+
+    # The wrapper already copied one library option before converting its values.
+    # Two values must be rejected against that copy before reaching the driver.
+    with pytest.raises(ValueError, match=r"which have 1 elements, got 2$"):
+        loader(None, None, None, options, [ClearOptions(), 0])
+
+
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_cuda_cuModuleLoadDataEx_error_log():
     # The JIT writes its diagnostics into the caller's buffer. The size option value that the JIT updates is
