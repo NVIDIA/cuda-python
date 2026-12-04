@@ -103,7 +103,7 @@
             <a id="nextFileLink" class="nav" href="z_bb8e88d71740c463_cudla_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-03 01:06 +0000
+            created at 2026-12-04 01:11 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -123,7 +123,7 @@
     <p class="pln"><span class="n"><a id="t3" href="#t3">3</a></span><span class="t"><span class="txt"># SPDX-License-Identifier: Apache-2.0</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t4" href="#t4">4</a></span><span class="t"><span class="txt">#</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t5" href="#t5">5</a></span><span class="t"><span class="txt"># This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t"><span class="txt"># CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=fff85c453c84fc538b768c24c857213e2dbe1ffb80a2a2e2838019d7e7d1630d</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t"><span class="txt"># CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8ad84b49c2cbb566576d460ae436469e20537c0c227fcfae0b9db7d262b2203e</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="txt"># &lt;&lt;&lt;&lt; PREAMBLE CONTENT &gt;&gt;&gt;&gt;</span>&nbsp;</span><span class="r"></span></p>
@@ -712,7 +712,7 @@
     <p class="run"><span class="n"><a id="t592" href="#t592">592</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs592"><span class="r"><label for="ctxs592" class="ctx">1 ctx</label></span><span class="ctxs">1H</span></p>
     <p class="run"><span class="n"><a id="t593" href="#t593">593</a></span><span class="t"><span class="txt">        __status__ = nvrtcGetNumSupportedArchs(&amp;numArchs)</span>&nbsp;</span><input type="checkbox" id="ctxs593"><span class="r"><label for="ctxs593" class="ctx">1 ctx</label></span><span class="ctxs">1H</span></p>
     <p class="run"><span class="n"><a id="t594" href="#t594">594</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs594"><span class="r"><label for="ctxs594" class="ctx">1 ctx</label></span><span class="ctxs">1H</span></p>
-    <p class="run"><span class="n"><a id="t595" href="#t595">595</a></span><span class="t"><span class="txt">    cdef _cyb_view.array _supported_archs_alloc_ = _cyb_view.array(shape=(max(numArchs, 1),), itemsize=sizeof(int), format=&quot;i&quot;, mode=&quot;c&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs595"><span class="r"><label for="ctxs595" class="ctx">1 ctx</label></span><span class="ctxs">1H</span></p>
+    <p class="run"><span class="n"><a id="t595" href="#t595">595</a></span><span class="t"><span class="txt">    cdef _cyb_view.array _supported_archs_alloc_ = _cyb_view.array(shape=(max(&lt;Py_ssize_t&gt;numArchs, 1),), itemsize=sizeof(int), format=&quot;i&quot;, mode=&quot;c&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs595"><span class="r"><label for="ctxs595" class="ctx">1 ctx</label></span><span class="ctxs">1H</span></p>
     <p class="run"><span class="n"><a id="t596" href="#t596">596</a></span><span class="t"><span class="txt">    cdef int *supported_archs_ptr = &lt;int *&gt;(_supported_archs_alloc_.data)</span>&nbsp;</span><input type="checkbox" id="ctxs596"><span class="r"><label for="ctxs596" class="ctx">1 ctx</label></span><span class="ctxs">1H</span></p>
     <p class="run"><span class="n"><a id="t597" href="#t597">597</a></span><span class="t"><span class="txt">    cdef object supported_archs = _supported_archs_alloc_[:numArchs]</span>&nbsp;</span><input type="checkbox" id="ctxs597"><span class="r"><label for="ctxs597" class="ctx">1 ctx</label></span><span class="ctxs">1H</span></p>
     <p class="run"><span class="n"><a id="t598" href="#t598">598</a></span><span class="t"><span class="txt">    if numArchs != 0:</span>&nbsp;</span><input type="checkbox" id="ctxs598"><span class="r"><label for="ctxs598" class="ctx">1 ctx</label></span><span class="ctxs">1H</span></p>
@@ -1252,7 +1252,7 @@
             <a class="nav" href="z_bb8e88d71740c463_cudla_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-03 01:06 +0000
+            created at 2026-12-04 01:11 +0000
         </p>
     </div>
 </footer>
