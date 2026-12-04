@@ -1183,7 +1183,10 @@ class Device:
 
         """
         self._check_context_initialized()
-        return self._context
+        # Hand out a wrapper of its own: closing it must not drop the reference
+        # this Device keeps for its current context (#3534).
+        cdef Context ctx = self._context
+        return Context._from_handle(Context, ctx._h_context, ctx._device_id)
 
     @property
     def memory_resource(self) -> MemoryResource:
@@ -1316,7 +1319,11 @@ class Device:
                 # would.
                 HANDLE_RETURN(cydriver.cuCtxSetCurrent(curr_ctx))
             self._has_inited = True
-            self._context = ctx  # Store owning context reference
+            # Keep a reference of our own, not the caller's object. Closing the
+            # caller's Context, possibly on another thread, then drops only
+            # the caller's reference, and a green context stays alive until
+            # this thread switches away from it (#3534).
+            self._context = Context._from_handle(Context, ctx._h_context, ctx._device_id)
             if prev_ctx != NULL:
                 if prev_owned is not None and as_cu(prev_owned._h_context) == prev_ctx:
                     return prev_owned

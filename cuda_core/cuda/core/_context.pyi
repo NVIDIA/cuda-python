@@ -56,7 +56,13 @@ class Context:
             Newly created stream object.
         """
     def close(self):
-        """Release this context wrapper's underlying CUDA handles."""
+        """Release this context wrapper's underlying CUDA handles.
+
+        Raises if the context is current on the calling thread. A context that
+        is current on another thread stays alive until that thread switches
+        away from it, because :meth:`Device.set_current` keeps its own
+        reference.
+        """
     def __eq__(self, other: object) -> bool: ...
     def __hash__(self) -> int: ...
     def __repr__(self) -> str: ...
