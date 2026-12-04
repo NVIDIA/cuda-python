@@ -17,7 +17,7 @@ from cuda_python_test_helpers.graphics import (
     tcc_skip_reason,
 )
 
-from cuda.bindings import runtime as cudart
+from cuda.bindings._v2 import runtime as cudart
 
 pytestmark = pytest.mark.thread_unsafe(reason="pyglet/OpenGL context is process-global")
 
@@ -98,38 +98,36 @@ def _gl_context():
 @pytest.mark.parametrize(
     "flags",
     [
-        cudart.cudaGraphicsRegisterFlags.cudaGraphicsRegisterFlagsNone,
-        cudart.cudaGraphicsRegisterFlags.cudaGraphicsRegisterFlagsWriteDiscard,
+        cudart.GraphicsRegisterFlags.NONE,
+        cudart.GraphicsRegisterFlags.WRITE_DISCARD,
     ],
 )
 def test_cuda_gl_register_image_smoketest(flags):
     with _gl_context() as (tex_id, tex_target):
-        # Register
-        err, resource = cudart.cudaGraphicsGLRegisterImage(tex_id, tex_target, flags)
-        name = cudart.cudaGetErrorName(err)[1].decode()
-
-        # Map error expectations by environment:
+        # Register. Map error expectations by environment:
         # - success: we actually exercised the API
         # - operating-system: typical when the driver/runtime refuses interop (e.g., no GPU/driver in CI container)
-        acceptable = {"cudaSuccess", "cudaErrorOperatingSystem"}
-
-        assert name in acceptable, f"cudaGraphicsGLRegisterImage returned {name}"
-        if name == "cudaSuccess":
-            assert int(resource) != 0
+        try:
+            resource = cudart.graphics_gl_register_image(tex_id, tex_target, flags)
+        except cudart.OperatingSystemError:
+            pass
+        else:
+            assert resource != 0
             # Unregister to be tidy
-            cudart.cudaGraphicsUnregisterResource(resource)
+            cudart.graphics_unregister_resource(resource)
 
 
 def test_cuda_register_image_invalid():
     """Exercise cudaGraphicsGLRegisterImage with dummy handle only using CUDA runtime API."""
     fake_gl_texture_id = 1
     fake_gl_target = 0x0DE1
-    flags = cudart.cudaGraphicsRegisterFlags.cudaGraphicsRegisterFlagsWriteDiscard
+    flags = cudart.GraphicsRegisterFlags.WRITE_DISCARD
 
-    err, resource = cudart.cudaGraphicsGLRegisterImage(fake_gl_texture_id, fake_gl_target, flags)
-    err_name = cudart.cudaGetErrorName(err)[1].decode()
-    err_str = cudart.cudaGetErrorString(err)[1].decode()
-
-    if err == 0:
-        cudart.cudaGraphicsUnregisterResource(resource)
+    try:
+        resource = cudart.graphics_gl_register_image(fake_gl_texture_id, fake_gl_target, flags)
+    except cudart.CudaError as e:
+        err_name = cudart.get_error_name(e.status)
+        err_str = cudart.get_error_string(e.status)
+    else:
+        cudart.graphics_unregister_resource(resource)
         raise AssertionError("Expected error from invalid GL texture ID")

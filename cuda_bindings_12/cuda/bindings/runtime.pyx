@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 12.9.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=2da2fe6aa3afea8441096e9ab9c05ed2c5ef601ba6718ca55697f431d2b85498
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6cdfb6e995b09e71c45e50648e10391ab08615b531e56d8b2c1490555d5d0b30
 from typing import Any, Optional
 import cython
 import ctypes
@@ -351,7 +351,7 @@ CUDA_EGL_MAX_PLANES = cyruntime.CUDA_EGL_MAX_PLANES
 
 class cudaError_t(_FastEnum):
     """
-    impl_private CUDA error types
+    CUDA error types
     """
 
 
@@ -18436,8 +18436,8 @@ def cudaDeviceGetTexture1DLinearMaxWidth(fmtDesc : Optional[cudaChannelFormatDes
     ----------
     fmtDesc : :py:obj:`~.cudaChannelFormatDesc`
         Texture format description.
-    None : int
-        None
+    device : int
+        Device on which the texture would be allocated.
 
     Returns
     -------
@@ -20047,14 +20047,14 @@ def cudaDeviceGetDefaultMemPool(int device):
     Parameters
     ----------
     device : int
-        None
+        Device to query the default memory pool of
 
     Returns
     -------
     cudaError_t
         :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidDevice`, :py:obj:`~.cudaErrorInvalidValue` :py:obj:`~.cudaErrorNotSupported`
     memPool : :py:obj:`~.cudaMemPool_t`
-        None
+        Returned default memory pool of the device
 
     See Also
     --------
@@ -20080,9 +20080,9 @@ def cudaDeviceSetMemPool(int device, memPool):
     Parameters
     ----------
     device : int
-        None
+        Device to set the current memory pool of
     memPool : :py:obj:`~.CUmemoryPool` or :py:obj:`~.cudaMemPool_t`
-        None
+        Memory pool to set as the current memory pool of the device
 
     Returns
     -------
@@ -20123,14 +20123,14 @@ def cudaDeviceGetMemPool(int device):
     Parameters
     ----------
     device : int
-        None
+        Device to query the current memory pool of
 
     Returns
     -------
     cudaError_t
         :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidValue` :py:obj:`~.cudaErrorNotSupported`
     memPool : :py:obj:`~.cudaMemPool_t`
-        None
+        Returned current memory pool of the device
 
     See Also
     --------
@@ -28369,14 +28369,14 @@ def cudaMemPoolCreate(poolProps : Optional[cudaMemPoolProps]):
     Parameters
     ----------
     poolProps : :py:obj:`~.cudaMemPoolProps`
-        None
+        Properties of the memory pool to create
 
     Returns
     -------
     cudaError_t
         :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidValue`, :py:obj:`~.cudaErrorNotSupported`
     memPool : :py:obj:`~.cudaMemPool_t`
-        None
+        Returned handle of the new memory pool
 
     See Also
     --------
@@ -28410,7 +28410,7 @@ def cudaMemPoolDestroy(memPool):
     Parameters
     ----------
     memPool : :py:obj:`~.CUmemoryPool` or :py:obj:`~.cudaMemPool_t`
-        None
+        Memory pool to destroy
 
     Returns
     -------
@@ -35892,7 +35892,22 @@ def cudaKernelSetAttributeForDevice(kernel, attr not None : cudaFuncAttribute, i
 
 @cython.embedsignature(True)
 def cudaGetExportTable(pExportTableId : Optional[cudaUUID_t]):
-    """"""
+    """ Gets an internal export table.
+
+    Intended for use by CUDA libraries, not by applications.
+
+    Parameters
+    ----------
+    pExportTableId : :py:obj:`~.cudaUUID_t`
+        UUID of the export table to get
+
+    Returns
+    -------
+    cudaError_t
+
+    ppExportTable : Any
+        Returned pointer to the export table
+    """
     cdef void_ptr ppExportTable = 0
     cdef cyruntime.cudaUUID_t* cypExportTableId_ptr = <cyruntime.cudaUUID_t*>pExportTableId._pvt_ptr if pExportTableId is not None else NULL
     with nogil:
@@ -36722,71 +36737,6 @@ def cudaProfilerStop():
     return (_cudaError_t(err),)
 
 @cython.embedsignature(True)
-def cudaGLGetDevices(unsigned int cudaDeviceCount, deviceList not None : cudaGLDeviceList):
-    """ Gets the CUDA devices associated with the current OpenGL context.
-
-    Returns in `*pCudaDeviceCount` the number of CUDA-compatible devices
-    corresponding to the current OpenGL context. Also returns in
-    `*pCudaDevices` at most `cudaDeviceCount` of the CUDA-compatible
-    devices corresponding to the current OpenGL context. If any of the GPUs
-    being used by the current OpenGL context are not CUDA capable then the
-    call will return cudaErrorNoDevice.
-
-    Parameters
-    ----------
-    cudaDeviceCount : unsigned int
-        The size of the output device array `pCudaDevices`
-    deviceList : cudaGLDeviceList
-        The set of devices to return. This set may be cudaGLDeviceListAll
-        for all devices, cudaGLDeviceListCurrentFrame for the devices used
-        to render the current frame (in SLI), or cudaGLDeviceListNextFrame
-        for the devices used to render the next frame (in SLI).
-
-    Returns
-    -------
-    cudaError_t
-        cudaSuccess
-        cudaErrorNoDevice
-        cudaErrorInvalidGraphicsContext
-        cudaErrorUnknown
-    pCudaDeviceCount : unsigned int
-        Returned number of CUDA devices corresponding to the current OpenGL
-        context
-    pCudaDevices : list[int]
-        Returned CUDA devices corresponding to the current OpenGL context
-
-    See Also
-    --------
-    ~.cudaGraphicsUnregisterResource
-    ~.cudaGraphicsMapResources
-    ~.cudaGraphicsSubResourceGetMappedArray
-    ~.cudaGraphicsResourceGetMappedPointer
-    ~.cuGLGetDevices
-
-    Notes
-    -----
-    This function is not supported on Mac OS X.
-
-    """
-    cdef unsigned int pCudaDeviceCount = 0
-    cdef int* cypCudaDevices = NULL
-    pypCudaDevices = []
-    if cudaDeviceCount != 0:
-        cypCudaDevices = <int*>calloc(cudaDeviceCount, sizeof(int))
-        if cypCudaDevices is NULL:
-            raise MemoryError('Failed to allocate length x size memory: ' + str(cudaDeviceCount) + 'x' + str(sizeof(int)))
-    cdef cyruntime.cudaGLDeviceList cydeviceList = int(deviceList)
-    with nogil:
-        err = cyruntime.cudaGLGetDevices(&pCudaDeviceCount, cypCudaDevices, cudaDeviceCount, cydeviceList)
-    if cudaError_t(err) == cudaError_t(0):
-        pypCudaDevices = [<void_ptr>cypCudaDevices[idx] for idx in range(cudaDeviceCount)]
-    if cypCudaDevices is not NULL:
-        free(cypCudaDevices)
-    if err != cyruntime.cudaSuccess:
-        return (_cudaError_t(err), None, None)
-    return (_cudaError_t_SUCCESS, pCudaDeviceCount, pypCudaDevices)
-
-@cython.embedsignature(True)
 def cudaGraphicsGLRegisterImage(image, target, unsigned int flags):
     """ Register an OpenGL texture or renderbuffer object.
 
@@ -37183,6 +37133,75 @@ def getLocalRuntimeVersion():
     cdef int runtimeVersion = 0
     err = cyruntime.getLocalRuntimeVersion(&runtimeVersion)
     return (cudaError_t(err), runtimeVersion)
+
+# cudaGLGetDevices is SKIPped in the cybind config, since its _v2 binding is hand-written and its internal
+# implementation is not in libcudart_static, so this binding is hand-written too.
+@cython.embedsignature(True)
+def cudaGLGetDevices(unsigned int cudaDeviceCount, deviceList not None : cudaGLDeviceList):
+    """ Gets the CUDA devices associated with the current OpenGL context.
+
+    Returns in `*pCudaDeviceCount` the number of CUDA-compatible devices
+    corresponding to the current OpenGL context. Also returns in
+    `*pCudaDevices` at most `cudaDeviceCount` of the CUDA-compatible
+    devices corresponding to the current OpenGL context. If any of the GPUs
+    being used by the current OpenGL context are not CUDA capable then the
+    call will return cudaErrorNoDevice.
+
+    Parameters
+    ----------
+    cudaDeviceCount : unsigned int
+        The size of the output device array `pCudaDevices`
+    deviceList : cudaGLDeviceList
+        The set of devices to return. This set may be cudaGLDeviceListAll
+        for all devices, cudaGLDeviceListCurrentFrame for the devices used
+        to render the current frame (in SLI), or cudaGLDeviceListNextFrame
+        for the devices used to render the next frame (in SLI).
+
+    Returns
+    -------
+    cudaError_t
+        cudaSuccess
+        cudaErrorNoDevice
+        cudaErrorInvalidGraphicsContext
+        cudaErrorUnknown
+    pCudaDeviceCount : unsigned int
+        Returned number of CUDA devices corresponding to the current OpenGL
+        context
+    pCudaDevices : list[int]
+        Returned CUDA devices corresponding to the current OpenGL context
+
+    See Also
+    --------
+    ~.cudaGraphicsUnregisterResource
+    ~.cudaGraphicsMapResources
+    ~.cudaGraphicsSubResourceGetMappedArray
+    ~.cudaGraphicsResourceGetMappedPointer
+    ~.cuGLGetDevices
+
+    Notes
+    -----
+    This function is not supported on Mac OS X.
+
+    """
+    cdef unsigned int pCudaDeviceCount = 0
+    cdef int* cypCudaDevices = NULL
+    pypCudaDevices = []
+    if cudaDeviceCount != 0:
+        cypCudaDevices = <int*>calloc(cudaDeviceCount, sizeof(int))
+        if cypCudaDevices is NULL:
+            raise MemoryError('Failed to allocate length x size memory: ' + str(cudaDeviceCount) + 'x' + str(sizeof(int)))
+    cdef cyruntime.cudaGLDeviceList cydeviceList = int(deviceList)
+    with nogil:
+        err = cyruntime.cudaGLGetDevices(&pCudaDeviceCount, cypCudaDevices, cudaDeviceCount, cydeviceList)
+    if cudaError_t(err) == cudaError_t(0):
+        # Like the upstream binding, this returns all `cudaDeviceCount` slots of the (zero-initialized) buffer, not just
+        # the `pCudaDeviceCount` devices that were filled in.
+        pypCudaDevices = [<void_ptr>cypCudaDevices[idx] for idx in range(cudaDeviceCount)]
+    if cypCudaDevices is not NULL:
+        free(cypCudaDevices)
+    if err != cyruntime.cudaSuccess:
+        return (_cudaError_t(err), None, None)
+    return (_cudaError_t_SUCCESS, pCudaDeviceCount, pypCudaDevices)
 
 cdef class cudaBindingsRuntimeGlobal:
     cdef map[void_ptr, void*] _allocated
