@@ -322,6 +322,24 @@ jobs:
 
   # ── Standard tests on nightly-only runners ──
 
+  test-standard-linux-64:
+    name: "Nightly standard (linux-64)"
+    if: ${{ github.repository_owner == 'nvidia' }}
+    needs: find-wheels
+    permissions:
+      contents: read
+      actions: read
+    secrets: inherit
+    uses: ./.github/workflows/test-wheel-linux.yml
+    with:
+      build-type: nightly
+      host-platform: linux-64
+      bindings-config: ${{ needs.find-wheels.outputs.BINDINGS_CONFIG }}
+      run-id: ${{ needs.find-wheels.outputs.RUN_ID }}
+      sha: ${{ needs.find-wheels.outputs.HEAD_SHA }}
+      test-mode: standard
+      matrix_filter: 'map(select(.ENV.MODE == "nightly-standard"))'
+
   test-standard-linux-aarch64:
     name: "Nightly standard (linux-aarch64)"
     if: ${{ github.repository_owner == 'nvidia' }}
@@ -360,6 +378,7 @@ jobs:
       - test-numba-cuda-mlir-windows
       - test-cuda-core-linux-64
       - test-cuda-core-windows
+      - test-standard-linux-64
       - test-standard-linux-aarch64
     steps:
       - name: Exit
@@ -408,6 +427,8 @@ jobs:
                  needs.test-cuda-core-linux-64.result == 'failure' ||
                  needs.test-cuda-core-windows.result == 'cancelled' ||
                  needs.test-cuda-core-windows.result == 'failure' ||
+                 needs.test-standard-linux-64.result == 'cancelled' ||
+                 needs.test-standard-linux-64.result == 'failure' ||
                  needs.test-standard-linux-aarch64.result == 'cancelled' ||
                  needs.test-standard-linux-aarch64.result == 'failure' }}; then
             exit 1
