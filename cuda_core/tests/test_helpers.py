@@ -42,7 +42,7 @@ NBYTES = 64
 
 @pytest.mark.skipif(Device().compute_capability.major < 7, reason="__nanosleep is only available starting Volta (sm70)")
 @pytest.mark.thread_unsafe(reason="requires a barrier wait to avoid overlapping pinned latch allocations")
-def test_latchkernel(init_cuda):
+def test_latchkernel(init_cuda, pinned_alloc):
     """Test LatchKernel."""
     log = TimestampedLogger(enabled=ENABLE_LOGGING)
     log("begin")
@@ -51,7 +51,10 @@ def test_latchkernel(init_cuda):
     zeros = make_scratch_buffer(device, 0, NBYTES)
     ones = make_scratch_buffer(device, 1, NBYTES)
     # The timeout outlasts the 1 s sleep below, yet fails a stalled host call fast.
-    with closing(device.create_stream()) as stream, closing(LatchKernel(device, timeout_sec=10)) as latch:
+    with (
+        closing(device.create_stream()) as stream,
+        closing(LatchKernel(device, timeout_sec=10, pinned_alloc=pinned_alloc)) as latch,
+    ):
         log("launching latch kernel")
         with hold_stream(latch, stream):
             log("launching copy (0->1) kernel")
@@ -73,10 +76,13 @@ def test_latchkernel(init_cuda):
 @pytest.mark.skipif(Device().compute_capability.major < 7, reason="__nanosleep is only available starting Volta (sm70)")
 @pytest.mark.thread_unsafe(reason="requires a barrier wait to avoid overlapping pinned latch allocations")
 @pytest.mark.agent_authored(model="claude-opus-5-5")
-def test_latchkernel_reports_timeout(init_cuda):
+def test_latchkernel_reports_timeout(init_cuda, pinned_alloc):
     """A latch that is never released ends by timeout and reports it; relaunching clears the report."""
     device = init_cuda
-    with closing(device.create_stream()) as stream, closing(LatchKernel(device, timeout_sec=0.1)) as latch:
+    with (
+        closing(device.create_stream()) as stream,
+        closing(LatchKernel(device, pinned_alloc=pinned_alloc, timeout_sec=0.1)) as latch,
+    ):
         latch.launch(stream)
         stream.sync()
         assert latch.timed_out
