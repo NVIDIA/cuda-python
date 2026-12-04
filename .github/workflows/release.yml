@@ -57,8 +57,9 @@ on:
         default: ""
 
 concurrency:
-  # Serialize releases per component without canceling an active run.
-  group: release-${{ inputs.component }}
+  # Keep commit rehearsals out of the tagged-release queue, including invalid
+  # full-release dispatches with commit-ref that input validation will reject.
+  group: ${{ inputs['commit-ref'] != '' && format('release-rehearsal-{0}', inputs.component) || format('release-{0}', inputs.component) }}
   cancel-in-progress: false
 
 permissions:

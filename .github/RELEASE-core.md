@@ -48,15 +48,31 @@ The workflow resolves the ref once and uses that SHA for source, documentation
 links, the source archive, and CI-run selection. An optional `run-id` must be a
 successful push or manual CI run at that exact SHA; otherwise the latest matching
 successful run is selected automatically. The run must contain the selected
-component's complete wheel matrix; dispatch CI manually if selective branch CI
-did not build it.
+component's complete wheel matrix. If selective PR CI reused wheels from the
+base commit, dispatch **CI** on a regular branch pointing at the exact candidate
+SHA, wait for success, then supply that run's ID as `run-id` to **CI: Release**.
+Do not use a `pull-request/N` mirror for this fallback: even a manual CI dispatch
+on that ref can reuse bindings and metapackage wheels from the base commit,
+whose versions the exact-commit rehearsal will reject.
+
+Commit rehearsals use a separate concurrency group from tagged dry-runs and
+full releases, so a rehearsal cannot replace a pending tagged release. This
+separation also applies to invalid dispatches containing `commit-ref`; input
+validation rejects them before any release work runs.
 
 Commit rehearsals use the **current** bindings package in the source commit's
 `ci/versions.yml`. Wheels must match that source's normal `setuptools-scm` version,
 including any `.dev` and `+` suffixes; the workflow neither creates a tag nor
 rewrites wheel versions. A `cuda-python` rehearsal tests its unpublished bindings
 dependency using validated wheels from the same CI run, with other dependencies
-from PyPI. Exact-version release notes are checked during the later tagged
+from PyPI. Commit mode rejects a `cuda-python` version whose
+`Version(version).base_version == version`, matching the condition in
+`cuda_python/setup.py` that selects a compatible `~=` bindings requirement.
+Use `git-tag` for these final-version metapackages so their published dependencies
+are tested; `--find-links` alone would allow pip to choose newer compatible
+bindings from PyPI. Development, local, prerelease, and postrelease versions
+continue to use the exact bindings pin from the metapackage.
+Exact-version release notes are checked during the later tagged
 rehearsal, since a commit rehearsal supplies no planned release version.
 Source archives and saved dry-run artifacts use the resolved SHA in their names.
 Commit archives include the selected component's SCM describe metadata; the

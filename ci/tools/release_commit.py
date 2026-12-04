@@ -11,6 +11,7 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+from packaging.version import Version
 from setuptools_scm import get_version
 
 from .bindings_config import load_config, parse_package_root
@@ -51,7 +52,15 @@ def commit_version(source: Path, component: str, bindings_package: dict[str, obj
     if sha != commit_ref:
         raise ValueError(f"release source HEAD {sha} does not match commit-ref {commit_ref}")
     # No setup.py execution or generated version file in the clean checkout.
-    return get_version(root=str(source), git_describe_command=describe_command(source, component, bindings_package))
+    version = get_version(root=str(source), git_describe_command=describe_command(source, component, bindings_package))
+    # Match cuda_python/setup.py: final versions use a compatible bindings pin,
+    # allowing pip to prefer newer PyPI bindings over the staged commit wheels.
+    if component == "cuda-python" and Version(version).base_version == version:
+        raise ValueError(
+            f"cuda-python version {version} uses a compatible bindings requirement; "
+            "use git-tag instead of commit-ref to validate published dependencies"
+        )
+    return version
 
 
 def main() -> None:
