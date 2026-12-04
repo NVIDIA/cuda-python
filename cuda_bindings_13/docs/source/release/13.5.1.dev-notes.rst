@@ -18,10 +18,6 @@ Changes
   sequences of known size. The cuDLA bindings now use the same enum
   implementation as the other modules.
   (`PR #3410 <https://github.com/NVIDIA/cuda-python/pull/3410>`_)
-* Struct dtype initialization in cuDLA, cuFile, NVML, and the preview Driver
-  and NVRTC bindings now uses heap storage for temporary structs, reducing
-  stack usage during import.
-  (`PR #3473 <https://github.com/NVIDIA/cuda-python/pull/3473>`_)
 * Corrected entries in the NVML and preview Driver API references.
   (`PR #3386 <https://github.com/NVIDIA/cuda-python/pull/3386>`_,
   `PR #3385 <https://github.com/NVIDIA/cuda-python/pull/3385>`_)
