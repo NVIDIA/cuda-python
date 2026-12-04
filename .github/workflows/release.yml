@@ -51,7 +51,7 @@ on:
         type: string
         default: ""
       dry-run-docs-branch:
-        description: "Dry-run only: optional gh-pages-* branch to receive generated docs, for example gh-pages-dry-run"
+        description: "Dry-run only: optional gh-pages-* preview branch prefix; each run appends its run ID and attempt"
         required: false
         type: string
         default: ""
@@ -388,7 +388,8 @@ jobs:
       run-id: ${{ needs.determine-run-id.outputs.run-id }}
       is-release: true
       deploy-docs: ${{ inputs.release-action == 'full-release' || inputs.dry-run-docs-branch != '' }}
-      docs-branch: ${{ (inputs.release-action == 'dry-run' && inputs.dry-run-docs-branch) || 'gh-pages' }}
+      # A fresh branch per attempt keeps earlier rehearsal files out of this preview.
+      docs-branch: ${{ (inputs.release-action == 'dry-run' && inputs.dry-run-docs-branch != '' && format('{0}-{1}-{2}', inputs.dry-run-docs-branch, github.run_id, github.run_attempt)) || 'gh-pages' }}
       bindings-package: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
 
   prepare-artifacts:

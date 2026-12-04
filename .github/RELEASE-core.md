@@ -32,7 +32,14 @@ requires successful draft metadata preparation. Existing tags stay immutable.
 The default `dry-run` action validates preparation, builds docs, and
 collects release artifacts without creating a GitHub Release or publishing
 packages. It can be dispatched from a development branch; use
-`dry-run-docs-branch` only when a preview deployment is needed.
+`dry-run-docs-branch` only when a preview deployment is needed. This input is a
+branch **prefix**: `gh-pages-dry-run`, for example, deploys to
+`gh-pages-dry-run-<run-id>-<run-attempt>`. Each rehearsal and retry gets its own
+branch, so files from an earlier preview cannot leak into a later one. This
+applies to both tagged and commit dry-runs and keeps their documentation URL
+layout unchanged. The release operator owns the generated preview branches
+and should retire them when review is complete. Existing preview branches
+from before this convention are not reused or automatically cleaned.
 
 To rehearse an untagged commit, set `release-action=dry-run`, leave `git-tag`
 empty, and set `commit-ref` to the commit SHA or branch. These two source fields
