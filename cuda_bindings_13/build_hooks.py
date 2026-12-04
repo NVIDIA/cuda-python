@@ -26,6 +26,7 @@ import _build_shared
 from _build_shared import (
     _abi_stamp_path,
     _check_toolchain_available,
+    _cuda_header_versions_compatible,
     _cython_cache_path,
     _get_cuda_path,
     _resolve_toolchain_name,
@@ -118,16 +119,17 @@ def _major_minor(cuda_version: int) -> str:
 
 
 def _check_cuda_headers(cuda_path: str) -> None:
-    """Reject a toolkit whose cuda.h is not the major.minor that this source tree was generated from.
+    """Check the selected toolkit header against the generated sources.
 
-    Against another minor, the C++ compile fails with a long list of
+    Against another minor, the C++ compile can fail with a long list of
     redefinition and undeclared-type errors that do not name the cause. See
     https://github.com/NVIDIA/cuda-python/issues/2783. Runs before cythonize,
     which is the first step that touches the source tree.
     """
     generated = _generated_cuda_version()
-    needed, found = _major_minor(generated), _major_minor(_read_cuda_h_version(cuda_path))
-    if found != needed:
+    headers = _read_cuda_h_version(cuda_path)
+    if not _cuda_header_versions_compatible(generated, headers):
+        needed, found = _major_minor(generated), _major_minor(headers)
         raise RuntimeError(
             f"This cuda-bindings source tree needs CUDA {needed} headers, but {_cuda_h_path(cuda_path)} is "
             f"CUDA {found}. This is a build-time requirement only: at run time this cuda-bindings build can be "

@@ -41,7 +41,19 @@ from pathlib import Path
 from warnings import warn
 
 # -----------------------------------------------------------------------
-# CUDA path
+# CUDA path and headers
+
+
+def _cuda_header_versions_compatible(generated: int, headers: int) -> bool:
+    """Accept matching minors and opt-in newer CUDA 13 headers.
+
+    Builds using the exception need fresh build outputs for the selected toolkit.
+    """
+    return headers // 10 == generated // 10 or (
+        os.environ.get("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS") == "1"
+        and headers // 1000 == generated // 1000 == 13
+        and headers // 10 > generated // 10
+    )
 
 
 def _import_get_cuda_path_or_home():

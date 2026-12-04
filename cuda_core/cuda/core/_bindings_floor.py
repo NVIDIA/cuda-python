@@ -23,10 +23,10 @@ else reads the floor of each ``cu<major>`` extra, following that
 self-reference, through :func:`floors_from_extras`:
 
 - The build backend, ``build_hooks.py``, checks the installed cuda-bindings
-  against the floor. It checks that the ``cuda.h`` that it compiles against is
-  the one that cuda-bindings was generated from. It passes the floor to the
-  ``_build_info`` extension module, which records it next to the header the
-  compiler used.
+  against the floor. By default, it checks that the toolkit header matches
+  the major and minor version used to generate cuda-bindings. It passes
+  the floor to the ``_build_info`` extension module, which records it next
+  to the header the compiler used.
 - ``cuda/core/__init__.py`` checks the installed cuda-bindings against that
   record with :func:`check_installed_bindings`.
 - The documentation reads the floors into substitutions in ``docs/source/conf.py``.
@@ -43,6 +43,7 @@ the standard library only and must not import anything from ``cuda``.
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Mapping, Sequence
 
@@ -211,7 +212,8 @@ def check_installed_bindings(
     - It was generated from a ``cuda.h`` minor at least as new as the one that
       the build compiled against. The driver function table that the C++ layer
       looks up in cuda-bindings is keyed by the macros of that header, so an
-      older minor may lack entries.
+      older minor may lack entries. An internal CUDA 13 opt-in allows
+      older bindings from the same major.
 
     The check compares headers as ``CUDA_VERSION`` values, not version strings,
     because a development build of cuda-bindings carries the previous release's
@@ -238,7 +240,11 @@ def check_installed_bindings(
             f'{installed_version} is installed. Upgrade with: pip install -U "cuda-bindings>={floor},<{major + 1}"'
         )
     built_against, generated_from = header_minor(build_cuda_version), header_minor(installed_cuda_version)
-    if generated_from < built_against:
+    # The newer-header opt-in applies only to CUDA 13.
+    allow_newer_headers = (
+        built_against[0] == generated_from[0] == 13 and os.environ.get("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS") == "1"
+    )
+    if generated_from < built_against and not allow_newer_headers:
         needed = f"{built_against[0]}.{built_against[1]}"
         raise ImportError(
             f"cuda.core {core_version} was compiled against CUDA {needed} headers and needs cuda-bindings "
