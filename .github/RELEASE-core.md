@@ -52,6 +52,13 @@ dependency using validated wheels from the same CI run, with other dependencies
 from PyPI. Exact-version release notes are checked during the later tagged
 rehearsal, since a commit rehearsal supplies no planned release version.
 Source archives and saved dry-run artifacts use the resolved SHA in their names.
+Commit archives include the selected component's SCM describe metadata; the
+workflow extracts the archive and checks its version against the validated
+wheels. As with tagged archives, building `cuda-python` requires
+`CUDA_PYTHON_BUILD_MAJOR` for the selected bindings line.
+Opt-in docs previews wait for successful artifact validation and applicable
+metapackage dependency tests, so a failed rehearsal cannot update the preview
+branch before those checks pass.
 Tagged dry-runs and full releases still require exact-tag CI and release wheel
 versions without development/local suffixes. Run a tagged rehearsal before
 publication, including the published-dependency checks for `cuda-python`.

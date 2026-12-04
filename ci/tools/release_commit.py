@@ -17,14 +17,14 @@ from .bindings_config import load_config, parse_package_root
 from .check_tagged_release_notes import COMPONENTS
 
 
-def commit_version(source: Path, component: str, bindings_package: dict[str, object], commit_ref: str) -> str:
-    source = source.resolve()
-    sha = subprocess.check_output(  # noqa: S603 - fixed git command in the requested source tree
-        ["git", "-C", str(source), "rev-parse", "HEAD"],  # noqa: S607 - runner-provided git
+def git_output(source: Path, *args: str) -> str:
+    return subprocess.check_output(  # noqa: S603 - fixed git commands in the requested source tree
+        ["git", "-C", str(source), *args],  # noqa: S607 - runner-provided git
         text=True,
     ).strip()
-    if sha != commit_ref:
-        raise ValueError(f"release source HEAD {sha} does not match commit-ref {commit_ref}")
+
+
+def describe_command(source: Path, component: str, bindings_package: dict[str, object]) -> list[str]:
     # The metapackage uses the same describe selector as its bindings major.
     package = (
         parse_package_root(bindings_package["package_root"], "resolved package_root")
@@ -33,9 +33,25 @@ def commit_version(source: Path, component: str, bindings_package: dict[str, obj
     )
     with (source / package / "pyproject.toml").open("rb") as stream:
         scm = tomllib.load(stream)["tool"]["setuptools_scm"]
-    # Read only version configuration, without executing the source's setup.py
-    # or generating a version file in the clean checkout.
-    return get_version(root=str(source), git_describe_command=scm["git_describe_command"])
+    # The source declares its selector; the workflow revision owns the command.
+    selector = (
+        f"v{bindings_package['toolkit_version'].split('.', 1)[0]}.*"
+        if component in {"cuda-bindings", "cuda-python"}
+        else f"{COMPONENTS[component][1]}*[0-9]*"
+    )
+    command = ["git", "describe", "--dirty", "--tags", "--long", "--match", selector]
+    if scm["git_describe_command"] != command:
+        raise ValueError(f"{package} must use the standard SCM describe command with selector {selector!r}")
+    return command
+
+
+def commit_version(source: Path, component: str, bindings_package: dict[str, object], commit_ref: str) -> str:
+    source = source.resolve()
+    sha = git_output(source, "rev-parse", "HEAD")
+    if sha != commit_ref:
+        raise ValueError(f"release source HEAD {sha} does not match commit-ref {commit_ref}")
+    # No setup.py execution or generated version file in the clean checkout.
+    return get_version(root=str(source), git_describe_command=describe_command(source, component, bindings_package))
 
 
 def main() -> None:

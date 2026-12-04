@@ -121,6 +121,7 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.commit-ref || format('refs/tags/{0}', inputs.git-tag) }}
           fetch-depth: ${{ inputs.commit-ref != '' && '0' || '1' }}
+          filter: blob:none
           path: release-source
 
       - name: Resolve immutable source SHA
@@ -271,6 +272,7 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.commit-ref != '' && needs.resolve-bindings-package.outputs.source-sha || format('refs/tags/{0}', inputs.git-tag) }}
           fetch-depth: ${{ inputs.commit-ref != '' && '0' || '1' }}
+          filter: blob:none
           path: release-source
 
       - name: Set up Python
@@ -360,7 +362,11 @@ jobs:
 
   doc:
     name: Build release docs
-    if: ${{ github.repository_owner == 'nvidia' }}
+    # A preview deployment must not precede wheel and dependency validation.
+    if: >-
+      ${{ !cancelled() && github.repository_owner == 'nvidia' &&
+          needs.prepare-artifacts.result == 'success' &&
+          (inputs.component != 'cuda-python' || needs.test-cuda-python-dependencies.result == 'success') }}
     # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
     permissions:
       id-token: write
@@ -371,6 +377,8 @@ jobs:
       - check-release-notes
       - determine-run-id
       - resolve-bindings-package
+      - prepare-artifacts
+      - test-cuda-python-dependencies
     secrets: inherit
     uses: ./.github/workflows/build-docs.yml
     with:
@@ -417,6 +425,7 @@ jobs:
         with:
           ref: ${{ inputs.commit-ref != '' && needs.resolve-bindings-package.outputs.source-sha || format('refs/tags/{0}', inputs.git-tag) }}
           fetch-depth: ${{ inputs.commit-ref != '' && '0' || '1' }}
+          filter: blob:none
           path: release-source
           persist-credentials: false
 
@@ -460,11 +469,18 @@ jobs:
 
       - name: Archive release source
         run: |
-          git -C release-source archive \
-            --format=tar.gz \
-            --prefix="$ARCHIVE_NAME/" \
-            --output="$GITHUB_WORKSPACE/release/$ARCHIVE_NAME.tar.gz" \
-            HEAD
+          if [[ -n "$COMMIT_SHA" ]]; then
+            python -m ci.tools.archive_release_source \
+              release-source "$RELEASE_COMPONENT" "$COMMIT_SHA" \
+              "release/$ARCHIVE_NAME.tar.gz" "$ARCHIVE_NAME" release/wheels \
+              --bindings-package "$BINDINGS_PACKAGE"
+          else
+            git -C release-source archive \
+              --format=tar.gz \
+              --prefix="$ARCHIVE_NAME/" \
+              --output="$GITHUB_WORKSPACE/release/$ARCHIVE_NAME.tar.gz" \
+              HEAD
+          fi
           sha256sum "release/$ARCHIVE_NAME.tar.gz" \
             | awk '{print $1}' > "release/$ARCHIVE_NAME.tar.gz.sha256sum"
 
