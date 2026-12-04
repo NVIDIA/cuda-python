@@ -66,7 +66,14 @@ get_box(const StreamHandle &h) noexcept
 }
 
 // See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle)
-HandleRegistry<CUstream, StreamHandle> stream_registry;
+// Never destroyed: a thread still in nogil code, or a handle deleter, can reach
+// it during static destruction. See "Process-wide state" in REGISTRY_DESIGN.md.
+HandleRegistry<CUstream, StreamHandle> &
+stream_registry()
+{
+    static auto *registry = new HandleRegistry<CUstream, StreamHandle>;
+    return *registry;
+}
 }  // namespace
 
 StreamHandle
@@ -95,7 +102,7 @@ create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priorit
     auto box = std::shared_ptr<const StreamBox>(
         new StreamBox{stream, h_ctx},
         [](const StreamBox *b) {
-            stream_registry.unregister_handle(b->resource);
+            stream_registry().unregister_handle(b->resource);
             GILReleaseGuard gil;
             pw_cuStreamDestroy(b->resource);
             delete b;
@@ -103,34 +110,34 @@ create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priorit
     );
     // clang-format on
     StreamHandle h(box, &box->resource);
-    stream_registry.register_handle(stream, h);
+    stream_registry().register_handle(stream, h);
     return h;
 }
 
 StreamHandle
 create_stream_handle_ref(CUstream stream)
 {
-    if (auto h = stream_registry.lookup(stream)) {
+    if (auto h = stream_registry().lookup(stream)) {
         return h;
     }
     // clang-format off
     auto box = std::shared_ptr<const StreamBox>(
         new StreamBox{stream, {}},
         [](const StreamBox *b) {
-            stream_registry.unregister_handle(b->resource);
+            stream_registry().unregister_handle(b->resource);
             delete b;
         }
     );
     // clang-format on
     StreamHandle h(box, &box->resource);
-    stream_registry.register_handle(stream, h);
+    stream_registry().register_handle(stream, h);
     return h;
 }
 
 StreamHandle
 create_stream_handle_with_owner(CUstream stream, PyObject *owner)
 {
-    if (auto h = stream_registry.lookup(stream)) {
+    if (auto h = stream_registry().lookup(stream)) {
         // Reuse handles that already carry structural context metadata, e.g.
         // cuda-core-owned streams.
         if (get_box(h)->h_context) {

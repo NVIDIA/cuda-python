@@ -70,7 +70,14 @@ get_event_context(const EventHandle &h) noexcept
 }
 
 // See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle)
-static HandleRegistry<CUevent, EventHandle> event_registry;
+// Never destroyed: a thread still in nogil code, or a handle deleter, can reach
+// it during static destruction. See "Process-wide state" in REGISTRY_DESIGN.md.
+static HandleRegistry<CUevent, EventHandle> &
+event_registry()
+{
+    static auto *registry = new HandleRegistry<CUevent, EventHandle>;
+    return *registry;
+}
 
 EventHandle
 create_event_handle(
@@ -98,7 +105,7 @@ create_event_handle(
     auto box = std::shared_ptr<const EventBox>(
         new EventBox{event, timing_enabled, is_blocking_sync, ipc_enabled, device_id, h_ctx},
         [](const EventBox *b) {
-            event_registry.unregister_handle(b->resource);
+            event_registry().unregister_handle(b->resource);
             GILReleaseGuard gil;
             pw_cuEventDestroy(b->resource);
             delete b;
@@ -106,7 +113,7 @@ create_event_handle(
     );
     // clang-format on
     EventHandle h(box, &box->resource);
-    event_registry.register_handle(event, h);
+    event_registry().register_handle(event, h);
     return h;
 }
 
@@ -134,7 +141,7 @@ create_event_handle_for_stream(CUstream stream, unsigned int flags)
 EventHandle
 create_event_handle_ref(CUevent event)
 {
-    if (auto h = event_registry.lookup(event)) {
+    if (auto h = event_registry().lookup(event)) {
         return h;
     }
     auto box = std::make_shared<const EventBox>(EventBox{event, false, false, false, -1, {}});
@@ -154,7 +161,7 @@ create_event_handle_ipc(const CUipcEventHandle &ipc_handle, bool is_blocking_syn
     auto box = std::shared_ptr<const EventBox>(
         new EventBox{event, false, is_blocking_sync, true, -1, {}},
         [](const EventBox *b) {
-            event_registry.unregister_handle(b->resource);
+            event_registry().unregister_handle(b->resource);
             GILReleaseGuard gil;
             pw_cuEventDestroy(b->resource);
             delete b;
@@ -162,7 +169,7 @@ create_event_handle_ipc(const CUipcEventHandle &ipc_handle, bool is_blocking_syn
     );
     // clang-format on
     EventHandle h(box, &box->resource);
-    event_registry.register_handle(event, h);
+    event_registry().register_handle(event, h);
     return h;
 }
 
