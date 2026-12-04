@@ -74,4 +74,4 @@ python glInteropFluid.py --frames 3  # Render three frames, then exit
 - [`samples/cuda_core/glInteropPlasma/`](../glInteropPlasma/) — simpler OpenGL interop example
 - [`samples/cuda_core/glInteropMipmapLod/`](../glInteropMipmapLod/) — mipmap / LOD texture demo
 - [`samples/cuda_core/textureSample/`](../textureSample/) — minimal texture sampling
-- [Jos Stam, *Stable Fluids* (SIGGRAPH '99)](https://www.dgp.toronto.edu/people/stam/reality/Research/pdf/ns.pdf)
+- [Jos Stam, *Stable Fluids* (SIGGRAPH '99)](https://graphics.stanford.edu/courses/cs448-01-spring/papers/stam.pdf)
