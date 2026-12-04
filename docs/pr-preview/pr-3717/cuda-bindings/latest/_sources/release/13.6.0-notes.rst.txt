@@ -1,0 +1,55 @@
+.. SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+.. SPDX-License-Identifier: Apache-2.0
+
+.. module:: cuda.bindings
+
+``cuda-bindings`` 13.6.0 Release notes
+======================================
+
+Changes
+-------
+
+- The modules whose bindings take pointers to arrays now accept more kinds of arguments, and in some places
+  treat them differently:
+
+  - An array of pointers (for example, the ``options`` of ``nvjitlink.create`` or ``nvvm.compile_program``) may
+    contain NumPy integers, which were rejected before. The elements are converted with ``__index__``, so a float
+    or a string is still a ``TypeError``.
+  - ``None`` is accepted for an array of pointers or an array of values, and is passed to the C function as
+    ``NULL``. Before, it was a ``TypeError``. Where the number of elements is a separate argument, as in
+    ``nvjitlink.create``, ``nvvm.compile_program``, ``nvvm.verify_program`` and ``nvfatbin.create``, passing
+    ``None`` together with a nonzero count now reaches the C library as ``NULL``, instead of raising an
+    exception in Python.
+
+- A buffer argument (``bytes``, a NumPy array, ``bytearray``, ...) is now held for the whole call into the C
+  library, and released when the function returns. Before, the buffer was released before the call, so another
+  thread could resize a ``bytearray`` and free its memory during the call. This applies to all the bindings
+  that take a buffer, such as those of ``nvfatbin``, ``nvjitlink``, ``nvvm`` and ``cudla``. The accepted
+  arguments and the errors are unchanged.
+
+- ``nvml.device_clear_field_values`` has some bugfixes: It returns ``None`` for
+  an empty ``values``. Before, it returned the ``FieldValue`` that it built.
+
+- The ``cudla`` getters of pointer-array members (``SignalEvents.dev_ptrs``, ``Task.input_tensor`` and
+  ``Task.output_tensor``) now return a ``memoryview`` of ``int`` instead of a ``cython.view.array``, so that they can
+  keep the memory alive too. Indexing, slicing, ``len()`` and conversion with ``numpy.asarray`` work as before, but
+  the other attributes of ``cython.view.array``, such as ``.memview``, are not available.
+
+Bug Fixes
+---------
+
+- NumPy arrays returned by the getters of array members of ``nvml``, ``cufile``, ``cudla`` and ``_v2.driver``
+  struct wrappers (for example ``nvml.PlatformInfo_v2.ib_guid`` or ``nvml.VgpuPlacementList_v2.placement_ids``)
+  used to alias memory without keeping its owner alive, so reading or writing them after the wrapper was
+  garbage-collected or the member was reassigned was a use-after-free. They now keep the memory alive, so such an
+  array stays valid for as long as it is referenced. In addition, an array obtained from a read-only wrapper is now
+  read-only; before, it was writable. The element types and shapes, and write-through to the struct, are unchanged.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+- Empty array members of ``nvml``, ``cufile``, ``cudla`` and ``_v2.driver`` struct wrappers now return the same kind of object as non-empty ones.
+  Previously a NULL numeric pointer member returned ``[]``, a zero-length fixed array with a size member returned a
+  float64 ``numpy.array([])``, and a NULL struct-pointer member (or one of size 0) returned ``[]``. They now return an empty
+  NumPy array of the element dtype, or an empty struct array wrapper. Pointer-to-pointer members are now returned as a
+  ``memoryview`` of pointer-sized integers (before, a ``cython.view.array``); elements are still ``int``. Code that
+  compared such a value to ``[]`` should test ``len(x) == 0`` instead.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
