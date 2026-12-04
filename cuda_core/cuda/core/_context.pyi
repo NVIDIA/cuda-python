@@ -60,8 +60,7 @@ class Context:
 
         Raises if the context is current on the calling thread. A context that
         is current on another thread stays alive until that thread switches
-        away from it, because :meth:`Device.set_current` keeps its own
-        reference.
+        away from it.
         """
     def __eq__(self, other: object) -> bool: ...
     def __hash__(self) -> int: ...

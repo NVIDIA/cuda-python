@@ -129,8 +129,7 @@ cdef class Context:
 
         Raises if the context is current on the calling thread. A context that
         is current on another thread stays alive until that thread switches
-        away from it, because :meth:`Device.set_current` keeps its own
-        reference.
+        away from it.
         """
         cdef cydriver.CUcontext current_ctx
         if self._h_context and as_cu(self._h_context) != NULL:

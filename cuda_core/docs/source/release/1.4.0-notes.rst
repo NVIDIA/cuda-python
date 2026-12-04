@@ -99,8 +99,5 @@ Fixes and enhancements
   is still current on another thread. :meth:`Device.set_current` now keeps a
   reference of its own to the context it makes current, so the context stays
   alive until that thread switches away from it, instead of leaving the thread
-  with a destroyed current context. :meth:`Device.set_current` and
-  :attr:`Device.context` return :class:`Context` objects that compare equal to
-  the one passed in but are no longer the same object, so closing the returned
-  object does not close the original.
+  with a destroyed current context.
   (`#3534 <https://github.com/NVIDIA/cuda-python/issues/3534>`__)
