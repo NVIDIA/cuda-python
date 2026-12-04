@@ -94,3 +94,10 @@ Fixes and enhancements
   ``cuda.core`` saw earlier but did not create, for example as the previous
   context returned by :meth:`Device.set_current`.
   (`#3533 <https://github.com/NVIDIA/cuda-python/issues/3533>`__)
+
+- :meth:`Context.close` on one thread no longer destroys a green context that
+  is still current on another thread. :meth:`Device.set_current` now keeps a
+  reference of its own to the context it makes current, so the context stays
+  alive until that thread switches away from it, instead of leaving the thread
+  with a destroyed current context.
+  (`#3534 <https://github.com/NVIDIA/cuda-python/issues/3534>`__)
