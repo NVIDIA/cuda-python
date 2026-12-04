@@ -79,6 +79,9 @@ stream_registry()
 StreamHandle
 create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priority)
 {
+    // Create the registry before the resource: if that fails, nothing needs
+    // cleanup, and the deleter's registry access cannot fail afterwards.
+    auto &registry = stream_registry();
     GILReleaseGuard gil;
     CUstream stream = nullptr;
     GreenCtxHandle h_green = get_context_green_ctx(h_ctx);
@@ -110,7 +113,7 @@ create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priorit
     );
     // clang-format on
     StreamHandle h(box, &box->resource);
-    stream_registry().register_handle(stream, h);
+    registry.register_handle(stream, h);
     return h;
 }
 

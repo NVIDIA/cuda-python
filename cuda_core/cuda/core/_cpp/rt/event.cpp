@@ -89,6 +89,9 @@ create_event_handle(
     int device_id
 )
 {
+    // Create the registry before the resource: if that fails, nothing needs
+    // cleanup, and the deleter's registry access cannot fail afterwards.
+    auto &registry = event_registry();
     GILReleaseGuard gil;
     CUevent event = nullptr;
     err = invoke_in_context_or_undo(
@@ -113,7 +116,7 @@ create_event_handle(
     );
     // clang-format on
     EventHandle h(box, &box->resource);
-    event_registry().register_handle(event, h);
+    registry.register_handle(event, h);
     return h;
 }
 
@@ -151,6 +154,9 @@ create_event_handle_ref(CUevent event)
 EventHandle
 create_event_handle_ipc(const CUipcEventHandle &ipc_handle, bool is_blocking_sync)
 {
+    // Create the registry before the resource: if that fails, nothing needs
+    // cleanup, and the deleter's registry access cannot fail afterwards.
+    auto &registry = event_registry();
     GILReleaseGuard gil;
     CUevent event;
     if (CUDA_SUCCESS != (err = DRIVER_CALL(cuIpcOpenEventHandle, &event, ipc_handle))) {
@@ -169,7 +175,7 @@ create_event_handle_ipc(const CUipcEventHandle &ipc_handle, bool is_blocking_syn
     );
     // clang-format on
     EventHandle h(box, &box->resource);
-    event_registry().register_handle(event, h);
+    registry.register_handle(event, h);
     return h;
 }
 

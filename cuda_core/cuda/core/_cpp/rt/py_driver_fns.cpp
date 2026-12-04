@@ -34,6 +34,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <new>
 
 namespace cuda_core::rt {
 
@@ -49,11 +50,14 @@ char fill_error[kTables][kErrorMessageSize] = {};  // guarded by fill_mutex()
 
 // Never destroyed: a deleter that makes its first driver call during static
 // destruction would otherwise lock a destroyed mutex. See "Process-wide state"
-// in REGISTRY_DESIGN.md.
+// in REGISTRY_DESIGN.md. Built in static storage, not with new: the noexcept
+// callers cannot handle a failed allocation, and constructing a mutex cannot
+// throw.
 std::mutex &
-fill_mutex()
+fill_mutex() noexcept
 {
-    static auto *mutex = new std::mutex;
+    alignas(std::mutex) static unsigned char storage[sizeof(std::mutex)];
+    static auto *mutex = new (storage) std::mutex;
     return *mutex;
 }
 

@@ -59,16 +59,23 @@ green context's only owner (#3533).
 
 Every registry above that is not owned by a `GraphBox`, and the driver function
 table's fill mutex (`py_driver_fns.cpp`), lives in a function-local static that
-is allocated with `new` and never deleted. A namespace-scope global would be
-destroyed when the process exits, after the interpreter has shut down. At that
-point a thread can still be running native code: a daemon thread is not joined,
-and a thread inside a CUDA call has released the GIL. Such a thread, or a
-handle deleter running late, would lock a destroyed mutex or search a destroyed
-map, which is undefined behavior and can crash the process on exit. A registry
-holds only weak references and a mutex, so never destroying it leaks no CUDA
-resource and only keeps a little host memory until the process ends. The
-pointer stays reachable, so leak checkers do not report it. The primary-context
-cache follows the same rule.
+is never destroyed: a registry is allocated with `new` and never deleted, and
+the mutex is built in static storage, because its callers are `noexcept`. A
+namespace-scope global would be destroyed when the process exits, after the
+interpreter has shut down. At that point a thread can still be running native
+code: a daemon thread is not joined, and a thread inside a CUDA call has
+released the GIL. Such a thread, or a handle deleter running late, would lock a
+destroyed mutex or search a destroyed map, which is undefined behavior and can
+crash the process on exit. A registry holds only weak references and a mutex, so
+never destroying it leaks no CUDA resource and only keeps a little host memory
+until the process ends. The pointer stays reachable, so leak checkers do not
+report it. The primary-context cache follows the same rule.
+
+A registry is created on first use, and creating it can fail. A function that
+creates a resource whose deleter uses a registry therefore gets the registry
+before it creates the resource: a failure there leaves nothing to clean up, and
+the deleter can no longer be the first use, which would retry the allocation
+in a destructor.
 
 ### Imports that wait for an in-flight release
 
