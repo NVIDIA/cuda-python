@@ -8,6 +8,8 @@ deleter paths, ``from_dlpack`` error handling, and the
 """
 
 import ctypes
+import gc
+import weakref
 from pathlib import Path
 
 try:
@@ -71,6 +73,30 @@ def test_dlpack_export_roundtrip_dtypes(dtype):
     _assert_dlpack_export_roundtrip(np.zeros((2, 3), dtype=dtype))
 
 
+@pytest.mark.agent_authored(model="glm-5.3")
+def test_dlpack_export_bfloat16_roundtrip(init_cuda):
+    """bfloat16 views export as kDLBfloat and re-import as bfloat16 (#3337).
+
+    This test becomes unnecessary when `_assert_dlpack_export_roundtrip`
+    starts testing bfloat16, which should be `ml_dtypes>0.6.0`.
+    """
+    if ml_dtypes is None:
+        pytest.skip("ml_dtypes is not installed")
+    src = np.zeros((2, 3), dtype=np.uint16)
+    view = StridedMemoryView.from_any_interface(src, stream_ptr=-1).view(dtype=np.dtype(ml_dtypes.bfloat16))
+    imported = StridedMemoryView.from_dlpack(view, stream_ptr=-1)
+    assert imported.dtype == np.dtype(ml_dtypes.bfloat16)
+    assert imported.shape == (2, 3)
+    assert imported.ptr == view.ptr
+    # Pin the exported type code and bit width directly: the importer maps
+    # kDLBfloat to bfloat16 without checking bits (kDLBfloat = 4 in dlpack.h).
+    capsule = view.__dlpack__()
+    dlm = ctypes.cast(_PyCapsule_GetPointer(capsule, b"dltensor"), ctypes.POINTER(_DLManagedTensor))
+    exported_dtype = dlm.contents.dl_tensor.dtype
+    assert exported_dtype.code == 4
+    assert exported_dtype.bits == 16
+
+
 @pytest.mark.parametrize(
     "shape",
     [pytest.param((), id="scalar"), pytest.param((0, 3), id="empty")],
@@ -103,6 +129,41 @@ def test_dlpack_view_of_buffer_reuses_exporting_buffer(init_cuda):
         del adjusted, view
     finally:
         buffer.close()
+
+
+class _EphemeralDLPackExporter:
+    """CPU exporter whose capsule is the only owner of a freshly created array."""
+
+    def __init__(self):
+        self.array_ref = None
+
+    def __dlpack_device__(self):
+        return (int(DLDeviceType.kDLCPU), 0)
+
+    def __dlpack__(self, **kwargs):
+        array = np.arange(4, dtype=np.int32)
+        self.array_ref = weakref.ref(array)
+        return array.__dlpack__(**kwargs)
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_dlpack_derived_view_keeps_capsule_owned_storage_alive(init_cuda):
+    """A derived view keeps capsule-owned storage alive until the last view is released."""
+    exporter = _EphemeralDLPackExporter()
+    original = StridedMemoryView.from_dlpack(exporter, stream_ptr=-1)
+    derived = original.view(dtype=original.dtype)
+    ptr = original.ptr
+    del original
+    gc.collect()
+
+    # Check liveness before reading, so a regression fails without touching freed memory.
+    assert exporter.array_ref() is not None
+    assert derived.ptr == ptr
+    assert np.from_dlpack(derived).tolist() == [0, 1, 2, 3]
+
+    del derived
+    # No gc.collect(): the capsule must be released by reference counting, not a cycle.
+    assert exporter.array_ref() is None
 
 
 def test_dlpack_export_unversioned_capsule_and_deleter():
