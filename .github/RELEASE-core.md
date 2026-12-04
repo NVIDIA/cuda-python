@@ -34,6 +34,28 @@ collects release artifacts without creating a GitHub Release or publishing
 packages. It can be dispatched from a development branch; use
 `dry-run-docs-branch` only when a preview deployment is needed.
 
+To rehearse an untagged commit, set `release-action=dry-run`, leave `git-tag`
+empty, and set `commit-ref` to the commit SHA or branch. These two source fields
+are mutually exclusive; `commit-ref` cannot be used with `full-release`.
+The workflow resolves the ref once and uses that SHA for source, documentation
+links, the source archive, and CI-run selection. An optional `run-id` must be a
+successful push or manual CI run at that exact SHA; otherwise the latest matching
+successful run is selected automatically. The run must contain the selected
+component's complete wheel matrix; dispatch CI manually if selective branch CI
+did not build it.
+
+Commit rehearsals use the **current** bindings package in the source commit's
+`ci/versions.yml`. Wheels must match that source's normal `setuptools-scm` version,
+including any `.dev` and `+` suffixes; the workflow neither creates a tag nor
+rewrites wheel versions. A `cuda-python` rehearsal tests its unpublished bindings
+dependency using validated wheels from the same CI run, with other dependencies
+from PyPI. Exact-version release notes are checked during the later tagged
+rehearsal, since a commit rehearsal supplies no planned release version.
+Source archives and saved dry-run artifacts use the resolved SHA in their names.
+Tagged dry-runs and full releases still require exact-tag CI and release wheel
+versions without development/local suffixes. Run a tagged rehearsal before
+publication, including the published-dependency checks for `cuda-python`.
+
 Each section below provides detailed guidance for a step in the
 [Release Checklist](ISSUE_TEMPLATE/release_checklist.yml). To start a
 release, create a new issue from that template and work through it item by
