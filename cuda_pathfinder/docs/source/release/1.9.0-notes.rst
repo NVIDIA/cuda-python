@@ -24,7 +24,8 @@ Bugfixes
   Conda, and CUDA Toolkit roots, keeping cached results valid after a change
   of working directory. Resolve Windows drive-relative roots such as
   ``D:toolkit`` correctly, including on Python 3.11.
-  (`PR #3418 <https://github.com/NVIDIA/cuda-python/pull/3418>`_)
+  (`Issue #3363 <https://github.com/NVIDIA/cuda-python/issues/3363>`_,
+  `PR #3418 <https://github.com/NVIDIA/cuda-python/pull/3418>`_)
 
 * Preserve the filesystem meaning of roots containing a symlink followed by
   ``..``. Header and binary utility lookups return the selected component's
