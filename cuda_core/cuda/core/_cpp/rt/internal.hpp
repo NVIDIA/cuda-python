@@ -142,6 +142,7 @@ const WarnOnFailure<p_cuMipmappedArrayDestroy> pw_cuMipmappedArrayDestroy{"cuMip
 const WarnOnFailure<p_cuTexObjectDestroy> pw_cuTexObjectDestroy{"cuTexObjectDestroy"};
 const WarnOnFailure<p_cuSurfObjectDestroy> pw_cuSurfObjectDestroy{"cuSurfObjectDestroy"};
 const WarnOnFailure<p_cuGreenCtxDestroy> pw_cuGreenCtxDestroy{"cuGreenCtxDestroy"};
+const WarnOnFailure<p_cuDevicePrimaryCtxRelease> pw_cuDevicePrimaryCtxRelease{"cuDevicePrimaryCtxRelease"};
 const WarnOnFailure<p_cuMemPoolDestroy> pw_cuMemPoolDestroy{"cuMemPoolDestroy"};
 const WarnOnFailure<p_cuMemFreeHost> pw_cuMemFreeHost{"cuMemFreeHost"};
 const WarnOnFailure<p_cuMemRelease> pw_cuMemRelease{"cuMemRelease"};

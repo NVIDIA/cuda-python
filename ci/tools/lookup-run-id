@@ -6,8 +6,9 @@
 
 # A utility script to find a GitHub Actions workflow run ID.
 #
-# Two modes:
+# Lookup modes:
 #   --tag <tag>      Find the successful CI run triggered by a tag push.
+#   --commit <sha>   Find successful push/manual CI for this exact commit.
 #   --branch <branch> Find the latest qualifying successful CI run on a branch.
 #
 # Outputs the run ID on stdout.  All diagnostic messages go to stderr.
@@ -19,13 +20,15 @@ usage() {
     cat >&2 <<EOF
 Usage:
   $0 --tag <git-tag> [--run-id <id>] <repository> [workflow-name]
+  $0 --commit <sha> [--run-id <id>] <repository> [workflow-name]
   $0 --branch <branch> <repository> [workflow-name]
 
 Options:
+  --commit <sha>     Find successful push/manual CI at this exact commit
   --tag <tag>        Find run by git tag (requires local git repo with the tag)
   --branch <branch>  Find latest successful run on the given branch
   --event <event>    Restrict branch-mode runs to a trigger event (for example push)
-  --run-id <id>      Validate and use this exact run ID (tag mode only)
+  --run-id <id>      Validate and use this exact run ID (tag or commit mode only)
   --head-sha         Also print the run's head commit SHA (second line)
 
 Examples:
@@ -54,6 +57,9 @@ while [[ $# -gt 0 ]]; do
             [[ $# -ge 2 ]] || usage
             [[ -n "${MODE}" && "${MODE}" != "branch" ]] && { echo "Error: --tag and --branch are mutually exclusive" >&2; exit 1; }
             MODE="branch"; REF="${2}"; shift 2 ;;
+        --commit)
+            [[ $# -ge 2 && -z "${MODE}" ]] || usage
+            MODE="commit"; REF="${2}"; shift 2 ;;
         --run-id)
             [[ $# -ge 2 ]] || usage
             EXPLICIT_RUN_ID="${2}"; shift 2 ;;
@@ -81,8 +87,8 @@ if [[ "${MODE}" != "branch" && -n "${EVENT}" ]]; then
     exit 1
 fi
 
-if [[ "${MODE}" != "tag" && -n "${EXPLICIT_RUN_ID}" ]]; then
-    echo "Error: --run-id is only supported with --tag" >&2
+if [[ "${MODE}" == "branch" && -n "${EXPLICIT_RUN_ID}" ]]; then
+    echo "Error: --run-id is only supported with --tag or --commit" >&2
     exit 1
 fi
 
@@ -214,17 +220,22 @@ if [[ "${MODE}" == "branch" ]]; then
     exit 0
 fi
 
-# ── Mode: tag ──
-echo "Looking up run ID for tag: ${REF} in repository: ${REPOSITORY}" >&2
+# ── Mode: exact tag or commit ──
+echo "Looking up run ID for ${MODE}: ${REF} in repository: ${REPOSITORY}" >&2
 
-if ! COMMIT_SHA=$(git rev-parse --verify "refs/tags/${REF}^{commit}"); then
+if [[ "${MODE}" == "commit" ]]; then
+    if [[ ! "${REF}" =~ ^[0-9a-f]{40}$ ]]; then
+        echo "Error: --commit requires a full commit SHA" >&2
+        exit 1
+    fi
+    COMMIT_SHA="${REF}"
+elif ! COMMIT_SHA=$(git rev-parse --verify "refs/tags/${REF}^{commit}"); then
     echo "Error: Could not resolve git tag '${REF}' to a commit SHA" >&2
     echo "Make sure the tag exists and you have fetched it" >&2
     exit 1
 fi
 
-echo "Resolved tag '${REF}' to commit: ${COMMIT_SHA}" >&2
-echo "Searching for '${WORKFLOW_NAME}' workflow runs for commit: ${COMMIT_SHA} (tag: ${REF})" >&2
+echo "Searching for '${WORKFLOW_NAME}' workflow runs for ${MODE} '${REF}' at ${COMMIT_SHA}" >&2
 
 if [[ -n "${EXPLICIT_RUN_ID}" ]]; then
     echo "Validating explicitly requested run ID: ${EXPLICIT_RUN_ID}" >&2
@@ -239,21 +250,21 @@ if [[ -n "${EXPLICIT_RUN_ID}" ]]; then
         --argjson id "${EXPLICIT_RUN_ID}" \
         --arg workflow "${WORKFLOW_NAME}" \
         --arg sha "${COMMIT_SHA}" \
-        --arg tag "${REF}" \
+        --arg tag "${REF}" --arg mode "${MODE}" \
         '.databaseId == $id
          and .workflowName == $workflow
          and .status == "completed"
          and .conclusion == "success"
          and .headSha == $sha
-         and .headBranch == $tag
-        and .event == "push"' <<< "${RUN_DATA}" >/dev/null; then
-        echo "Error: Run ${EXPLICIT_RUN_ID} is not a successful tag-triggered '${WORKFLOW_NAME}' run for '${REF}' at ${COMMIT_SHA}" >&2
+         and (if $mode == "tag" then .headBranch == $tag and .event == "push"
+              else (.event == "push" or .event == "workflow_dispatch") end)' <<< "${RUN_DATA}" >/dev/null; then
+        echo "Error: Run ${EXPLICIT_RUN_ID} is not a qualifying successful '${WORKFLOW_NAME}' run for '${REF}' at ${COMMIT_SHA}" >&2
         echo "Observed run metadata:" >&2
         jq -c '{workflowName, status, conclusion, headSha, headBranch, event}' <<< "${RUN_DATA}" >&2
         exit 1
     fi
 
-    echo "Validated workflow run ID: ${EXPLICIT_RUN_ID} for tag '${REF}'" >&2
+    echo "Validated workflow run ID: ${EXPLICIT_RUN_ID} for ${MODE} '${REF}'" >&2
     echo "${EXPLICIT_RUN_ID}"
     if [[ "${HEAD_SHA_FLAG}" == 1 ]]; then
         echo "Head SHA: ${COMMIT_SHA}" >&2
@@ -278,9 +289,10 @@ if [[ -z "${RUN_DATA}" || "${RUN_DATA}" == "[]" ]]; then
 fi
 
 RUN_ID=$(echo "${RUN_DATA}" | jq -r \
-    --arg tag "${REF}" --arg workflow "${WORKFLOW_NAME}" --arg sha "${COMMIT_SHA}" '
+    --arg tag "${REF}" --arg workflow "${WORKFLOW_NAME}" --arg sha "${COMMIT_SHA}" --arg mode "${MODE}" '
     map(select(.conclusion == "success" and .status == "completed"
-        and .event == "push" and .headBranch == $tag
+        and (if $mode == "tag" then .event == "push" and .headBranch == $tag
+             else (.event == "push" or .event == "workflow_dispatch") end)
         and .workflowName == $workflow and .headSha == $sha))
     | sort_by(.createdAt)
     | reverse
@@ -288,16 +300,19 @@ RUN_ID=$(echo "${RUN_DATA}" | jq -r \
 ')
 
 if [[ -z "${RUN_ID}" ]]; then
-    echo "Error: No successful '${WORKFLOW_NAME}' workflow runs found for tag '${REF}'." >&2
-    echo "This release workflow now requires artifacts from a tag-triggered CI run." >&2
-    echo "If you just pushed the tag, wait for CI on that tag to finish and retry." >&2
+    echo "Error: No successful '${WORKFLOW_NAME}' workflow runs found for ${MODE} '${REF}'." >&2
+    if [[ "${MODE}" == "tag" ]]; then
+        echo "Tag releases require a successful tag-triggered CI run." >&2
+    else
+        echo "Commit rehearsals require successful push or manual CI at the exact SHA." >&2
+    fi
     echo "" >&2
     echo "Completed runs for commit ${COMMIT_SHA}:" >&2
     echo "${RUN_DATA}" | jq -r '.[] | "\(.databaseId): event=\(.event // "null"), headBranch=\(.headBranch // "null"), conclusion=\(.conclusion // "null"), status=\(.status // "null"), createdAt=\(.createdAt // "null")"' >&2
     exit 1
 fi
 
-echo "Found workflow run ID: ${RUN_ID} for tag '${REF}'" >&2
+echo "Found workflow run ID: ${RUN_ID} for ${MODE} '${REF}'" >&2
 echo "${RUN_ID}"
 
 if [[ "${HEAD_SHA_FLAG}" == 1 ]]; then

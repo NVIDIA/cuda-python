@@ -23,14 +23,24 @@ from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
 from cuda.pathfinder._utils.windows_arch import windows_pe_matches_arch, windows_python_arch
 
 
+def _append_dir_listing(dirpath: str, attachments: list[str]) -> None:
+    # The listing only illustrates a miss. A directory that cannot be listed is
+    # reported in the not-found message so the search can move on to the next location.
+    try:
+        nodes = sorted(os.listdir(dirpath))
+    except OSError as exc:
+        attachments.append(f"    LISTDIR FAILED: {type(exc).__name__}: {exc}")
+        return
+    attachments.extend(f"    {node}" for node in nodes)
+
+
 def _no_such_file_in_sub_dirs(
     sub_dirs: Sequence[str], file_description: str, error_messages: list[str], attachments: list[str]
 ) -> None:
     error_messages.append(f"No such file: {file_description}")
     for sub_dir in find_sub_dirs_all_sitepackages(sub_dirs):
         attachments.append(f'  listdir("{sub_dir}"):')
-        for node in sorted(os.listdir(sub_dir)):
-            attachments.append(f"    {node}")
+        _append_dir_listing(sub_dir, attachments)
 
 
 def _find_descriptor_so_under_dir(dirpath: str, desc: LibDescriptor) -> str | None:
@@ -181,8 +191,7 @@ class LinuxSearchPlatform:
         if not os.path.isdir(lib_dir):
             attachments.append("    DIRECTORY DOES NOT EXIST")
         else:
-            for node in sorted(os.listdir(lib_dir)):
-                attachments.append(f"    {node}")
+            _append_dir_listing(lib_dir, attachments)
         return None
 
 
@@ -255,8 +264,7 @@ class WindowsSearchPlatform:
         if not os.path.isdir(lib_dir):
             attachments.append("    DIRECTORY DOES NOT EXIST")
         else:
-            for node in sorted(os.listdir(lib_dir)):
-                attachments.append(f"    {node}")
+            _append_dir_listing(lib_dir, attachments)
         return None
 
 

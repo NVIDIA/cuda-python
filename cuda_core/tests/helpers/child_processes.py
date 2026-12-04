@@ -84,19 +84,24 @@ def run_child(target, *args):
 
 def receive_with_timeout(connection, *, raw=False):
     """Receive a pipe message or fail when its timeout expires."""
-    assert connection.poll(child_timeout_sec()), "IPC exporter did not respond before the timeout"
+    assert connection.poll(child_timeout_sec()), "peer process did not respond before the timeout"
     return connection.recv_bytes() if raw else connection.recv()
 
 
 @contextlib.contextmanager
-def child_exporter(target, *args):
-    """Manage an IPC exporter and its pipe, killing the child on timeout or failure."""
+def child_with_process(target, *args):
+    """Run ``target(connection, *args)`` in a child, yielding ``(parent_connection, process)``.
+
+    Leaving the block joins the child and requires a successful exit. On
+    failure or timeout the child is killed first, so it cannot hold IPC
+    handles past the test body.
+    """
     parent, child = mp.Pipe()
     process = mp.Process(target=target, args=(child, *args))
     try:
         process.start()
         child.close()
-        yield parent
+        yield parent, process
         process.join(timeout=child_timeout_sec())
     finally:
         survivors = kill_subprocesses(process)
@@ -104,8 +109,15 @@ def child_exporter(target, *args):
         parent.close()
         child.close()
         process.close()
-    assert not survivors, "IPC exporter did not exit before the timeout"
-    assert exitcode == 0, f"IPC exporter exited with code {exitcode}"
+    assert not survivors, "child did not exit before the timeout"
+    assert exitcode == 0, f"child exited with code {exitcode}"
+
+
+@contextlib.contextmanager
+def child_exporter(target, *args):
+    """Like :func:`child_with_process`, yielding only the parent's end of the pipe."""
+    with child_with_process(target, *args) as (parent, _process):
+        yield parent
 
 
 def noop(*args):

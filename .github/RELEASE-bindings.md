@@ -31,6 +31,11 @@ intended toolkit inputs. Follow the
 
 ## Validate and publish the selected line
 
+Before tagging, the current CUDA line can also use a [commit dry-run](RELEASE-core.md)
+with `commit-ref` and an empty `git-tag`. This checks the commit's development
+wheels and does not replace the exact-tag validation below. Use tag-based dry
+runs to select the maintenance line.
+
 1. Finalize the bindings and metapackage release notes, dependency constraints,
    and selected toolkit pin in the release source tree. The registry and
    packaging metadata must agree. Run the CI-tool suite and pre-commit checks.
