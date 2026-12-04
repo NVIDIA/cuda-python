@@ -33,7 +33,7 @@ This file describes `cuda_core`, the high-level Pythonic CUDA subpackage in the
 - CCCL headers come from the pinned `cuda_core/third_party/cccl` submodule, not
   the CTK. There is no fallback: a source build without the submodule fails.
 - `cuda_core` requires `cuda-bindings` at or above a per-major *floor*, and at
-  build time a `cuda.h` of the same major.minor as that `cuda-bindings`
+  build time, by default, a `cuda.h` of the same major.minor as that `cuda-bindings`
   (NVIDIA/cuda-python#2783). The floors are declared only in the
   `minimal-sysctk12`/`minimal-sysctk13` extras in `pyproject.toml`; everything
   else reads them through `cuda/core/_bindings_floor.py`. Never raise a floor

@@ -65,11 +65,11 @@ def hook():
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
-def test_floor_module_is_import_free():
+def test_floor_module_has_only_standard_library_imports():
     """build_hooks.py, conf.py and the hook load it by file path, so it must stay standard-library only."""
     source = Path(floor_mod.__file__).read_text(encoding="utf-8")
     imports = re.findall(r"^\s*(?:from|import)\s+(\w+)", source, re.M)
-    assert set(imports) <= {"__future__", "collections", "re"}
+    assert set(imports) <= {"__future__", "collections", "os", "re"}
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -198,6 +198,11 @@ def test_header_minor():
     assert header_minor(13000) == (13, 0)
 
 
+@pytest.fixture(autouse=True)
+def _isolate_header_opt_in(monkeypatch):
+    monkeypatch.delenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", raising=False)
+
+
 class TestCheckInstalledBindings:
     FLOOR = (13, 4, 1)
     HEADER = cuda_version_of(FLOOR)
@@ -245,6 +250,23 @@ class TestCheckInstalledBindings:
         assert "This does not require a newer CUDA driver or toolkit" in message
         assert floor_mod.SUPPORT_URL in message
         assert 'pip install -U "cuda-bindings>=13.5.0,<14"' in message
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_opt_in_accepts_cuda_13_bindings_generated_from_an_older_header(self, monkeypatch):
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+
+        assert self.check("13.4.1", header=self.HEADER + 10) == self.FLOOR
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_opt_in_keeps_floor_and_major_checks(self, monkeypatch):
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+
+        with pytest.raises(ImportError, match="requires cuda-bindings >= 13.4.1"):
+            self.check("13.3.1", header=self.HEADER + 10)
+        with pytest.raises(ImportError, match="needs cuda-bindings 13.4 or newer"):
+            self.check("13.4.1", installed_header=12090)
+        with pytest.raises(ImportError, match="needs cuda-bindings 12.9 or newer"):
+            self.check("12.9.8", major=12, header=12090, floor=(12, 9, 8), installed_header=12080)
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_header_rule_compares_headers_not_version_strings(self):

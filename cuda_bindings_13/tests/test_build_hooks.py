@@ -52,7 +52,15 @@ build_hooks = _load_module("build_hooks", _PACKAGE_ROOT / "build_hooks.py")
 
 @pytest.fixture(autouse=True)
 def _isolate_toolchain_env():
-    names = ("CUDA_PYTHON_TOOLCHAIN", "CC", "CXX", "LDSHARED", "LDCXXSHARED", "CUDA_PYTHON_CYTHON_CACHE_DIR")
+    names = (
+        "CUDA_PYTHON_TOOLCHAIN",
+        "CC",
+        "CXX",
+        "LDSHARED",
+        "LDCXXSHARED",
+        "CUDA_PYTHON_CYTHON_CACHE_DIR",
+        "CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS",
+    )
     original = {name: os.environ[name] for name in names if name in os.environ}
     for name in names:
         os.environ.pop(name, None)
@@ -66,44 +74,50 @@ def _isolate_toolchain_env():
 
 @pytest.fixture
 def stamp(tmp_path, monkeypatch):
-    """Redirect the toolchain stamp to a scratch path and reset the shared force flag."""
+    """Redirect the build config stamp to a scratch path and reset the shared force flag."""
     scratch = tmp_path / "build" / ".build-toolchain"
-    monkeypatch.setattr(build_hooks, "_BUILD_TOOLCHAIN_STAMP", scratch)
+    monkeypatch.setattr(build_hooks, "_BUILD_CONFIG_STAMP", scratch)
+    monkeypatch.setattr(build_hooks, "_checked_build_key", None)
     monkeypatch.setattr(_build_shared, "force_build_ext", False)
-    monkeypatch.delenv("CUDA_PYTHON_TOOLCHAIN", raising=False)
     return scratch
 
 
-def _write_stamp(stamp, toolchain):
+def _write_stamp(stamp, key):
     stamp.parent.mkdir(parents=True, exist_ok=True)
-    stamp.write_text(toolchain + "\n")
+    stamp.write_text(key + "\n", encoding="utf-8")
 
 
-class TestBuildToolchainStamp:
-    """cuda.bindings stamps the toolchain name, through _check_build_toolchain() and record_build_toolchain().
-
-    The stamp-and-force protocol itself is tested by TestBuildKeyStamp.
-    """
+class TestBuildConfigStamp:
+    """Exercise the keys used to decide whether to rebuild the extensions."""
 
     @pytest.mark.agent_authored(model="glm-5.2")
-    def test_same_toolchain_does_not_force(self, stamp):
-        _write_stamp(stamp, "gnu")
-        build_hooks._check_build_toolchain("gnu")
+    def test_same_build_config_does_not_force(self, stamp):
+        _write_stamp(stamp, "13040-gnu")
+        build_hooks._check_build_config(13040, "gnu")
         assert build_hooks.force_build_ext is False
 
     @pytest.mark.agent_authored(model="glm-5.2")
     def test_changed_toolchain_forces_rebuild(self, stamp):
-        _write_stamp(stamp, "gnu")
-        build_hooks._check_build_toolchain("llvm")
+        _write_stamp(stamp, "13040-gnu")
+        build_hooks._check_build_config(13040, "llvm")
+        assert build_hooks.force_build_ext is True
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_changed_header_version_forces_rebuild(self, stamp):
+        build_hooks._check_build_config(13040, "gnu")
+        build_hooks.record_build_config()
+        _build_shared.force_build_ext = False
+
+        build_hooks._check_build_config(13050, "gnu")
         assert build_hooks.force_build_ext is True
 
     @pytest.mark.agent_authored(model="glm-5.2")
-    def test_record_writes_stamp(self, stamp):
-        # record_build_toolchain re-derives from env (CUDA_PYTHON_TOOLCHAIN unset →
-        # platform default: gnu on Linux, msvc on Windows).
-        build_hooks.record_build_toolchain()
-        expected = "msvc" if sys.platform == "win32" else "gnu"
-        assert stamp.read_text().strip() == expected
+    def test_record_writes_checked_key(self, stamp, monkeypatch):
+        build_hooks._check_build_config(13040, "gnu")
+        assert not stamp.exists()
+        monkeypatch.setenv("CUDA_PYTHON_TOOLCHAIN", "llvm")
+        build_hooks.record_build_config()
+        assert stamp.read_text(encoding="utf-8").strip() == "13040-gnu"
 
 
 # ---------------------------------------------------------------------------
@@ -256,8 +270,8 @@ class TestCythonAlias(CythonAliasMixin):
 # CUDA header check
 #
 # A cuda-bindings source tree is generated from one CUDA header set. It
-# compiles only against a toolkit of that major.minor. Against another minor,
-# the C++ compile fails with redefinition errors that do not name the cause.
+# normally compiles against a toolkit of that major.minor. Against another
+# minor, C++ compilation can fail with errors that obscure the cause.
 # _check_cuda_headers() reads both versions before cythonize and fails early
 # with a message that does. No GPU needed.
 
@@ -280,9 +294,10 @@ class TestCudaHeaderCheck:
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_a_header_of_the_generated_major_minor_passes(self, tmp_path):
         generated = build_hooks._generated_cuda_version()
-        build_hooks._check_cuda_headers(_write_cuda_h(tmp_path, generated))
-        # Only major.minor matters. The last digit, as in 13041, is a toolkit patch.
-        build_hooks._check_cuda_headers(_write_cuda_h(tmp_path, generated + 1))
+        # The check accepts the generated major.minor and returns the actual
+        # version, including the last digit for build identity.
+        cuda_path = _write_cuda_h(tmp_path, generated + 1)
+        assert build_hooks._check_cuda_headers(cuda_path) == generated + 1
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     @pytest.mark.parametrize("delta", [-10, 10, -1000, 1000])
@@ -300,6 +315,22 @@ class TestCudaHeaderCheck:
         assert message.endswith(
             f"Point CUDA_PATH or CUDA_HOME at a CUDA {needed} toolkit, or build from cuda-bindings {found}.x sources."
         )
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_opt_in_allows_a_newer_minor_in_the_same_major(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+        header = build_hooks._generated_cuda_version() + 10
+
+        assert build_hooks._check_cuda_headers(_write_cuda_h(tmp_path, header)) == header
+
+    @pytest.mark.parametrize("delta", [-10, 1000])
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_opt_in_still_rejects_an_older_minor_or_another_major(self, tmp_path, monkeypatch, delta):
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+        cuda_path = _write_cuda_h(tmp_path, build_hooks._generated_cuda_version() + delta)
+
+        with pytest.raises(RuntimeError, match="source tree needs CUDA .* headers"):
+            build_hooks._check_cuda_headers(cuda_path)
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_an_unreadable_cuda_h_is_a_clear_error(self, tmp_path):

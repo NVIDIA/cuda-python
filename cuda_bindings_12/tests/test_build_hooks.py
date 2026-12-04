@@ -66,44 +66,50 @@ def _isolate_toolchain_env():
 
 @pytest.fixture
 def stamp(tmp_path, monkeypatch):
-    """Redirect the toolchain stamp to a scratch path and reset the shared force flag."""
+    """Redirect the build config stamp to a scratch path and reset the shared force flag."""
     scratch = tmp_path / "build" / ".build-toolchain"
-    monkeypatch.setattr(build_hooks, "_BUILD_TOOLCHAIN_STAMP", scratch)
+    monkeypatch.setattr(build_hooks, "_BUILD_CONFIG_STAMP", scratch)
+    monkeypatch.setattr(build_hooks, "_checked_build_key", None)
     monkeypatch.setattr(_build_shared, "force_build_ext", False)
-    monkeypatch.delenv("CUDA_PYTHON_TOOLCHAIN", raising=False)
     return scratch
 
 
-def _write_stamp(stamp, toolchain):
+def _write_stamp(stamp, key):
     stamp.parent.mkdir(parents=True, exist_ok=True)
-    stamp.write_text(toolchain + "\n")
+    stamp.write_text(key + "\n", encoding="utf-8")
 
 
-class TestBuildToolchainStamp:
-    """cuda.bindings stamps the toolchain name, through _check_build_toolchain() and record_build_toolchain().
-
-    The stamp-and-force protocol itself is tested by TestBuildKeyStamp.
-    """
+class TestBuildConfigStamp:
+    """Exercise the keys used to decide whether to rebuild the extensions."""
 
     @pytest.mark.agent_authored(model="glm-5.2")
-    def test_same_toolchain_does_not_force(self, stamp):
-        _write_stamp(stamp, "gnu")
-        build_hooks._check_build_toolchain("gnu")
+    def test_same_build_config_does_not_force(self, stamp):
+        _write_stamp(stamp, "12090-gnu")
+        build_hooks._check_build_config(12090, "gnu")
         assert build_hooks.force_build_ext is False
 
     @pytest.mark.agent_authored(model="glm-5.2")
     def test_changed_toolchain_forces_rebuild(self, stamp):
-        _write_stamp(stamp, "gnu")
-        build_hooks._check_build_toolchain("llvm")
+        _write_stamp(stamp, "12090-gnu")
+        build_hooks._check_build_config(12090, "llvm")
+        assert build_hooks.force_build_ext is True
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_changed_header_version_forces_rebuild(self, stamp):
+        build_hooks._check_build_config(12090, "gnu")
+        build_hooks.record_build_config()
+        _build_shared.force_build_ext = False
+
+        build_hooks._check_build_config(12091, "gnu")
         assert build_hooks.force_build_ext is True
 
     @pytest.mark.agent_authored(model="glm-5.2")
-    def test_record_writes_stamp(self, stamp):
-        # record_build_toolchain re-derives from env (CUDA_PYTHON_TOOLCHAIN unset →
-        # platform default: gnu on Linux, msvc on Windows).
-        build_hooks.record_build_toolchain()
-        expected = "msvc" if sys.platform == "win32" else "gnu"
-        assert stamp.read_text().strip() == expected
+    def test_record_writes_checked_key(self, stamp, monkeypatch):
+        build_hooks._check_build_config(12090, "gnu")
+        assert not stamp.exists()
+        monkeypatch.setenv("CUDA_PYTHON_TOOLCHAIN", "llvm")
+        build_hooks.record_build_config()
+        assert stamp.read_text(encoding="utf-8").strip() == "12090-gnu"
 
 
 # ---------------------------------------------------------------------------
@@ -280,9 +286,10 @@ class TestCudaHeaderCheck:
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_a_header_of_the_generated_major_minor_passes(self, tmp_path):
         generated = build_hooks._generated_cuda_version()
-        build_hooks._check_cuda_headers(_write_cuda_h(tmp_path, generated))
-        # Only major.minor matters. The last digit, as in 13041, is a toolkit patch.
-        build_hooks._check_cuda_headers(_write_cuda_h(tmp_path, generated + 1))
+        # The check accepts the generated major.minor and returns the actual
+        # version, including the last digit for build identity.
+        cuda_path = _write_cuda_h(tmp_path, generated + 1)
+        assert build_hooks._check_cuda_headers(cuda_path) == generated + 1
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     @pytest.mark.parametrize("delta", [-10, 10, -1000, 1000])
