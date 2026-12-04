@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=2e74f2b5"></script>
+    <script src="../_static/documentation_options.js?v=d43fb8dd"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev129';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev144';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -2142,7 +2142,7 @@
 <td><p>Copies memory between two devices asynchronously.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memcpy_batch_async</span></code></p></td>
-<td><p>Perform a batch of memory copies asynchronously.</p></td>
+<td><p>Performs a batch of memory copies asynchronously.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memcpy_3d_batch_async</span></code></p></td>
 <td><p>Performs a batch of 3D memory copies asynchronously.</p></td>
@@ -2337,26 +2337,6 @@
 <section id="opengl-interoperability">
 <h2>OpenGL Interoperability<a class="headerlink" href="#opengl-interoperability" title="Link to this heading">#</a></h2>
 <p>This section describes the OpenGL interoperability functions of the CUDA runtime application programming interface. Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.</p>
-<blockquote>
-<div><dl class="py attribute">
-<dt class="sig sig-object py" id="cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListAll">
-<span class="sig-prename descclassname"><span class="pre">cudaGLDeviceList.</span></span><span class="sig-name descname"><span class="pre">cudaGLDeviceListAll</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;cudaGLDeviceList.cudaGLDeviceListAll:</span> <span class="pre">1&gt;</span></em><a class="headerlink" href="#cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListAll" title="Link to this definition">#</a></dt>
-<dd><p>The CUDA devices for all GPUs used by the current OpenGL context</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListCurrentFrame">
-<span class="sig-prename descclassname"><span class="pre">cudaGLDeviceList.</span></span><span class="sig-name descname"><span class="pre">cudaGLDeviceListCurrentFrame</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;cudaGLDeviceList.cudaGLDeviceListCurrentFrame:</span> <span class="pre">2&gt;</span></em><a class="headerlink" href="#cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListCurrentFrame" title="Link to this definition">#</a></dt>
-<dd><p>The CUDA devices for the GPUs used by the current OpenGL context in its currently rendering frame</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListNextFrame">
-<span class="sig-prename descclassname"><span class="pre">cudaGLDeviceList.</span></span><span class="sig-name descname"><span class="pre">cudaGLDeviceListNextFrame</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;cudaGLDeviceList.cudaGLDeviceListNextFrame:</span> <span class="pre">3&gt;</span></em><a class="headerlink" href="#cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListNextFrame" title="Link to this definition">#</a></dt>
-<dd><p>The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame</p>
-</dd></dl>
-
-</div></blockquote>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">gl_get_devices</span></code></p></td>
@@ -3217,12 +3197,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stream-ordered-memory-allocator">Stream Ordered Memory Allocator</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unified-addressing">Unified Addressing</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peer-device-memory-access">Peer Device Memory Access</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#opengl-interoperability">OpenGL Interoperability</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListAll"><code class="docutils literal notranslate"><span class="pre">cudaGLDeviceList.cudaGLDeviceListAll</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListCurrentFrame"><code class="docutils literal notranslate"><span class="pre">cudaGLDeviceList.cudaGLDeviceListCurrentFrame</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListNextFrame"><code class="docutils literal notranslate"><span class="pre">cudaGLDeviceList.cudaGLDeviceListNextFrame</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#opengl-interoperability">OpenGL Interoperability</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vdpau-interoperability">VDPAU Interoperability</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#egl-interoperability">EGL Interoperability</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#graphics-interoperability">Graphics Interoperability</a></li>

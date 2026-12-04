@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=2e74f2b5"></script>
+    <script src="../_static/documentation_options.js?v=d43fb8dd"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev129';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev144';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -747,7 +747,8 @@ passed in their place.</p>
 <h3>Arrays and buffers<a class="headerlink" href="#arrays-and-buffers" title="Link to this heading">#</a></h3>
 <p>Legacy functions took a Python list for an array and, for many of them, a separate parameter that gave the number of
 elements, or the size of a buffer in bytes. The new functions take only the array or buffer and use its length as the
-count, so those count and size parameters are removed. They are not listed one by one in the tables below. If several
+count, so those count and size parameters are removed. They are not listed one by one in the tables below, except for
+the functions that keep an explicit count (<code class="docutils literal notranslate"><span class="pre">fabric_cpy_batch_async</span></code>, see <em>Arrays</em> under <em>Driver</em>). If several
 arguments describe the same elements (for example <code class="docutils literal notranslate"><span class="pre">from_</span></code>, <code class="docutils literal notranslate"><span class="pre">to</span></code> and <code class="docutils literal notranslate"><span class="pre">edge_data</span></code> of
 <code class="docutils literal notranslate"><span class="pre">graph_add_dependencies</span></code>), their lengths must be equal, otherwise a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> is raised. What an argument
 accepts depends on its element type:</p>
@@ -786,6 +787,16 @@ The runtime module keeps <code class="docutils literal notranslate"><span class=
 <code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code>, <code class="docutils literal notranslate"><span class="pre">library_options</span></code> and <code class="docutils literal notranslate"><span class="pre">library_option_values</span></code> of <code class="docutils literal notranslate"><span class="pre">library_load_data</span></code> and
 <code class="docutils literal notranslate"><span class="pre">library_load_from_file</span></code>) are sequences of the same length, so the legacy <code class="docutils literal notranslate"><span class="pre">numOptions</span></code>, <code class="docutils literal notranslate"><span class="pre">numJitOptions</span></code> and
 <code class="docutils literal notranslate"><span class="pre">numLibraryOptions</span></code> parameters are removed.</p>
+<p>The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the option values.
+The wrapper passes it a converted copy, so the sequence that is passed in is not modified, and the values after the
+call are returned: <code class="docutils literal notranslate"><span class="pre">module_load_data_ex</span></code>, <code class="docutils literal notranslate"><span class="pre">library_load_data</span></code> and <code class="docutils literal notranslate"><span class="pre">library_load_from_file</span></code> return
+<code class="docutils literal notranslate"><span class="pre">(handle,</span> <span class="pre">option_values)</span></code>, and <code class="docutils literal notranslate"><span class="pre">link_add_data_v2</span></code> and <code class="docutils literal notranslate"><span class="pre">link_add_file_v2</span></code> return <code class="docutils literal notranslate"><span class="pre">option_values</span></code>. These are lists
+of integers, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no option values were passed. <code class="docutils literal notranslate"><span class="pre">link_create_v2</span></code> keeps its copy of the option values for
+the life of the link state, and returns the state.</p>
+<p><code class="docutils literal notranslate"><span class="pre">fabric_cpy_batch_async</span></code> is an exception to the rule that counts are removed. Its <code class="docutils literal notranslate"><span class="pre">op_list</span></code> is the integer address
+of an array of <code class="docutils literal notranslate"><span class="pre">CUDA_FABRIC_COPY_BATCH_OP</span></code> structs, which cannot be wrapped as an array because of a nested union, so
+the call is <code class="docutils literal notranslate"><span class="pre">fabric_cpy_batch_async(num_ops,</span> <span class="pre">op_list,</span> <span class="pre">flags,</span> <span class="pre">h_stream)</span></code>, and the caller owns the memory and keeps the
+count consistent with it.</p>
 </section>
 <section id="status-codes">
 <h3>Status codes<a class="headerlink" href="#status-codes" title="Link to this heading">#</a></h3>
@@ -1165,7 +1176,7 @@ returned info instead.</p></li>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuDeviceSetGraphMemAttribute</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">device_set_graph_mem_attribute</span></code></p></td>
-<td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">value</span></code> is a plain <code class="docutils literal notranslate"><span class="pre">int</span></code> (in bytes), not a pointer to the value (legacy took a pointer to the value, as <code class="docutils literal notranslate"><span class="pre">Any</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuDeviceSetMemPool</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">device_set_mem_pool</span></code></p></td>
@@ -1265,7 +1276,7 @@ returned info instead.</p></li>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuFabricCpyBatchAsync</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">fabric_cpy_batch_async</span></code></p></td>
-<td></td>
+<td><p>Keeps <code class="docutils literal notranslate"><span class="pre">num_ops</span></code>, and <code class="docutils literal notranslate"><span class="pre">op_list</span></code> is an <code class="docutils literal notranslate"><span class="pre">int</span></code> address. See <em>Arrays</em>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CUfabricCpyOperandType</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">FabricCpyOperandType</span></code></p></td>
@@ -1885,11 +1896,11 @@ returned info instead.</p></li>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuLibraryLoadData</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">library_load_data</span></code></p></td>
-<td></td>
+<td><p>Returns <code class="docutils literal notranslate"><span class="pre">(library,</span> <span class="pre">jit_options_values)</span></code>: the values of <code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code> after the call, where the driver writes the outputs of the JIT options. See <em>Arrays</em>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuLibraryLoadFromFile</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">library_load_from_file</span></code></p></td>
-<td></td>
+<td><p>Returns <code class="docutils literal notranslate"><span class="pre">(library,</span> <span class="pre">jit_options_values)</span></code>: the values of <code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code> after the call, where the driver writes the outputs of the JIT options. See <em>Arrays</em>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuLibraryUnload</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">library_unload</span></code></p></td>
@@ -1897,11 +1908,11 @@ returned info instead.</p></li>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuLinkAddData</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">link_add_data_v2</span></code></p></td>
-<td></td>
+<td><p>Returns the values of <code class="docutils literal notranslate"><span class="pre">option_values</span></code> after the call (<code class="docutils literal notranslate"><span class="pre">None</span></code> if it was <code class="docutils literal notranslate"><span class="pre">None</span></code>), where the driver writes the outputs of the options. See <em>Arrays</em>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuLinkAddFile</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">link_add_file_v2</span></code></p></td>
-<td></td>
+<td><p>Returns the values of <code class="docutils literal notranslate"><span class="pre">option_values</span></code> after the call (<code class="docutils literal notranslate"><span class="pre">None</span></code> if it was <code class="docutils literal notranslate"><span class="pre">None</span></code>), where the driver writes the outputs of the options. See <em>Arrays</em>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuLinkComplete</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">link_complete</span></code></p></td>
@@ -2157,7 +2168,7 @@ returned info instead.</p></li>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuMemPoolSetAttribute</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mem_pool_set_attribute</span></code></p></td>
-<td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">value</span></code> is a plain <code class="docutils literal notranslate"><span class="pre">int</span></code>, which is converted to the type of the attribute (legacy took a pointer to the value, as <code class="docutils literal notranslate"><span class="pre">Any</span></code>), as in the runtime module.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuMemPoolTrimTo</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mem_pool_trim_to</span></code></p></td>
@@ -2413,7 +2424,7 @@ returned info instead.</p></li>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuModuleLoadDataEx</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">module_load_data_ex</span></code></p></td>
-<td></td>
+<td><p>Returns <code class="docutils literal notranslate"><span class="pre">(module,</span> <span class="pre">option_values)</span></code>: the values of <code class="docutils literal notranslate"><span class="pre">option_values</span></code> after the call, where the driver writes the outputs of the options. See <em>Arrays</em>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuModuleLoadFatBinary</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">module_load_fat_binary</span></code></p></td>
@@ -5521,8 +5532,11 @@ returned info instead.</p></li>
 <section id="id2">
 <h3>Arrays<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
 <p>See <em>Arrays and buffers</em> above. The option arrays of <code class="docutils literal notranslate"><span class="pre">library_load_data</span></code> and <code class="docutils literal notranslate"><span class="pre">library_load_from_file</span></code>
-(<code class="docutils literal notranslate"><span class="pre">jit_options</span></code>, <code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code>, <code class="docutils literal notranslate"><span class="pre">library_options</span></code> and <code class="docutils literal notranslate"><span class="pre">library_option_values</span></code>) are still plain addresses
-with explicit counts.</p>
+(<code class="docutils literal notranslate"><span class="pre">jit_options</span></code>, <code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code>, <code class="docutils literal notranslate"><span class="pre">library_options</span></code> and <code class="docutils literal notranslate"><span class="pre">library_option_values</span></code>) are sequences, so the
+legacy <code class="docutils literal notranslate"><span class="pre">numJitOptions</span></code> and <code class="docutils literal notranslate"><span class="pre">numLibraryOptions</span></code> parameters are removed. The driver writes the outputs of the JIT
+options into <code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code>. The wrapper passes it a converted copy, so the sequence that is passed in is not
+modified, and the values after the call are returned: both functions return <code class="docutils literal notranslate"><span class="pre">(library,</span> <span class="pre">jit_options_values)</span></code>, where
+<code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code> is a list of integers, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no values were passed.</p>
 <p>Struct members that hold pointers are plain <code class="docutils literal notranslate"><span class="pre">int</span></code> addresses of memory that the caller owns: <code class="docutils literal notranslate"><span class="pre">KernelNodeParams.kernel_params</span></code> and <code class="docutils literal notranslate"><span class="pre">extra</span></code>, <code class="docutils literal notranslate"><span class="pre">ExternalSemaphoreSignalNodeParams.ext_sem_array</span></code> and <code class="docutils literal notranslate"><span class="pre">params_array</span></code> (and the corresponding wait and <code class="docutils literal notranslate"><span class="pre">V2</span></code> structs), <code class="docutils literal notranslate"><span class="pre">MemAllocNodeParams.access_descs</span></code> and <code class="docutils literal notranslate"><span class="pre">HostNodeParams.user_data</span></code>. <code class="docutils literal notranslate"><span class="pre">ConditionalNodeParams.ph_graph_out</span></code> is the address of a CUDA-owned array that CUDA fills in when the node is added. Legacy accepted Python objects for some of these, such as a list of semaphores or a <code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">types)</span></code> tuple of kernel arguments. Struct members that are arrays of structs, such as <code class="docutils literal notranslate"><span class="pre">EglFrame.plane_desc</span></code> and <code class="docutils literal notranslate"><span class="pre">EglFrame.frame.p_pitch</span></code>, are views that support <code class="docutils literal notranslate"><span class="pre">len()</span></code> and indexing. Assigning to one copies from another such view; a list of structs is not accepted.</p>
 </section>
 <section id="id3">
@@ -6448,11 +6462,11 @@ with explicit counts.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cudaLibraryLoadData</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">library_load_data</span></code></p></td>
-<td></td>
+<td><p>Returns <code class="docutils literal notranslate"><span class="pre">(library,</span> <span class="pre">jit_options_values)</span></code>: the values of <code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code> after the call, where the driver writes the outputs of the JIT options. See <em>Arrays</em>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cudaLibraryLoadFromFile</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">library_load_from_file</span></code></p></td>
-<td></td>
+<td><p>Returns <code class="docutils literal notranslate"><span class="pre">(library,</span> <span class="pre">jit_options_values)</span></code>: the values of <code class="docutils literal notranslate"><span class="pre">jit_options_values</span></code> after the call, where the driver writes the outputs of the JIT options. See <em>Arrays</em>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cudaLibraryUnload</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">library_unload</span></code></p></td>
