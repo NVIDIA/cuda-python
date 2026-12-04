@@ -182,11 +182,12 @@ jobs:
       # Fabric (VMM IPC) allocations fail with CUDA_ERROR_NOT_PERMITTED without
       # an IMEX channel (#3580). The kernel module registers the
       # nvidia-caps-imex-channels character device, but the runners never create
-      # a channel node. Custom-DRIVER rows run --privileged, so the container
-      # creates channel 0 in its own /dev (the host's /dev is untouched), and
-      # cuda_core/tests/memory_ipc/test_vmm_fabric.py runs on these rows.
-      - name: Create IMEX channel 0 (custom-DRIVER rows)
-        if: ${{ matrix.DRIVER != 'latest' && matrix.DRIVER != 'earliest' }}
+      # a channel node. Rows that install a driver run --privileged, so the
+      # container creates channel 0 in its own /dev (the host's /dev is
+      # untouched), and cuda_core/tests/memory_ipc/test_vmm_fabric.py runs on
+      # these rows.
+      - name: Create IMEX channel 0 (driver-install rows)
+        if: ${{ matrix.DRIVER_INSTALL != '' }}
         run: |
           major=$(awk '$2 == "nvidia-caps-imex-channels" { print $1 }' /proc/devices)
           if [ -z "$major" ]; then
