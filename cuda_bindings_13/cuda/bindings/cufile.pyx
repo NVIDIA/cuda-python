@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ac7e8c451e26af8400a888b94398e1f7c7174c8ef9892448dd952859cca3c50f
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a250bf1041dcdbd77ce8ec624364562438f3a8bd8c1d49c01b269ab5b38c5e27
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -3096,9 +3096,13 @@ cdef class StatsLevel2:
     @property
     def read_size_kb_hist(self):
         """~_numpy.uint64: (array of length 32)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(uint64_t), format="Q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].read_size_kb_hist))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].read_size_kb_hist)),
+            sizeof(uint64_t) * 32,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint64)
 
     @read_size_kb_hist.setter
     def read_size_kb_hist(self, val):
@@ -3113,9 +3117,13 @@ cdef class StatsLevel2:
     @property
     def write_size_kb_hist(self):
         """~_numpy.uint64: (array of length 32)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(uint64_t), format="Q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].write_size_kb_hist))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].write_size_kb_hist)),
+            sizeof(uint64_t) * 32,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint64)
 
     @write_size_kb_hist.setter
     def write_size_kb_hist(self, val):

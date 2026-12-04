@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=792b62167f798373916a1aed770d160aa74bad6a297a02bcb27bbf5ce58d744d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d502fc3256747260bcd8256be88101707d1aa9d86530ad6c5fe465fb9f4077f7
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -15,7 +15,6 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
-cimport cython as _cyb_cython
 from cython cimport view as _cyb_view
 from libc.stdint cimport (
     intptr_t,
@@ -84,6 +83,38 @@ cdef class _cyb_BufferGuard:
     def __dealloc__(self):
         if self._held:
             _cyb_cpython.PyBuffer_Release(&self._view)
+
+cdef class _cyb_MemoryHolder:
+    cdef void* _ptr
+    cdef Py_ssize_t _size
+    cdef Py_ssize_t _itemsize
+    cdef bint _readonly
+    cdef object _owner
+
+    def __cinit__(self, intptr_t ptr, Py_ssize_t size, bint readonly, object owner):
+        self._ptr = <void*>ptr
+        self._size = size
+        self._itemsize = 1
+        self._readonly = readonly
+        self._owner = owner
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        if self._readonly and (flags & _cyb_cpython.PyBUF_WRITABLE) == _cyb_cpython.PyBUF_WRITABLE:
+            raise BufferError("The memory is read-only")
+        buffer.buf = self._ptr
+        buffer.format = 'B'
+        buffer.internal = NULL
+        buffer.itemsize = 1
+        buffer.len = self._size
+        buffer.ndim = 1
+        buffer.obj = self
+        buffer.readonly = self._readonly
+        buffer.shape = &self._size
+        buffer.strides = &self._itemsize
+        buffer.suboffsets = NULL
+
+    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
+        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -631,9 +662,13 @@ cdef class ModuleTensorDescriptor:
     @property
     def stride(self):
         """~_numpy.uint32: (array of length 8)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(8,), itemsize=sizeof(uint32_t), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].stride))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].stride)),
+            sizeof(uint32_t) * 8,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @stride.setter
     def stride(self, val):
@@ -1366,10 +1401,17 @@ cdef class SignalEvents:
     def dev_ptrs(self):
         """int: """
         if self._ptr[0].devPtrs == NULL or self._ptr[0].numEvents == 0:
-            return _cyb_view.array(shape=(1,), itemsize=sizeof(intptr_t), format="q", mode="c")[:0]
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].numEvents,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].devPtrs)
-        return arr
+            empty = memoryview(bytearray()).cast("n")
+            if self._readonly:
+                return empty.toreadonly()
+            return empty
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].devPtrs),
+            sizeof(intptr_t) * self._ptr[0].numEvents,
+            self._readonly,
+            (self, self._refs.get("dev_ptrs")),
+        )
+        return memoryview(buf).cast("n")
 
     @dev_ptrs.setter
     def dev_ptrs(self, val):
@@ -1379,13 +1421,12 @@ cdef class SignalEvents:
         self._ptr[0].numEvents = _n
         if _n == 0:
             return
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(_n,), itemsize=sizeof(intptr_t), format="q", mode="c")
-        cdef intptr_t[:] mv = arr
+        cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
+        cdef intptr_t* data = <intptr_t*><char*>arr
         cdef Py_ssize_t i
-        with _cyb_cython.boundscheck(False), _cyb_cython.wraparound(False):
-            for i in range(_n):
-                mv[i] = val[i]
-        self._ptr[0].devPtrs = <uint64_t**><intptr_t>(arr.data)
+        for i in range(_n):
+            data[i] = val[i]
+        self._ptr[0].devPtrs = <uint64_t**>data
         self._refs["dev_ptrs"] = arr
 
     @property
@@ -1552,10 +1593,17 @@ cdef class Task:
     def output_tensor(self):
         """int: """
         if self._ptr[0].outputTensor == NULL or self._ptr[0].numOutputTensors == 0:
-            return _cyb_view.array(shape=(1,), itemsize=sizeof(intptr_t), format="q", mode="c")[:0]
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].numOutputTensors,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].outputTensor)
-        return arr
+            empty = memoryview(bytearray()).cast("n")
+            if self._readonly:
+                return empty.toreadonly()
+            return empty
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].outputTensor),
+            sizeof(intptr_t) * self._ptr[0].numOutputTensors,
+            self._readonly,
+            (self, self._refs.get("output_tensor")),
+        )
+        return memoryview(buf).cast("n")
 
     @output_tensor.setter
     def output_tensor(self, val):
@@ -1565,23 +1613,29 @@ cdef class Task:
         self._ptr[0].numOutputTensors = _n
         if _n == 0:
             return
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(_n,), itemsize=sizeof(intptr_t), format="q", mode="c")
-        cdef intptr_t[:] mv = arr
+        cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
+        cdef intptr_t* data = <intptr_t*><char*>arr
         cdef Py_ssize_t i
-        with _cyb_cython.boundscheck(False), _cyb_cython.wraparound(False):
-            for i in range(_n):
-                mv[i] = val[i]
-        self._ptr[0].outputTensor = <uint64_t**><intptr_t>(arr.data)
+        for i in range(_n):
+            data[i] = val[i]
+        self._ptr[0].outputTensor = <uint64_t**>data
         self._refs["output_tensor"] = arr
 
     @property
     def input_tensor(self):
         """int: """
         if self._ptr[0].inputTensor == NULL or self._ptr[0].numInputTensors == 0:
-            return _cyb_view.array(shape=(1,), itemsize=sizeof(intptr_t), format="q", mode="c")[:0]
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].numInputTensors,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].inputTensor)
-        return arr
+            empty = memoryview(bytearray()).cast("n")
+            if self._readonly:
+                return empty.toreadonly()
+            return empty
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].inputTensor),
+            sizeof(intptr_t) * self._ptr[0].numInputTensors,
+            self._readonly,
+            (self, self._refs.get("input_tensor")),
+        )
+        return memoryview(buf).cast("n")
 
     @input_tensor.setter
     def input_tensor(self, val):
@@ -1591,13 +1645,12 @@ cdef class Task:
         self._ptr[0].numInputTensors = _n
         if _n == 0:
             return
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(_n,), itemsize=sizeof(intptr_t), format="q", mode="c")
-        cdef intptr_t[:] mv = arr
+        cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
+        cdef intptr_t* data = <intptr_t*><char*>arr
         cdef Py_ssize_t i
-        with _cyb_cython.boundscheck(False), _cyb_cython.wraparound(False):
-            for i in range(_n):
-                mv[i] = val[i]
-        self._ptr[0].inputTensor = <uint64_t**><intptr_t>(arr.data)
+        for i in range(_n):
+            data[i] = val[i]
+        self._ptr[0].inputTensor = <uint64_t**>data
         self._refs["input_tensor"] = arr
 
     @property

@@ -19,6 +19,22 @@ Enhancements
 Bug Fixes
 ---------
 
+* NumPy arrays returned by the getters of array members of ``nvml`` struct wrappers
+  (for example ``nvml.PlatformInfo_v2.ib_guid`` or ``nvml.VgpuPlacementList_v2.placement_ids``) used to alias
+  memory without keeping its owner alive, so reading or writing them after the wrapper was garbage-collected or
+  the member was reassigned was a use-after-free. They now keep the memory alive, so such an array stays valid
+  for as long as it is referenced. In addition, an array obtained from a read-only wrapper is now read-only;
+  before, it was writable. The element types and shapes, and write-through to the struct, are unchanged.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+* Empty array members of ``nvml`` struct wrappers now return the same kind of object as non-empty ones.
+  Previously a NULL numeric pointer member returned ``[]``, a zero-length fixed array with a size member returned a
+  float64 ``numpy.array([])``, and a NULL struct-pointer member (or one of size 0) returned ``[]``. They now return an empty
+  NumPy array of the element dtype, or an empty struct array wrapper. Pointer-to-pointer members are now returned as a
+  ``memoryview`` of pointer-sized integers (before, a ``cython.view.array``); elements are still ``int``. Code that
+  compared such a value to ``[]`` should test ``len(x) == 0`` instead.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
 Deprecations
 ------------
 
