@@ -160,7 +160,7 @@ def _load_ptx_with_log_options(ptx):
     # Option values are passed as pointer-sized integers, one per option.
     values = [ctypes.addressof(info_log), len(info_log), ctypes.addressof(error_log), len(error_log), 1]
     try:
-        result = driver.module_load_data_ex(ptx, option_keys, values)
+        result, _ = driver.module_load_data_ex(ptx, option_keys, values)
     except driver.DriverError as e:
         result = e
     return result, info_log.value, error_log.value
@@ -184,6 +184,74 @@ def test_cuda_cuModuleLoadDataEx_error_log():
     result, _, error_log = _load_ptx_with_log_options(bad_ptx)
     assert isinstance(result, driver.InvalidPtxError)
     assert b"syntax error" in error_log
+
+
+def _log_size_options():
+    # The driver writes the size of the log that it wrote back into the value of the size option.
+    info_log = ctypes.create_string_buffer(1024)
+    keys = [driver.JitOption.INFO_LOG_BUFFER, driver.JitOption.INFO_LOG_BUFFER_SIZE_BYTES]
+    values = [ctypes.addressof(info_log), len(info_log)]
+    return info_log, keys, values
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuModuleLoadDataEx_returns_option_values():
+    info_log, keys, values = _log_size_options()
+    original = list(values)
+    mod, returned = driver.module_load_data_ex(_JIT_PTX, keys, values)
+    try:
+        # The sequence that is passed in is not modified, and the driver's outputs are returned instead
+        assert values == original
+        assert returned[0] == original[0]
+        assert returned[1] != original[1]
+        assert returned[1] == len(info_log.value) + (1 if info_log.value else 0)
+    finally:
+        driver.module_unload(mod)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuModuleLoadDataEx_no_option_values():
+    mod, returned = driver.module_load_data_ex(_JIT_PTX, None, None)
+    try:
+        assert returned is None
+    finally:
+        driver.module_unload(mod)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuLibraryLoadData_returns_option_values():
+    _, keys, values = _log_size_options()
+    original = list(values)
+    library, returned = driver.library_load_data(_JIT_PTX, keys, values, None, None)
+    try:
+        assert values == original
+        assert returned[0] == original[0]
+        assert returned[1] != original[1]
+    finally:
+        driver.library_unload(library)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuLibraryLoadData_option_length_mismatch():
+    with pytest.raises(ValueError, match="same length"):
+        driver.library_load_data(_JIT_PTX, [driver.JitOption.LOG_VERBOSE], [1, 2], None, None)
+    with pytest.raises(ValueError, match="library_options cannot be None"):
+        driver.library_load_data(_JIT_PTX, None, None, None, [1])
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuLinkAddData_returns_option_values():
+    state = driver.link_create_v2(None, None)
+    try:
+        values = [32]
+        returned = driver.link_add_data_v2(
+            state, driver.JitInputType.INPUT_PTX, _JIT_PTX, b"k.ptx", [driver.JitOption.MAX_REGISTERS], values
+        )
+        assert returned == [32]
+        assert values == [32]
+        assert driver.link_add_data_v2(state, driver.JitInputType.INPUT_PTX, _JIT_PTX, None, None, None) is None
+    finally:
+        driver.link_destroy(state)
 
 
 def test_cuda_repr():
@@ -296,11 +364,9 @@ def test_cuda_memPool_attr():
             driver.MemPoolAttribute.REUSE_ALLOW_INTERNAL_DEPENDENCIES,
         ]
     ):
-        value = ctypes.c_int(0)
-        driver.mem_pool_set_attribute(pool, attr, ctypes.addressof(value))
+        driver.mem_pool_set_attribute(pool, attr, 0)
     for idx, attr in enumerate([driver.MemPoolAttribute.RELEASE_THRESHOLD]):
-        value = ctypes.c_uint64(9)
-        driver.mem_pool_set_attribute(pool, attr, ctypes.addressof(value))
+        driver.mem_pool_set_attribute(pool, attr, 9)
 
     for idx, attr in enumerate(
         [
@@ -1236,6 +1302,33 @@ def test_cuDevSmResourceSplit(device, ctx):
     # If it fails, it should be a valid CUDA error, not a Python binding error
     with contextlib.suppress(driver.InvalidValueError, driver.InvalidResourceConfigurationError):
         driver.dev_sm_resource_split(resource_in, 0, None)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_set_graph_mem_attribute_takes_a_value(device, ctx):
+    # The high watermarks can only be reset to 0; the value is passed by value, as in the runtime module
+    driver.device_set_graph_mem_attribute(device, driver.GraphMemAttribute.USED_MEM_HIGH, 0)
+    assert driver.device_get_graph_mem_attribute(device, driver.GraphMemAttribute.USED_MEM_HIGH) == 0
+    with pytest.raises(TypeError, match="Unsupported graph memory attribute"):
+        driver.device_set_graph_mem_attribute(device, 12345, 0)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_memcpy_rejects_buffers_smaller_than_byte_count(device, ctx):
+    dptr = driver.mem_alloc_v2(16)
+    try:
+        # A buffer that holds fewer than `byte_count` bytes would be read or written out of bounds
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            driver.memcpy_dtoh_v2(bytearray(4), dptr, 16)
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            driver.memcpy_htod_v2(dptr, b"\0" * 4, 16)
+
+        # A larger buffer is fine
+        host = bytearray(32)
+        driver.memcpy_dtoh_v2(host, dptr, 16)
+        driver.memcpy_htod_v2(dptr, host, 16)
+    finally:
+        driver.mem_free_v2(dptr)
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")

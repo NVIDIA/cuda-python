@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ff7d21ec5bb874cde23f472c16a4d9b23f6e51e2fdba9b28be92894e73bbc1ec
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8f64005ca6d3bb18784353825ccff189abb8bca9093e94c282e62e440b8d984f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -27,6 +27,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
@@ -3329,7 +3330,8 @@ cdef class PciInfoExt_v1:
         if len(buf) >= 32:
             raise ValueError("String too long for field bus_id, max length is 31")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].busId), <void *>ptr, 32)
+        _cyb_memset(<void *>(self._ptr[0].busId), 0, 32)
+        _cyb_memcpy(<void *>(self._ptr[0].busId), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -3477,7 +3479,8 @@ cdef class PciInfo:
         if len(buf) >= 16:
             raise ValueError("String too long for field bus_id_legacy, max length is 15")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].busIdLegacy), <void *>ptr, 16)
+        _cyb_memset(<void *>(self._ptr[0].busIdLegacy), 0, 16)
+        _cyb_memcpy(<void *>(self._ptr[0].busIdLegacy), <void *>ptr, len(buf))
 
     @property
     def domain(self):
@@ -3547,7 +3550,8 @@ cdef class PciInfo:
         if len(buf) >= 32:
             raise ValueError("String too long for field bus_id, max length is 31")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].busId), <void *>ptr, 32)
+        _cyb_memset(<void *>(self._ptr[0].busId), 0, 32)
+        _cyb_memcpy(<void *>(self._ptr[0].busId), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -10780,7 +10784,8 @@ cdef class LedState:
         if len(buf) >= 256:
             raise ValueError("String too long for field cause, max length is 255")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].cause), <void *>ptr, 256)
+        _cyb_memset(<void *>(self._ptr[0].cause), 0, 256)
+        _cyb_memcpy(<void *>(self._ptr[0].cause), <void *>ptr, len(buf))
 
     @property
     def color(self):
@@ -10928,7 +10933,8 @@ cdef class UnitInfo:
         if len(buf) >= 96:
             raise ValueError("String too long for field name, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @property
     def id(self):
@@ -10943,7 +10949,8 @@ cdef class UnitInfo:
         if len(buf) >= 96:
             raise ValueError("String too long for field id, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].id), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].id), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].id), <void *>ptr, len(buf))
 
     @property
     def serial(self):
@@ -10958,7 +10965,8 @@ cdef class UnitInfo:
         if len(buf) >= 96:
             raise ValueError("String too long for field serial, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].serial), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].serial), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].serial), <void *>ptr, len(buf))
 
     @property
     def firmware_version(self):
@@ -10973,7 +10981,8 @@ cdef class UnitInfo:
         if len(buf) >= 96:
             raise ValueError("String too long for field firmware_version, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].firmwareVersion), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].firmwareVersion), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].firmwareVersion), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -11110,7 +11119,8 @@ cdef class PSUInfo:
         if len(buf) >= 256:
             raise ValueError("String too long for field state, max length is 255")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].state), <void *>ptr, 256)
+        _cyb_memset(<void *>(self._ptr[0].state), 0, 256)
+        _cyb_memcpy(<void *>(self._ptr[0].state), <void *>ptr, len(buf))
 
     @property
     def current(self):
@@ -14544,7 +14554,8 @@ cdef class VgpuMetadata:
         if len(buf) >= 80:
             raise ValueError("String too long for field guest_driver_version, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].guestDriverVersion), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].guestDriverVersion), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].guestDriverVersion), <void *>ptr, len(buf))
 
     @property
     def host_driver_version(self):
@@ -14559,7 +14570,8 @@ cdef class VgpuMetadata:
         if len(buf) >= 80:
             raise ValueError("String too long for field host_driver_version, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].hostDriverVersion), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].hostDriverVersion), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].hostDriverVersion), <void *>ptr, len(buf))
 
     @property
     def vgpu_virtualization_caps(self):
@@ -14607,7 +14619,8 @@ cdef class VgpuMetadata:
         if len(buf) >= 4:
             raise ValueError("String too long for field opaque_data, max length is 3")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].opaqueData), <void *>ptr, 4)
+        _cyb_memset(<void *>(self._ptr[0].opaqueData), 0, 4)
+        _cyb_memcpy(<void *>(self._ptr[0].opaqueData), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -15188,7 +15201,8 @@ cdef class GpuInstanceProfileInfo_v3:
         if len(buf) >= 96:
             raise ValueError("String too long for field name, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @property
     def capabilities(self):
@@ -15625,7 +15639,8 @@ cdef class ComputeInstanceProfileInfo_v2:
         if len(buf) >= 96:
             raise ValueError("String too long for field name, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -15880,7 +15895,8 @@ cdef class ComputeInstanceProfileInfo_v3:
         if len(buf) >= 96:
             raise ValueError("String too long for field name, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @property
     def capabilities(self):
@@ -18562,7 +18578,8 @@ cdef class CPERCursor_v1:
         if len(buf) >= 80:
             raise ValueError("String too long for field uuid, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].uuid), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, len(buf))
 
     @property
     def handle(self):
@@ -20663,7 +20680,8 @@ cdef class GpuOperationalEventConfig_v1:
         if len(buf) >= 96:
             raise ValueError("String too long for field uuid, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].uuid), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, len(buf))
 
     @property
     def min_log_level(self):
@@ -20865,7 +20883,8 @@ cdef class EventSetWait_v3:
         if len(buf) >= 96:
             raise ValueError("String too long for field uuid, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].uuid), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, len(buf))
 
     @property
     def source_module(self):
@@ -20880,7 +20899,8 @@ cdef class EventSetWait_v3:
         if len(buf) >= 16:
             raise ValueError("String too long for field source_module, max length is 15")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].sourceModule), <void *>ptr, 16)
+        _cyb_memset(<void *>(self._ptr[0].sourceModule), 0, 16)
+        _cyb_memcpy(<void *>(self._ptr[0].sourceModule), <void *>ptr, len(buf))
 
     @property
     def event_type(self):
@@ -22707,7 +22727,8 @@ cdef class ExcludedDeviceInfo:
         if len(buf) >= 80:
             raise ValueError("String too long for field uuid, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].uuid), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -25890,7 +25911,8 @@ cdef class VgpuPgpuMetadata:
         if len(buf) >= 80:
             raise ValueError("String too long for field host_driver_version, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].hostDriverVersion), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].hostDriverVersion), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].hostDriverVersion), <void *>ptr, len(buf))
 
     @property
     def pgpu_virtualization_caps(self):
@@ -25927,7 +25949,8 @@ cdef class VgpuPgpuMetadata:
         if len(buf) >= 4:
             raise ValueError("String too long for field opaque_data, max length is 3")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].opaqueData), <void *>ptr, 4)
+        _cyb_memset(<void *>(self._ptr[0].opaqueData), 0, 4)
+        _cyb_memcpy(<void *>(self._ptr[0].opaqueData), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):

@@ -521,23 +521,26 @@ def test_cudart_make_api():
 def test_cudart_cudaStreamGetCaptureInfo():
     # create stream
     stream = runtime.stream_create()
+    try:
+        # validate that stream is not capturing
+        status, *info = runtime.stream_get_capture_info(stream)
+        assert status == runtime.StreamCaptureStatus.NONE
 
-    # validate that stream is not capturing
-    status, *info = runtime.stream_get_capture_info(stream)
-    assert status == runtime.StreamCaptureStatus.NONE
-
-    # start capture
-    # Thread-local mode: pytest-run-parallel runs this test in several threads
-    # at once, and in global mode a call such as cudaGraphInstantiate in one
-    # thread fails while another thread is capturing.
-    runtime.stream_begin_capture(stream, runtime.StreamCaptureMode.THREAD_LOCAL)
-
-    # validate that stream is capturing now
-    status, *info = runtime.stream_get_capture_info(stream)
-    assert status == runtime.StreamCaptureStatus.ACTIVE
-
-    # clean up
-    pgraph = runtime.stream_end_capture(stream)
+        # start capture
+        # Thread-local mode: pytest-run-parallel runs this test in several threads
+        # at once, and in global mode a call such as cudaGraphInstantiate in one
+        # thread fails while another thread is capturing.
+        runtime.stream_begin_capture(stream, runtime.StreamCaptureMode.THREAD_LOCAL)
+        try:
+            # validate that stream is capturing now
+            status, *info = runtime.stream_get_capture_info(stream)
+            assert status == runtime.StreamCaptureStatus.ACTIVE
+        finally:
+            # end the capture and release the graph it produced
+            pgraph = runtime.stream_end_capture(stream)
+        runtime.graph_destroy(pgraph)
+    finally:
+        runtime.stream_destroy(stream)
 
 
 def test_cudart_cudaArrayGetInfo():
@@ -1379,7 +1382,6 @@ def test_cudaGraphNodeGetContainingGraph():
     # Verify it's the same graph
     assert containing_graph == graph
 
-    # Test with a child graph node (if supported)
     # Create a child graph
     child_graph = runtime.graph_create(0)
     child_node = runtime.graph_add_empty_node(child_graph, None)
@@ -1388,18 +1390,15 @@ def test_cudaGraphNodeGetContainingGraph():
     childGraphNodeParams = runtime.GraphNodeParams()
     childGraphNodeParams.type = runtime.GraphNodeType.GRAPH
     childGraphNodeParams.graph.graph = child_graph
-    try:
-        child_graph_node = runtime.graph_add_node(graph, None, None, childGraphNodeParams)
-    except runtime.CudaError:
-        pass
-    else:
-        # Get containing graph for the child graph node
-        containing_graph_for_child = runtime.graph_node_get_containing_graph(child_graph_node)
-        assert containing_graph_for_child == graph
+    child_graph_node = runtime.graph_add_node(graph, None, None, childGraphNodeParams)
 
-        # Get containing graph for node inside child graph
-        containing_graph_for_nested = runtime.graph_node_get_containing_graph(child_node)
-        assert containing_graph_for_nested == child_graph
+    # Get containing graph for the child graph node
+    containing_graph_for_child = runtime.graph_node_get_containing_graph(child_graph_node)
+    assert containing_graph_for_child == graph
+
+    # Get containing graph for node inside child graph
+    containing_graph_for_nested = runtime.graph_node_get_containing_graph(child_node)
+    assert containing_graph_for_nested == child_graph
 
     runtime.graph_destroy(graph)
     runtime.graph_destroy(child_graph)
@@ -1839,3 +1838,124 @@ def test_graph_exec_update_other_errors_raise():
     finally:
         runtime.graph_exec_destroy(graph_exec)
         runtime.graph_destroy(graph)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_library_load_data_returns_option_values():
+    ptx = b".version 7.5\n.target sm_75\n.address_size 64\n.visible .entry k()\n{\n    ret;\n}\n\0"
+    info_log = ctypes.create_string_buffer(1024)
+    keys = [runtime.JitOption.INFO_LOG_BUFFER, runtime.JitOption.INFO_LOG_BUFFER_SIZE_BYTES]
+    values = [ctypes.addressof(info_log), len(info_log)]
+    original = list(values)
+    library, returned = runtime.library_load_data(ptx, keys, values, None, None)
+    try:
+        assert values == original
+        assert returned[0] == original[0]
+        assert returned[1] != original[1]
+    finally:
+        runtime.library_unload(library)
+    library, returned = runtime.library_load_data(ptx, None, None, None, None)
+    try:
+        assert returned is None
+    finally:
+        runtime.library_unload(library)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_memcpy_batch_async():
+    stream = runtime.stream_create()
+    src = runtime.malloc(16)
+    dst = runtime.malloc(16)
+    try:
+        runtime.memcpy(src, np.arange(16, dtype=np.uint8), 16, runtime.MemCpyKind.HOST_TO_DEVICE)
+        attrs = runtime.MemCpyAttributes()
+        attrs.src_access_order = runtime.MemCpySrcAccessOrder.STREAM
+
+        # Lists are accepted, as for every other sequence argument.
+        runtime.memcpy_batch_async([dst], [src], [16], attrs, [0], stream)
+        runtime.stream_synchronize(stream)
+
+        result = np.zeros(16, dtype=np.uint8)
+        runtime.memcpy(result, dst, 16, runtime.MemCpyKind.DEVICE_TO_HOST)
+        assert np.array_equal(result, np.arange(16, dtype=np.uint8))
+
+        with pytest.raises(ValueError, match="dsts, srcs, sizes"):
+            runtime.memcpy_batch_async([dst, dst], [src], [16], attrs, [0], stream)
+        # CUDA needs an attribute set for every copy of a non-empty batch
+        with pytest.raises(runtime.InvalidValueError):
+            runtime.memcpy_batch_async([dst], [src], [16], None, None, stream)
+    finally:
+        runtime.free(src)
+        runtime.free(dst)
+        runtime.stream_destroy(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_texture_desc_address_mode_is_three_enums():
+    desc = runtime.TextureDesc()
+    desc.filter_mode = runtime.TextureFilterMode.LINEAR
+    desc.read_mode = runtime.TextureReadMode.NORMALIZED_FLOAT
+    desc.s_rgb = 1
+
+    # `addressMode` is three 4-byte enums: neighboring members must neither be read nor overwritten
+    desc.address_mode = [
+        runtime.TextureAddressMode.WRAP,
+        runtime.TextureAddressMode.CLAMP,
+        runtime.TextureAddressMode.MIRROR,
+    ]
+    values = desc.address_mode
+    assert values.dtype.itemsize == 4
+    assert list(values) == [
+        runtime.TextureAddressMode.WRAP,
+        runtime.TextureAddressMode.CLAMP,
+        runtime.TextureAddressMode.MIRROR,
+    ]
+    assert desc.filter_mode == runtime.TextureFilterMode.LINEAR
+    assert desc.read_mode == runtime.TextureReadMode.NORMALIZED_FLOAT
+    assert desc.s_rgb == 1
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_memcpy_rejects_buffers_smaller_than_count():
+    dptr = runtime.malloc(16)
+    try:
+        # A buffer that holds fewer than `count` bytes would be read or written out of bounds
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            runtime.memcpy(bytearray(4), dptr, 16, runtime.MemCpyKind.DEVICE_TO_HOST)
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            runtime.memcpy(dptr, b"\0" * 4, 16, runtime.MemCpyKind.HOST_TO_DEVICE)
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            runtime.memcpy_async(bytearray(4), dptr, 16, runtime.MemCpyKind.DEVICE_TO_HOST, 0)
+
+        # A larger buffer is fine, and so is an address (whose size is not known)
+        host = bytearray(32)
+        runtime.memcpy(host, dptr, 16, runtime.MemCpyKind.DEVICE_TO_HOST)
+        runtime.memcpy(dptr, host, 16, runtime.MemCpyKind.HOST_TO_DEVICE)
+    finally:
+        runtime.free(dptr)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_stream_get_capture_info_arrays_are_copies():
+    stream = runtime.stream_create()
+    dptr = runtime.malloc(16)
+    try:
+        runtime.stream_begin_capture(stream, runtime.StreamCaptureMode.THREAD_LOCAL)
+        try:
+            runtime.memset_async(dptr, 0, 16, stream)
+            status, _id, _graph, dependencies, edge_data = runtime.stream_get_capture_info(stream)
+            assert status == runtime.StreamCaptureStatus.ACTIVE
+            assert len(dependencies) == 1
+            node = int(dependencies[0])
+            # The driver owns the arrays that it returns and only keeps them until the next call on the stream, so
+            # they must be copies that the caller can keep
+            assert dependencies.flags.owndata
+            assert edge_data.flags.owndata
+        finally:
+            graph = runtime.stream_end_capture(stream)
+        # Reading them after the capture has ended is safe
+        assert int(dependencies[0]) == node
+        runtime.graph_destroy(graph)
+    finally:
+        runtime.free(dptr)
+        runtime.stream_destroy(stream)

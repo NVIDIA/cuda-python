@@ -86,7 +86,8 @@ Arrays and buffers
 
 Legacy functions took a Python list for an array and, for many of them, a separate parameter that gave the number of
 elements, or the size of a buffer in bytes. The new functions take only the array or buffer and use its length as the
-count, so those count and size parameters are removed. They are not listed one by one in the tables below. If several
+count, so those count and size parameters are removed. They are not listed one by one in the tables below, except for
+the functions that keep an explicit count (``fabric_cpy_batch_async``, see *Arrays* under *Driver*). If several
 arguments describe the same elements (for example ``from_``, ``to`` and ``edge_data`` of
 ``graph_add_dependencies``), their lengths must be equal, otherwise a ``ValueError`` is raised. What an argument
 accepts depends on its element type:
@@ -125,6 +126,18 @@ See *Arrays and buffers* above. The JIT and library option arrays (``options`` a
 ``jit_options_values``, ``library_options`` and ``library_option_values`` of ``library_load_data`` and
 ``library_load_from_file``) are sequences of the same length, so the legacy ``numOptions``, ``numJitOptions`` and
 ``numLibraryOptions`` parameters are removed.
+
+The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the option values.
+The wrapper passes it a converted copy, so the sequence that is passed in is not modified, and the values after the
+call are returned: ``module_load_data_ex``, ``library_load_data`` and ``library_load_from_file`` return
+``(handle, option_values)``, and ``link_add_data_v2`` and ``link_add_file_v2`` return ``option_values``. These are lists
+of integers, or ``None`` if no option values were passed. ``link_create_v2`` keeps its copy of the option values for
+the life of the link state, and returns the state.
+
+``fabric_cpy_batch_async`` is an exception to the rule that counts are removed. Its ``op_list`` is the integer address
+of an array of ``CUDA_FABRIC_COPY_BATCH_OP`` structs, which cannot be wrapped as an array because of a nested union, so
+the call is ``fabric_cpy_batch_async(num_ops, op_list, flags, h_stream)``, and the caller owns the memory and keeps the
+count consistent with it.
 
 Status codes
 ------------
@@ -414,7 +427,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuDeviceSetGraphMemAttribute``
      - ``device_set_graph_mem_attribute``
-     -
+     - ``value`` is a plain ``int`` (in bytes), not a pointer to the value (legacy took a pointer to the value, as ``Any``).
    * - ``cuDeviceSetMemPool``
      - ``device_set_mem_pool``
      -
@@ -489,7 +502,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuFabricCpyBatchAsync``
      - ``fabric_cpy_batch_async``
-     -
+     - Keeps ``num_ops``, and ``op_list`` is an ``int`` address. See *Arrays*.
    * - ``CUfabricCpyOperandType``
      - ``FabricCpyOperandType``
      - ``CU_FABRIC_COPY_OPERAND_TYPE_``
@@ -954,19 +967,19 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuLibraryLoadData``
      - ``library_load_data``
-     -
+     - Returns ``(library, jit_options_values)``: the values of ``jit_options_values`` after the call, where the driver writes the outputs of the JIT options. See *Arrays*.
    * - ``cuLibraryLoadFromFile``
      - ``library_load_from_file``
-     -
+     - Returns ``(library, jit_options_values)``: the values of ``jit_options_values`` after the call, where the driver writes the outputs of the JIT options. See *Arrays*.
    * - ``cuLibraryUnload``
      - ``library_unload``
      -
    * - ``cuLinkAddData``
      - ``link_add_data_v2``
-     -
+     - Returns the values of ``option_values`` after the call (``None`` if it was ``None``), where the driver writes the outputs of the options. See *Arrays*.
    * - ``cuLinkAddFile``
      - ``link_add_file_v2``
-     -
+     - Returns the values of ``option_values`` after the call (``None`` if it was ``None``), where the driver writes the outputs of the options. See *Arrays*.
    * - ``cuLinkComplete``
      - ``link_complete``
      - Returns the linked image as ``bytes``. ``sizeOut`` is no longer returned.
@@ -1158,7 +1171,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuMemPoolSetAttribute``
      - ``mem_pool_set_attribute``
-     -
+     - ``value`` is a plain ``int``, which is converted to the type of the attribute (legacy took a pointer to the value, as ``Any``), as in the runtime module.
    * - ``cuMemPoolTrimTo``
      - ``mem_pool_trim_to``
      -
@@ -1350,7 +1363,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuModuleLoadDataEx``
      - ``module_load_data_ex``
-     -
+     - Returns ``(module, option_values)``: the values of ``option_values`` after the call, where the driver writes the outputs of the options. See *Arrays*.
    * - ``cuModuleLoadFatBinary``
      - ``module_load_fat_binary``
      -
@@ -3468,8 +3481,11 @@ Arrays
 ------
 
 See *Arrays and buffers* above. The option arrays of ``library_load_data`` and ``library_load_from_file``
-(``jit_options``, ``jit_options_values``, ``library_options`` and ``library_option_values``) are still plain addresses
-with explicit counts.
+(``jit_options``, ``jit_options_values``, ``library_options`` and ``library_option_values``) are sequences, so the
+legacy ``numJitOptions`` and ``numLibraryOptions`` parameters are removed. The driver writes the outputs of the JIT
+options into ``jit_options_values``. The wrapper passes it a converted copy, so the sequence that is passed in is not
+modified, and the values after the call are returned: both functions return ``(library, jit_options_values)``, where
+``jit_options_values`` is a list of integers, or ``None`` if no values were passed.
 
 Struct members that hold pointers are plain ``int`` addresses of memory that the caller owns: ``KernelNodeParams.kernel_params`` and ``extra``, ``ExternalSemaphoreSignalNodeParams.ext_sem_array`` and ``params_array`` (and the corresponding wait and ``V2`` structs), ``MemAllocNodeParams.access_descs`` and ``HostNodeParams.user_data``. ``ConditionalNodeParams.ph_graph_out`` is the address of a CUDA-owned array that CUDA fills in when the node is added. Legacy accepted Python objects for some of these, such as a list of semaphores or a ``(values, types)`` tuple of kernel arguments. Struct members that are arrays of structs, such as ``EglFrame.plane_desc`` and ``EglFrame.frame.p_pitch``, are views that support ``len()`` and indexing. Assigning to one copies from another such view; a list of structs is not accepted.
 
@@ -4168,10 +4184,10 @@ Parameters that only give the number of elements of an array are removed (see *A
      -
    * - ``cudaLibraryLoadData``
      - ``library_load_data``
-     -
+     - Returns ``(library, jit_options_values)``: the values of ``jit_options_values`` after the call, where the driver writes the outputs of the JIT options. See *Arrays*.
    * - ``cudaLibraryLoadFromFile``
      - ``library_load_from_file``
-     -
+     - Returns ``(library, jit_options_values)``: the values of ``jit_options_values`` after the call, where the driver writes the outputs of the JIT options. See *Arrays*.
    * - ``cudaLibraryUnload``
      - ``library_unload``
      -

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e5875e45cad50b678517e305072e0d62b425e06aab682da00c189d24daa3c459
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e26290bf6788e07bdc1618e79be9c271c427ddc4edaed9aa684166ed10202042
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -34,6 +34,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 from libcpp.vector cimport vector as _cyb_vector
 
@@ -62,8 +63,8 @@ cdef class _cyb_BufferGuard:
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
             adj = ""
             if not readonly:
@@ -71,7 +72,7 @@ cdef class _cyb_BufferGuard:
             if wrap_errors:
                 size_msg = ""
                 if check_size:
-                    size_msg = f", of size {size}"
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
@@ -183,7 +184,11 @@ from cpython.buffer cimport Py_buffer, PyBuffer_Release
 from cpython.mem cimport PyMem_Calloc, PyMem_Free
 from libc.string cimport memset as _c_memset
 
-from cuda.bindings._internal.utils cimport acquire_contiguous_buffer
+from libcpp.vector cimport vector
+
+from cuda.bindings._internal.utils cimport (
+    acquire_contiguous_buffer, get_resource_ptr, get_resource_ptrs, nullable_unique_ptr,
+)
 
 from cuda.bindings._internal._fast_enum import FastEnum as _FastEnum
 import numpy as _numpy
@@ -10663,7 +10668,7 @@ cdef class TextureDesc:
     @property
     def address_mode(self):
         """~_numpy.int32: (array of length 3).Texture address mode for up to 3 dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
+        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].addressMode))
         return _numpy.asarray(arr)
 
@@ -10673,9 +10678,9 @@ cdef class TextureDesc:
             raise ValueError("This TextureDesc instance is read-only")
         if len(val) != 3:
             raise ValueError(f"Expected length { 3 } for field address_mode, got {len(val)}")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.intp)
-        _cyb_memcpy(<void *>(&(self._ptr[0].addressMode)), <void *>(arr.data), sizeof(intptr_t) * len(val))
+        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c")
+        arr[:] = _numpy.asarray(val, dtype=_numpy.int32)
+        _cyb_memcpy(<void *>(&(self._ptr[0].addressMode)), <void *>(arr.data), sizeof(int) * len(val))
 
     @property
     def filter_mode(self):
@@ -14066,22 +14071,25 @@ cdef class DeviceProp:
         if len(buf) >= 256:
             raise ValueError("String too long for field name, max length is 255")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 256)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 256)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @property
     def luid(self):
-        """~_numpy.int8: (array of length 8).8-byte locally unique identifier. Value is undefined on TCC and non-Windows platforms"""
-        return _cyb_cpython.PyUnicode_FromString(self._ptr[0].luid)
+        """bytes: The 8 raw bytes of the locally unique identifier. Value is undefined on TCC and non-Windows platforms"""
+        return self._ptr[0].luid[:8]
 
     @luid.setter
     def luid(self, val):
         if self._readonly:
             raise ValueError("This DeviceProp instance is read-only")
-        cdef bytes buf = val.encode()
-        if len(buf) >= 8:
-            raise ValueError("String too long for field luid, max length is 7")
-        cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].luid), <void *>ptr, 8)
+        cdef bytes buf = bytes(val)
+        if len(buf) != 8:
+            raise ValueError(f"A LUID is 8 bytes, got {len(buf)}")
+        cdef const char* src = buf
+        cdef int i
+        for i in range(8):
+            self._ptr[0].luid[i] = src[i]
 
     @property
     def luid_device_node_mask(self):
@@ -22268,94 +22276,7 @@ cdef Py_ssize_t _buffer_item_count(const Py_buffer* view, size_t itemsize, str n
     raise ValueError(f"{name} must hold items of {itemsize} bytes, got {view.itemsize}-byte items")
 
 
-cpdef memcpy_batch_async(object dsts, object srcs, object sizes, object attrs, object attrs_idxs, intptr_t stream):
-    """Perform a batch of memory copies asynchronously.
-
-    The batch as a whole executes in stream order but copies within a batch are
-    not guaranteed to execute in any specific order. This API only supports
-    pointer-to-pointer copies; for copies involving CUDA arrays use
-    :func:`memcpy_3d_batch_async`.
-
-    Every copy in the batch must be associated with a set of attributes via
-    ``attrs``. Each entry in ``attrs`` can apply to more than one copy; the
-    ``attrs_idxs`` array gives the index of the first copy each attribute entry
-    applies to. The first entry in ``attrs_idxs`` must always be 0, entries
-    must be strictly increasing, and ``len(attrs)`` must be <= ``len(dsts)``.
-
-    ``dsts``, ``srcs``, and ``sizes`` must all have the same length; ``count``
-    is inferred from that length.  ``attrs`` and ``attrs_idxs`` must both be
-    ``None`` or both be provided with the same length; ``numAttrs`` is inferred
-    from that length.
-
-    Args:
-        dsts: Buffer of destination pointers (e.g. numpy ``uint64`` array).
-        srcs: Buffer of source pointers (e.g. numpy ``uint64`` array).
-        sizes: Buffer of copy sizes in bytes (e.g. numpy ``uint64`` array).
-        attrs: Buffer of :class:`MemCpyAttributes` values, or ``None``.
-        attrs_idxs: Buffer of per-attribute copy indices parallel to ``attrs``,
-            or ``None`` if ``attrs`` is ``None``.
-        stream (intptr_t): Stream on which to perform the copies.
-
-    .. seealso:: `cudaMemcpyBatchAsync`
-    """
-    if (attrs is None) != (attrs_idxs is None):
-        raise ValueError("attrs and attrs_idxs must both be None or both be provided")
-    cdef size_t count, num_attrs = 0
-    cdef Py_buffer _dsts_view_, _srcs_view_, _sizes_view_
-    cdef Py_buffer _attrs_view_, _attrs_idxs_view_
-    cdef bint _attrs_acq_ = False, _attrs_idxs_acq_ = False
-    cdef void* _attrs_ptr_ = NULL
-    cdef void* _attrs_idxs_ptr_ = NULL
-    cdef cudaError_t status
-    acquire_contiguous_buffer(dsts, &_dsts_view_)
-    try:
-        acquire_contiguous_buffer(srcs, &_srcs_view_)
-        try:
-            acquire_contiguous_buffer(sizes, &_sizes_view_)
-            try:
-                if attrs is not None:
-                    acquire_contiguous_buffer(attrs, &_attrs_view_)
-                    _attrs_acq_ = True
-                    _attrs_ptr_ = _attrs_view_.buf
-                if attrs_idxs is not None:
-                    acquire_contiguous_buffer(attrs_idxs, &_attrs_idxs_view_)
-                    _attrs_idxs_acq_ = True
-                    _attrs_idxs_ptr_ = _attrs_idxs_view_.buf
-                count = _buffer_item_count(&_dsts_view_, sizeof(void*), "dsts")
-                if (
-                    _buffer_item_count(&_srcs_view_, sizeof(void*), "srcs") != <Py_ssize_t>count
-                    or _buffer_item_count(&_sizes_view_, sizeof(size_t), "sizes") != <Py_ssize_t>count
-                ):
-                    raise ValueError("dsts, srcs, and sizes must hold the same number of items")
-                if attrs is not None:
-                    num_attrs = _buffer_item_count(&_attrs_view_, sizeof(cudaMemcpyAttributes), "attrs", True)
-                    if _buffer_item_count(&_attrs_idxs_view_, sizeof(size_t), "attrs_idxs") != <Py_ssize_t>num_attrs:
-                        raise ValueError("attrs and attrs_idxs must hold the same number of items")
-                with nogil:
-                    status = cudaMemcpyBatchAsync(
-                        <const void**>_dsts_view_.buf,
-                        <const void**>_srcs_view_.buf,
-                        <const size_t*>_sizes_view_.buf,
-                        count,
-                        <cudaMemcpyAttributes*>_attrs_ptr_,
-                        <size_t*>_attrs_idxs_ptr_,
-                        num_attrs,
-                        <cudaStream_t>stream,
-                    )
-                check_status(status)
-            finally:
-                PyBuffer_Release(&_sizes_view_)
-                if _attrs_acq_:
-                    PyBuffer_Release(&_attrs_view_)
-                if _attrs_idxs_acq_:
-                    PyBuffer_Release(&_attrs_idxs_view_)
-        finally:
-            PyBuffer_Release(&_srcs_view_)
-    finally:
-        PyBuffer_Release(&_dsts_view_)
-
-
-cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags) except? 0:
+cpdef object logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags):
     """Dump the runtime's error log buffer to a file.
 
     Args:
@@ -22365,7 +22286,9 @@ cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int 
         flags (unsigned int): Reserved, must be zero.
 
     Returns:
-        int: The updated iterator, which can be passed to the next call to continue from there.
+        int | None: The updated iterator, which can be passed to the next call to continue from
+            there, if ``iterator`` was given. ``None`` if ``iterator`` was ``None``, because the whole
+            buffer was dumped and there is nothing to continue from.
 
     .. seealso:: `cudaLogsDumpToFile`
     """
@@ -22379,6 +22302,8 @@ cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int 
     with nogil:
         status = cudaLogsDumpToFile(it_ptr, c_path, flags)
     check_status(status)
+    if it_ptr == NULL:
+        return None
     return it
 
 
@@ -23046,6 +22971,338 @@ cpdef object mem_pool_export_to_shareable_handle(intptr_t mem_pool, int handle_t
         return slot.u
     return MemFabricHandle.from_ptr(<intptr_t>&slot.mem_fabric)
 
+
+
+cpdef object mem_get_location_info(intptr_t dev_ptr, size_t size, size_t summary_granularity, size_t sampling_granularity):
+    """Gets location information for a memory address range.
+
+    Retrieves memory location information for the specified address range starting
+    at ``ptr`` with size ``size``. The API determines the most common location by
+    sampling memory at intervals defined by ``sampling_granularity`` within the
+    whole interval.
+    The location information is returned in the ``location_out`` array, with one
+    entry per summary region. The total number of locations returned will be
+    ceil(size/summary_granularity). The user is expected to allocate the
+    ``location_out`` array with sufficient memory.
+    For example, with an address range of 1GB, a ``summary_granularity`` of 128MB,
+    and a ``sampling_granularity`` of 2MB, the function will:.
+
+    - Divide the 1GB range into 8 summary regions of 128MB each.
+    - Within each 128MB region, sample every 2MB to determine the most common
+      location. If there is a tie a random winner is chosen.
+    - Populate the ``location_out`` array with 8 entries, one for each 128MB region
+      ``summary_granularity`` should be less than or equal to ``size`` and greater
+      than 0. ``sampling_granularity`` should be less than or equal to
+      ``summary_granularity``. If the ``sampling_granularity`` is set to 0 it is
+      set to a system dependent default value. In all other cases, the call returns
+      ``cudaErrorInvalidValue``.
+
+    When the memory is not resident on any processor, the call returns
+    ``cudaSuccess`` and the returned location type for that interval is
+    ``cudaMemLocationTypeNone``.
+    The memory range must refer to one of the following:.
+
+    - Managed memory allocated via ``cudaMallocManaged``, via
+      ``cudaMallocFromPoolAsync`` from a managed memory pool or declared via
+      managed variables.
+    - System-allocated pageable memory that is not registered via
+      ``cudaHostRegister``. If the memory range does not refer to one of the above,
+      the call returns ``cudaErrorInvalidValue``.
+
+    All devices on the system must have non-zero value for the device attribute
+    ``cudaDevAttrConcurrentManagedAccess``. If not, this call returns
+    ``cudaErrorNotSupported``.
+
+    Args:
+        dev_ptr (intptr_t): Starting address of the memory range to query.
+        size (size_t): Size in bytes of the memory range to query.
+        summary_granularity (size_t): Granularity in bytes at which to
+            summarize location information.
+        sampling_granularity (size_t): Granularity in bytes at which to
+            sample memory within each summary region.
+
+    Raises :class:`ValueError` if ``size`` or ``summary_granularity`` is 0, if
+    ``summary_granularity`` is greater than ``size``, or if ``sampling_granularity``
+    is greater than ``summary_granularity``. A ``sampling_granularity`` of 0 is valid.
+
+    Returns:
+        MemLocation: Array of ``ceil(size / summary_granularity)`` entries,
+            one per summary region.
+
+    .. seealso:: `cudaMemGetLocationInfo`
+    """
+    cdef size_t count
+    cdef MemLocation location_out_py
+    cdef cudaMemLocation *location_out
+    cdef cudaError_t status
+    if size == 0 or summary_granularity == 0:
+        raise ValueError("size and summary_granularity must be greater than 0")
+    # Checked before the result is allocated, which has one entry per summary region, so that an invalid
+    # granularity does not try to allocate (up to size entries) before the runtime would reject it.
+    if summary_granularity > size:
+        raise ValueError("summary_granularity must be less than or equal to size")
+    if sampling_granularity > summary_granularity:
+        raise ValueError("sampling_granularity must be less than or equal to summary_granularity")
+    # The runtime writes one entry per summary region, ceil(size / summary_granularity), so the
+    # array is allocated to that length (computed so that it can't overflow).
+    count = size // summary_granularity
+    if size % summary_granularity != 0:
+        count += 1
+    location_out_py = MemLocation(count)
+    location_out = <cudaMemLocation *><intptr_t>(location_out_py._get_ptr())
+    with nogil:
+        status = cudaMemGetLocationInfo(<void*>dev_ptr, size, summary_granularity, sampling_granularity, location_out)
+    check_status(status)
+    return location_out_py
+
+
+cdef class _OptionArrays:
+    """Options and their values, converted for a call to CUDA that reads them, and writes outputs into the values.
+
+    The call gets the converted copies, so the sequences that were passed in are not modified, and the count is the
+    size of the converted copies, so it always matches the pointers, even if a sequence is changed by another thread.
+    The outputs of the options are read back with `values_list` after the call.
+    """
+    cdef nullable_unique_ptr[vector[int]] _options
+    cdef nullable_unique_ptr[vector[void*]] _values
+    cdef unsigned int count
+
+    def __cinit__(self, options, option_values, str options_name, str values_name,
+                  bint options_needed_for_values=False):
+        cdef Py_ssize_t num_options = 0
+        cdef Py_ssize_t num_values = 0
+        cdef Py_ssize_t num
+        for name, value in ((options_name, options), (values_name, option_values)):
+            if isinstance(value, int):
+                raise TypeError(
+                    f"{name} must be a sequence of the elements or None, not an address, since its length is needed"
+                )
+        if options_needed_for_values and options is None and option_values is not None:
+            raise ValueError(f"{options_name} cannot be None when {values_name} is given")
+        get_resource_ptr[int](self._options, options, <int*>NULL)
+        get_resource_ptrs[void](self._values, option_values, <void*>NULL)
+        if self._options.get() != NULL:
+            num_options = <Py_ssize_t>self._options.get().size()
+        if self._values.get() != NULL:
+            num_values = <Py_ssize_t>self._values.get().size()
+        if self._options.get() != NULL and self._values.get() != NULL and num_options != num_values:
+            raise ValueError(
+                f"{values_name} must have the same length as {options_name}, which has {num_options} "
+                f"elements, got {num_values}"
+            )
+        num = num_options
+        if self._options.get() == NULL:
+            num = num_values
+        if num > <Py_ssize_t>0xFFFFFFFF:
+            raise OverflowError(f"The number of options, {num}, does not fit in an unsigned int")
+        self.count = <unsigned int>num
+
+    cdef void* options_data(self):
+        return self._options.data()
+
+    cdef void* values_data(self):
+        return self._values.data()
+
+    cdef object values_list(self):
+        """The values after the call, as integers, or None if there are no values."""
+        cdef Py_ssize_t i
+        if self._values.get() == NULL:
+            return None
+        return [<intptr_t>self._values.get()[0][i] for i in range(<Py_ssize_t>self._values.get().size())]
+
+
+cdef int _acquire_input(obj, Py_buffer* view, const void** ptr) except -1:
+    """Get the pointer to an input that is None (NULL), an address, or a buffer.
+
+    Returns 1 if a buffer was acquired, which the caller must release with `PyBuffer_Release`.
+    """
+    ptr[0] = NULL
+    if obj is None:
+        return 0
+    if isinstance(obj, int):
+        ptr[0] = <const void*><intptr_t>obj
+        return 0
+    acquire_contiguous_buffer(obj, view)
+    ptr[0] = view.buf
+    return 1
+
+
+cdef tuple _library_load(bint from_file, const void* data, jit_options, jit_options_values, library_options,
+                         library_option_values):
+    """The part of `library_load_data` and `library_load_from_file` that is the same.
+
+    ``data`` is the code (for ``from_file`` false) or the NUL-terminated file name (for ``from_file`` true).
+    """
+    cdef _OptionArrays jit = _OptionArrays(jit_options, jit_options_values, "jit_options", "jit_options_values")
+    cdef _OptionArrays lib = _OptionArrays(
+        library_options, library_option_values, "library_options", "library_option_values",
+        options_needed_for_values=True)
+    cdef void* jit_options_data = jit.options_data()
+    cdef void* jit_values_data = jit.values_data()
+    cdef void* lib_options_data = lib.options_data()
+    cdef void* lib_values_data = lib.values_data()
+    cdef unsigned int num_jit_options = jit.count
+    cdef unsigned int num_library_options = lib.count
+    cdef cudaLibrary_t library
+    cdef cudaError_t status
+    if from_file:
+        with nogil:
+            status = cudaLibraryLoadFromFile(
+                &library, <const char*>data, <cudaJitOption*>jit_options_data, <void**>jit_values_data,
+                num_jit_options, <cudaLibraryOption*>lib_options_data, <void**>lib_values_data, num_library_options)
+    else:
+        with nogil:
+            status = cudaLibraryLoadData(
+                &library, data, <cudaJitOption*>jit_options_data, <void**>jit_values_data,
+                num_jit_options, <cudaLibraryOption*>lib_options_data, <void**>lib_values_data, num_library_options)
+    check_status(status)
+    return (<intptr_t>library, jit.values_list())
+
+
+cpdef tuple library_load_data(code, jit_options, jit_options_values, library_options, library_option_values):
+    """Load a library with specified code and options.
+
+    Takes a pointer ``code`` and loads the corresponding library ``library`` based
+    on the application defined library loading mode:.
+
+    - If module loading is set to EAGER, via the environment variables described in
+      "Module loading", ``library`` is loaded eagerly into all contexts at the time
+      of the call and future contexts at the time of creation until the library is
+      unloaded with :func:`library_unload`.
+    - If the environment variables are set to LAZY, ``library`` is not immediately
+      loaded onto all existent contexts and will only be loaded when a function is
+      needed for that context, such as a kernel launch.
+
+    These environment variables are described in the CUDA programming guide under
+    the "CUDA environment variables" section.
+    The ``code`` may be a ``cubin`` or ``fatbin`` as output by nvcc, or a
+    NULL-terminated ``PTX``, either as output by nvcc or hand-written, or ``Tile``
+    IR data. A fatbin should also contain relocatable code when doing separate
+    compilation.
+    Please also see the documentation for nvrtc
+    (https://docs.nvidia.com/cuda/nvrtc/index.html), nvjitlink
+    (https://docs.nvidia.com/cuda/nvjitlink/index.html), and nvfatbin
+    (https://docs.nvidia.com/cuda/nvfatbin/index.html) for more information on
+    generating loadable code at runtime.
+    Options are passed as an array via ``jit_options`` and any corresponding
+    parameters are passed in ``jit_options_values``. The number of total JIT options
+    is supplied via ``len(jit_options)``. Any outputs are returned as the second
+    element of the returned tuple.
+    Library load options are passed as an array via ``library_options`` and any
+    corresponding parameters are passed in ``library_option_values``. The number of
+    total library load options is supplied via ``len(library_options)``.
+
+    Args:
+        code (bytes): Code to load.
+        jit_options (object): Options for JIT. It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        jit_options_values (object): Option values for JIT. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
+        library_option_values (object): Option values for loading. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+
+        - intptr_t: Returned library.
+        - list | None: The values of ``jit_options_values`` after the call, as integers, which is where
+          the driver writes the outputs of the options. ``None`` if ``jit_options_values`` is ``None``. The
+          sequence that is passed in is not modified.
+
+    .. note::
+        CUDA writes the outputs of the JIT options (for example, the sizes of the log buffers) into the option
+        values. It is passed a converted copy, so the sequence that is passed in is not modified, and the values
+        after the call are returned as the second element of the returned tuple. They are a list of integers, or
+        ``None`` if no option values were passed.
+    .. seealso:: `cudaLibraryLoadData`
+    """
+    cdef Py_buffer code_view
+    cdef const void* code_ptr
+    cdef bint acquired = _acquire_input(code, &code_view, &code_ptr)
+    try:
+        return _library_load(False, code_ptr, jit_options, jit_options_values, library_options, library_option_values)
+    finally:
+        if acquired:
+            PyBuffer_Release(&code_view)
+
+
+cpdef tuple library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values):
+    """Load a library with specified file and options.
+
+    Takes a pointer ``code`` and loads the corresponding library ``library`` based
+    on the application defined library loading mode:.
+
+    - If module loading is set to EAGER, via the environment variables described in
+      "Module loading", ``library`` is loaded eagerly into all contexts at the time
+      of the call and future contexts at the time of creation until the library is
+      unloaded with :func:`library_unload`.
+    - If the environment variables are set to LAZY, ``library`` is not immediately
+      loaded onto all existent contexts and will only be loaded when a function is
+      needed for that context, such as a kernel launch.
+
+    These environment variables are described in the CUDA programming guide under
+    the "CUDA environment variables" section.
+    The file should be a ``cubin`` file as output by nvcc, or a ``PTX`` file either
+    as output by nvcc or handwritten, or a ``fatbin`` file as output by nvcc or
+    hand-written, or ``Tile`` IR file. A fatbin should also contain relocatable
+    code when doing separate compilation.
+    Please also see the documentation for nvrtc
+    (https://docs.nvidia.com/cuda/nvrtc/index.html), nvjitlink
+    (https://docs.nvidia.com/cuda/nvjitlink/index.html), and nvfatbin
+    (https://docs.nvidia.com/cuda/nvfatbin/index.html) for more information on
+    generating loadable code at runtime.
+    Options are passed as an array via ``jit_options`` and any corresponding
+    parameters are passed in ``jit_options_values``. The number of total options is
+    supplied via ``len(jit_options)``. Any outputs are returned as the second
+    element of the returned tuple.
+    Library load options are passed as an array via ``library_options`` and any
+    corresponding parameters are passed in ``library_option_values``. The number of
+    total library load options is supplied via ``len(library_options)``.
+
+    Args:
+        file_name (bytes): File to load from. It must be a ``bytes`` object, or ``None`` for NULL.
+        jit_options (object): Options for JIT. It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        jit_options_values (object): Option values for JIT. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
+        library_option_values (object): Option values for loading. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+
+        - intptr_t: Returned library.
+        - list | None: The values of ``jit_options_values`` after the call, as integers, which is where
+          the driver writes the outputs of the options. ``None`` if ``jit_options_values`` is ``None``. The
+          sequence that is passed in is not modified.
+
+    .. note::
+        CUDA writes the outputs of the JIT options (for example, the sizes of the log buffers) into the option
+        values. It is passed a converted copy, so the sequence that is passed in is not modified, and the values
+        after the call are returned as the second element of the returned tuple. They are a list of integers, or
+        ``None`` if no option values were passed.
+    .. seealso:: `cudaLibraryLoadFromFile`
+    """
+    cdef const char* file_name_ptr = NULL
+    if file_name is not None:
+        if not isinstance(file_name, bytes):
+            raise TypeError("file_name must be bytes or None")
+        file_name_ptr = <bytes>file_name
+    return _library_load(True, file_name_ptr, jit_options, jit_options_values, library_options, library_option_values)
 
 
 cpdef device_reset():
@@ -24699,14 +24956,12 @@ cpdef stream_begin_capture_to_graph(intptr_t stream, intptr_t graph, dependencie
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(cudaGraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -24826,14 +25081,12 @@ cpdef stream_update_capture_dependencies(intptr_t stream, dependencies, dependen
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(cudaGraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -26252,7 +26505,7 @@ cpdef host_register(ptr, size_t size, unsigned int flags):
 
     .. seealso:: `cudaHostRegister`
     """
-    cdef _cyb_BufferGuard _ptr_guard_ = _cyb_BufferGuard(ptr, 0, False, False, True)
+    cdef _cyb_BufferGuard _ptr_guard_ = _cyb_BufferGuard(ptr, size, True, False, True)
     cdef void* _ptr_ = _ptr_guard_.ptr
     with nogil:
         __status__ = cudaHostRegister(<void*>_ptr_, size, flags)
@@ -26981,9 +27234,9 @@ cpdef memcpy(dst, src, size_t count, int kind):
 
     .. seealso:: `cudaMemcpy`
     """
-    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, count, True, False, True)
     cdef void* _dst_ = _dst_guard_.ptr
-    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, count, True, True, True)
     cdef void* _src_ = _src_guard_.ptr
     with nogil:
         __status__ = cudaMemcpy(<void*>_dst_, <const void*>_src_, count, <cudaMemcpyKind>kind)
@@ -27198,9 +27451,9 @@ cpdef memcpy_async(dst, src, size_t count, int kind, intptr_t stream):
 
     .. seealso:: `cudaMemcpyAsync`
     """
-    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, count, True, False, True)
     cdef void* _dst_ = _dst_guard_.ptr
-    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, count, True, True, True)
     cdef void* _src_ = _src_guard_.ptr
     with nogil:
         __status__ = cudaMemcpyAsync(<void*>_dst_, <const void*>_src_, count, <cudaMemcpyKind>kind, <cudaStream_t>stream)
@@ -27230,6 +27483,177 @@ cpdef memcpy_peer_async(intptr_t dst, int dst_device, intptr_t src, int src_devi
     """
     with nogil:
         __status__ = cudaMemcpyPeerAsync(<void*>dst, dst_device, <const void*>src, src_device, count, <cudaStream_t>stream)
+    check_status(__status__)
+
+
+cpdef memcpy_batch_async(dsts, srcs, sizes, attrs, attrs_idxs, intptr_t stream):
+    """Performs a batch of memory copies asynchronously.
+
+    Performs a batch of memory copies. The batch as a whole executes in stream
+    order but copies within a batch are not guaranteed to execute in any specific
+    order. This API only supports pointer-to-pointer copies. For copies involving
+    CUDA arrays, please see ``cudaMemcpy3DBatchAsync``.
+    Performs memory copies from source buffers specified in ``srcs`` to destination
+    buffers specified in ``dsts``. The size of each copy is specified in ``sizes``.
+    All three arrays must be of the same length as specified by ``len(dsts)``.
+    Since there are no ordering guarantees for copies within a batch, specifying
+    any dependent copies within a batch will result in undefined behavior.
+    Every copy in the batch has to be associated with a set of attributes specified
+    in the ``attrs`` array. Each entry in this array can apply to more than one
+    copy. This can be done by specifying in the ``attrs_idxs`` array, the index of
+    the first copy that the corresponding entry in the ``attrs`` array applies to.
+    Both ``attrs`` and ``attrs_idxs`` must be of the same length as specified by
+    ``len(attrs)``. For example, if a batch has 10 copies listed in dst/src/sizes,
+    the first 6 of which have one set of attributes and the remaining 4 another,
+    then ``len(attrs)`` will be 2, ``attrs_idxs`` will be {0, 6} and ``attrs`` will
+    contains the two sets of attributes. Note that the first entry in
+    ``attrs_idxs`` must always be 0. Also, each entry must be greater than the
+    previous entry and the last entry should be less than ``len(dsts)``.
+    Furthermore, ``len(attrs)`` must be lesser than or equal to ``len(dsts)``.
+    The ``cudaMemcpyAttributes.srcAccessOrder`` indicates the source access
+    ordering to be observed for copies associated with the attribute. If the source
+    access order is set to ``cudaMemcpySrcAccessOrderStream``, then the source will
+    be accessed in stream order. If the source access order is set to
+    ``cudaMemcpySrcAccessOrderDuringApiCall`` then it indicates that access to the
+    source pointer can be out of stream order and all accesses must be complete
+    before the API call returns. This flag is suited for ephemeral sources (ex.,
+    stack variables) when it's known that no prior operations in the stream can be
+    accessing the memory and also that the lifetime of the memory is limited to the
+    scope that the source variable was declared in. Specifying this flag allows the
+    driver to optimize the copy and removes the need for the user to synchronize
+    the stream after the API call. If the source access order is set to
+    ``cudaMemcpySrcAccessOrderAny`` then it indicates that access to the source
+    pointer can be out of stream order and the accesses can happen even after the
+    API call returns. This flag is suited for host pointers allocated outside CUDA
+    (ex., via malloc) when it's known that no prior operations in the stream can be
+    accessing the memory. Specifying this flag allows the driver to optimize the
+    copy on certain platforms. Each memcpy operation in the batch must have a valid
+    ``cudaMemcpyAttributes`` corresponding to it including the appropriate
+    srcAccessOrder setting, otherwise the API will return
+    ``cudaErrorInvalidValue``.
+    The ``cudaMemcpyAttributes.srcLocHint`` and ``cudaMemcpyAttributes.dstLocHint``
+    allows applications to specify hint locations for operands of a copy when the
+    operand doesn't have a fixed location. That is, these hints are only applicable
+    for managed memory pointers on devices where
+    ``cudaDevAttrConcurrentManagedAccess`` is true or system-allocated pageable
+    memory on devices where ``cudaDevAttrPageableMemoryAccess`` is true. For other
+    cases, these hints are ignored.
+    The ``cudaMemcpyAttributes.flags`` field can be used to specify certain flags
+    for copies. Setting the ``cudaMemcpyFlagPreferOverlapWithCompute`` flag
+    indicates that the associated copies should preferably overlap with any compute
+    work. Note that this flag is a hint and can be ignored depending on the
+    platform and other parameters of the copy.
+
+    Args:
+        dsts (object): Array of destination pointers. It must be:
+
+            - a Python sequence of :class:`int`\s (as pointer addresses), or
+            - ``None`` for NULL.
+        srcs (object): Array of memcpy source pointers. It must be:
+
+            - a Python sequence of :class:`int`\s (as pointer addresses), or
+            - ``None`` for NULL.
+        sizes (object): Array of sizes for memcpy operations. It must be:
+
+            - a Python sequence of ``size_t``, or
+            - ``None`` for NULL.
+        attrs (MemCpyAttributes): Array of memcpy attributes. It must be:
+
+            - a :class:`MemCpyAttributes`, or
+            - ``None`` for NULL.
+        attrs_idxs (object): Array of indices to specify which copies each
+            entry in the ``attrs`` array applies to. The attributes
+            specified in attrs[k] will be applied to copies starting from
+            attrs_idxs[k] through attrs_idxs[k+1] - 1. Also
+            attrs[``len(attrs)``-1] will apply to copies starting from
+            attrs_idxs[``len(attrs)``-1] through ``len(dsts)`` - 1. It must be:
+
+            - a Python sequence of ``size_t``, or
+            - ``None`` for NULL.
+        stream (intptr_t): The stream to enqueue the operations in. Must
+            not be legacy NULL stream.
+
+    .. seealso:: `cudaMemcpyBatchAsync`
+
+    .. note::
+       CUDA requires an attribute set for every copy of a non-empty batch, so ``attrs`` and ``attrs_idxs`` must
+       be given whenever ``dsts`` is not empty (for example one ``MemCpyAttributes`` and ``[0]`` to apply it to
+       all the copies). ``None`` for both is only valid for an empty batch; otherwise CUDA raises
+       ``InvalidValueError``.
+    """
+    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _dsts_
+    if isinstance(dsts, int):
+        raise TypeError(
+            "dsts must be a sequence of the elements or None, not an address, since its length is needed"
+        )
+    cdef Py_ssize_t _dsts_len_ = 0
+    _cyb_get_resource_ptrs[void](_dsts_, dsts, <void*>NULL)
+    if _dsts_.get() != NULL:
+        _dsts_len_ = <Py_ssize_t>_dsts_.get().size()
+    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _srcs_
+    if isinstance(srcs, int):
+        raise TypeError(
+            "srcs must be a sequence of the elements or None, not an address, since its length is needed"
+        )
+    cdef Py_ssize_t _srcs_len_ = 0
+    _cyb_get_resource_ptrs[void](_srcs_, srcs, <void*>NULL)
+    if _srcs_.get() != NULL:
+        _srcs_len_ = <Py_ssize_t>_srcs_.get().size()
+    cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _sizes_
+    if isinstance(sizes, int):
+        raise TypeError(
+            "sizes must be a sequence of the elements or None, not an address, since its length is needed"
+        )
+    cdef Py_ssize_t _sizes_len_ = 0
+    _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
+    if _sizes_.get() != NULL:
+        _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
+    if attrs is not None:
+        (<MemCpyAttributes?>attrs)
+        int(attrs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _attrs_guard_ = _cyb_BufferGuard(attrs, 0, False, True, False)
+    cdef intptr_t _attrs_ptr_ = <intptr_t>_attrs_guard_.ptr
+    cdef Py_ssize_t _attrs_len_ = _attrs_guard_.nbytes // sizeof(cudaMemcpyAttributes)
+    cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _attrs_idxs_
+    if isinstance(attrs_idxs, int):
+        raise TypeError(
+            "attrs_idxs must be a sequence of the elements or None, not an address, since its length is needed"
+        )
+    cdef Py_ssize_t _attrs_idxs_len_ = 0
+    _cyb_get_resource_ptr[size_t](_attrs_idxs_, attrs_idxs, <size_t*>NULL)
+    if _attrs_idxs_.get() != NULL:
+        _attrs_idxs_len_ = <Py_ssize_t>_attrs_idxs_.get().size()
+    cdef Py_ssize_t _count_length_ = 0
+    cdef bint _count_is_set_ = False
+    if dsts is not None:
+        _count_length_ = _cyb_check_same_length(_count_is_set_, _count_length_, _dsts_len_, "dsts", "dsts, srcs, sizes")
+        _count_is_set_ = True
+    if srcs is not None:
+        _count_length_ = _cyb_check_same_length(_count_is_set_, _count_length_, _srcs_len_, "srcs", "dsts, srcs, sizes")
+        _count_is_set_ = True
+    if sizes is not None:
+        _count_length_ = _cyb_check_same_length(_count_is_set_, _count_length_, _sizes_len_, "sizes", "dsts, srcs, sizes")
+        _count_is_set_ = True
+    cdef size_t count = <size_t>_count_length_
+    if <Py_ssize_t>count != _count_length_:
+        raise OverflowError(
+            f"The length of (dsts, srcs, sizes), {_count_length_}, does not fit in 'count' (a size_t)"
+        )
+    cdef Py_ssize_t _num_attrs_length_ = 0
+    cdef bint _num_attrs_is_set_ = False
+    if attrs is not None:
+        _num_attrs_length_ = _cyb_check_same_length(_num_attrs_is_set_, _num_attrs_length_, _attrs_len_, "attrs", "attrs, attrs_idxs")
+        _num_attrs_is_set_ = True
+    if attrs_idxs is not None:
+        _num_attrs_length_ = _cyb_check_same_length(_num_attrs_is_set_, _num_attrs_length_, _attrs_idxs_len_, "attrs_idxs", "attrs, attrs_idxs")
+        _num_attrs_is_set_ = True
+    cdef size_t num_attrs = <size_t>_num_attrs_length_
+    if <Py_ssize_t>num_attrs != _num_attrs_length_:
+        raise OverflowError(
+            f"The length of (attrs, attrs_idxs), {_num_attrs_length_}, does not fit in 'numAttrs' (a size_t)"
+        )
+    with nogil:
+        __status__ = cudaMemcpyBatchAsync(<const void**>(_dsts_.data()), <const void**>(_srcs_.data()), <const size_t*>(_sizes_.data()), count, <cudaMemcpyAttributes*>_attrs_ptr_, <size_t*>(_attrs_idxs_.data()), num_attrs, <cudaStream_t>stream)
     check_status(__status__)
 
 
@@ -27312,14 +27736,12 @@ cpdef memcpy_3d_batch_async(op_list, unsigned long long flags, intptr_t stream):
 
     .. seealso:: `cudaMemcpy3DBatchAsync`
     """
-    cdef intptr_t _op_list_ptr_ = 0
-    cdef Py_ssize_t _op_list_len_ = 0
-    if op_list is None:
-        pass
-    else:
+    if op_list is not None:
         (<MemCpy3dBatchOp?>op_list)
-        _op_list_ptr_ = int(op_list)
-        _op_list_len_ = len(op_list)
+        int(op_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _op_list_guard_ = _cyb_BufferGuard(op_list, 0, False, True, False)
+    cdef intptr_t _op_list_ptr_ = <intptr_t>_op_list_guard_.ptr
+    cdef Py_ssize_t _op_list_len_ = _op_list_guard_.nbytes // sizeof(cudaMemcpy3DBatchOp)
     cdef Py_ssize_t _num_ops_length_ = 0
     cdef bint _num_ops_is_set_ = False
     if op_list is not None:
@@ -27909,7 +28331,7 @@ cpdef memcpy_to_array(intptr_t dst, size_t w_offset, size_t h_offset, src, size_
 
     .. seealso:: `cudaMemcpyToArray`
     """
-    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, count, True, True, True)
     cdef void* _src_ = _src_guard_.ptr
     with nogil:
         __status__ = cudaMemcpyToArray(<cudaArray_t>dst, w_offset, h_offset, <const void*>_src_, count, <cudaMemcpyKind>kind)
@@ -27940,7 +28362,7 @@ cpdef memcpy_from_array(dst, intptr_t src, size_t w_offset, size_t h_offset, siz
 
     .. seealso:: `cudaMemcpyFromArray`
     """
-    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, count, True, False, True)
     cdef void* _dst_ = _dst_guard_.ptr
     with nogil:
         __status__ = cudaMemcpyFromArray(<void*>_dst_, <cudaArray_const_t>src, w_offset, h_offset, count, <cudaMemcpyKind>kind)
@@ -28012,7 +28434,7 @@ cpdef memcpy_to_array_async(intptr_t dst, size_t w_offset, size_t h_offset, src,
 
     .. seealso:: `cudaMemcpyToArrayAsync`
     """
-    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, count, True, True, True)
     cdef void* _src_ = _src_guard_.ptr
     with nogil:
         __status__ = cudaMemcpyToArrayAsync(<cudaArray_t>dst, w_offset, h_offset, <const void*>_src_, count, <cudaMemcpyKind>kind, <cudaStream_t>stream)
@@ -28049,7 +28471,7 @@ cpdef memcpy_from_array_async(dst, intptr_t src, size_t w_offset, size_t h_offse
 
     .. seealso:: `cudaMemcpyFromArrayAsync`
     """
-    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, count, True, False, True)
     cdef void* _dst_ = _dst_guard_.ptr
     with nogil:
         __status__ = cudaMemcpyFromArrayAsync(<void*>_dst_, <cudaArray_const_t>src, w_offset, h_offset, count, <cudaMemcpyKind>kind, <cudaStream_t>stream)
@@ -28158,14 +28580,12 @@ cpdef mem_pool_set_access(intptr_t mem_pool, desc_list):
 
     .. seealso:: `cudaMemPoolSetAccess`
     """
-    cdef intptr_t _desc_list_ptr_ = 0
-    cdef Py_ssize_t _desc_list_len_ = 0
-    if desc_list is None:
-        pass
-    else:
+    if desc_list is not None:
         (<MemAccessDesc?>desc_list)
-        _desc_list_ptr_ = int(desc_list)
-        _desc_list_len_ = len(desc_list)
+        int(desc_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _desc_list_guard_ = _cyb_BufferGuard(desc_list, 0, False, True, False)
+    cdef intptr_t _desc_list_ptr_ = <intptr_t>_desc_list_guard_.ptr
+    cdef Py_ssize_t _desc_list_len_ = _desc_list_guard_.nbytes // sizeof(cudaMemAccessDesc)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if desc_list is not None:
@@ -29487,9 +29907,9 @@ cpdef intptr_t graph_add_memcpy_node_1d(intptr_t graph, p_dependencies, dst, src
     _cyb_get_resource_ptrs[void](_p_dependencies_, p_dependencies, <void*>NULL)
     if _p_dependencies_.get() != NULL:
         _p_dependencies_len_ = <Py_ssize_t>_p_dependencies_.get().size()
-    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, count, True, False, True)
     cdef void* _dst_ = _dst_guard_.ptr
-    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, count, True, True, True)
     cdef void* _src_ = _src_guard_.ptr
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
@@ -29577,9 +29997,9 @@ cpdef graph_memcpy_node_set_params_1d(intptr_t node, dst, src, size_t count, int
 
     .. seealso:: `cudaGraphMemcpyNodeSetParams1D`
     """
-    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, count, True, False, True)
     cdef void* _dst_ = _dst_guard_.ptr
-    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, count, True, True, True)
     cdef void* _src_ = _src_guard_.ptr
     with nogil:
         __status__ = cudaGraphMemcpyNodeSetParams1D(<cudaGraphNode_t>node, <void*>_dst_, <const void*>_src_, count, <cudaMemcpyKind>kind)
@@ -30833,14 +31253,12 @@ cpdef graph_add_dependencies(intptr_t graph, from_, to, edge_data):
     _cyb_get_resource_ptrs[void](_to_, to, <void*>NULL)
     if _to_.get() != NULL:
         _to_len_ = <Py_ssize_t>_to_.get().size()
-    cdef intptr_t _edge_data_ptr_ = 0
-    cdef Py_ssize_t _edge_data_len_ = 0
-    if edge_data is None:
-        pass
-    else:
+    if edge_data is not None:
         (<GraphEdgeData?>edge_data)
-        _edge_data_ptr_ = int(edge_data)
-        _edge_data_len_ = len(edge_data)
+        int(edge_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _edge_data_guard_ = _cyb_BufferGuard(edge_data, 0, False, True, False)
+    cdef intptr_t _edge_data_ptr_ = <intptr_t>_edge_data_guard_.ptr
+    cdef Py_ssize_t _edge_data_len_ = _edge_data_guard_.nbytes // sizeof(cudaGraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if from_ is not None:
@@ -30909,14 +31327,12 @@ cpdef graph_remove_dependencies(intptr_t graph, from_, to, edge_data):
     _cyb_get_resource_ptrs[void](_to_, to, <void*>NULL)
     if _to_.get() != NULL:
         _to_len_ = <Py_ssize_t>_to_.get().size()
-    cdef intptr_t _edge_data_ptr_ = 0
-    cdef Py_ssize_t _edge_data_len_ = 0
-    if edge_data is None:
-        pass
-    else:
+    if edge_data is not None:
         (<GraphEdgeData?>edge_data)
-        _edge_data_ptr_ = int(edge_data)
-        _edge_data_len_ = len(edge_data)
+        int(edge_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _edge_data_guard_ = _cyb_BufferGuard(edge_data, 0, False, True, False)
+    cdef intptr_t _edge_data_ptr_ = <intptr_t>_edge_data_guard_.ptr
+    cdef Py_ssize_t _edge_data_len_ = _edge_data_guard_.nbytes // sizeof(cudaGraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if from_ is not None:
@@ -31318,9 +31734,9 @@ cpdef graph_exec_memcpy_node_set_params_1d(intptr_t h_graph_exec, intptr_t node,
 
     .. seealso:: `cudaGraphExecMemcpyNodeSetParams1D`
     """
-    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, count, True, False, True)
     cdef void* _dst_ = _dst_guard_.ptr
-    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, count, True, True, True)
     cdef void* _src_ = _src_guard_.ptr
     with nogil:
         __status__ = cudaGraphExecMemcpyNodeSetParams1D(<cudaGraphExec_t>h_graph_exec, <cudaGraphNode_t>node, <void*>_dst_, <const void*>_src_, count, <cudaMemcpyKind>kind)
@@ -31871,14 +32287,12 @@ cpdef intptr_t graph_add_node(intptr_t graph, p_dependencies, dependency_data, n
     _cyb_get_resource_ptrs[void](_p_dependencies_, p_dependencies, <void*>NULL)
     if _p_dependencies_.get() != NULL:
         _p_dependencies_len_ = <Py_ssize_t>_p_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(cudaGraphEdgeData)
     cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
@@ -32135,116 +32549,6 @@ cpdef tuple get_driver_entry_point_by_version(symbol, unsigned int cuda_version,
         __status__ = cudaGetDriverEntryPointByVersion(<const char*>_symbol_, &func_ptr, cuda_version, flags, &driver_status)
     check_status(__status__)
     return (<intptr_t>func_ptr, <int>driver_status)
-
-
-cpdef intptr_t library_load_data(code, intptr_t jit_options, intptr_t jit_options_values, unsigned int num_jit_options, intptr_t library_options, intptr_t library_option_values, unsigned int num_library_options) except? 0:
-    """Load a library with specified code and options.
-
-    Takes a pointer ``code`` and loads the corresponding library ``library`` based
-    on the application defined library loading mode:.
-
-    - If module loading is set to EAGER, via the environment variables described in
-      "Module loading", ``library`` is loaded eagerly into all contexts at the time
-      of the call and future contexts at the time of creation until the library is
-      unloaded with :func:`library_unload`.
-    - If the environment variables are set to LAZY, ``library`` is not immediately
-      loaded onto all existent contexts and will only be loaded when a function is
-      needed for that context, such as a kernel launch.
-
-    These environment variables are described in the CUDA programming guide under
-    the "CUDA environment variables" section.
-    The ``code`` may be a ``cubin`` or ``fatbin`` as output by nvcc, or a
-    NULL-terminated ``PTX``, either as output by nvcc or hand-written, or ``Tile``
-    IR data. A fatbin should also contain relocatable code when doing separate
-    compilation. Please also see the documentation for nvrtc
-    (https://docs.nvidia.com/cuda/nvrtc/index.html), nvjitlink
-    (https://docs.nvidia.com/cuda/nvjitlink/index.html), and nvfatbin
-    (https://docs.nvidia.com/cuda/nvfatbin/index.html) for more information on
-    generating loadable code at runtime.
-    Options are passed as an array via ``jit_options`` and any corresponding
-    parameters are passed in ``jit_optionsValues``. The number of total JIT options
-    is supplied via ``num_jit_options``. Any outputs will be returned via
-    ``jit_optionsValues``.
-    Library load options are passed as an array via ``library_options`` and any
-    corresponding parameters are passed in ``library_option_values``. The number of
-    total library load options is supplied via ``num_library_options``.
-
-    Args:
-        code (bytes): Code to load.
-        jit_options (intptr_t): Options for JIT.
-        jit_options_values (intptr_t): Option values for JIT.
-        num_jit_options (unsigned int): Number of options.
-        library_options (intptr_t): Options for loading.
-        library_option_values (intptr_t): Option values for loading.
-        num_library_options (unsigned int): Number of options for loading.
-
-    Returns:
-        intptr_t: Returned library.
-
-    .. seealso:: `cudaLibraryLoadData`
-    """
-    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, 0, False, True, True)
-    cdef void* _code_ = _code_guard_.ptr
-    cdef cudaLibrary_t library
-    with nogil:
-        __status__ = cudaLibraryLoadData(&library, <const void*>_code_, <cudaJitOption*>jit_options, <void**>jit_options_values, num_jit_options, <cudaLibraryOption*>library_options, <void**>library_option_values, num_library_options)
-    check_status(__status__)
-    return <intptr_t>library
-
-
-cpdef intptr_t library_load_from_file(file_name, intptr_t jit_options, intptr_t jit_options_values, unsigned int num_jit_options, intptr_t library_options, intptr_t library_option_values, unsigned int num_library_options) except? 0:
-    """Load a library with specified file and options.
-
-    Takes a pointer ``code`` and loads the corresponding library ``library`` based
-    on the application defined library loading mode:.
-
-    - If module loading is set to EAGER, via the environment variables described in
-      "Module loading", ``library`` is loaded eagerly into all contexts at the time
-      of the call and future contexts at the time of creation until the library is
-      unloaded with :func:`library_unload`.
-    - If the environment variables are set to LAZY, ``library`` is not immediately
-      loaded onto all existent contexts and will only be loaded when a function is
-      needed for that context, such as a kernel launch.
-
-    These environment variables are described in the CUDA programming guide under
-    the "CUDA environment variables" section.
-    The file should be a ``cubin`` file as output by nvcc, or a ``PTX`` file either
-    as output by nvcc or handwritten, or a ``fatbin`` file as output by nvcc or
-    hand-written, or ``Tile`` IR file. A fatbin should also contain relocatable
-    code when doing separate compilation. Please also see the documentation for
-    nvrtc (https://docs.nvidia.com/cuda/nvrtc/index.html), nvjitlink
-    (https://docs.nvidia.com/cuda/nvjitlink/index.html), and nvfatbin
-    (https://docs.nvidia.com/cuda/nvfatbin/index.html) for more information on
-    generating loadable code at runtime.
-    Options are passed as an array via ``jit_options`` and any corresponding
-    parameters are passed in ``jit_optionsValues``. The number of total options is
-    supplied via ``num_jit_options``. Any outputs will be returned via
-    ``jit_optionsValues``.
-    Library load options are passed as an array via ``library_options`` and any
-    corresponding parameters are passed in ``library_option_values``. The number of
-    total library load options is supplied via ``num_library_options``.
-
-    Args:
-        file_name (bytes): File to load from.
-        jit_options (intptr_t): Options for JIT.
-        jit_options_values (intptr_t): Option values for JIT.
-        num_jit_options (unsigned int): Number of options.
-        library_options (intptr_t): Options for loading.
-        library_option_values (intptr_t): Option values for loading.
-        num_library_options (unsigned int): Number of options for loading.
-
-    Returns:
-        intptr_t: Returned library.
-
-    .. seealso:: `cudaLibraryLoadFromFile`
-    """
-    cdef _cyb_BufferGuard _file_name_guard_ = _cyb_BufferGuard(file_name, 0, False, True, True)
-    cdef void* _file_name_ = _file_name_guard_.ptr
-    cdef cudaLibrary_t library
-    with nogil:
-        __status__ = cudaLibraryLoadFromFile(&library, <const char*>_file_name_, <cudaJitOption*>jit_options, <void**>jit_options_values, num_jit_options, <cudaLibraryOption*>library_options, <void**>library_option_values, num_library_options)
-    check_status(__status__)
-    return <intptr_t>library
 
 
 cpdef library_unload(intptr_t library):
@@ -33191,7 +33495,7 @@ cpdef tuple stream_get_capture_info(intptr_t stream):
     with nogil:
         __status__ = cudaStreamGetCaptureInfo(<cudaStream_t>stream, &capture_status_out, &id_out, &graph_out, &dependencies_out, &edge_data_out, <size_t*>num_dependencies_out)
     check_status(__status__)
-    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(cudaGraphNode_t)), _cyb_PyBUF_READ), dtype=_numpy.intp)), (_numpy.empty(0, dtype=graph_edge_data_dtype) if num_dependencies_out[0] == 0 or edge_data_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>edge_data_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(cudaGraphEdgeData)), _cyb_PyBUF_READ), dtype=graph_edge_data_dtype)))
+    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(cudaGraphNode_t)), _cyb_PyBUF_READ), dtype=_numpy.intp).copy()), (_numpy.empty(0, dtype=graph_edge_data_dtype) if num_dependencies_out[0] == 0 or edge_data_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>edge_data_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(cudaGraphEdgeData)), _cyb_PyBUF_READ), dtype=graph_edge_data_dtype).copy()))
 
 
 cpdef signal_external_semaphores_async(ext_sem_array, params_array, intptr_t stream):
@@ -33292,14 +33596,12 @@ cpdef signal_external_semaphores_async(ext_sem_array, params_array, intptr_t str
     _cyb_get_resource_ptrs[void](_ext_sem_array_, ext_sem_array, <void*>NULL)
     if _ext_sem_array_.get() != NULL:
         _ext_sem_array_len_ = <Py_ssize_t>_ext_sem_array_.get().size()
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<ExternalSemaphoreSignalParams?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(cudaExternalSemaphoreSignalParams)
     cdef Py_ssize_t _num_ext_sems_length_ = 0
     cdef bint _num_ext_sems_is_set_ = False
     if ext_sem_array is not None:
@@ -33392,14 +33694,12 @@ cpdef wait_external_semaphores_async(ext_sem_array, params_array, intptr_t strea
     _cyb_get_resource_ptrs[void](_ext_sem_array_, ext_sem_array, <void*>NULL)
     if _ext_sem_array_.get() != NULL:
         _ext_sem_array_len_ = <Py_ssize_t>_ext_sem_array_.get().size()
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<ExternalSemaphoreWaitParams?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(cudaExternalSemaphoreWaitParams)
     cdef Py_ssize_t _num_ext_sems_length_ = 0
     cdef bint _num_ext_sems_is_set_ = False
     if ext_sem_array is not None:
@@ -33499,14 +33799,12 @@ cpdef mem_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch_loc_idxs, u
     _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
     if _sizes_.get() != NULL:
         _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
-    cdef intptr_t _prefetch_locs_ptr_ = 0
-    cdef Py_ssize_t _prefetch_locs_len_ = 0
-    if prefetch_locs is None:
-        pass
-    else:
+    if prefetch_locs is not None:
         (<MemLocation?>prefetch_locs)
-        _prefetch_locs_ptr_ = int(prefetch_locs)
-        _prefetch_locs_len_ = len(prefetch_locs)
+        int(prefetch_locs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _prefetch_locs_guard_ = _cyb_BufferGuard(prefetch_locs, 0, False, True, False)
+    cdef intptr_t _prefetch_locs_ptr_ = <intptr_t>_prefetch_locs_guard_.ptr
+    cdef Py_ssize_t _prefetch_locs_len_ = _prefetch_locs_guard_.nbytes // sizeof(cudaMemLocation)
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _prefetch_loc_idxs_
     if isinstance(prefetch_loc_idxs, int):
         raise TypeError(
@@ -33708,14 +34006,12 @@ cpdef mem_discard_and_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch
     _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
     if _sizes_.get() != NULL:
         _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
-    cdef intptr_t _prefetch_locs_ptr_ = 0
-    cdef Py_ssize_t _prefetch_locs_len_ = 0
-    if prefetch_locs is None:
-        pass
-    else:
+    if prefetch_locs is not None:
         (<MemLocation?>prefetch_locs)
-        _prefetch_locs_ptr_ = int(prefetch_locs)
-        _prefetch_locs_len_ = len(prefetch_locs)
+        int(prefetch_locs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _prefetch_locs_guard_ = _cyb_BufferGuard(prefetch_locs, 0, False, True, False)
+    cdef intptr_t _prefetch_locs_ptr_ = <intptr_t>_prefetch_locs_guard_.ptr
+    cdef Py_ssize_t _prefetch_locs_len_ = _prefetch_locs_guard_.nbytes // sizeof(cudaMemLocation)
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _prefetch_loc_idxs_
     if isinstance(prefetch_loc_idxs, int):
         raise TypeError(
@@ -34342,14 +34638,12 @@ cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
     .. seealso:: `cudaDevSmResourceSplit`
     """
     cdef intptr_t _input_ptr_ = 0 if input is None else int(input)
-    cdef intptr_t _group_params_ptr_ = 0
-    cdef Py_ssize_t _group_params_len_ = 0
-    if group_params is None:
-        pass
-    else:
+    if group_params is not None:
         (<DevSmResourceGroupParams?>group_params)
-        _group_params_ptr_ = int(group_params)
-        _group_params_len_ = len(group_params)
+        int(group_params)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _group_params_guard_ = _cyb_BufferGuard(group_params, 0, False, True, False)
+    cdef intptr_t _group_params_ptr_ = <intptr_t>_group_params_guard_.ptr
+    cdef Py_ssize_t _group_params_len_ = _group_params_guard_.nbytes // sizeof(cudaDevSmResourceGroupParams)
     cdef Py_ssize_t _nb_groups_length_ = 0
     cdef bint _nb_groups_is_set_ = False
     if group_params is not None:
@@ -34403,14 +34697,12 @@ cpdef intptr_t dev_resource_generate_desc(resources) except? 0:
 
     .. seealso:: `cudaDevResourceGenerateDesc`
     """
-    cdef intptr_t _resources_ptr_ = 0
-    cdef Py_ssize_t _resources_len_ = 0
-    if resources is None:
-        pass
-    else:
+    if resources is not None:
         (<DevResource?>resources)
-        _resources_ptr_ = int(resources)
-        _resources_len_ = len(resources)
+        int(resources)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _resources_guard_ = _cyb_BufferGuard(resources, 0, False, True, False)
+    cdef intptr_t _resources_ptr_ = <intptr_t>_resources_guard_.ptr
+    cdef Py_ssize_t _resources_len_ = _resources_guard_.nbytes // sizeof(cudaDevResource)
     cdef Py_ssize_t _nb_resources_length_ = 0
     cdef bint _nb_resources_is_set_ = False
     if resources is not None:
@@ -34832,9 +35124,9 @@ cpdef memcpy_with_attributes_async(dst, src, size_t size, attr, intptr_t stream)
 
     .. seealso:: `cudaMemcpyWithAttributesAsync`
     """
-    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_guard_ = _cyb_BufferGuard(dst, size, True, False, True)
     cdef void* _dst_ = _dst_guard_.ptr
-    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_guard_ = _cyb_BufferGuard(src, size, True, True, True)
     cdef void* _src_ = _src_guard_.ptr
     cdef intptr_t _attr_ptr_ = 0 if attr is None else int(attr)
     with nogil:
@@ -34932,64 +35224,4 @@ cpdef stream_begin_recapture_to_graph(intptr_t stream, int mode, intptr_t graph,
     check_status(__status__)
 
 
-cpdef object mem_get_location_info(intptr_t dev_ptr, size_t size, size_t summary_granularity, size_t sampling_granularity):
-    """Gets location information for a memory address range.
-
-    Retrieves memory location information for the specified address range starting
-    at ``ptr`` with size ``size``. The API determines the most common location by
-    sampling memory at intervals defined by ``sampling_granularity`` within the
-    whole interval.
-    The location information is returned in the ``location_out`` array, with one
-    entry per summary region. The total number of locations returned will be
-    ceil(size/summary_granularity). The user is expected to allocate the
-    ``location_out`` array with sufficient memory.
-    For example, with an address range of 1GB, a ``summary_granularity`` of 128MB,
-    and a ``sampling_granularity`` of 2MB, the function will:.
-
-    - Divide the 1GB range into 8 summary regions of 128MB each.
-    - Within each 128MB region, sample every 2MB to determine the most common
-      location. If there is a tie a random winner is chosen.
-    - Populate the ``location_out`` array with 8 entries, one for each 128MB region
-      ``summary_granularity`` should be less than or equal to ``size`` and greater
-      than 0. ``sampling_granularity`` should be less than or equal to
-      ``summary_granularity``. If the ``sampling_granularity`` is set to 0 it is
-      set to a system dependent default value. In all other cases, the call returns
-      ``cudaErrorInvalidValue``.
-
-    When the memory is not resident on any processor, the call returns
-    ``cudaSuccess`` and the returned location type for that interval is
-    ``cudaMemLocationTypeNone``.
-    The memory range must refer to one of the following:.
-
-    - Managed memory allocated via ``cudaMallocManaged``, via
-      ``cudaMallocFromPoolAsync`` from a managed memory pool or declared via
-      managed variables.
-    - System-allocated pageable memory that is not registered via
-      ``cudaHostRegister``. If the memory range does not refer to one of the above,
-      the call returns ``cudaErrorInvalidValue``.
-
-    All devices on the system must have non-zero value for the device attribute
-    ``cudaDevAttrConcurrentManagedAccess``. If not, this call returns
-    ``cudaErrorNotSupported``.
-
-    Args:
-        dev_ptr (intptr_t): Starting address of the memory range to query.
-        size (size_t): Size in bytes of the memory range to query.
-        summary_granularity (size_t): Granularity in bytes at which to
-            summarize location information.
-        sampling_granularity (size_t): Granularity in bytes at which to
-            sample memory within each summary region.
-
-    Returns:
-        cudaMemLocation: Array to store location information, one entry
-            per summary region.
-
-    .. seealso:: `cudaMemGetLocationInfo`
-    """
-    cdef MemLocation location_out_py = MemLocation()
-    cdef cudaMemLocation *location_out = <cudaMemLocation *><intptr_t>(location_out_py._get_ptr())
-    with nogil:
-        __status__ = cudaMemGetLocationInfo(<void*>dev_ptr, size, summary_granularity, sampling_granularity, location_out)
-    check_status(__status__)
-    return location_out_py
 del _cyb_FastEnum

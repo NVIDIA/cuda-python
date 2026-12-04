@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=494c68b1f4b0fe5b232b27b4d09d7810ca08ab6d74354f4c6262f908b159439a
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9efd40fb37497430a4860e7830afb4192a77b7397d444f3ff96277560223fa00
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -219,12 +219,19 @@ cpdef link_destroy(intptr_t state)
 cpdef object mem_get_location_info(uint64_t ptr, size_t size, size_t summary_granularity, size_t sampling_granularity)
 cpdef int thread_exchange_stream_capture_mode(int mode) except? -1
 cpdef list tex_ref_get_border_color(intptr_t h_tex_ref)
-cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags) except? 0
+cpdef object logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags)
+cpdef tuple library_load_data(code, jit_options, jit_options_values, library_options, library_option_values)
+cpdef tuple library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values)
+cpdef tuple module_load_data_ex(image, options, option_values)
+cpdef object link_add_data_v2(intptr_t state, int type, data, name, options, option_values)
+cpdef object link_add_file_v2(intptr_t state, int type, path, options, option_values)
 cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph)
 cpdef object pointer_get_attribute(int attribute, uint64_t ptr)
 cpdef list pointer_get_attributes(attributes, uint64_t ptr)
 cpdef object mem_pool_get_attribute(intptr_t pool, int attr)
+cpdef mem_pool_set_attribute(intptr_t pool, int attr, value)
 cpdef unsigned long long device_get_graph_mem_attribute(int device, int attr) except? 0
+cpdef device_set_graph_mem_attribute(int device, int attr, unsigned long long value)
 cpdef object mem_range_get_attribute(size_t data_size, int attribute, uint64_t dev_ptr, size_t count)
 cpdef list mem_range_get_attributes(data_sizes, attributes, uint64_t dev_ptr, size_t count)
 cpdef object coredump_get_attribute(int attrib)
@@ -290,7 +297,6 @@ cpdef int ctx_get_shared_mem_config() except? -1
 cpdef ctx_set_shared_mem_config(int config)
 cpdef intptr_t module_load(fname) except? 0
 cpdef intptr_t module_load_data(image) except? 0
-cpdef intptr_t module_load_data_ex(image, options, option_values) except? 0
 cpdef intptr_t module_load_fat_binary(fat_cubin) except? 0
 cpdef module_unload(intptr_t hmod)
 cpdef int module_get_loading_mode() except? -1
@@ -298,13 +304,9 @@ cpdef intptr_t module_get_function(intptr_t hmod, name) except? 0
 cpdef unsigned int module_get_function_count(intptr_t mod) except? 0
 cpdef object module_enumerate_functions(intptr_t mod)
 cpdef tuple module_get_global_v2(intptr_t hmod, name)
-cpdef link_add_data_v2(intptr_t state, int type, data, name, options, option_values)
-cpdef link_add_file_v2(intptr_t state, int type, path, options, option_values)
 cpdef bytes link_complete(intptr_t state)
 cpdef intptr_t module_get_tex_ref(intptr_t hmod, name) except? 0
 cpdef intptr_t module_get_surf_ref(intptr_t hmod, name) except? 0
-cpdef intptr_t library_load_data(code, jit_options, jit_options_values, library_options, library_option_values) except? 0
-cpdef intptr_t library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values) except? 0
 cpdef library_unload(intptr_t library)
 cpdef intptr_t library_get_kernel(intptr_t library, name) except? 0
 cpdef unsigned int library_get_kernel_count(intptr_t lib) except? 0
@@ -408,7 +410,6 @@ cpdef uint64_t mem_retain_allocation_handle(intptr_t addr) except? 0
 cpdef mem_free_async(uint64_t dptr, intptr_t h_stream)
 cpdef uint64_t mem_alloc_async(size_t bytesize, intptr_t h_stream) except? 0
 cpdef mem_pool_trim_to(intptr_t pool, size_t min_bytes_to_keep)
-cpdef mem_pool_set_attribute(intptr_t pool, int attr, intptr_t value)
 cpdef mem_pool_set_access(intptr_t pool, map)
 cpdef int mem_pool_get_access(intptr_t mem_pool, location) except? 0
 cpdef intptr_t mem_pool_create(pool_props) except? 0
@@ -533,7 +534,6 @@ cpdef object graph_mem_alloc_node_get_params(intptr_t h_node)
 cpdef intptr_t graph_add_mem_free_node(intptr_t h_graph, dependencies, uint64_t dptr) except? 0
 cpdef uint64_t graph_mem_free_node_get_params(intptr_t h_node) except? 0
 cpdef device_graph_mem_trim(int device)
-cpdef device_set_graph_mem_attribute(int device, int attr, intptr_t value)
 cpdef intptr_t graph_clone(intptr_t original_graph) except? 0
 cpdef intptr_t graph_node_find_in_clone(intptr_t h_original_node, intptr_t h_cloned_graph) except? 0
 cpdef int graph_node_get_type(intptr_t h_node) except? -1
