@@ -53,12 +53,11 @@ def commit_version(source: Path, component: str, bindings_package: dict[str, obj
         raise ValueError(f"release source HEAD {sha} does not match commit-ref {commit_ref}")
     # No setup.py execution or generated version file in the clean checkout.
     version = get_version(root=str(source), git_describe_command=describe_command(source, component, bindings_package))
-    # Match cuda_python/setup.py: final versions use a compatible bindings pin,
-    # allowing pip to prefer newer PyPI bindings over the staged commit wheels.
-    if component == "cuda-python" and Version(version).base_version == version:
+    # The metapackage pins the full local version, which PyPI cannot serve.
+    if component == "cuda-python" and Version(version).local is None:
         raise ValueError(
-            f"cuda-python version {version} uses a compatible bindings requirement; "
-            "use git-tag instead of commit-ref to validate published dependencies"
+            f"cuda-python version {version} has no local version label. "
+            "Use git-tag instead of commit-ref to validate published dependencies."
         )
     return version
 

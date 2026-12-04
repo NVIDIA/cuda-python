@@ -65,13 +65,12 @@ Commit rehearsals use the **current** bindings package in the source commit's
 including any `.dev` and `+` suffixes; the workflow neither creates a tag nor
 rewrites wheel versions. A `cuda-python` rehearsal tests its unpublished bindings
 dependency using validated wheels from the same CI run, with other dependencies
-from PyPI. Commit mode rejects a `cuda-python` version whose
-`Version(version).base_version == version`, matching the condition in
-`cuda_python/setup.py` that selects a compatible `~=` bindings requirement.
-Use `git-tag` for these final-version metapackages so their published dependencies
-are tested; `--find-links` alone would allow pip to choose newer compatible
-bindings from PyPI. Development, local, prerelease, and postrelease versions
-continue to use the exact bindings pin from the metapackage.
+from PyPI. A `cuda-python` commit rehearsal requires a local version label such
+as `+gabc1234` so the exact bindings pin resolves to a staged wheel. PyPI cannot
+serve versions with local labels. Use `git-tag` for versions without a local
+label, including RC and postrelease versions: even an exact version pin without
+a local label can select a same-version wheel from PyPI instead of the staged
+wheel.
 Exact-version release notes are checked during the later tagged
 rehearsal, since a commit rehearsal supplies no planned release version.
 Source archives and saved dry-run artifacts use the resolved SHA in their names.
