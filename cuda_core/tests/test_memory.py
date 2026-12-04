@@ -30,7 +30,9 @@ from helpers.buffers import (
     DummyUnifiedMemoryResource,
     NumpyHostMemoryResource,
     StubMemoryResource,
+    fill_device_bytes,
     make_instrumented_memory_resource,
+    read_device_bytes,
     thread_unsafe_on_windows,
 )
 from helpers.child_processes import child_timeout_sec, kill_subprocesses
@@ -852,17 +854,12 @@ def test_from_handle_host_only_mr_without_current_context(mr_cls):
     device.set_current()
     mr = mr_cls()
 
-    previous = handle_return(driver.cuCtxPopCurrent())
-    assert int(previous) != 0
-    try:
-        assert int(handle_return(driver.cuCtxGetCurrent())) == 0
+    with no_current_context():
         with assert_no_cuda_warning():
             buf = mr.allocate(64)
             assert buf.is_host_accessible
             buf.close()
-        assert int(handle_return(driver.cuCtxGetCurrent())) == 0
-    finally:
-        handle_return(driver.cuCtxSetCurrent(previous))
+        assert current_context_handle() == 0
 
 
 def _host_only_child_main(mr_cls):
@@ -1362,20 +1359,6 @@ def _vmm_resource(device, **options):
     return VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(**options))
 
 
-def _vmm_fill(buf, value, *, offset=0, size=None):
-    """Write ``value`` to ``size`` bytes of ``buf`` at ``offset`` and wait for the write."""
-    size = buf.size - offset if size is None else size
-    handle_return(driver.cuMemsetD8(int(buf.handle) + offset, value, size))
-    handle_return(driver.cuCtxSynchronize())
-
-
-def _vmm_read(buf, offset, size):
-    """Copy ``size`` bytes of ``buf`` at ``offset`` to the host."""
-    host = (ctypes.c_ubyte * size)()
-    handle_return(driver.cuMemcpyDtoH(ctypes.addressof(host), int(buf.handle) + offset, size))
-    return bytes(host)
-
-
 def _vmm_assert_released(reservations):
     """Assert that no mapping and no reservation remain for each ``(ptr, size)`` reservation.
 
@@ -1554,12 +1537,12 @@ def test_vmm_allocator_policy_configuration(init_cuda):
         handle_return(driver.cuMemGetAccess(location, int(grown.handle) + buffer.size))
         == access.CU_MEM_ACCESS_FLAGS_PROT_READ
     )
-    _vmm_fill(grown, 0x42, size=buffer.size)
-    assert _vmm_read(grown, 0, 16) == bytes([0x42]) * 16
-    assert len(_vmm_read(grown, buffer.size, 16)) == 16
+    fill_device_bytes(grown, 0x42, size=buffer.size)
+    assert read_device_bytes(grown, offset=0, size=16) == bytes([0x42]) * 16
+    assert len(read_device_bytes(grown, offset=buffer.size, size=16)) == 16
     # A later allocation uses the resource's configuration, which is writable.
     later = vmm_mr.allocate(4096)
-    _vmm_fill(later, 0x24)
+    fill_device_bytes(later, 0x24)
 
     # Clean up
     later.close()
@@ -1609,7 +1592,7 @@ def test_vmm_allocator_grow_allocation(init_cuda, handle_type):
     assert int(same.handle) == int(smaller.handle) == int(grown_buffer.handle)
     same.close()
     smaller.close()
-    _vmm_fill(grown_buffer, 0x11)  # the input is still mapped
+    fill_device_bytes(grown_buffer, 0x11)  # the input is still mapped
 
     # Clean up
     buffer.close()
@@ -1628,8 +1611,8 @@ def test_vmm_grow_in_place_keeps_pointer(init_cuda):
         buf.close()
         pytest.skip("the driver did not grant the adjacent address range")
     assert grown.size == 2 * size
-    _vmm_fill(grown, 0x10)
-    assert _vmm_read(buf, 0, size) == bytes([0x10]) * size
+    fill_device_bytes(grown, 0x10)
+    assert read_device_bytes(buf, offset=0, size=size) == bytes([0x10]) * size
     buf.close()
     grown.close()
 
@@ -1641,21 +1624,21 @@ def test_vmm_grow_preserves_contents_and_aliases_input(init_cuda):
     mr = _vmm_resource(device)
     buf = mr.allocate(2 * MIB)
     size = buf.size
-    _vmm_fill(buf, 0xAB)
+    fill_device_bytes(buf, 0xAB)
 
     grown = mr.modify_allocation(buf, size + 2 * MIB)
     assert isinstance(grown, VirtualMemoryBuffer)
     assert grown.size == 2 * size
-    assert _vmm_read(grown, 0, size) == bytes([0xAB]) * size
+    assert read_device_bytes(grown, offset=0, size=size) == bytes([0xAB]) * size
 
-    _vmm_fill(grown, 0xCD, size=size)
-    assert _vmm_read(buf, 0, size) == bytes([0xCD]) * size
-    _vmm_fill(grown, 0xEF, offset=size)
-    assert _vmm_read(grown, size, size) == bytes([0xEF]) * size
+    fill_device_bytes(grown, 0xCD, size=size)
+    assert read_device_bytes(buf, offset=0, size=size) == bytes([0xCD]) * size
+    fill_device_bytes(grown, 0xEF, offset=size)
+    assert read_device_bytes(grown, offset=size, size=size) == bytes([0xEF]) * size
 
     # Closing the input first leaves the result usable.
     buf.close()
-    assert _vmm_read(grown, 0, 16) == bytes([0xCD]) * 16
+    assert read_device_bytes(grown, offset=0, size=16) == bytes([0xCD]) * 16
     grown.close()
 
 
@@ -1669,7 +1652,7 @@ def test_vmm_grow_moves_when_adjacent_range_is_taken(init_cuda):
     device = _vmm_device_or_skip()
     mr, buf = _vmm_allocate_in_free_hole(device, 2 * MIB, 4 * MIB)
     size = buf.size
-    _vmm_fill(buf, 0x5A)
+    fill_device_bytes(buf, 0x5A)
 
     decoy = _vmm_reserve_at(int(buf.handle) + size, size)
     if decoy is None:
@@ -1684,13 +1667,13 @@ def test_vmm_grow_moves_when_adjacent_range_is_taken(init_cuda):
         # The range after the buffer was taken, so the grow had to move.
         assert int(grown.handle) != int(buf.handle)
         assert grown.size == 2 * size
-        assert _vmm_read(grown, 0, size) == bytes([0x5A]) * size
-        _vmm_fill(buf, 0x3C)
-        assert _vmm_read(grown, 0, size) == bytes([0x3C]) * size
+        assert read_device_bytes(grown, offset=0, size=size) == bytes([0x5A]) * size
+        fill_device_bytes(buf, 0x3C)
+        assert read_device_bytes(grown, offset=0, size=size) == bytes([0x3C]) * size
 
         # Closing the result first leaves the input usable.
         grown.close()
-        assert _vmm_read(buf, 0, 16) == bytes([0x3C]) * 16
+        assert read_device_bytes(buf, offset=0, size=16) == bytes([0x3C]) * 16
         buf.close()
 
 
@@ -1718,8 +1701,8 @@ def test_vmm_unaligned_and_repeated_grow_close_cleanly(init_cuda):
         assert alias.size == 2 * gran
 
         # Every buffer maps the first chunk.
-        _vmm_fill(third, 0x77)
-        assert _vmm_read(alias, 0, gran) == bytes([0x77]) * gran
+        fill_device_bytes(third, 0x77)
+        assert read_device_bytes(alias, offset=0, size=gran) == bytes([0x77]) * gran
 
         third.close()
         buf.close()
@@ -1872,20 +1855,34 @@ def test_vmm_allocate_without_access_descriptors(init_cuda):
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
-def test_vmm_close_on_capturing_stream_raises(init_cuda):
-    """An explicit close on a capturing stream raises and leaves the buffer open."""
+@pytest.mark.parametrize("stream_source", ["explicit", "recorded"])
+def test_vmm_close_on_capturing_stream_raises(init_cuda, stream_source):
+    """Closing on a capturing stream raises and leaves the buffer open.
+
+    "explicit" passes the capturing builder to close(); "recorded" calls close()
+    with no stream while the stream recorded at allocation is capturing.
+    """
     device = _vmm_device_or_skip()
     mr = _vmm_resource(device)
-    buf = mr.allocate(4096)
-    gb = device.create_graph_builder().begin_building()
+    stream = device.create_stream() if stream_source == "recorded" else None
     try:
-        with pytest.raises(RuntimeError, match="capturing stream"):
-            buf.close(gb)
+        buf = mr.allocate(4096, stream=stream)
+        gb = (stream or device).create_graph_builder().begin_building()
+        try:
+            with pytest.raises(RuntimeError, match="capturing stream"):
+                if stream_source == "explicit":
+                    buf.close(gb)
+                else:
+                    buf.close()
+        finally:
+            gb.end_building()
+            gb.close()
+        assert not buf.is_closed
+        assert int(buf.handle) != 0
+        buf.close()
     finally:
-        gb.end_building()
-        gb.close()
-    assert int(buf.handle) != 0
-    buf.close()
+        if stream is not None:
+            stream.close()
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -1960,7 +1957,7 @@ def test_vmm_deallocate_frees_wrapped_pointer(init_cuda):
     handle_return(driver.cuMemRelease(handle))  # the mapping keeps the memory alive
 
     buf = Buffer.from_handle(ptr=int(ptr), size=size, mr=mr)
-    _vmm_fill(buf, 0x11)
+    fill_device_bytes(buf, 0x11)
     with assert_no_cuda_warning():
         buf.close()
     _vmm_assert_released([(int(ptr), size)])
@@ -2042,8 +2039,8 @@ def test_failed_vmm_allocation_does_not_block_another_resource(init_cuda, option
     buffer = resource.allocate(4096)
     ptr, size = int(buffer.handle), buffer.size
     try:
-        _vmm_fill(buffer, 0x5C)
-        assert _vmm_read(buffer, 0, 16) == bytes([0x5C]) * 16
+        fill_device_bytes(buffer, 0x5C)
+        assert read_device_bytes(buffer, offset=0, size=16) == bytes([0x5C]) * 16
     finally:
         with assert_no_cuda_warning():
             buffer.close()
@@ -2057,7 +2054,7 @@ def test_vmm_failed_grow_leaves_input_intact(init_cuda):
     device = _vmm_device_or_skip()
     mr = _vmm_resource(device)
     buf = mr.allocate(4096)
-    _vmm_fill(buf, 0x5C)
+    fill_device_bytes(buf, 0x5C)
     ptr, size = int(buf.handle), buf.size
     # No address space of this size exists: the adjacent probe fails, and so
     # does the reservation for the move. Nothing may be freed by hand.
@@ -2065,7 +2062,7 @@ def test_vmm_failed_grow_leaves_input_intact(init_cuda):
         mr.modify_allocation(buf, 1 << 62)
     assert int(buf.handle) == ptr
     assert buf.size == size
-    assert _vmm_read(buf, 0, 16) == bytes([0x5C]) * 16
+    assert read_device_bytes(buf, offset=0, size=16) == bytes([0x5C]) * 16
     with assert_no_cuda_warning():
         buf.close()
     _vmm_assert_released([(ptr, size)])
@@ -3775,11 +3772,11 @@ def test_vmm_deallocate_empty_range_preserves_live_allocation(init_cuda, null_po
     device = _vmm_device_or_skip()
     mr = _vmm_resource(device)
     with mr.allocate(32) as buf:
-        _vmm_fill(buf, 0x4D, size=32)
+        fill_device_bytes(buf, 0x4D, size=32)
         mr.deallocate(null_pointer, 32, stream=device.default_stream)
-        assert _vmm_read(buf, 0, 32) == b"\x4d" * 32
-        _vmm_fill(buf, 0x6B, size=32)
-        assert _vmm_read(buf, 0, 32) == b"\x6b" * 32
+        assert read_device_bytes(buf, offset=0, size=32) == b"\x4d" * 32
+        fill_device_bytes(buf, 0x6B, size=32)
+        assert read_device_bytes(buf, offset=0, size=32) == b"\x6b" * 32
 
 
 @pytest.mark.agent_authored(model="gpt-6-sol")

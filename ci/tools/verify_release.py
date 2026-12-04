@@ -253,6 +253,18 @@ def _audit(
 def verify_manifest(manifest: dict) -> tuple[list[str], list[str]]:
     if not isinstance(manifest, dict):
         raise ValueError("Expected a JSON object for release verification metadata")
+    if "commit" in manifest:
+        commit = manifest["commit"]
+        component = manifest["component"]
+        if (
+            "tag" in manifest
+            or manifest["mode"] != "dry-run"
+            or component not in COMPONENTS
+            or not isinstance(commit, str)
+            or not re.fullmatch(r"[0-9a-f]{40}", commit)
+        ):
+            raise ValueError("Invalid commit dry-run verification metadata")
+        return [f"Commit dry run for {component} at {commit}. Public verification skipped."], []
     tag, component, mode, wheels = (manifest[key] for key in ("tag", "component", "mode", "wheels"))
     if not isinstance(tag, str):
         raise ValueError("Release tag must be a string")

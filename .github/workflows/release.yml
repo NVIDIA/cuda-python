@@ -37,27 +37,33 @@ on:
           - full-release
         default: dry-run
       git-tag:
-        description: "The release git tag"
-        required: true
+        description: "Existing release git tag (leave empty when using commit-ref)"
+        required: false
         type: string
+      commit-ref:
+        description: "Dry-run only: commit or branch to validate before tagging; mutually exclusive with git-tag"
+        required: false
+        type: string
+        default: ""
       run-id:
-        description: "The GHA run ID that generated validated artifacts (optional - auto-detects successful tag-triggered CI run for git-tag)"
+        description: "The GHA run ID that generated validated artifacts (optional - auto-detects successful CI for git-tag or commit-ref)"
         required: false
         type: string
         default: ""
       dry-run-docs-branch:
-        description: "Dry-run only: optional gh-pages-* branch to receive generated docs, for example gh-pages-dry-run"
+        description: "Dry-run only: optional gh-pages-* preview branch prefix; each run appends its run ID and attempt"
         required: false
         type: string
         default: ""
       preview-paired-release-body:
-        description: "Dry-run only: preview the shared GitHub release body for cuda-bindings and cuda-python"
+        description: "Tagged dry-run only: preview the shared GitHub release body for cuda-bindings and cuda-python"
         type: boolean
         default: false
 
 concurrency:
-  # Serialize releases per component without canceling an active run.
-  group: release-${{ inputs.component }}
+  # Keep commit rehearsals out of the tagged-release queue, including invalid
+  # full-release dispatches with commit-ref that input validation will reject.
+  group: ${{ inputs['commit-ref'] != '' && format('release-rehearsal-{0}', inputs.component) || format('release-{0}', inputs.component) }}
   cancel-in-progress: false
 
 permissions:
@@ -68,11 +74,54 @@ defaults:
     shell: bash --noprofile --norc -xeuo pipefail {0}
 
 jobs:
+  validate-inputs:
+    if: ${{ github.repository_owner == 'nvidia' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate release inputs
+        env:
+          RELEASE_ACTION: ${{ inputs.release-action }}
+          RELEASE_GIT_TAG: ${{ inputs.git-tag }}
+          COMMIT_REF: ${{ inputs.commit-ref }}
+          DRY_RUN_DOCS_BRANCH: ${{ inputs.dry-run-docs-branch }}
+          PREVIEW_PAIRED_RELEASE_BODY: ${{ inputs.preview-paired-release-body }}
+          RELEASE_COMPONENT: ${{ inputs.component }}
+        run: |
+          if [[ -n "$RELEASE_GIT_TAG" && -n "$COMMIT_REF" ]]; then
+            echo "error: git-tag and commit-ref are mutually exclusive" >&2
+            exit 1
+          fi
+          if [[ -z "$RELEASE_GIT_TAG" && -z "$COMMIT_REF" ]]; then
+            echo "error: supply either git-tag or commit-ref" >&2
+            exit 1
+          fi
+          if [[ "$RELEASE_ACTION" != "dry-run" && -n "$COMMIT_REF" ]]; then
+            echo "error: commit-ref is only valid with release-action=dry-run" >&2
+            exit 1
+          fi
+          if [[ "$RELEASE_ACTION" == "full-release" && -n "$DRY_RUN_DOCS_BRANCH" ]]; then
+            echo "error: dry-run-docs-branch is only valid with release-action=dry-run" >&2
+            exit 1
+          fi
+          if [[ -n "$DRY_RUN_DOCS_BRANCH" && ! "$DRY_RUN_DOCS_BRANCH" =~ ^gh-pages-[[:alnum:]._/-]+$ ]]; then
+            echo "error: dry-run-docs-branch must be a non-production gh-pages-* branch" >&2
+            exit 1
+          fi
+          if [[ "$PREVIEW_PAIRED_RELEASE_BODY" == "true" ]] &&
+             [[ -n "$COMMIT_REF" || "$RELEASE_ACTION" != "dry-run" ||
+                ( "$RELEASE_COMPONENT" != "cuda-bindings" && "$RELEASE_COMPONENT" != "cuda-python" ) ]]; then
+            echo "error: preview-paired-release-body requires a tagged bindings or metapackage dry run" >&2
+            exit 1
+          fi
+
   resolve-bindings-package:
+    needs: validate-inputs
     if: ${{ github.repository_owner == 'nvidia' }}
     runs-on: ubuntu-latest
     outputs:
       bindings-package: ${{ steps.resolve.outputs.bindings-package }}
+      source-sha: ${{ steps.source.outputs.sha }}
+      version: ${{ steps.resolve.outputs.version }}
     steps:
       - name: Checkout release control plane
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -83,8 +132,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          ref: refs/tags/${{ inputs.git-tag }}
+          ref: ${{ inputs.commit-ref || format('refs/tags/{0}', inputs.git-tag) }}
+          fetch-depth: ${{ inputs.commit-ref != '' && '0' || '1' }}
+          filter: blob:none
           path: release-source
+
+      - name: Resolve immutable source SHA
+        id: source
+        run: echo "sha=$(git -C release-source rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: ./.github/actions/setup-hardened-python
@@ -96,13 +151,21 @@ jobs:
         id: resolve
         env:
           RELEASE_TAG: ${{ inputs.git-tag }}
+          COMMIT_REF: ${{ inputs.commit-ref }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          RELEASE_COMPONENT: ${{ inputs.component }}
         run: |
+          if [[ -n "$COMMIT_REF" ]]; then
+            python -m ci.tools.release_commit release-source "$RELEASE_COMPONENT" "$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           bindings_package=$(python -m ci.tools.bindings_config \
             --release-tag "$RELEASE_TAG" \
             --release-source-root release-source)
           echo "bindings-package=${bindings_package}" >> "$GITHUB_OUTPUT"
 
   determine-run-id:
+    needs: resolve-bindings-package
     permissions:
       contents: read
       actions: read
@@ -126,8 +189,16 @@ jobs:
           RELEASE_GIT_TAG: ${{ inputs.git-tag }}
           RELEASE_REPOSITORY: ${{ github.repository }}
           REQUESTED_RUN_ID: ${{ inputs.run-id }}
+          COMMIT_REF: ${{ inputs.commit-ref }}
+          SOURCE_SHA: ${{ needs.resolve-bindings-package.outputs.source-sha }}
         run: |
-          if [[ -n "$REQUESTED_RUN_ID" ]]; then
+          if [[ -n "$COMMIT_REF" ]]; then
+            args=(--commit "$SOURCE_SHA")
+            if [[ -n "$REQUESTED_RUN_ID" ]]; then
+              args+=(--run-id "$REQUESTED_RUN_ID")
+            fi
+            RUN_ID=$(./ci/tools/lookup-run-id "${args[@]}" "$RELEASE_REPOSITORY")
+          elif [[ -n "$REQUESTED_RUN_ID" ]]; then
             echo "Validating provided run ID: $REQUESTED_RUN_ID"
             RUN_ID=$(./ci/tools/lookup-run-id \
               --tag "$RELEASE_GIT_TAG" \
@@ -156,28 +227,13 @@ jobs:
           fetch-tags: true
 
       - name: Check release tag and draft state
+        if: ${{ inputs.commit-ref == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ACTION: ${{ inputs.release-action }}
           RELEASE_GIT_TAG: ${{ inputs.git-tag }}
           RELEASE_REPOSITORY: ${{ github.repository }}
-          DRY_RUN_DOCS_BRANCH: ${{ inputs.dry-run-docs-branch }}
-          PREVIEW_PAIRED_RELEASE_BODY: ${{ inputs.preview-paired-release-body }}
-          RELEASE_COMPONENT: ${{ inputs.component }}
         run: |
-          if [[ "$RELEASE_ACTION" == "full-release" && -n "$DRY_RUN_DOCS_BRANCH" ]]; then
-            echo "error: dry-run-docs-branch is only valid with release-action=dry-run" >&2
-            exit 1
-          fi
-          if [[ "$RELEASE_ACTION" == "dry-run" && -n "$DRY_RUN_DOCS_BRANCH" && ! "$DRY_RUN_DOCS_BRANCH" =~ ^gh-pages-[[:alnum:]._/-]+$ ]]; then
-            echo "error: dry-run-docs-branch must be a non-production gh-pages-* branch" >&2
-            exit 1
-          fi
-          if [[ "$PREVIEW_PAIRED_RELEASE_BODY" == "true" ]] &&
-             [[ "$RELEASE_ACTION" != "dry-run" || ( "$RELEASE_COMPONENT" != "cuda-bindings" && "$RELEASE_COMPONENT" != "cuda-python" ) ]]; then
-            echo "error: preview-paired-release-body requires a bindings or metapackage dry run" >&2
-            exit 1
-          fi
           git check-ref-format "refs/tags/$RELEASE_GIT_TAG"
           git rev-parse --verify "refs/tags/${RELEASE_GIT_TAG}^{commit}"
 
@@ -227,7 +283,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          ref: refs/tags/${{ inputs.git-tag }}
+          ref: ${{ inputs.commit-ref != '' && needs.resolve-bindings-package.outputs.source-sha || format('refs/tags/{0}', inputs.git-tag) }}
+          fetch-depth: ${{ inputs.commit-ref != '' && '0' || '1' }}
+          filter: blob:none
           path: release-source
 
       - name: Set up Python
@@ -236,7 +294,15 @@ jobs:
       - name: Install CI tool dependencies
         run: python -m pip install -e ./ci
 
+      - name: Report commit dry-run version
+        if: ${{ inputs.commit-ref != '' }}
+        env:
+          VERSION: ${{ needs.resolve-bindings-package.outputs.version }}
+        run: |
+          echo "Commit dry-run at $VERSION; exact-version release notes will be checked by the tagged rehearsal."
+
       - name: Check versioned release notes exist
+        if: ${{ inputs.commit-ref == '' }}
         id: release-notes
         env:
           BINDINGS_PACKAGE: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
@@ -250,7 +316,7 @@ jobs:
             --bindings-package "$BINDINGS_PACKAGE"
 
       - name: Require Pathfinder version output
-        if: ${{ inputs.component == 'cuda-pathfinder' }}
+        if: ${{ inputs.component == 'cuda-pathfinder' && inputs.commit-ref == '' }}
         env:
           VERSION: ${{ steps.release-notes.outputs.version }}
         run: |
@@ -260,7 +326,7 @@ jobs:
           }
 
       - name: Preview the paired GitHub release body
-        if: ${{ inputs.release-action == 'dry-run' && inputs.preview-paired-release-body && (inputs.component == 'cuda-bindings' || inputs.component == 'cuda-python') }}
+        if: ${{ inputs.preview-paired-release-body }}
         env:
           BINDINGS_PACKAGE: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
           RELEASE_TAG: ${{ inputs.git-tag }}
@@ -319,7 +385,11 @@ jobs:
 
   doc:
     name: Build release docs
-    if: ${{ github.repository_owner == 'nvidia' }}
+    # A preview deployment must not precede wheel and dependency validation.
+    if: >-
+      ${{ !cancelled() && github.repository_owner == 'nvidia' &&
+          needs.prepare-artifacts.result == 'success' &&
+          (inputs.component != 'cuda-python' || needs.test-cuda-python-dependencies.result == 'success') }}
     # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
     permissions:
       id-token: write
@@ -330,15 +400,19 @@ jobs:
       - check-release-notes
       - determine-run-id
       - resolve-bindings-package
+      - prepare-artifacts
+      - test-cuda-python-dependencies
     secrets: inherit
     uses: ./.github/workflows/build-docs.yml
     with:
       component: ${{ inputs.component }}
       git-tag: ${{ inputs.git-tag }}
+      commit-ref: ${{ inputs.commit-ref != '' && needs.resolve-bindings-package.outputs.source-sha || '' }}
       run-id: ${{ needs.determine-run-id.outputs.run-id }}
       is-release: true
       deploy-docs: ${{ inputs.release-action == 'full-release' || inputs.dry-run-docs-branch != '' }}
-      docs-branch: ${{ (inputs.release-action == 'dry-run' && inputs.dry-run-docs-branch) || 'gh-pages' }}
+      # A fresh branch per attempt keeps earlier rehearsal files out of this preview.
+      docs-branch: ${{ (inputs.release-action == 'dry-run' && inputs.dry-run-docs-branch != '' && format('{0}-{1}-{2}', inputs.dry-run-docs-branch, github.run_id, github.run_attempt)) || 'gh-pages' }}
       bindings-package: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
 
   prepare-artifacts:
@@ -357,12 +431,13 @@ jobs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
       python-versions: ${{ steps.dependency-test-matrix.outputs.python-versions }}
     env:
-      ARCHIVE_NAME: ${{ github.event.repository.name }}-${{ inputs.git-tag }}
+      ARCHIVE_NAME: ${{ github.event.repository.name }}-${{ inputs.git-tag || needs.resolve-bindings-package.outputs.source-sha }}
       BINDINGS_PACKAGE: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
       RELEASE_COMPONENT: ${{ inputs.component }}
       RELEASE_GIT_TAG: ${{ inputs.git-tag }}
       RELEASE_REPOSITORY: ${{ github.repository }}
       RELEASE_RUN_ID: ${{ needs.determine-run-id.outputs.run-id }}
+      COMMIT_SHA: ${{ inputs.commit-ref != '' && needs.resolve-bindings-package.outputs.source-sha || '' }}
     steps:
       - name: Checkout release control plane
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -372,7 +447,9 @@ jobs:
       - name: Checkout release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          ref: refs/tags/${{ inputs.git-tag }}
+          ref: ${{ inputs.commit-ref != '' && needs.resolve-bindings-package.outputs.source-sha || format('refs/tags/{0}', inputs.git-tag) }}
+          fetch-depth: ${{ inputs.commit-ref != '' && '0' || '1' }}
+          filter: blob:none
           path: release-source
           persist-credentials: false
 
@@ -393,20 +470,41 @@ jobs:
             "release/wheels" \
             "$RELEASE_GIT_TAG" \
             "$BINDINGS_PACKAGE"
+          validation_args=()
+          if [[ -n "$COMMIT_SHA" ]]; then
+            validation_args+=(--commit-ref "$COMMIT_SHA")
+          fi
           python -m ci.tools.validate_release_wheels \
             "$RELEASE_GIT_TAG" \
             "$RELEASE_COMPONENT" \
             "release/wheels" \
             --bindings-package "$BINDINGS_PACKAGE" \
-            --release-source-root release-source
+            --release-source-root release-source "${validation_args[@]}"
+
+          # Development metapackages pin the same SCM bindings version, which
+          # is not published on PyPI. Supply only those exact-commit wheels.
+          if [[ -n "$COMMIT_SHA" && "$RELEASE_COMPONENT" == "cuda-python" ]]; then
+            ./ci/tools/download-wheels "$RELEASE_RUN_ID" cuda-bindings "$RELEASE_REPOSITORY" \
+              release/dependencies "" "$BINDINGS_PACKAGE"
+            python -m ci.tools.validate_release_wheels "" cuda-bindings release/dependencies \
+              --bindings-package "$BINDINGS_PACKAGE" --release-source-root release-source \
+              --commit-ref "$COMMIT_SHA"
+          fi
 
       - name: Archive release source
         run: |
-          git -C release-source archive \
-            --format=tar.gz \
-            --prefix="$ARCHIVE_NAME/" \
-            --output="$GITHUB_WORKSPACE/release/$ARCHIVE_NAME.tar.gz" \
-            HEAD
+          if [[ -n "$COMMIT_SHA" ]]; then
+            python -m ci.tools.archive_release_source \
+              release-source "$RELEASE_COMPONENT" "$COMMIT_SHA" \
+              "release/$ARCHIVE_NAME.tar.gz" "$ARCHIVE_NAME" release/wheels \
+              --bindings-package "$BINDINGS_PACKAGE"
+          else
+            git -C release-source archive \
+              --format=tar.gz \
+              --prefix="$ARCHIVE_NAME/" \
+              --output="$GITHUB_WORKSPACE/release/$ARCHIVE_NAME.tar.gz" \
+              HEAD
+          fi
           sha256sum "release/$ARCHIVE_NAME.tar.gz" \
             | awk '{print $1}' > "release/$ARCHIVE_NAME.tar.gz.sha256sum"
 
@@ -423,7 +521,7 @@ jobs:
         id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: ${{ inputs.release-action == 'dry-run' && 'release-artifacts-dry-run' || 'release-artifacts' }}-${{ inputs.component }}-${{ inputs.git-tag }}
+          name: ${{ inputs.release-action == 'dry-run' && 'release-artifacts-dry-run' || 'release-artifacts' }}-${{ inputs.component }}-${{ inputs.git-tag || needs.resolve-bindings-package.outputs.source-sha }}
           path: release/
           if-no-files-found: error
           retention-days: 3
@@ -435,10 +533,14 @@ jobs:
         env:
           RELEASE_MODE: ${{ inputs.release-action }}
         run: |
-          python -m ci.tools.verify_release make-manifest \
-            --tag="$RELEASE_GIT_TAG" --component "$RELEASE_COMPONENT" \
-            --mode "$RELEASE_MODE" --wheel-dir release/wheels \
-            > "$RUNNER_TEMP/release-verification.json"
+          if [[ -n "$COMMIT_SHA" ]]; then
+            jq -n --arg commit "$COMMIT_SHA" --arg component "$RELEASE_COMPONENT" --arg mode "$RELEASE_MODE" \
+              '{commit: $commit, component: $component, mode: $mode}'
+          else
+            python -m ci.tools.verify_release make-manifest \
+              --tag="$RELEASE_GIT_TAG" --component "$RELEASE_COMPONENT" \
+              --mode "$RELEASE_MODE" --wheel-dir release/wheels
+          fi > "$RUNNER_TEMP/release-verification.json"
 
       - name: Upload release verification metadata
         if: steps.record-verification.outcome == 'success'
@@ -471,19 +573,24 @@ jobs:
           merge-multiple: true
 
       - name: Create clean dependency test environment
-        # No checkout or CI-built dependencies: test the wheel that will be published.
+        # Test tagged wheels against PyPI; commit rehearsals supply their exact bindings dependency.
         uses: $/.github/actions/setup-hardened-python
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install metapackage with published dependencies
+      - name: Install metapackage with dependencies
         env:
           EXTRA: ${{ matrix.extra }}
+          COMMIT_REF: ${{ inputs.commit-ref }}
         run: |
           wheels=(release/wheels/cuda_python-*.whl)
+          dependency_args=()
+          if [[ -n "$COMMIT_REF" ]]; then
+            dependency_args+=(--find-links release/dependencies)
+          fi
           python -m pip --isolated install \
             --index-url https://pypi.org/simple/ \
-            --only-binary=:all: "${wheels[0]}${EXTRA}"
+            --only-binary=:all: "${dependency_args[@]}" "${wheels[0]}${EXTRA}"
           python -m pip check
 
   upload-archive:

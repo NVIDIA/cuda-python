@@ -91,6 +91,23 @@ def test_dry_run_does_not_probe_public_surfaces(public_server, tmp_path):
 
 
 @pytest.mark.agent_authored(model="GPT-6")
+def test_commit_dry_run_does_not_probe_public_surfaces(public_server):
+    commit = "a" * 40
+    passed, errors = verify_release.verify_manifest({"commit": commit, "component": "cuda-python", "mode": "dry-run"})
+
+    assert passed == [f"Commit dry run for cuda-python at {commit}. Public verification skipped."]
+    assert errors == []
+    assert public_server[1] == []
+
+
+@pytest.mark.agent_authored(model="GPT-6")
+def test_commit_metadata_cannot_suppress_tagged_verification():
+    metadata = {"commit": "a" * 40, "tag": TAG, "component": "cuda-bindings", "mode": "dry-run"}
+    with pytest.raises(ValueError, match="Invalid commit dry-run verification metadata"):
+        verify_release.verify_manifest(metadata)
+
+
+@pytest.mark.agent_authored(model="GPT-6")
 @pytest.mark.parametrize("digest", [DIGEST, "a" * 64])
 def test_automatic_report_compares_selected_release_to_staged_wheels(public_server, digest):
     manifest = {"tag": TAG, "component": "cuda-bindings", "mode": "full-release", "wheels": {BINDINGS: DIGEST}}

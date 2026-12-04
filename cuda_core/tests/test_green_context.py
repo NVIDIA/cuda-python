@@ -256,6 +256,49 @@ def test_set_current_rejects_closed_context(init_cuda, sm_resource):
         init_cuda.set_current(ctx)
 
 
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_create_context_at_reused_address_is_green(init_cuda, sm_resource):
+    """create_context() returns a live green context when the driver reuses the
+    address of a destroyed context that cuda.core saw only as a plain Context (#3533)."""
+    dev = init_cuda
+    primary = dev.context
+    groups, _ = sm_resource.split(SMResourceOptions(count=None))
+    opts = ContextOptions(resources=[groups[0]])
+    res = handle_return(driver.cuDeviceGetDevResource(dev.device_id, driver.CUdevResourceType.CU_DEV_RESOURCE_TYPE_SM))
+    desc = handle_return(driver.cuDevResourceGenerateDesc([res], 1))
+    flags = driver.CUgreenCtxCreate_flags.CU_GREEN_CTX_DEFAULT_STREAM
+
+    # The plain Context must belong to a context that cuda.core did not
+    # create and that is then destroyed. Retry until the driver reuses its
+    # CUcontext address for the next green context.
+    for _ in range(20):
+        foreign = handle_return(driver.cuGreenCtxCreate(desc, dev.device_id, flags))
+        try:
+            handle_return(driver.cuCtxSetCurrent(handle_return(driver.cuCtxFromGreenCtx(foreign))))
+            # cuda.core did not create this context, so set_current() returns
+            # a plain, non-owning Context for it.
+            stale = dev.set_current(primary)
+        finally:
+            handle_return(driver.cuGreenCtxDestroy(foreign))
+        assert not stale.is_green
+        green = dev.create_context(opts)
+        if int(green.handle) == int(stale.handle):
+            break
+        green.close()
+    else:
+        pytest.skip("driver did not reuse the destroyed context's CUcontext address")
+
+    # Do not compare green with stale: Context equality compares raw CUcontext
+    # values, so they are equal with or without the fix.
+    try:
+        assert green.is_green
+        stream = green.create_stream()
+        stream.sync()
+        stream.close()
+    finally:
+        green.close()
+
+
 # ---------------------------------------------------------------------------
 # SM resource query
 # ---------------------------------------------------------------------------

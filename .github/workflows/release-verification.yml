@@ -60,7 +60,7 @@ jobs:
       - name: Explain unavailable release metadata
         if: failure() && steps.release-metadata.outcome == 'failure'
         run: |
-          echo "::error::Could not download staged wheel metadata for this release attempt."
+          echo "::error::Could not download verification metadata for this release attempt."
           echo "A failed-jobs rerun may reuse preparation from an earlier attempt."
           echo "Once the GitHub release is public, dispatch this workflow with its tag for a public audit."
 
