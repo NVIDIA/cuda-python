@@ -87,7 +87,8 @@ def pytest_runtest_makereport(item, call):
     from helpers import oom_diagnostics
 
     oom_diagnostics.record_if_oom(item, call, report)
-    _stop_if_driver_is_stuck_in_oom(item, call, report)
+    if report.when in ("setup", "call") and sticky_oom.is_oom_failure(report, call):
+        _stop_if_driver_is_stuck_in_oom(item)
     return report
 
 
@@ -109,48 +110,36 @@ def pytest_terminal_summary(terminalreporter):
 # dedicated code; ci/tools/run-tests restarts and skips the finished tests.
 # See helpers/sticky_oom.py.
 _sticky_oom_nodeid = None
-_failed_nodeids = set()
-_rerun_nodeids = set()
-# Tests whose current attempt failed with OOM, in any phase. Such a failure may
-# be a symptom of the stuck driver, so the test runs again after a restart; a
-# genuine OOM fails again there.
-_oom_nodeids = set()
+_unfinished_nodeids = set()
 
 
-def _stop_if_driver_is_stuck_in_oom(item, call, report):
+def _stop_if_driver_is_stuck_in_oom(item):
     global _sticky_oom_nodeid
     if _sticky_oom_nodeid is not None or not sticky_oom.is_affected_platform():
         return
-    if sticky_oom.is_oom_failure(report, call) and sticky_oom.process_is_stuck_in_oom():
+    if sticky_oom.process_is_stuck_in_oom():
         _sticky_oom_nodeid = item.nodeid
         item.session.shouldstop = f"driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346) at {item.nodeid}"
 
 
 def pytest_runtest_logstart(nodeid, location):
     # pytest-rerunfailures calls logstart and logfinish once per attempt.
-    _rerun_nodeids.discard(nodeid)
-    _oom_nodeids.discard(nodeid)
+    _unfinished_nodeids.discard(nodeid)
 
 
 def pytest_runtest_logreport(report):
     # Logged outcomes, not makereport's: pytest-rerunfailures relabels a failed
     # attempt that it will rerun as "rerun" in between.
-    if report.outcome == "rerun":
-        _rerun_nodeids.add(report.nodeid)
-    elif report.failed:
-        _failed_nodeids.add(report.nodeid)
-        if sticky_oom.OOM_MARKER in report.longreprtext:
-            _oom_nodeids.add(report.nodeid)
+    if report.failed or report.outcome == "rerun":
+        _unfinished_nodeids.add(report.nodeid)
 
 
 def pytest_runtest_logfinish(nodeid, location):
-    # An attempt that is going to be rerun has not finished the test, and neither
-    # has the one that exposed the stuck driver or one that failed with OOM
-    # before the stuck state was detected (e.g. in a teardown, which has no
-    # current context to probe): all must run again.
-    if nodeid in _rerun_nodeids or nodeid in _oom_nodeids or nodeid == _sticky_oom_nodeid:
-        return
-    sticky_oom.record_finished(nodeid, failed=nodeid in _failed_nodeids)
+    # The stuck driver may cause non-OOM failures before detection. Leave all
+    # failures for the fresh process, where deterministic failures recur.
+    # The trigger must also rerun even if an in-process rerun passed.
+    if nodeid != _sticky_oom_nodeid and nodeid not in _unfinished_nodeids:
+        sticky_oom.record_finished(nodeid)
 
 
 def pytest_collection_modifyitems(config, items):

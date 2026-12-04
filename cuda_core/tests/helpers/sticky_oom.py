@@ -12,7 +12,7 @@ would hide real failures and name the wrong tests (issue #3472).
 
 This module detects that state after a failing test and makes pytest stop with
 :data:`STICKY_OOM_EXIT_CODE`. ``ci/tools/run-tests`` then starts a fresh process
-that skips the tests which already finished. Both halves are inert outside
+that skips tests already completed without failure. Both halves are inert outside
 Windows, and in a process that is healthy the probe returns False, so a
 genuine out-of-memory failure still fails the run.
 
@@ -31,8 +31,6 @@ from .contexts import current_context_handle
 # Not a pytest exit code (0-5) and not a signal. Mirrored in ci/tools/run-tests.
 STICKY_OOM_EXIT_CODE = 75
 DONE_FILE_ENV = "CUDA_CORE_TEST_DONE_FILE"
-# Mirrored in ci/tools/run-tests.
-FAILED_SUFFIX = ".failed"
 OOM_MARKER = "CUDA_ERROR_OUT_OF_MEMORY"
 
 _OOM = driver.CUresult.CUDA_ERROR_OUT_OF_MEMORY
@@ -62,25 +60,22 @@ def process_is_stuck_in_oom():
     return sync_err == _OOM and mem_err == _OOM
 
 
+def _exception_is_oom(exc):
+    # For a group of errors, classify the phase as OOM only if all are OOMs.
+    if isinstance(exc, BaseExceptionGroup):
+        return all(_exception_is_oom(child) for child in exc.exceptions)
+    return OOM_MARKER in str(exc)
+
+
 def is_oom_failure(report, call):
-    """True if ``report`` is a failed setup or call phase whose exception mentions OOM."""
-    if not report.failed or call.excinfo is None or call.when not in ("setup", "call"):
-        return False
-    return OOM_MARKER in str(call.excinfo.value)
+    """Classify a failed phase from its exception, not its rendered traceback."""
+    return report.failed and call.excinfo is not None and _exception_is_oom(call.excinfo.value)
 
 
-def record_finished(nodeid, failed=False):
-    """Append a finished test to the resume file, if CI asked for one.
-
-    A failed test is also listed in ``<resume file>.failed``, so that
-    ``ci/tools/run-tests`` can fail the run even if the last attempt passes.
-    """
+def record_finished(nodeid):
+    """Record a test completed without failure, if CI asked for a resume file."""
     path = os.environ.get(DONE_FILE_ENV)
     if path:
-        # The failure first: if this raises, the test is not finished and reruns.
-        if failed:
-            with open(path + FAILED_SUFFIX, "a", encoding="utf-8") as f:
-                f.write(nodeid + "\n")
         with open(path, "a", encoding="utf-8") as f:
             f.write(nodeid + "\n")
 
