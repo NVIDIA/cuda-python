@@ -246,7 +246,6 @@ jobs:
             UV_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-bindings.txt)"
             PATH="$SCCACHE_CL_DIR;$PATH"
             DISTUTILS_USE_SDK=1
-            _CL_=/GL-
             SCCACHE_GHA_ENABLED=true
             SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
             SCCACHE_SKIP_CACHE_CHECK=true
@@ -370,7 +369,6 @@ jobs:
             UV_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-core.txt)"
             PATH="$SCCACHE_CL_DIR;$PATH"
             DISTUTILS_USE_SDK=1
-            _CL_=/GL-
             SCCACHE_GHA_ENABLED=true
             SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
             SCCACHE_SKIP_CACHE_CHECK=true
@@ -735,7 +733,6 @@ jobs:
             UV_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-core-maintenance.txt)"
             PATH="$SCCACHE_CL_DIR;$PATH"
             DISTUTILS_USE_SDK=1
-            _CL_=/GL-
             SCCACHE_GHA_ENABLED=true
             SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
             SCCACHE_SKIP_CACHE_CHECK=true
