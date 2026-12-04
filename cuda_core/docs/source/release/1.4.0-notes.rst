@@ -9,6 +9,14 @@
 Fixes and enhancements
 ----------------------
 
+- :meth:`PinnedMemoryResource.allocate` no longer rejects a host NUMA pool
+  (``PinnedMemoryResourceOptions(numa_id=...)``) on a CUDA 12.6 to 12.8 driver.
+  Those drivers support the pool but predate the capability attribute and
+  answer the query with ``CUDA_ERROR_INVALID_VALUE``, which ``cuda.core`` 1.2.0
+  and later treated as "unsupported". An unanswerable query is now treated as
+  unknown, and the driver accepts or rejects the pool.
+  (`#2795 <https://github.com/NVIDIA/cuda-python/issues/2795>`__)
+
 - ``StridedMemoryView`` now verifies the actual Tensor type before using the
   PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
   name and a ``data_ptr`` attribute now use their declared data exchange

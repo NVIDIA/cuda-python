@@ -33,6 +33,7 @@ import platform  # no-cython-lint
 import uuid
 
 from cuda.core._utils.cuda_utils import check_multiprocessing_start_method
+from cuda.core._utils.version import driver_version  # no-cython-lint
 
 from typing import TYPE_CHECKING
 
@@ -320,12 +321,38 @@ cdef class PinnedMemoryResource(_MemPool):
         return True
 
 
+def _query_host_numa_pools_attribute(int device_id):
+    """Return whether the driver reports host NUMA memory pool support, or None if it cannot say.
+
+    Drivers older than CUDA 12.9 do not define
+    ``CU_DEVICE_ATTRIBUTE_HOST_NUMA_MEMORY_POOLS_SUPPORTED`` and answer the
+    query with ``CUDA_ERROR_INVALID_VALUE``. That means "unknown", not
+    "unsupported", so it is reported as None. Any other error is raised.
+    """
+    cdef int val = 0
+    cdef cydriver.CUresult err
+    with nogil:
+        err = cydriver.cuDeviceGetAttribute(
+            &val,
+            cydriver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HOST_NUMA_MEMORY_POOLS_SUPPORTED,
+            device_id,
+        )
+    if err == cydriver.CUresult.CUDA_ERROR_INVALID_VALUE:
+        return None
+    HANDLE_RETURN(err)
+    return bool(val)
+
+
 cdef inline bint _host_pool_supported(device, bint host_numa):
-    return (
-        device.properties.host_numa_memory_pools_supported
-        if host_numa
-        else device.properties.host_memory_pools_supported
-    )
+    if not host_numa:
+        return device.properties.host_memory_pools_supported
+    supported = _query_host_numa_pools_attribute(device.device_id)
+    if supported is None:
+        # The driver predates the attribute (added in CUDA 12.9). Host NUMA
+        # pools themselves work since CUDA 12.6, so let the driver accept or
+        # reject the pool instead of rejecting it here.
+        return driver_version() >= (12, 6, 0)
+    return supported
 
 
 cdef inline _PMR_init(PinnedMemoryResource self, options):

@@ -76,6 +76,7 @@ from cuda.core import (
     launch,
 )
 from cuda.core._dlpack import DLDeviceType
+from cuda.core._memory import _pinned_memory_resource
 from cuda.core._memory._ipc import IPCBufferDescriptor
 from cuda.core._stream import default_stream
 from cuda.core._utils.cuda_utils import CUDAError, handle_return
@@ -2804,6 +2805,55 @@ def test_pinned_mr_numa_id_explicit(init_cuda):
     )
     assert mr.numa_id == host_numa_id
     mr.close()
+
+
+@pytest.fixture
+def numa_pinned_mr(init_cuda):
+    """A host NUMA PinnedMemoryResource created while the driver can answer the capability query."""
+    device = init_cuda
+    skip_if_host_numa_pinned_memory_unsupported(device)
+    mr = create_pinned_memory_resource_or_xfail(
+        PinnedMemoryResourceOptions(numa_id=device.properties.host_numa_id, max_size=POOL_SIZE), xfail_device=device
+    )
+    yield device, mr
+    mr.close()
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_pinned_mr_host_numa_pool_unqueryable_attribute_on_12_6_driver(numa_pinned_mr, monkeypatch):
+    """A driver that cannot answer the NUMA pool capability query still gets the pool (see #2795).
+
+    CUDA 12.6-12.8 drivers support host NUMA pools but answer the query
+    (attribute added in 12.9) with CUDA_ERROR_INVALID_VALUE.
+    """
+    device, mr = numa_pinned_mr
+    monkeypatch.setattr(_pinned_memory_resource, "_query_host_numa_pools_attribute", lambda _device_id: None)
+    monkeypatch.setattr(_pinned_memory_resource, "driver_version", lambda: (12, 6, 0))
+
+    buf = mr.allocate(1024, stream=device.default_stream)
+    buf.close()
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_pinned_mr_host_numa_pool_unqueryable_attribute_before_12_6_driver(numa_pinned_mr, monkeypatch):
+    """Before CUDA 12.6 host NUMA pools do not exist, so an unanswerable query still means unsupported."""
+    device, mr = numa_pinned_mr
+    monkeypatch.setattr(_pinned_memory_resource, "_query_host_numa_pools_attribute", lambda _device_id: None)
+    monkeypatch.setattr(_pinned_memory_resource, "driver_version", lambda: (12, 5, 0))
+
+    with pytest.raises(RuntimeError, match="does not support.*LegacyPinnedMemoryResource"):
+        mr.allocate(1024, stream=device.default_stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_pinned_mr_host_numa_pool_reported_unsupported(numa_pinned_mr, monkeypatch):
+    """An explicit "no" from the driver is still honored, whatever the driver version."""
+    device, mr = numa_pinned_mr
+    monkeypatch.setattr(_pinned_memory_resource, "_query_host_numa_pools_attribute", lambda _device_id: False)
+    monkeypatch.setattr(_pinned_memory_resource, "driver_version", lambda: (13, 2, 0))
+
+    with pytest.raises(RuntimeError, match="does not support.*LegacyPinnedMemoryResource"):
+        mr.allocate(1024, stream=device.default_stream)
 
 
 def test_pinned_mr_numa_id_negative_error(init_cuda):

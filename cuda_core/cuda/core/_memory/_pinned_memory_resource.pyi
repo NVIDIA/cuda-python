@@ -223,4 +223,12 @@ class PinnedMemoryResource(_MemPool):
     def is_host_accessible(self) -> bool:
         """Return True. This memory resource provides host-accessible buffers."""
 
+def _query_host_numa_pools_attribute(device_id: int):
+    """Return whether the driver reports host NUMA memory pool support, or None if it cannot say.
+
+    Drivers older than CUDA 12.9 do not define
+    ``CU_DEVICE_ATTRIBUTE_HOST_NUMA_MEMORY_POOLS_SUPPORTED`` and answer the
+    query with ``CUDA_ERROR_INVALID_VALUE``. That means "unknown", not
+    "unsupported", so it is reported as None. Any other error is raised.
+    """
 def _deep_reduce_pinned_memory_resource(mr: object) -> tuple[object, ...]: ...
