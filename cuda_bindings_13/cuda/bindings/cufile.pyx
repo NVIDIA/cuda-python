@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c3b2b4bee74608c9147b08755b19a90a61411b964f48c4067832acf1eeaa1096
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ac7e8c451e26af8400a888b94398e1f7c7174c8ef9892448dd952859cca3c50f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -16,7 +16,6 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
-cimport cpython.memoryview as _cyb_cpython_memoryview
 from cython cimport view as _cyb_view
 from libc.stdint cimport (
     intptr_t,
@@ -37,6 +36,38 @@ from libcpp cimport bool as _cyb_bool
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
 import numpy as _numpy
+
+cdef class _cyb_MemoryHolder:
+    cdef void* _ptr
+    cdef Py_ssize_t _size
+    cdef Py_ssize_t _itemsize
+    cdef bint _readonly
+    cdef object _owner
+
+    def __cinit__(self, intptr_t ptr, Py_ssize_t size, bint readonly, object owner):
+        self._ptr = <void*>ptr
+        self._size = size
+        self._itemsize = 1
+        self._readonly = readonly
+        self._owner = owner
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        if self._readonly and (flags & _cyb_cpython.PyBUF_WRITABLE) == _cyb_cpython.PyBUF_WRITABLE:
+            raise BufferError("The memory is read-only")
+        buffer.buf = self._ptr
+        buffer.format = 'B'
+        buffer.internal = NULL
+        buffer.itemsize = 1
+        buffer.len = self._size
+        buffer.ndim = 1
+        buffer.obj = self
+        buffer.readonly = self._readonly
+        buffer.shape = &self._size
+        buffer.strides = &self._itemsize
+        buffer.suboffsets = NULL
+
+    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
+        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -606,14 +637,13 @@ cdef class IOEvents:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef IOEvents obj = IOEvents.__new__(IOEvents)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfileIOEvents_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfileIOEvents_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=io_events_dtype_record)
         obj._owner = owner
         return obj
@@ -1323,14 +1353,13 @@ cdef class PerGpuStats:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PerGpuStats obj = PerGpuStats.__new__(PerGpuStats)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfilePerGpuStats_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfilePerGpuStats_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=per_gpu_stats_dtype_record)
         obj._owner = owner
         return obj
@@ -1496,200 +1525,14 @@ cdef class IOVec:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef IOVec obj = IOVec.__new__(IOVec)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfileIOVec_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfileIOVec_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=io_vec_dtype_record)
-        obj._owner = owner
-        return obj
-
-
-cdef _get_descr_dtype_offsets():
-    cdef CUfileDescr_t *pod = <CUfileDescr_t *>_cyb_calloc(1, sizeof(CUfileDescr_t))
-    if pod == NULL:
-        raise MemoryError("Error allocating CUfileDescr_t")
-    try:
-        return _numpy.dtype({
-            'names': ['type', 'handle', 'fs_ops'],
-            'formats': [_numpy.int32, _py_anon_pod1_dtype, _numpy.intp],
-            'offsets': [
-                (<intptr_t>&(pod.type)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.handle)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.fs_ops)) - (<intptr_t>pod),
-            ],
-            'itemsize': sizeof(CUfileDescr_t),
-        })
-    finally:
-        _cyb_free(pod)
-
-descr_dtype = _get_descr_dtype_offsets()
-cdef object descr_dtype_record = _numpy.dtype((_numpy.record, descr_dtype))
-
-cdef class Descr:
-    """Empty-initialize an array of `CUfileDescr_t`.
-    The resulting object is of length `size` and of dtype `descr_dtype`.
-    If default-constructed, the instance represents a single struct.
-
-    Args:
-        size (int): number of structs, default=1.
-
-    .. seealso:: `CUfileDescr_t`
-    """
-    cdef:
-        readonly object _data
-        object _owner
-
-    def __init__(self, size=1):
-        self._data = _numpy.zeros(size, dtype=descr_dtype_record)
-        assert self._data.itemsize == sizeof(CUfileDescr_t), \
-            f"itemsize {self._data.itemsize} mismatches struct size { sizeof(CUfileDescr_t) }"
-
-    def __repr__(self):
-        if self._data.size > 1:
-            return f"<{__name__}.Descr_Array_{self._data.size} object at {hex(id(self))}>"
-        else:
-            return f"<{__name__}.Descr object at {hex(id(self))}>"
-
-    @property
-    def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
-        return _cyb_array_ptr(self._data)
-
-    cdef intptr_t _get_ptr(self):
-        return _cyb_array_ptr(self._data)
-
-    def __int__(self):
-        if self._data.size > 1 and not self._data.flags["C_CONTIGUOUS"]:
-            raise TypeError("int() argument must be a bytes-like object of size 1, or a "
-                            "C-contiguous array. To get the pointer address of a "
-                            "non-contiguous array, use .ptr")
-        return _cyb_array_ptr(self._data)
-
-    def __len__(self):
-        return self._data.size
-
-    def __eq__(self, other):
-        cdef object self_data = self._data
-        if (not isinstance(other, Descr)) or self_data.size != other._data.size or self_data.dtype != other._data.dtype:
-            return False
-        return bool((self_data == other._data).all())
-
-    def __getbuffer__(self, Py_buffer *buffer, int flags):
-        _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
-
-    def __releasebuffer__(self, Py_buffer *buffer):
-        _cyb_cpython.PyBuffer_Release(buffer)
-
-    @property
-    def type(self):
-        """Union[~_numpy.int32, int]: """
-        if self._data.size == 1:
-            return int(self._data["type"][0])
-        return self._data["type"]
-
-    @type.setter
-    def type(self, val):
-        if not self._data.flags.writeable:
-            raise ValueError("This Descr instance is read-only")
-        self._data["type"] = val
-
-    @property
-    def handle(self):
-        """_py_anon_pod1_dtype: """
-        return self._data["handle"].view(_numpy.recarray)
-
-    @handle.setter
-    def handle(self, val):
-        if not self._data.flags.writeable:
-            raise ValueError("This Descr instance is read-only")
-        self._data["handle"] = val
-
-    @property
-    def fs_ops(self):
-        """Union[~_numpy.intp, int]: """
-        if self._data.size == 1:
-            return int(self._data["fs_ops"][0])
-        return self._data["fs_ops"]
-
-    @fs_ops.setter
-    def fs_ops(self, val):
-        if not self._data.flags.writeable:
-            raise ValueError("This Descr instance is read-only")
-        self._data["fs_ops"] = val
-
-    def __getitem__(self, key):
-        cdef ssize_t key_
-        cdef ssize_t size
-        cdef Descr obj
-        if isinstance(key, int):
-            key_ = key
-            size = self._data.size
-            if key_ >= size or key_ <= -(size+1):
-                raise IndexError("index is out of bounds")
-            if key_ < 0:
-                key_ += size
-            obj = Descr.__new__(Descr)
-            obj._data = self._data[key_:key_+1]
-            obj._owner = self._owner
-            return obj
-        out = self._data[key]
-        if isinstance(out, _numpy.ndarray):
-            if out.dtype == descr_dtype:
-                obj = Descr.from_data(out)
-                obj._owner = self._owner
-                return obj
-            if out.dtype.names is not None:
-                return out.view(_numpy.recarray)
-        return out
-
-    def __setitem__(self, key, val):
-        self._data[key] = val
-
-    @staticmethod
-    def from_buffer(buffer):
-        """Create an Descr instance with the memory from the given buffer."""
-        return Descr.from_data(_numpy.frombuffer(buffer, dtype=descr_dtype))
-
-    @staticmethod
-    def from_data(data):
-        """Create an Descr instance wrapping the given NumPy array.
-
-        Args:
-            data (_numpy.ndarray): a 1D array of dtype `descr_dtype` holding the data.
-        """
-        cdef Descr obj = Descr.__new__(Descr)
-        if not isinstance(data, _numpy.ndarray):
-            raise TypeError("data argument must be a NumPy ndarray")
-        if data.ndim != 1:
-            raise ValueError("data array must be 1D")
-        if data.dtype != descr_dtype:
-            raise ValueError("data array must be of dtype descr_dtype")
-        obj._data = data.view(dtype=descr_dtype_record, type=_numpy.ndarray)
-        return obj
-
-    @staticmethod
-    def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an Descr instance wrapping the given pointer.
-
-        Args:
-            ptr (intptr_t): pointer address as Python :class:`int` to the data.
-            size (int): number of structs, default=1.
-            readonly (bool): whether the data is read-only (to the user). default is `False`.
-            owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
-        """
-        if ptr == 0:
-            raise ValueError("ptr must not be null (0)")
-        cdef Descr obj = Descr.__new__(Descr)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfileDescr_t) * size, flag)
-        obj._data = _numpy.ndarray(size, buffer=buf, dtype=descr_dtype_record)
         obj._owner = owner
         return obj
 
@@ -2746,6 +2589,190 @@ cdef class StatsLevel1:
         return obj
 
 
+cdef _get_descr_dtype_offsets():
+    cdef CUfileDescr_t *pod = <CUfileDescr_t *>_cyb_calloc(1, sizeof(CUfileDescr_t))
+    if pod == NULL:
+        raise MemoryError("Error allocating CUfileDescr_t")
+    try:
+        return _numpy.dtype({
+            'names': ['type', 'handle', 'fs_ops'],
+            'formats': [_numpy.int32, _py_anon_pod1_dtype, _numpy.intp],
+            'offsets': [
+                (<intptr_t>&(pod.type)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.handle)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.fs_ops)) - (<intptr_t>pod),
+            ],
+            'itemsize': sizeof(CUfileDescr_t),
+        })
+    finally:
+        _cyb_free(pod)
+
+descr_dtype = _get_descr_dtype_offsets()
+cdef object descr_dtype_record = _numpy.dtype((_numpy.record, descr_dtype))
+
+cdef class Descr:
+    """Empty-initialize an array of `CUfileDescr_t`.
+    The resulting object is of length `size` and of dtype `descr_dtype`.
+    If default-constructed, the instance represents a single struct.
+
+    Args:
+        size (int): number of structs, default=1.
+
+    .. seealso:: `CUfileDescr_t`
+    """
+    cdef:
+        readonly object _data
+        object _owner
+
+    def __init__(self, size=1):
+        self._data = _numpy.zeros(size, dtype=descr_dtype_record)
+        assert self._data.itemsize == sizeof(CUfileDescr_t), \
+            f"itemsize {self._data.itemsize} mismatches struct size { sizeof(CUfileDescr_t) }"
+
+    def __repr__(self):
+        if self._data.size > 1:
+            return f"<{__name__}.Descr_Array_{self._data.size} object at {hex(id(self))}>"
+        else:
+            return f"<{__name__}.Descr object at {hex(id(self))}>"
+
+    @property
+    def ptr(self):
+        """Get the pointer address to the data as Python :class:`int`."""
+        return _cyb_array_ptr(self._data)
+
+    cdef intptr_t _get_ptr(self):
+        return _cyb_array_ptr(self._data)
+
+    def __int__(self):
+        if self._data.size > 1 and not self._data.flags["C_CONTIGUOUS"]:
+            raise TypeError("int() argument must be a bytes-like object of size 1, or a "
+                            "C-contiguous array. To get the pointer address of a "
+                            "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __len__(self):
+        return self._data.size
+
+    def __eq__(self, other):
+        cdef object self_data = self._data
+        if (not isinstance(other, Descr)) or self_data.size != other._data.size or self_data.dtype != other._data.dtype:
+            return False
+        return bool((self_data == other._data).all())
+
+    def __getbuffer__(self, Py_buffer *buffer, int flags):
+        _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __releasebuffer__(self, Py_buffer *buffer):
+        _cyb_cpython.PyBuffer_Release(buffer)
+
+    @property
+    def type(self):
+        """Union[~_numpy.int32, int]: """
+        if self._data.size == 1:
+            return int(self._data["type"][0])
+        return self._data["type"]
+
+    @type.setter
+    def type(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This Descr instance is read-only")
+        self._data["type"] = val
+
+    @property
+    def handle(self):
+        """_py_anon_pod1_dtype: """
+        return self._data["handle"].view(_numpy.recarray)
+
+    @handle.setter
+    def handle(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This Descr instance is read-only")
+        self._data["handle"] = val
+
+    @property
+    def fs_ops(self):
+        """Union[~_numpy.intp, int]: """
+        if self._data.size == 1:
+            return int(self._data["fs_ops"][0])
+        return self._data["fs_ops"]
+
+    @fs_ops.setter
+    def fs_ops(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This Descr instance is read-only")
+        self._data["fs_ops"] = val
+
+    def __getitem__(self, key):
+        cdef ssize_t key_
+        cdef ssize_t size
+        cdef Descr obj
+        if isinstance(key, int):
+            key_ = key
+            size = self._data.size
+            if key_ >= size or key_ <= -(size+1):
+                raise IndexError("index is out of bounds")
+            if key_ < 0:
+                key_ += size
+            obj = Descr.__new__(Descr)
+            obj._data = self._data[key_:key_+1]
+            obj._owner = self._owner
+            return obj
+        out = self._data[key]
+        if isinstance(out, _numpy.ndarray):
+            if out.dtype == descr_dtype:
+                obj = Descr.from_data(out)
+                obj._owner = self._owner
+                return obj
+            if out.dtype.names is not None:
+                return out.view(_numpy.recarray)
+        return out
+
+    def __setitem__(self, key, val):
+        self._data[key] = val
+
+    @staticmethod
+    def from_buffer(buffer):
+        """Create an Descr instance with the memory from the given buffer."""
+        return Descr.from_data(_numpy.frombuffer(buffer, dtype=descr_dtype))
+
+    @staticmethod
+    def from_data(data):
+        """Create an Descr instance wrapping the given NumPy array.
+
+        Args:
+            data (_numpy.ndarray): a 1D array of dtype `descr_dtype` holding the data.
+        """
+        cdef Descr obj = Descr.__new__(Descr)
+        if not isinstance(data, _numpy.ndarray):
+            raise TypeError("data argument must be a NumPy ndarray")
+        if data.ndim != 1:
+            raise ValueError("data array must be 1D")
+        if data.dtype != descr_dtype:
+            raise ValueError("data array must be of dtype descr_dtype")
+        obj._data = data.view(dtype=descr_dtype_record, type=_numpy.ndarray)
+        return obj
+
+    @staticmethod
+    def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
+        """Create an Descr instance wrapping the given pointer.
+
+        Args:
+            ptr (intptr_t): pointer address as Python :class:`int` to the data.
+            size (int): number of structs, default=1.
+            readonly (bool): whether the data is read-only (to the user). default is `False`.
+            owner (object): object that owns the memory at *ptr*.  A strong reference is
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
+        """
+        if ptr == 0:
+            raise ValueError("ptr must not be null (0)")
+        cdef Descr obj = Descr.__new__(Descr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfileDescr_t) * size, readonly, owner)
+        obj._data = _numpy.ndarray(size, buffer=buf, dtype=descr_dtype_record)
+        obj._owner = owner
+        return obj
+
+
 cdef _get_io_params_dtype_offsets():
     cdef CUfileIOParams_t *pod = <CUfileIOParams_t *>_cyb_calloc(1, sizeof(CUfileIOParams_t))
     if pod == NULL:
@@ -2946,14 +2973,13 @@ cdef class IOParams:
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef IOParams obj = IOParams.__new__(IOParams)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfileIOParams_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfileIOParams_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=io_params_dtype_record)
         obj._owner = owner
         return obj

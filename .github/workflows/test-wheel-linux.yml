@@ -117,7 +117,10 @@ jobs:
       # Custom-DRIVER rows need --privileged --pid=host so install_gpu_driver.sh
       # can nsenter to the host for the install + refresh the toolkit bind mounts
       # back inside the container. Stock options for latest/earliest rows.
-      options: ${{ ((matrix.DRIVER == 'latest' || matrix.DRIVER == 'earliest') && '-u root --security-opt seccomp=unconfined --shm-size 16g') || '-u root --security-opt seccomp=unconfined --shm-size 16g --privileged --pid=host' }}
+      # /run/udev: cuFile 12.x (libcufile 1.14) looks up the block device behind
+      # a file in the udev database; without it, cuFileHandleRegister fails with
+      # CU_FILE_INTERNAL_ERROR on the workspace.
+      options: ${{ ((matrix.DRIVER == 'latest' || matrix.DRIVER == 'earliest') && '-u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro') || '-u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro --privileged --pid=host' }}
       image: ubuntu:24.04
       env:
         NVIDIA_VISIBLE_DEVICES: ${{ env.NVIDIA_VISIBLE_DEVICES }}
@@ -167,6 +170,27 @@ jobs:
 
       - name: Ensure GPU is working
         run: nvidia-smi
+
+      # Fabric (VMM IPC) allocations fail with CUDA_ERROR_NOT_PERMITTED without
+      # an IMEX channel (#3580). The kernel module registers the
+      # nvidia-caps-imex-channels character device, but the runners never create
+      # a channel node. Custom-DRIVER rows run --privileged, so the container
+      # creates channel 0 in its own /dev (the host's /dev is untouched), and
+      # cuda_core/tests/memory_ipc/test_vmm_fabric.py runs on these rows.
+      - name: Create IMEX channel 0 (custom-DRIVER rows)
+        if: ${{ matrix.DRIVER != 'latest' && matrix.DRIVER != 'earliest' }}
+        run: |
+          major=$(awk '$2 == "nvidia-caps-imex-channels" { print $1 }' /proc/devices)
+          if [ -z "$major" ]; then
+            echo "::warning::The NVIDIA driver does not register nvidia-caps-imex-channels; no IMEX channel created"
+            exit 0
+          fi
+          mkdir -p /dev/nvidia-caps-imex-channels
+          if [ ! -e /dev/nvidia-caps-imex-channels/channel0 ]; then
+            mknod -m 666 /dev/nvidia-caps-imex-channels/channel0 c "$major" 0
+          fi
+          ls -l /dev/nvidia-caps-imex-channels
+          echo "::notice::IMEX channel 0 available (char major $major)"
 
       - name: Set up Python ${{ matrix.PY_VER }}
         # $/ resolves at the workflow's commit. ./ would resolve against the
@@ -456,7 +480,7 @@ jobs:
         if: ${{ inputs.test-mode == 'nightly-pytorch' }}
         run: |
           pushd cuda_core
-          pytest -rsxXfE -v --exclude-warning-annotations --junitxml "${GITHUB_WORKSPACE}/test-results/junit-pytorch-interop.xml" tests/test_utils.py tests/example_tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
+          pytest -rsxXfE -v --exclude-warning-annotations --junitxml "${GITHUB_WORKSPACE}/test-results/junit-pytorch-interop.xml" -m "torch or samples" tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
           popd
 
       - name: Checkout numba-cuda tests at matching tag

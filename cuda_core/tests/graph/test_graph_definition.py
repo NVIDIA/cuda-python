@@ -391,7 +391,10 @@ def _build_host_callback_cfunc_node(g):
         pass
 
     node = g.callback(noop)
-    return node, {}
+    return node, {
+        # A ctypes function pointer callback has no Python callable.
+        "callback": lambda v: v is None,
+    }
 
 
 def _build_child_graph_node(g):
@@ -550,14 +553,23 @@ _NODE_SPECS = [
 ]
 
 
-@pytest.fixture(params=_NODE_SPECS)
-def node_spec(request, init_cuda):
-    spec = request.param
+def _build_node_spec(spec):
     if spec.needs_mempool:
         skip_if_mempool_unsupported()
     g = GraphDefinition()
     node, expected_attrs = spec.builder(g)
     return spec, g, node, expected_attrs
+
+
+@pytest.fixture(params=_NODE_SPECS)
+def node_spec(request, init_cuda):
+    return _build_node_spec(request.param)
+
+
+@pytest.fixture(params=[param for param in _NODE_SPECS if param.id != "empty"])
+def node_spec_with_attrs(request, init_cuda):
+    """Like ``node_spec``, without the empty node, which has no type-specific attributes."""
+    return _build_node_spec(request.param)
 
 
 # =============================================================================
@@ -689,11 +701,10 @@ def test_node_type_preserved_by_pred_succ(node_spec):
         assert matched[0] is node
 
 
-def test_node_attrs(node_spec):
+def test_node_attrs(node_spec_with_attrs):
     """Type-specific attributes have expected values after construction."""
-    spec, g, node, expected_attrs = node_spec
-    if not expected_attrs:
-        pytest.skip("no type-specific attributes")
+    spec, g, node, expected_attrs = node_spec_with_attrs
+    assert expected_attrs, f"{spec.name}: no expected attributes"
     for attr, expected in expected_attrs.items():
         actual = getattr(node, attr)
         if callable(expected):
@@ -702,11 +713,10 @@ def test_node_attrs(node_spec):
             assert actual == expected, f"{spec.name}.{attr}: expected {expected}, got {actual}"
 
 
-def test_node_attrs_preserved_by_nodes(node_spec):
+def test_node_attrs_preserved_by_nodes(node_spec_with_attrs):
     """Type-specific attributes survive round-trip through graph_definition.nodes()."""
-    spec, g, node, expected_attrs = node_spec
-    if not expected_attrs:
-        pytest.skip("no type-specific attributes")
+    spec, g, node, expected_attrs = node_spec_with_attrs
+    assert expected_attrs, f"{spec.name}: no expected attributes"
     if spec.roundtrip_class != spec.expected_class:
         pytest.skip("reconstructed type differs — attrs not preserved")
     retrieved = next(n for n in g.nodes() if n == node)
@@ -922,6 +932,7 @@ def test_alloc_peer_access(mempool_device_x2):
     assert d1.device_id in node.peer_access
 
 
+# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
 def test_alloc_memory_type_host(init_cuda):
     """HOST graph alloc nodes reconstruct memory_type from the driver, not the Python argument."""
