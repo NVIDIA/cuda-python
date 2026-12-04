@@ -125,16 +125,23 @@ def assert_device_operations_use_bound_context(device):
 
 @contextmanager
 def no_current_context():
-    """Temporarily remove the calling thread's sole current CUDA context."""
+    """Temporarily remove the calling thread's sole current CUDA context.
+
+    On exit, any context made current inside the block is popped, so the
+    original context is restored as the only stacked context.
+    """
     if current_context_handle() == 0:
         raise RuntimeError("no_current_context requires a current CUDA context")
 
     previous = handle_return(driver.cuCtxPopCurrent())
+    if current_context_handle() != 0:
+        handle_return(driver.cuCtxPushCurrent(previous))
+        raise RuntimeError("no_current_context requires exactly one stacked CUDA context")
     try:
-        if current_context_handle() != 0:
-            raise RuntimeError("no_current_context requires exactly one stacked CUDA context")
         yield
     finally:
+        while current_context_handle() != 0:
+            handle_return(driver.cuCtxPopCurrent())
         handle_return(driver.cuCtxPushCurrent(previous))
 
 

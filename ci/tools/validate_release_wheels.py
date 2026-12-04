@@ -41,7 +41,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Validate that wheel versions match the release tag. "
-            "This rejects dev/local wheel versions for release uploads."
+            "Tagged releases reject dev/local wheel versions; commit dry-runs require the exact source SCM version."
         )
     )
     parser.add_argument("git_tag", help="Release git tag (for example: v13.0.0)")
@@ -55,7 +55,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--release-source-root",
         type=Path,
-        help="tagged source tree whose CI build matrix produced the wheels",
+        help="source tree whose CI build matrix produced the wheels",
+    )
+    parser.add_argument(
+        "--commit-ref",
+        default="",
+        help="dry-run only: validate the exact source SCM version, allowing dev/local markers; git_tag must be empty",
     )
     return parser.parse_args()
 
@@ -175,7 +180,18 @@ def main() -> int:
         bindings_package = json.loads(args.bindings_package) if args.bindings_package else None
         if bindings_package is not None and not isinstance(bindings_package, dict):
             raise ValueError("resolved CUDA bindings package must be a JSON object")
-        expected_version = version_from_tag(args.git_tag, args.component, bindings_package)
+        if args.commit_ref:
+            if args.git_tag or args.release_source_root is None or bindings_package is None or args.component == "all":
+                raise ValueError(
+                    "--commit-ref requires an empty git_tag, a source root, resolved bindings, and one component"
+                )
+            from .release_commit import commit_version
+
+            expected_version = commit_version(
+                args.release_source_root, args.component, bindings_package, args.commit_ref
+            )
+        else:
+            expected_version = version_from_tag(args.git_tag, args.component, bindings_package)
         expected_targets = {
             distribution: (
                 expected_binary_targets(args.release_source_root, bindings_package)
@@ -229,7 +245,7 @@ def main() -> int:
             errors.append(f"{wheel.name}: duplicate wheel target {target} for {distribution}")
         seen_targets[distribution].add(target)
 
-        if version.is_devrelease or version.local is not None:
+        if not args.commit_ref and (version.is_devrelease or version.local is not None):
             errors.append(
                 f"{wheel.name}: wheel version {str(version)!r} contains dev/local markers "
                 "(.dev or +), which is not allowed for release uploads."
@@ -238,7 +254,7 @@ def main() -> int:
         if str(version) != expected_version:
             errors.append(
                 f"{wheel.name}: wheel version {str(version)!r} does not match expected "
-                f"release version {expected_version!r} from git tag {args.git_tag!r}."
+                f"source version {expected_version!r} from {args.commit_ref or args.git_tag!r}."
             )
 
     missing_distributions = sorted(distribution for distribution, targets in seen_targets.items() if not targets)
@@ -261,7 +277,7 @@ def main() -> int:
 
     print(
         "Validated release wheels for component "
-        f"{args.component} at version {expected_version} from tag {args.git_tag}."
+        f"{args.component} at version {expected_version} from {args.commit_ref or args.git_tag}."
     )
     return 0
 
