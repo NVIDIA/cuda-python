@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import contextlib
-import ctypes
 import multiprocessing as mp
 import multiprocessing.reduction
 import os
@@ -10,8 +9,14 @@ import pickle
 from contextlib import closing
 
 import pytest
-from helpers.buffers import PatternGen
-from helpers.child_processes import child_exporter, child_timeout_sec, kill_subprocesses, receive_with_timeout
+from helpers.buffers import PatternGen, read_device_bytes
+from helpers.child_processes import (
+    child_exporter,
+    child_timeout_sec,
+    child_with_process,
+    kill_subprocesses,
+    receive_with_timeout,
+)
 from helpers.constants import POOL_SIZE
 from helpers.contexts import current_context_handle, no_current_context
 from helpers.memory import drain_on_exit, import_pool_resource, is_pool_resource
@@ -24,7 +29,6 @@ from cuda.core import (
     PinnedMemoryResource,
     VirtualMemoryResource,
 )
-from cuda.core._utils.cuda_utils import driver, handle_return
 
 CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
@@ -48,41 +52,34 @@ class TestObjectSerializationDirect:
         mr = ipc_memory_resource
         stream = device.default_stream
 
-        # Start the child process.
-        parent_conn, child_conn = mp.Pipe()
-        process = mp.Process(target=self.child_main, args=(child_conn,))
-        process.start()
+        with contextlib.ExitStack() as stack:
+            buffer1 = stack.enter_context(mr.allocate(NBYTES, stream=stream))
+            buffer2 = stack.enter_context(mr.allocate(NBYTES, stream=stream))
+            stream.sync()
 
-        # Send a memory resource: a pool by its allocation handle over the raw
-        # fd channel, a VirtualMemoryResource as the object itself (it holds no
-        # driver object; a VMM descriptor carries its fds per allocation).
-        parent_conn.send(type(mr) if is_pool_resource(mr) else None)
-        if is_pool_resource(mr):
-            alloc_handle = mr.allocation_handle
-            mp.reduction.send_handle(parent_conn, alloc_handle.handle, process.pid)
-        else:
-            parent_conn.send(mr)
+            # The child is gone, killed if need be, before the buffers close.
+            with child_with_process(self.child_main) as (conn, process):
+                # Send a memory resource: a pool by its allocation handle over the raw
+                # fd channel, a VirtualMemoryResource as the object itself (it holds no
+                # driver object; a VMM descriptor carries its fds per allocation).
+                conn.send(type(mr) if is_pool_resource(mr) else None)
+                if is_pool_resource(mr):
+                    alloc_handle = mr.allocation_handle
+                    mp.reduction.send_handle(conn, alloc_handle.handle, process.pid)
+                else:
+                    conn.send(mr)
 
-        # Send a buffer.
-        buffer1 = mr.allocate(NBYTES, stream=stream)
-        parent_conn.send(buffer1)  # directly
+                # Send the buffers.
+                conn.send(buffer1)  # directly
+                conn.send(buffer2.ipc_descriptor)  # by descriptor
 
-        buffer2 = mr.allocate(NBYTES, stream=stream)
-        stream.sync()
-        parent_conn.send(buffer2.ipc_descriptor)  # by descriptor
+                # Wait for the child to modify the buffers.
+                assert receive_with_timeout(conn) == "filled"
 
-        # Wait for the child process.
-        process.join(timeout=CHILD_TIMEOUT_SEC)
-        survivors = kill_subprocesses(process)
-        assert not survivors, "child did not exit within timeout"
-        assert process.exitcode == 0
-
-        # Confirm buffers were modified.
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.verify_buffer(buffer1, seed=True)
-        pgen.verify_buffer(buffer2, seed=True)
-        buffer1.close()
-        buffer2.close()
+            # Confirm buffers were modified.
+            pgen = PatternGen(device, NBYTES, stream=stream)
+            pgen.verify_buffer(buffer1, seed=True)
+            pgen.verify_buffer(buffer2, seed=True)
         stream.sync()
 
     def child_main(self, conn):
@@ -91,27 +88,29 @@ class TestObjectSerializationDirect:
         device.set_current()
 
         # Receive the memory resource.
-        pool_cls = conn.recv()
+        pool_cls = receive_with_timeout(conn)
         if pool_cls is not None:
             handle = mp.reduction.recv_handle(conn)
             mr = import_pool_resource(pool_cls, device, handle)
             os.close(handle)
         else:
-            mr = conn.recv()
+            mr = receive_with_timeout(conn)
             assert isinstance(mr, VirtualMemoryResource)
 
         stream = device.default_stream
         with contextlib.ExitStack() as stack:
             drain_on_exit(stack, stream)
             # Receive the buffers.
-            buffer1 = stack.enter_context(conn.recv())  # directly
-            buffer_desc = conn.recv()
+            buffer1 = stack.enter_context(receive_with_timeout(conn))  # directly
+            buffer_desc = receive_with_timeout(conn)
             buffer2 = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_desc, stream=stream))  # by descriptor
 
             # Modify the buffers.
             pgen = PatternGen(device, NBYTES, stream=stream)
             pgen.fill_buffer(buffer1, seed=True)
             pgen.fill_buffer(buffer2, seed=True)
+        # The buffers are closed and the stream drained; the parent may now verify.
+        conn.send("filled")
 
 
 class TestObjectSerializationWithMR:
@@ -248,12 +247,6 @@ class TestObjectPassing:
             pgen.verify_buffer(buffer2, seed=True)
 
 
-def _read_buffer(buffer):
-    host = (ctypes.c_ubyte * NBYTES)()
-    handle_return(driver.cuMemcpyDtoH(ctypes.addressof(host), int(buffer.handle), NBYTES))
-    return bytes(host)
-
-
 def _export_buffer(connection, device_id):
     device = Device(device_id)
     device.set_current()
@@ -269,7 +262,7 @@ def _export_buffer(connection, device_id):
         connection.send(mr)
         connection.send_bytes(pickle.dumps(buffer))
         assert receive_with_timeout(connection) == "buffer-updated"
-        assert _read_buffer(buffer) == b"\x6b" * NBYTES
+        assert read_device_bytes(buffer, size=NBYTES) == b"\x6b" * NBYTES
         connection.send("update-verified")
         assert receive_with_timeout(connection) == "resource-closed"
 
@@ -284,21 +277,16 @@ def test_buffer_unpickle_initializes_missing_current_context(ipc_device):
             original_context = current_context_handle()
             # Deserialize the MR beforehand so only Buffer restoration can initialize the context.
             with no_current_context():
-                try:
-                    assert current_context_handle() == 0
-                    with closing(pickle.loads(payload)) as buffer:  # noqa: S301 - bytes from our own child
-                        assert current_context_handle() != 0
-                        assert buffer.memory_resource is mapped_mr
-                        assert buffer.device_id == ipc_device.device_id
-                        assert _read_buffer(buffer) == b"\x35" * NBYTES
-                        buffer.fill(0x6B, stream=ipc_device.default_stream)
-                        ipc_device.default_stream.sync()
-                    # Complete the imported free before allowing exporter teardown.
+                assert current_context_handle() == 0
+                with closing(pickle.loads(payload)) as buffer:  # noqa: S301 - bytes from our own child
+                    assert current_context_handle() != 0
+                    assert buffer.memory_resource is mapped_mr
+                    assert buffer.device_id == ipc_device.device_id
+                    assert read_device_bytes(buffer, size=NBYTES) == b"\x35" * NBYTES
+                    buffer.fill(0x6B, stream=ipc_device.default_stream)
                     ipc_device.default_stream.sync()
-                finally:
-                    # no_current_context restores the old stack; pop only the context created here.
-                    if current_context_handle():
-                        handle_return(driver.cuCtxPopCurrent())
+                # Complete the imported free before allowing exporter teardown.
+                ipc_device.default_stream.sync()
             assert current_context_handle() == original_context
             connection.send("buffer-updated")
             assert receive_with_timeout(connection) == "update-verified"
