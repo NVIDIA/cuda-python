@@ -72,7 +72,7 @@ cap pools in `tests/cython/*.pyx` by hand. The same module holds the shared
 
 - `CUDA_HOME` or `CUDA_PATH` must point to a valid CUDA Toolkit for source
   builds.
-- The toolkit's `cuda.h` must have the same major.minor as the generated
+- By default, the toolkit's `cuda.h` must have the same major.minor as the generated
   sources, `CUDA_VERSION` in `cuda/bindings/cydriver.pxd`. `build_hooks.py`
   checks this before cythonize and fails with a message that names both
   versions.

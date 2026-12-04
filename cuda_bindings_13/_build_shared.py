@@ -41,7 +41,16 @@ from pathlib import Path
 from warnings import warn
 
 # -----------------------------------------------------------------------
-# CUDA path
+# CUDA path and headers
+
+
+def _cuda_header_versions_compatible(generated: int, headers: int) -> bool:
+    """Require a matching CUDA minor unless the newer-header opt-in is enabled."""
+    return headers // 10 == generated // 10 or (
+        os.environ.get("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS") == "1"
+        and headers // 1000 == generated // 1000 == 13
+        and headers // 10 > generated // 10
+    )
 
 
 def _import_get_cuda_path_or_home():
@@ -476,9 +485,9 @@ def drop_empty_venv_include_dir(include_dirs):
 # Setuptools' freshness check covers neither the extension flags nor the
 # build configuration, so a stale .so built under another configuration looks
 # perfectly fresh. Each backend stamps the key of its last completed build
-# (the toolchain for cuda-bindings; CUDA major, toolchain and debug/coverage
-# for cuda-core). check_build_key() sets ``force_build_ext`` when the key
-# changed, and setup.py hands that to build_ext.
+# (CUDA header version and toolchain; also debug/coverage for cuda-core).
+# check_build_key() sets ``force_build_ext`` when the key changed, and setup.py
+# hands that to build_ext.
 
 # Where per-configuration build artifacts live. Anchored to this file rather
 # than the cwd, since a project can be built from anywhere.
@@ -497,6 +506,12 @@ def _abi_stamp_path(stem):
     return _BUILD_DIR / f"{stem}{extension_suffix}"
 
 
+def _build_key(cuda_h_version, toolchain, extras=""):
+    """Return the build identity for the actual CUDA header and toolchain."""
+    assert not extras or extras.startswith("-")
+    return f"{cuda_h_version}-{toolchain}{extras}"
+
+
 def check_build_key(stamp, key, description):
     """Set force_build_ext when ``key`` differs from the one stamped at ``stamp``.
 
@@ -512,6 +527,9 @@ def check_build_key(stamp, key, description):
     # A missing stamp means the last build's key is unknown, so force too.
     # On a first build that costs nothing: there are no artifacts to reuse.
     if previous != key:
+        # A failed rebuild can leave outputs from both configurations.
+        # Record the new key only after compilation succeeds.
+        stamp.unlink(missing_ok=True)
         print(f"{description} of last build: {previous} (building {key}); forcing a full rebuild")
         force_build_ext = True
 

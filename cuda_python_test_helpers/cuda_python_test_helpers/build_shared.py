@@ -448,6 +448,15 @@ class BuildKeyStampMixin:
         self.build_shared.check_build_key(stamp_file, "llvm", "Toolchain")
         assert self.build_shared.force_build_ext is True
 
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_returning_to_previous_key_after_failed_rebuild_forces_again(self, stamp_file):
+        self.build_shared.record_build_key(stamp_file, "gnu")
+        self.build_shared.check_build_key(stamp_file, "llvm", "Toolchain")
+        # The attempted build failed before it could record its key.
+        self.build_shared.force_build_ext = False
+        self.build_shared.check_build_key(stamp_file, "gnu", "Toolchain")
+        assert self.build_shared.force_build_ext is True
+
     @pytest.mark.agent_authored(model="claude-sonnet-5.5")
     def test_a_later_match_does_not_clear_the_flag(self, stamp_file):
         # Once one check asks for a full rebuild, a second, unchanged check must not retract it.
