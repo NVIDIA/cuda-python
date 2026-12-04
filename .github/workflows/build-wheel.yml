@@ -255,13 +255,13 @@ jobs:
             ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
             ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
             ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
-          # Dump sccache stats during repair; no dummy test stage.
-          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >
+          # Dump sccache stats during repair, ahead of the repair command from
+          # pyproject.toml or cibuildwheel's default; no dummy test stage.
+          CIBW_INHERIT: "repair-wheel-command-linux: prepend; repair-wheel-command-windows: prepend"
+          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
             "/host/${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_bindings.json &&
-            auditwheel repair -w {dest_dir} {wheel}
-          # Runs in cmd.exe, followed by the delvewheel command from pyproject.toml.
-          CIBW_INHERIT: "repair-wheel-command-windows: prepend"
+            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_bindings.json
+          # Runs in cmd.exe.
           CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
             "${{ env.SCCACHE_PATH }}" --show-adv-stats &&
             "${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > "${{ github.workspace }}\sccache_bindings.json" &&
@@ -379,13 +379,13 @@ jobs:
             ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
             ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
             ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
-          # Dump sccache stats during repair; no dummy test stage.
-          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >
+          # Dump sccache stats during repair, ahead of the repair command from
+          # pyproject.toml or cibuildwheel's default; no dummy test stage.
+          CIBW_INHERIT: "repair-wheel-command-linux: prepend; repair-wheel-command-windows: prepend"
+          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
             "/host/${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_core.json &&
-            auditwheel repair -w {dest_dir} {wheel}
-          # Runs in cmd.exe, followed by the delvewheel command from pyproject.toml.
-          CIBW_INHERIT: "repair-wheel-command-windows: prepend"
+            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_core.json
+          # Runs in cmd.exe.
           CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
             "${{ env.SCCACHE_PATH }}" --show-adv-stats &&
             "${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > "${{ github.workspace }}\sccache_core.json" &&
@@ -744,13 +744,13 @@ jobs:
             ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
             ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
             ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
-          # Dump sccache stats during repair; no dummy test stage.
-          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >
+          # Dump sccache stats during repair, ahead of the repair command from
+          # pyproject.toml or cibuildwheel's default; no dummy test stage.
+          CIBW_INHERIT: "repair-wheel-command-linux: prepend; repair-wheel-command-windows: prepend"
+          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
             "/host/${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_core_maintenance.json &&
-            auditwheel repair -w {dest_dir} {wheel}
-          # Runs in cmd.exe, followed by the delvewheel command from pyproject.toml.
-          CIBW_INHERIT: "repair-wheel-command-windows: prepend"
+            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_core_maintenance.json
+          # Runs in cmd.exe.
           CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
             "${{ env.SCCACHE_PATH }}" --show-adv-stats &&
             "${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > "${{ github.workspace }}\sccache_core_maintenance.json" &&
