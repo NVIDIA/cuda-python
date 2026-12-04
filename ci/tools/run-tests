@@ -287,12 +287,6 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
       if [[ "$(uname -s)" == Linux ]]; then
         PIP_ARGS+=(mpi4py openmpi)
       fi
-      # Third-party deps of the cuda.core samples (samples/cuda_core) that
-      # declare cuda-core[cu13] in their PEP 723 header, so they run only on
-      # CUDA 13 rows; the sample runner skips any sample whose deps are unmet.
-      # cccl: headers for tmaTensorMap and reductionMultiBlockCG.
-      # numba<0.67: numba-cuda 0.30.4 only supports Numba through 0.66. See NVIDIA/numba-cuda#940.
-      # tensorflow: CPU-only wheel; customTensorFlowKernel launches via cuda.core.
       if [[ "${TEST_CUDA_MAJOR}" == 13 ]]; then
         PIP_ARGS+=(
           "cuda-toolkit[cccl]==${TEST_CUDA_MAJOR_MINOR}.*"
