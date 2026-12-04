@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5b5fb6001920f87f5ecafec5d4ce1e146e3328b013f6c8730218d0111873080d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5c6ab2aa4ec2d72e27f15a42b7cb1d240b10b378f8156b6009297e9fa29d7797
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -137,8 +137,9 @@ ctypedef cudaFabricOpStatusInfo _FabricOpStatusInfo
 # Functions
 ###############################################################################
 
-cpdef memcpy_batch_async(object dsts, object srcs, object sizes, object attrs, object attrs_idxs, intptr_t stream)
-cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags) except? 0
+cpdef tuple library_load_data(code, jit_options, jit_options_values, library_options, library_option_values)
+cpdef tuple library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values)
+cpdef object logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags)
 cpdef object graph_exec_update(intptr_t h_graph_exec, intptr_t h_graph)
 cpdef object make_pitched_ptr(intptr_t d, size_t p, size_t xsz, size_t ysz)
 cpdef object make_pos(size_t x, size_t y, size_t z)
@@ -158,6 +159,7 @@ cpdef intptr_t device_get_nv_sci_sync_attributes(intptr_t nv_sci_sync_attr_list,
 cpdef object device_get_host_atomic_capabilities(object operations, int device)
 cpdef object device_get_p2p_atomic_capabilities(object operations, int src_device, int dst_device)
 cpdef object gl_get_devices(int device_list, unsigned int max_devices=*)
+cpdef object mem_get_location_info(intptr_t dev_ptr, size_t size, size_t summary_granularity, size_t sampling_granularity)
 
 cpdef device_reset()
 cpdef device_synchronize()
@@ -280,6 +282,7 @@ cpdef memcpy_2d_from_array(dst, size_t dpitch, intptr_t src, size_t w_offset, si
 cpdef memcpy_2d_array_to_array(intptr_t dst, size_t w_offset_dst, size_t h_offset_dst, intptr_t src, size_t w_offset_src, size_t h_offset_src, size_t width, size_t height, int kind)
 cpdef memcpy_async(dst, src, size_t count, int kind, intptr_t stream)
 cpdef memcpy_peer_async(intptr_t dst, int dst_device, intptr_t src, int src_device, size_t count, intptr_t stream)
+cpdef memcpy_batch_async(dsts, srcs, sizes, attrs, attrs_idxs, intptr_t stream)
 cpdef memcpy_3d_batch_async(op_list, unsigned long long flags, intptr_t stream)
 cpdef memcpy_2d_async(dst, size_t dpitch, src, size_t spitch, size_t width, size_t height, int kind, intptr_t stream)
 cpdef memcpy_2d_to_array_async(intptr_t dst, size_t w_offset, size_t h_offset, src, size_t spitch, size_t width, size_t height, int kind, intptr_t stream)
@@ -410,8 +413,6 @@ cpdef graph_exec_node_set_params(intptr_t graph_exec, intptr_t node, node_params
 cpdef unsigned long long graph_conditional_handle_create(intptr_t graph, unsigned int default_launch_value, unsigned int flags) except? 0
 cpdef tuple get_driver_entry_point(symbol, unsigned long long flags)
 cpdef tuple get_driver_entry_point_by_version(symbol, unsigned int cuda_version, unsigned long long flags)
-cpdef intptr_t library_load_data(code, intptr_t jit_options, intptr_t jit_options_values, unsigned int num_jit_options, intptr_t library_options, intptr_t library_option_values, unsigned int num_library_options) except? 0
-cpdef intptr_t library_load_from_file(file_name, intptr_t jit_options, intptr_t jit_options_values, unsigned int num_jit_options, intptr_t library_options, intptr_t library_option_values, unsigned int num_library_options) except? 0
 cpdef library_unload(intptr_t library)
 cpdef intptr_t library_get_kernel(intptr_t library, name) except? 0
 cpdef tuple library_get_global(intptr_t library, name)
@@ -483,4 +484,3 @@ cpdef memcpy_with_attributes_async(dst, src, size_t size, attr, intptr_t stream)
 cpdef memcpy_3d_with_attributes_async(op, unsigned long long flags, intptr_t stream)
 cpdef object graph_node_get_params(intptr_t node)
 cpdef stream_begin_recapture_to_graph(intptr_t stream, int mode, intptr_t graph, callback_data)
-cpdef object mem_get_location_info(intptr_t dev_ptr, size_t size, size_t summary_granularity, size_t sampling_granularity)

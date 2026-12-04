@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=da9929d41f6a60686b4540827f3f48541a4d58d81a34e75e18c357672452ead5
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c98c3a8d5a7a56cacffbdeec581ac04d9fe8270ad608ed86496e76892e3c4e7b
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -18,17 +18,12 @@ from libc.stdint cimport intptr_t
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
 cdef class _cyb_BufferGuard:
-    """Holds an export of a buffer for as long as it lives.
-
-    `buf` is `None` (NULL), a Python `int` (an address, which is not held), or a contiguous buffer.
-    With `wrap_errors`, any failure to get the buffer (or its size, if `size` is not -1) is a `ValueError`.
-    """
     cdef _cyb_cpython.Py_buffer _view
     cdef bint _held
     cdef void* ptr
     cdef Py_ssize_t nbytes
 
-    def __cinit__(self, buf, Py_ssize_t size, bint readonly, bint wrap_errors):
+    def __cinit__(self, buf, size_t size, bint check_size, bint readonly, bint wrap_errors):
         cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
         self._held = False
         self.ptr = NULL
@@ -40,18 +35,23 @@ cdef class _cyb_BufferGuard:
             return
         if not readonly:
             flags |= _cyb_cpython.PyBUF_WRITABLE
-        adj = "writable " if not readonly else ""
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if size != -1:
-                assert self._view.len == size
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
+            adj = ""
+            if not readonly:
+                adj = "writable "
             if wrap_errors:
+                size_msg = ""
+                if check_size:
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
-                    f"buffer (a ctypes object, NumPy array, bytes, ...), of size {size}"
+                    f"buffer (a ctypes object, NumPy array, bytes, ...){size_msg}"
                 ) from e
             if not isinstance(e, BufferError):
                 raise
@@ -232,7 +232,7 @@ cpdef add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
     .. seealso:: `nvvmAddModuleToProgram`
     """
-    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, size, True, True)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, size, True, True, True)
     cdef void* _buffer_ = _buffer_guard_.ptr
     if not isinstance(name, str):
         raise TypeError("name must be a Python str")
@@ -265,7 +265,7 @@ cpdef lazy_add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
     .. seealso:: `nvvmLazyAddModuleToProgram`
     """
-    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, size, True, True)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, size, True, True, True)
     cdef void* _buffer_ = _buffer_guard_.ptr
     if not isinstance(name, str):
         raise TypeError("name must be a Python str")
@@ -421,7 +421,7 @@ cpdef get_compiled_result(intptr_t prog, buffer):
 
     .. seealso:: `nvvmGetCompiledResult`
     """
-    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, -1, False, True)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, 0, False, False, True)
     cdef void* _buffer_ = _buffer_guard_.ptr
     with nogil:
         __status__ = nvvmGetCompiledResult(<Program>prog, <char*>_buffer_)
@@ -462,7 +462,7 @@ cpdef get_program_log(intptr_t prog, buffer):
 
     .. seealso:: `nvvmGetProgramLog`
     """
-    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, -1, False, True)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, 0, False, False, True)
     cdef void* _buffer_ = _buffer_guard_.ptr
     with nogil:
         __status__ = nvvmGetProgramLog(<Program>prog, <char*>_buffer_)

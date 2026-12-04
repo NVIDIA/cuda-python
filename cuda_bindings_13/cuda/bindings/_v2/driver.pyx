@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9c371faa7b978fd59006bc86469a80af2181380e4572c0acbd0a503967f641b9
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3dd782379d94a46d8a6d4c8d6d8a0cda69e80b3689757c19a2c7f065bf85e731
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -75,8 +75,8 @@ cdef class _cyb_BufferGuard:
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
             adj = ""
             if not readonly:
@@ -84,7 +84,7 @@ cdef class _cyb_BufferGuard:
             if wrap_errors:
                 size_msg = ""
                 if check_size:
-                    size_msg = f", of size {size}"
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
@@ -200,7 +200,11 @@ from libc.string cimport memcpy as c_memcpy, memset
 from cpython.mem cimport PyMem_Calloc, PyMem_Malloc, PyMem_Free
 from cpython.number cimport PyNumber_Index
 
-from cuda.bindings._internal.utils cimport acquire_contiguous_buffer
+from libcpp.vector cimport vector
+
+from cuda.bindings._internal.utils cimport (
+    acquire_contiguous_buffer, get_resource_ptr, get_resource_ptrs, nullable_unique_ptr,
+)
 from cuda.bindings._internal._fast_enum import FastEnum as _FastEnum
 import ctypes as _ctypes
 
@@ -10165,7 +10169,7 @@ cdef class TextureDesc_v1:
     @property
     def address_mode(self):
         """~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
+        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].addressMode))
         return _numpy.asarray(arr)
 
@@ -10175,9 +10179,9 @@ cdef class TextureDesc_v1:
             raise ValueError("This TextureDesc_v1 instance is read-only")
         if len(val) != 3:
             raise ValueError(f"Expected length { 3 } for field address_mode, got {len(val)}")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.intp)
-        _cyb_memcpy(<void *>(&(self._ptr[0].addressMode)), <void *>(arr.data), sizeof(intptr_t) * len(val))
+        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c")
+        arr[:] = _numpy.asarray(val, dtype=_numpy.int32)
+        _cyb_memcpy(<void *>(&(self._ptr[0].addressMode)), <void *>(arr.data), sizeof(int) * len(val))
 
     @property
     def filter_mode(self):
@@ -10610,7 +10614,7 @@ cdef class TensorMap:
     @property
     def opaque(self):
         """~_numpy.uint64: (array of length 16)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
+        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(uint64_t), format="Q", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].opaque))
         return _numpy.asarray(arr)
 
@@ -10620,9 +10624,9 @@ cdef class TensorMap:
             raise ValueError("This TensorMap instance is read-only")
         if len(val) != 16:
             raise ValueError(f"Expected length { 16 } for field opaque, got {len(val)}")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(intptr_t), format="q", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.intp)
-        _cyb_memcpy(<void *>(&(self._ptr[0].opaque)), <void *>(arr.data), sizeof(intptr_t) * len(val))
+        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(uint64_t), format="Q", mode="c")
+        arr[:] = _numpy.asarray(val, dtype=_numpy.uint64)
+        _cyb_memcpy(<void *>(&(self._ptr[0].opaque)), <void *>(arr.data), sizeof(uint64_t) * len(val))
 
     @staticmethod
     def from_buffer(buffer):
@@ -27717,6 +27721,35 @@ cpdef object mem_pool_get_attribute(intptr_t pool, int attr):
     return _attr_slot_to_python(kind, &slot)
 
 
+cpdef mem_pool_set_attribute(intptr_t pool, int attr, value):
+    """Set an attribute of a memory pool.
+
+    Args:
+        pool (intptr_t): Memory pool handle.
+        attr (int): A :class:`MemPoolAttribute` value.
+        value (int): The value to set. It is converted to the type that the attribute has (an
+            ``unsigned long long`` for ``RELEASE_THRESHOLD`` and the high watermarks, which can only be reset
+            by setting them to 0; an ``int`` for the ``REUSE_*`` attributes).
+
+    Raises :class:`OverflowError` if ``value`` does not fit the type of the attribute (for example a negative
+    value for an ``unsigned long long`` attribute, or one beyond the range of an ``int``), and :class:`TypeError`
+    if ``attr`` is not an attribute that this function supports.
+
+    .. seealso:: `cuMemPoolSetAttribute`
+    """
+    cdef _AttrKind kind = _mem_pool_attribute_kind(attr)
+    cdef _AttrSlot slot
+    cdef CUresult status
+    memset(&slot, 0, sizeof(slot))
+    if kind == _ATTR_ULL:
+        slot.ull = value
+    else:
+        slot.i = value
+    with nogil:
+        status = cuMemPoolSetAttribute(<CUmemoryPool>pool, <CUmemPool_attribute>attr, &slot)
+    check_status(status)
+
+
 cpdef unsigned long long device_get_graph_mem_attribute(int device, int attr) except? 0:
     """Return a graph memory attribute of a device, in bytes.
 
@@ -27743,6 +27776,30 @@ cpdef unsigned long long device_get_graph_mem_attribute(int device, int attr) ex
         status = cuDeviceGetGraphMemAttribute(<CUdevice>device, <CUgraphMem_attribute>attr, &value)
     check_status(status)
     return value
+
+
+cpdef device_set_graph_mem_attribute(int device, int attr, unsigned long long value):
+    """Set a graph memory attribute of a device.
+
+    Args:
+        device (int): Device ordinal.
+        attr (int): A :class:`GraphMemAttribute` value (``USED_MEM_HIGH`` or ``RESERVED_MEM_HIGH``;
+            the high watermarks can only be reset, by setting them to 0).
+        value (int): The value to set, in bytes.
+
+    .. seealso:: `cuDeviceSetGraphMemAttribute`
+    """
+    cdef CUresult status
+    if not (
+        attr == CU_GRAPH_MEM_ATTR_USED_MEM_CURRENT
+        or attr == CU_GRAPH_MEM_ATTR_USED_MEM_HIGH
+        or attr == CU_GRAPH_MEM_ATTR_RESERVED_MEM_CURRENT
+        or attr == CU_GRAPH_MEM_ATTR_RESERVED_MEM_HIGH
+    ):
+        raise TypeError(f"Unsupported graph memory attribute: {attr}")
+    with nogil:
+        status = cuDeviceSetGraphMemAttribute(<CUdevice>device, <CUgraphMem_attribute>attr, &value)
+    check_status(status)
 
 
 cdef bint _mem_range_attribute_is_list(int attribute) except -1:
@@ -28008,6 +28065,9 @@ cpdef intptr_t link_create_v2(options, option_values) except? 0:
     point to (for example, a log buffer) are not copied, and must remain valid for
     the life of the ``CUlinkState``. The values that the driver writes back (for
     example, the accumulated log sizes) are not returned.
+    Destroy the state with :func:`link_destroy`, which also releases the copy. The
+    ``cuLinkDestroy`` of ``cuda.bindings.driver`` does not know about the copy, so
+    destroying a state that this function created with it leaves the copy allocated.
 
     Args:
         options (object): Array of linker and compiler options. It must be:
@@ -28036,6 +28096,7 @@ cpdef intptr_t link_create_v2(options, option_values) except? 0:
     cdef void** c_values = NULL
     cdef CUlinkState state_out
     cdef CUresult status
+    cdef bint created = False
     if (options is None) != (option_values is None):
         raise ValueError("options and option_values must both be given, or both be None")
     if options is not None:
@@ -28058,13 +28119,19 @@ cpdef intptr_t link_create_v2(options, option_values) except? 0:
         with nogil:
             status = cuLinkCreate(<unsigned int>n, c_options, c_values, &state_out)
         check_status(status)
+        created = True
+        if c_values != NULL:
+            # Can raise MemoryError. The caller would not get the handle, so the state must not outlive it.
+            _link_option_values[<intptr_t>state_out] = <intptr_t>c_values
     except:
+        if created:
+            # Destroy the state before freeing the values, since the driver can still write into them
+            with nogil:
+                status = cuLinkDestroy(state_out)
         PyMem_Free(c_values)
         raise
     finally:
         PyMem_Free(c_options)
-    if c_values != NULL:
-        _link_option_values[<intptr_t>state_out] = <intptr_t>c_values
     return <intptr_t>state_out
 
 
@@ -28223,7 +28290,7 @@ cpdef list tex_ref_get_border_color(intptr_t h_tex_ref):
     return [color[0], color[1], color[2], color[3]]
 
 
-cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags) except? 0:
+cpdef object logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags):
     """Dump the driver's error log buffer to a file.
 
     Args:
@@ -28233,7 +28300,9 @@ cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int 
         flags (unsigned int): Reserved, must be zero.
 
     Returns:
-        int: The updated iterator, which can be passed to the next call to continue from there.
+        int | None: The updated iterator, which can be passed to the next call to continue from
+            there, if ``iterator`` was given. ``None`` if ``iterator`` was ``None``, because the whole
+            buffer was dumped and there is nothing to continue from.
 
     .. seealso:: `cuLogsDumpToFile`
     """
@@ -28247,6 +28316,8 @@ cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int 
     with nogil:
         status = cuLogsDumpToFile(it_ptr, c_path, flags)
     check_status(status)
+    if it_ptr == NULL:
+        return None
     return it
 
 
@@ -28562,6 +28633,437 @@ cdef class _HelperKernelParams:
     @property
     def ckernelParams(self):
         return <intptr_t>self._ckernelParams
+
+
+cdef class _OptionArrays:
+    """Options and their values, converted for a call to CUDA that reads them, and writes outputs into the values.
+
+    The call gets the converted copies, so the sequences that were passed in are not modified, and the count is the
+    size of the converted copies, so it always matches the pointers, even if a sequence is changed by another thread.
+    The outputs of the options are read back with `values_list` after the call.
+    """
+    cdef nullable_unique_ptr[vector[int]] _options
+    cdef nullable_unique_ptr[vector[void*]] _values
+    cdef unsigned int count
+
+    def __cinit__(self, options, option_values, str options_name, str values_name,
+                  bint options_needed_for_values=False):
+        cdef Py_ssize_t num_options = 0
+        cdef Py_ssize_t num_values = 0
+        cdef Py_ssize_t num
+        for name, value in ((options_name, options), (values_name, option_values)):
+            if isinstance(value, int):
+                raise TypeError(
+                    f"{name} must be a sequence of the elements or None, not an address, since its length is needed"
+                )
+        if options_needed_for_values and options is None and option_values is not None:
+            raise ValueError(f"{options_name} cannot be None when {values_name} is given")
+        get_resource_ptr[int](self._options, options, <int*>NULL)
+        get_resource_ptrs[void](self._values, option_values, <void*>NULL)
+        if self._options.get() != NULL:
+            num_options = <Py_ssize_t>self._options.get().size()
+        if self._values.get() != NULL:
+            num_values = <Py_ssize_t>self._values.get().size()
+        if self._options.get() != NULL and self._values.get() != NULL and num_options != num_values:
+            raise ValueError(
+                f"{values_name} must have the same length as {options_name}, which has {num_options} "
+                f"elements, got {num_values}"
+            )
+        num = num_options
+        if self._options.get() == NULL:
+            num = num_values
+        if num > <Py_ssize_t>0xFFFFFFFF:
+            raise OverflowError(f"The number of options, {num}, does not fit in an unsigned int")
+        self.count = <unsigned int>num
+
+    cdef void* options_data(self):
+        return self._options.data()
+
+    cdef void* values_data(self):
+        return self._values.data()
+
+    cdef object values_list(self):
+        """The values after the call, as integers, or None if there are no values."""
+        cdef Py_ssize_t i
+        if self._values.get() == NULL:
+            return None
+        return [<intptr_t>self._values.get()[0][i] for i in range(<Py_ssize_t>self._values.get().size())]
+
+
+cdef int _acquire_input(obj, Py_buffer* view, const void** ptr) except -1:
+    """Get the pointer to an input that is None (NULL), an address, or a buffer.
+
+    Returns 1 if a buffer was acquired, which the caller must release with `PyBuffer_Release`.
+    """
+    ptr[0] = NULL
+    if obj is None:
+        return 0
+    if isinstance(obj, int):
+        ptr[0] = <const void*><intptr_t>obj
+        return 0
+    acquire_contiguous_buffer(obj, view)
+    ptr[0] = view.buf
+    return 1
+
+
+cdef tuple _library_load(bint from_file, const void* data, jit_options, jit_options_values, library_options,
+                         library_option_values):
+    """The part of `library_load_data` and `library_load_from_file` that is the same.
+
+    ``data`` is the code (for ``from_file`` false) or the NUL-terminated file name (for ``from_file`` true).
+    """
+    cdef _OptionArrays jit = _OptionArrays(jit_options, jit_options_values, "jit_options", "jit_options_values")
+    cdef _OptionArrays lib = _OptionArrays(
+        library_options, library_option_values, "library_options", "library_option_values",
+        options_needed_for_values=True)
+    cdef void* jit_options_data = jit.options_data()
+    cdef void* jit_values_data = jit.values_data()
+    cdef void* lib_options_data = lib.options_data()
+    cdef void* lib_values_data = lib.values_data()
+    cdef unsigned int num_jit_options = jit.count
+    cdef unsigned int num_library_options = lib.count
+    cdef CUlibrary library
+    cdef CUresult status
+    if from_file:
+        with nogil:
+            status = cuLibraryLoadFromFile(
+                &library, <const char*>data, <CUjit_option*>jit_options_data, <void**>jit_values_data,
+                num_jit_options, <CUlibraryOption*>lib_options_data, <void**>lib_values_data, num_library_options)
+    else:
+        with nogil:
+            status = cuLibraryLoadData(
+                &library, data, <CUjit_option*>jit_options_data, <void**>jit_values_data,
+                num_jit_options, <CUlibraryOption*>lib_options_data, <void**>lib_values_data, num_library_options)
+    check_status(status)
+    return (<intptr_t>library, jit.values_list())
+
+
+cpdef tuple library_load_data(code, jit_options, jit_options_values, library_options, library_option_values):
+    """Load a library with specified code and options.
+
+    Takes a pointer ``code`` and loads the corresponding library ``library`` based
+    on the application defined library loading mode:.
+
+    - If module loading is set to EAGER, via the environment variables described in
+      "Module loading", ``library`` is loaded eagerly into all contexts at the time
+      of the call and future contexts at the time of creation until the library is
+      unloaded with :func:`library_unload`.
+    - If the environment variables are set to LAZY, ``library`` is not immediately
+      loaded onto all existent contexts and will only be loaded when a function is
+      needed for that context, such as a kernel launch.
+
+    These environment variables are described in the CUDA programming guide under
+    the "CUDA environment variables" section.
+    The ``code`` may be a ``cubin`` or ``fatbin`` as output by nvcc, or a
+    NULL-terminated ``PTX``, either as output by nvcc or hand-written, or ``Tile``
+    IR data. A fatbin should also contain relocatable code when doing separate
+    compilation.
+    Options are passed as an array via ``jit_options`` and any corresponding
+    parameters are passed in ``jit_options_values``. The number of total JIT options
+    is supplied via ``len(jit_options)``. Any outputs are returned as the second
+    element of the returned tuple.
+    Library load options are passed as an array via ``library_options`` and any
+    corresponding parameters are passed in ``library_option_values``. The number of
+    total library load options is supplied via ``len(library_options)``.
+
+    Args:
+        code (bytes): Code to load.
+        jit_options (object): Options for JIT. It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        jit_options_values (object): Option values for JIT. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
+        library_option_values (object): Option values for loading. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+
+        - intptr_t: Returned library.
+        - list | None: The values of ``jit_options_values`` after the call, as integers, which is where
+          the driver writes the outputs of the options. ``None`` if ``jit_options_values`` is ``None``. The
+          sequence that is passed in is not modified.
+
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the second element of the returned tuple. They are a list of
+        integers, or ``None`` if no option values were passed.
+    .. seealso:: `cuLibraryLoadData`
+    """
+    cdef Py_buffer code_view
+    cdef const void* code_ptr
+    cdef bint acquired = _acquire_input(code, &code_view, &code_ptr)
+    try:
+        return _library_load(False, code_ptr, jit_options, jit_options_values, library_options, library_option_values)
+    finally:
+        if acquired:
+            PyBuffer_Release(&code_view)
+
+
+cpdef tuple library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values):
+    """Load a library with specified file and options.
+
+    Takes a pointer ``code`` and loads the corresponding library ``library`` based
+    on the application defined library loading mode:.
+
+    - If module loading is set to EAGER, via the environment variables described in
+      "Module loading", ``library`` is loaded eagerly into all contexts at the time
+      of the call and future contexts at the time of creation until the library is
+      unloaded with :func:`library_unload`.
+    - If the environment variables are set to LAZY, ``library`` is not immediately
+      loaded onto all existent contexts and will only be loaded when a function is
+      needed for that context, such as a kernel launch.
+
+    These environment variables are described in the CUDA programming guide under
+    the "CUDA environment variables" section.
+    The file should be a ``cubin`` file as output by nvcc, or a ``PTX`` file either
+    as output by nvcc or handwritten, or a ``fatbin`` file as output by nvcc or
+    hand-written, or ``Tile`` IR file. A fatbin should also contain relocatable
+    code when doing separate compilation.
+    Options are passed as an array via ``jit_options`` and any corresponding
+    parameters are passed in ``jit_options_values``. The number of total options is
+    supplied via ``len(jit_options)``. Any outputs are returned as the second
+    element of the returned tuple.
+    Library load options are passed as an array via ``library_options`` and any
+    corresponding parameters are passed in ``library_option_values``. The number of
+    total library load options is supplied via ``len(library_options)``.
+
+    Args:
+        file_name (bytes): File to load from. It must be a ``bytes`` object, or ``None`` for NULL.
+        jit_options (object): Options for JIT. It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        jit_options_values (object): Option values for JIT. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
+        library_option_values (object): Option values for loading. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+
+        - intptr_t: Returned library.
+        - list | None: The values of ``jit_options_values`` after the call, as integers, which is where
+          the driver writes the outputs of the options. ``None`` if ``jit_options_values`` is ``None``. The
+          sequence that is passed in is not modified.
+
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the second element of the returned tuple. They are a list of
+        integers, or ``None`` if no option values were passed.
+    .. seealso:: `cuLibraryLoadFromFile`
+    """
+    cdef const char* file_name_ptr = NULL
+    if file_name is not None:
+        if not isinstance(file_name, bytes):
+            raise TypeError("file_name must be bytes or None")
+        file_name_ptr = <bytes>file_name
+    return _library_load(True, file_name_ptr, jit_options, jit_options_values, library_options, library_option_values)
+
+
+cpdef tuple module_load_data_ex(image, options, option_values):
+    """Load a module's data with options.
+
+    Takes a pointer ``image`` and loads the corresponding module ``module`` into
+    the current context. The ``image`` may be a ``cubin`` or ``fatbin`` as output
+    by nvcc, or a NULL-terminated ``PTX``, either as output by nvcc or
+    hand-written, or ``Tile`` IR data.
+
+    Args:
+        image (bytes): Module data to load.
+        options (object): Options for JIT. It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        option_values (object): Option values for JIT. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+
+        - intptr_t: Returned module.
+        - list | None: The values of ``option_values`` after the call, as integers, which is where
+          the driver writes the outputs of the options. ``None`` if ``option_values`` is ``None``. The
+          sequence that is passed in is not modified.
+
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the second element of the returned tuple. They are a list of
+        integers, or ``None`` if no option values were passed.
+    .. seealso:: `cuModuleLoadDataEx`
+    """
+    cdef Py_buffer image_view
+    cdef const void* image_ptr
+    cdef bint acquired = _acquire_input(image, &image_view, &image_ptr)
+    cdef _OptionArrays arrays
+    cdef void* options_data
+    cdef void* values_data
+    cdef unsigned int num_options
+    cdef CUmodule module
+    cdef CUresult status
+    try:
+        arrays = _OptionArrays(options, option_values, "options", "option_values")
+        options_data = arrays.options_data()
+        values_data = arrays.values_data()
+        num_options = arrays.count
+        with nogil:
+            status = cuModuleLoadDataEx(
+                &module, image_ptr, num_options, <CUjit_option*>options_data, <void**>values_data)
+        check_status(status)
+        return (<intptr_t>module, arrays.values_list())
+    finally:
+        if acquired:
+            PyBuffer_Release(&image_view)
+
+
+cpdef object link_add_data_v2(intptr_t state, int type, data, name, options, option_values):
+    """Add an input to a pending linker invocation.
+
+    Ownership of ``data`` is retained by the caller. No reference is retained to
+    any inputs after this call returns.
+    This method accepts only compiler options, which are used if the data must be
+    compiled from PTX, and does not accept any of ``CU_JIT_WALL_TIME``,
+    ``CU_JIT_INFO_LOG_BUFFER``, ``CU_JIT_ERROR_LOG_BUFFER``,
+    ``CU_JIT_TARGET_FROM_CUCONTEXT``, or ``CU_JIT_TARGET``.
+
+    Args:
+        state (intptr_t): A pending linker action.
+        type (JitInputType): The type of the input data.
+        data (bytes): The input data, a buffer. PTX must be NULL-terminated.
+        name (bytes): An optional name for this input in log messages. It must be a ``bytes`` object,
+            or ``None``.
+        options (object): Options to be applied only for this input
+            (overrides options from ``cuLinkCreate``). It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        option_values (object): Array of option values, each cast to void
+            \*. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        list | None: The values of ``option_values`` after the call, as integers, which is where
+        the driver writes the outputs of the options. ``None`` if ``option_values`` is ``None``. The
+        sequence that is passed in is not modified.
+
+    .. note::
+        For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be
+        accepted.
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the output. They are a list of integers, or ``None`` if no option
+        values were passed.
+    .. seealso:: `cuLinkAddData_v2`
+    """
+    cdef Py_buffer data_view
+    cdef const char* name_ptr = NULL
+    cdef _OptionArrays arrays
+    cdef void* options_data
+    cdef void* values_data
+    cdef unsigned int num_options
+    cdef size_t size
+    cdef CUresult status
+    if name is not None:
+        if not isinstance(name, bytes):
+            raise TypeError("name must be bytes or None")
+        name_ptr = <bytes>name
+    acquire_contiguous_buffer(data, &data_view)
+    try:
+        arrays = _OptionArrays(options, option_values, "options", "option_values")
+        options_data = arrays.options_data()
+        values_data = arrays.values_data()
+        num_options = arrays.count
+        size = <size_t>data_view.len
+        with nogil:
+            status = cuLinkAddData(
+                <CUlinkState>state, <CUjitInputType>type, data_view.buf, size, name_ptr, num_options,
+                <CUjit_option*>options_data, <void**>values_data)
+        check_status(status)
+        return arrays.values_list()
+    finally:
+        PyBuffer_Release(&data_view)
+
+
+cpdef object link_add_file_v2(intptr_t state, int type, path, options, option_values):
+    """Add a file input to a pending linker invocation.
+
+    No reference is retained to any inputs after this call returns.
+    This method accepts only compiler options, which are used if the input must be
+    compiled from PTX, and does not accept any of ``CU_JIT_WALL_TIME``,
+    ``CU_JIT_INFO_LOG_BUFFER``, ``CU_JIT_ERROR_LOG_BUFFER``,
+    ``CU_JIT_TARGET_FROM_CUCONTEXT``, or ``CU_JIT_TARGET``.
+    This method is equivalent to invoking ``cuLinkAddData`` on the contents of the
+    file.
+
+    Args:
+        state (intptr_t): A pending linker action.
+        type (JitInputType): The type of the input data.
+        path (bytes): Path to the input file. It must be a ``bytes`` object, or ``None`` for NULL.
+        options (object): Options to be applied only for this input
+            (overrides options from ``cuLinkCreate``). It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        option_values (object): Array of option values, each cast to void
+            \*. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        list | None: The values of ``option_values`` after the call, as integers, which is where
+        the driver writes the outputs of the options. ``None`` if ``option_values`` is ``None``. The
+        sequence that is passed in is not modified.
+
+    .. note::
+        For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be
+        accepted.
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the output. They are a list of integers, or ``None`` if no option
+        values were passed.
+    .. seealso:: `cuLinkAddFile_v2`
+    """
+    cdef const char* path_ptr = NULL
+    cdef _OptionArrays arrays
+    cdef void* options_data
+    cdef void* values_data
+    cdef unsigned int num_options
+    cdef CUresult status
+    if path is not None:
+        if not isinstance(path, bytes):
+            raise TypeError("path must be bytes or None")
+        path_ptr = <bytes>path
+    arrays = _OptionArrays(options, option_values, "options", "option_values")
+    options_data = arrays.options_data()
+    values_data = arrays.values_data()
+    num_options = arrays.count
+    with nogil:
+        status = cuLinkAddFile(
+            <CUlinkState>state, <CUjitInputType>type, path_ptr, num_options,
+            <CUjit_option*>options_data, <void**>values_data)
+    check_status(status)
+    return arrays.values_list()
 
 
 cpdef str get_error_string(int error):
@@ -29313,14 +29815,12 @@ cpdef intptr_t ctx_create_v3(params_array, unsigned int flags, int dev) except? 
 
     .. seealso:: `cuCtxCreate_v3`
     """
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<ExecAffinityParam_v1?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(CUexecAffinityParam)
     cdef Py_ssize_t _num_params_length_ = 0
     cdef bint _num_params_is_set_ = False
     if params_array is not None:
@@ -30188,70 +30688,6 @@ cpdef intptr_t module_load_data(image) except? 0:
     return <intptr_t>module
 
 
-cpdef intptr_t module_load_data_ex(image, options, option_values) except? 0:
-    """Load a module's data with options.
-
-    Takes a pointer ``image`` and loads the corresponding module ``module`` into
-    the current context. The ``image`` may be a ``cubin`` or ``fatbin`` as output
-    by nvcc, or a NULL-terminated ``PTX``, either as output by nvcc or
-    hand-written, or ``Tile`` IR data.
-
-    Args:
-        image (bytes): Module data to load.
-        options (object): Options for JIT. It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        option_values (object): Option values for JIT. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    Returns:
-        intptr_t: Returned module.
-
-    .. seealso:: `cuModuleLoadDataEx`
-    """
-    cdef _cyb_BufferGuard _image_guard_ = _cyb_BufferGuard(image, 0, False, True, True)
-    cdef void* _image_ = _image_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _options_
-    if isinstance(options, int):
-        raise TypeError(
-            "options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _options_len_ = 0
-    _cyb_get_resource_ptr[int](_options_, options, <int*>NULL)
-    if _options_.get() != NULL:
-        _options_len_ = <Py_ssize_t>_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _option_values_
-    if isinstance(option_values, int):
-        raise TypeError(
-            "option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_option_values_, option_values, <void*>NULL)
-    if _option_values_.get() != NULL:
-        _option_values_len_ = <Py_ssize_t>_option_values_.get().size()
-    cdef Py_ssize_t _num_options_length_ = 0
-    cdef bint _num_options_is_set_ = False
-    if options is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _options_len_, "options", "options, option_values")
-        _num_options_is_set_ = True
-    if option_values is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _option_values_len_, "option_values", "options, option_values")
-        _num_options_is_set_ = True
-    cdef unsigned int num_options = <unsigned int>_num_options_length_
-    if <Py_ssize_t>num_options != _num_options_length_:
-        raise OverflowError(
-            f"The length of (options, option_values), {_num_options_length_}, does not fit in 'numOptions' (a unsigned int)"
-        )
-    cdef CUmodule module
-    with nogil:
-        __status__ = cuModuleLoadDataEx(&module, <const void*>_image_, num_options, <CUjit_option*>(_options_.data()), <void**>(_option_values_.data()))
-    check_status(__status__)
-    return <intptr_t>module
-
-
 cpdef intptr_t module_load_fat_binary(fat_cubin) except? 0:
     """Load a module's data.
 
@@ -30424,159 +30860,6 @@ cpdef tuple module_get_global_v2(intptr_t hmod, name):
     return (<uint64_t>dptr, bytes)
 
 
-cpdef link_add_data_v2(intptr_t state, int type, data, name, options, option_values):
-    """Add an input to a pending linker invocation.
-
-    Ownership of ``data`` is retained by the caller. No reference is retained to
-    any inputs after this call returns.
-    This method accepts only compiler options, which are used if the data must be
-    compiled from PTX, and does not accept any of ``CU_JIT_WALL_TIME``,
-    ``CU_JIT_INFO_LOG_BUFFER``, ``CU_JIT_ERROR_LOG_BUFFER``,
-    ``CU_JIT_TARGET_FROM_CUCONTEXT``, or ``CU_JIT_TARGET``.
-
-    Args:
-        state (intptr_t): A pending linker action.
-        type (JitInputType): The type of the input data.
-        data (bytes): The input data. PTX must be NULL-terminated.
-        name (bytes): An optional name for this input in log messages.
-        options (object): Options to be applied only for this input
-            (overrides options from ``cuLinkCreate``). It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        option_values (object): Array of option values, each cast to void
-            \*. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    .. note::
-        For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be
-        accepted.
-    .. seealso:: `cuLinkAddData_v2`
-    """
-    if isinstance(data, int):
-        raise TypeError("data must be a buffer or None, not an address, since its size is needed")
-    cdef _cyb_BufferGuard _data_guard_ = _cyb_BufferGuard(data, 0, False, True, False)
-    cdef Py_ssize_t _data_len_ = _data_guard_.nbytes
-    cdef void* _data_ = _data_guard_.ptr
-    cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
-    cdef void* _name_ = _name_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _options_
-    if isinstance(options, int):
-        raise TypeError(
-            "options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _options_len_ = 0
-    _cyb_get_resource_ptr[int](_options_, options, <int*>NULL)
-    if _options_.get() != NULL:
-        _options_len_ = <Py_ssize_t>_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _option_values_
-    if isinstance(option_values, int):
-        raise TypeError(
-            "option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_option_values_, option_values, <void*>NULL)
-    if _option_values_.get() != NULL:
-        _option_values_len_ = <Py_ssize_t>_option_values_.get().size()
-    cdef Py_ssize_t _size_length_ = 0
-    cdef bint _size_is_set_ = False
-    if data is not None:
-        _size_length_ = _cyb_check_same_length(_size_is_set_, _size_length_, _data_len_, "data", "data")
-        _size_is_set_ = True
-    cdef size_t size = <size_t>_size_length_
-    if <Py_ssize_t>size != _size_length_:
-        raise OverflowError(
-            f"The length of (data), {_size_length_}, does not fit in 'size' (a size_t)"
-        )
-    cdef Py_ssize_t _num_options_length_ = 0
-    cdef bint _num_options_is_set_ = False
-    if options is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _options_len_, "options", "options, option_values")
-        _num_options_is_set_ = True
-    if option_values is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _option_values_len_, "option_values", "options, option_values")
-        _num_options_is_set_ = True
-    cdef unsigned int num_options = <unsigned int>_num_options_length_
-    if <Py_ssize_t>num_options != _num_options_length_:
-        raise OverflowError(
-            f"The length of (options, option_values), {_num_options_length_}, does not fit in 'numOptions' (a unsigned int)"
-        )
-    with nogil:
-        __status__ = cuLinkAddData(<CUlinkState>state, <CUjitInputType>type, <void*>_data_, size, <const char*>_name_, num_options, <CUjit_option*>(_options_.data()), <void**>(_option_values_.data()))
-    check_status(__status__)
-
-
-cpdef link_add_file_v2(intptr_t state, int type, path, options, option_values):
-    """Add a file input to a pending linker invocation.
-
-    No reference is retained to any inputs after this call returns.
-    This method accepts only compiler options, which are used if the input must be
-    compiled from PTX, and does not accept any of ``CU_JIT_WALL_TIME``,
-    ``CU_JIT_INFO_LOG_BUFFER``, ``CU_JIT_ERROR_LOG_BUFFER``,
-    ``CU_JIT_TARGET_FROM_CUCONTEXT``, or ``CU_JIT_TARGET``.
-    This method is equivalent to invoking ``cuLinkAddData`` on the contents of the
-    file.
-
-    Args:
-        state (intptr_t): A pending linker action.
-        type (JitInputType): The type of the input data.
-        path (bytes): Path to the input file.
-        options (object): Options to be applied only for this input
-            (overrides options from ``cuLinkCreate``). It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        option_values (object): Array of option values, each cast to void
-            \*. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    .. note::
-        For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be
-        accepted.
-    .. seealso:: `cuLinkAddFile_v2`
-    """
-    cdef _cyb_BufferGuard _path_guard_ = _cyb_BufferGuard(path, 0, False, True, True)
-    cdef void* _path_ = _path_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _options_
-    if isinstance(options, int):
-        raise TypeError(
-            "options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _options_len_ = 0
-    _cyb_get_resource_ptr[int](_options_, options, <int*>NULL)
-    if _options_.get() != NULL:
-        _options_len_ = <Py_ssize_t>_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _option_values_
-    if isinstance(option_values, int):
-        raise TypeError(
-            "option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_option_values_, option_values, <void*>NULL)
-    if _option_values_.get() != NULL:
-        _option_values_len_ = <Py_ssize_t>_option_values_.get().size()
-    cdef Py_ssize_t _num_options_length_ = 0
-    cdef bint _num_options_is_set_ = False
-    if options is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _options_len_, "options", "options, option_values")
-        _num_options_is_set_ = True
-    if option_values is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _option_values_len_, "option_values", "options, option_values")
-        _num_options_is_set_ = True
-    cdef unsigned int num_options = <unsigned int>_num_options_length_
-    if <Py_ssize_t>num_options != _num_options_length_:
-        raise OverflowError(
-            f"The length of (options, option_values), {_num_options_length_}, does not fit in 'numOptions' (a unsigned int)"
-        )
-    with nogil:
-        __status__ = cuLinkAddFile(<CUlinkState>state, <CUjitInputType>type, <const char*>_path_, num_options, <CUjit_option*>(_options_.data()), <void**>(_option_values_.data()))
-    check_status(__status__)
-
-
 cpdef bytes link_complete(intptr_t state):
     """Complete a pending linker invocation.
 
@@ -30653,246 +30936,6 @@ cpdef intptr_t module_get_surf_ref(intptr_t hmod, name) except? 0:
         __status__ = cuModuleGetSurfRef(&p_surf_ref, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
     return <intptr_t>p_surf_ref
-
-
-cpdef intptr_t library_load_data(code, jit_options, jit_options_values, library_options, library_option_values) except? 0:
-    """Load a library with specified code and options.
-
-    Takes a pointer ``code`` and loads the corresponding library ``library`` based
-    on the application defined library loading mode:.
-
-    - If module loading is set to EAGER, via the environment variables described in
-      "Module loading", ``library`` is loaded eagerly into all contexts at the time
-      of the call and future contexts at the time of creation until the library is
-      unloaded with :func:`library_unload`.
-    - If the environment variables are set to LAZY, ``library`` is not immediately
-      loaded onto all existent contexts and will only be loaded when a function is
-      needed for that context, such as a kernel launch.
-
-    These environment variables are described in the CUDA programming guide under
-    the "CUDA environment variables" section.
-    The ``code`` may be a ``cubin`` or ``fatbin`` as output by nvcc, or a
-    NULL-terminated ``PTX``, either as output by nvcc or hand-written, or ``Tile``
-    IR data. A fatbin should also contain relocatable code when doing separate
-    compilation.
-    Options are passed as an array via ``jit_options`` and any corresponding
-    parameters are passed in ``jit_optionsValues``. The number of total JIT options
-    is supplied via ``len(jit_options)``. Any outputs will be returned via
-    ``jit_optionsValues``.
-    Library load options are passed as an array via ``library_options`` and any
-    corresponding parameters are passed in ``library_option_values``. The number of
-    total library load options is supplied via ``len(library_options)``.
-
-    Args:
-        code (bytes): Code to load.
-        jit_options (object): Options for JIT. It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        jit_options_values (object): Option values for JIT. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
-        library_option_values (object): Option values for loading. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    Returns:
-        intptr_t: Returned library.
-
-    .. note::
-        If the library contains managed variables and no device in the system supports
-        managed variables this call is expected to return ``CUDA_ERROR_NOT_SUPPORTED``.
-    .. seealso:: `cuLibraryLoadData`
-    """
-    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, 0, False, True, True)
-    cdef void* _code_ = _code_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _jit_options_
-    if isinstance(jit_options, int):
-        raise TypeError(
-            "jit_options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _jit_options_len_ = 0
-    _cyb_get_resource_ptr[int](_jit_options_, jit_options, <int*>NULL)
-    if _jit_options_.get() != NULL:
-        _jit_options_len_ = <Py_ssize_t>_jit_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _jit_options_values_
-    if isinstance(jit_options_values, int):
-        raise TypeError(
-            "jit_options_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _jit_options_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_jit_options_values_, jit_options_values, <void*>NULL)
-    if _jit_options_values_.get() != NULL:
-        _jit_options_values_len_ = <Py_ssize_t>_jit_options_values_.get().size()
-    if isinstance(library_options, int):
-        raise TypeError("library_options must be a sequence of the elements or None, not an address")
-    if library_options is None and library_option_values is not None:
-        raise ValueError("library_options cannot be None when library_option_values is given")
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _library_options_
-    _cyb_get_resource_ptr[int](_library_options_, library_options, <int*>NULL)
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _library_option_values_
-    if isinstance(library_option_values, int):
-        raise TypeError(
-            "library_option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _library_option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_library_option_values_, library_option_values, <void*>NULL)
-    if _library_option_values_.get() != NULL:
-        _library_option_values_len_ = <Py_ssize_t>_library_option_values_.get().size()
-    cdef Py_ssize_t _num_jit_options_length_ = 0
-    cdef bint _num_jit_options_is_set_ = False
-    if jit_options is not None:
-        _num_jit_options_length_ = _cyb_check_same_length(_num_jit_options_is_set_, _num_jit_options_length_, _jit_options_len_, "jit_options", "jit_options, jit_options_values")
-        _num_jit_options_is_set_ = True
-    if jit_options_values is not None:
-        _num_jit_options_length_ = _cyb_check_same_length(_num_jit_options_is_set_, _num_jit_options_length_, _jit_options_values_len_, "jit_options_values", "jit_options, jit_options_values")
-        _num_jit_options_is_set_ = True
-    cdef unsigned int num_jit_options = <unsigned int>_num_jit_options_length_
-    if <Py_ssize_t>num_jit_options != _num_jit_options_length_:
-        raise OverflowError(
-            f"The length of (jit_options, jit_options_values), {_num_jit_options_length_}, does not fit in 'numJitOptions' (a unsigned int)"
-        )
-    cdef Py_ssize_t _num_library_options_length_ = 0
-    cdef bint _num_library_options_is_set_ = False
-    if library_options is not None:
-        _num_library_options_length_ = _cyb_check_same_length(_num_library_options_is_set_, _num_library_options_length_, len(library_options), "library_options", "library_options, library_option_values")
-        _num_library_options_is_set_ = True
-    if library_option_values is not None:
-        _num_library_options_length_ = _cyb_check_same_length(_num_library_options_is_set_, _num_library_options_length_, _library_option_values_len_, "library_option_values", "library_options, library_option_values")
-        _num_library_options_is_set_ = True
-    cdef unsigned int num_library_options = <unsigned int>_num_library_options_length_
-    if <Py_ssize_t>num_library_options != _num_library_options_length_:
-        raise OverflowError(
-            f"The length of (library_options, library_option_values), {_num_library_options_length_}, does not fit in 'numLibraryOptions' (a unsigned int)"
-        )
-    cdef CUlibrary library
-    with nogil:
-        __status__ = cuLibraryLoadData(&library, <const void*>_code_, <CUjit_option*>(_jit_options_.data()), <void**>(_jit_options_values_.data()), num_jit_options, <CUlibraryOption*>(_library_options_.data()), <void**>(_library_option_values_.data()), num_library_options)
-    check_status(__status__)
-    return <intptr_t>library
-
-
-cpdef intptr_t library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values) except? 0:
-    """Load a library with specified file and options.
-
-    Takes a pointer ``code`` and loads the corresponding library ``library`` based
-    on the application defined library loading mode:.
-
-    - If module loading is set to EAGER, via the environment variables described in
-      "Module loading", ``library`` is loaded eagerly into all contexts at the time
-      of the call and future contexts at the time of creation until the library is
-      unloaded with :func:`library_unload`.
-    - If the environment variables are set to LAZY, ``library`` is not immediately
-      loaded onto all existent contexts and will only be loaded when a function is
-      needed for that context, such as a kernel launch.
-
-    These environment variables are described in the CUDA programming guide under
-    the "CUDA environment variables" section.
-    The file should be a ``cubin`` file as output by nvcc, or a ``PTX`` file either
-    as output by nvcc or handwritten, or a ``fatbin`` file as output by nvcc or
-    hand-written, or ``Tile`` IR file. A fatbin should also contain relocatable
-    code when doing separate compilation.
-    Options are passed as an array via ``jit_options`` and any corresponding
-    parameters are passed in ``jit_optionsValues``. The number of total options is
-    supplied via ``len(jit_options)``. Any outputs will be returned via
-    ``jit_optionsValues``.
-    Library load options are passed as an array via ``library_options`` and any
-    corresponding parameters are passed in ``library_option_values``. The number of
-    total library load options is supplied via ``len(library_options)``.
-
-    Args:
-        file_name (bytes): File to load from.
-        jit_options (object): Options for JIT. It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        jit_options_values (object): Option values for JIT. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
-        library_option_values (object): Option values for loading. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    Returns:
-        intptr_t: Returned library.
-
-    .. note::
-        If the library contains managed variables and no device in the system supports
-        managed variables this call is expected to return ``CUDA_ERROR_NOT_SUPPORTED``.
-    .. seealso:: `cuLibraryLoadFromFile`
-    """
-    cdef _cyb_BufferGuard _file_name_guard_ = _cyb_BufferGuard(file_name, 0, False, True, True)
-    cdef void* _file_name_ = _file_name_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _jit_options_
-    if isinstance(jit_options, int):
-        raise TypeError(
-            "jit_options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _jit_options_len_ = 0
-    _cyb_get_resource_ptr[int](_jit_options_, jit_options, <int*>NULL)
-    if _jit_options_.get() != NULL:
-        _jit_options_len_ = <Py_ssize_t>_jit_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _jit_options_values_
-    if isinstance(jit_options_values, int):
-        raise TypeError(
-            "jit_options_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _jit_options_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_jit_options_values_, jit_options_values, <void*>NULL)
-    if _jit_options_values_.get() != NULL:
-        _jit_options_values_len_ = <Py_ssize_t>_jit_options_values_.get().size()
-    if isinstance(library_options, int):
-        raise TypeError("library_options must be a sequence of the elements or None, not an address")
-    if library_options is None and library_option_values is not None:
-        raise ValueError("library_options cannot be None when library_option_values is given")
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _library_options_
-    _cyb_get_resource_ptr[int](_library_options_, library_options, <int*>NULL)
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _library_option_values_
-    if isinstance(library_option_values, int):
-        raise TypeError(
-            "library_option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _library_option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_library_option_values_, library_option_values, <void*>NULL)
-    if _library_option_values_.get() != NULL:
-        _library_option_values_len_ = <Py_ssize_t>_library_option_values_.get().size()
-    cdef Py_ssize_t _num_jit_options_length_ = 0
-    cdef bint _num_jit_options_is_set_ = False
-    if jit_options is not None:
-        _num_jit_options_length_ = _cyb_check_same_length(_num_jit_options_is_set_, _num_jit_options_length_, _jit_options_len_, "jit_options", "jit_options, jit_options_values")
-        _num_jit_options_is_set_ = True
-    if jit_options_values is not None:
-        _num_jit_options_length_ = _cyb_check_same_length(_num_jit_options_is_set_, _num_jit_options_length_, _jit_options_values_len_, "jit_options_values", "jit_options, jit_options_values")
-        _num_jit_options_is_set_ = True
-    cdef unsigned int num_jit_options = <unsigned int>_num_jit_options_length_
-    if <Py_ssize_t>num_jit_options != _num_jit_options_length_:
-        raise OverflowError(
-            f"The length of (jit_options, jit_options_values), {_num_jit_options_length_}, does not fit in 'numJitOptions' (a unsigned int)"
-        )
-    cdef Py_ssize_t _num_library_options_length_ = 0
-    cdef bint _num_library_options_is_set_ = False
-    if library_options is not None:
-        _num_library_options_length_ = _cyb_check_same_length(_num_library_options_is_set_, _num_library_options_length_, len(library_options), "library_options", "library_options, library_option_values")
-        _num_library_options_is_set_ = True
-    if library_option_values is not None:
-        _num_library_options_length_ = _cyb_check_same_length(_num_library_options_is_set_, _num_library_options_length_, _library_option_values_len_, "library_option_values", "library_options, library_option_values")
-        _num_library_options_is_set_ = True
-    cdef unsigned int num_library_options = <unsigned int>_num_library_options_length_
-    if <Py_ssize_t>num_library_options != _num_library_options_length_:
-        raise OverflowError(
-            f"The length of (library_options, library_option_values), {_num_library_options_length_}, does not fit in 'numLibraryOptions' (a unsigned int)"
-        )
-    cdef CUlibrary library
-    with nogil:
-        __status__ = cuLibraryLoadFromFile(&library, <const char*>_file_name_, <CUjit_option*>(_jit_options_.data()), <void**>(_jit_options_values_.data()), num_jit_options, <CUlibraryOption*>(_library_options_.data()), <void**>(_library_option_values_.data()), num_library_options)
-    check_status(__status__)
-    return <intptr_t>library
 
 
 cpdef library_unload(intptr_t library):
@@ -32195,7 +32238,7 @@ cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags):
 
     .. seealso:: `cuMemHostRegister_v2`
     """
-    cdef _cyb_BufferGuard _p_guard_ = _cyb_BufferGuard(p, 0, False, False, True)
+    cdef _cyb_BufferGuard _p_guard_ = _cyb_BufferGuard(p, bytesize, True, False, True)
     cdef void* _p_ = _p_guard_.ptr
     with nogil:
         __status__ = cuMemHostRegister(<void*>_p_, bytesize, flags)
@@ -32280,7 +32323,7 @@ cpdef memcpy_htod_v2(uint64_t dst_device, src_host, size_t byte_count):
 
     .. seealso:: `cuMemcpyHtoD_v2`
     """
-    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, byte_count, True, True, True)
     cdef void* _src_host_ = _src_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyHtoD(<CUdeviceptr>dst_device, <const void*>_src_host_, byte_count)
@@ -32301,7 +32344,7 @@ cpdef memcpy_dtoh_v2(dst_host, uint64_t src_device, size_t byte_count):
 
     .. seealso:: `cuMemcpyDtoH_v2`
     """
-    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, byte_count, True, False, True)
     cdef void* _dst_host_ = _dst_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyDtoH(<void*>_dst_host_, <CUdeviceptr>src_device, byte_count)
@@ -32387,7 +32430,7 @@ cpdef memcpy_htoa_v2(intptr_t dst_array, size_t dst_offset, src_host, size_t byt
 
     .. seealso:: `cuMemcpyHtoA_v2`
     """
-    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, byte_count, True, True, True)
     cdef void* _src_host_ = _src_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyHtoA(<CUarray>dst_array, dst_offset, <const void*>_src_host_, byte_count)
@@ -32410,7 +32453,7 @@ cpdef memcpy_atoh_v2(dst_host, intptr_t src_array, size_t src_offset, size_t byt
 
     .. seealso:: `cuMemcpyAtoH_v2`
     """
-    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, byte_count, True, False, True)
     cdef void* _dst_host_ = _dst_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyAtoH(<void*>_dst_host_, <CUarray>src_array, src_offset, byte_count)
@@ -32778,7 +32821,7 @@ cpdef memcpy_htod_async_v2(uint64_t dst_device, src_host, size_t byte_count, int
 
     .. seealso:: `cuMemcpyHtoDAsync_v2`
     """
-    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, byte_count, True, True, True)
     cdef void* _src_host_ = _src_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyHtoDAsync(<CUdeviceptr>dst_device, <const void*>_src_host_, byte_count, <CUstream>h_stream)
@@ -32800,7 +32843,7 @@ cpdef memcpy_dtoh_async_v2(dst_host, uint64_t src_device, size_t byte_count, int
 
     .. seealso:: `cuMemcpyDtoHAsync_v2`
     """
-    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, byte_count, True, False, True)
     cdef void* _dst_host_ = _dst_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyDtoHAsync(<void*>_dst_host_, <CUdeviceptr>src_device, byte_count, <CUstream>h_stream)
@@ -32844,7 +32887,7 @@ cpdef memcpy_htoa_async_v2(intptr_t dst_array, size_t dst_offset, src_host, size
 
     .. seealso:: `cuMemcpyHtoAAsync_v2`
     """
-    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, byte_count, True, True, True)
     cdef void* _src_host_ = _src_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyHtoAAsync(<CUarray>dst_array, dst_offset, <const void*>_src_host_, byte_count, <CUstream>h_stream)
@@ -32868,7 +32911,7 @@ cpdef memcpy_atoh_async_v2(dst_host, intptr_t src_array, size_t src_offset, size
 
     .. seealso:: `cuMemcpyAtoHAsync_v2`
     """
-    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, byte_count, True, False, True)
     cdef void* _dst_host_ = _dst_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyAtoHAsync(<void*>_dst_host_, <CUarray>src_array, src_offset, byte_count, <CUstream>h_stream)
@@ -33858,14 +33901,12 @@ cpdef size_t mem_batch_decompress_async(params_array, unsigned int flags, intptr
 
     .. seealso:: `cuMemBatchDecompressAsync`
     """
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<MemDecompressParams?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(CUmemDecompressParams)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if params_array is not None:
@@ -34187,14 +34228,12 @@ cpdef mem_map_array_async(map_info_list, intptr_t h_stream):
 
     .. seealso:: `cuMemMapArrayAsync`
     """
-    cdef intptr_t _map_info_list_ptr_ = 0
-    cdef Py_ssize_t _map_info_list_len_ = 0
-    if map_info_list is None:
-        pass
-    else:
+    if map_info_list is not None:
         (<ArrayMapInfo_v1?>map_info_list)
-        _map_info_list_ptr_ = int(map_info_list)
-        _map_info_list_len_ = len(map_info_list)
+        int(map_info_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _map_info_list_guard_ = _cyb_BufferGuard(map_info_list, 0, False, True, False)
+    cdef intptr_t _map_info_list_ptr_ = <intptr_t>_map_info_list_guard_.ptr
+    cdef Py_ssize_t _map_info_list_len_ = _map_info_list_guard_.nbytes // sizeof(CUarrayMapInfo)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if map_info_list is not None:
@@ -34263,14 +34302,12 @@ cpdef mem_set_access(uint64_t ptr, size_t size, desc):
 
     .. seealso:: `cuMemSetAccess`
     """
-    cdef intptr_t _desc_ptr_ = 0
-    cdef Py_ssize_t _desc_len_ = 0
-    if desc is None:
-        pass
-    else:
+    if desc is not None:
         (<MemAccessDesc_v1?>desc)
-        _desc_ptr_ = int(desc)
-        _desc_len_ = len(desc)
+        int(desc)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _desc_guard_ = _cyb_BufferGuard(desc, 0, False, True, False)
+    cdef intptr_t _desc_ptr_ = <intptr_t>_desc_guard_.ptr
+    cdef Py_ssize_t _desc_len_ = _desc_guard_.nbytes // sizeof(CUmemAccessDesc)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if desc is not None:
@@ -34501,48 +34538,6 @@ cpdef mem_pool_trim_to(intptr_t pool, size_t min_bytes_to_keep):
     check_status(__status__)
 
 
-cpdef mem_pool_set_attribute(intptr_t pool, int attr, intptr_t value):
-    """Sets attributes of a memory pool.
-
-    Supported attributes are:.
-
-    - ``CU_MEMPOOL_ATTR_RELEASE_THRESHOLD``: (value type = ``cuuint64_t``) Amount
-      of reserved memory in bytes to hold onto before trying to release memory back
-      to the OS. When more than the release threshold bytes of memory are held by
-      the memory pool, the allocator will try to release memory back to the OS on
-      the next call to stream, event or context synchronize. (default 0).
-    - ``CU_MEMPOOL_ATTR_REUSE_FOLLOW_EVENT_DEPENDENCIES``: (value type = int) Allow
-      ``cuMemAllocAsync`` to use memory asynchronously freed in another stream as
-      long as a stream ordering dependency of the allocating stream on the free
-      action exists. Cuda events and null stream interactions can create the
-      required stream ordered dependencies. (default enabled).
-    - ``CU_MEMPOOL_ATTR_REUSE_ALLOW_OPPORTUNISTIC``: (value type = int) Allow reuse
-      of already completed frees when there is no dependency between the free and
-      allocation. (default enabled).
-    - ``CU_MEMPOOL_ATTR_REUSE_ALLOW_INTERNAL_DEPENDENCIES``: (value type = int)
-      Allow ``cuMemAllocAsync`` to insert new stream dependencies in order to
-      establish the stream ordering required to reuse a piece of memory released by
-      ``cuMemFreeAsync`` (default enabled).
-    - ``CU_MEMPOOL_ATTR_RESERVED_MEM_HIGH``: (value type = ``cuuint64_t``) Reset
-      the high watermark that tracks the amount of backing memory that was
-      allocated for the memory pool. It is illegal to set this attribute to a
-      non-zero value.
-    - ``CU_MEMPOOL_ATTR_USED_MEM_HIGH``: (value type = ``cuuint64_t``) Reset the
-      high watermark that tracks the amount of used memory that was allocated for
-      the memory pool.
-
-    Args:
-        pool (intptr_t): The memory pool to modify.
-        attr (MemPoolAttribute): The attribute to modify.
-        value (intptr_t): Pointer to the value to assign.
-
-    .. seealso:: `cuMemPoolSetAttribute`
-    """
-    with nogil:
-        __status__ = cuMemPoolSetAttribute(<CUmemoryPool>pool, <CUmemPool_attribute>attr, <void*>value)
-    check_status(__status__)
-
-
 cpdef mem_pool_set_access(intptr_t pool, map):
     """Controls visibility of pools between devices.
 
@@ -34557,14 +34552,12 @@ cpdef mem_pool_set_access(intptr_t pool, map):
 
     .. seealso:: `cuMemPoolSetAccess`
     """
-    cdef intptr_t _map_ptr_ = 0
-    cdef Py_ssize_t _map_len_ = 0
-    if map is None:
-        pass
-    else:
+    if map is not None:
         (<MemAccessDesc_v1?>map)
-        _map_ptr_ = int(map)
-        _map_len_ = len(map)
+        int(map)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _map_guard_ = _cyb_BufferGuard(map, 0, False, True, False)
+    cdef intptr_t _map_ptr_ = <intptr_t>_map_guard_.ptr
+    cdef Py_ssize_t _map_len_ = _map_guard_.nbytes // sizeof(CUmemAccessDesc)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if map is not None:
@@ -35765,14 +35758,12 @@ cpdef stream_begin_capture_to_graph(intptr_t h_stream, intptr_t h_graph, depende
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -35906,7 +35897,7 @@ cpdef tuple stream_get_capture_info_v2(intptr_t h_stream):
     with nogil:
         __status__ = cuStreamGetCaptureInfo_v2(<CUstream>h_stream, &capture_status_out, &id_out, &graph_out, &dependencies_out, <size_t*>num_dependencies_out)
     check_status(__status__)
-    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphNode)), _cyb_PyBUF_READ), dtype=_numpy.intp)))
+    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphNode)), _cyb_PyBUF_READ), dtype=_numpy.intp).copy()))
 
 
 cpdef tuple stream_get_capture_info_v3(intptr_t h_stream):
@@ -35974,7 +35965,7 @@ cpdef tuple stream_get_capture_info_v3(intptr_t h_stream):
     with nogil:
         __status__ = cuStreamGetCaptureInfo(<CUstream>h_stream, &capture_status_out, &id_out, &graph_out, &dependencies_out, &edge_data_out, <size_t*>num_dependencies_out)
     check_status(__status__)
-    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphNode)), _cyb_PyBUF_READ), dtype=_numpy.intp)), (_numpy.empty(0, dtype=graph_edge_data_dtype) if num_dependencies_out[0] == 0 or edge_data_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>edge_data_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphEdgeData)), _cyb_PyBUF_READ), dtype=graph_edge_data_dtype)))
+    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphNode)), _cyb_PyBUF_READ), dtype=_numpy.intp).copy()), (_numpy.empty(0, dtype=graph_edge_data_dtype) if num_dependencies_out[0] == 0 or edge_data_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>edge_data_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphEdgeData)), _cyb_PyBUF_READ), dtype=graph_edge_data_dtype).copy()))
 
 
 cpdef stream_update_capture_dependencies_v2(intptr_t h_stream, dependencies, dependency_data, unsigned int flags):
@@ -36016,14 +36007,12 @@ cpdef stream_update_capture_dependencies_v2(intptr_t h_stream, dependencies, dep
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -36902,14 +36891,12 @@ cpdef signal_external_semaphores_async(ext_sem_array, params_array, intptr_t str
     _cyb_get_resource_ptrs[void](_ext_sem_array_, ext_sem_array, <void*>NULL)
     if _ext_sem_array_.get() != NULL:
         _ext_sem_array_len_ = <Py_ssize_t>_ext_sem_array_.get().size()
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<ExternalSemaphoreSignalParams_v1?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS)
     cdef Py_ssize_t _num_ext_sems_length_ = 0
     cdef bint _num_ext_sems_is_set_ = False
     if ext_sem_array is not None:
@@ -37003,14 +36990,12 @@ cpdef wait_external_semaphores_async(ext_sem_array, params_array, intptr_t strea
     _cyb_get_resource_ptrs[void](_ext_sem_array_, ext_sem_array, <void*>NULL)
     if _ext_sem_array_.get() != NULL:
         _ext_sem_array_len_ = <Py_ssize_t>_ext_sem_array_.get().size()
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<ExternalSemaphoreWaitParams_v1?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS)
     cdef Py_ssize_t _num_ext_sems_length_ = 0
     cdef bint _num_ext_sems_is_set_ = False
     if ext_sem_array is not None:
@@ -37188,14 +37173,12 @@ cpdef stream_batch_mem_op_v2(intptr_t stream, param_array, unsigned int flags):
         does not serialize them in an improper order.
     .. seealso:: `cuStreamBatchMemOp_v2`
     """
-    cdef intptr_t _param_array_ptr_ = 0
-    cdef Py_ssize_t _param_array_len_ = 0
-    if param_array is None:
-        pass
-    else:
+    if param_array is not None:
         (<StreamBatchMemOpParams_v1?>param_array)
-        _param_array_ptr_ = int(param_array)
-        _param_array_len_ = len(param_array)
+        int(param_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _param_array_guard_ = _cyb_BufferGuard(param_array, 0, False, True, False)
+    cdef intptr_t _param_array_ptr_ = <intptr_t>_param_array_guard_.ptr
+    cdef Py_ssize_t _param_array_len_ = _param_array_guard_.nbytes // sizeof(CUstreamBatchMemOpParams)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if param_array is not None:
@@ -37923,14 +37906,12 @@ cpdef launch_cooperative_kernel_multi_device(launch_params_list, unsigned int fl
 
     .. seealso:: `cuLaunchCooperativeKernelMultiDevice`
     """
-    cdef intptr_t _launch_params_list_ptr_ = 0
-    cdef Py_ssize_t _launch_params_list_len_ = 0
-    if launch_params_list is None:
-        pass
-    else:
+    if launch_params_list is not None:
         (<LaunchParams_v1?>launch_params_list)
-        _launch_params_list_ptr_ = int(launch_params_list)
-        _launch_params_list_len_ = len(launch_params_list)
+        int(launch_params_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _launch_params_list_guard_ = _cyb_BufferGuard(launch_params_list, 0, False, True, False)
+    cdef intptr_t _launch_params_list_ptr_ = <intptr_t>_launch_params_list_guard_.ptr
+    cdef Py_ssize_t _launch_params_list_len_ = _launch_params_list_guard_.nbytes // sizeof(CUDA_LAUNCH_PARAMS)
     cdef Py_ssize_t _num_devices_length_ = 0
     cdef bint _num_devices_is_set_ = False
     if launch_params_list is not None:
@@ -39656,29 +39637,6 @@ cpdef device_graph_mem_trim(int device):
     check_status(__status__)
 
 
-cpdef device_set_graph_mem_attribute(int device, int attr, intptr_t value):
-    """Set asynchronous allocation attributes related to graphs.
-
-    Valid attributes are:.
-
-    - ``CU_GRAPH_MEM_ATTR_USED_MEM_HIGH``: High watermark of memory, in bytes,
-      associated with graphs since the last time it was reset. High watermark can
-      only be reset to zero.
-    - ``CU_GRAPH_MEM_ATTR_RESERVED_MEM_HIGH``: High watermark of memory, in bytes,
-      currently allocated for use by the CUDA graphs asynchronous allocator.
-
-    Args:
-        device (int): Specifies the scope of the query.
-        attr (GraphMemAttribute): attribute to get.
-        value (intptr_t): pointer to value to set.
-
-    .. seealso:: `cuDeviceSetGraphMemAttribute`
-    """
-    with nogil:
-        __status__ = cuDeviceSetGraphMemAttribute(<CUdevice>device, <CUgraphMem_attribute>attr, <void*>value)
-    check_status(__status__)
-
-
 cpdef intptr_t graph_clone(intptr_t original_graph) except? 0:
     """Clones a graph.
 
@@ -39987,14 +39945,12 @@ cpdef graph_add_dependencies_v2(intptr_t h_graph, from_, to, edge_data):
     _cyb_get_resource_ptrs[void](_to_, to, <void*>NULL)
     if _to_.get() != NULL:
         _to_len_ = <Py_ssize_t>_to_.get().size()
-    cdef intptr_t _edge_data_ptr_ = 0
-    cdef Py_ssize_t _edge_data_len_ = 0
-    if edge_data is None:
-        pass
-    else:
+    if edge_data is not None:
         (<GraphEdgeData?>edge_data)
-        _edge_data_ptr_ = int(edge_data)
-        _edge_data_len_ = len(edge_data)
+        int(edge_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _edge_data_guard_ = _cyb_BufferGuard(edge_data, 0, False, True, False)
+    cdef intptr_t _edge_data_ptr_ = <intptr_t>_edge_data_guard_.ptr
+    cdef Py_ssize_t _edge_data_len_ = _edge_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if from_ is not None:
@@ -40065,14 +40021,12 @@ cpdef graph_remove_dependencies_v2(intptr_t h_graph, from_, to, edge_data):
     _cyb_get_resource_ptrs[void](_to_, to, <void*>NULL)
     if _to_.get() != NULL:
         _to_len_ = <Py_ssize_t>_to_.get().size()
-    cdef intptr_t _edge_data_ptr_ = 0
-    cdef Py_ssize_t _edge_data_len_ = 0
-    if edge_data is None:
-        pass
-    else:
+    if edge_data is not None:
         (<GraphEdgeData?>edge_data)
-        _edge_data_ptr_ = int(edge_data)
-        _edge_data_len_ = len(edge_data)
+        int(edge_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _edge_data_guard_ = _cyb_BufferGuard(edge_data, 0, False, True, False)
+    cdef intptr_t _edge_data_ptr_ = <intptr_t>_edge_data_guard_.ptr
+    cdef Py_ssize_t _edge_data_len_ = _edge_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if from_ is not None:
@@ -40991,14 +40945,12 @@ cpdef intptr_t graph_add_node_v2(intptr_t h_graph, dependencies, dependency_data
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
@@ -43680,14 +43632,12 @@ cpdef intptr_t dev_resource_generate_desc(resources) except? 0:
 
     .. seealso:: `cuDevResourceGenerateDesc`
     """
-    cdef intptr_t _resources_ptr_ = 0
-    cdef Py_ssize_t _resources_len_ = 0
-    if resources is None:
-        pass
-    else:
+    if resources is not None:
         (<DevResource_v1?>resources)
-        _resources_ptr_ = int(resources)
-        _resources_len_ = len(resources)
+        int(resources)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _resources_guard_ = _cyb_BufferGuard(resources, 0, False, True, False)
+    cdef intptr_t _resources_ptr_ = <intptr_t>_resources_guard_.ptr
+    cdef Py_ssize_t _resources_len_ = _resources_guard_.nbytes // sizeof(CUdevResource)
     cdef Py_ssize_t _nb_resources_length_ = 0
     cdef bint _nb_resources_is_set_ = False
     if resources is not None:
@@ -44777,6 +44727,12 @@ cpdef memcpy_batch_async_v2(dsts, srcs, sizes, attrs, attrs_idxs, intptr_t h_str
             not be legacy NULL stream.
 
     .. seealso:: `cuMemcpyBatchAsync_v2`
+
+    .. note::
+       CUDA requires an attribute set for every copy of a non-empty batch, so ``attrs`` and ``attrs_idxs`` must
+       be given whenever ``dsts`` is not empty (for example one ``MemCpyAttributes_v1`` and ``[0]`` to apply it to
+       all the copies). ``None`` for both is only valid for an empty batch; otherwise CUDA raises
+       ``InvalidValueError``.
     """
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _dsts_
     if isinstance(dsts, int):
@@ -44805,14 +44761,12 @@ cpdef memcpy_batch_async_v2(dsts, srcs, sizes, attrs, attrs_idxs, intptr_t h_str
     _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
     if _sizes_.get() != NULL:
         _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
-    cdef intptr_t _attrs_ptr_ = 0
-    cdef Py_ssize_t _attrs_len_ = 0
-    if attrs is None:
-        pass
-    else:
+    if attrs is not None:
         (<MemCpyAttributes_v1?>attrs)
-        _attrs_ptr_ = int(attrs)
-        _attrs_len_ = len(attrs)
+        int(attrs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _attrs_guard_ = _cyb_BufferGuard(attrs, 0, False, True, False)
+    cdef intptr_t _attrs_ptr_ = <intptr_t>_attrs_guard_.ptr
+    cdef Py_ssize_t _attrs_len_ = _attrs_guard_.nbytes // sizeof(CUmemcpyAttributes)
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _attrs_idxs_
     if isinstance(attrs_idxs, int):
         raise TypeError(
@@ -44936,14 +44890,12 @@ cpdef memcpy_3d_batch_async_v2(op_list, unsigned long long flags, intptr_t h_str
 
     .. seealso:: `cuMemcpy3DBatchAsync_v2`
     """
-    cdef intptr_t _op_list_ptr_ = 0
-    cdef Py_ssize_t _op_list_len_ = 0
-    if op_list is None:
-        pass
-    else:
+    if op_list is not None:
         (<MemCpy3dBatchOp_v1?>op_list)
-        _op_list_ptr_ = int(op_list)
-        _op_list_len_ = len(op_list)
+        int(op_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _op_list_guard_ = _cyb_BufferGuard(op_list, 0, False, True, False)
+    cdef intptr_t _op_list_ptr_ = <intptr_t>_op_list_guard_.ptr
+    cdef Py_ssize_t _op_list_len_ = _op_list_guard_.nbytes // sizeof(CUDA_MEMCPY3D_BATCH_OP)
     cdef Py_ssize_t _num_ops_length_ = 0
     cdef bint _num_ops_is_set_ = False
     if op_list is not None:
@@ -45154,14 +45106,12 @@ cpdef mem_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch_loc_idxs, u
     _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
     if _sizes_.get() != NULL:
         _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
-    cdef intptr_t _prefetch_locs_ptr_ = 0
-    cdef Py_ssize_t _prefetch_locs_len_ = 0
-    if prefetch_locs is None:
-        pass
-    else:
+    if prefetch_locs is not None:
         (<MemLocation_v1?>prefetch_locs)
-        _prefetch_locs_ptr_ = int(prefetch_locs)
-        _prefetch_locs_len_ = len(prefetch_locs)
+        int(prefetch_locs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _prefetch_locs_guard_ = _cyb_BufferGuard(prefetch_locs, 0, False, True, False)
+    cdef intptr_t _prefetch_locs_ptr_ = <intptr_t>_prefetch_locs_guard_.ptr
+    cdef Py_ssize_t _prefetch_locs_len_ = _prefetch_locs_guard_.nbytes // sizeof(CUmemLocation)
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _prefetch_loc_idxs_
     if isinstance(prefetch_loc_idxs, int):
         raise TypeError(
@@ -45365,14 +45315,12 @@ cpdef mem_discard_and_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch
     _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
     if _sizes_.get() != NULL:
         _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
-    cdef intptr_t _prefetch_locs_ptr_ = 0
-    cdef Py_ssize_t _prefetch_locs_len_ = 0
-    if prefetch_locs is None:
-        pass
-    else:
+    if prefetch_locs is not None:
         (<MemLocation_v1?>prefetch_locs)
-        _prefetch_locs_ptr_ = int(prefetch_locs)
-        _prefetch_locs_len_ = len(prefetch_locs)
+        int(prefetch_locs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _prefetch_locs_guard_ = _cyb_BufferGuard(prefetch_locs, 0, False, True, False)
+    cdef intptr_t _prefetch_locs_ptr_ = <intptr_t>_prefetch_locs_guard_.ptr
+    cdef Py_ssize_t _prefetch_locs_len_ = _prefetch_locs_guard_.nbytes // sizeof(CUmemLocation)
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _prefetch_loc_idxs_
     if isinstance(prefetch_loc_idxs, int):
         raise TypeError(
@@ -45868,16 +45816,20 @@ cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
                 the remainder is placed in here.
 
     .. seealso:: `cuDevSmResourceSplit`
+
+    .. note::
+       This wrapper always passes a ``result`` array with ``len(group_params)`` entries to CUDA, so
+       the discovery mode that omits ``result`` (NULL) and only updates ``group_params`` is not
+       available. Discovery with an ``smCount`` of 0 is only possible when the discovered group is
+       not empty.
     """
     cdef intptr_t _input_ptr_ = 0 if input is None else int(input)
-    cdef intptr_t _group_params_ptr_ = 0
-    cdef Py_ssize_t _group_params_len_ = 0
-    if group_params is None:
-        pass
-    else:
+    if group_params is not None:
         (<DevSmResourceGroupParams?>group_params)
-        _group_params_ptr_ = int(group_params)
-        _group_params_len_ = len(group_params)
+        int(group_params)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _group_params_guard_ = _cyb_BufferGuard(group_params, 0, False, True, False)
+    cdef intptr_t _group_params_ptr_ = <intptr_t>_group_params_guard_.ptr
+    cdef Py_ssize_t _group_params_len_ = _group_params_guard_.nbytes // sizeof(CU_DEV_SM_RESOURCE_GROUP_PARAMS)
     cdef Py_ssize_t _nb_groups_length_ = 0
     cdef bint _nb_groups_is_set_ = False
     if group_params is not None:
@@ -46804,14 +46756,12 @@ cpdef intptr_t graph_add_node_v3(intptr_t h_graph, dependencies, dependency_data
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False

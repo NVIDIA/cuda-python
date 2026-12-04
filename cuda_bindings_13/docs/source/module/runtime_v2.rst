@@ -697,18 +697,6 @@ OpenGL Interoperability
 
 This section describes the OpenGL interoperability functions of the CUDA runtime application programming interface. Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
 
-    .. autoattribute:: cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListAll
-
-        The CUDA devices for all GPUs used by the current OpenGL context
-
-    .. autoattribute:: cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListCurrentFrame
-
-        The CUDA devices for the GPUs used by the current OpenGL context in its currently rendering frame
-
-    .. autoattribute:: cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListNextFrame
-
-        The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame
-
 .. autosummary::
    :toctree: generated/runtime_v2/
    :nosignatures:
