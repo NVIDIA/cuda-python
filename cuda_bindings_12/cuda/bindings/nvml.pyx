@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ce86614bb227aa985418b262bf3bcedb2dff35ecf27fa302bf645ceabd5942cc
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=849719b258a336e36e3d878c7cb76adfe08e61d0e2c0e22b41bcde15b1ae2864
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -7155,9 +7155,13 @@ cdef class PlatformInfo_v1:
     @property
     def ib_guid(self):
         """~_numpy.uint8: (array of length 16).Infiniband GUID reported by platform (for Blackwell, ibGuid is 8 bytes so indices 8-15 are zero)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].ibGuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].ibGuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @ib_guid.setter
     def ib_guid(self, val):
@@ -7172,9 +7176,13 @@ cdef class PlatformInfo_v1:
     @property
     def rack_guid(self):
         """~_numpy.uint8: (array of length 16).GUID of the rack containing this GPU (for Blackwell rackGuid is 13 bytes so indices 13-15 are zero)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].rackGuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].rackGuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @rack_guid.setter
     def rack_guid(self, val):
@@ -7381,9 +7389,13 @@ cdef class PlatformInfo_v2:
     @property
     def ib_guid(self):
         """~_numpy.uint8: (array of length 16).Infiniband GUID reported by platform (for Blackwell, ibGuid is 8 bytes so indices 8-15 are zero)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].ibGuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].ibGuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @ib_guid.setter
     def ib_guid(self, val):
@@ -7398,9 +7410,13 @@ cdef class PlatformInfo_v2:
     @property
     def chassis_serial_number(self):
         """~_numpy.uint8: (array of length 16).Serial number of the chassis containing this GPU (for Blackwell it is 13 bytes so indices 13-15 are zero)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].chassisSerialNumber))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].chassisSerialNumber)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @chassis_serial_number.setter
     def chassis_serial_number(self, val):
@@ -7818,10 +7834,14 @@ cdef class VgpuPlacementList_v2:
     def placement_ids(self):
         """int: IN/OUT: Placement IDs for the vGPU type."""
         if self._ptr[0].placementIds == NULL:
-            return []
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].count,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].placementIds)
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].placementIds),
+            sizeof(unsigned int) * self._ptr[0].count,
+            self._readonly,
+            (self, self._refs.get("placement_ids")),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @placement_ids.setter
     def placement_ids(self, val):
@@ -9472,9 +9492,13 @@ cdef class VgpuSchedulerCapabilities:
     @property
     def supported_schedulers(self):
         """~_numpy.uint32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].supportedSchedulers))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].supportedSchedulers)),
+            sizeof(unsigned int) * 3,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @supported_schedulers.setter
     def supported_schedulers(self, val):
@@ -10129,10 +10153,14 @@ cdef class VgpuTypeIdInfo_v1:
     def vgpu_type_ids(self):
         """int: OUT: List of vGPU type IDs."""
         if self._ptr[0].vgpuTypeIds == NULL:
-            return []
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].vgpuCount,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].vgpuTypeIds)
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].vgpuTypeIds),
+            sizeof(unsigned int) * self._ptr[0].vgpuCount,
+            self._readonly,
+            (self, self._refs.get("vgpu_type_ids")),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @vgpu_type_ids.setter
     def vgpu_type_ids(self, val):
@@ -10283,10 +10311,14 @@ cdef class ActiveVgpuInstanceInfo_v1:
     def vgpu_instances(self):
         """int: IN/OUT: list of active vGPU instances."""
         if self._ptr[0].vgpuInstances == NULL:
-            return []
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].vgpuCount,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].vgpuInstances)
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].vgpuInstances),
+            sizeof(unsigned int) * self._ptr[0].vgpuCount,
+            self._readonly,
+            (self, self._refs.get("vgpu_instances")),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @vgpu_instances.setter
     def vgpu_instances(self, val):
@@ -10461,10 +10493,14 @@ cdef class VgpuCreatablePlacementInfo_v1:
     def placement_ids(self):
         """int: IN/OUT: Placement IDs for the vGPU type."""
         if self._ptr[0].placementIds == NULL:
-            return []
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].placementSize,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].placementIds)
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].placementIds),
+            sizeof(unsigned int) * self._ptr[0].placementSize,
+            self._readonly,
+            (self, self._refs.get("placement_ids")),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @placement_ids.setter
     def placement_ids(self, val):
@@ -13322,10 +13358,14 @@ cdef class ConfComputeGpuCertificate:
     def cert_chain(self):
         """~_numpy.uint8: (array of length 4096)."""
         if self._ptr[0].certChainSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].certChainSize,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].certChain))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].certChain)),
+            sizeof(unsigned char) * self._ptr[0].certChainSize,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cert_chain.setter
     def cert_chain(self, val):
@@ -13344,10 +13384,14 @@ cdef class ConfComputeGpuCertificate:
     def attestation_cert_chain(self):
         """~_numpy.uint8: (array of length 5120)."""
         if self._ptr[0].attestationCertChainSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].attestationCertChainSize,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].attestationCertChain))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].attestationCertChain)),
+            sizeof(unsigned char) * self._ptr[0].attestationCertChainSize,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @attestation_cert_chain.setter
     def attestation_cert_chain(self, val):
@@ -13500,9 +13544,13 @@ cdef class ConfComputeGpuAttestationReport:
     @property
     def nonce(self):
         """~_numpy.uint8: (array of length 32)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].nonce))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].nonce)),
+            sizeof(unsigned char) * 32,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @nonce.setter
     def nonce(self, val):
@@ -13518,10 +13566,14 @@ cdef class ConfComputeGpuAttestationReport:
     def attestation_report(self):
         """~_numpy.uint8: (array of length 8192)."""
         if self._ptr[0].attestationReportSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].attestationReportSize,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].attestationReport))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].attestationReport)),
+            sizeof(unsigned char) * self._ptr[0].attestationReportSize,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @attestation_report.setter
     def attestation_report(self, val):
@@ -13540,10 +13592,14 @@ cdef class ConfComputeGpuAttestationReport:
     def cec_attestation_report(self):
         """~_numpy.uint8: (array of length 4096)."""
         if self._ptr[0].cecAttestationReportSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].cecAttestationReportSize,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].cecAttestationReport))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].cecAttestationReport)),
+            sizeof(unsigned char) * self._ptr[0].cecAttestationReportSize,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cec_attestation_report.setter
     def cec_attestation_report(self, val):
@@ -13696,9 +13752,13 @@ cdef class GpuFabricInfo_v2:
     @property
     def cluster_uuid(self):
         """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].clusterUuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].clusterUuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cluster_uuid.setter
     def cluster_uuid(self, val):
@@ -13890,10 +13950,14 @@ cdef class NvlinkSupportedBwModes_v1:
     def bw_modes(self):
         """~_numpy.uint8: (array of length 23)."""
         if self._ptr[0].totalBwModes == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].totalBwModes,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].bwModes))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].bwModes)),
+            sizeof(unsigned char) * self._ptr[0].totalBwModes,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @bw_modes.setter
     def bw_modes(self, val):
@@ -16724,9 +16788,13 @@ cdef class GpuFabricInfo_v3:
     @property
     def cluster_uuid(self):
         """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].clusterUuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].clusterUuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cluster_uuid.setter
     def cluster_uuid(self, val):
@@ -22092,10 +22160,14 @@ cdef class NvlinkGetRemapTableInfo_v1:
     def fla_remap_tab_addr(self):
         """~_numpy.uint32: (array of length 4096).FLA remap table addrs for all the remap table entries."""
         if self._ptr[0].remapTabSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].remapTabSize,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].flaRemapTabAddr))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].flaRemapTabAddr)),
+            sizeof(unsigned int) * self._ptr[0].remapTabSize,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @fla_remap_tab_addr.setter
     def fla_remap_tab_addr(self, val):
@@ -22114,10 +22186,14 @@ cdef class NvlinkGetRemapTableInfo_v1:
     def gpa_remap_tab_addr(self):
         """~_numpy.uint32: (array of length 4096).SPA/GPA remap table addrs for all the remap table entries."""
         if self._ptr[0].remapTabSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].remapTabSize,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].gpaRemapTabAddr))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].gpaRemapTabAddr)),
+            sizeof(unsigned int) * self._ptr[0].remapTabSize,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @gpa_remap_tab_addr.setter
     def gpa_remap_tab_addr(self, val):
@@ -22536,10 +22612,14 @@ cdef class NvlinkNvlePrivateInfo_v1:
     def data_(self):
         """~_numpy.uint8: (array of length 256).Buffer that receives the opaque private info blob."""
         if self._ptr[0].size == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].size,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].data))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].data)),
+            sizeof(unsigned char) * self._ptr[0].size,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @data_.setter
     def data_(self, val):
@@ -22859,7 +22939,7 @@ cdef class ProcessDetailList_v1:
     def proc_array(self):
         """int: Process array."""
         if self._ptr[0].procArray == NULL or self._ptr[0].numProcArrayEntries == 0:
-            return []
+            return ProcessDetail_v1(0)
         return ProcessDetail_v1.from_ptr(
             <intptr_t>(self._ptr[0].procArray),
             self._ptr[0].numProcArrayEntries,
@@ -24518,7 +24598,7 @@ cdef class ProcessesUtilizationInfo_v1:
     def proc_util_array(self):
         """int: The array (allocated by caller) of the utilization of GPU SM, framebuffer, video encoder, video decoder, JPEG, and OFA."""
         if self._ptr[0].procUtilArray == NULL or self._ptr[0].processSamplesCount == 0:
-            return []
+            return ProcessUtilizationInfo_v1(0)
         return ProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].procUtilArray),
             self._ptr[0].processSamplesCount,
@@ -24836,7 +24916,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
     def vgpu_proc_util_array(self):
         """int: The array (allocated by caller) in which utilization of processes running on vGPU instances are returned."""
         if self._ptr[0].vgpuProcUtilArray == NULL or self._ptr[0].vgpuProcessCount == 0:
-            return []
+            return VgpuProcessUtilizationInfo_v1(0)
         return VgpuProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuProcUtilArray),
             self._ptr[0].vgpuProcessCount,
@@ -26423,7 +26503,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
     def entries(self):
         """int: pointer to caller-supplied buffer to return the SRAM unique uncorrected ECC error count entries"""
         if self._ptr[0].entries == NULL or self._ptr[0].entryCount == 0:
-            return []
+            return EccSramUniqueUncorrectedErrorEntry_v1(0)
         return EccSramUniqueUncorrectedErrorEntry_v1.from_ptr(
             <intptr_t>(self._ptr[0].entries),
             self._ptr[0].entryCount,
@@ -27473,9 +27553,13 @@ cdef class GpuFabricInfo_v4:
     @property
     def cluster_uuid(self):
         """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].clusterUuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].clusterUuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cluster_uuid.setter
     def cluster_uuid(self, val):
@@ -27668,7 +27752,7 @@ cdef class NvlinkTelemetrySamples_v1:
     def telemetry_samples(self):
         """int: [in,out] Caller-allocated array of `telemetryCount` request slots"""
         if self._ptr[0].telemetrySamples == NULL or self._ptr[0].telemetryCount == 0:
-            return []
+            return NvlinkTelemetrySample_v1(0)
         return NvlinkTelemetrySample_v1.from_ptr(
             <intptr_t>(self._ptr[0].telemetrySamples),
             self._ptr[0].telemetryCount,
@@ -28015,9 +28099,13 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
     @property
     def nvle_key(self):
         """~_numpy.uint8: (array of length 32).Key secret from which keyMgr will derive the key."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].nvleKey))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].nvleKey)),
+            sizeof(unsigned char) * 32,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @nvle_key.setter
     def nvle_key(self, val):
@@ -28213,7 +28301,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
     def vgpu_util_array(self):
         """int: The array (allocated by caller) in which vGPU utilization are returned."""
         if self._ptr[0].vgpuUtilArray == NULL or self._ptr[0].vgpuInstanceCount == 0:
-            return []
+            return VgpuInstanceUtilizationInfo_v1(0)
         return VgpuInstanceUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuUtilArray),
             self._ptr[0].vgpuInstanceCount,

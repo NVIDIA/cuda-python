@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=efda4a75d69ea74394a7d34769bafc57c00c9508ee133b790d478625571512d1
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c7d99ef24b94ca9dff969e520cbc4e347952d9a7ba23b8298147296990299aa4
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -3081,9 +3081,13 @@ cdef class MemFabricHandle_v1:
     @property
     def data_(self):
         """~_numpy.uint8: (array of length 64)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(64,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].data))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].data)),
+            sizeof(unsigned char) * 64,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @data_.setter
     def data_(self, val):
@@ -4139,9 +4143,13 @@ cdef class DevProp_v1:
     @property
     def max_threads_dim(self):
         """~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxThreadsDim))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxThreadsDim)),
+            sizeof(int) * 3,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_threads_dim.setter
     def max_threads_dim(self, val):
@@ -4156,9 +4164,13 @@ cdef class DevProp_v1:
     @property
     def max_grid_size(self):
         """~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxGridSize))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxGridSize)),
+            sizeof(int) * 3,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_grid_size.setter
     def max_grid_size(self, val):
@@ -10163,9 +10175,13 @@ cdef class TextureDesc_v1:
     @property
     def address_mode(self):
         """~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].addressMode))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].addressMode)),
+            sizeof(intptr_t) * 3,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.intp)
 
     @address_mode.setter
     def address_mode(self, val):
@@ -10257,9 +10273,13 @@ cdef class TextureDesc_v1:
     @property
     def border_color(self):
         """~_numpy.float32: (array of length 4)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(4,), itemsize=sizeof(float), format="f", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].borderColor))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].borderColor)),
+            sizeof(float) * 4,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.float32)
 
     @border_color.setter
     def border_color(self, val):
@@ -10608,9 +10628,13 @@ cdef class TensorMap:
     @property
     def opaque(self):
         """~_numpy.uint64: (array of length 16)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].opaque))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].opaque)),
+            sizeof(intptr_t) * 16,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.intp)
 
     @opaque.setter
     def opaque(self, val):
@@ -16017,9 +16041,13 @@ cdef class LogicalEndpointFabricHandle:
     @property
     def data_(self):
         """~_numpy.uint8: (array of length 64)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(64,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].data))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].data)),
+            sizeof(unsigned char) * 64,
+            self._readonly,
+            self,
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @data_.setter
     def data_(self, val):
