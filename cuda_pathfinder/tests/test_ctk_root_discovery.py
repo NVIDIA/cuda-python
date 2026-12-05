@@ -20,8 +20,14 @@ from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import (
     _try_ctk_root_canary,
     resolve_ctk_root_via_canary,
 )
-from cuda.pathfinder._dynamic_libs.search_platform import WindowsSearchPlatform
+from cuda.pathfinder._dynamic_libs.search_platform import (
+    linux_search_context,
+    search_context,
+    windows_search_context,
+)
 from cuda.pathfinder._dynamic_libs.search_steps import (
+    FindResult,
+    NotFound,
     SearchContext,
     _derive_ctk_root_linux,
     _derive_ctk_root_windows,
@@ -42,7 +48,7 @@ _PACKAGE_ROOT = DYNAMIC_LIB_SUBPROCESS_CWD
 
 
 def _ctx(libname: str = "nvvm") -> SearchContext:
-    return SearchContext(LIB_DESCRIPTORS[libname])
+    return search_context(LIB_DESCRIPTORS[libname])
 
 
 @pytest.fixture(autouse=True)
@@ -188,16 +194,16 @@ def test_try_via_ctk_root_finds_nvvm(tmp_path):
     nvvm_lib = _create_nvvm_in_ctk(ctk_root)
 
     result = find_via_ctk_root(_ctx("nvvm"), str(ctk_root))
-    assert result is not None
+    assert result.found
     assert result.abs_path == str(nvvm_lib)
     assert result.found_via == "system-ctk-root"
 
 
-def test_try_via_ctk_root_returns_none_when_dir_missing(tmp_path):
+def test_try_via_ctk_root_misses_when_dir_missing(tmp_path):
     ctk_root = tmp_path / "cuda-13"
     ctk_root.mkdir()
 
-    assert find_via_ctk_root(_ctx("nvvm"), str(ctk_root)) is None
+    assert not find_via_ctk_root(_ctx("nvvm"), str(ctk_root)).found
 
 
 def test_try_via_ctk_root_regular_lib(tmp_path):
@@ -205,7 +211,7 @@ def test_try_via_ctk_root_regular_lib(tmp_path):
     cudart_lib = _create_cudart_in_ctk(ctk_root)
 
     result = find_via_ctk_root(_ctx("cudart"), str(ctk_root))
-    assert result is not None
+    assert result.found
     assert result.abs_path == str(cudart_lib)
     assert result.found_via == "system-ctk-root"
 
@@ -221,9 +227,9 @@ def test_try_via_ctk_root_windows_arm64_prefers_arch_dir(tmp_path):
     arm64_lib = arm64_dir / "cudart64_13.dll"
     arm64_lib.write_bytes(b"fake")
 
-    ctx = SearchContext(LIB_DESCRIPTORS["cudart"], platform=WindowsSearchPlatform(target_arch="arm64"))
+    ctx = windows_search_context(LIB_DESCRIPTORS["cudart"], "arm64")
     result = find_via_ctk_root(ctx, str(ctk_root))
-    assert result is not None
+    assert result.found
     assert result.abs_path == str(arm64_lib)
     assert result.found_via == "system-ctk-root"
 
@@ -373,25 +379,25 @@ def test_canary_finds_nvvm(tmp_path, mocker):
     )
     parent_system_loader = mocker.patch.object(load_mod.LOADER, "load_with_system_search")
 
-    assert _try_ctk_root_canary(_ctx("nvvm")) == str(nvvm_lib)
+    assert _try_ctk_root_canary(_ctx("nvvm")) == FindResult(str(nvvm_lib), "system-ctk-root")
     probe.assert_called_once_with("cudart")
     parent_system_loader.assert_not_called()
 
 
-def test_canary_returns_none_when_subprocess_probe_fails(mocker):
+def test_canary_misses_when_subprocess_probe_fails(mocker):
     mocker.patch(f"{_MODULE}._resolve_system_loaded_abs_path_in_subprocess", return_value=None)
-    assert _try_ctk_root_canary(_ctx("nvvm")) is None
+    assert not _try_ctk_root_canary(_ctx("nvvm")).found
 
 
-def test_canary_returns_none_when_ctk_root_unrecognized(mocker):
+def test_canary_misses_when_ctk_root_unrecognized(mocker):
     mocker.patch(
         f"{_MODULE}._resolve_system_loaded_abs_path_in_subprocess",
         return_value="/weird/path/libcudart.so.13",
     )
-    assert _try_ctk_root_canary(_ctx("nvvm")) is None
+    assert not _try_ctk_root_canary(_ctx("nvvm")).found
 
 
-def test_canary_returns_none_when_nvvm_not_in_ctk_root(tmp_path, mocker):
+def test_canary_misses_when_nvvm_not_in_ctk_root(tmp_path, mocker):
     ctk_root = tmp_path / "cuda-13"
     # Create only the canary lib dir, not nvvm
     _create_cudart_in_ctk(ctk_root)
@@ -400,12 +406,12 @@ def test_canary_returns_none_when_nvvm_not_in_ctk_root(tmp_path, mocker):
         f"{_MODULE}._resolve_system_loaded_abs_path_in_subprocess",
         return_value=_fake_canary_path(ctk_root),
     )
-    assert _try_ctk_root_canary(_ctx("nvvm")) is None
+    assert not _try_ctk_root_canary(_ctx("nvvm")).found
 
 
 def test_canary_skips_when_abs_path_none(mocker):
     mocker.patch(f"{_MODULE}._resolve_system_loaded_abs_path_in_subprocess", return_value=None)
-    assert _try_ctk_root_canary(_ctx("nvvm")) is None
+    assert not _try_ctk_root_canary(_ctx("nvvm")).found
 
 
 # ---------------------------------------------------------------------------
@@ -454,7 +460,7 @@ def _isolate_load_cascade(mocker):
     # system-search, CUDA_HOME and canary behavior.
     def _run_find_steps_with_early_disabled(ctx, steps):
         if steps is load_mod.EARLY_FIND_STEPS:
-            return None
+            return NotFound()
         return steps_mod.run_find_steps(ctx, steps)
 
     mocker.patch(f"{_MODULE}.run_find_steps", side_effect=_run_find_steps_with_early_disabled)
@@ -536,3 +542,53 @@ def test_non_discoverable_lib_skips_canary_probe(mocker):
         _load_lib_no_cache("cublas")
 
     canary_probe.assert_not_called()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_not_found_error_lists_every_miss_in_search_order(tmp_path, mocker):
+    """Pin the whole error text: early steps, then late steps, then the canary root."""
+    desc = LIB_DESCRIPTORS["nvvm"]
+    searched = " or ".join(desc.linux_sonames)
+
+    def searched_dir(root, rel_dir):
+        lib_dir = root.joinpath(*rel_dir.split("/"))
+        lib_dir.mkdir(parents=True)
+        (lib_dir / "unrelated.txt").touch()
+        return lib_dir
+
+    wheel_root = tmp_path / "site-packages"
+    wheel_dir = searched_dir(wheel_root, desc.site_packages_linux[0])
+    conda_dir = searched_dir(tmp_path / "conda", desc.anchor_rel_dirs_linux[0])
+    cuda_dir = searched_dir(tmp_path / "cuda", desc.anchor_rel_dirs_linux[0])
+    canary_root = tmp_path / "cuda-system"
+    canary_dir = searched_dir(canary_root, desc.anchor_rel_dirs_linux[0])
+
+    def find_wheel_dirs(sub_dirs):
+        path = wheel_root.joinpath(*sub_dirs)
+        return [str(path)] if path.is_dir() else []
+
+    mocker.patch(
+        "cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages",
+        side_effect=find_wheel_dirs,
+    )
+    mocker.patch(f"{_MODULE}.search_context", return_value=linux_search_context(desc))
+    mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path / "conda")})
+    mocker.patch(f"{_STEPS_MODULE}.get_cuda_path_or_home", return_value=str(tmp_path / "cuda"))
+    mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=None)
+    mocker.patch(f"{_MODULE}.load_dependencies")
+    mocker.patch.object(load_mod.LOADER, "load_with_system_search", return_value=None)
+    mocker.patch(
+        f"{_MODULE}._resolve_system_loaded_abs_path_in_subprocess",
+        return_value=str(canary_root / "lib64" / "libcudart.so.13"),
+    )
+
+    with pytest.raises(DynamicLibNotFoundError) as exc_info:
+        _load_lib_no_cache("nvvm")
+
+    # One message per site-packages directory tried, then one per directory searched after that.
+    messages = [f"No such file: {searched}"] * (len(desc.site_packages_linux) + 3)
+    listings = [
+        f'  listdir("{searched_in}"):\n    unrelated.txt'
+        for searched_in in (wheel_dir, conda_dir.resolve(), cuda_dir.resolve(), canary_dir.resolve())
+    ]
+    assert str(exc_info.value) == f'Failure finding "{searched}": ' + ", ".join(messages) + "\n" + "\n".join(listings)
