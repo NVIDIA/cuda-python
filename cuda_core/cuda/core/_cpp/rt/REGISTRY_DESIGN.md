@@ -69,13 +69,15 @@ destroyed mutex or search a destroyed map, which is undefined behavior and can
 crash the process on exit. A registry holds only weak references and a mutex, so
 never destroying it leaks no CUDA resource and only keeps a little host memory
 until the process ends. The pointer stays reachable, so leak checkers do not
-report it. The primary-context cache follows the same rule.
+report it. The primary-context cache and the default-stream handles of
+`get_legacy_stream` and `get_per_thread_stream` follow the same rule.
 
 A registry is created on first use, and creating it can fail. A function that
-creates a resource whose deleter uses a registry therefore gets the registry
-before it creates the resource: a failure there leaves nothing to clean up, and
-the deleter can no longer be the first use, which would retry the allocation
-in a destructor.
+creates a resource and registers it therefore gets the registry before it
+creates the resource: a failure there leaves nothing to clean up. Otherwise the
+resource's deleter could be the registry's first use, retrying the allocation
+in a destructor, and some resources cannot be fully rolled back (an imported
+IPC pool keeps its driver reference while buffers imported from it are alive).
 
 ### Imports that wait for an in-flight release
 

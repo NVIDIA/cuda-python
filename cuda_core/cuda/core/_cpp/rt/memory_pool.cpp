@@ -243,6 +243,9 @@ delete_ipc_pool_box(const IpcMemoryPoolBox *box)
 MemoryPoolHandle
 create_mempool_handle_ipc(int fd, CUmemAllocationHandleType handle_type)
 {
+    // Create the registry before importing: the rollback below cannot always
+    // drop the import's driver reference (see above).
+    auto &registry = ipc_pool_registry();
     // Released before the registry can wait: the owner's deleter may need it.
     GILReleaseGuard gil;
     // Allocate before importing: a failed allocation then has nothing to undo.
@@ -256,7 +259,7 @@ create_mempool_handle_ipc(int fd, CUmemAllocationHandleType handle_type)
     MemoryPoolHandle h(box, &box->resource);
     MemoryPoolHandle owner;
     try {
-        owner = ipc_pool_registry().get_or_create(box->resource, [&]() noexcept {
+        owner = registry.get_or_create(box->resource, [&]() noexcept {
             box->imports.store(1, std::memory_order_relaxed);
             return h;
         });

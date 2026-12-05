@@ -182,18 +182,20 @@ get_stream_context(const StreamHandle &h) noexcept
     return h ? get_box(h)->h_context : ContextHandle{};
 }
 
+// The default-stream handles are never destroyed, like the registries: see
+// "Process-wide state" in REGISTRY_DESIGN.md.
 StreamHandle
 get_legacy_stream()
 {
-    static StreamHandle handle = create_stream_handle_ref(CU_STREAM_LEGACY);
-    return handle;
+    static auto *handle = new StreamHandle(create_stream_handle_ref(CU_STREAM_LEGACY));
+    return *handle;
 }
 
 StreamHandle
 get_per_thread_stream()
 {
-    static StreamHandle handle = create_stream_handle_ref(CU_STREAM_PER_THREAD);
-    return handle;
+    static auto *handle = new StreamHandle(create_stream_handle_ref(CU_STREAM_PER_THREAD));
+    return *handle;
 }
 
 StreamHandle
