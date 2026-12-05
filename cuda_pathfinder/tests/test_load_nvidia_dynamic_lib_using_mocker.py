@@ -19,7 +19,7 @@ from cuda.pathfinder._dynamic_libs.search_platform import (
     search_context,
     windows_search_context,
 )
-from cuda.pathfinder._dynamic_libs.search_steps import EARLY_FIND_STEPS
+from cuda.pathfinder._dynamic_libs.search_steps import EARLY_FIND_STEPS, NotFound
 from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
@@ -154,9 +154,9 @@ def test_cupti_not_found_raises_error(mocker):
     if IS_WINDOWS:
         pytest.skip("Windows support for cupti not yet implemented")
 
-    # Mock all search paths to return None
+    # Make every search step miss
     def _run_find_steps_disabled(ctx, steps):
-        return None
+        return NotFound()
 
     mocker.patch(f"{_MODULE}.run_find_steps", side_effect=_run_find_steps_disabled)
     mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=None)
@@ -317,7 +317,7 @@ def test_library_loaded_during_early_search_reuses_existing_handle(tmp_path, moc
         probe.return_value = already_loaded
         if find_succeeds:
             return steps_mod.FindResult(str(tmp_path / "wheel" / filename), "site-packages")
-        return None
+        return NotFound()
 
     mocker.patch(f"{_MODULE}.run_find_steps", side_effect=discover)
     load_wheel = mocker.patch.object(load_mod.LOADER, "load_with_abs_path")
@@ -414,7 +414,9 @@ def test_find_lib_in_dir_reports_an_unlistable_directory_as_a_miss(tmp_path, moc
     wheel_dir = _make_wheel_dir_unlistable(tmp_path, mocker)
     ctx = make_context(load_mod.LIB_DESCRIPTORS["nvrtc"])
 
-    assert find_lib_in_dir(ctx, str(wheel_dir)) is None
-    assert len(ctx.error_messages) == 1
-    assert ctx.attachments[0] == f'  listdir("{wheel_dir}"):'
-    assert ctx.attachments[1].startswith("    LISTDIR FAILED: PermissionError")
+    missed = find_lib_in_dir(ctx, str(wheel_dir), "conda")
+
+    assert not missed.found
+    assert len(missed.error_messages) == 1
+    assert missed.attachments[0] == f'  listdir("{wheel_dir}"):'
+    assert missed.attachments[1].startswith("    LISTDIR FAILED: PermissionError")
