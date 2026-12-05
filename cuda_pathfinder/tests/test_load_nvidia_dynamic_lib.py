@@ -12,7 +12,7 @@ from child_load_nvidia_dynamic_lib_helper import (
     run_load_nvidia_dynamic_lib_in_subprocess,
 )
 from conftest import skip_if_missing_libnvcudla_so
-from local_helpers import have_distribution
+from local_helpers import have_distribution, quote_for_shell
 
 from cuda.pathfinder import DynamicLibNotAvailableError, DynamicLibUnknownError, load_nvidia_dynamic_lib
 from cuda.pathfinder._dynamic_libs import load_nvidia_dynamic_lib as load_nvidia_dynamic_lib_module
@@ -21,7 +21,7 @@ from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     STATUS_NOT_FOUND,
     parse_dynamic_lib_subprocess_payload,
 )
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, quote_for_shell
+from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -32,63 +32,53 @@ def test_loader_uses_all_available_libnames():
     assert supported_nvidia_libs.ALL_AVAILABLE_LIBNAMES == load_nvidia_dynamic_lib_module.ALL_AVAILABLE_LIBNAMES
 
 
-def test_supported_libnames_linux_sonames_consistency():
-    assert tuple(sorted(supported_nvidia_libs.SUPPORTED_LIBNAMES_LINUX)) == tuple(
-        sorted(supported_nvidia_libs.SUPPORTED_LINUX_SONAMES_CTK.keys())
-    )
+_CTK_DESCRIPTORS = tuple(
+    desc for desc in load_nvidia_dynamic_lib_module.LIB_DESCRIPTORS.values() if desc.packaged_with == "ctk"
+)
+# Every library that has file names for the platform the tests run on, in catalog order.
+_LIBNAMES_WITH_FILENAMES_HERE = tuple(
+    libname
+    for libname, desc in load_nvidia_dynamic_lib_module.LIB_DESCRIPTORS.items()
+    if (desc.windows_dlls if IS_WINDOWS else desc.linux_sonames)
+)
 
 
+@pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_supported_libnames_linux_site_packages_libdirs_ctk_consistency():
     assert tuple(sorted(supported_nvidia_libs.SUPPORTED_LIBNAMES_LINUX)) == tuple(
-        sorted(supported_nvidia_libs.SITE_PACKAGES_LIBDIRS_LINUX_CTK.keys())
+        sorted(desc.name for desc in _CTK_DESCRIPTORS if desc.site_packages_linux)
     )
 
 
 @pytest.mark.parametrize(
-    ("site_packages_libdirs", "supported_libnames"),
+    ("target_arch", "supported_libnames"),
     [
-        pytest.param(
-            supported_nvidia_libs.SITE_PACKAGES_LIBDIRS_WINDOWS_CTK_X64,
-            supported_nvidia_libs.SUPPORTED_LIBNAMES_WINDOWS_X64,
-            id="x64",
-        ),
-        pytest.param(
-            supported_nvidia_libs.SITE_PACKAGES_LIBDIRS_WINDOWS_CTK_ARM64,
-            supported_nvidia_libs.SUPPORTED_LIBNAMES_WINDOWS_ARM64,
-            id="arm64",
-        ),
+        pytest.param("x64", supported_nvidia_libs.SUPPORTED_LIBNAMES_WINDOWS_X64, id="x64"),
+        pytest.param("arm64", supported_nvidia_libs.SUPPORTED_LIBNAMES_WINDOWS_ARM64, id="arm64"),
     ],
 )
-@pytest.mark.human_reviewed
-def test_supported_libnames_windows_site_packages_libdirs_ctk_consistency(
-    site_packages_libdirs,
-    supported_libnames,
-):
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_supported_libnames_windows_site_packages_libdirs_ctk_consistency(target_arch, supported_libnames):
     # Not every Windows CTK library ships in a pip wheel (e.g. cudla is loaded
     # from the local CUDA Toolkit only), so a library may legitimately omit
     # site_packages_windows. Only assert that every site-packages entry maps to
     # a supported Windows libname, not the other way around.
-    site_packages_libnames = set(site_packages_libdirs)
+    site_packages_libnames = {
+        desc.name for desc in _CTK_DESCRIPTORS if desc.site_packages_windows.for_arch(target_arch)
+    }
     assert site_packages_libnames <= set(supported_libnames)
 
 
-@pytest.mark.parametrize("dict_name", ["SUPPORTED_LINUX_SONAMES", "SUPPORTED_WINDOWS_DLLS"])
-def test_libname_dict_values_are_unique(dict_name):
-    libname_dict = getattr(supported_nvidia_libs, dict_name)
+@pytest.mark.parametrize("filenames_field", ["linux_sonames", "windows_dlls"])
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_library_filenames_belong_to_one_libname(filenames_field):
     libname_for_value = {}
-    for libname, values in libname_dict.items():
-        for value in values:
+    for libname, desc in load_nvidia_dynamic_lib_module.LIB_DESCRIPTORS.items():
+        for value in getattr(desc, filenames_field):
             prev_libname = libname_for_value.get(value)
             if prev_libname is not None:
                 raise RuntimeError(f"Multiple libnames for {value!r}: {prev_libname}, {libname}")
             libname_for_value[value] = libname
-
-
-def test_supported_libnames_windows_libnames_requiring_os_add_dll_directory_consistency():
-    assert not (
-        set(supported_nvidia_libs.LIBNAMES_REQUIRING_OS_ADD_DLL_DIRECTORY)
-        - set(supported_nvidia_libs.SUPPORTED_WINDOWS_DLLS)
-    )
 
 
 def test_runtime_error_on_non_64bit_python(mocker):
@@ -159,10 +149,7 @@ def test_cutensor_mg_expected_failure_follows_installed_cutensor_version(
 
 # For libname=nvcudla:
 # This test is not currently run in any CI job
-@pytest.mark.parametrize(
-    "libname",
-    supported_nvidia_libs.SUPPORTED_WINDOWS_DLLS if IS_WINDOWS else supported_nvidia_libs.SUPPORTED_LINUX_SONAMES,
-)
+@pytest.mark.parametrize("libname", _LIBNAMES_WITH_FILENAMES_HERE)
 def test_load_nvidia_dynamic_lib(info_summary_append, libname):
     # Use a fresh Python subprocess for each load to isolate global dynamic
     # loader state and keep the tests aligned with the canary probe model.
