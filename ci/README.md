@@ -43,6 +43,28 @@ Keep `fetch-depth: 0` and `filter: blob:none` on the root checkout: package
 versioning still needs its complete ancestry and release tags. See
 [issue #3351](https://github.com/NVIDIA/cuda-python/issues/3351).
 
+## Rendered Docs Review Pilot
+
+The reusable docs workflow can replay findings from its optional
+`docs-review-findings` input after staging HTML. The replay checks each
+cited excerpt against the staged tree before writing the Actions Summary.
+A verified major finding on a PR build produces a notification preview.
+The review result is advisory and deployment proceeds independently.
+
+To replay a report from the repository root, use the staged HTML from the
+reviewed build and run:
+
+```console
+python3 -m ci.tools.report_docs_review artifacts/docs --pr-number 123 < findings.json
+```
+
+The report is a JSON list. Each entry needs `severity` (`major` or `routine`),
+`page` (an HTML path relative to the staged tree), `message` (the problem
+observed), and `evidence` (an exact excerpt from that page's raw HTML). An
+empty list records that the supplied review found no issues. Omit
+`--pr-number` to replay a build without a PR. The CLI prints the Summary to
+standard output and rejects a report whose evidence cannot be verified.
+
 ## Documentation Link Checks
 
 Two pre-commit hooks check links with one pinned native wheel (`lychee-bin`,

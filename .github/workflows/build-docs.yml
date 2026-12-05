@@ -53,6 +53,11 @@ on:
         required: false
         default: ""
         type: string
+      docs-review-findings:
+        description: "Optional JSON findings for a read-only docs review pilot"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   build:
@@ -364,6 +369,17 @@ jobs:
             rm -rf -- "$root/latest"
             rm -f -- "$root"/{nv-versions.json,versions.json,objects.inv}
           done
+
+      - name: Replay rendered docs review findings
+        if: ${{ inputs.docs-review-findings != '' }}
+        continue-on-error: true
+        shell: bash --noprofile --norc -euo pipefail {0}
+        env:
+          DOCS_REVIEW_FINDINGS: ${{ inputs.docs-review-findings }}
+        run: |
+          printf '%s' "$DOCS_REVIEW_FINDINGS" |
+            python3 .ci-control/ci/tools/report_docs_review.py artifacts/docs --pr-number "${PR_NUMBER:-0}" \
+            >> "$GITHUB_STEP_SUMMARY"
 
       # Check links and anchors in the rendered HTML built above.
       # Links in authored Markdown and reST files are checked separately by the
