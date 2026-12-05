@@ -13,8 +13,13 @@ from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import (
     _load_lib_no_cache,
     _resolve_system_loaded_abs_path_in_subprocess,
 )
-from cuda.pathfinder._dynamic_libs.search_platform import LinuxSearchPlatform, WindowsSearchPlatform
-from cuda.pathfinder._dynamic_libs.search_steps import EARLY_FIND_STEPS, SearchContext
+from cuda.pathfinder._dynamic_libs.search_platform import (
+    find_lib_in_dir,
+    linux_search_context,
+    search_context,
+    windows_search_context,
+)
+from cuda.pathfinder._dynamic_libs.search_steps import EARLY_FIND_STEPS
 from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
@@ -66,8 +71,8 @@ def test_cudnn_arm64_archive_layout_reaches_loader(tmp_path, mocker, monkeypatch
     mocker.patch("cuda.pathfinder._dynamic_libs.search_platform.windows_pe_matches_arch", return_value=True)
 
     desc = load_mod.LIB_DESCRIPTORS["cudnn"]
-    ctx = SearchContext(desc, platform=WindowsSearchPlatform(target_arch="arm64"))
-    mocker.patch(f"{_MODULE}.SearchContext", return_value=ctx)
+    ctx = windows_search_context(desc, "arm64")
+    mocker.patch(f"{_MODULE}.search_context", return_value=ctx)
     mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=None)
 
     def _load_dependency(name):
@@ -176,7 +181,7 @@ def test_cupti_not_found_raises_error(mocker):
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_cuda_path_is_a_fallback_to_environment_and_native_search(tmp_path, mocker, monkeypatch, preferred_source):
     desc = load_mod.LIB_DESCRIPTORS["cublas"]
-    platform = steps_mod.PLATFORM
+    search_inputs = search_context(desc)
     filename = desc.windows_dlls[0] if IS_WINDOWS else desc.linux_sonames[0]
 
     def create_library(root, relative_dir):
@@ -186,19 +191,19 @@ def test_cuda_path_is_a_fallback_to_environment_and_native_search(tmp_path, mock
         return path
 
     cuda_root = tmp_path / "toolkit"
-    create_library(cuda_root, platform.anchor_rel_dirs(desc)[0])
+    create_library(cuda_root, search_inputs.anchor_rel_dirs[0])
     mocker.patch(f"{_STEPS_MODULE}.get_cuda_path_or_home", return_value=str(cuda_root))
 
     conda_root = tmp_path / "conda"
-    conda_anchor = Path(platform.conda_anchor_point(str(conda_root)))
-    conda_path = create_library(conda_anchor, platform.anchor_rel_dirs(desc)[0])
+    conda_anchor = Path(search_inputs.conda_anchor_point(str(conda_root)))
+    conda_path = create_library(conda_anchor, search_inputs.anchor_rel_dirs[0])
     if preferred_source == "system-search":
         monkeypatch.delenv("CONDA_PREFIX", raising=False)
     else:
         monkeypatch.setenv("CONDA_PREFIX", str(conda_root))
 
     wheel_root = tmp_path / "wheels"
-    wheel_path = create_library(wheel_root, platform.site_packages_rel_dirs(desc)[0])
+    wheel_path = create_library(wheel_root, search_inputs.site_packages_rel_dirs[0])
 
     def find_wheel_dirs(sub_dirs):
         directory = wheel_root.joinpath(*sub_dirs)
@@ -399,15 +404,17 @@ def test_already_loaded_library_survives_unlistable_wheel_dir_of_optional_depend
     assert "LISTDIR FAILED: PermissionError" in str(nvrtc_error)
 
 
-@pytest.mark.parametrize("platform", (LinuxSearchPlatform(), WindowsSearchPlatform(target_arch="x64")), ids=type)
+@pytest.mark.parametrize(
+    "make_context",
+    (linux_search_context, lambda desc: windows_search_context(desc, "x64")),
+    ids=("linux", "windows"),
+)
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_find_in_lib_dir_reports_an_unlistable_directory_as_a_miss(tmp_path, mocker, platform):
+def test_find_lib_in_dir_reports_an_unlistable_directory_as_a_miss(tmp_path, mocker, make_context):
     wheel_dir = _make_wheel_dir_unlistable(tmp_path, mocker)
-    error_messages, attachments = [], []
+    ctx = make_context(load_mod.LIB_DESCRIPTORS["nvrtc"])
 
-    found = platform.find_in_lib_dir(str(wheel_dir), load_mod.LIB_DESCRIPTORS["nvrtc"], error_messages, attachments)
-
-    assert found is None
-    assert len(error_messages) == 1
-    assert attachments[0] == f'  listdir("{wheel_dir}"):'
-    assert attachments[1].startswith("    LISTDIR FAILED: PermissionError")
+    assert find_lib_in_dir(ctx, str(wheel_dir)) is None
+    assert len(ctx.error_messages) == 1
+    assert ctx.attachments[0] == f'  listdir("{wheel_dir}"):'
+    assert ctx.attachments[1].startswith("    LISTDIR FAILED: PermissionError")
