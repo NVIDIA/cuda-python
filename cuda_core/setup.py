@@ -13,7 +13,7 @@ from setuptools import setup
 from setuptools.command.build_ext import build_ext as _build_ext
 from setuptools.command.build_py import build_py as _build_py
 
-from _build_shared import drop_empty_venv_include_dir, make_egg_info_command
+from _build_shared import configure_msvc_for_sccache, drop_empty_venv_include_dir, make_egg_info_command
 
 nthreads = int(os.environ.get("CUDA_PYTHON_PARALLEL_LEVEL", os.cpu_count() // 2))
 coverage_mode = bool(int(os.environ.get("CUDA_PYTHON_COVERAGE", "0")))
@@ -189,6 +189,7 @@ class build_ext(_build_ext):  # noqa: N801
 
     def build_extensions(self):
         self.parallel = nthreads
+        configure_msvc_for_sccache(self.compiler, self.plat_name)
         self._configure_windows_tensor_bridge()
         with self._clang_tidy_before_compile(), self._parallel_source_compilation():
             super().build_extensions()
