@@ -42,6 +42,11 @@ REPO = CUDA_CORE.parent
 HOOK = REPO / "toolshed" / "check_cuda_core_bindings_floor.py"
 
 
+@pytest.fixture(autouse=True)
+def _isolate_cuda_header_opt_in(monkeypatch):
+    monkeypatch.delenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", raising=False)
+
+
 def _pyproject_extras():
     import tomllib
 
@@ -69,7 +74,7 @@ def test_floor_module_is_import_free():
     """build_hooks.py, conf.py and the hook load it by file path, so it must stay standard-library only."""
     source = Path(floor_mod.__file__).read_text(encoding="utf-8")
     imports = re.findall(r"^\s*(?:from|import)\s+(\w+)", source, re.M)
-    assert set(imports) <= {"__future__", "collections", "re"}
+    assert set(imports) <= {"__future__", "collections", "os", "re"}
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -245,6 +250,19 @@ class TestCheckInstalledBindings:
         assert "This does not require a newer CUDA driver or toolkit" in message
         assert floor_mod.SUPPORT_URL in message
         assert 'pip install -U "cuda-bindings>=13.5.0,<14"' in message
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_newer_cuda_13_build_accepts_older_generated_bindings_with_opt_in(self, monkeypatch):
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+        assert self.check("13.4.1", header=self.HEADER + 10) == (13, 4, 1)
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_opt_in_preserves_the_floor_and_cuda_12_header_rule(self, monkeypatch):
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+        with pytest.raises(ImportError, match="requires cuda-bindings >= 13.4.1"):
+            self.check("13.3.1", header=self.HEADER + 10)
+        with pytest.raises(ImportError, match="was compiled against CUDA 12.9 headers"):
+            self.check("12.9.8", major=12, header=12090, floor=(12, 9, 8), installed_header=12080)
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_header_rule_compares_headers_not_version_strings(self):

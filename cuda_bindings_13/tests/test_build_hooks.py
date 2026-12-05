@@ -52,7 +52,15 @@ build_hooks = _load_module("build_hooks", _PACKAGE_ROOT / "build_hooks.py")
 
 @pytest.fixture(autouse=True)
 def _isolate_toolchain_env():
-    names = ("CUDA_PYTHON_TOOLCHAIN", "CC", "CXX", "LDSHARED", "LDCXXSHARED", "CUDA_PYTHON_CYTHON_CACHE_DIR")
+    names = (
+        "CUDA_PYTHON_TOOLCHAIN",
+        "CC",
+        "CXX",
+        "LDSHARED",
+        "LDCXXSHARED",
+        "CUDA_PYTHON_CYTHON_CACHE_DIR",
+        "CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS",
+    )
     original = {name: os.environ[name] for name in names if name in os.environ}
     for name in names:
         os.environ.pop(name, None)
@@ -255,9 +263,9 @@ class TestCythonAlias(CythonAliasMixin):
 # ---------------------------------------------------------------------------
 # CUDA header check
 #
-# A cuda-bindings source tree is generated from one CUDA header set. It
-# compiles only against a toolkit of that major.minor. Against another minor,
-# the C++ compile fails with redefinition errors that do not name the cause.
+# A cuda-bindings source tree is generated from one CUDA header set. The
+# default requires that major.minor. Against another minor, compilation can
+# fail with redefinition errors that do not name the cause.
 # _check_cuda_headers() reads both versions before cythonize and fails early
 # with a message that does. No GPU needed.
 
@@ -300,6 +308,20 @@ class TestCudaHeaderCheck:
         assert message.endswith(
             f"Point CUDA_PATH or CUDA_HOME at a CUDA {needed} toolkit, or build from cuda-bindings {found}.x sources."
         )
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_opt_in_accepts_a_newer_cuda_13_minor(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+        cuda_path = _write_cuda_h(tmp_path, build_hooks._generated_cuda_version() + 10)
+        build_hooks._check_cuda_headers(cuda_path)
+
+    @pytest.mark.parametrize(("flag", "delta"), [("1", -10), ("1", 1000), ("true", 10)])
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_opt_in_has_strict_boundaries(self, tmp_path, monkeypatch, flag, delta):
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", flag)
+        cuda_path = _write_cuda_h(tmp_path, build_hooks._generated_cuda_version() + delta)
+        with pytest.raises(RuntimeError, match=r"needs CUDA .* headers"):
+            build_hooks._check_cuda_headers(cuda_path)
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_an_unreadable_cuda_h_is_a_clear_error(self, tmp_path):

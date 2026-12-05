@@ -63,7 +63,15 @@ build_hooks = _load_module("build_hooks", _PACKAGE_ROOT / "build_hooks.py")
 
 @pytest.fixture(autouse=True)
 def _isolate_toolchain_env():
-    names = ("CUDA_PYTHON_TOOLCHAIN", "CC", "CXX", "LDSHARED", "LDCXXSHARED", "CUDA_PYTHON_CYTHON_CACHE_DIR")
+    names = (
+        "CUDA_PYTHON_TOOLCHAIN",
+        "CC",
+        "CXX",
+        "LDSHARED",
+        "LDCXXSHARED",
+        "CUDA_PYTHON_CYTHON_CACHE_DIR",
+        "CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS",
+    )
     original = {name: os.environ[name] for name in names if name in os.environ}
     for name in names:
         os.environ.pop(name, None)
@@ -395,7 +403,7 @@ def _capture_cythonize_kwargs(monkeypatch, cuda_major):
     monkeypatch.setattr(build_hooks, "_get_cuda_path", lambda: "/nonexistent-cuda")
     # The configuration check reads that header and the installed cuda-bindings.
     # TestBuildConfigurationCheck covers it.
-    monkeypatch.setattr(build_hooks, "_check_build_configuration", lambda *_: None)
+    monkeypatch.setattr(build_hooks, "_check_build_configuration", lambda *_: int(cuda_major) * 1000)
     monkeypatch.setattr(build_hooks, "_get_cccl_include_dirs", lambda: ["/nonexistent-cccl"])
     monkeypatch.setattr(build_hooks, "cythonize", fake_cythonize)
     monkeypatch.setenv("CUDA_CORE_BUILD_MAJOR", cuda_major)
@@ -665,10 +673,7 @@ def _mismatched_headers():
 
 
 class TestBuildConfigurationCheck:
-    """_check_build_configuration() accepts exactly one configuration per CUDA
-    major: cuda-bindings at or above the floor, and a cuda.h of the same
-    major.minor as that cuda-bindings. Anything else is a build error that
-    names what the check found and what it requires."""
+    """A build needs cuda-bindings at or above the floor and a compatible cuda.h."""
 
     FLOOR = build_hooks._bindings_floors()
 
@@ -678,9 +683,9 @@ class TestBuildConfigurationCheck:
         floor = self.FLOOR[major]
         header = floor[0] * 1000 + floor[1] * 10
         _fake_bindings(monkeypatch, f"{floor[0]}.{floor[1]}.{floor[2] + 1}.dev3+gabcdef0")
-        cuda_path = _write_cuda_h(tmp_path, header)
-        # Returns the header cuda-bindings was generated from, for the versions.hpp cross-check.
-        assert build_hooks._check_build_configuration(cuda_path, str(major)) == header
+        cuda_path = _write_cuda_h(tmp_path, header + 1)
+        # The compiler checks the exact selected version, including the patch digit.
+        assert build_hooks._check_build_configuration(cuda_path, str(major)) == header + 1
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_bindings_below_the_floor_fail(self, tmp_path, monkeypatch):
@@ -736,6 +741,25 @@ class TestBuildConfigurationCheck:
         cuda_path = _write_cuda_h(tmp_path, new_header)
         assert build_hooks._check_build_configuration(cuda_path, "13") == new_header
 
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_opt_in_accepts_a_newer_cuda_13_minor_and_returns_the_selected_version(self, tmp_path, monkeypatch):
+        floor = self.FLOOR[13]
+        selected = 13000 + floor[1] * 10 + 11
+        _fake_bindings(monkeypatch, _floor_str(13))
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+
+        assert build_hooks._check_build_configuration(_write_cuda_h(tmp_path, selected), "13") == selected
+
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_newer_cuda_12_minor_is_rejected_with_the_opt_in(self, tmp_path, monkeypatch):
+        floor = self.FLOOR[12]
+        _fake_bindings(monkeypatch, _floor_str(12))
+        monkeypatch.setenv("CUDA_PYTHON_ALLOW_NEWER_CUDA_HEADERS", "1")
+        cuda_path = _write_cuda_h(tmp_path, 12000 + floor[1] * 10 + 10)
+
+        with pytest.raises(RuntimeError, match=r"needs CUDA 12\.\d+ headers"):
+            build_hooks._check_build_configuration(cuda_path, "12")
+
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_missing_bindings_is_a_build_error(self, tmp_path, monkeypatch):
         _fake_bindings(monkeypatch, None)  # no cuda-bindings in the build environment
@@ -775,7 +799,7 @@ class TestBindingsFloorsFromPyproject:
             for call in (
                 lambda: build_hooks._check_build_configuration(str(tmp_path), "13"),
                 build_hooks._get_cuda_bindings_require,
-                lambda: build_hooks._build_define_macros("13"),
+                lambda: build_hooks._build_define_macros("13", 13050),
             ):
                 with pytest.raises(RuntimeError, match=r"pyproject\.toml: the 'cu13' extra must pin cuda-bindings"):
                     call()
@@ -861,17 +885,14 @@ class TestDefineMacros:
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     @pytest.mark.parametrize("major", ["12", "13"])
-    def test_major_and_floor_header_version(self, major):
+    def test_major_floor_and_selected_header_version(self, major):
         floor = build_hooks._bindings_floors()[int(major)]
-        assert build_hooks._build_define_macros(major) == [
+        floor_header = floor[0] * 1000 + floor[1] * 10
+        assert build_hooks._build_define_macros(major, floor_header + 1) == [
             ("CUDA_CORE_BUILD_MAJOR", major),
-            ("CUDA_CORE_MIN_CUDA_VERSION", str(floor[0] * 1000 + floor[1] * 10)),
+            ("CUDA_CORE_MIN_CUDA_VERSION", str(floor_header)),
+            ("CUDA_CORE_BUILD_CUDA_VERSION", str(floor_header + 1)),
         ]
-
-    @pytest.mark.agent_authored(model="claude-fable-5-1")
-    def test_the_bindings_header_is_a_third_macro(self):
-        # versions.hpp compares the compiler's cuda.h with it by major.minor.
-        assert build_hooks._build_define_macros("13", 13040)[2] == ("CUDA_CORE_BINDINGS_CUDA_VERSION", "13040")
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_the_floor_reaches_the_cython_compile_time_environment(self, monkeypatch):
@@ -891,7 +912,7 @@ class TestDefineMacros:
             return []
 
         monkeypatch.setattr(build_hooks, "_get_cuda_path", lambda: "/nonexistent-cuda")
-        monkeypatch.setattr(build_hooks, "_check_build_configuration", lambda *_: None)
+        monkeypatch.setattr(build_hooks, "_check_build_configuration", lambda *_: 13051)
         monkeypatch.setattr(build_hooks, "_get_cccl_include_dirs", lambda: ["/nonexistent-cccl"])
         monkeypatch.setattr(build_hooks, "cythonize", fake_cythonize)
         monkeypatch.setenv("CUDA_CORE_BUILD_MAJOR", "13")
@@ -899,7 +920,7 @@ class TestDefineMacros:
         monkeypatch.chdir(Path(__file__).parent.parent)
         monkeypatch.setattr(sys, "path", list(sys.path))
         build_hooks._build_cuda_core()
-        assert captured["macros"] == {tuple(build_hooks._build_define_macros("13"))}
+        assert captured["macros"] == {tuple(build_hooks._build_define_macros("13", 13051))}
 
 
 # ---------------------------------------------------------------------------

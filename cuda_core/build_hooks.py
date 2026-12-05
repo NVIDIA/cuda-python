@@ -31,6 +31,7 @@ from _build_shared import (
     _BUILD_DIR,
     _abi_stamp_path,
     _check_toolchain_available,
+    _cuda_header_versions_compatible,
     _cython_cache_path,
     _get_cuda_path,
     _stable_cython_alias,
@@ -249,13 +250,12 @@ def _determine_cuda_major_version() -> str:
 def _check_build_configuration(cuda_path: str, cuda_major: str) -> int:
     """Reject build configurations that cuda.core does not support.
 
-    Returns the ``CUDA_VERSION`` of the header that the installed cuda-bindings
-    was generated from, for _build_define_macros().
+    Returns the ``CUDA_VERSION`` of the selected toolkit header for the compiler check.
 
-    cuda.core supports one configuration per CUDA major series. The installed
-    cuda-bindings is at least the floor of the series, the cu<major> extra in
-    pyproject.toml. The cuda.h that it compiles against has the major.minor of
-    the header that cuda-bindings was generated from, its driver.CUDA_VERSION.
+    The installed cuda-bindings must meet the floor for the selected CUDA
+    major, declared via the cu<major> extra in pyproject.toml. By default,
+    the toolkit header must match the major.minor recorded by cuda-bindings
+    in driver.CUDA_VERSION. An internal opt-in allows a newer CUDA 13 minor.
     The pip build requirement in get_requires_for_build_* states both, but
     conda-forge, pixi and --no-build-isolation installs bypass it. The check
     therefore lives here, where every build path passes.
@@ -297,7 +297,9 @@ def _check_build_configuration(cuda_path: str, cuda_major: str) -> int:
     cuda_version = _read_cuda_h_version(cuda_path)
     header = floor.header_minor(cuda_version)
     generated_from = floor.header_minor(bindings_cuda_version)
-    if header != generated_from:
+    if header != generated_from and (
+        major != 13 or not _cuda_header_versions_compatible(bindings_cuda_version, cuda_version)
+    ):
         needed, found = f"{generated_from[0]}.{generated_from[1]}", f"{header[0]}.{header[1]}"
         raise RuntimeError(
             f"cuda.core needs CUDA {needed} headers to build with the installed cuda-bindings {bindings_version}, "
@@ -307,26 +309,17 @@ def _check_build_configuration(cuda_path: str, cuda_major: str) -> int:
             "isolated build, constrain cuda-bindings with PIP_CONSTRAINT or build with --no-build-isolation."
         )
     print(f"Build configuration: CUDA {header[0]}.{header[1]} headers, cuda-bindings {bindings_version}")
-    return bindings_cuda_version
+    return cuda_version
 
 
-def _build_define_macros(cuda_major: str, bindings_cuda_version: int | None = None) -> list:
-    """Preprocessor macros that carry the build decision into the C++. See _cpp/rt/versions.hpp.
-
-    ``bindings_cuda_version`` is the header that the installed cuda-bindings was
-    generated from, as _check_build_configuration() returns it. versions.hpp
-    fails the compile unless the ``cuda.h`` the compiler resolved has the same
-    major.minor, so the Python read of ``cuda.h`` can never silently disagree
-    with the compiler's.
-    """
+def _build_define_macros(cuda_major: str, cuda_h_version: int) -> list:
+    """Carry the build decision into the compiler's checks in _cpp/rt/versions.hpp."""
     major = int(cuda_major)
-    macros = [
+    return [
         ("CUDA_CORE_BUILD_MAJOR", str(major)),
         ("CUDA_CORE_MIN_CUDA_VERSION", str(_load_bindings_floor().cuda_version_of(_floor_for(major)))),
+        ("CUDA_CORE_BUILD_CUDA_VERSION", str(cuda_h_version)),
     ]
-    if bindings_cuda_version is not None:
-        macros.append(("CUDA_CORE_BINDINGS_CUDA_VERSION", str(bindings_cuda_version)))
-    return macros
 
 
 # used later by setup()
@@ -513,7 +506,7 @@ def _build_cuda_core(debug=False):
     # _get_cuda_path() and reads cuda.h, which must not run before the
     # pathfinder import has repaired PEP 517 namespace shadowing.
     cuda_major, config_key = _check_build_config(toolchain, debug, COMPILE_FOR_COVERAGE)
-    bindings_cuda_version = _check_build_configuration(cuda_path, cuda_major)
+    cuda_h_version = _check_build_configuration(cuda_path, cuda_major)
 
     depends = _extension_depends()
     ext_modules = tuple(
@@ -528,7 +521,7 @@ def _build_cuda_core(debug=False):
             + all_include_dirs,
             # The C++ branches on the CUDA major series only. _cpp/rt/versions.hpp
             # checks the cuda.h the compiler resolved against these macros.
-            define_macros=_build_define_macros(cuda_major, bindings_cuda_version),
+            define_macros=_build_define_macros(cuda_major, cuda_h_version),
             language="c++",
             extra_compile_args=extra_compile_args,
             extra_link_args=extra_link_args,
