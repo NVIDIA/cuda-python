@@ -16,40 +16,39 @@ the [tag lifecycle](version-lifecycle.md) for tag handling.
 
 1. Resolve the candidate ref to its full commit SHA, whether it comes from
    `main` or a stabilization branch. Identify the previous published release
-   in the same series and compare it with the candidate. Verify that the
-   selected changes and backports are present, flag unexpected user-visible
-   changes or API/ABI breaks, and look for changes missing from the notes.
+   in the same series and compare it with the candidate. Confirm that the
+   candidate contains the changes agreed for this release. Flag unexpected
+   user-visible changes or API/ABI breaks, and look for changes missing from
+   the notes.
 2. Read `ci/versions.yml` and the package metadata at the candidate SHA.
-   Confirm the selected bindings root, Toolkit pin, and supported Python
-   versions. Check the metapackage dependency constraints and ensure both
-   components have substantive notes for the target version under the
-   repository's release-note policy.
-3. Inspect the candidate CI run and evidence for any targeted checks. Record
-   the intended tag, source ref and SHA, package root, Toolkit pin, and
-   workflow ref and SHA. Confirm that the release workflow understands the
-   source's registry and artifact layout. For an older layout, use the
-   [compatible historical workflow](../../.github/RELEASE-bindings.md#older-release-layouts)
-   and verify the available checks on that ref.
+   Confirm the selected bindings root and Toolkit pin. Check `cuda-python`'s
+   dependency constraints and ensure both components have substantive notes
+   for the target version under the repository's release-note policy.
+3. Inspect the candidate CI run and evidence for any targeted checks. In the
+   release checklist issue, record the intended tag, source ref and SHA,
+   bindings root, Toolkit pin, and workflow ref and SHA.
 
 ## Verify the exact tag and release runs
 
 1. Resolve `refs/tags/vX.Y.Z` to its commit and compare it with the approved
    candidate SHA. Record the successful exact-tag CI run. Check that the
    tag-triggered run selected the intended bindings root and that its builds,
-   tests, and artifact uploads cover the expected platform and Python matrix.
-   Take the matrix from the tagged configuration and workflow.
+   tests, and artifact uploads cover the platform and Python matrix from the
+   tagged source's `ci/versions.yml` and CI workflow.
 2. For each component, record the dry-run and full-release run URLs, run
    attempts, and workflow control SHA. Check the run inputs, tag CI run ID
    selected by the workflow, and the outcomes of required jobs. For
-   `cuda-python`, verify that the dependency validation ran for default and
-   `[all]` installs on the expected matrix. Follow skipped or cancelled jobs
-   through their conditions and prerequisites. A green overall run can
-   contain skipped coverage, so record unexplained skips as pending or
-   blocking. [Metapackage dependency validation](https://github.com/NVIDIA/cuda-python/pull/3470)
-3. Confirm that release docs, asset upload, and registry publication ran for
-   both components. Record any historical workflow that lacked a check now
-   expected. If a required result is missing, report the exact failing or
-   skipped job and what evidence would clear it.
+   `cuda-python`, verify that the default and `[all]` dependency install jobs
+   passed across the expected matrix in both runs. These jobs are skipped for
+   `cuda-bindings`. If a required job failed or was skipped, link it in the
+   release checklist issue and record the failure or unmet prerequisite.
+   [Metapackage dependency validation](https://github.com/NVIDIA/cuda-python/pull/3470)
+3. In each dry run, confirm that artifact preparation and the release docs
+   build succeeded. Expect GitHub Release, TestPyPI, and PyPI uploads to be
+   skipped. Expect Pages deployment only when a docs preview branch was
+   requested. In each full release, confirm that the versioned docs deployed
+   to GitHub Pages, assets were uploaded to the GitHub Release draft, and
+   wheels were published to TestPyPI and then PyPI.
 
 ## Verify what users receive
 
@@ -75,8 +74,10 @@ the [tag lifecycle](version-lifecycle.md) for tag handling.
 - **Documentation.** Follow the public URLs for both exact-version landing
   pages and their notes. Check the rendered titles and content, release index
   entries, and links between the two components. Record redirects and verify
-  that the destination serves the intended version. After the selector update
-  deploys from `main`, check the live selector and open both destinations.
+  that the destination serves the intended version. Open the shared bindings
+  release index and verify that readers can reach the note from there. After
+  the selector update deploys from `main`, check the live selector and open
+  both destinations.
   [Selector publication timing](https://github.com/NVIDIA/cuda-python/pull/3520)
 - **Conda-forge and QA.** Follow the [bindings feedstock instructions](../../.github/RELEASE-bindings.md#publish-on-conda-forge).
   Link the merged recipe and post-merge build, and record a fresh install of
@@ -112,10 +113,10 @@ covers automating parts of this evidence collection.
 
 ## Report readiness
 
-Leave an evidence record on the release checklist for the release owner.
-Include the tag and source SHA, workflow ref and SHA, CI and release run
-URLs, wheel and source-archive results, install and QA results, published
-docs URLs and selectors, and the feedstock PR and install result.
+Update the release checklist issue with the verification results. Include the
+tag and source SHA, workflow ref and SHA, CI and release run URLs, wheel and
+source-archive results, install and QA results, published docs URLs and
+selectors, and the feedstock PR and install result.
 
 For each exception, include the affected version and surface, expected and
 observed result, and a link to the evidence. Report release blockers, checks
@@ -123,32 +124,3 @@ still pending, and previously known defects separately. For a known defect,
 link the baseline and the release owner's explicit acceptance if available.
 A release can be reported verified when the required checks pass and every
 exception affecting it has been resolved or accepted by the release owner.
-
-## Worked example for 12.9.11
-
-- `v12.9.11` selected `cuda_bindings_12` with Toolkit `12.9.1` at
-  [382abe4d1e9221a15324b749f39715d852ac4bba](https://github.com/NVIDIA/cuda-python/commit/382abe4d1e9221a15324b749f39715d852ac4bba).
-  Its [successful tag CI run](https://github.com/NVIDIA/cuda-python/actions/runs/44624619973)
-  identifies the exact tag and SHA. Both releases used control ref
-  `pull-request/3470` at 8f90d1189f2e18e54888d345d1955fcde591fb6b.
-- The bindings [dry run](https://github.com/NVIDIA/cuda-python/actions/runs/44774210948)
-  and [full release](https://github.com/NVIDIA/cuda-python/actions/runs/44776608591)
-  skipped the metapackage dependency job as expected. The metapackage
-  [dry run](https://github.com/NVIDIA/cuda-python/actions/runs/44778619286)
-  and [full release](https://github.com/NVIDIA/cuda-python/actions/runs/44781086586)
-  each passed all 42 default and `[all]` dependency jobs. All four runs are
-  attempt 1.
-- All 21 bindings wheels and the one metapackage wheel matched by filename
-  and SHA-256 across TestPyPI, PyPI, and the
-  [GitHub release assets](https://github.com/NVIDIA/cuda-python/releases/tag/v12.9.11).
-  The source archive matched its sidecar. The two PyPI install checks and
-  the Conda install of both exact versions passed on Linux x86-64 with
-  Python 3.12. The [feedstock PR](https://github.com/conda-forge/cuda-python-feedstock/pull/230)
-  records the Conda build and validation evidence.
-- Both exact-version note pages and both selector entries were verified
-  ([bindings notes](https://nvidia.github.io/cuda-python/cuda-bindings/12.9.11/release/12.9.11-notes.html),
-  [metapackage notes](https://nvidia.github.io/cuda-python/12.9.11/release/12.9.11-notes.html)).
-  The shared bindings index initially omitted the note and was repaired in
-  [#3526](https://github.com/NVIDIA/cuda-python/pull/3526). The metapackage
-  archive's bindings navigation still pointed to `latest` when checked.
-  [Navigation follow-up](https://github.com/NVIDIA/cuda-python/pull/3641)
