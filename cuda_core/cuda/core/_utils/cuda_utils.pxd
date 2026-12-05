@@ -18,7 +18,14 @@ ctypedef fused integer_t:
 cdef const cydriver.CUcontext CU_CONTEXT_INVALID = <cydriver.CUcontext>(-2)
 
 
+# Number of threads registered through cuda.core.utils.register. While it is 0,
+# a driver call adds only this one load to its success path.
+cdef int _driver_log_users
+
+
 cdef inline int HANDLE_RETURN(cydriver.CUresult err) except?-1 nogil:
+    if _driver_log_users:
+        return _driver_log_after_call(err)
     if err != cydriver.CUresult.CUDA_SUCCESS:
         return _check_driver_error(err)
     return 0
@@ -61,12 +68,15 @@ cdef object _NVRTC_SUCCESS
 # Out-of-line failure paths for the inline checks below; keeps the error
 # formatting (and its Python-level dependencies) out of every cimporting module.
 cdef int _raise_driver_error(cydriver.CUresult error) except -1 nogil
+cdef int _driver_log_after_call(cydriver.CUresult error) except?-1 nogil
 cdef int _raise_runtime_error(error) except -1
 cdef int _raise_nvrtc_status_error(error, handle) except -1
 
 
 # TODO: stop exposing these within the codebase?
 cpdef inline int _check_driver_error(cydriver.CUresult error) except?-1 nogil:
+    if _driver_log_users:
+        return _driver_log_after_call(error)
     if error == cydriver.CUresult.CUDA_SUCCESS:
         return 0
     return _raise_driver_error(error)
