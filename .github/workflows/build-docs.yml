@@ -386,7 +386,7 @@ jobs:
           pr-number: ${{ env.PR_NUMBER }}
 
       - name: Check rendered release notes
-        if: ${{ inputs.is-release }}
+        if: ${{ inputs.is-release && inputs.git-tag != '' }}
         shell: bash --noprofile --norc -euo pipefail {0}
         env:
           RELEASE_TAG: ${{ inputs.git-tag }}
