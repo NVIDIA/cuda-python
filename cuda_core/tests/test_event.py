@@ -2,12 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-import gc
 import math
-import time
+from contextlib import closing
 
 import pytest
-from helpers.latch import LatchKernel
+from helpers.latch import LatchKernel, hold_stream
 from helpers.nanosleep_kernel import NanosleepKernel
 
 import cuda.core
@@ -138,33 +137,12 @@ def test_error_timing_incomplete(init_cuda):
     # creation runs while the stream is held.
     event3 = device.create_event(options=enabled)
 
-    # A finalizer that frees memory synchronizes the context. If the cycle
-    # collector runs one while the latch holds the stream, the host blocks
-    # until the latch times out, and event3 completes (#3296). Collect now
-    # and keep the collector off until the latch is released.
-    gc.collect()
-    gc_enabled = gc.isenabled()
-    gc.disable()
-    try:
-        start = time.monotonic()
-        latch.launch(stream)
+    with hold_stream(latch, stream):
         stream.record(event3)
-        elapsed = time.monotonic() - start
-        assert elapsed < _LATCH_TIMEOUT_SEC / 2, (
-            f"a host call blocked for {elapsed:.1f} s while the latch held the stream "
-            f"(latch timeout {_LATCH_TIMEOUT_SEC} s)"
-        )
         # event3 cannot complete while the latch holds the stream
         with pytest.raises(RuntimeError, match="^One or both events have not completed."):
             event3 - event1
-    finally:
-        try:
-            latch.release()
-        finally:
-            if gc_enabled:
-                gc.enable()
 
-    event3.sync()
     event3 - event1  # this should work
 
 
@@ -255,15 +233,18 @@ def test_event_ipc_descriptor_non_ipc(init_cuda):
 @pytest.mark.thread_unsafe(reason="requires a barrier wait to avoid overlapping pinned latch allocations")
 def test_event_is_done_false(init_cuda):
     """Event.is_done returns False when captured work has not yet completed."""
-    device = Device()
-    latch = LatchKernel(device)
-    stream = device.create_stream()
-    latch.launch(stream)
-    event = stream.record()
-    # The latch holds the kernel; the event cannot be done yet.
-    assert event.is_done is False
-    latch.release()
-    event.sync()
+    device = init_cuda
+    # Create the event before the latch holds the stream (see hold_stream).
+    event = device.create_event()
+    with (
+        closing(LatchKernel(device, timeout_sec=_LATCH_TIMEOUT_SEC)) as latch,
+        closing(device.create_stream()) as stream,
+    ):
+        with hold_stream(latch, stream):
+            stream.record(event)
+            # The latch holds the stream; the event cannot be done yet.
+            assert event.is_done is False
+        assert event.is_done
 
 
 def test_import_truncated_event_descriptor():

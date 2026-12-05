@@ -19,8 +19,8 @@ Windows.
   defines canonical metadata for known libraries.
 - **Registry layers**:
   - `lib_descriptor.py` builds the name-keyed runtime registry from the catalog.
-  - `supported_nvidia_libs.py` keeps legacy exported tables derived from the
-    catalog for compatibility.
+  - `supported_nvidia_libs.py` derives the library-name sets that the package
+    itself reads from the catalog.
 - **Search pipeline**:
   - `search_steps.py` implements composable find steps (`site-packages`,
     `CONDA_PREFIX`, `CUDA_HOME`/`CUDA_PATH`, canary-assisted CTK root flow).
@@ -28,6 +28,9 @@ Windows.
 - **Load orchestration**:
   - `load_nvidia_dynamic_lib.py` coordinates find/load phases, dependency
     loading, driver-lib fast path, and cache semantics.
+- **Static and bitcode libraries**:
+  - `_static_libs/locate_file.py` holds the one search that
+    `find_static_lib.py` and `find_bitcode_lib.py` share.
 - **Process isolation helper**:
   - `cuda/pathfinder/_utils/spawned_process_runner.py` is used where process
     global dynamic loader state would otherwise leak across tests.
@@ -35,14 +38,19 @@ Windows.
 ## Editing guidance
 
 - **Edit authored descriptors, not derived tables**: when adding/changing a
-  library, update `descriptor_catalog.py` first; keep derived exports in sync
-  through existing conversion logic and tests.
+  library, update `descriptor_catalog.py`. The name sets in
+  `supported_nvidia_libs.py` are computed from it, so there are no derived
+  tables to edit by hand.
 - **Respect cache semantics**: `load_nvidia_dynamic_lib` is cached. Never add
   behavior that closes returned handles or assumes repeated fresh loads.
 - **Keep error contracts intact**:
   - unknown name -> `DynamicLibUnknownError`
   - known but unsupported on this OS -> `DynamicLibNotAvailableError`
   - known/supported but not found/loadable -> `DynamicLibNotFoundError`
+- **Spell `found_via` labels once**: package code uses the constants in
+  `cuda/pathfinder/_utils/found_via.py` and never types the label strings.
+  The labels are public and the Linux loader branches on them. Tests type
+  the strings on purpose: that pins the public values.
 - **Do not hardcode host assumptions**: avoid baking in machine-local paths,
   shell-specific quoting, or environment assumptions.
 - **Prefer focused abstractions**: if a change is platform-specific, route it

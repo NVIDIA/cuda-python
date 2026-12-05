@@ -35,7 +35,9 @@ GreenCtxHandle create_green_ctx_handle(
 // Create a non-owning green context handle.
 GreenCtxHandle create_green_ctx_handle_ref(CUgreenCtx ctx);
 
-// Get handle to the primary context for a device (with thread-local caching)
+// Get handle to the primary context for a device. The context is retained on
+// first use and cached process-wide: every thread gets the same owning handle,
+// which holds its retain until process exit.
 // Returns empty handle on error (caller must check)
 ContextHandle get_primary_context(int device_id);
 
@@ -308,11 +310,6 @@ size_t va_reservation_size(const VaReservationHandle &h) noexcept;
 // conftest.py reads these to gate the per-test gc.collect().
 long long live_owned_mempool_count() noexcept;
 long long live_va_reservation_count() noexcept;
-
-// Test hook: the owner of an imported pool sleeps this long after its last
-// reference is released and before it revokes access, so that a re-import can
-// be made to race the release. 0 (the default) disables the delay.
-void set_ipc_pool_release_delay_for_testing(unsigned int microseconds) noexcept;
 
 // Map the whole allocation at ptr inside the reservation via cuMemMap and
 // apply the allocation's access descriptors. The mapping structurally depends

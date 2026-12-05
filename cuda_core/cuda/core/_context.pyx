@@ -125,7 +125,12 @@ cdef class Context:
         return Stream._init(options=options, device_id=self._device_id, ctx=self)
 
     cpdef close(self):
-        """Release this context wrapper's underlying CUDA handles."""
+        """Release this context wrapper's underlying CUDA handles.
+
+        Raises if the context is current on the calling thread. A context that
+        is current on another thread stays alive until that thread switches
+        away from it.
+        """
         cdef cydriver.CUcontext current_ctx
         if self._h_context and as_cu(self._h_context) != NULL:
             with nogil:

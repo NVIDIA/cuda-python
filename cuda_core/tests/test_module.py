@@ -18,11 +18,6 @@ from cuda.core._program import _can_load_generated_ptx
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import driver_version
 
-try:
-    import numba
-except ImportError:
-    numba = None
-
 SAXPY_KERNEL = r"""
 template<typename T>
 __global__ void saxpy(const T a,
@@ -662,21 +657,24 @@ def test_occupancy_max_potential_block_size_constant(get_saxpy_kernel_cubin, blo
         kernel.occupancy.max_potential_block_size(invalid_dsmem, block_size_limit)
 
 
-@pytest.mark.skipif(numba is None, reason="Test requires numba to be installed")
 @pytest.mark.parametrize("block_size_limit", [32, 64, 96, 120, 128, 277, 0])
 def test_occupancy_max_potential_block_size_b2dsize(get_saxpy_kernel_cubin, block_size_limit):
     """Tests use case when shared memory needed depends on the block size"""
     kernel, _ = get_saxpy_kernel_cubin
+    queried_block_sizes = []
 
-    def shared_memory_needed(block_size: numba.intc) -> numba.size_t:
+    # The driver calls this synchronously on this thread, so a ctypes callback
+    # works. It must stay referenced until max_potential_block_size returns.
+    @ctypes.CFUNCTYPE(ctypes.c_size_t, ctypes.c_int)
+    def shared_memory_needed(block_size):
         "Size of dynamic shared memory needed by kernel of this block size"
+        queried_block_sizes.append(block_size)
         return 1024 * (block_size // 32)
 
-    b2dsize_sig = numba.size_t(numba.intc)
-    dsmem_needed_cfunc = numba.cfunc(b2dsize_sig)(shared_memory_needed)
-    fn_ptr = ctypes.cast(dsmem_needed_cfunc.ctypes, ctypes.c_void_p).value
+    fn_ptr = ctypes.cast(shared_memory_needed, ctypes.c_void_p).value
     b2dsize_fn = driver.CUoccupancyB2DSize(_ptr=fn_ptr)
     config_data = kernel.occupancy.max_potential_block_size(b2dsize_fn, block_size_limit)
+    assert queried_block_sizes, "the driver never called the block-size-to-shared-memory callback"
     dev_props = Device().properties
     assert block_size_limit <= dev_props.max_threads_per_block
     min_grid_size, max_block_size = config_data
@@ -951,3 +949,20 @@ def test_object_code_rejects_invalid_payload_on_load(init_cuda, payload, expecte
     for _ in range(2):
         with pytest.raises(expected_error, match=error_match):
             object_code.get_kernel("missing_kernel")
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_object_code_file_load_can_retry_after_missing_file(get_saxpy_kernel_cubin, tmp_path, convert_path):
+    """A failed lazy file load can be retried once the same file is restored."""
+    _, original = get_saxpy_kernel_cubin
+    path = tmp_path / "restored.cubin"
+    path.write_bytes(original.code)
+    code = ObjectCode.from_cubin(convert_path(path), symbol_mapping=original.symbol_mapping)
+    path.unlink()
+    with pytest.raises(CUDAError, match="CUDA_ERROR_FILE_NOT_FOUND"):
+        code.get_kernel("saxpy<float>")
+
+    path.write_bytes(original.code)
+    kernel = code.get_kernel("saxpy<float>")
+    assert int(kernel.handle) != 0
+    assert kernel.attributes.max_threads_per_block > 0
