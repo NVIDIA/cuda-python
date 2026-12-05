@@ -376,6 +376,9 @@ toolkit-qualified artifacts for both bindings directories. Pre-migration
 snapshots are unsupported.
 
 Custom-driver rows require `DRIVER_SHA256` in the selected source matrix.
+`DRIVER: 'latest'` rows install the driver pinned for their GPU in that
+matrix's `latest-drivers`; a source matrix without `latest-drivers` leaves
+them on the runner's pre-installed driver.
 
 An explicit `run-id` selects both the wheel artifacts and their source
 revision with the same requirements; those artifacts must still be available.

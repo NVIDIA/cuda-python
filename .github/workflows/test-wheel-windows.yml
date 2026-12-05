@@ -81,15 +81,20 @@ jobs:
           # Read base matrix from YAML file for the specific architecture
           TEST_MATRIX=$(yq -o json ".windows[\"${BUILD_TYPE}\"] | map(select(.ARCH == \"${ARCH}\"))" ci/test-matrix.yml)
 
+          # Drivers that DRIVER: 'latest' rows install (null in matrices that
+          # predate latest-drivers, which keep the runner's driver).
+          LATEST_DRIVERS=$(yq -o json '.["latest-drivers"].windows // null' ci/test-matrix.yml)
+          export LATEST_DRIVERS
+
           # Apply the caller's free-form jq filter before shared Python selection.
           MATRIX=$(jq -c '${{ inputs.matrix_filter }}' <<< "$TEST_MATRIX" \
             | python3 .ci-control/ci/tools/select_test_matrix.py --platform windows)
 
           {
             echo '### Selected wheel test coverage'
-            echo '| Suites | Python | CTK | Toolkit source | Bindings source | GPU |'
-            echo '| --- | --- | --- | --- | --- | --- |'
-            jq -r '.include[] | "| \(.SUITES) | \(.PY_VER) | \(.CUDA_VER) | \(if .LOCAL_CTK == "1" then "local CTK" else "wheels" end) | \(if .BINDINGS_SOURCE == "local" then .BINDINGS_SOURCE_DIR else "published floor" end) | \(.GPU) |"' <<< "$MATRIX"
+            echo '| Suites | Python | CTK | Toolkit source | Bindings source | GPU | Driver |'
+            echo '| --- | --- | --- | --- | --- | --- | --- |'
+            jq -r '.include[] | "| \(.SUITES) | \(.PY_VER) | \(.CUDA_VER) | \(if .LOCAL_CTK == "1" then "local CTK" else "wheels" end) | \(if .BINDINGS_SOURCE == "local" then .BINDINGS_SOURCE_DIR else "published floor" end) | \(.GPU) | \(if .DRIVER_INSTALL != "" then .DRIVER_INSTALL else "runner \(.DRIVER)" end) |"' <<< "$MATRIX"
           } >> "$GITHUB_STEP_SUMMARY"
 
           echo "MATRIX=${MATRIX}" | tee --append "${GITHUB_OUTPUT}"
@@ -135,10 +140,11 @@ jobs:
           enable-apt: true
 
       - name: Install GPU driver
-        if: ${{ matrix.DRIVER != 'latest' && matrix.DRIVER != 'earliest' }}
+        if: ${{ matrix.DRIVER_INSTALL != '' }}
         env:
-          DRIVER: ${{ matrix.DRIVER }}
+          DRIVER: ${{ matrix.DRIVER_INSTALL }}
           DRIVER_SHA256: ${{ matrix.DRIVER_SHA256 }}
+          DRIVER_URL: ${{ matrix.DRIVER_URL }}
           GPU_TYPE: ${{ matrix.GPU }}
         run: |
           .ci-control/ci/tools/install_gpu_driver.ps1

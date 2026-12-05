@@ -83,15 +83,20 @@ jobs:
           # Read base matrix from YAML file for the specific architecture
           TEST_MATRIX=$(yq -o json ".linux[\"${BUILD_TYPE}\"] | map(select(.ARCH == \"${ARCH}\"))" ci/test-matrix.yml)
 
+          # Drivers that DRIVER: 'latest' rows install (null in matrices that
+          # predate latest-drivers, which keep the runner's driver).
+          LATEST_DRIVERS=$(yq -o json '.["latest-drivers"].linux // null' ci/test-matrix.yml)
+          export LATEST_DRIVERS
+
           # Apply the caller's free-form jq filter before shared Python selection.
           MATRIX=$(jq -c '${{ inputs.matrix_filter }}' <<< "$TEST_MATRIX" \
             | python3 .ci-control/ci/tools/select_test_matrix.py --platform linux)
 
           {
             echo '### Selected wheel test coverage'
-            echo '| Suites | Python | CTK | Toolkit source | Bindings source | GPU |'
-            echo '| --- | --- | --- | --- | --- | --- |'
-            jq -r '.include[] | "| \(.SUITES) | \(.PY_VER) | \(.CUDA_VER) | \(if .LOCAL_CTK == "1" then "local CTK" else "wheels" end) | \(if .BINDINGS_SOURCE == "local" then .BINDINGS_SOURCE_DIR else "published floor" end) | \(.GPU) |"' <<< "$MATRIX"
+            echo '| Suites | Python | CTK | Toolkit source | Bindings source | GPU | Driver |'
+            echo '| --- | --- | --- | --- | --- | --- | --- |'
+            jq -r '.include[] | "| \(.SUITES) | \(.PY_VER) | \(.CUDA_VER) | \(if .LOCAL_CTK == "1" then "local CTK" else "wheels" end) | \(if .BINDINGS_SOURCE == "local" then .BINDINGS_SOURCE_DIR else "published floor" end) | \(.GPU) | \(if .DRIVER_INSTALL != "" then .DRIVER_INSTALL else "runner \(.DRIVER)" end) |"' <<< "$MATRIX"
           } >> "$GITHUB_STEP_SUMMARY"
 
           echo "MATRIX=${MATRIX}" | tee --append "${GITHUB_OUTPUT}"
@@ -114,13 +119,15 @@ jobs:
     # Our self-hosted runners require a container
     # TODO: use a different (nvidia?) container
     container:
-      # Custom-DRIVER rows need --privileged --pid=host so install_gpu_driver.sh
-      # can nsenter to the host for the install + refresh the toolkit bind mounts
-      # back inside the container. Stock options for latest/earliest rows.
+      # Rows that install a driver (custom DRIVER rows, and DRIVER: 'latest'
+      # rows via latest-drivers in ci/test-matrix.yml) need --privileged
+      # --pid=host so install_gpu_driver.sh can nsenter to the host for the
+      # install + refresh the toolkit bind mounts back inside the container.
+      # Stock options for rows that keep the runner's driver.
       # /run/udev: cuFile 12.x (libcufile 1.14) looks up the block device behind
       # a file in the udev database; without it, cuFileHandleRegister fails with
       # CU_FILE_INTERNAL_ERROR on the workspace.
-      options: ${{ ((matrix.DRIVER == 'latest' || matrix.DRIVER == 'earliest') && '-u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro') || '-u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro --privileged --pid=host' }}
+      options: ${{ (matrix.DRIVER_INSTALL == '' && '-u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro') || '-u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro --privileged --pid=host' }}
       image: ubuntu:24.04
       env:
         NVIDIA_VISIBLE_DEVICES: ${{ env.NVIDIA_VISIBLE_DEVICES }}
@@ -150,7 +157,7 @@ jobs:
         continue-on-error: false
         with:
           # for artifact fetching, graphics libs, g++ required for cffi in
-          # example; util-linux for `nsenter` (custom-DRIVER rows re-exec
+          # example; util-linux for `nsenter` (driver-installing rows re-exec
           # install_gpu_driver.sh onto the host through nsenter)
           dependencies: "jq wget libgl1 libegl1 g++ util-linux"
           dependent_exes: "jq wget"
@@ -161,10 +168,11 @@ jobs:
           apt-get install --only-upgrade -y ca-certificates
 
       - name: Install GPU driver
-        if: ${{ matrix.DRIVER != 'latest' && matrix.DRIVER != 'earliest' }}
+        if: ${{ matrix.DRIVER_INSTALL != '' }}
         env:
-          DRIVER: ${{ matrix.DRIVER }}
+          DRIVER: ${{ matrix.DRIVER_INSTALL }}
           DRIVER_SHA256: ${{ matrix.DRIVER_SHA256 }}
+          DRIVER_URL: ${{ matrix.DRIVER_URL }}
           GPU_TYPE: ${{ matrix.GPU }}
         run: ./.ci-control/ci/tools/install_gpu_driver.sh
 
@@ -174,11 +182,12 @@ jobs:
       # Fabric (VMM IPC) allocations fail with CUDA_ERROR_NOT_PERMITTED without
       # an IMEX channel (#3580). The kernel module registers the
       # nvidia-caps-imex-channels character device, but the runners never create
-      # a channel node. Custom-DRIVER rows run --privileged, so the container
-      # creates channel 0 in its own /dev (the host's /dev is untouched), and
-      # cuda_core/tests/memory_ipc/test_vmm_fabric.py runs on these rows.
-      - name: Create IMEX channel 0 (custom-DRIVER rows)
-        if: ${{ matrix.DRIVER != 'latest' && matrix.DRIVER != 'earliest' }}
+      # a channel node. Rows that install a driver run --privileged, so the
+      # container creates channel 0 in its own /dev (the host's /dev is
+      # untouched), and cuda_core/tests/memory_ipc/test_vmm_fabric.py runs on
+      # these rows.
+      - name: Create IMEX channel 0 (driver-install rows)
+        if: ${{ matrix.DRIVER_INSTALL != '' }}
         run: |
           major=$(awk '$2 == "nvidia-caps-imex-channels" { print $1 }' /proc/devices)
           if [ -z "$major" ]; then

@@ -14,7 +14,9 @@
 #
 # Notes:
 # - DRIVER accepts:
-#     * 'latest'   - use the runner's pre-installed latest driver (no install step)
+#     * 'latest'   - install the newest driver pinned for the row's GPU in
+#                    latest-drivers (below), on the 'latest' runner image. WSL rows
+#                    (FLAVOR: 'wsl') keep the host's driver: they cannot replace it.
 #     * 'earliest' - use the runner's pre-installed earliest driver (no install step)
 #     * a version string (e.g. '580.65.06')
 #                  - install that version via ci/tools/install_gpu_driver.sh (Linux)
@@ -22,9 +24,10 @@
 #                    job. The matrix row is routed to the 'latest' runner image (the
 #                    install scripts swap the driver themselves). A version-string
 #                    row must also set DRIVER_SHA256: the SHA-256 of the exact
-#                    installer the script downloads (see the URL construction in
-#                    install_gpu_driver.sh / .ps1; Windows data-center and desktop
-#                    installers differ). Whoever changes DRIVER owns this value:
+#                    installer the job downloads (see installer_url in
+#                    ci/tools/select_test_matrix.py: the XFree86 driver on Linux,
+#                    and on Windows the data-center or desktop driver for the
+#                    row's GPU). Whoever changes DRIVER owns this value:
 #                    compute it on a machine with an up-to-date trust store, e.g.
 #                    `curl -fsSL <installer-url> | sha256sum`, and state in the PR
 #                    how it was obtained; reviewers should recompute it. Treat a
@@ -40,6 +43,52 @@
 #         ci-nightly.yml). Examples:
 #           ENV: { CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM: '1' }
 #           ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.12.1', TORCH_CUDA: 'cu126' }
+
+# Drivers that DRIVER: 'latest' rows install (#3579). The runner images' own
+# "latest" driver lags NVIDIA's releases, often behind the CTK under test, so
+# 'latest' rows replace it with the newest published driver for their GPU.
+#
+# Each entry applies to the rows whose GPU is listed in GPUS; the one entry
+# without GPUS applies to every other GPU. SHA256 maps ARCH to the SHA-256 of
+# the installer, with the same ownership rules as DRIVER_SHA256 above. The
+# installer URL is built from VERSION and the GPU's driver line (installer_url
+# and DATA_CENTER_GPUS / DESKTOP_GPUS in ci/tools/select_test_matrix.py), so
+# an entry's GPUs must share a line. Use the driver NVIDIA's download lookup
+# offers for that GPU: the data-center (/tesla/) driver for data-center and
+# RTX PRO server GPUs, the legacy branch for GPUs dropped by the newest one,
+# and the desktop driver for GeForce GPUs.
+#
+# To check for newer drivers and print the hashes of their installers:
+#
+#   python -m ci.tools.check_latest_drivers --hash
+#
+# The "Check latest GPU drivers" workflow runs the same check monthly. When the
+# CTK in ci/versions.yml moves to a new minor, also confirm that these drivers
+# support it.
+latest-drivers:
+  linux:
+    - VERSION: '620.70.10'
+      SHA256:
+        amd64: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154'
+        arm64: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c'
+    # Volta is supported only through the 580 branch.
+    - GPUS: ['v100']
+      VERSION: '580.196.11'
+      SHA256:
+        amd64: 'ffc99e852d31cc0d01d246a35374c8ff18035b4adb328ead4cd06ef878dac57e'
+  windows:
+    - VERSION: '621.14'
+      SHA256:
+        amd64: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e'
+    - GPUS: ['rtx2080', 'rtx4090']
+      VERSION: '621.47'
+      SHA256:
+        amd64: '8b85d8d1b3012b98b153fa7709e807656c44fdccf7ea470f68b02399cd8d7cd5'
+    # Volta is supported only through the 580 branch.
+    - GPUS: ['v100']
+      VERSION: '582.99'
+      SHA256:
+        amd64: 'fb2e707ee445ab31894a958c1fcea7bb7941cbe22b04f95b710ae51814bcf6c5'
 
 # Host platforms that produce wheel artifacts in the main CI workflow.
 platforms:
