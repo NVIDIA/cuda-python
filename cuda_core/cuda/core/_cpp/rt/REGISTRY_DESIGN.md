@@ -79,6 +79,12 @@ resource's deleter could be the registry's first use, retrying the allocation
 in a destructor, and some resources cannot be fully rolled back (an imported
 IPC pool keeps its driver reference while buffers imported from it are alive).
 
+These statics are process-wide because all of `_cpp/rt/` is compiled into one
+extension, `_rt`. Each loaded `_rt` binary owns one set of registries, and the
+other `cuda.core` extensions reach them through the Cython C API of `_rt`. A
+static in a source compiled into a second extension would be per-module, not
+process-wide.
+
 ### Imports that wait for an in-flight release
 
 IPC imports use `ReleasingHandleRegistry`, a variant whose entry outlives its
