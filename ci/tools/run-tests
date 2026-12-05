@@ -287,6 +287,20 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
       if [[ "$(uname -s)" == Linux ]]; then
         PIP_ARGS+=(mpi4py openmpi)
       fi
+      if [[ "${TEST_CUDA_MAJOR}" == 13 ]]; then
+        PIP_ARGS+=(
+          "cuda-toolkit[cccl]==${TEST_CUDA_MAJOR_MINOR}.*"
+          "cuda-cccl[cu13]"
+          "nvmath-python[cu13]"
+          "numba-cuda[cu13]"
+          "numba<0.67"
+          tensorflow
+        )
+        # pageRank: RAPIDS publishes Linux wheels only.
+        if [[ "$(uname -s)" == Linux ]]; then
+          PIP_ARGS+=(cudf-cu13 cugraph-cu13 dask-cuda)
+        fi
+      fi
     elif [[ "${test_module}" == "nightly-numba-cuda" ]]; then
       echo "Installing pathfinder + bindings + core + test deps + numba-cuda"
       # numba-cuda's test-cuXX group deps (can't use --group for a wheel install):

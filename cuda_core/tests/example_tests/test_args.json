@@ -20,11 +20,6 @@
       "args": ["--frames", "3"]
     }
   },
-  "cuda_core/reductionMultiBlockCG": {
-    "python": {
-      "args": ["--cuda-include-dir=$CUDA_HOME/include:$CUDA_HOME/include/cccl"]
-    }
-  },
   "cuda_core/multiGPUGradientAverage": {
     "min_gpus": 2,
     "python": {

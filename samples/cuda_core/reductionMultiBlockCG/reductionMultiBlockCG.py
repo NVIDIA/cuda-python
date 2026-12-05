@@ -68,6 +68,7 @@ try:
         ProgramOptions,
         launch,
     )
+    from cuda.pathfinder import find_nvidia_header_directory
 except ImportError as e:
     print(f"Error: Required package not found: {e}")
     print("Please install dependencies:")
@@ -198,6 +199,17 @@ def get_max_cooperative_blocks(device, _kernel, threads_per_block, _shared_mem_b
     return max_blocks
 
 
+def _find_include_paths():
+    """Locate the cudart (cooperative_groups.h) and CCCL headers with cuda.pathfinder."""
+    include_paths = []
+    for libname in ("cudart", "cccl"):
+        header_dir = find_nvidia_header_directory(libname)
+        if header_dir is None:
+            raise RuntimeError(f"Could not find the {libname} headers; pass --cuda-include-dir")
+        include_paths.append(header_dir)
+    return include_paths
+
+
 def run(
     num_elements=1 << 25,
     max_threads=None,
@@ -206,9 +218,6 @@ def run(
     cuda_include_dir=None,
 ):
     """Run single-pass multi-block reduction benchmark."""
-
-    if cuda_include_dir is None:
-        raise ValueError("cuda_include_dir is required")
 
     print("\n" + "=" * 70)
     print("Single-Pass Multi-Block Reduction with Cooperative Groups")
@@ -245,7 +254,10 @@ def run(
     # Support multiple include paths separated by the OS path separator
     # (':' on POSIX, ';' on Windows). os.pathsep avoids splitting Windows
     # drive prefixes like "C:\..." by accident.
-    include_paths = cuda_include_dir.split(os.pathsep)
+    if cuda_include_dir is None:
+        include_paths = _find_include_paths()
+    else:
+        include_paths = cuda_include_dir.split(os.pathsep)
     program_options = ProgramOptions(std="c++17", arch=f"sm_{device.arch}", include_path=include_paths)
     prog = Program(REDUCTION_KERNEL, code_type="c++", options=program_options)
     mod = prog.compile("cubin")
@@ -420,11 +432,12 @@ def main():
     parser.add_argument(
         "--cuda-include-dir",
         type=str,
-        required=True,
+        default=None,
         help=(
             "CUDA include directory for NVRTC. "
             "Use os.pathsep to separate multiple paths "
-            "(':' on POSIX, ';' on Windows)."
+            "(':' on POSIX, ';' on Windows). "
+            "Default: the cudart and CCCL headers found by cuda.pathfinder."
         ),
     )
 

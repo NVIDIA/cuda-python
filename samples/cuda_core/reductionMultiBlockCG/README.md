@@ -33,8 +33,16 @@ Pick a CuPy wheel that matches your CUDA major version (e.g. `cupy-cuda13x` in `
 
 ## How to run
 
-**`--cuda-include-dir` is required.** Multiple paths can be combined using the
-OS path separator (`:` on Linux/macOS, `;` on Windows).
+By default the sample finds the CUDA runtime (`cooperative_groups.h`) and CCCL
+headers with `cuda.pathfinder`, which searches pip-installed CUDA packages, conda
+environments, and system CUDA installs:
+
+```bash
+python reductionMultiBlockCG.py
+```
+
+To use other headers, pass `--cuda-include-dir`. Multiple paths can be combined
+using the OS path separator (`:` on Linux/macOS, `;` on Windows).
 
 Linux / macOS:
 
