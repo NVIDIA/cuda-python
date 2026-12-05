@@ -5,6 +5,7 @@
 import numpy as np
 import pytest
 from helpers.contexts import assert_device_operations_use_bound_context, current_context_handle, use_context
+from helpers.misc import run_in_threads
 
 from cuda.core import (
     ContextOptions,
@@ -254,6 +255,26 @@ def test_set_current_rejects_closed_context(init_cuda, sm_resource):
     assert bool(ctx) is True  # Preserve backward-compatible truthiness after close.
     with pytest.raises(RuntimeError, match="Context has been closed"):
         init_cuda.set_current(ctx)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_close_on_other_thread_keeps_current_green_context_alive(init_cuda, sm_resource):
+    """close() on another thread does not destroy a green context that is still current here (#3534)."""
+    dev = init_cuda
+    primary = dev.context
+    groups, _ = sm_resource.split(SMResourceOptions(count=None))
+    ctx = dev.create_context(ContextOptions(resources=[groups[0]]))
+    dev.set_current(ctx)
+    try:
+        run_in_threads([ctx.close], timeout=60)
+        assert ctx.is_closed
+        # The context is still alive and current on this thread.
+        assert dev.context.is_green
+        dev.create_stream().sync()
+    finally:
+        previous = dev.set_current(primary)
+    assert previous.is_green
+    assert not previous.is_closed
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
@@ -689,17 +710,17 @@ class TestGreenContextLifecycle:
             green_ctx.close()
 
     def test_set_current_swap_regression(self, init_cuda, green_ctx):
-        """set_current still works (backward compat) and preserves identity."""
+        """set_current still works (backward compat) and round-trips the context."""
         dev = init_cuda
         with use_context(dev, green_ctx):
             pass  # just verify push/pop works
-        # Swap again and check identity round-trip
+        # Swap again and check the context round-trips
         prev = dev.set_current(green_ctx)
         try:
             assert prev is not None
         finally:
             restored = dev.set_current(prev)
-        assert restored is green_ctx
+        assert restored == green_ctx
         assert restored.is_green
 
 
