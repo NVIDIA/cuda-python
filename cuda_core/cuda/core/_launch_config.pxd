@@ -12,6 +12,7 @@ cdef class LaunchConfig:
     cdef:
         public tuple grid
         public tuple cluster
+        public tuple preferred_cluster
         public tuple block
         public int shmem_size
         public bint is_cooperative
