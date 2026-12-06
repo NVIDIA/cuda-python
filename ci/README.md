@@ -367,6 +367,29 @@ workflow. Publication mode checks the requested component in the tagged
 source, retains the existing nonempty-note and post-release policies, and
 exports the version for downstream release jobs.
 
+## Verify Public Releases
+
+[CI: Verify release](../.github/workflows/release-verification.yml) follows
+successful **CI: Release** runs. For a full release it checks versioned docs
+and compares the component's public PyPI wheels with the staged wheel names
+and hashes. For `cuda-bindings` and `cuda-python`, it also compares the wheels
+on TestPyPI against the same staged files. Each index is checked independently.
+A tagged dry run validates the staged wheel metadata and skips the public checks.
+A `commit-ref` dry run records its source SHA and component so the verifier
+can recognize it and skip the public checks.
+
+To preview the shared `vX.Y.Z` GitHub release body, set
+`preview-paired-release-body` on a tagged bindings or metapackage dry run.
+The workflow checks both components' release notes in the tagged source and
+prints the preview with versioned links in the Actions summary. The preview has
+no effect on the GitHub release draft.
+
+After publishing the GitHub release, dispatch **CI: Verify release** with the
+release tag to audit the public result. For a shared bindings tag such as
+`v12.9.11`, it checks both bindings and metapackage wheels and docs. It also
+checks the GitHub release wheels against PyPI and verifies the published source
+archive checksum. The workflow summary lists any missing or mismatched results.
+
 ## Nightly Artifact Sources
 
 `ci-nightly.yml` downloads wheels from the latest successful main CI run and

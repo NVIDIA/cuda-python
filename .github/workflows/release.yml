@@ -55,6 +55,10 @@ on:
         required: false
         type: string
         default: ""
+      preview-paired-release-body:
+        description: "Tagged dry-run only: preview the shared GitHub release body for cuda-bindings and cuda-python"
+        type: boolean
+        default: false
 
 concurrency:
   # Keep commit rehearsals out of the tagged-release queue, including invalid
@@ -80,6 +84,8 @@ jobs:
           RELEASE_GIT_TAG: ${{ inputs.git-tag }}
           COMMIT_REF: ${{ inputs.commit-ref }}
           DRY_RUN_DOCS_BRANCH: ${{ inputs.dry-run-docs-branch }}
+          PREVIEW_PAIRED_RELEASE_BODY: ${{ inputs.preview-paired-release-body }}
+          RELEASE_COMPONENT: ${{ inputs.component }}
         run: |
           if [[ -n "$RELEASE_GIT_TAG" && -n "$COMMIT_REF" ]]; then
             echo "error: git-tag and commit-ref are mutually exclusive" >&2
@@ -99,6 +105,12 @@ jobs:
           fi
           if [[ -n "$DRY_RUN_DOCS_BRANCH" && ! "$DRY_RUN_DOCS_BRANCH" =~ ^gh-pages-[[:alnum:]._/-]+$ ]]; then
             echo "error: dry-run-docs-branch must be a non-production gh-pages-* branch" >&2
+            exit 1
+          fi
+          if [[ "$PREVIEW_PAIRED_RELEASE_BODY" == "true" ]] &&
+             [[ -n "$COMMIT_REF" || "$RELEASE_ACTION" != "dry-run" ||
+                ( "$RELEASE_COMPONENT" != "cuda-bindings" && "$RELEASE_COMPONENT" != "cuda-python" ) ]]; then
+            echo "error: preview-paired-release-body requires a tagged bindings or metapackage dry run" >&2
             exit 1
           fi
 
@@ -313,6 +325,16 @@ jobs:
             exit 1
           }
 
+      - name: Preview the paired GitHub release body
+        if: ${{ inputs.preview-paired-release-body }}
+        env:
+          BINDINGS_PACKAGE: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
+          RELEASE_TAG: ${{ inputs.git-tag }}
+        run: |
+          body=$(python -m ci.tools.verify_release preview-paired-body \
+            --tag="$RELEASE_TAG" --repo-root release-source --bindings-package "$BINDINGS_PACKAGE")
+          printf '## GitHub release body preview\n\n%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
+
   ensure-pathfinder-draft:
     name: Prepare Pathfinder release draft
     if: ${{ github.repository_owner == 'nvidia' && inputs.component == 'cuda-pathfinder' && inputs.release-action == 'full-release' }}
@@ -501,6 +523,32 @@ jobs:
         with:
           name: ${{ inputs.release-action == 'dry-run' && 'release-artifacts-dry-run' || 'release-artifacts' }}-${{ inputs.component }}-${{ inputs.git-tag || needs.resolve-bindings-package.outputs.source-sha }}
           path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+      # A reporting failure belongs to the separate verification workflow.
+      - name: Record release verification metadata
+        id: record-verification
+        continue-on-error: true
+        env:
+          RELEASE_MODE: ${{ inputs.release-action }}
+        run: |
+          if [[ -n "$COMMIT_SHA" ]]; then
+            jq -n --arg commit "$COMMIT_SHA" --arg component "$RELEASE_COMPONENT" --arg mode "$RELEASE_MODE" \
+              '{commit: $commit, component: $component, mode: $mode}'
+          else
+            python -m ci.tools.verify_release make-manifest \
+              --tag="$RELEASE_GIT_TAG" --component "$RELEASE_COMPONENT" \
+              --mode "$RELEASE_MODE" --wheel-dir release/wheels
+          fi > "$RUNNER_TEMP/release-verification.json"
+
+      - name: Upload release verification metadata
+        if: steps.record-verification.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-verification.json
           if-no-files-found: error
           retention-days: 3
 
