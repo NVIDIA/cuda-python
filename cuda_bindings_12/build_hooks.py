@@ -26,9 +26,9 @@ from setuptools.extension import Extension
 import _build_shared
 from _build_shared import (
     _abi_stamp_path,
+    _build_key,
     _check_toolchain_available,
     _cython_cache_path,
-    _resolve_toolchain_name,
     _stable_cython_alias,
     check_build_key,
     record_build_key,
@@ -129,8 +129,8 @@ def _major_minor(cuda_version: int) -> str:
     return f"{cuda_version // 1000}.{cuda_version // 10 % 100}"
 
 
-def _check_cuda_headers(cuda_path: str) -> None:
-    """Reject a toolkit whose cuda.h is not the major.minor that this source tree was generated from.
+def _check_cuda_headers(cuda_path: str) -> int:
+    """Return the CUDA header version after checking it against the generated sources.
 
     Against another minor, the C++ compile fails with a long list of
     redefinition and undeclared-type errors that do not name the cause. See
@@ -138,14 +138,16 @@ def _check_cuda_headers(cuda_path: str) -> None:
     which is the first step that touches the source tree.
     """
     generated = _generated_cuda_version()
-    needed, found = _major_minor(generated), _major_minor(_read_cuda_h_version(cuda_path))
-    if found != needed:
+    headers = _read_cuda_h_version(cuda_path)
+    if headers // 10 != generated // 10:
+        needed, found = _major_minor(generated), _major_minor(headers)
         raise RuntimeError(
             f"This cuda-bindings source tree needs CUDA {needed} headers, but {_cuda_h_path(cuda_path)} is "
             f"CUDA {found}. This is a build-time requirement only: at run time this cuda-bindings build can be "
             f"used with any CUDA {generated // 1000}.x toolkit, see {_INSTALL_URL}. Point CUDA_PATH or CUDA_HOME "
             f"at a CUDA {needed} toolkit, or build from cuda-bindings {found}.x sources."
         )
+    return headers
 
 
 def _tweak_flags(name, extra_compile_args, extra_link_args):
@@ -175,32 +177,25 @@ def _resolve_toolchain(debug=False, compile_for_coverage=False):
 
 
 # -----------------------------------------------------------------------
-# Toolchain stamp
+# Build configuration stamp
 
-# Records the toolchain of the last completed build for this extension ABI,
-# so setup.py can force build_ext when it changes. Written by
-# record_build_toolchain().
-_BUILD_TOOLCHAIN_STAMP = _abi_stamp_path(".build-toolchain")
-
-
-def _check_build_toolchain(toolchain):
-    """Set force_build_ext when the toolchain changed since the last build.
-
-    Setuptools' freshness check does not include the extension flags, so a
-    stale .so compiled by a previous toolchain would otherwise be packaged.
-    """
-    check_build_key(_BUILD_TOOLCHAIN_STAMP, toolchain, "Toolchain")
+# Keep the stamp ABI-scoped; the checked key includes both the header and
+# toolchain so setuptools cannot reuse extensions built with either changed.
+_BUILD_CONFIG_STAMP = _abi_stamp_path(".build-toolchain")
+_checked_build_key: str | None = None
 
 
-def record_build_toolchain() -> None:
-    """Stamp the toolchain of the build that just completed.
+def _check_build_config(cuda_h_version, toolchain):
+    global _checked_build_key
+    key = _build_key(cuda_h_version, toolchain)
+    check_build_key(_BUILD_CONFIG_STAMP, key, "Build config")
+    _checked_build_key = key
 
-    setup.py calls this after build_ext succeeds, so that a build which failed
-    partway through does not claim outputs it never produced. Re-derives the
-    toolchain name from the environment rather than caching it in a global.
-    """
-    name, *_ = _resolve_toolchain_name()
-    record_build_key(_BUILD_TOOLCHAIN_STAMP, name)
+
+def record_build_config() -> None:
+    """Record the exact key checked by the backend once build_ext succeeds."""
+    assert _checked_build_key is not None
+    record_build_key(_BUILD_CONFIG_STAMP, _checked_build_key)
 
 
 # -----------------------------------------------------------------------
@@ -269,7 +264,7 @@ def _build_cuda_bindings(debug=False):
     # CUDA 12 supports split toolkit installations. Check the first cuda.h
     # found in the compiler's include-search order, allowing library-only roots.
     cuda_header_root = next((path for path in cuda_paths if os.path.isfile(_cuda_h_path(path))), cuda_paths[0])
-    _check_cuda_headers(cuda_header_root)
+    cuda_h_version = _check_cuda_headers(cuda_header_root)
 
     if os.environ.get("PARALLEL_LEVEL") is not None:
         warn(
@@ -347,9 +342,7 @@ def _build_cuda_bindings(debug=False):
     if compile_for_coverage:
         cython_directives["linetrace"] = True
 
-    # Force a full rebuild when the toolchain changed since the last successful
-    # build, so a stale .so from a previous toolchain is never packaged.
-    _check_build_toolchain(toolchain)
+    _check_build_config(cuda_h_version, toolchain)
 
     cache_path = _cython_cache_path(
         "cuda-bindings-12",

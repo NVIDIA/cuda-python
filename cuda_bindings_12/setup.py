@@ -46,7 +46,7 @@ class build_ext(_build_ext):
         if build_hooks.force_build_ext:
             self.force = True
         super().build_extensions()
-        build_hooks.record_build_toolchain()
+        build_hooks.record_build_config()
 
 
 ################################################################################

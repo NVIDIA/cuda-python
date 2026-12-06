@@ -245,31 +245,40 @@ jobs:
           fi
           echo "bindings-packages=${selected_packages}" >> "$GITHUB_OUTPUT"
 
+          shopt -s nullglob
+          build_keys=()
           for cuda_env in "${current_env}" "${other_env}" "${current_env}"; do
             echo "::group::${cuda_env}"
-            pixi run --manifest-path cuda_core -e "${cuda_env}" \
-              python -c "import cuda.core; print('core import OK')"
+            header_version=$(pixi run --manifest-path cuda_core -e "${cuda_env}" \
+              python -c "from cuda.core import _build_info; print(_build_info.CUDA_VERSION)")
+            echo "core import OK (CUDA_VERSION=${header_version})"
             echo "::endgroup::"
+            if [[ ! "${header_version}" =~ ^[1-9][0-9]*$ ]] || (( header_version / 1000 != ${cuda_env#cu} )); then
+              echo "::error::expected a CUDA ${cuda_env#cu} extension, got CUDA_VERSION=${header_version}"
+              exit 1
+            fi
+
+            stamps=(cuda_core/build/.build-config.*)
+            if (( ${#stamps[@]} != 1 )); then
+              echo "::error::expected one ABI stamp, found: ${stamps[*]:-none}"
+              exit 1
+            fi
+            stamp=$(<"${stamps[0]}")
+            if [[ "${stamp}" != "${header_version}-"* ]]; then
+              echo "::error::build stamp '${stamp}' does not match CUDA_VERSION=${header_version}"
+              exit 1
+            fi
+            build_keys+=("${stamp}")
           done
-          # The last build was current, and each ABI must have kept its own
-          # generated sources rather than overwriting the other's.
-          # Stamp is ABI-scoped (.build-config.<EXT_SUFFIX>). Unset and gnu
-          # both record as "gnu"; llvm records as "llvm".
-          shopt -s nullglob
-          stamps=(cuda_core/build/.build-config.*)
-          if (( ${#stamps[@]} != 1 )); then
-            echo "::error::expected one ABI stamp, found: ${stamps[*]:-none}"
+
+          if [[ "${build_keys[0]}" != "${build_keys[2]}" ]]; then
+            echo "::error::round trip changed the current build key from '${build_keys[0]}' to '${build_keys[2]}'"
             exit 1
           fi
-          stamp=$(<"${stamps[0]}")
-          if [[ ! "${stamp}" =~ ^${current_env}-(gnu|llvm)-(debug|opt)(-cov)?$ ]]; then
-            echo "::error::build stamp is '${stamp}', expected ${current_env}-{gnu|llvm}-{debug|opt}"
-            exit 1
-          fi
-          suffix="${stamp#"${current_env}-"}"
-          for cuda_env in "${other_env}" "${current_env}"; do
-            if [ ! -d "cuda_core/build/cython/${cuda_env}-${suffix}" ]; then
-              echo "::error::no ${cuda_env}-${suffix} generated-source directory"
+          # Both builds must have kept their own generated sources.
+          for key in "${build_keys[0]}" "${build_keys[1]}"; do
+            if [[ ! -d "cuda_core/build/cython/${key}" ]]; then
+              echo "::error::no ${key} generated-source directory"
               exit 1
             fi
           done

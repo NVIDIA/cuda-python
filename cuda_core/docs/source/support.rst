@@ -95,10 +95,10 @@ there. pip and uv see a floor only when ``cuda-core`` is installed with one of t
   the floor alone satisfies them. An older ``cuda-bindings`` fails at import with a message that
   names the version found, the version required, and the ``pip`` command that fixes it.
   ``cuda.core`` supports a newer ``cuda-bindings`` of the same major.
-- **At build time**, a source build requires ``cuda-bindings`` at or above the floor. It also
-  requires a ``cuda.h``, located through ``CUDA_PATH`` or ``CUDA_HOME``, of the same major.minor
-  as the header that ``cuda-bindings`` was generated from. Any other configuration fails the
-  build with a message that names what was found and what is required. ``cuda.core`` does not
+- **At build time**, a source build requires ``cuda-bindings`` at or above the floor. By default,
+  it also requires a ``cuda.h``, located through ``CUDA_PATH`` or ``CUDA_HOME``, of the same major.minor
+  as the header that ``cuda-bindings`` was generated from. A mismatch fails the build with a
+  message that names what was found and what is required. ``cuda.core`` does not
   support a build against a CUDA Toolkit older than the floor's minor.
 - **The CUDA driver.** The floor does not change the driver requirement. A ``cuda-core`` build
   works with every driver of its CUDA major. An older driver can lack some of the build's
