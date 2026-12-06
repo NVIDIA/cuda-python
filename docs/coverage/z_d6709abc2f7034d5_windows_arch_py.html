@@ -38,13 +38,28 @@
   "C": "tests/test_search_steps.py::TestWindowsMachineArch::test_old_windows_fallback_normalizes_platform_machine[x86_64-x64]|run",
   "D": "tests/test_search_steps.py::TestWindowsMachineArch::test_rejects_unknown_native_pe_machine|run",
   "E": "tests/test_search_steps.py::test_windows_pe_matches_arch_rejects_malformed_file|run",
-  "F": "tests/test_ctk_root_discovery.py::test_canary_returns_none_when_nvvm_not_in_ctk_root|run",
-  "G": "tests/test_ctk_root_discovery.py::test_resolve_ctk_root_via_canary_returns_root|run",
-  "H": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
-  "I": "tests/test_search_steps.py::TestWindowsPythonArch::test_detects_sysconfig_x64|run",
-  "J": "tests/test_search_steps.py::TestWindowsPythonArch::test_detects_sysconfig_arm64|run",
-  "K": "tests/test_search_steps.py::TestWindowsMachineArch::test_uses_native_pe_machine[34404-x64]|run",
-  "L": "tests/test_search_steps.py::TestWindowsMachineArch::test_uses_native_pe_machine[43620-arm64]|run"
+  "F": "tests/test_ctk_root_discovery.py::test_canary_misses_when_ctk_root_unrecognized|run",
+  "G": "tests/test_ctk_root_discovery.py::test_canary_misses_when_nvvm_not_in_ctk_root|run",
+  "H": "tests/test_ctk_root_discovery.py::test_canary_misses_when_subprocess_probe_fails|run",
+  "I": "tests/test_ctk_root_discovery.py::test_canary_skips_when_abs_path_none|run",
+  "J": "tests/test_ctk_root_discovery.py::test_non_discoverable_lib_skips_canary_probe|run",
+  "K": "tests/test_ctk_root_discovery.py::test_resolve_ctk_root_via_canary_returns_root|run",
+  "L": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_misses_when_dir_missing|run",
+  "M": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
+  "N": "tests/test_cudart.py::test_getLocalRuntimeVersion|run",
+  "O": "tests/test_driver_lib_loading.py::test_load_lib_no_cache_does_not_dispatch_ctk_lib_to_driver_path|run",
+  "P": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_skips_the_disk_search_but_loads_dependencies|run",
+  "Q": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_survives_unlistable_wheel_dir_of_optional_dependency|run",
+  "R": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[conda]|run",
+  "S": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[site-packages]|run",
+  "T": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[system-search]|run",
+  "U": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-found]|run",
+  "V": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-missed]|run",
+  "W": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_unloaded_library_search_failure_precedes_dependency_loading|run",
+  "X": "tests/test_search_steps.py::TestWindowsPythonArch::test_detects_sysconfig_x64|run",
+  "Y": "tests/test_search_steps.py::TestWindowsPythonArch::test_detects_sysconfig_arm64|run",
+  "Z": "tests/test_search_steps.py::TestWindowsMachineArch::test_uses_native_pe_machine[34404-x64]|run",
+  "0": "tests/test_search_steps.py::TestWindowsMachineArch::test_uses_native_pe_machine[43620-arm64]|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -107,7 +122,7 @@
             <a id="nextFileLink" class="nav" href="z_2f3b744c44be98a7__version_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-05 01:02 +0000
+            created at 2026-12-06 01:50 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -150,14 +165,14 @@
     <p class="pln"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t"><span class="key">def</span> <span class="nam">windows_python_arch</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">str</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs27" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return the current Windows Python interpreter architecture.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t">    <span class="nam">raw_platform_tag</span> <span class="op">=</span> <span class="nam">sysconfig</span><span class="op">.</span><span class="nam">get_platform</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs29"><span class="r"><label for="ctxs29" class="ctx">11 ctx</label></span><span class="ctxs">1abcFdGeHJIA</span></p>
-    <p class="run"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">    <span class="nam">platform_tag</span> <span class="op">=</span> <span class="nam">raw_platform_tag</span><span class="op">.</span><span class="nam">lower</span><span class="op">(</span><span class="op">)</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span><span class="str">&quot;_&quot;</span><span class="op">,</span> <span class="str">&quot;-&quot;</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs30"><span class="r"><label for="ctxs30" class="ctx">11 ctx</label></span><span class="ctxs">1abcFdGeHJIA</span></p>
+    <p class="run"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t">    <span class="nam">raw_platform_tag</span> <span class="op">=</span> <span class="nam">sysconfig</span><span class="op">.</span><span class="nam">get_platform</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs29"><span class="r"><label for="ctxs29" class="ctx">26 ctx</label></span><span class="ctxs">1abcFGHIdJKeLMNOPQRSTUVWYXA</span></p>
+    <p class="run"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">    <span class="nam">platform_tag</span> <span class="op">=</span> <span class="nam">raw_platform_tag</span><span class="op">.</span><span class="nam">lower</span><span class="op">(</span><span class="op">)</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span><span class="str">&quot;_&quot;</span><span class="op">,</span> <span class="str">&quot;-&quot;</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs30"><span class="r"><label for="ctxs30" class="ctx">26 ctx</label></span><span class="ctxs">1abcFGHIdJKeLMNOPQRSTUVWYXA</span></p>
     <p class="pln"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="key">if</span> <span class="nam">platform_tag</span> <span class="op">==</span> <span class="str">&quot;win-arm64&quot;</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs32"><span class="r"><label for="ctxs32" class="ctx">11 ctx</label></span><span class="ctxs">1abcFdGeHJIA</span></p>
-    <p class="run"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">        <span class="key">return</span> <span class="str">&quot;arm64&quot;</span>&nbsp;</span><input type="checkbox" id="ctxs33"><span class="r"><label for="ctxs33" class="ctx">1 ctx</label></span><span class="ctxs">1J</span></p>
+    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="key">if</span> <span class="nam">platform_tag</span> <span class="op">==</span> <span class="str">&quot;win-arm64&quot;</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs32"><span class="r"><label for="ctxs32" class="ctx">26 ctx</label></span><span class="ctxs">1abcFGHIdJKeLMNOPQRSTUVWYXA</span></p>
+    <p class="run"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">        <span class="key">return</span> <span class="str">&quot;arm64&quot;</span>&nbsp;</span><input type="checkbox" id="ctxs33"><span class="r"><label for="ctxs33" class="ctx">1 ctx</label></span><span class="ctxs">1Y</span></p>
     <p class="pln"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">    <span class="key">if</span> <span class="nam">platform_tag</span> <span class="op">==</span> <span class="str">&quot;win-amd64&quot;</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs35"><span class="r"><label for="ctxs35" class="ctx">10 ctx</label></span><span class="ctxs">1abcFdGeHIA</span></p>
-    <p class="run"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t">        <span class="key">return</span> <span class="str">&quot;x64&quot;</span>&nbsp;</span><input type="checkbox" id="ctxs36"><span class="r"><label for="ctxs36" class="ctx">9 ctx</label></span><span class="ctxs">1abcFdGeHI</span></p>
+    <p class="run"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">    <span class="key">if</span> <span class="nam">platform_tag</span> <span class="op">==</span> <span class="str">&quot;win-amd64&quot;</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs35"><span class="r"><label for="ctxs35" class="ctx">25 ctx</label></span><span class="ctxs">1abcFGHIdJKeLMNOPQRSTUVWXA</span></p>
+    <p class="run"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t">        <span class="key">return</span> <span class="str">&quot;x64&quot;</span>&nbsp;</span><input type="checkbox" id="ctxs36"><span class="r"><label for="ctxs36" class="ctx">24 ctx</label></span><span class="ctxs">1abcFGHIdJKeLMNOPQRSTUVWX</span></p>
     <p class="pln"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t38" href="#t38">38</a></span><span class="t">    <span class="key">raise</span> <span class="nam">UnsupportedArchError</span><span class="op">(</span><span class="nam">raw_platform_tag</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs38"><span class="r"><label for="ctxs38" class="ctx">1 ctx</label></span><span class="ctxs">1A</span></p>
     <p class="pln"><span class="n"><a id="t39" href="#t39">39</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -220,14 +235,14 @@
     <p class="pln"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t97" href="#t97">97</a></span><span class="t"><span class="key">def</span> <span class="nam">windows_machine_arch</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">str</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs97" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t98" href="#t98">98</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return the native Windows machine architecture, ignoring process emulation.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t99" href="#t99">99</a></span><span class="t">    <span class="nam">native_machine</span> <span class="op">=</span> <span class="nam">_windows_native_machine</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs99"><span class="r"><label for="ctxs99" class="ctx">7 ctx</label></span><span class="ctxs">1ByzCDKL</span></p>
-    <p class="run"><span class="n"><a id="t100" href="#t100">100</a></span><span class="t">    <span class="key">if</span> <span class="nam">native_machine</span> <span class="key">is</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs100"><span class="r"><label for="ctxs100" class="ctx">7 ctx</label></span><span class="ctxs">1ByzCDKL</span></p>
+    <p class="run"><span class="n"><a id="t99" href="#t99">99</a></span><span class="t">    <span class="nam">native_machine</span> <span class="op">=</span> <span class="nam">_windows_native_machine</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs99"><span class="r"><label for="ctxs99" class="ctx">7 ctx</label></span><span class="ctxs">1ByzCDZ0</span></p>
+    <p class="run"><span class="n"><a id="t100" href="#t100">100</a></span><span class="t">    <span class="key">if</span> <span class="nam">native_machine</span> <span class="key">is</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs100"><span class="r"><label for="ctxs100" class="ctx">7 ctx</label></span><span class="ctxs">1ByzCDZ0</span></p>
     <p class="pln"><span class="n"><a id="t101" href="#t101">101</a></span><span class="t">        <span class="com"># IsWow64Process2 predates x64-on-Arm emulation, so this fallback is only</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t102" href="#t102">102</a></span><span class="t">        <span class="com"># needed on older Windows versions where platform.machine() is sufficient.</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t103" href="#t103">103</a></span><span class="t">        <span class="key">return</span> <span class="nam">_windows_machine_arch_from_platform</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs103"><span class="r"><label for="ctxs103" class="ctx">4 ctx</label></span><span class="ctxs">1ByzC</span></p>
     <p class="pln"><span class="n"><a id="t104" href="#t104">104</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t">    <span class="key">try</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs105"><span class="r"><label for="ctxs105" class="ctx">3 ctx</label></span><span class="ctxs">1DKL</span></p>
-    <p class="run"><span class="n"><a id="t106" href="#t106">106</a></span><span class="t">        <span class="key">return</span> <span class="nam">_WINDOWS_ARCH_BY_PE_MACHINE</span><span class="op">[</span><span class="nam">native_machine</span><span class="op">]</span>&nbsp;</span><input type="checkbox" id="ctxs106"><span class="r"><label for="ctxs106" class="ctx">3 ctx</label></span><span class="ctxs">1DKL</span></p>
+    <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t">    <span class="key">try</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs105"><span class="r"><label for="ctxs105" class="ctx">3 ctx</label></span><span class="ctxs">1DZ0</span></p>
+    <p class="run"><span class="n"><a id="t106" href="#t106">106</a></span><span class="t">        <span class="key">return</span> <span class="nam">_WINDOWS_ARCH_BY_PE_MACHINE</span><span class="op">[</span><span class="nam">native_machine</span><span class="op">]</span>&nbsp;</span><input type="checkbox" id="ctxs106"><span class="r"><label for="ctxs106" class="ctx">3 ctx</label></span><span class="ctxs">1DZ0</span></p>
     <p class="run"><span class="n"><a id="t107" href="#t107">107</a></span><span class="t">    <span class="key">except</span> <span class="nam">KeyError</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs107"><span class="r"><label for="ctxs107" class="ctx">1 ctx</label></span><span class="ctxs">1D</span></p>
     <p class="run"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t">        <span class="key">raise</span> <span class="nam">RuntimeError</span><span class="op">(</span><span class="fst">f&quot;</span><span class="fst">Unsupported native Windows PE machine type: 0x</span><span class="op">{</span><span class="nam">native_machine</span><span class="op">:</span><span class="fst">04x</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">)</span> <span class="key">from</span> <span class="key">None</span>&nbsp;</span><input type="checkbox" id="ctxs108"><span class="r"><label for="ctxs108" class="ctx">1 ctx</label></span><span class="ctxs">1D</span></p>
     <p class="pln"><span class="n"><a id="t109" href="#t109">109</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -269,7 +284,7 @@
             <a class="nav" href="z_2f3b744c44be98a7__version_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-05 01:02 +0000
+            created at 2026-12-06 01:50 +0000
         </p>
     </div>
 </footer>
