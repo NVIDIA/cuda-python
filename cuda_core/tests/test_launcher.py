@@ -1157,3 +1157,100 @@ def test_launch_buffer_subclasses_preserve_kernel_arguments(init_cuda, allocatio
             if buffer is not None:
                 cleanup.callback(buffer.close)
             stream.sync()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_to_native_launch_config_preferred_cluster(monkeypatch):
+    """preferred_cluster maps to CU_LAUNCH_ATTRIBUTE_PREFERRED_CLUSTER_DIMENSION and preserves positional args."""
+    from cuda.bindings import driver
+    from cuda.core import _launch_config as _lc_mod
+    from cuda.core._launch_config import _to_native_launch_config
+
+    class _FakeDev:
+        compute_capability = (9, 0)
+
+    monkeypatch.setattr(_lc_mod, "Device", lambda: _FakeDev())
+
+    # Positional arguments remain (grid, cluster, block) for backwards compatibility.
+    positional = LaunchConfig(8, 2, 256)
+    assert positional.grid == (8, 1, 1)
+    assert positional.cluster == (2, 1, 1)
+    assert positional.block == (256, 1, 1)
+    assert positional.preferred_cluster is None
+
+    config = LaunchConfig(grid=(4, 2, 1), block=32, cluster=(2, 1, 1), preferred_cluster=(4, 2, 1))
+    assert config.preferred_cluster == (4, 2, 1)
+    native = _to_native_launch_config(config)
+    assert native.gridDimX == 8
+    assert native.gridDimY == 2
+    assert native.gridDimZ == 1
+    assert native.numAttrs == 2
+    by_id = {attr.id: attr for attr in native.attrs}
+    assert driver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_CLUSTER_DIMENSION in by_id
+    pref_id = driver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PREFERRED_CLUSTER_DIMENSION
+    assert pref_id in by_id
+    dim = by_id[pref_id].value.preferredClusterDim
+    assert (dim.x, dim.y, dim.z) == (4, 2, 1)
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_preferred_cluster_launch_reaches_driver(init_cuda):
+    """The production cdef conversion emits preferred_cluster to the driver and launches all blocks."""
+    from contextlib import ExitStack
+
+    from cuda.core._utils.cuda_utils import driver, handle_return
+
+    dev = init_cuda
+    if dev.compute_capability < (9, 0):
+        pytest.skip("thread block clusters require compute capability 9.0")
+    arch = "".join(f"{i}" for i in dev.compute_capability)
+    code = 'extern "C" __global__ void count(int *out) {\n    if (threadIdx.x == 0) atomicAdd(out, 1);\n}\n'
+
+    with ExitStack() as cleanup:
+        stream = dev.create_stream()
+        cleanup.callback(stream.close)
+        mr = DeviceMemoryResource(dev)
+        cleanup.callback(mr.close)
+        program = Program(code, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+        cleanup.callback(program.close)
+        out = mr.allocate(4, stream=stream)
+        cleanup.callback(out.close, stream)
+        cleanup.callback(stream.sync)
+
+        ker = program.compile("cubin").get_kernel("count")
+        handle_return(driver.cuMemsetD32Async(driver.CUdeviceptr(int(out.handle)), 0, 1, stream.handle))
+
+        # Valid preferred cluster: 8 clusters of 2 blocks is 16 blocks, grouped 4 at a time when resources permit.
+        cfg = LaunchConfig(grid=8, block=1, cluster=2, preferred_cluster=4)
+        launch(stream, cfg, ker, out)
+        stream.sync()
+
+        got = np.zeros(1, dtype=np.int32)
+        handle_return(driver.cuMemcpyDtoH(got.ctypes.data, driver.CUdeviceptr(int(out.handle)), 4))
+        assert int(got[0]) == 16
+
+        # Prove cdef LaunchConfig._to_native_launch_config emits the preferred-cluster attribute
+        # to the driver: grid=8, cluster=2 alone is valid, so only an emitted preferred_cluster=(3, 1, 1)
+        # makes cuLaunchKernelEx reject the launch.
+        bad = LaunchConfig(grid=8, block=1, cluster=2)
+        bad.preferred_cluster = (3, 1, 1)
+        with pytest.raises(CUDAError):
+            launch(stream, bad, ker, out)
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+@pytest.mark.parametrize(
+    "kwargs,match",
+    [
+        ({"grid": 8, "block": 1, "preferred_cluster": 4}, "requires cluster"),
+        ({"grid": 8, "block": 1, "cluster": 2, "preferred_cluster": 3}, "multiple of cluster"),
+        ({"grid": 3, "block": 1, "cluster": 2, "preferred_cluster": 4}, "must divide the grid"),
+        ({"grid": (8, 1, 1), "block": 1, "cluster": (2, 1, 1), "preferred_cluster": (2, 1, 2)}, "must equal cluster z"),
+    ],
+)
+def test_preferred_cluster_rejects_what_the_driver_would(init_cuda, kwargs, match):
+    """Each rule the driver enforces is named rather than reported as INVALID_VALUE."""
+    if Device().compute_capability < (9, 0):
+        pytest.skip("thread block clusters require compute capability 9.0")
+    with pytest.raises(ValueError, match=match):
+        LaunchConfig(**kwargs)
