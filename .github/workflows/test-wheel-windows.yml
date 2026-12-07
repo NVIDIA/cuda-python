@@ -523,7 +523,7 @@ jobs:
           #   passes on Linux, fails on Windows MCDM.
           # - test_non_managed_resources_report_not_managed[pinned]: same
           #   MCDM mempool OOM v1.0.1 already xfails in
-          #   test_pinned_memory_resource_initialization (TODO(#9999));
+          #   test_pinned_memory_resource_initialization (TODO(#3472));
           #   main fixed the parametrized case via #2139 but v1.0.1 lacks
           #   the fix.
           DESELECTS=()
