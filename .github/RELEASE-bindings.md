@@ -15,7 +15,9 @@ CUDA major, `cuda-core`, or `cuda-pathfinder`.
 
 Select a tested source commit containing the intended package directory.
 Record the source commit, intended tag, selected package root, release owner,
-and accepted changes in the release checklist.
+and accepted changes in the release checklist. Use the
+[release verification runbook](../.agents/docs/bindings-release-verification.md)
+to review release evidence before tagging, publishing, and announcing completion.
 
 ## Apply fixes across CUDA-major directories
 
@@ -46,10 +48,11 @@ runs to select the maintenance line.
    The tag does not have to be on `main`. Wait for this exact tag's CI to pass.
 4. Release `cuda-bindings` before `cuda-python`. For each component, run
    **CI: Release** with `release-action=dry-run`, the tag, and the chosen
-   `component`. Leave `run-id` blank to exercise automatic lookup, and leave
-   `dry-run-docs-branch` blank to avoid
-   deploying docs. The workflow verifies a successful tag-triggered CI run
-   with the exact source SHA, validates artifacts, and builds docs.
+   `component`. Leave `run-id` blank to exercise automatic lookup. Set
+   `dry-run-docs-branch` to `gh-pages-dry-run` to deploy an isolated docs
+   preview for inspection, or leave it blank to build docs without deploying.
+   The workflow verifies a successful tag-triggered CI run with the exact
+   source SHA, validates artifacts, and builds docs.
    The `cuda-python` dry run also installs the candidate metapackage with
    dependencies from PyPI in clean environments across the tag's supported
    Python versions, including free-threaded builds, on Linux x86-64, Linux
