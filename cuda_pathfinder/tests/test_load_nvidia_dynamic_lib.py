@@ -3,7 +3,10 @@
 
 import os
 import platform
+import re
+from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path
+from subprocess import CompletedProcess
 from types import SimpleNamespace
 
 import pytest
@@ -147,6 +150,77 @@ def test_cutensor_mg_expected_failure_follows_installed_cutensor_version(
         have_distribution.cache_clear()
 
 
+def _is_known_windows_cupti_load_failure(libname: str, stderr: str) -> bool:
+    if not IS_WINDOWS or libname != "cupti":
+        return False
+
+    # Identify the DLL that failed. A mini Toolkit and wheels can coexist.
+    match = re.search(
+        r"^RuntimeError: Failed to load DLL at (.+[/\\]cupti64_13\.dll): Windows error 126\Z",
+        stderr.rstrip(),
+        re.MULTILINE | re.IGNORECASE,
+    )
+    if match is None:
+        return False
+    dll = Path(match[1]).resolve()
+    cuda_path = os.environ.get("CUDA_PATH")
+    if (
+        os.environ.get("CUDA_PATHFINDER_TEST_LOCAL_CTK_VERSION") == "13.5.1"
+        and cuda_path
+        and dll.is_relative_to(Path(cuda_path).resolve() / "extras" / "CUPTI")
+    ):
+        return True
+
+    try:
+        wheel = distribution("nvidia-cuda-cupti")
+    except PackageNotFoundError:
+        return False
+    return wheel.version == "13.5.76" and any(
+        entry.name.lower() == dll.name.lower() and Path(wheel.locate_file(entry)).resolve() == dll
+        for entry in wheel.files or ()
+    )
+
+
+@pytest.mark.parametrize(
+    ("source", "toolkit_version", "wheel_version", "error_code", "expected_failure"),
+    [
+        ("local", "13.5.1", "13.5.25", 126, True),
+        ("wheel", "13.5.0", "13.5.76", 126, True),
+        ("local", "13.5.0", "13.5.76", 126, False),
+        ("wheel", "13.5.1", "13.5.25", 126, False),
+        ("wheel", "13.5.1", "13.5.77", 126, False),
+        ("local", "13.5.1", "13.5.76", 193, False),
+    ],
+)
+@pytest.mark.agent_authored(model="gpt-6")
+def test_windows_cupti_xfail_tracks_the_loaded_dll(
+    monkeypatch, tmp_path, source, toolkit_version, wheel_version, error_code, expected_failure
+):
+    toolkit = tmp_path / "mini-ctk"
+    site_packages = tmp_path / "site-packages"
+    record_path = Path("nvidia/cu13/bin/x86_64/cupti64_13.dll")
+    dll = {
+        "local": toolkit / "extras" / "CUPTI" / "lib" / "x64" / record_path.name,
+        "wheel": site_packages / record_path,
+    }[source]
+    wheel = SimpleNamespace(version=wheel_version, files=[record_path], locate_file=site_packages.joinpath)
+    result = CompletedProcess(
+        ["probe", "cupti"],
+        1,
+        "",
+        f"RuntimeError: Failed to load DLL at {dll}: Windows error {error_code}\n",
+    )
+    monkeypatch.setenv("CUDA_PATH", str(toolkit))
+    monkeypatch.setenv("CUDA_PATHFINDER_TEST_LOCAL_CTK_VERSION", toolkit_version)
+    monkeypatch.setattr(f"{__name__}.IS_WINDOWS", True)
+    monkeypatch.setattr(f"{__name__}.distribution", lambda _name: wheel)
+    monkeypatch.setattr(f"{__name__}.run_load_nvidia_dynamic_lib_in_subprocess", lambda _libname, **_kwargs: result)
+
+    error = pytest.xfail.Exception if expected_failure else RuntimeError
+    with pytest.raises(error):
+        test_load_nvidia_dynamic_lib(None, "cupti")
+
+
 # For libname=nvcudla:
 # This test is not currently run in any CI job
 @pytest.mark.parametrize("libname", _LIBNAMES_WITH_FILENAMES_HERE)
@@ -161,6 +235,8 @@ def test_load_nvidia_dynamic_lib(info_summary_append, libname):
 
     if result.returncode != 0:
         skip_if_missing_libnvcudla_so(libname, timeout=timeout)
+        if result.returncode == 1 and _is_known_windows_cupti_load_failure(libname, result.stderr):
+            pytest.xfail("CUDA 13.5.1 CUPTI requires MSVCP140_ATOMIC_WAIT.dll on Windows")
         raise_child_process_failed()
     assert not result.stderr
     payload = parse_dynamic_lib_subprocess_payload(
