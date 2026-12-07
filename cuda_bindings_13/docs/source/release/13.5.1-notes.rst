@@ -1,18 +1,15 @@
 .. SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 .. SPDX-License-Identifier: Apache-2.0
 
-:orphan:
-
 .. module:: cuda.bindings
 
 ``cuda-bindings`` 13.5.1 Release notes
 ======================================
 
-These notes are provisional.
-
 Changes
 -------
 
+* Release wheels are built with CUDA Toolkit 13.5.1.
 * Generated bindings use a lookup table for function pointers to reduce code
   size and import overhead. They also avoid redundant bounds checks on
   sequences of known size. The cuDLA bindings now use the same enum
