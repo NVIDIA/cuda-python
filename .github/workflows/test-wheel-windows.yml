@@ -371,9 +371,8 @@ jobs:
           fi
           pip install --only-binary=:all: "${dependency_args[@]}" "${python_requirements[@]}"
 
-      # Skip strict Windows Pathfinder checks on 13.5.x pending the NPP fix on main.
       - name: Install cuda.pathfinder extra wheels for testing
-        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' && false }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: |
           pushd cuda_pathfinder
@@ -382,7 +381,7 @@ jobs:
           popd
 
       - name: Run cuda.pathfinder tests with all_must_work
-        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' && false }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
         env:
           CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS: all_must_work
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS: all_must_work
