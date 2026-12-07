@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=526df66a6b83e06ba4ceb5c972fe3fd44128680a09cfc8eb8f5c6525c0ac88dc
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=39e20736a6428cad7b4dd8df0b57886587dcb4c410151191b8b662fd60d96d18
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1234,6 +1234,7 @@ cdef class WaitEvents:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This WaitEvents instance is read-only")
@@ -1247,6 +1248,8 @@ cdef class WaitEvents:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, WaitEvents) and (<WaitEvents>val)._refs is not None:
                     self._refs.update((<WaitEvents>val)._refs)
             finally:
@@ -1262,7 +1265,7 @@ cdef class WaitEvents:
         return Fence.from_ptr(
             <intptr_t>(self._ptr[0].preFences),
             self._ptr[0].numEvents,
-            owner=self,
+            owner=(self, self._refs.get("pre_fences")),
             readonly=self._readonly
         )
 
@@ -1386,6 +1389,7 @@ cdef class SignalEvents:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This SignalEvents instance is read-only")
@@ -1399,6 +1403,8 @@ cdef class SignalEvents:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, SignalEvents) and (<SignalEvents>val)._refs is not None:
                     self._refs.update((<SignalEvents>val)._refs)
             finally:
@@ -1446,7 +1452,7 @@ cdef class SignalEvents:
         return Fence.from_ptr(
             <intptr_t>(self._ptr[0].eofFences),
             self._ptr[0].numEvents,
-            owner=self,
+            owner=(self, self._refs.get("eof_fences")),
             readonly=self._readonly
         )
 
@@ -1574,6 +1580,7 @@ cdef class Task:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This Task instance is read-only")
@@ -1587,6 +1594,8 @@ cdef class Task:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, Task) and (<Task>val)._refs is not None:
                     self._refs.update((<Task>val)._refs)
             finally:

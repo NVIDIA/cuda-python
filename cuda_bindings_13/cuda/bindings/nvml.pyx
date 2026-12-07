@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9e374af5a0ac76fca7893115fcfc2495327ae080e612c8f96f7e51452f1f09cb
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=546e1fdfd9037eebfff7a49ca72a510f1f1b3beb76412f3bd7e9d63b15fd8e7f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -7790,6 +7790,7 @@ cdef class VgpuPlacementList_v2:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuPlacementList_v2 instance is read-only")
@@ -7803,6 +7804,8 @@ cdef class VgpuPlacementList_v2:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, VgpuPlacementList_v2) and (<VgpuPlacementList_v2>val)._refs is not None:
                     self._refs.update((<VgpuPlacementList_v2>val)._refs)
             finally:
@@ -10127,6 +10130,7 @@ cdef class VgpuTypeIdInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuTypeIdInfo_v1 instance is read-only")
@@ -10140,6 +10144,8 @@ cdef class VgpuTypeIdInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, VgpuTypeIdInfo_v1) and (<VgpuTypeIdInfo_v1>val)._refs is not None:
                     self._refs.update((<VgpuTypeIdInfo_v1>val)._refs)
             finally:
@@ -10292,6 +10298,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This ActiveVgpuInstanceInfo_v1 instance is read-only")
@@ -10305,6 +10312,8 @@ cdef class ActiveVgpuInstanceInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, ActiveVgpuInstanceInfo_v1) and (<ActiveVgpuInstanceInfo_v1>val)._refs is not None:
                     self._refs.update((<ActiveVgpuInstanceInfo_v1>val)._refs)
             finally:
@@ -10459,6 +10468,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuCreatablePlacementInfo_v1 instance is read-only")
@@ -10472,6 +10482,8 @@ cdef class VgpuCreatablePlacementInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, VgpuCreatablePlacementInfo_v1) and (<VgpuCreatablePlacementInfo_v1>val)._refs is not None:
                     self._refs.update((<VgpuCreatablePlacementInfo_v1>val)._refs)
             finally:
@@ -18780,6 +18792,7 @@ cdef class SetMemoryLimits_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This SetMemoryLimits_v1 instance is read-only")
@@ -18793,6 +18806,8 @@ cdef class SetMemoryLimits_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, SetMemoryLimits_v1) and (<SetMemoryLimits_v1>val)._refs is not None:
                     self._refs.update((<SetMemoryLimits_v1>val)._refs)
             finally:
@@ -18951,6 +18966,7 @@ cdef class GetMemoryLimits_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This GetMemoryLimits_v1 instance is read-only")
@@ -18964,6 +18980,8 @@ cdef class GetMemoryLimits_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, GetMemoryLimits_v1) and (<GetMemoryLimits_v1>val)._refs is not None:
                     self._refs.update((<GetMemoryLimits_v1>val)._refs)
             finally:
@@ -22937,6 +22955,7 @@ cdef class ProcessDetailList_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This ProcessDetailList_v1 instance is read-only")
@@ -22950,6 +22969,8 @@ cdef class ProcessDetailList_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, ProcessDetailList_v1) and (<ProcessDetailList_v1>val)._refs is not None:
                     self._refs.update((<ProcessDetailList_v1>val)._refs)
             finally:
@@ -22987,7 +23008,7 @@ cdef class ProcessDetailList_v1:
         return ProcessDetail_v1.from_ptr(
             <intptr_t>(self._ptr[0].procArray),
             self._ptr[0].numProcArrayEntries,
-            owner=self,
+            owner=(self, self._refs.get("proc_array")),
             readonly=self._readonly
         )
 
@@ -24603,6 +24624,7 @@ cdef class ProcessesUtilizationInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This ProcessesUtilizationInfo_v1 instance is read-only")
@@ -24616,6 +24638,8 @@ cdef class ProcessesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, ProcessesUtilizationInfo_v1) and (<ProcessesUtilizationInfo_v1>val)._refs is not None:
                     self._refs.update((<ProcessesUtilizationInfo_v1>val)._refs)
             finally:
@@ -24653,7 +24677,7 @@ cdef class ProcessesUtilizationInfo_v1:
         return ProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].procUtilArray),
             self._ptr[0].processSamplesCount,
-            owner=self,
+            owner=(self, self._refs.get("proc_util_array")),
             readonly=self._readonly
         )
 
@@ -24928,6 +24952,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuProcessesUtilizationInfo_v1 instance is read-only")
@@ -24941,6 +24966,8 @@ cdef class VgpuProcessesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, VgpuProcessesUtilizationInfo_v1) and (<VgpuProcessesUtilizationInfo_v1>val)._refs is not None:
                     self._refs.update((<VgpuProcessesUtilizationInfo_v1>val)._refs)
             finally:
@@ -24978,7 +25005,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
         return VgpuProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuProcUtilArray),
             self._ptr[0].vgpuProcessCount,
-            owner=self,
+            owner=(self, self._refs.get("vgpu_proc_util_array")),
             readonly=self._readonly
         )
 
@@ -26533,6 +26560,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This EccSramUniqueUncorrectedErrorCounts_v1 instance is read-only")
@@ -26546,6 +26574,8 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, EccSramUniqueUncorrectedErrorCounts_v1) and (<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs is not None:
                     self._refs.update((<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs)
             finally:
@@ -26572,7 +26602,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
         return EccSramUniqueUncorrectedErrorEntry_v1.from_ptr(
             <intptr_t>(self._ptr[0].entries),
             self._ptr[0].entryCount,
-            owner=self,
+            owner=(self, self._refs.get("entries")),
             readonly=self._readonly
         )
 
@@ -27800,6 +27830,7 @@ cdef class NvlinkTelemetrySamples_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This NvlinkTelemetrySamples_v1 instance is read-only")
@@ -27813,6 +27844,8 @@ cdef class NvlinkTelemetrySamples_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, NvlinkTelemetrySamples_v1) and (<NvlinkTelemetrySamples_v1>val)._refs is not None:
                     self._refs.update((<NvlinkTelemetrySamples_v1>val)._refs)
             finally:
@@ -27828,7 +27861,7 @@ cdef class NvlinkTelemetrySamples_v1:
         return NvlinkTelemetrySample_v1.from_ptr(
             <intptr_t>(self._ptr[0].telemetrySamples),
             self._ptr[0].telemetryCount,
-            owner=self,
+            owner=(self, self._refs.get("telemetry_samples")),
             readonly=self._readonly
         )
 
@@ -28323,6 +28356,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuInstancesUtilizationInfo_v1 instance is read-only")
@@ -28336,6 +28370,8 @@ cdef class VgpuInstancesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
                 if isinstance(val, VgpuInstancesUtilizationInfo_v1) and (<VgpuInstancesUtilizationInfo_v1>val)._refs is not None:
                     self._refs.update((<VgpuInstancesUtilizationInfo_v1>val)._refs)
             finally:
@@ -28384,7 +28420,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
         return VgpuInstanceUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuUtilArray),
             self._ptr[0].vgpuInstanceCount,
-            owner=self,
+            owner=(self, self._refs.get("vgpu_util_array")),
             readonly=self._readonly
         )
 
