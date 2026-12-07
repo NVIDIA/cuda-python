@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=eaefc662"></script>
+    <script src="../_static/documentation_options.js?v=4e97427b"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev176';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev177';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -22846,14 +22846,11 @@ of layers, not the depth of a 3D array.</p></li>
 to be bound to individual mipmap levels of the CUDA mipmapped
 array. If this flag is not set, <code class="xref py py-obj docutils literal notranslate"><span class="pre">cuSurfRefSetArray</span></code> will
 fail when attempting to bind a mipmap level of the CUDA mipmapped
-array to a surface reference.</p>
-<ul>
+array to a surface reference.</p></li>
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_CUBEMAP" title="cuda.bindings.driver.CUDA_ARRAY3D_CUBEMAP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_CUBEMAP</span></code></a> to enable creation of mipmapped
 cubemaps. If this flag is set, <cite>Width</cite> must be equal to <cite>Height</cite>,
 and <cite>Depth</cite> must be six. If the <a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_LAYERED" title="cuda.bindings.driver.CUDA_ARRAY3D_LAYERED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_LAYERED</span></code></a>
 flag is also set, then <cite>Depth</cite> must be a multiple of six.</p></li>
-</ul>
-</li>
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_TEXTURE_GATHER" title="cuda.bindings.driver.CUDA_ARRAY3D_TEXTURE_GATHER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_TEXTURE_GATHER</span></code></a> to indicate that the CUDA
 mipmapped array will be used for texture gather. Texture gather can
 only be performed on 2D CUDA mipmapped arrays.</p></li>
@@ -34280,27 +34277,27 @@ need to also be met:</p>
 must be 32 byte aligned.</p></li>
 </ul>
 </li>
-</ul>
-<p><cite>globalDim</cite> array, which specifies tensor size of each of the
+<li><p><cite>globalDim</cite> array, which specifies tensor size of each of the
 <cite>tensorRank</cite> dimensions, must be non-zero and less than or equal to
 2^32. Additionally, the following requirements need to be met for the
 packed data types:</p>
-<ul class="simple">
+<ul>
 <li><p>When <cite>tensorDataType</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code></a> or
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0] must
-be a multiple of 128.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0]
+must be a multiple of 128.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code></a>, <cite>globalDim</cite>[0]
 must be a multiple of 2.</p></li>
 <li><p>Dimension for the packed data types must reflect the number of
 individual U# values.</p></li>
 </ul>
-<p><cite>globalStrides</cite> array, which specifies tensor stride of each of the
+</li>
+<li><p><cite>globalStrides</cite> array, which specifies tensor stride of each of the
 lower <cite>tensorRank</cite> - 1 dimensions in bytes, must be a multiple of 16
-and less than 2^40. Additionally, the following requirements need to be
-met:</p>
-<ul class="simple">
+and less than 2^40. Additionally, the following requirements need to
+be met:</p>
+<ul>
 <li><p>When <cite>interleave</cite> is <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_32B</span></code></a>, the
 strides must be a multiple of 32.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
@@ -34310,22 +34307,24 @@ be a multiple of 32. Each following dimension specified includes
 previous dimension stride:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
 </ul>
-<p><cite>boxDim</cite> array, which specifies number of elements to be traversed
+</li>
+<li><p><cite>boxDim</cite> array, which specifies number of elements to be traversed
 along each of the <cite>tensorRank</cite> dimensions, must be non-zero and less
-than or equal to 256. Additionally, the following requirements need to
-be met:</p>
-<ul class="simple">
+than or equal to 256. Additionally, the following requirements need
+to be met:</p>
+<ul>
 <li><p>When <cite>interleave</cite> is <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_NONE</span></code></a>, {
 <cite>boxDim</cite>[0] * elementSizeInBytes( <cite>tensorDataType</cite> ) } must be a
 multiple of 16 bytes.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code></a> or
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, boxDim[0] must be
-128.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, boxDim[0] must
+be 128.</p></li>
 </ul>
-<p><cite>elementStrides</cite> array, which specifies the iteration step along each
-of the <cite>tensorRank</cite> dimensions, must be non-zero and less than or equal
-to 8. Note that when <cite>interleave</cite> is
+</li>
+<li><p><cite>elementStrides</cite> array, which specifies the iteration step along each
+of the <cite>tensorRank</cite> dimensions, must be non-zero and less than or
+equal to 8. Note that when <cite>interleave</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_NONE</span></code></a>, the first element of this
 array is ignored since TMA doesn’t support the stride for dimension
 zero. When all elements of <cite>elementStrides</cite> array is one, <cite>boxDim</cite>
@@ -34333,8 +34332,7 @@ specifies the number of elements to load. However, if the
 <cite>elementStrides</cite>[i] is not equal to one, then TMA loads ceil(
 <cite>boxDim</cite>[i] / <cite>elementStrides</cite>[i]) number of elements along i-th
 dimension. To load N elements along i-th dimension, <cite>boxDim</cite>[i] must
-be set to N * <cite>elementStrides</cite>[i].</p>
-<ul class="simple">
+be set to N * <cite>elementStrides</cite>[i].</p></li>
 <li><p><cite>interleave</cite> specifies the interleaved layout of type
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave" title="cuda.bindings.driver.CUtensorMapInterleave"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUtensorMapInterleave</span></code></a>, which is defined as:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
@@ -34714,27 +34712,27 @@ need to also be met:</p>
 must be 32 byte aligned.</p></li>
 </ul>
 </li>
-</ul>
-<p><cite>globalDim</cite> array, which specifies tensor size of each of the
+<li><p><cite>globalDim</cite> array, which specifies tensor size of each of the
 <cite>tensorRank</cite> dimensions, must be non-zero and less than or equal to
 2^32. Additionally, the following requirements need to be met for the
 packed data types:</p>
-<ul class="simple">
+<ul>
 <li><p>When <cite>tensorDataType</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code></a> or
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0] must
-be a multiple of 128.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0]
+must be a multiple of 128.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code></a>, <cite>globalDim</cite>[0]
 must be a multiple of 2.</p></li>
 <li><p>Dimension for the packed data types must reflect the number of
 individual U# values.</p></li>
 </ul>
-<p><cite>globalStrides</cite> array, which specifies tensor stride of each of the
+</li>
+<li><p><cite>globalStrides</cite> array, which specifies tensor stride of each of the
 lower <cite>tensorRank</cite> - 1 dimensions in bytes, must be a multiple of 16
-and less than 2^40. Additionally, the following requirements need to be
-met:</p>
-<ul class="simple">
+and less than 2^40. Additionally, the following requirements need to
+be met:</p>
+<ul>
 <li><p>When <cite>interleave</cite> is <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_32B</span></code></a>, the
 strides must be a multiple of 32.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
@@ -34744,10 +34742,10 @@ be a multiple of 32. Each following dimension specified includes
 previous dimension stride:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
 </ul>
-<p><cite>pixelBoxLowerCornerWidth</cite> specifies the coordinate offset W of the
-bounding box from left corner. The offset must be within range [-32768,
-32767].</p>
-<ul class="simple">
+</li>
+<li><p><cite>pixelBoxLowerCornerWidth</cite> specifies the coordinate offset W of the
+bounding box from left corner. The offset must be within range
+[-32768, 32767].</p></li>
 <li><p><cite>pixelBoxUpperCornerWidth</cite> specifies the coordinate offset W of the
 bounding box from right corner. The offset must be within range
 [-32768, 32767].</p></li>
