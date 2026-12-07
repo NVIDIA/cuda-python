@@ -102,37 +102,39 @@ class TestIpcReexport:
         mr = ipc_pool_memory_resource
         stream = device.default_stream
         pgen = PatternGen(device, NBYTES, stream=stream)
-        buffer = mr.allocate(NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=0)
-        stream.sync()
+        # Stop children before closing their shared buffers, including on failure.
+        with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
+            drain_on_exit(stack, stream)
+            buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
+            pgen.fill_buffer(buffer, seed=0)
+            stream.sync()
 
-        # Set up communication.
-        q_bc = mp.Queue()
-        event_b, event_c = [mp.Event() for _ in range(2)]
+            # Set up communication.
+            q_bc = mp.Queue()
+            event_b, event_c = [mp.Event() for _ in range(2)]
 
-        # Spawn B and C.
-        proc_b = mp.Process(target=self.process_b_main, args=(buffer, q_bc, event_b))
-        proc_c = mp.Process(target=self.process_c_main, args=(q_bc, event_c))
-        proc_b.start()
-        proc_c.start()
+            # Spawn B and C.
+            proc_b = mp.Process(target=self.process_b_main, args=(buffer, q_bc, event_b))
+            proc_c = mp.Process(target=self.process_c_main, args=(q_bc, event_c))
+            children.callback(kill_subprocesses, proc_b, proc_c)
+            proc_b.start()
+            proc_c.start()
 
-        # Wait for C to signal completion, then let B finish and join both.
-        # Gather all state (event result + joins + survivor kills) before
-        # asserting so cleanup happens regardless of which check fires.
-        completed = event_c.wait(timeout=CHILD_TIMEOUT_SEC)
-        event_b.set()  # b can finish now
-        proc_b.join(timeout=CHILD_TIMEOUT_SEC)
-        proc_c.join(timeout=CHILD_TIMEOUT_SEC)
-        survivors = kill_subprocesses(proc_b, proc_c)
-        assert completed, "process C did not signal completion within timeout"
-        assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
-        assert proc_b.exitcode == 0
-        assert proc_c.exitcode == 0
+            # Wait for C to signal completion, then let B finish and join both.
+            # Gather all state (event result + joins + survivor kills) before
+            # asserting so cleanup happens regardless of which check fires.
+            completed = event_c.wait(timeout=CHILD_TIMEOUT_SEC)
+            event_b.set()  # b can finish now
+            proc_b.join(timeout=CHILD_TIMEOUT_SEC)
+            proc_c.join(timeout=CHILD_TIMEOUT_SEC)
+            survivors = kill_subprocesses(proc_b, proc_c)
+            assert completed, "process C did not signal completion within timeout"
+            assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
+            assert proc_b.exitcode == 0
+            assert proc_c.exitcode == 0
 
-        # Verify that C’s operations are visible.
-        pgen.verify_buffer(buffer, seed=1)
-        buffer.close()
-        stream.sync()
+            # Verify that C’s operations are visible.
+            pgen.verify_buffer(buffer, seed=1)
 
     def process_b_main(self, buffer, q_bc, event_b):
         # Process B: receive buffer from A then forward it to C.
