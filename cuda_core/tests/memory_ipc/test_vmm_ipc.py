@@ -199,6 +199,46 @@ def test_resource_pickles_as_its_own_type(vmm_ipc_device):
     assert copy.config == mr.config
 
 
+class _UnpicklableAfterBuffer:
+    def __reduce__(self):
+        raise ValueError("injected serialization failure")
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+@pytest.mark.thread_unsafe(reason="counts process-global file descriptors")
+@pytest.mark.parametrize("failure", ("closed", "unread", "serialization"))
+def test_ipc_send_failure_releases_fds(vmm_ipc_device, failure):
+    """Failed or unread IPC sends release their duplicated allocation FDs."""
+    from helpers.child_processes import ipc_send_scope, receive_with_timeout
+
+    device = vmm_ipc_device
+    stream = device.default_stream
+    mr = _resource(device)
+    with mr.allocate(64, stream=stream) as buffer:
+        stream.sync()
+        # Start the persistent multiprocessing sharer before counting FDs.
+        with ipc_send_scope() as send_ipc, ExitStack() as connections:
+            recv, send = (connections.enter_context(conn) for conn in mp.Pipe(duplex=False))
+            send_ipc(send, buffer)
+            with receive_with_timeout(recv) as imported:
+                assert imported.is_mapped
+        stream.sync()
+        before = _settled_open_fds()
+
+        with ipc_send_scope() as send_ipc, ExitStack() as connections:
+            recv, send = (connections.enter_context(conn) for conn in mp.Pipe(duplex=False))
+            if failure == "closed":
+                recv.close()
+                with pytest.raises(BrokenPipeError):
+                    send_ipc(send, buffer)
+            elif failure == "serialization":
+                with pytest.raises(ValueError, match="injected serialization failure"):
+                    send_ipc(send, (buffer, _UnpicklableAfterBuffer()))
+            else:
+                send_ipc(send, buffer)
+        assert _open_fds() == before
+
+
 class TestManyChunkBuffer:
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     @pytest.mark.thread_unsafe(reason="counts process-global file descriptors and records process-global warnings")

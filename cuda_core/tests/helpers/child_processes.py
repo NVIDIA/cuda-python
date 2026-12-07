@@ -82,6 +82,45 @@ def run_child(target, *args):
         assert process.exitcode == 0, f"child exited with {process.exitcode}"
 
 
+@contextlib.contextmanager
+def ipc_send_scope():
+    """Serialize IPC messages synchronously and close unclaimed FD duplicates on exit.
+
+    Exit this scope after stopping receivers, before closing the exported buffers.
+    Each scope owns its sharer, so cleanup cannot discard another test's transfers.
+    """
+    from io import BytesIO
+    from multiprocessing import resource_sharer
+
+    sharer = resource_sharer._ResourceSharer()
+
+    class Pickler(mp.reduction.ForkingPickler):
+        def reducer_override(self, obj):
+            if hasattr(resource_sharer, "DupFd") and isinstance(obj, resource_sharer.DupFd):
+                owner = resource_sharer._resource_sharer
+                if obj._id[0] == owner._address:
+                    # Keep cuda.core's native reducers. Before publishing the token,
+                    # move only this FD registration to the scope's own server.
+                    with owner._lock:
+                        send, close = owner._cache.pop(obj._id[1])
+                    try:
+                        obj._id = sharer.register(send, close)
+                    except BaseException:
+                        close()
+                        raise
+            return NotImplemented
+
+    def send(connection, obj):
+        with BytesIO() as data:
+            Pickler(data).dump(obj)
+            connection.send_bytes(data.getvalue())
+
+    try:
+        yield send
+    finally:
+        sharer.stop()
+
+
 def receive_with_timeout(connection, *, raw=False):
     """Receive a pipe message or fail when its timeout expires."""
     assert connection.poll(child_timeout_sec()), "peer process did not respond before the timeout"

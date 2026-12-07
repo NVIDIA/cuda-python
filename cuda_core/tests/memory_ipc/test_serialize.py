@@ -14,6 +14,7 @@ from helpers.child_processes import (
     child_exporter,
     child_timeout_sec,
     child_with_process,
+    ipc_send_scope,
     kill_subprocesses,
     receive_with_timeout,
 )
@@ -122,7 +123,7 @@ class TestObjectSerializationWithMR:
         stream = device.default_stream
 
         # Stop children before closing their shared buffers, including on failure.
-        with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
+        with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc, contextlib.ExitStack() as children:
             drain_on_exit(stack, stream)
             # Start the child process. Sending the memory resource registers it so
             # that buffers can be handled automatically.
@@ -134,14 +135,14 @@ class TestObjectSerializationWithMR:
 
             # Send a memory resource directly. This relies on the mr already
             # being passed when spawning the child.
-            parent.send(mr)
+            send_ipc(parent, mr)
             uuid = receive_with_timeout(parent)
             assert uuid == getattr(mr, "uuid", None)
 
             # Send a buffer.
             buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             stream.sync()
-            parent.send(buffer)
+            send_ipc(parent, buffer)
 
             # Wait for the child process.
             process.join(timeout=CHILD_TIMEOUT_SEC)
