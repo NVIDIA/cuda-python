@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=549de88f6c2d74280c5ea14ee0eadc4a4c6e1fb0ea580ad8cc476b8ed7d3d8fe
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8f8d56667736ca98d1eb7dd8e8b0c3a6b3fb988ab1418ebd80df99179a94e21e
 from typing import Any, Optional
 import cython
 import ctypes
@@ -35718,10 +35718,10 @@ def cuMipmappedArrayCreate(pMipmappedArrayDesc : Optional[CUDA_ARRAY3D_DESCRIPTO
         fail when attempting to bind a mipmap level of the CUDA mipmapped
         array to a surface reference.
 
-        - :py:obj:`~.CUDA_ARRAY3D_CUBEMAP` to enable creation of mipmapped
-          cubemaps. If this flag is set, `Width` must be equal to `Height`,
-          and `Depth` must be six. If the :py:obj:`~.CUDA_ARRAY3D_LAYERED`
-          flag is also set, then `Depth` must be a multiple of six.
+      - :py:obj:`~.CUDA_ARRAY3D_CUBEMAP` to enable creation of mipmapped
+        cubemaps. If this flag is set, `Width` must be equal to `Height`,
+        and `Depth` must be six. If the :py:obj:`~.CUDA_ARRAY3D_LAYERED`
+        flag is also set, then `Depth` must be a multiple of six.
 
       - :py:obj:`~.CUDA_ARRAY3D_TEXTURE_GATHER` to indicate that the CUDA
         mipmapped array will be used for texture gather. Texture gather can
@@ -53513,64 +53513,64 @@ def cuTensorMapEncodeTiled(tensorDataType not None : CUtensorMapDataType, tensor
         :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, `globalAddress`
         must be 32 byte aligned.
 
-    `globalDim` array, which specifies tensor size of each of the
-    `tensorRank` dimensions, must be non-zero and less than or equal to
-    2^32. Additionally, the following requirements need to be met for the
-    packed data types:
+    - `globalDim` array, which specifies tensor size of each of the
+      `tensorRank` dimensions, must be non-zero and less than or equal to
+      2^32. Additionally, the following requirements need to be met for the
+      packed data types:
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, globalDim[0] must
-      be a multiple of 128.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, globalDim[0]
+        must be a multiple of 128.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`\[0]
-      must be a multiple of 2.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`\[0]
+        must be a multiple of 2.
 
-    - Dimension for the packed data types must reflect the number of
-      individual U# values.
+      - Dimension for the packed data types must reflect the number of
+        individual U# values.
 
-    `globalStrides` array, which specifies tensor stride of each of the
-    lower `tensorRank` - 1 dimensions in bytes, must be a multiple of 16
-    and less than 2^40. Additionally, the following requirements need to be
-    met:
+    - `globalStrides` array, which specifies tensor stride of each of the
+      lower `tensorRank` - 1 dimensions in bytes, must be a multiple of 16
+      and less than 2^40. Additionally, the following requirements need to
+      be met:
 
-    - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_32B`, the
-      strides must be a multiple of 32.
+      - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_32B`, the
+        strides must be a multiple of 32.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, the strides must
-      be a multiple of 32. Each following dimension specified includes
-      previous dimension stride:
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, the strides must
+        be a multiple of 32. Each following dimension specified includes
+        previous dimension stride:
 
-    - **View CUDA Toolkit Documentation for a C++ code example**
+      - **View CUDA Toolkit Documentation for a C++ code example**
 
-    `boxDim` array, which specifies number of elements to be traversed
-    along each of the `tensorRank` dimensions, must be non-zero and less
-    than or equal to 256. Additionally, the following requirements need to
-    be met:
+    - `boxDim` array, which specifies number of elements to be traversed
+      along each of the `tensorRank` dimensions, must be non-zero and less
+      than or equal to 256. Additionally, the following requirements need
+      to be met:
 
-    - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE`, {
-      `boxDim`\[0] \* elementSizeInBytes( `tensorDataType` ) } must be a
-      multiple of 16 bytes.
+      - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE`, {
+        `boxDim`\[0] \* elementSizeInBytes( `tensorDataType` ) } must be a
+        multiple of 16 bytes.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, boxDim[0] must be
-      128.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, boxDim[0] must
+        be 128.
 
-    `elementStrides` array, which specifies the iteration step along each
-    of the `tensorRank` dimensions, must be non-zero and less than or equal
-    to 8. Note that when `interleave` is
-    :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE`, the first element of this
-    array is ignored since TMA doesn’t support the stride for dimension
-    zero. When all elements of `elementStrides` array is one, `boxDim`
-    specifies the number of elements to load. However, if the
-    `elementStrides`\[i] is not equal to one, then TMA loads ceil(
-    `boxDim`\[i] / `elementStrides`\[i]) number of elements along i-th
-    dimension. To load N elements along i-th dimension, `boxDim`\[i] must
-    be set to N \* `elementStrides`\[i].
+    - `elementStrides` array, which specifies the iteration step along each
+      of the `tensorRank` dimensions, must be non-zero and less than or
+      equal to 8. Note that when `interleave` is
+      :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE`, the first element of this
+      array is ignored since TMA doesn’t support the stride for dimension
+      zero. When all elements of `elementStrides` array is one, `boxDim`
+      specifies the number of elements to load. However, if the
+      `elementStrides`\[i] is not equal to one, then TMA loads ceil(
+      `boxDim`\[i] / `elementStrides`\[i]) number of elements along i-th
+      dimension. To load N elements along i-th dimension, `boxDim`\[i] must
+      be set to N \* `elementStrides`\[i].
 
     - `interleave` specifies the interleaved layout of type
       :py:obj:`~.CUtensorMapInterleave`, which is defined as:
@@ -54164,42 +54164,42 @@ def cuTensorMapEncodeIm2colWide(tensorDataType not None : CUtensorMapDataType, t
         :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, `globalAddress`
         must be 32 byte aligned.
 
-    `globalDim` array, which specifies tensor size of each of the
-    `tensorRank` dimensions, must be non-zero and less than or equal to
-    2^32. Additionally, the following requirements need to be met for the
-    packed data types:
+    - `globalDim` array, which specifies tensor size of each of the
+      `tensorRank` dimensions, must be non-zero and less than or equal to
+      2^32. Additionally, the following requirements need to be met for the
+      packed data types:
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, globalDim[0] must
-      be a multiple of 128.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, globalDim[0]
+        must be a multiple of 128.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`\[0]
-      must be a multiple of 2.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`\[0]
+        must be a multiple of 2.
 
-    - Dimension for the packed data types must reflect the number of
-      individual U# values.
+      - Dimension for the packed data types must reflect the number of
+        individual U# values.
 
-    `globalStrides` array, which specifies tensor stride of each of the
-    lower `tensorRank` - 1 dimensions in bytes, must be a multiple of 16
-    and less than 2^40. Additionally, the following requirements need to be
-    met:
+    - `globalStrides` array, which specifies tensor stride of each of the
+      lower `tensorRank` - 1 dimensions in bytes, must be a multiple of 16
+      and less than 2^40. Additionally, the following requirements need to
+      be met:
 
-    - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_32B`, the
-      strides must be a multiple of 32.
+      - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_32B`, the
+        strides must be a multiple of 32.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, the strides must
-      be a multiple of 32. Each following dimension specified includes
-      previous dimension stride:
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, the strides must
+        be a multiple of 32. Each following dimension specified includes
+        previous dimension stride:
 
-    - **View CUDA Toolkit Documentation for a C++ code example**
+      - **View CUDA Toolkit Documentation for a C++ code example**
 
-    `pixelBoxLowerCornerWidth` specifies the coordinate offset W of the
-    bounding box from left corner. The offset must be within range [-32768,
-    32767].
+    - `pixelBoxLowerCornerWidth` specifies the coordinate offset W of the
+      bounding box from left corner. The offset must be within range
+      [-32768, 32767].
 
     - `pixelBoxUpperCornerWidth` specifies the coordinate offset W of the
       bounding box from right corner. The offset must be within range

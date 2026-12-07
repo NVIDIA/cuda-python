@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=90f5b8252391830a41ddd5ba5912da790f75b46a0167a661027b5694310dece0
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=683e0027cacdfc047a89a628cb95358ea1ffb0b9e9b0e9ec77fc4de494213b63
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -33623,10 +33623,10 @@ cpdef intptr_t mipmapped_array_create(p_mipmapped_array_desc, unsigned int num_m
       individual mipmap levels of the CUDA mipmapped array. If this flag is not
       set, ``cuSurfRefSetArray`` will fail when attempting to bind a mipmap level
       of the CUDA mipmapped array to a surface reference.
-    - ``CUDA_ARRAY3D_CUBEMAP`` to enable creation of mipmapped cubemaps. If
-      this flag is set, ``Width`` must be equal to ``Height``, and ``Depth``
-      must be six. If the ``CUDA_ARRAY3D_LAYERED`` flag is also set, then
-      ``Depth`` must be a multiple of six.
+    - ``CUDA_ARRAY3D_CUBEMAP`` to enable creation of mipmapped cubemaps. If this
+      flag is set, ``Width`` must be equal to ``Height``, and ``Depth`` must be
+      six. If the ``CUDA_ARRAY3D_LAYERED`` flag is also set, then ``Depth`` must
+      be a multiple of six.
     - ``CUDA_ARRAY3D_TEXTURE_GATHER`` to indicate that the CUDA mipmapped array
       will be used for texture gather. Texture gather can only be performed on 2D
       CUDA mipmapped arrays.
@@ -42354,52 +42354,45 @@ cpdef object tensor_map_encode_tiled(int tensor_data_type, uint32_t tensor_rank,
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B`` or
       ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, ``global_address`` must be 32
       byte aligned.
-
-    ``global_dim`` array, which specifies tensor size of each of the
-    ``tensor_rank`` dimensions, must be non-zero and less than or equal to 2^32.
-    Additionally, the following requirements need to be met for the packed data
-    types:.
-
+    - ``global_dim`` array, which specifies tensor size of each of the
+      ``tensor_rank`` dimensions, must be non-zero and less than or equal to 2^32.
+      Additionally, the following requirements need to be met for the packed data
+      types:.
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B`` or
       ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, global_dim[0] must be a multiple
       of 128.
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B``,
       ``global_dim``\[0] must be a multiple of 2.
-    - Dimension for the packed data types must reflect the number of individual U#
-      values.
-
-    ``global_strides`` array, which specifies tensor stride of each of the lower
-    ``tensor_rank`` - 1 dimensions in bytes, must be a multiple of 16 and less than
-    2^40. Additionally, the following requirements need to be met:.
-
-    - When ``interleave`` is ``CU_TENSOR_MAP_INTERLEAVE_32B``, the strides must be
-      a multiple of 32.
+    - Dimension for the packed data types must reflect the number of individual
+      U# values.
+    - ``global_strides`` array, which specifies tensor stride of each of the lower
+      ``tensor_rank`` - 1 dimensions in bytes, must be a multiple of 16 and less
+      than 2^40. Additionally, the following requirements need to be met:.
+    - When ``interleave`` is ``CU_TENSOR_MAP_INTERLEAVE_32B``, the strides must
+      be a multiple of 32.
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B`` or
-      ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, the strides must be a multiple of
-      32. Each following dimension specified includes previous dimension stride:.
+      ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, the strides must be a multiple
+      of 32. Each following dimension specified includes previous dimension
+      stride:.
     - \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-
-    ``box_dim`` array, which specifies number of elements to be traversed along
-    each of the ``tensor_rank`` dimensions, must be non-zero and less than or equal
-    to 256. Additionally, the following requirements need to be met:.
-
+    - ``box_dim`` array, which specifies number of elements to be traversed along
+      each of the ``tensor_rank`` dimensions, must be non-zero and less than or
+      equal to 256. Additionally, the following requirements need to be met:.
     - When ``interleave`` is ``CU_TENSOR_MAP_INTERLEAVE_NONE``, { ``box_dim``\[0]
       \* elementSizeInBytes( ``tensor_data_type`` ) } must be a multiple of 16
       bytes.
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B`` or
       ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, box_dim[0] must be 128.
-
-    ``element_strides`` array, which specifies the iteration step along each of the
-    ``tensor_rank`` dimensions, must be non-zero and less than or equal to 8. Note
-    that when ``interleave`` is ``CU_TENSOR_MAP_INTERLEAVE_NONE``, the first
-    element of this array is ignored since TMA doesn’t support the stride for
-    dimension zero. When all elements of ``element_strides`` array is one,
-    ``box_dim`` specifies the number of elements to load. However, if the
-    ``element_strides``\[i] is not equal to one, then TMA loads ceil(
-    ``box_dim``\[i] / ``element_strides``\[i]) number of elements along i-th
-    dimension. To load N elements along i-th dimension, ``box_dim``\[i] must be set
-    to N \* ``element_strides``\[i].
-
+    - ``element_strides`` array, which specifies the iteration step along each of
+      the ``tensor_rank`` dimensions, must be non-zero and less than or equal to 8.
+      Note that when ``interleave`` is ``CU_TENSOR_MAP_INTERLEAVE_NONE``, the first
+      element of this array is ignored since TMA doesn’t support the stride for
+      dimension zero. When all elements of ``element_strides`` array is one,
+      ``box_dim`` specifies the number of elements to load. However, if the
+      ``element_strides``\[i] is not equal to one, then TMA loads ceil(
+      ``box_dim``\[i] / ``element_strides``\[i]) number of elements along i-th
+      dimension. To load N elements along i-th dimension, ``box_dim``\[i] must be
+      set to N \* ``element_strides``\[i].
     - ``interleave`` specifies the interleaved layout of type
       ``CUtensor_mapInterleave``, which is defined as:.
     - \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
@@ -42706,34 +42699,30 @@ cpdef object tensor_map_encode_im2col_wide(int tensor_data_type, uint32_t tensor
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B`` or
       ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, ``global_address`` must be 32
       byte aligned.
-
-    ``global_dim`` array, which specifies tensor size of each of the
-    ``tensor_rank`` dimensions, must be non-zero and less than or equal to 2^32.
-    Additionally, the following requirements need to be met for the packed data
-    types:.
-
+    - ``global_dim`` array, which specifies tensor size of each of the
+      ``tensor_rank`` dimensions, must be non-zero and less than or equal to 2^32.
+      Additionally, the following requirements need to be met for the packed data
+      types:.
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B`` or
       ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, global_dim[0] must be a multiple
       of 128.
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B``,
       ``global_dim``\[0] must be a multiple of 2.
-    - Dimension for the packed data types must reflect the number of individual U#
-      values.
-
-    ``global_strides`` array, which specifies tensor stride of each of the lower
-    ``tensor_rank`` - 1 dimensions in bytes, must be a multiple of 16 and less than
-    2^40. Additionally, the following requirements need to be met:.
-
-    - When ``interleave`` is ``CU_TENSOR_MAP_INTERLEAVE_32B``, the strides must be
-      a multiple of 32.
+    - Dimension for the packed data types must reflect the number of individual
+      U# values.
+    - ``global_strides`` array, which specifies tensor stride of each of the lower
+      ``tensor_rank`` - 1 dimensions in bytes, must be a multiple of 16 and less
+      than 2^40. Additionally, the following requirements need to be met:.
+    - When ``interleave`` is ``CU_TENSOR_MAP_INTERLEAVE_32B``, the strides must
+      be a multiple of 32.
     - When ``tensor_data_type`` is ``CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B`` or
-      ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, the strides must be a multiple of
-      32. Each following dimension specified includes previous dimension stride:.
+      ``CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B``, the strides must be a multiple
+      of 32. Each following dimension specified includes previous dimension
+      stride:.
     - \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-
-    ``pixel_box_lower_corner_width`` specifies the coordinate offset W of the
-    bounding box from left corner. The offset must be within range [-32768, 32767].
-
+    - ``pixel_box_lower_corner_width`` specifies the coordinate offset W of the
+      bounding box from left corner. The offset must be within range [-32768,
+      32767].
     - ``pixel_box_upper_corner_width`` specifies the coordinate offset W of the
       bounding box from right corner. The offset must be within range [-32768,
       32767].
