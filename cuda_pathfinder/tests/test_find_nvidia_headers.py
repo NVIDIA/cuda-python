@@ -461,3 +461,30 @@ def test_locate_ctk_headers_canary_probe_errors_are_not_masked(monkeypatch, mock
         locate_nvidia_header_directory("cudart")
     with pytest.raises(RuntimeError, match="canary probe failed"):
         find_nvidia_header_directory("cudart")
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_windows_include_subdirs_come_first_and_only_on_windows():
+    desc = HEADER_DESCRIPTORS["cccl"]
+    assert desc.include_subdirs_windows
+
+    assert header_descriptor_module.platform_include_subdirs(desc, LINUX) == desc.include_subdirs
+    assert (
+        header_descriptor_module.platform_include_subdirs(desc, WINDOWS_X64)
+        == desc.include_subdirs_windows + desc.include_subdirs
+    )
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_find_in_conda_uses_the_library_directory_on_windows(tmp_path, monkeypatch):
+    include_dir = tmp_path / "Library" / "include"
+    include_dir.mkdir(parents=True)
+    (include_dir / "cublas.h").touch()
+    monkeypatch.setenv("CONDA_PREFIX", str(tmp_path))
+
+    located = find_nvidia_headers_module.find_in_conda(HEADER_DESCRIPTORS["cublas"], WINDOWS_X64)
+
+    assert located is not None
+    assert located.abs_path == str(include_dir)
+    assert located.found_via == "conda"
+    assert find_nvidia_headers_module.find_in_conda(HEADER_DESCRIPTORS["cublas"], LINUX) is None
