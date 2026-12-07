@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=1097b04cda551c81823055c759ff94c1c25241e8bbe9dff5421ab150bb715d62
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d9b76a36f0d003c1ab26473814d482995d5a1f52b734adab978752ee3fb2ca12
 cimport cuda.bindings.cynvrtc as cynvrtc
 
 include "_lib/utils.pxd"
@@ -22,7 +22,7 @@ cdef class nvrtcProgram:
     cdef cynvrtc.nvrtcProgram* _pvt_ptr
 
 cdef class nvrtcBundledHeadersInfo:
-    """
+    r"""
     Structure containing information about bundled headers.
 
     Attributes

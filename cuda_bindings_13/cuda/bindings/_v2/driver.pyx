@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=efda4a75d69ea74394a7d34769bafc57c00c9508ee133b790d478625571512d1
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=90f5b8252391830a41ddd5ba5912da790f75b46a0167a661027b5694310dece0
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -43855,8 +43855,8 @@ cpdef logs_dump_to_memory(intptr_t iterator, intptr_t buffer, intptr_t size, uns
     out using this API. This API dumps driver logs from ``iterator`` into
     ``buffer`` up to the size specified in ``*size``. The driver will always null
     terminate the buffer but there will not be a null character between log
-    entries, only a newline \n. The driver will then return the actual number of
-    bytes written in ``*size``, excluding the null terminator. If there are no
+    entries, only a newline ``\\n``. The driver will then return the actual number
+    of bytes written in ``*size``, excluding the null terminator. If there are no
     messages to dump, ``*size`` will be set to 0 and the function will return
     ``CUDA_SUCCESS``. If the provided ``buffer`` is not large enough to hold any
     messages, ``*size`` will be set to 0 and the function will return

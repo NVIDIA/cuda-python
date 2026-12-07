@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b3b6c204bf4086f2ac6a36f4d08293d7c5d675e41e957ae542067f13e667ebae
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=67cf1eab6cc91b92735b0829298ad7a67db2469f20b4cd70c6bafbf1a0a99cf9
 cimport cuda.bindings.cydriver as cydriver
 
 include "_lib/utils.pxd"
@@ -517,7 +517,7 @@ cdef class CUlogsCallback:
     cdef cydriver.CUlogsCallback* _pvt_ptr
 
 cdef class CUuuid_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -535,7 +535,7 @@ cdef class CUuuid_st:
     cdef cydriver.CUuuid_st* _pvt_ptr
 
 cdef class CUmemFabricHandle_st:
-    """
+    r"""
     Fabric handle - An opaque handle representing a memory allocation
     that can be exported to processes in same or different nodes. For
     IPC between processes on different nodes they must be connected via
@@ -558,7 +558,7 @@ cdef class CUmemFabricHandle_st:
     cdef cydriver.CUmemFabricHandle_st* _pvt_ptr
 
 cdef class CUipcEventHandle_st:
-    """
+    r"""
     CUDA IPC event handle
 
     Methods
@@ -571,7 +571,7 @@ cdef class CUipcEventHandle_st:
     cdef cydriver.CUipcEventHandle_st* _pvt_ptr
 
 cdef class CUipcMemHandle_st:
-    """
+    r"""
     CUDA IPC mem handle
 
     Methods
@@ -584,7 +584,7 @@ cdef class CUipcMemHandle_st:
     cdef cydriver.CUipcMemHandle_st* _pvt_ptr
 
 cdef class CUstreamMemOpWaitValueParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -633,7 +633,7 @@ cdef class CUstreamMemOpWaitValueParams_st:
 
 
 cdef class CUstreamMemOpWriteValueParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -682,7 +682,7 @@ cdef class CUstreamMemOpWriteValueParams_st:
 
 
 cdef class CUstreamMemOpFlushRemoteWritesParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -703,7 +703,7 @@ cdef class CUstreamMemOpFlushRemoteWritesParams_st:
     cdef cydriver.CUstreamBatchMemOpParams_union* _pvt_ptr
 
 cdef class CUstreamMemOpMemoryBarrierParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -724,7 +724,7 @@ cdef class CUstreamMemOpMemoryBarrierParams_st:
     cdef cydriver.CUstreamBatchMemOpParams_union* _pvt_ptr
 
 cdef class CUstreamMemOpAtomicReductionParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -774,7 +774,7 @@ cdef class CUstreamMemOpAtomicReductionParams_st:
 
 
 cdef class CUstreamBatchMemOpParams_union:
-    """
+    r"""
     Per-operation parameters for cuStreamBatchMemOp
 
     Attributes
@@ -836,7 +836,7 @@ cdef class CUstreamBatchMemOpParams_union:
 
 
 cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v1_st:
-    """
+    r"""
     Batch memory operation node parameters  Used in the legacy
     cuGraphAddBatchMemOpNode api. New code should use cuGraphAddNode()
 
@@ -876,7 +876,7 @@ cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v1_st:
 
 
 cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v2_st:
-    """
+    r"""
     Batch memory operation node parameters
 
     Attributes
@@ -915,7 +915,7 @@ cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v2_st:
 
 
 cdef class anon_struct0:
-    """
+    r"""
     Attributes
     ----------
 
@@ -932,7 +932,7 @@ cdef class anon_struct0:
     cdef cydriver.CUasyncNotificationInfo_st* _pvt_ptr
 
 cdef class anon_union2:
-    """
+    r"""
     Attributes
     ----------
 
@@ -952,7 +952,7 @@ cdef class anon_union2:
 
 
 cdef class CUasyncNotificationInfo_st:
-    """
+    r"""
     Information passed to the user via the async notification callback
 
     Attributes
@@ -980,7 +980,7 @@ cdef class CUasyncNotificationInfo_st:
 
 
 cdef class CUdevprop_st:
-    """
+    r"""
     Legacy device properties
 
     Attributes
@@ -1036,7 +1036,7 @@ cdef class CUdevprop_st:
     cdef cydriver.CUdevprop_st* _pvt_ptr
 
 cdef class CUaccessPolicyWindow_st:
-    """
+    r"""
     Specifies an access policy for a window, a contiguous extent of
     memory beginning at base_ptr and ending at base_ptr + num_bytes.
     num_bytes is limited by
@@ -1087,7 +1087,7 @@ cdef class CUaccessPolicyWindow_st:
 
 
 cdef class CUDA_KERNEL_NODE_PARAMS_st:
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -1149,7 +1149,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_st:
 
 
 cdef class CUDA_KERNEL_NODE_PARAMS_v2_st:
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -1227,7 +1227,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_KERNEL_NODE_PARAMS_v3_st:
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -1305,7 +1305,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_v3_st:
 
 
 cdef class CUDA_MEMSET_NODE_PARAMS_st:
-    """
+    r"""
     Memset node parameters
 
     Attributes
@@ -1348,7 +1348,7 @@ cdef class CUDA_MEMSET_NODE_PARAMS_st:
 
 
 cdef class CUDA_MEMSET_NODE_PARAMS_v2_st:
-    """
+    r"""
     Memset node parameters
 
     Attributes
@@ -1398,7 +1398,7 @@ cdef class CUDA_MEMSET_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_HOST_NODE_PARAMS_st:
-    """
+    r"""
     Host node parameters
 
     Attributes
@@ -1428,7 +1428,7 @@ cdef class CUDA_HOST_NODE_PARAMS_st:
 
 
 cdef class CUDA_HOST_NODE_PARAMS_v2_st:
-    """
+    r"""
     Host node parameters
 
     Attributes
@@ -1476,7 +1476,7 @@ cdef class CUDA_HOST_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_CONDITIONAL_NODE_PARAMS:
-    """
+    r"""
     Conditional node parameters
 
     Attributes
@@ -1541,7 +1541,7 @@ cdef class CUDA_CONDITIONAL_NODE_PARAMS:
 
 
 cdef class CUgraphEdgeData_st:
-    """
+    r"""
     Optional annotation for edges in a CUDA graph. Note, all edges
     implicitly have annotations and default to a zero-initialized value
     if not specified. A zero-initialized struct indicates a standard
@@ -1587,7 +1587,7 @@ cdef class CUgraphEdgeData_st:
     cdef cydriver.CUgraphEdgeData_st* _pvt_ptr
 
 cdef class CUDA_GRAPH_INSTANTIATE_PARAMS_st:
-    """
+    r"""
     Graph instantiation parameters
 
     Attributes
@@ -1628,7 +1628,7 @@ cdef class CUDA_GRAPH_INSTANTIATE_PARAMS_st:
 
 
 cdef class CUlaunchMemSyncDomainMap_st:
-    """
+    r"""
     Memory Synchronization Domain map  See ::cudaLaunchMemSyncDomain.
     By default, kernels are launched in domain 0. Kernel launched with
     CU_LAUNCH_MEM_SYNC_DOMAIN_REMOTE will have a different domain ID.
@@ -1658,7 +1658,7 @@ cdef class CUlaunchMemSyncDomainMap_st:
     cdef cydriver.CUlaunchMemSyncDomainMap_st* _pvt_ptr
 
 cdef class anon_struct1:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1683,7 +1683,7 @@ cdef class anon_struct1:
     cdef cydriver.CUlaunchAttributeValue_union* _pvt_ptr
 
 cdef class anon_struct2:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1711,7 +1711,7 @@ cdef class anon_struct2:
 
 
 cdef class anon_struct3:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1735,7 +1735,7 @@ cdef class anon_struct3:
 
 
 cdef class anon_struct4:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1760,7 +1760,7 @@ cdef class anon_struct4:
     cdef cydriver.CUlaunchAttributeValue_union* _pvt_ptr
 
 cdef class anon_struct5:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1784,7 +1784,7 @@ cdef class anon_struct5:
 
 
 cdef class CUlaunchAttributeValue_union:
-    """
+    r"""
     Launch attributes union; used as value field of CUlaunchAttribute
 
     Attributes
@@ -1936,7 +1936,7 @@ cdef class CUlaunchAttributeValue_union:
 
 
 cdef class CUlaunchAttribute_st:
-    """
+    r"""
     Launch attribute
 
     Attributes
@@ -1963,7 +1963,7 @@ cdef class CUlaunchAttribute_st:
 
 
 cdef class CUlaunchConfig_st:
-    """
+    r"""
     CUDA extensible launch configuration
 
     Attributes
@@ -2026,7 +2026,7 @@ cdef class CUlaunchConfig_st:
 
 
 cdef class CUexecAffinitySmCount_st:
-    """
+    r"""
     Value for CU_EXEC_AFFINITY_TYPE_SM_COUNT
 
     Attributes
@@ -2046,7 +2046,7 @@ cdef class CUexecAffinitySmCount_st:
     cdef cydriver.CUexecAffinitySmCount_st* _pvt_ptr
 
 cdef class anon_union4:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2066,7 +2066,7 @@ cdef class anon_union4:
 
 
 cdef class CUexecAffinityParam_st:
-    """
+    r"""
     Execution Affinity Parameters
 
     Attributes
@@ -2093,7 +2093,7 @@ cdef class CUexecAffinityParam_st:
 
 
 cdef class CUctxCigParam_st:
-    """
+    r"""
     CIG Context Create Params
 
     Attributes
@@ -2121,7 +2121,7 @@ cdef class CUctxCigParam_st:
 
 
 cdef class CUctxCreateParams_st:
-    """
+    r"""
     Params for creating CUDA context. Both execAffinityParams and
     cigParams cannot be non-NULL at the same time. If both are NULL,
     the context will be created as a regular CUDA context.
@@ -2164,7 +2164,7 @@ cdef class CUctxCreateParams_st:
 
 
 cdef class CUstreamCigParam_st:
-    """
+    r"""
     CIG Stream Capture Params
 
     Attributes
@@ -2192,7 +2192,7 @@ cdef class CUstreamCigParam_st:
 
 
 cdef class CUstreamCigCaptureParams_st:
-    """
+    r"""
     Params for capturing CUDA stream to CIG streamCigParams must be
     non-NULL.
 
@@ -2218,7 +2218,7 @@ cdef class CUstreamCigCaptureParams_st:
 
 
 cdef class CUlibraryHostUniversalFunctionAndDataTable_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2254,7 +2254,7 @@ cdef class CUlibraryHostUniversalFunctionAndDataTable_st:
 
 
 cdef class CUDA_MEMCPY2D_st:
-    """
+    r"""
     2D memory copy parameters
 
     Attributes
@@ -2352,7 +2352,7 @@ cdef class CUDA_MEMCPY2D_st:
 
 
 cdef class CUDA_MEMCPY3D_st:
-    """
+    r"""
     3D memory copy parameters
 
     Attributes
@@ -2479,7 +2479,7 @@ cdef class CUDA_MEMCPY3D_st:
 
 
 cdef class CUDA_MEMCPY3D_PEER_st:
-    """
+    r"""
     3D memory cross-context copy parameters
 
     Attributes
@@ -2621,7 +2621,7 @@ cdef class CUDA_MEMCPY3D_PEER_st:
 
 
 cdef class CUDA_MEMCPY_NODE_PARAMS_st:
-    """
+    r"""
     Memcpy node parameters
 
     Attributes
@@ -2655,7 +2655,7 @@ cdef class CUDA_MEMCPY_NODE_PARAMS_st:
 
 
 cdef class CUDA_ARRAY_DESCRIPTOR_st:
-    """
+    r"""
     Array descriptor
 
     Attributes
@@ -2687,7 +2687,7 @@ cdef class CUDA_ARRAY_DESCRIPTOR_st:
     cdef cydriver.CUDA_ARRAY_DESCRIPTOR_st* _pvt_ptr
 
 cdef class CUDA_ARRAY3D_DESCRIPTOR_st:
-    """
+    r"""
     3D array descriptor
 
     Attributes
@@ -2727,7 +2727,7 @@ cdef class CUDA_ARRAY3D_DESCRIPTOR_st:
     cdef cydriver.CUDA_ARRAY3D_DESCRIPTOR_st* _pvt_ptr
 
 cdef class anon_struct6:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2752,7 +2752,7 @@ cdef class anon_struct6:
     cdef cydriver.CUDA_ARRAY_SPARSE_PROPERTIES_st* _pvt_ptr
 
 cdef class CUDA_ARRAY_SPARSE_PROPERTIES_st:
-    """
+    r"""
     CUDA array sparse properties
 
     Attributes
@@ -2788,7 +2788,7 @@ cdef class CUDA_ARRAY_SPARSE_PROPERTIES_st:
 
 
 cdef class CUDA_ARRAY_MEMORY_REQUIREMENTS_st:
-    """
+    r"""
     CUDA array memory requirements
 
     Attributes
@@ -2812,7 +2812,7 @@ cdef class CUDA_ARRAY_MEMORY_REQUIREMENTS_st:
     cdef cydriver.CUDA_ARRAY_MEMORY_REQUIREMENTS_st* _pvt_ptr
 
 cdef class anon_struct7:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2832,7 +2832,7 @@ cdef class anon_struct7:
 
 
 cdef class anon_struct8:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2852,7 +2852,7 @@ cdef class anon_struct8:
 
 
 cdef class anon_struct9:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2884,7 +2884,7 @@ cdef class anon_struct9:
 
 
 cdef class anon_struct10:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2924,7 +2924,7 @@ cdef class anon_struct10:
 
 
 cdef class anon_struct11:
-    """
+    r"""
     Methods
     -------
     getPtr()
@@ -2934,7 +2934,7 @@ cdef class anon_struct11:
     cdef cydriver.CUDA_RESOURCE_DESC_st* _pvt_ptr
 
 cdef class anon_union5:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2975,7 +2975,7 @@ cdef class anon_union5:
 
 
 cdef class CUDA_RESOURCE_DESC_st:
-    """
+    r"""
     CUDA Resource descriptor
 
     Attributes
@@ -3006,7 +3006,7 @@ cdef class CUDA_RESOURCE_DESC_st:
 
 
 cdef class CUDA_TEXTURE_DESC_st:
-    """
+    r"""
     Texture descriptor
 
     Attributes
@@ -3058,7 +3058,7 @@ cdef class CUDA_TEXTURE_DESC_st:
     cdef cydriver.CUDA_TEXTURE_DESC_st* _pvt_ptr
 
 cdef class CUDA_RESOURCE_VIEW_DESC_st:
-    """
+    r"""
     Resource view descriptor
 
     Attributes
@@ -3106,7 +3106,7 @@ cdef class CUDA_RESOURCE_VIEW_DESC_st:
     cdef cydriver.CUDA_RESOURCE_VIEW_DESC_st* _pvt_ptr
 
 cdef class CUtensorMap_st:
-    """
+    r"""
     Tensor map descriptor. Requires compiler support for aligning to
     128 bytes.
 
@@ -3127,7 +3127,7 @@ cdef class CUtensorMap_st:
     cdef cydriver.CUtensorMap_st* _pvt_ptr
 
 cdef class CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_st:
-    """
+    r"""
     GPU Direct v3 tokens
 
     Attributes
@@ -3151,7 +3151,7 @@ cdef class CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_st:
     cdef cydriver.CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_st* _pvt_ptr
 
 cdef class CUDA_LAUNCH_PARAMS_st:
-    """
+    r"""
     Kernel launch parameters
 
     Attributes
@@ -3216,7 +3216,7 @@ cdef class CUDA_LAUNCH_PARAMS_st:
 
 
 cdef class anon_struct12:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3243,7 +3243,7 @@ cdef class anon_struct12:
 
 
 cdef class anon_union6:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3274,7 +3274,7 @@ cdef class anon_union6:
 
 
 cdef class CUDA_EXTERNAL_MEMORY_HANDLE_DESC_st:
-    """
+    r"""
     External memory handle descriptor
 
     Attributes
@@ -3309,7 +3309,7 @@ cdef class CUDA_EXTERNAL_MEMORY_HANDLE_DESC_st:
 
 
 cdef class CUDA_EXTERNAL_MEMORY_BUFFER_DESC_st:
-    """
+    r"""
     External memory buffer descriptor
 
     Attributes
@@ -3337,7 +3337,7 @@ cdef class CUDA_EXTERNAL_MEMORY_BUFFER_DESC_st:
     cdef cydriver.CUDA_EXTERNAL_MEMORY_BUFFER_DESC_st* _pvt_ptr
 
 cdef class CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_st:
-    """
+    r"""
     External memory mipmap descriptor
 
     Attributes
@@ -3369,7 +3369,7 @@ cdef class CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_st:
 
 
 cdef class anon_struct13:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3396,7 +3396,7 @@ cdef class anon_struct13:
 
 
 cdef class anon_union7:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3427,7 +3427,7 @@ cdef class anon_union7:
 
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_st:
-    """
+    r"""
     External semaphore handle descriptor
 
     Attributes
@@ -3458,7 +3458,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_st:
 
 
 cdef class anon_struct14:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3475,7 +3475,7 @@ cdef class anon_struct14:
     cdef cydriver.CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_st* _pvt_ptr
 
 cdef class anon_union8:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3495,7 +3495,7 @@ cdef class anon_union8:
 
 
 cdef class anon_struct15:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3512,7 +3512,7 @@ cdef class anon_struct15:
     cdef cydriver.CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_st* _pvt_ptr
 
 cdef class anon_struct16:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3546,7 +3546,7 @@ cdef class anon_struct16:
 
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_st:
-    """
+    r"""
     External semaphore signal parameters
 
     Attributes
@@ -3580,7 +3580,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_st:
 
 
 cdef class anon_struct17:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3597,7 +3597,7 @@ cdef class anon_struct17:
     cdef cydriver.CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_st* _pvt_ptr
 
 cdef class anon_union9:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3617,7 +3617,7 @@ cdef class anon_union9:
 
 
 cdef class anon_struct18:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3638,7 +3638,7 @@ cdef class anon_struct18:
     cdef cydriver.CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_st* _pvt_ptr
 
 cdef class anon_struct19:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3672,7 +3672,7 @@ cdef class anon_struct19:
 
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_st:
-    """
+    r"""
     External semaphore wait parameters
 
     Attributes
@@ -3706,7 +3706,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_st:
 
 
 cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_st:
-    """
+    r"""
     Semaphore signal node parameters
 
     Attributes
@@ -3743,7 +3743,7 @@ cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_st:
 
 
 cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2_st:
-    """
+    r"""
     Semaphore signal node parameters
 
     Attributes
@@ -3794,7 +3794,7 @@ cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_st:
-    """
+    r"""
     Semaphore wait node parameters
 
     Attributes
@@ -3831,7 +3831,7 @@ cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_st:
 
 
 cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2_st:
-    """
+    r"""
     Semaphore wait node parameters
 
     Attributes
@@ -3882,7 +3882,7 @@ cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2_st:
 
 
 cdef class anon_union12:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3909,7 +3909,7 @@ cdef class anon_union12:
 
 
 cdef class anon_struct20:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3954,7 +3954,7 @@ cdef class anon_struct20:
     cdef cydriver.CUarrayMapInfo_st* _pvt_ptr
 
 cdef class anon_struct21:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3979,7 +3979,7 @@ cdef class anon_struct21:
     cdef cydriver.CUarrayMapInfo_st* _pvt_ptr
 
 cdef class anon_union13:
-    """
+    r"""
     Attributes
     ----------
 
@@ -4006,7 +4006,7 @@ cdef class anon_union13:
 
 
 cdef class anon_union14:
-    """
+    r"""
     Attributes
     ----------
 
@@ -4026,7 +4026,7 @@ cdef class anon_union14:
 
 
 cdef class CUarrayMapInfo_st:
-    """
+    r"""
     Specifies the CUDA array or CUDA mipmapped array memory mapping
     information
 
@@ -4092,7 +4092,7 @@ cdef class CUarrayMapInfo_st:
 
 
 cdef class anon_struct22:
-    """
+    r"""
     Attributes
     ----------
 
@@ -4113,7 +4113,7 @@ cdef class anon_struct22:
     cdef cydriver.CUmemLocation_st* _pvt_ptr
 
 cdef class CUmemLocation_st:
-    """
+    r"""
     Specifies a memory location.
 
     Attributes
@@ -4147,7 +4147,7 @@ cdef class CUmemLocation_st:
 
 
 cdef class anon_struct23:
-    """
+    r"""
     Attributes
     ----------
 
@@ -4172,7 +4172,7 @@ cdef class anon_struct23:
     cdef cydriver.CUmemAllocationProp_st* _pvt_ptr
 
 cdef class CUmemAllocationProp_st:
-    """
+    r"""
     Specifies the allocation properties for a allocation.
 
     Attributes
@@ -4221,7 +4221,7 @@ cdef class CUmemAllocationProp_st:
 
 
 cdef class CUmulticastObjectProp_st:
-    """
+    r"""
     Specifies the properties for a multicast object.
 
     Attributes
@@ -4256,7 +4256,7 @@ cdef class CUmulticastObjectProp_st:
     cdef cydriver.CUmulticastObjectProp_st* _pvt_ptr
 
 cdef class CUmemAccessDesc_st:
-    """
+    r"""
     Memory access descriptor
 
     Attributes
@@ -4283,7 +4283,7 @@ cdef class CUmemAccessDesc_st:
 
 
 cdef class CUgraphExecUpdateResultInfo_st:
-    """
+    r"""
     Result information returned by cuGraphExecUpdate
 
     Attributes
@@ -4320,7 +4320,7 @@ cdef class CUgraphExecUpdateResultInfo_st:
 
 
 cdef class CUmemPoolProps_st:
-    """
+    r"""
     Specifies the properties of allocations made from the pool.
 
     Attributes
@@ -4390,7 +4390,7 @@ cdef class CUmemPoolProps_st:
 
 
 cdef class CUmemPoolPtrExportData_st:
-    """
+    r"""
     Opaque data for exporting a pool allocation
 
     Methods
@@ -4403,7 +4403,7 @@ cdef class CUmemPoolPtrExportData_st:
     cdef cydriver.CUmemPoolPtrExportData_st* _pvt_ptr
 
 cdef class CUmemcpyAttributes_st:
-    """
+    r"""
     Attributes specific to copies within a batch. For more details on
     usage see cuMemcpyBatchAsync.
 
@@ -4445,7 +4445,7 @@ cdef class CUmemcpyAttributes_st:
 
 
 cdef class CUoffset3D_st:
-    """
+    r"""
     Struct representing a 3D offset
 
     Attributes
@@ -4473,7 +4473,7 @@ cdef class CUoffset3D_st:
     cdef cydriver.CUoffset3D_st* _pvt_ptr
 
 cdef class CUextent3D_st:
-    """
+    r"""
     Struct representing width/height/depth of a CUarray in elements
 
     Attributes
@@ -4501,7 +4501,7 @@ cdef class CUextent3D_st:
     cdef cydriver.CUextent3D_st* _pvt_ptr
 
 cdef class anon_struct24:
-    """
+    r"""
     Attributes
     ----------
 
@@ -4536,7 +4536,7 @@ cdef class anon_struct24:
 
 
 cdef class anon_struct25:
-    """
+    r"""
     Attributes
     ----------
 
@@ -4563,7 +4563,7 @@ cdef class anon_struct25:
 
 
 cdef class anon_union16:
-    """
+    r"""
     Attributes
     ----------
 
@@ -4590,7 +4590,7 @@ cdef class anon_union16:
 
 
 cdef class CUmemcpy3DOperand_st:
-    """
+    r"""
     Struct representing an operand for copy with cuMemcpy3DBatchAsync
 
     Attributes
@@ -4617,7 +4617,7 @@ cdef class CUmemcpy3DOperand_st:
 
 
 cdef class CUDA_MEMCPY3D_BATCH_OP_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -4661,7 +4661,7 @@ cdef class CUDA_MEMCPY3D_BATCH_OP_st:
 
 
 cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v1_st:
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -4711,7 +4711,7 @@ cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v1_st:
 
 
 cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v2_st:
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -4761,7 +4761,7 @@ cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_MEM_FREE_NODE_PARAMS_st:
-    """
+    r"""
     Memory free node parameters
 
     Attributes
@@ -4784,7 +4784,7 @@ cdef class CUDA_MEM_FREE_NODE_PARAMS_st:
 
 
 cdef class CUDA_CHILD_GRAPH_NODE_PARAMS_st:
-    """
+    r"""
     Child graph node parameters
 
     Attributes
@@ -4815,7 +4815,7 @@ cdef class CUDA_CHILD_GRAPH_NODE_PARAMS_st:
 
 
 cdef class CUDA_EVENT_RECORD_NODE_PARAMS_st:
-    """
+    r"""
     Event record node parameters
 
     Attributes
@@ -4852,7 +4852,7 @@ cdef class CUDA_EVENT_RECORD_NODE_PARAMS_st:
 
 
 cdef class CUDA_EVENT_WAIT_NODE_PARAMS_st:
-    """
+    r"""
     Event wait node parameters
 
     Attributes
@@ -4875,7 +4875,7 @@ cdef class CUDA_EVENT_WAIT_NODE_PARAMS_st:
 
 
 cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS_V1_st:
-    """
+    r"""
     CUDA Batch Memcpy Node Parameters
 
     Attributes
@@ -4962,7 +4962,7 @@ cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS_V1_st:
 
 
 cdef class CUDA_FABRIC_COPY_BATCH_OP_st:
-    """
+    r"""
     Struct representing a single copy operation for use with
     cuFabricCpyBatchAsync
 
@@ -5001,7 +5001,7 @@ cdef class CUDA_FABRIC_COPY_BATCH_OP_st:
 
 
 cdef class CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st:
-    """
+    r"""
     CUDA fabric copy batch node parameters  The application must keep
     every logical endpoint ID referenced by `opList` valid and bound
     for as long as a graph or executable graph may use the node. Fabric
@@ -5056,7 +5056,7 @@ cdef class CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st:
 
 
 cdef class CUgraphNodeParams_st:
-    """
+    r"""
     Graph node parameters. See cuGraphAddNode.
 
     Attributes
@@ -5185,7 +5185,7 @@ cdef class CUgraphNodeParams_st:
 
 
 cdef class CUcheckpointCustomStoragePerDeviceData_st:
-    """
+    r"""
     Per-GPU data for zero-copy mapped device memory used with CUDA
     checkpoint/restore on custom storage
 
@@ -5221,7 +5221,7 @@ cdef class CUcheckpointCustomStoragePerDeviceData_st:
 
 
 cdef class CUcheckpointCustomStorageInfo_st:
-    """
+    r"""
     Output from CUDA custom storage checkpoint/restore: per-GPU device
     pointers and a handle to complete the operation
 
@@ -5258,7 +5258,7 @@ cdef class CUcheckpointCustomStorageInfo_st:
 
 
 cdef class CUcheckpointLockArgs_st:
-    """
+    r"""
     CUDA checkpoint optional lock arguments
 
     Attributes
@@ -5279,7 +5279,7 @@ cdef class CUcheckpointLockArgs_st:
     cdef cydriver.CUcheckpointLockArgs_st* _pvt_ptr
 
 cdef class CUcheckpointCheckpointArgs_st:
-    """
+    r"""
     CUDA checkpoint optional checkpoint arguments
 
     Attributes
@@ -5300,7 +5300,7 @@ cdef class CUcheckpointCheckpointArgs_st:
     cdef cydriver.CUcheckpointCheckpointArgs_st* _pvt_ptr
 
 cdef class CUcheckpointGpuPair_st:
-    """
+    r"""
     CUDA checkpoint GPU UUID pairs for device remapping during restore
 
     Attributes
@@ -5330,7 +5330,7 @@ cdef class CUcheckpointGpuPair_st:
 
 
 cdef class CUcheckpointRestoreArgs_st:
-    """
+    r"""
     CUDA checkpoint optional restore arguments
 
     Attributes
@@ -5363,7 +5363,7 @@ cdef class CUcheckpointRestoreArgs_st:
 
 
 cdef class CUcheckpointUnlockArgs_st:
-    """
+    r"""
     CUDA checkpoint optional unlock arguments
 
     Methods
@@ -5376,7 +5376,7 @@ cdef class CUcheckpointUnlockArgs_st:
     cdef cydriver.CUcheckpointUnlockArgs_st* _pvt_ptr
 
 cdef class CUmemDecompressParams_st:
-    """
+    r"""
     Structure describing the parameters that compose a single
     decompression operation.
 
@@ -5436,7 +5436,7 @@ cdef class CUmemDecompressParams_st:
 
 
 cdef class CUcliqueInfo_st:
-    """
+    r"""
     Fabric clique information
 
     Attributes
@@ -5460,7 +5460,7 @@ cdef class CUcliqueInfo_st:
     cdef cydriver.CUcliqueInfo_st* _pvt_ptr
 
 cdef class CUlogicalEndpointFabricHandle_st:
-    """
+    r"""
     Fabric handle for a logical endpoint
 
     Attributes
@@ -5480,7 +5480,7 @@ cdef class CUlogicalEndpointFabricHandle_st:
     cdef cydriver.CUlogicalEndpointFabricHandle_st* _pvt_ptr
 
 cdef class anon_struct26:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5500,7 +5500,7 @@ cdef class anon_struct26:
 
 
 cdef class anon_struct27:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5517,7 +5517,7 @@ cdef class anon_struct27:
     cdef cydriver.CUlogicalEndpointProp_struct* _pvt_ptr
 
 cdef class CUlogicalEndpointProp_struct:
-    """
+    r"""
     Properties of a logical endpoint construction
 
     Attributes
@@ -5564,7 +5564,7 @@ cdef class CUlogicalEndpointProp_struct:
 
 
 cdef class anon_struct28:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5591,7 +5591,7 @@ cdef class anon_struct28:
 
 
 cdef class anon_struct29:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5618,7 +5618,7 @@ cdef class anon_struct29:
 
 
 cdef class anon_union22:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5645,7 +5645,7 @@ cdef class anon_union22:
 
 
 cdef class CUfabricCpyOperand_st:
-    """
+    r"""
     Struct representing an operand for copy with cuFabricCpyBatchAsync
 
     Attributes
@@ -5672,7 +5672,7 @@ cdef class CUfabricCpyOperand_st:
 
 
 cdef class CUdevSmResource_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5714,7 +5714,7 @@ cdef class CUdevSmResource_st:
     cdef cydriver.CUdevSmResource_st* _pvt_ptr
 
 cdef class CUdevWorkqueueConfigResource_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5743,7 +5743,7 @@ cdef class CUdevWorkqueueConfigResource_st:
 
 
 cdef class CUdevWorkqueueResource_st:
-    """
+    r"""
     Methods
     -------
     getPtr()
@@ -5754,7 +5754,7 @@ cdef class CUdevWorkqueueResource_st:
     cdef cydriver.CUdevWorkqueueResource_st* _pvt_ptr
 
 cdef class CU_DEV_SM_RESOURCE_GROUP_PARAMS_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5792,7 +5792,7 @@ cdef class CU_DEV_SM_RESOURCE_GROUP_PARAMS_st:
     cdef cydriver.CU_DEV_SM_RESOURCE_GROUP_PARAMS_st* _pvt_ptr
 
 cdef class CUdevResource_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5849,7 +5849,7 @@ cdef class CUdevResource_st:
 
 
 cdef class anon_union24:
-    """
+    r"""
     Attributes
     ----------
 
@@ -5870,10 +5870,10 @@ cdef class anon_union24:
     cdef cydriver.CUeglFrame_st* _pvt_ptr
 
 cdef class CUeglFrame_st:
-    """
+    r"""
     CUDA EGLFrame structure Descriptor - structure defining one frame
     of EGL.  Each frame may contain one or more planes depending on
-    whether the surface * is Multiplanar or not.
+    whether the surface \* is Multiplanar or not.
 
     Attributes
     ----------
@@ -5999,7 +5999,7 @@ cdef class CUgraphConditionalHandle:
     cdef cydriver.CUgraphConditionalHandle* _pvt_ptr
 
 cdef class CUuuid(CUuuid_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -6015,7 +6015,7 @@ cdef class CUuuid(CUuuid_st):
     pass
 
 cdef class CUmemFabricHandle_v1(CUmemFabricHandle_st):
-    """
+    r"""
     Fabric handle - An opaque handle representing a memory allocation
     that can be exported to processes in same or different nodes. For
     IPC between processes on different nodes they must be connected via
@@ -6036,7 +6036,7 @@ cdef class CUmemFabricHandle_v1(CUmemFabricHandle_st):
     pass
 
 cdef class CUmemFabricHandle(CUmemFabricHandle_v1):
-    """
+    r"""
     Fabric handle - An opaque handle representing a memory allocation
     that can be exported to processes in same or different nodes. For
     IPC between processes on different nodes they must be connected via
@@ -6057,7 +6057,7 @@ cdef class CUmemFabricHandle(CUmemFabricHandle_v1):
     pass
 
 cdef class CUipcEventHandle_v1(CUipcEventHandle_st):
-    """
+    r"""
     CUDA IPC event handle
 
     Methods
@@ -6068,7 +6068,7 @@ cdef class CUipcEventHandle_v1(CUipcEventHandle_st):
     pass
 
 cdef class CUipcEventHandle(CUipcEventHandle_v1):
-    """
+    r"""
     CUDA IPC event handle
 
     Methods
@@ -6079,7 +6079,7 @@ cdef class CUipcEventHandle(CUipcEventHandle_v1):
     pass
 
 cdef class CUipcMemHandle_v1(CUipcMemHandle_st):
-    """
+    r"""
     CUDA IPC mem handle
 
     Methods
@@ -6090,7 +6090,7 @@ cdef class CUipcMemHandle_v1(CUipcMemHandle_st):
     pass
 
 cdef class CUipcMemHandle(CUipcMemHandle_v1):
-    """
+    r"""
     CUDA IPC mem handle
 
     Methods
@@ -6101,7 +6101,7 @@ cdef class CUipcMemHandle(CUipcMemHandle_v1):
     pass
 
 cdef class CUstreamBatchMemOpParams_v1(CUstreamBatchMemOpParams_union):
-    """
+    r"""
     Per-operation parameters for cuStreamBatchMemOp
 
     Attributes
@@ -6146,7 +6146,7 @@ cdef class CUstreamBatchMemOpParams_v1(CUstreamBatchMemOpParams_union):
     pass
 
 cdef class CUstreamBatchMemOpParams(CUstreamBatchMemOpParams_v1):
-    """
+    r"""
     Per-operation parameters for cuStreamBatchMemOp
 
     Attributes
@@ -6191,7 +6191,7 @@ cdef class CUstreamBatchMemOpParams(CUstreamBatchMemOpParams_v1):
     pass
 
 cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v1(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1_st):
-    """
+    r"""
     Batch memory operation node parameters  Used in the legacy
     cuGraphAddBatchMemOpNode api. New code should use cuGraphAddNode()
 
@@ -6222,7 +6222,7 @@ cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v1(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1_st)
     pass
 
 cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1):
-    """
+    r"""
     Batch memory operation node parameters  Used in the legacy
     cuGraphAddBatchMemOpNode api. New code should use cuGraphAddNode()
 
@@ -6253,7 +6253,7 @@ cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1):
     pass
 
 cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v2(CUDA_BATCH_MEM_OP_NODE_PARAMS_v2_st):
-    """
+    r"""
     Batch memory operation node parameters
 
     Attributes
@@ -6283,7 +6283,7 @@ cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v2(CUDA_BATCH_MEM_OP_NODE_PARAMS_v2_st)
     pass
 
 cdef class CUasyncNotificationInfo(CUasyncNotificationInfo_st):
-    """
+    r"""
     Information passed to the user via the async notification callback
 
     Attributes
@@ -6306,7 +6306,7 @@ cdef class CUasyncNotificationInfo(CUasyncNotificationInfo_st):
     pass
 
 cdef class CUdevprop_v1(CUdevprop_st):
-    """
+    r"""
     Legacy device properties
 
     Attributes
@@ -6360,7 +6360,7 @@ cdef class CUdevprop_v1(CUdevprop_st):
     pass
 
 cdef class CUdevprop(CUdevprop_v1):
-    """
+    r"""
     Legacy device properties
 
     Attributes
@@ -6414,7 +6414,7 @@ cdef class CUdevprop(CUdevprop_v1):
     pass
 
 cdef class CUaccessPolicyWindow_v1(CUaccessPolicyWindow_st):
-    """
+    r"""
     Specifies an access policy for a window, a contiguous extent of
     memory beginning at base_ptr and ending at base_ptr + num_bytes.
     num_bytes is limited by
@@ -6460,7 +6460,7 @@ cdef class CUaccessPolicyWindow_v1(CUaccessPolicyWindow_st):
     pass
 
 cdef class CUaccessPolicyWindow(CUaccessPolicyWindow_v1):
-    """
+    r"""
     Specifies an access policy for a window, a contiguous extent of
     memory beginning at base_ptr and ending at base_ptr + num_bytes.
     num_bytes is limited by
@@ -6506,7 +6506,7 @@ cdef class CUaccessPolicyWindow(CUaccessPolicyWindow_v1):
     pass
 
 cdef class CUDA_KERNEL_NODE_PARAMS_v1(CUDA_KERNEL_NODE_PARAMS_st):
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -6560,7 +6560,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_v1(CUDA_KERNEL_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_KERNEL_NODE_PARAMS_v2(CUDA_KERNEL_NODE_PARAMS_v2_st):
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -6624,7 +6624,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_v2(CUDA_KERNEL_NODE_PARAMS_v2_st):
     pass
 
 cdef class CUDA_KERNEL_NODE_PARAMS(CUDA_KERNEL_NODE_PARAMS_v2):
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -6688,7 +6688,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS(CUDA_KERNEL_NODE_PARAMS_v2):
     pass
 
 cdef class CUDA_KERNEL_NODE_PARAMS_v3(CUDA_KERNEL_NODE_PARAMS_v3_st):
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -6752,7 +6752,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_v3(CUDA_KERNEL_NODE_PARAMS_v3_st):
     pass
 
 cdef class CUDA_MEMSET_NODE_PARAMS_v1(CUDA_MEMSET_NODE_PARAMS_st):
-    """
+    r"""
     Memset node parameters
 
     Attributes
@@ -6790,7 +6790,7 @@ cdef class CUDA_MEMSET_NODE_PARAMS_v1(CUDA_MEMSET_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_MEMSET_NODE_PARAMS(CUDA_MEMSET_NODE_PARAMS_v1):
-    """
+    r"""
     Memset node parameters
 
     Attributes
@@ -6828,7 +6828,7 @@ cdef class CUDA_MEMSET_NODE_PARAMS(CUDA_MEMSET_NODE_PARAMS_v1):
     pass
 
 cdef class CUDA_MEMSET_NODE_PARAMS_v2(CUDA_MEMSET_NODE_PARAMS_v2_st):
-    """
+    r"""
     Memset node parameters
 
     Attributes
@@ -6870,7 +6870,7 @@ cdef class CUDA_MEMSET_NODE_PARAMS_v2(CUDA_MEMSET_NODE_PARAMS_v2_st):
     pass
 
 cdef class CUDA_HOST_NODE_PARAMS_v1(CUDA_HOST_NODE_PARAMS_st):
-    """
+    r"""
     Host node parameters
 
     Attributes
@@ -6892,7 +6892,7 @@ cdef class CUDA_HOST_NODE_PARAMS_v1(CUDA_HOST_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_HOST_NODE_PARAMS(CUDA_HOST_NODE_PARAMS_v1):
-    """
+    r"""
     Host node parameters
 
     Attributes
@@ -6914,7 +6914,7 @@ cdef class CUDA_HOST_NODE_PARAMS(CUDA_HOST_NODE_PARAMS_v1):
     pass
 
 cdef class CUDA_HOST_NODE_PARAMS_v2(CUDA_HOST_NODE_PARAMS_v2_st):
-    """
+    r"""
     Host node parameters
 
     Attributes
@@ -6948,7 +6948,7 @@ cdef class CUDA_HOST_NODE_PARAMS_v2(CUDA_HOST_NODE_PARAMS_v2_st):
     pass
 
 cdef class CUgraphEdgeData(CUgraphEdgeData_st):
-    """
+    r"""
     Optional annotation for edges in a CUDA graph. Note, all edges
     implicitly have annotations and default to a zero-initialized value
     if not specified. A zero-initialized struct indicates a standard
@@ -6992,7 +6992,7 @@ cdef class CUgraphEdgeData(CUgraphEdgeData_st):
     pass
 
 cdef class CUDA_GRAPH_INSTANTIATE_PARAMS(CUDA_GRAPH_INSTANTIATE_PARAMS_st):
-    """
+    r"""
     Graph instantiation parameters
 
     Attributes
@@ -7022,7 +7022,7 @@ cdef class CUDA_GRAPH_INSTANTIATE_PARAMS(CUDA_GRAPH_INSTANTIATE_PARAMS_st):
     pass
 
 cdef class CUlaunchMemSyncDomainMap(CUlaunchMemSyncDomainMap_st):
-    """
+    r"""
     Memory Synchronization Domain map  See ::cudaLaunchMemSyncDomain.
     By default, kernels are launched in domain 0. Kernel launched with
     CU_LAUNCH_MEM_SYNC_DOMAIN_REMOTE will have a different domain ID.
@@ -7050,7 +7050,7 @@ cdef class CUlaunchMemSyncDomainMap(CUlaunchMemSyncDomainMap_st):
     pass
 
 cdef class CUlaunchAttributeValue(CUlaunchAttributeValue_union):
-    """
+    r"""
     Launch attributes union; used as value field of CUlaunchAttribute
 
     Attributes
@@ -7179,7 +7179,7 @@ cdef class CUlaunchAttributeValue(CUlaunchAttributeValue_union):
     pass
 
 cdef class CUlaunchAttribute(CUlaunchAttribute_st):
-    """
+    r"""
     Launch attribute
 
     Attributes
@@ -7201,7 +7201,7 @@ cdef class CUlaunchAttribute(CUlaunchAttribute_st):
     pass
 
 cdef class CUlaunchConfig(CUlaunchConfig_st):
-    """
+    r"""
     CUDA extensible launch configuration
 
     Attributes
@@ -7255,7 +7255,7 @@ cdef class CUlaunchConfig(CUlaunchConfig_st):
     pass
 
 cdef class CUkernelNodeAttrValue_v1(CUlaunchAttributeValue):
-    """
+    r"""
     Launch attributes union; used as value field of CUlaunchAttribute
 
     Attributes
@@ -7384,7 +7384,7 @@ cdef class CUkernelNodeAttrValue_v1(CUlaunchAttributeValue):
     pass
 
 cdef class CUkernelNodeAttrValue(CUkernelNodeAttrValue_v1):
-    """
+    r"""
     Launch attributes union; used as value field of CUlaunchAttribute
 
     Attributes
@@ -7513,7 +7513,7 @@ cdef class CUkernelNodeAttrValue(CUkernelNodeAttrValue_v1):
     pass
 
 cdef class CUstreamAttrValue_v1(CUlaunchAttributeValue):
-    """
+    r"""
     Launch attributes union; used as value field of CUlaunchAttribute
 
     Attributes
@@ -7642,7 +7642,7 @@ cdef class CUstreamAttrValue_v1(CUlaunchAttributeValue):
     pass
 
 cdef class CUstreamAttrValue(CUstreamAttrValue_v1):
-    """
+    r"""
     Launch attributes union; used as value field of CUlaunchAttribute
 
     Attributes
@@ -7771,7 +7771,7 @@ cdef class CUstreamAttrValue(CUstreamAttrValue_v1):
     pass
 
 cdef class CUexecAffinitySmCount_v1(CUexecAffinitySmCount_st):
-    """
+    r"""
     Value for CU_EXEC_AFFINITY_TYPE_SM_COUNT
 
     Attributes
@@ -7789,7 +7789,7 @@ cdef class CUexecAffinitySmCount_v1(CUexecAffinitySmCount_st):
     pass
 
 cdef class CUexecAffinitySmCount(CUexecAffinitySmCount_v1):
-    """
+    r"""
     Value for CU_EXEC_AFFINITY_TYPE_SM_COUNT
 
     Attributes
@@ -7807,7 +7807,7 @@ cdef class CUexecAffinitySmCount(CUexecAffinitySmCount_v1):
     pass
 
 cdef class CUexecAffinityParam_v1(CUexecAffinityParam_st):
-    """
+    r"""
     Execution Affinity Parameters
 
     Attributes
@@ -7829,7 +7829,7 @@ cdef class CUexecAffinityParam_v1(CUexecAffinityParam_st):
     pass
 
 cdef class CUexecAffinityParam(CUexecAffinityParam_v1):
-    """
+    r"""
     Execution Affinity Parameters
 
     Attributes
@@ -7851,7 +7851,7 @@ cdef class CUexecAffinityParam(CUexecAffinityParam_v1):
     pass
 
 cdef class CUctxCigParam(CUctxCigParam_st):
-    """
+    r"""
     CIG Context Create Params
 
     Attributes
@@ -7874,7 +7874,7 @@ cdef class CUctxCigParam(CUctxCigParam_st):
     pass
 
 cdef class CUctxCreateParams(CUctxCreateParams_st):
-    """
+    r"""
     Params for creating CUDA context. Both execAffinityParams and
     cigParams cannot be non-NULL at the same time. If both are NULL,
     the context will be created as a regular CUDA context.
@@ -7907,7 +7907,7 @@ cdef class CUctxCreateParams(CUctxCreateParams_st):
     pass
 
 cdef class CUstreamCigParam(CUstreamCigParam_st):
-    """
+    r"""
     CIG Stream Capture Params
 
     Attributes
@@ -7930,7 +7930,7 @@ cdef class CUstreamCigParam(CUstreamCigParam_st):
     pass
 
 cdef class CUstreamCigCaptureParams(CUstreamCigCaptureParams_st):
-    """
+    r"""
     Params for capturing CUDA stream to CIG streamCigParams must be
     non-NULL.
 
@@ -7950,7 +7950,7 @@ cdef class CUstreamCigCaptureParams(CUstreamCigCaptureParams_st):
     pass
 
 cdef class CUlibraryHostUniversalFunctionAndDataTable(CUlibraryHostUniversalFunctionAndDataTable_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -7978,7 +7978,7 @@ cdef class CUlibraryHostUniversalFunctionAndDataTable(CUlibraryHostUniversalFunc
     pass
 
 cdef class CUDA_MEMCPY2D_v2(CUDA_MEMCPY2D_st):
-    """
+    r"""
     2D memory copy parameters
 
     Attributes
@@ -8056,7 +8056,7 @@ cdef class CUDA_MEMCPY2D_v2(CUDA_MEMCPY2D_st):
     pass
 
 cdef class CUDA_MEMCPY2D(CUDA_MEMCPY2D_v2):
-    """
+    r"""
     2D memory copy parameters
 
     Attributes
@@ -8134,7 +8134,7 @@ cdef class CUDA_MEMCPY2D(CUDA_MEMCPY2D_v2):
     pass
 
 cdef class CUDA_MEMCPY3D_v2(CUDA_MEMCPY3D_st):
-    """
+    r"""
     3D memory copy parameters
 
     Attributes
@@ -8241,7 +8241,7 @@ cdef class CUDA_MEMCPY3D_v2(CUDA_MEMCPY3D_st):
     pass
 
 cdef class CUDA_MEMCPY3D(CUDA_MEMCPY3D_v2):
-    """
+    r"""
     3D memory copy parameters
 
     Attributes
@@ -8348,7 +8348,7 @@ cdef class CUDA_MEMCPY3D(CUDA_MEMCPY3D_v2):
     pass
 
 cdef class CUDA_MEMCPY3D_PEER_v1(CUDA_MEMCPY3D_PEER_st):
-    """
+    r"""
     3D memory cross-context copy parameters
 
     Attributes
@@ -8464,7 +8464,7 @@ cdef class CUDA_MEMCPY3D_PEER_v1(CUDA_MEMCPY3D_PEER_st):
     pass
 
 cdef class CUDA_MEMCPY3D_PEER(CUDA_MEMCPY3D_PEER_v1):
-    """
+    r"""
     3D memory cross-context copy parameters
 
     Attributes
@@ -8580,7 +8580,7 @@ cdef class CUDA_MEMCPY3D_PEER(CUDA_MEMCPY3D_PEER_v1):
     pass
 
 cdef class CUDA_MEMCPY_NODE_PARAMS(CUDA_MEMCPY_NODE_PARAMS_st):
-    """
+    r"""
     Memcpy node parameters
 
     Attributes
@@ -8606,7 +8606,7 @@ cdef class CUDA_MEMCPY_NODE_PARAMS(CUDA_MEMCPY_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_ARRAY_DESCRIPTOR_v2(CUDA_ARRAY_DESCRIPTOR_st):
-    """
+    r"""
     Array descriptor
 
     Attributes
@@ -8636,7 +8636,7 @@ cdef class CUDA_ARRAY_DESCRIPTOR_v2(CUDA_ARRAY_DESCRIPTOR_st):
     pass
 
 cdef class CUDA_ARRAY_DESCRIPTOR(CUDA_ARRAY_DESCRIPTOR_v2):
-    """
+    r"""
     Array descriptor
 
     Attributes
@@ -8666,7 +8666,7 @@ cdef class CUDA_ARRAY_DESCRIPTOR(CUDA_ARRAY_DESCRIPTOR_v2):
     pass
 
 cdef class CUDA_ARRAY3D_DESCRIPTOR_v2(CUDA_ARRAY3D_DESCRIPTOR_st):
-    """
+    r"""
     3D array descriptor
 
     Attributes
@@ -8704,7 +8704,7 @@ cdef class CUDA_ARRAY3D_DESCRIPTOR_v2(CUDA_ARRAY3D_DESCRIPTOR_st):
     pass
 
 cdef class CUDA_ARRAY3D_DESCRIPTOR(CUDA_ARRAY3D_DESCRIPTOR_v2):
-    """
+    r"""
     3D array descriptor
 
     Attributes
@@ -8742,7 +8742,7 @@ cdef class CUDA_ARRAY3D_DESCRIPTOR(CUDA_ARRAY3D_DESCRIPTOR_v2):
     pass
 
 cdef class CUDA_ARRAY_SPARSE_PROPERTIES_v1(CUDA_ARRAY_SPARSE_PROPERTIES_st):
-    """
+    r"""
     CUDA array sparse properties
 
     Attributes
@@ -8773,7 +8773,7 @@ cdef class CUDA_ARRAY_SPARSE_PROPERTIES_v1(CUDA_ARRAY_SPARSE_PROPERTIES_st):
     pass
 
 cdef class CUDA_ARRAY_SPARSE_PROPERTIES(CUDA_ARRAY_SPARSE_PROPERTIES_v1):
-    """
+    r"""
     CUDA array sparse properties
 
     Attributes
@@ -8804,7 +8804,7 @@ cdef class CUDA_ARRAY_SPARSE_PROPERTIES(CUDA_ARRAY_SPARSE_PROPERTIES_v1):
     pass
 
 cdef class CUDA_ARRAY_MEMORY_REQUIREMENTS_v1(CUDA_ARRAY_MEMORY_REQUIREMENTS_st):
-    """
+    r"""
     CUDA array memory requirements
 
     Attributes
@@ -8826,7 +8826,7 @@ cdef class CUDA_ARRAY_MEMORY_REQUIREMENTS_v1(CUDA_ARRAY_MEMORY_REQUIREMENTS_st):
     pass
 
 cdef class CUDA_ARRAY_MEMORY_REQUIREMENTS(CUDA_ARRAY_MEMORY_REQUIREMENTS_v1):
-    """
+    r"""
     CUDA array memory requirements
 
     Attributes
@@ -8848,7 +8848,7 @@ cdef class CUDA_ARRAY_MEMORY_REQUIREMENTS(CUDA_ARRAY_MEMORY_REQUIREMENTS_v1):
     pass
 
 cdef class CUDA_RESOURCE_DESC_v1(CUDA_RESOURCE_DESC_st):
-    """
+    r"""
     CUDA Resource descriptor
 
     Attributes
@@ -8874,7 +8874,7 @@ cdef class CUDA_RESOURCE_DESC_v1(CUDA_RESOURCE_DESC_st):
     pass
 
 cdef class CUDA_RESOURCE_DESC(CUDA_RESOURCE_DESC_v1):
-    """
+    r"""
     CUDA Resource descriptor
 
     Attributes
@@ -8900,7 +8900,7 @@ cdef class CUDA_RESOURCE_DESC(CUDA_RESOURCE_DESC_v1):
     pass
 
 cdef class CUDA_TEXTURE_DESC_v1(CUDA_TEXTURE_DESC_st):
-    """
+    r"""
     Texture descriptor
 
     Attributes
@@ -8950,7 +8950,7 @@ cdef class CUDA_TEXTURE_DESC_v1(CUDA_TEXTURE_DESC_st):
     pass
 
 cdef class CUDA_TEXTURE_DESC(CUDA_TEXTURE_DESC_v1):
-    """
+    r"""
     Texture descriptor
 
     Attributes
@@ -9000,7 +9000,7 @@ cdef class CUDA_TEXTURE_DESC(CUDA_TEXTURE_DESC_v1):
     pass
 
 cdef class CUDA_RESOURCE_VIEW_DESC_v1(CUDA_RESOURCE_VIEW_DESC_st):
-    """
+    r"""
     Resource view descriptor
 
     Attributes
@@ -9046,7 +9046,7 @@ cdef class CUDA_RESOURCE_VIEW_DESC_v1(CUDA_RESOURCE_VIEW_DESC_st):
     pass
 
 cdef class CUDA_RESOURCE_VIEW_DESC(CUDA_RESOURCE_VIEW_DESC_v1):
-    """
+    r"""
     Resource view descriptor
 
     Attributes
@@ -9092,7 +9092,7 @@ cdef class CUDA_RESOURCE_VIEW_DESC(CUDA_RESOURCE_VIEW_DESC_v1):
     pass
 
 cdef class CUtensorMap(CUtensorMap_st):
-    """
+    r"""
     Tensor map descriptor. Requires compiler support for aligning to
     128 bytes.
 
@@ -9111,7 +9111,7 @@ cdef class CUtensorMap(CUtensorMap_st):
     pass
 
 cdef class CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_st):
-    """
+    r"""
     GPU Direct v3 tokens
 
     Attributes
@@ -9133,7 +9133,7 @@ cdef class CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1(CUDA_POINTER_ATTRIBUTE_P2P_TOKEN
     pass
 
 cdef class CUDA_POINTER_ATTRIBUTE_P2P_TOKENS(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1):
-    """
+    r"""
     GPU Direct v3 tokens
 
     Attributes
@@ -9155,7 +9155,7 @@ cdef class CUDA_POINTER_ATTRIBUTE_P2P_TOKENS(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v
     pass
 
 cdef class CUDA_LAUNCH_PARAMS_v1(CUDA_LAUNCH_PARAMS_st):
-    """
+    r"""
     Kernel launch parameters
 
     Attributes
@@ -9209,7 +9209,7 @@ cdef class CUDA_LAUNCH_PARAMS_v1(CUDA_LAUNCH_PARAMS_st):
     pass
 
 cdef class CUDA_LAUNCH_PARAMS(CUDA_LAUNCH_PARAMS_v1):
-    """
+    r"""
     Kernel launch parameters
 
     Attributes
@@ -9263,7 +9263,7 @@ cdef class CUDA_LAUNCH_PARAMS(CUDA_LAUNCH_PARAMS_v1):
     pass
 
 cdef class CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_st):
-    """
+    r"""
     External memory handle descriptor
 
     Attributes
@@ -9293,7 +9293,7 @@ cdef class CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_
     pass
 
 cdef class CUDA_EXTERNAL_MEMORY_HANDLE_DESC(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1):
-    """
+    r"""
     External memory handle descriptor
 
     Attributes
@@ -9323,7 +9323,7 @@ cdef class CUDA_EXTERNAL_MEMORY_HANDLE_DESC(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1)
     pass
 
 cdef class CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_st):
-    """
+    r"""
     External memory buffer descriptor
 
     Attributes
@@ -9349,7 +9349,7 @@ cdef class CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_
     pass
 
 cdef class CUDA_EXTERNAL_MEMORY_BUFFER_DESC(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1):
-    """
+    r"""
     External memory buffer descriptor
 
     Attributes
@@ -9375,7 +9375,7 @@ cdef class CUDA_EXTERNAL_MEMORY_BUFFER_DESC(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1)
     pass
 
 cdef class CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1(CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_st):
-    """
+    r"""
     External memory mipmap descriptor
 
     Attributes
@@ -9402,7 +9402,7 @@ cdef class CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1(CUDA_EXTERNAL_MEMORY_MIP
     pass
 
 cdef class CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC(CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1):
-    """
+    r"""
     External memory mipmap descriptor
 
     Attributes
@@ -9429,7 +9429,7 @@ cdef class CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC(CUDA_EXTERNAL_MEMORY_MIPMAP
     pass
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_st):
-    """
+    r"""
     External semaphore handle descriptor
 
     Attributes
@@ -9455,7 +9455,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1(CUDA_EXTERNAL_SEMAPHORE_HANDLE
     pass
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1):
-    """
+    r"""
     External semaphore handle descriptor
 
     Attributes
@@ -9481,7 +9481,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DE
     pass
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1(CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_st):
-    """
+    r"""
     External semaphore signal parameters
 
     Attributes
@@ -9510,7 +9510,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1(CUDA_EXTERNAL_SEMAPHORE_SIGN
     pass
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS(CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1):
-    """
+    r"""
     External semaphore signal parameters
 
     Attributes
@@ -9539,7 +9539,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS(CUDA_EXTERNAL_SEMAPHORE_SIGNAL_
     pass
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_v1(CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_st):
-    """
+    r"""
     External semaphore wait parameters
 
     Attributes
@@ -9568,7 +9568,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_v1(CUDA_EXTERNAL_SEMAPHORE_WAIT_P
     pass
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS(CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_v1):
-    """
+    r"""
     External semaphore wait parameters
 
     Attributes
@@ -9597,7 +9597,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS(CUDA_EXTERNAL_SEMAPHORE_WAIT_PARA
     pass
 
 cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_st):
-    """
+    r"""
     Semaphore signal node parameters
 
     Attributes
@@ -9624,7 +9624,7 @@ cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_st
     pass
 
 cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1):
-    """
+    r"""
     Semaphore signal node parameters
 
     Attributes
@@ -9651,7 +9651,7 @@ cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1):
     pass
 
 cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2_st):
-    """
+    r"""
     Semaphore signal node parameters
 
     Attributes
@@ -9686,7 +9686,7 @@ cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2
     pass
 
 cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1(CUDA_EXT_SEM_WAIT_NODE_PARAMS_st):
-    """
+    r"""
     Semaphore wait node parameters
 
     Attributes
@@ -9713,7 +9713,7 @@ cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1(CUDA_EXT_SEM_WAIT_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1):
-    """
+    r"""
     Semaphore wait node parameters
 
     Attributes
@@ -9740,7 +9740,7 @@ cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1):
     pass
 
 cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2_st):
-    """
+    r"""
     Semaphore wait node parameters
 
     Attributes
@@ -9787,7 +9787,7 @@ cdef class CUmemGenericAllocationHandle:
     cdef cydriver.CUmemGenericAllocationHandle* _pvt_ptr
 
 cdef class CUarrayMapInfo_v1(CUarrayMapInfo_st):
-    """
+    r"""
     Specifies the CUDA array or CUDA mipmapped array memory mapping
     information
 
@@ -9842,7 +9842,7 @@ cdef class CUarrayMapInfo_v1(CUarrayMapInfo_st):
     pass
 
 cdef class CUarrayMapInfo(CUarrayMapInfo_v1):
-    """
+    r"""
     Specifies the CUDA array or CUDA mipmapped array memory mapping
     information
 
@@ -9897,7 +9897,7 @@ cdef class CUarrayMapInfo(CUarrayMapInfo_v1):
     pass
 
 cdef class CUmemLocation_v1(CUmemLocation_st):
-    """
+    r"""
     Specifies a memory location.
 
     Attributes
@@ -9926,7 +9926,7 @@ cdef class CUmemLocation_v1(CUmemLocation_st):
     pass
 
 cdef class CUmemLocation(CUmemLocation_v1):
-    """
+    r"""
     Specifies a memory location.
 
     Attributes
@@ -9955,7 +9955,7 @@ cdef class CUmemLocation(CUmemLocation_v1):
     pass
 
 cdef class CUmemAllocationProp_v1(CUmemAllocationProp_st):
-    """
+    r"""
     Specifies the allocation properties for a allocation.
 
     Attributes
@@ -9993,7 +9993,7 @@ cdef class CUmemAllocationProp_v1(CUmemAllocationProp_st):
     pass
 
 cdef class CUmemAllocationProp(CUmemAllocationProp_v1):
-    """
+    r"""
     Specifies the allocation properties for a allocation.
 
     Attributes
@@ -10031,7 +10031,7 @@ cdef class CUmemAllocationProp(CUmemAllocationProp_v1):
     pass
 
 cdef class CUmulticastObjectProp_v1(CUmulticastObjectProp_st):
-    """
+    r"""
     Specifies the properties for a multicast object.
 
     Attributes
@@ -10064,7 +10064,7 @@ cdef class CUmulticastObjectProp_v1(CUmulticastObjectProp_st):
     pass
 
 cdef class CUmulticastObjectProp(CUmulticastObjectProp_v1):
-    """
+    r"""
     Specifies the properties for a multicast object.
 
     Attributes
@@ -10097,7 +10097,7 @@ cdef class CUmulticastObjectProp(CUmulticastObjectProp_v1):
     pass
 
 cdef class CUmemAccessDesc_v1(CUmemAccessDesc_st):
-    """
+    r"""
     Memory access descriptor
 
     Attributes
@@ -10119,7 +10119,7 @@ cdef class CUmemAccessDesc_v1(CUmemAccessDesc_st):
     pass
 
 cdef class CUmemAccessDesc(CUmemAccessDesc_v1):
-    """
+    r"""
     Memory access descriptor
 
     Attributes
@@ -10141,7 +10141,7 @@ cdef class CUmemAccessDesc(CUmemAccessDesc_v1):
     pass
 
 cdef class CUgraphExecUpdateResultInfo_v1(CUgraphExecUpdateResultInfo_st):
-    """
+    r"""
     Result information returned by cuGraphExecUpdate
 
     Attributes
@@ -10170,7 +10170,7 @@ cdef class CUgraphExecUpdateResultInfo_v1(CUgraphExecUpdateResultInfo_st):
     pass
 
 cdef class CUgraphExecUpdateResultInfo(CUgraphExecUpdateResultInfo_v1):
-    """
+    r"""
     Result information returned by cuGraphExecUpdate
 
     Attributes
@@ -10199,7 +10199,7 @@ cdef class CUgraphExecUpdateResultInfo(CUgraphExecUpdateResultInfo_v1):
     pass
 
 cdef class CUmemPoolProps_v1(CUmemPoolProps_st):
-    """
+    r"""
     Specifies the properties of allocations made from the pool.
 
     Attributes
@@ -10261,7 +10261,7 @@ cdef class CUmemPoolProps_v1(CUmemPoolProps_st):
     pass
 
 cdef class CUmemPoolProps(CUmemPoolProps_v1):
-    """
+    r"""
     Specifies the properties of allocations made from the pool.
 
     Attributes
@@ -10323,7 +10323,7 @@ cdef class CUmemPoolProps(CUmemPoolProps_v1):
     pass
 
 cdef class CUmemPoolPtrExportData_v1(CUmemPoolPtrExportData_st):
-    """
+    r"""
     Opaque data for exporting a pool allocation
 
     Methods
@@ -10334,7 +10334,7 @@ cdef class CUmemPoolPtrExportData_v1(CUmemPoolPtrExportData_st):
     pass
 
 cdef class CUmemPoolPtrExportData(CUmemPoolPtrExportData_v1):
-    """
+    r"""
     Opaque data for exporting a pool allocation
 
     Methods
@@ -10345,7 +10345,7 @@ cdef class CUmemPoolPtrExportData(CUmemPoolPtrExportData_v1):
     pass
 
 cdef class CUmemcpyAttributes_v1(CUmemcpyAttributes_st):
-    """
+    r"""
     Attributes specific to copies within a batch. For more details on
     usage see cuMemcpyBatchAsync.
 
@@ -10379,7 +10379,7 @@ cdef class CUmemcpyAttributes_v1(CUmemcpyAttributes_st):
     pass
 
 cdef class CUmemcpyAttributes(CUmemcpyAttributes_v1):
-    """
+    r"""
     Attributes specific to copies within a batch. For more details on
     usage see cuMemcpyBatchAsync.
 
@@ -10413,7 +10413,7 @@ cdef class CUmemcpyAttributes(CUmemcpyAttributes_v1):
     pass
 
 cdef class CUoffset3D_v1(CUoffset3D_st):
-    """
+    r"""
     Struct representing a 3D offset
 
     Attributes
@@ -10439,7 +10439,7 @@ cdef class CUoffset3D_v1(CUoffset3D_st):
     pass
 
 cdef class CUoffset3D(CUoffset3D_v1):
-    """
+    r"""
     Struct representing a 3D offset
 
     Attributes
@@ -10465,7 +10465,7 @@ cdef class CUoffset3D(CUoffset3D_v1):
     pass
 
 cdef class CUextent3D_v1(CUextent3D_st):
-    """
+    r"""
     Struct representing width/height/depth of a CUarray in elements
 
     Attributes
@@ -10491,7 +10491,7 @@ cdef class CUextent3D_v1(CUextent3D_st):
     pass
 
 cdef class CUextent3D(CUextent3D_v1):
-    """
+    r"""
     Struct representing width/height/depth of a CUarray in elements
 
     Attributes
@@ -10517,7 +10517,7 @@ cdef class CUextent3D(CUextent3D_v1):
     pass
 
 cdef class CUmemcpy3DOperand_v1(CUmemcpy3DOperand_st):
-    """
+    r"""
     Struct representing an operand for copy with cuMemcpy3DBatchAsync
 
     Attributes
@@ -10539,7 +10539,7 @@ cdef class CUmemcpy3DOperand_v1(CUmemcpy3DOperand_st):
     pass
 
 cdef class CUmemcpy3DOperand(CUmemcpy3DOperand_v1):
-    """
+    r"""
     Struct representing an operand for copy with cuMemcpy3DBatchAsync
 
     Attributes
@@ -10561,7 +10561,7 @@ cdef class CUmemcpy3DOperand(CUmemcpy3DOperand_v1):
     pass
 
 cdef class CUDA_MEMCPY3D_BATCH_OP_v1(CUDA_MEMCPY3D_BATCH_OP_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -10594,7 +10594,7 @@ cdef class CUDA_MEMCPY3D_BATCH_OP_v1(CUDA_MEMCPY3D_BATCH_OP_st):
     pass
 
 cdef class CUDA_MEMCPY3D_BATCH_OP(CUDA_MEMCPY3D_BATCH_OP_v1):
-    """
+    r"""
     Attributes
     ----------
 
@@ -10627,7 +10627,7 @@ cdef class CUDA_MEMCPY3D_BATCH_OP(CUDA_MEMCPY3D_BATCH_OP_v1):
     pass
 
 cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v1(CUDA_MEM_ALLOC_NODE_PARAMS_v1_st):
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -10665,7 +10665,7 @@ cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v1(CUDA_MEM_ALLOC_NODE_PARAMS_v1_st):
     pass
 
 cdef class CUDA_MEM_ALLOC_NODE_PARAMS(CUDA_MEM_ALLOC_NODE_PARAMS_v1):
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -10703,7 +10703,7 @@ cdef class CUDA_MEM_ALLOC_NODE_PARAMS(CUDA_MEM_ALLOC_NODE_PARAMS_v1):
     pass
 
 cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v2(CUDA_MEM_ALLOC_NODE_PARAMS_v2_st):
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -10741,7 +10741,7 @@ cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v2(CUDA_MEM_ALLOC_NODE_PARAMS_v2_st):
     pass
 
 cdef class CUDA_MEM_FREE_NODE_PARAMS(CUDA_MEM_FREE_NODE_PARAMS_st):
-    """
+    r"""
     Memory free node parameters
 
     Attributes
@@ -10759,7 +10759,7 @@ cdef class CUDA_MEM_FREE_NODE_PARAMS(CUDA_MEM_FREE_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_CHILD_GRAPH_NODE_PARAMS(CUDA_CHILD_GRAPH_NODE_PARAMS_st):
-    """
+    r"""
     Child graph node parameters
 
     Attributes
@@ -10785,7 +10785,7 @@ cdef class CUDA_CHILD_GRAPH_NODE_PARAMS(CUDA_CHILD_GRAPH_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_EVENT_RECORD_NODE_PARAMS(CUDA_EVENT_RECORD_NODE_PARAMS_st):
-    """
+    r"""
     Event record node parameters
 
     Attributes
@@ -10811,7 +10811,7 @@ cdef class CUDA_EVENT_RECORD_NODE_PARAMS(CUDA_EVENT_RECORD_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_EVENT_WAIT_NODE_PARAMS(CUDA_EVENT_WAIT_NODE_PARAMS_st):
-    """
+    r"""
     Event wait node parameters
 
     Attributes
@@ -10829,7 +10829,7 @@ cdef class CUDA_EVENT_WAIT_NODE_PARAMS(CUDA_EVENT_WAIT_NODE_PARAMS_st):
     pass
 
 cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS_V1(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1_st):
-    """
+    r"""
     CUDA Batch Memcpy Node Parameters
 
     Attributes
@@ -10890,7 +10890,7 @@ cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS_V1(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1_st)
     pass
 
 cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1):
-    """
+    r"""
     CUDA Batch Memcpy Node Parameters
 
     Attributes
@@ -10951,7 +10951,7 @@ cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1):
     pass
 
 cdef class CUDA_FABRIC_COPY_BATCH_OP_v1(CUDA_FABRIC_COPY_BATCH_OP_st):
-    """
+    r"""
     Struct representing a single copy operation for use with
     cuFabricCpyBatchAsync
 
@@ -10982,7 +10982,7 @@ cdef class CUDA_FABRIC_COPY_BATCH_OP_v1(CUDA_FABRIC_COPY_BATCH_OP_st):
     pass
 
 cdef class CUDA_FABRIC_COPY_BATCH_OP(CUDA_FABRIC_COPY_BATCH_OP_v1):
-    """
+    r"""
     Struct representing a single copy operation for use with
     cuFabricCpyBatchAsync
 
@@ -11013,7 +11013,7 @@ cdef class CUDA_FABRIC_COPY_BATCH_OP(CUDA_FABRIC_COPY_BATCH_OP_v1):
     pass
 
 cdef class CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st):
-    """
+    r"""
     CUDA fabric copy batch node parameters  The application must keep
     every logical endpoint ID referenced by `opList` valid and bound
     for as long as a graph or executable graph may use the node. Fabric
@@ -11056,7 +11056,7 @@ cdef class CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1(CUDA_FABRIC_CPY_BATCH_NODE_PARAM
     pass
 
 cdef class CUDA_FABRIC_CPY_BATCH_NODE_PARAMS(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1):
-    """
+    r"""
     CUDA fabric copy batch node parameters  The application must keep
     every logical endpoint ID referenced by `opList` valid and bound
     for as long as a graph or executable graph may use the node. Fabric
@@ -11099,7 +11099,7 @@ cdef class CUDA_FABRIC_CPY_BATCH_NODE_PARAMS(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V
     pass
 
 cdef class CUgraphNodeParams(CUgraphNodeParams_st):
-    """
+    r"""
     Graph node parameters. See cuGraphAddNode.
 
     Attributes
@@ -11181,7 +11181,7 @@ cdef class CUgraphNodeParams(CUgraphNodeParams_st):
     pass
 
 cdef class CUcheckpointCustomStoragePerDeviceData(CUcheckpointCustomStoragePerDeviceData_st):
-    """
+    r"""
     Per-GPU data for zero-copy mapped device memory used with CUDA
     checkpoint/restore on custom storage
 
@@ -11209,7 +11209,7 @@ cdef class CUcheckpointCustomStoragePerDeviceData(CUcheckpointCustomStoragePerDe
     pass
 
 cdef class CUcheckpointCustomStorageInfo(CUcheckpointCustomStorageInfo_st):
-    """
+    r"""
     Output from CUDA custom storage checkpoint/restore: per-GPU device
     pointers and a handle to complete the operation
 
@@ -11237,7 +11237,7 @@ cdef class CUcheckpointCustomStorageInfo(CUcheckpointCustomStorageInfo_st):
     pass
 
 cdef class CUcheckpointLockArgs(CUcheckpointLockArgs_st):
-    """
+    r"""
     CUDA checkpoint optional lock arguments
 
     Attributes
@@ -11256,7 +11256,7 @@ cdef class CUcheckpointLockArgs(CUcheckpointLockArgs_st):
     pass
 
 cdef class CUcheckpointCheckpointArgs(CUcheckpointCheckpointArgs_st):
-    """
+    r"""
     CUDA checkpoint optional checkpoint arguments
 
     Attributes
@@ -11275,7 +11275,7 @@ cdef class CUcheckpointCheckpointArgs(CUcheckpointCheckpointArgs_st):
     pass
 
 cdef class CUcheckpointGpuPair(CUcheckpointGpuPair_st):
-    """
+    r"""
     CUDA checkpoint GPU UUID pairs for device remapping during restore
 
     Attributes
@@ -11297,7 +11297,7 @@ cdef class CUcheckpointGpuPair(CUcheckpointGpuPair_st):
     pass
 
 cdef class CUcheckpointRestoreArgs(CUcheckpointRestoreArgs_st):
-    """
+    r"""
     CUDA checkpoint optional restore arguments
 
     Attributes
@@ -11324,7 +11324,7 @@ cdef class CUcheckpointRestoreArgs(CUcheckpointRestoreArgs_st):
     pass
 
 cdef class CUcheckpointUnlockArgs(CUcheckpointUnlockArgs_st):
-    """
+    r"""
     CUDA checkpoint optional unlock arguments
 
     Methods
@@ -11335,7 +11335,7 @@ cdef class CUcheckpointUnlockArgs(CUcheckpointUnlockArgs_st):
     pass
 
 cdef class CUmemDecompressParams(CUmemDecompressParams_st):
-    """
+    r"""
     Structure describing the parameters that compose a single
     decompression operation.
 
@@ -11383,7 +11383,7 @@ cdef class CUmemDecompressParams(CUmemDecompressParams_st):
     pass
 
 cdef class CUcliqueInfo(CUcliqueInfo_st):
-    """
+    r"""
     Fabric clique information
 
     Attributes
@@ -11417,7 +11417,7 @@ cdef class CUlogicalEndpointId:
     cdef cydriver.CUlogicalEndpointId* _pvt_ptr
 
 cdef class CUlogicalEndpointFabricHandle(CUlogicalEndpointFabricHandle_st):
-    """
+    r"""
     Fabric handle for a logical endpoint
 
     Attributes
@@ -11435,7 +11435,7 @@ cdef class CUlogicalEndpointFabricHandle(CUlogicalEndpointFabricHandle_st):
     pass
 
 cdef class CUlogicalEndpointProp(CUlogicalEndpointProp_struct):
-    """
+    r"""
     Properties of a logical endpoint construction
 
     Attributes
@@ -11474,7 +11474,7 @@ cdef class CUlogicalEndpointProp(CUlogicalEndpointProp_struct):
     pass
 
 cdef class CUfabricCpyOperand(CUfabricCpyOperand_st):
-    """
+    r"""
     Struct representing an operand for copy with cuFabricCpyBatchAsync
 
     Attributes
@@ -11496,7 +11496,7 @@ cdef class CUfabricCpyOperand(CUfabricCpyOperand_st):
     pass
 
 cdef class CUdevSmResource(CUdevSmResource_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -11536,7 +11536,7 @@ cdef class CUdevSmResource(CUdevSmResource_st):
     pass
 
 cdef class CUdevWorkqueueConfigResource(CUdevWorkqueueConfigResource_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -11560,7 +11560,7 @@ cdef class CUdevWorkqueueConfigResource(CUdevWorkqueueConfigResource_st):
     pass
 
 cdef class CUdevWorkqueueResource(CUdevWorkqueueResource_st):
-    """
+    r"""
     Methods
     -------
     getPtr()
@@ -11569,7 +11569,7 @@ cdef class CUdevWorkqueueResource(CUdevWorkqueueResource_st):
     pass
 
 cdef class CU_DEV_SM_RESOURCE_GROUP_PARAMS(CU_DEV_SM_RESOURCE_GROUP_PARAMS_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -11605,7 +11605,7 @@ cdef class CU_DEV_SM_RESOURCE_GROUP_PARAMS(CU_DEV_SM_RESOURCE_GROUP_PARAMS_st):
     pass
 
 cdef class CUdevResource_v1(CUdevResource_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -11647,7 +11647,7 @@ cdef class CUdevResource_v1(CUdevResource_st):
     pass
 
 cdef class CUdevResource(CUdevResource_v1):
-    """
+    r"""
     Attributes
     ----------
 
@@ -11689,10 +11689,10 @@ cdef class CUdevResource(CUdevResource_v1):
     pass
 
 cdef class CUeglFrame_v1(CUeglFrame_st):
-    """
+    r"""
     CUDA EGLFrame structure Descriptor - structure defining one frame
     of EGL.  Each frame may contain one or more planes depending on
-    whether the surface * is Multiplanar or not.
+    whether the surface \* is Multiplanar or not.
 
     Attributes
     ----------
@@ -11745,10 +11745,10 @@ cdef class CUeglFrame_v1(CUeglFrame_st):
     pass
 
 cdef class CUeglFrame(CUeglFrame_v1):
-    """
+    r"""
     CUDA EGLFrame structure Descriptor - structure defining one frame
     of EGL.  Each frame may contain one or more planes depending on
-    whether the surface * is Multiplanar or not.
+    whether the surface \* is Multiplanar or not.
 
     Attributes
     ----------
