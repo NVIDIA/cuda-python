@@ -157,6 +157,47 @@ def test_cutensor_mg_expected_failure_follows_installed_cutensor_version(
         have_distribution.cache_clear()
 
 
+def _is_cupti_missing_msvc_runtime_failure(libname, stderr):
+    # cupti64_13.dll from the CUDA 13.5.1 wheel (nvidia-cuda-cupti 13.5.76) imports
+    # MSVCP140_ATOMIC_WAIT.dll. Without a recent Visual C++ runtime on the machine,
+    # loading it fails with Windows error 126 (a dependent DLL was not found).
+    return (
+        IS_WINDOWS
+        and libname == "cupti"
+        and "Windows error 126" in stderr
+        and have_distribution(r"^nvidia[-_]cuda[-_]cupti$", minimum_version="13.5.76")
+    )
+
+
+@pytest.mark.parametrize(
+    ("is_windows", "libname", "stderr", "installed_distributions", "expected"),
+    [
+        (True, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], True),
+        (True, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.25")], False),
+        (True, "cupti", "Windows error 126", [], False),
+        (True, "cupti", "Windows error 193", [("nvidia-cuda-cupti", "13.5.76")], False),
+        (True, "nvrtc", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], False),
+        (False, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], False),
+    ],
+)
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_cupti_missing_msvc_runtime_failure_is_recognized(
+    mocker, monkeypatch, is_windows, libname, stderr, installed_distributions, expected
+):
+    monkeypatch.setattr(f"{__name__}.IS_WINDOWS", is_windows)
+    mocker.patch(
+        "local_helpers.importlib.metadata.distributions",
+        return_value=[
+            SimpleNamespace(metadata={"Name": name}, version=version) for name, version in installed_distributions
+        ],
+    )
+    have_distribution.cache_clear()
+    try:
+        assert _is_cupti_missing_msvc_runtime_failure(libname, stderr) is expected
+    finally:
+        have_distribution.cache_clear()
+
+
 # For libname=nvcudla:
 # This test is not currently run in any CI job
 @pytest.mark.parametrize(
@@ -174,6 +215,8 @@ def test_load_nvidia_dynamic_lib(info_summary_append, libname):
 
     if result.returncode != 0:
         skip_if_missing_libnvcudla_so(libname, timeout=timeout)
+        if _is_cupti_missing_msvc_runtime_failure(libname, result.stderr):
+            pytest.xfail("cupti64_13.dll from nvidia-cuda-cupti>=13.5.76 needs MSVCP140_ATOMIC_WAIT.dll")
         raise_child_process_failed()
     assert not result.stderr
     payload = parse_dynamic_lib_subprocess_payload(
