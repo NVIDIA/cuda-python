@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c4c8bf9329ad3edc6a9232924381a767373feac486999e7679074be675a5f941
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9e374af5a0ac76fca7893115fcfc2495327ae080e612c8f96f7e51452f1f09cb
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -7803,7 +7803,6 @@ cdef class VgpuPlacementList_v2:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, VgpuPlacementList_v2) and (<VgpuPlacementList_v2>val)._refs is not None:
                     self._refs.update((<VgpuPlacementList_v2>val)._refs)
             finally:
@@ -10141,7 +10140,6 @@ cdef class VgpuTypeIdInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, VgpuTypeIdInfo_v1) and (<VgpuTypeIdInfo_v1>val)._refs is not None:
                     self._refs.update((<VgpuTypeIdInfo_v1>val)._refs)
             finally:
@@ -10307,7 +10305,6 @@ cdef class ActiveVgpuInstanceInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, ActiveVgpuInstanceInfo_v1) and (<ActiveVgpuInstanceInfo_v1>val)._refs is not None:
                     self._refs.update((<ActiveVgpuInstanceInfo_v1>val)._refs)
             finally:
@@ -10475,7 +10472,6 @@ cdef class VgpuCreatablePlacementInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, VgpuCreatablePlacementInfo_v1) and (<VgpuCreatablePlacementInfo_v1>val)._refs is not None:
                     self._refs.update((<VgpuCreatablePlacementInfo_v1>val)._refs)
             finally:
@@ -18797,7 +18793,6 @@ cdef class SetMemoryLimits_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, SetMemoryLimits_v1) and (<SetMemoryLimits_v1>val)._refs is not None:
                     self._refs.update((<SetMemoryLimits_v1>val)._refs)
             finally:
@@ -18969,7 +18964,6 @@ cdef class GetMemoryLimits_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, GetMemoryLimits_v1) and (<GetMemoryLimits_v1>val)._refs is not None:
                     self._refs.update((<GetMemoryLimits_v1>val)._refs)
             finally:
@@ -22956,7 +22950,6 @@ cdef class ProcessDetailList_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, ProcessDetailList_v1) and (<ProcessDetailList_v1>val)._refs is not None:
                     self._refs.update((<ProcessDetailList_v1>val)._refs)
             finally:
@@ -24623,7 +24616,6 @@ cdef class ProcessesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, ProcessesUtilizationInfo_v1) and (<ProcessesUtilizationInfo_v1>val)._refs is not None:
                     self._refs.update((<ProcessesUtilizationInfo_v1>val)._refs)
             finally:
@@ -24949,7 +24941,6 @@ cdef class VgpuProcessesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, VgpuProcessesUtilizationInfo_v1) and (<VgpuProcessesUtilizationInfo_v1>val)._refs is not None:
                     self._refs.update((<VgpuProcessesUtilizationInfo_v1>val)._refs)
             finally:
@@ -26555,7 +26546,6 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, EccSramUniqueUncorrectedErrorCounts_v1) and (<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs is not None:
                     self._refs.update((<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs)
             finally:
@@ -27823,7 +27813,6 @@ cdef class NvlinkTelemetrySamples_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, NvlinkTelemetrySamples_v1) and (<NvlinkTelemetrySamples_v1>val)._refs is not None:
                     self._refs.update((<NvlinkTelemetrySamples_v1>val)._refs)
             finally:
@@ -28347,7 +28336,6 @@ cdef class VgpuInstancesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, VgpuInstancesUtilizationInfo_v1) and (<VgpuInstancesUtilizationInfo_v1>val)._refs is not None:
                     self._refs.update((<VgpuInstancesUtilizationInfo_v1>val)._refs)
             finally:

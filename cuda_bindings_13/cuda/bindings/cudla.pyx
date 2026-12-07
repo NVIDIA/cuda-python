@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5b1dfb516fc858c52fdcbb02f163889b396b2aa8502f540c8ea483f6a8322fdc
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=526df66a6b83e06ba4ceb5c972fe3fd44128680a09cfc8eb8f5c6525c0ac88dc
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1247,7 +1247,6 @@ cdef class WaitEvents:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, WaitEvents) and (<WaitEvents>val)._refs is not None:
                     self._refs.update((<WaitEvents>val)._refs)
             finally:
@@ -1400,7 +1399,6 @@ cdef class SignalEvents:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, SignalEvents) and (<SignalEvents>val)._refs is not None:
                     self._refs.update((<SignalEvents>val)._refs)
             finally:
@@ -1589,7 +1587,6 @@ cdef class Task:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
-                # The copied struct points at buffers that only `val` records; keep them alive.
                 if isinstance(val, Task) and (<Task>val)._refs is not None:
                     self._refs.update((<Task>val)._refs)
             finally:
