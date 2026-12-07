@@ -3,6 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
 name: "CI: Release"
+run-name: >-
+  CI: Release - ${{ startsWith(inputs['git-tag'], format('{0}-v', inputs.component)) && inputs['git-tag']
+  || format('{0} {1}', inputs.component, inputs['git-tag'] || inputs['commit-ref']) }}
+  (${{ inputs['release-action'] }})
 
 # Manually-triggered release workflow. Creates a release draft if one doesn't exist
 # for the given tag, or uses an existing draft, then publishes the selected wheels
