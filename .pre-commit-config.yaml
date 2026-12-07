@@ -9,7 +9,7 @@ ci:
     autoupdate_branch: ''
     autoupdate_commit_msg: '[pre-commit.ci] pre-commit autoupdate'
     autoupdate_schedule: quarterly
-    skip: [lychee, check-precommit-installed, secret-scan-trufflehog]
+    skip: [lychee, check-precommit-installed, secret-scan-trufflehog, guardwords-scan-code-scanning]
     submodules: false
 
 # Please update the rev: SHAs below with this command:
@@ -19,11 +19,13 @@ repos:
   # Self-installing: the hook downloads a pinned, checksum-verified trufflehog on
   # first use (no manual install). Skipped on pre-commit.ci; Pulse CI enforces server-side.
   - repo: https://github.com/NVIDIA/security-workflows
-    rev: c736f0454dc99764a66af6b906adfcdfbf621985  # frozen: v0.4.0
+    rev: ddcc8a3be26106f8cbef3ce01ea03b0bacd6c378  # frozen: v0.7.0
     hooks:
       - id: secret-scan-trufflehog
         # Bypass Overseer's intermittent silent exits on Windows.
         args: [--local-dev]
+      # Needs NVIDIA's internal client; skips with a notice elsewhere.
+      - id: guardwords-scan-code-scanning
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 25bcf95026b96e2dd3c0aec3090c3d6ef6ca2e6c  # frozen: v0.17.3
