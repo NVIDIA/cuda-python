@@ -657,6 +657,16 @@ corresponding <code class="docutils literal notranslate"><span class="pre">cuda-
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3319">PR #3319</a>)</p></li>
 </ul>
 </section>
+<section id="known-issues">
+<h2>Known issues<a class="headerlink" href="#known-issues" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>On Windows x86-64, CUPTI 13.5.76 from CUDA Toolkit 13.5.1 can fail to
+load with Windows error 126 when <code class="docutils literal notranslate"><span class="pre">MSVCP140_ATOMIC_WAIT.dll</span></code> is missing.
+If you run into this issue, install or update the
+<a class="reference external" href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist#latest-supported-redistributable-version">Microsoft Visual C++ Redistributable (x64)</a>
+and retry loading CUPTI.</p></li>
+</ul>
+</section>
 </section>
 
 
@@ -700,6 +710,7 @@ corresponding <code class="docutils literal notranslate"><span class="pre">cuda-
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dependencies-and-source-builds">Dependencies and source builds</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#known-issues">Known issues</a></li>
 </ul>
   </nav></div>
 

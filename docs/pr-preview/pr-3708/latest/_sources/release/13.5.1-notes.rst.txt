@@ -14,3 +14,12 @@ Dependencies and source builds
 * To build this CUDA 13 metapackage from a Git checkout, set
   ``CUDA_PYTHON_BUILD_MAJOR=13`` so the build uses CUDA 13 version tags.
   (`PR #3319 <https://github.com/NVIDIA/cuda-python/pull/3319>`_)
+
+Known issues
+------------
+
+* On Windows x86-64, CUPTI 13.5.76 from CUDA Toolkit 13.5.1 can fail to
+  load with Windows error 126 when ``MSVCP140_ATOMIC_WAIT.dll`` is missing.
+  If you run into this issue, install or update the
+  `Microsoft Visual C++ Redistributable (x64) <https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist#latest-supported-redistributable-version>`_
+  and retry loading CUPTI.
