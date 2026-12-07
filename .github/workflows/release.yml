@@ -13,7 +13,8 @@ run-name: >-
 # to TestPyPI followed by PyPI. The dry-run mode validates the release path
 # without publishing to external release surfaces.
 # The metapackage run prepares the shared GitHub release body for manual publication.
-# Pathfinder additionally prepares metadata, verifies both indexes, and publishes its draft.
+# Bindings, the metapackage, and Pathfinder run an install smoke check on both indexes.
+# Pathfinder also prepares metadata and publishes its GitHub release.
 #
 # Maintenance note: validate non-trivial changes with dry-run workflow_dispatch
 # runs for bindings and metapackage tags from both maintenance and current packages. Leave
@@ -602,61 +603,87 @@ jobs:
           repository-url: https://test.pypi.org/legacy/
 
   verify-testpypi:
-    name: Verify Pathfinder on TestPyPI
-    if: ${{ inputs.component == 'cuda-pathfinder' && inputs.release-action == 'full-release' }}
+    name: TestPyPI Smoke Check
+    if: ${{ inputs.component != 'cuda-core' && inputs.release-action == 'full-release' }}
     needs: [check-release-notes, publish-testpypi]
     runs-on: ubuntu-latest
     permissions: {}
     env:
+      COMPONENT: ${{ inputs.component }}
       VERSION: ${{ needs.check-release-notes.outputs.version }}
       INDEX_URL: https://test.pypi.org/simple/
-      EXTRA_INDEX_URL: https://pypi.org/simple/
-      INDEX_NAME: TestPyPI
-    steps: &verify-pathfinder-steps
-      - name: Require version output
+    steps: &index-smoke-steps
+      - name: Create smoke test environment
+        # These jobs have no checkout; $/ loads the action from the workflow's commit.
+        uses: $/.github/actions/setup-hardened-python
+
+      - name: Download wheel from the selected index
+        id: wheel
+        env:
+          PIP_CONFIG_FILE: /dev/null
         run: |
           [[ -n "$VERSION" ]] || { echo "::error::Empty version output"; exit 1; }
 
-      - name: Create verification environment
-        # These jobs have no checkout; $/ loads the action from the workflow's commit.
-        uses: $/.github/actions/setup-hardened-python
-        with:
-          venv: ${{ runner.temp }}/verify
-
-      - name: Install Pathfinder from index and verify
-        run: |
-          source "${RUNNER_TEMP}/verify/bin/activate"
-          index_args=()
-          if [[ -n "$INDEX_URL" ]]; then
-            index_args+=( --index-url "$INDEX_URL" )
-          fi
-          if [[ -n "$EXTRA_INDEX_URL" ]]; then
-            index_args+=( --extra-index-url "$EXTRA_INDEX_URL" )
-          fi
-          max_attempts=6
-          retry_seconds=30
-          for ((attempt=1; attempt<=max_attempts; attempt++)); do
-            if pip install "${index_args[@]}" "cuda-pathfinder==${VERSION}"; then
-              break
+          wheel_dir=$(mktemp -d "$RUNNER_TEMP/index-wheel.XXXXXX")
+          for attempt in {1..6}; do
+            if python -m pip --isolated download --no-cache-dir --no-deps --only-binary=:all: \
+                --index-url "$INDEX_URL" --dest "$wheel_dir" "$COMPONENT==$VERSION"; then
+              wheels=("$wheel_dir"/*.whl)
+              printf 'path=%s\n' "${wheels[0]}" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
-            if (( attempt == max_attempts )); then
-              echo "::error::Failed to install cuda-pathfinder==${VERSION} from ${INDEX_NAME} after ${max_attempts} attempts"
-              exit 1
+            if (( attempt < 6 )); then
+              sleep 30
             fi
-            sleep "$retry_seconds"
           done
-          installed=$(python -c "from cuda.pathfinder import __version__; print(__version__)")
-          if [[ "$installed" != "$VERSION" ]]; then
-            echo "::error::Version mismatch: expected ${VERSION}, got ${installed}"
-            exit 1
+          echo "::error::Could not download $COMPONENT==$VERSION from $INDEX_URL"
+          exit 1
+
+      - name: Install that wheel with dependencies from PyPI
+        env:
+          PIP_CONFIG_FILE: /dev/null
+          WHEEL: ${{ steps.wheel.outputs.path }}
+        run: |
+          install_args=()
+          # The stable paired release uses its matching bindings wheel. Other
+          # versions retain the dependency constraints from wheel metadata.
+          if [[ "$COMPONENT" == "cuda-python" && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            constraints="$RUNNER_TEMP/smoke-constraints.txt"
+            printf 'cuda-bindings==%s\n' "$VERSION" > "$constraints"
+            install_args+=(--constraint "$constraints")
           fi
+          python -m pip --isolated install --index-url https://pypi.org/simple/ \
+            --only-binary=:all: "${install_args[@]}" "$WHEEL"
+          python -m pip --isolated check
+
+      - name: Verify installed version and import
+        shell: python {0}
+        run: |
+          import os
+          from importlib import import_module
+          from importlib.metadata import version
+
+          component = os.environ["COMPONENT"]
+          expected = os.environ["VERSION"]
+          installed = version(component)
+          if installed != expected:
+              raise SystemExit(f"{component}: expected {expected}, installed {installed}")
+
+          if component == "cuda-pathfinder":
+              imported = import_module("cuda.pathfinder").__version__
+              if imported != expected:
+                  raise SystemExit(f"cuda.pathfinder: expected {expected}, imported {imported}")
+          else:
+              # Import the extensions without invoking CUDA or requiring a GPU.
+              import_module("cuda.bindings.driver")
+              import_module("cuda.bindings.runtime")
 
   publish-pypi:
     name: Publish wheels to PyPI
     if: >-
       ${{ !cancelled() && inputs.release-action == 'full-release' &&
           needs.prepare-artifacts.result == 'success' && needs.publish-testpypi.result == 'success' &&
-          (inputs.component != 'cuda-pathfinder' || needs.verify-testpypi.result == 'success') }}
+          (inputs.component == 'cuda-core' || needs.verify-testpypi.result == 'success') }}
     runs-on: ubuntu-latest
     needs: [prepare-artifacts, publish-testpypi, verify-testpypi]
     environment:
@@ -678,22 +705,21 @@ jobs:
           packages-dir: release/wheels/
 
   verify-pypi:
-    name: Verify Pathfinder on PyPI
-    if: ${{ inputs.component == 'cuda-pathfinder' && inputs.release-action == 'full-release' }}
+    name: PyPI Smoke Check
+    if: ${{ inputs.component != 'cuda-core' && inputs.release-action == 'full-release' }}
     needs: [check-release-notes, publish-pypi]
     runs-on: ubuntu-latest
     permissions: {}
     env:
+      COMPONENT: ${{ inputs.component }}
       VERSION: ${{ needs.check-release-notes.outputs.version }}
-      INDEX_URL: ""
-      EXTRA_INDEX_URL: ""
-      INDEX_NAME: PyPI
-    steps: *verify-pathfinder-steps
+      INDEX_URL: https://pypi.org/simple/
+    steps: *index-smoke-steps
 
   populate-paired-release-draft:
     name: Populate the CUDA Python GitHub release draft
     if: ${{ inputs.component == 'cuda-python' && inputs.release-action == 'full-release' }}
-    needs: [check-release-notes, doc, publish-pypi, upload-archive]
+    needs: [check-release-notes, doc, verify-pypi, upload-archive]
     runs-on: ubuntu-latest
     permissions:
       contents: write
