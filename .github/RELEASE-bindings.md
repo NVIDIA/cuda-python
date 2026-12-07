@@ -15,7 +15,9 @@ CUDA major, `cuda-core`, or `cuda-pathfinder`.
 
 Select a tested source commit containing the intended package directory.
 Record the source commit, intended tag, selected package root, release owner,
-and accepted changes in the release checklist.
+and accepted changes in the release checklist. Use the
+[release verification runbook](../.agents/docs/bindings-release-verification.md)
+to review release evidence before tagging, publishing, and announcing completion.
 
 ## Apply fixes across CUDA-major directories
 
