@@ -249,8 +249,10 @@ def test_cuda_cuLinkAddData_returns_option_values():
         )
         assert returned == [32]
         assert values == [32]
-        # Without options there are no option values to return
-        assert driver.link_add_data_v2(state, driver.JitInputType.INPUT_PTX, _JIT_PTX, b"k2.ptx", None, None) is None
+        # Without options there are no option values to return. Add different code, since some drivers reject a
+        # second input that defines the same entry point.
+        other_ptx = _JIT_PTX.replace(b"entry k()", b"entry k2()")
+        assert driver.link_add_data_v2(state, driver.JitInputType.INPUT_PTX, other_ptx, b"k2.ptx", None, None) is None
     finally:
         driver.link_destroy(state)
 
