@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=39e20736a6428cad7b4dd8df0b57886587dcb4c410151191b8b662fd60d96d18
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=84f2911747ff8e7d5000bce6a3dcb3db51c61c123be3b6cc9b9d151179f901f4
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1312,7 +1312,7 @@ cdef class WaitEvents:
             obj._ptr = <cudlaWaitEvents *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        if isinstance(owner, WaitEvents):
+        if isinstance(owner, WaitEvents) and <intptr_t>(<WaitEvents>owner)._ptr == ptr:
             if (<WaitEvents>owner)._refs is None:
                 (<WaitEvents>owner)._refs = {}
             obj._refs = (<WaitEvents>owner)._refs
@@ -1499,7 +1499,7 @@ cdef class SignalEvents:
             obj._ptr = <cudlaSignalEvents *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        if isinstance(owner, SignalEvents):
+        if isinstance(owner, SignalEvents) and <intptr_t>(<SignalEvents>owner)._ptr == ptr:
             if (<SignalEvents>owner)._refs is None:
                 (<SignalEvents>owner)._refs = {}
             obj._refs = (<SignalEvents>owner)._refs
@@ -1734,7 +1734,7 @@ cdef class Task:
             obj._ptr = <cudlaTask *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        if isinstance(owner, Task):
+        if isinstance(owner, Task) and <intptr_t>(<Task>owner)._ptr == ptr:
             if (<Task>owner)._refs is None:
                 (<Task>owner)._refs = {}
             obj._refs = (<Task>owner)._refs

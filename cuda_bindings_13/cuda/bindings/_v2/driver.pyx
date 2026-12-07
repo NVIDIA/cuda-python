@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=028584aaa28cef89ce42804e4460770cb6d5442ef74b6ba48f9142580d9e86c0
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3aa98be6ef81b473ca6fe3cba7f43b024cbc6090377f1036d50163aeb9a5a571
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -16641,7 +16641,7 @@ cdef class CheckpointGpuPair:
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].oldUuid),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @old_uuid.setter
@@ -16657,7 +16657,7 @@ cdef class CheckpointGpuPair:
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].newUuid),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @new_uuid.setter
@@ -17204,7 +17204,7 @@ cdef class _py_anon_pod2:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].overBudget),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @over_budget.setter
@@ -17558,7 +17558,7 @@ cdef class LaunchAttributeValue:
         return AccessPolicyWindow_v1.from_ptr(
             <intptr_t>&(self._ptr[0].accessPolicyWindow),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @access_policy_window.setter
@@ -17574,7 +17574,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod5.from_ptr(
             <intptr_t>&(self._ptr[0].clusterDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @cluster_dim.setter
@@ -17590,7 +17590,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod6.from_ptr(
             <intptr_t>&(self._ptr[0].programmaticEvent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @programmatic_event.setter
@@ -17606,7 +17606,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod7.from_ptr(
             <intptr_t>&(self._ptr[0].launchCompletionEvent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @launch_completion_event.setter
@@ -17622,7 +17622,7 @@ cdef class LaunchAttributeValue:
         return LaunchMemSyncDomainMap.from_ptr(
             <intptr_t>&(self._ptr[0].memSyncDomainMap),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mem_sync_domain_map.setter
@@ -17638,7 +17638,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod8.from_ptr(
             <intptr_t>&(self._ptr[0].preferredClusterDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @preferred_cluster_dim.setter
@@ -17654,7 +17654,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod9.from_ptr(
             <intptr_t>&(self._ptr[0].deviceUpdatableKernelNode),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @device_updatable_kernel_node.setter
@@ -17911,7 +17911,7 @@ cdef class _py_anon_pod10:
         return ExecAffinitySmCount_v1.from_ptr(
             <intptr_t>&(self._ptr[0].smCount),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @sm_count.setter
@@ -18061,7 +18061,7 @@ cdef class MemCpyNodeParams:
         return MemCpy3d_v2.from_ptr(
             <intptr_t>&(self._ptr[0].copyParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @copy_params.setter
@@ -18225,7 +18225,7 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
         return Array3dDescriptor_v2.from_ptr(
             <intptr_t>&(self._ptr[0].arrayDesc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array_desc.setter
@@ -18386,7 +18386,7 @@ cdef class ArraySparseProperties_v1:
         return _py_anon_pod11.from_ptr(
             <intptr_t>&(self._ptr[0].tileExtent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @tile_extent.setter
@@ -18566,7 +18566,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod13.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array.setter
@@ -18582,7 +18582,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod14.from_ptr(
             <intptr_t>&(self._ptr[0].mipmap),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mipmap.setter
@@ -18598,7 +18598,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod15.from_ptr(
             <intptr_t>&(self._ptr[0].linear),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @linear.setter
@@ -18614,7 +18614,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod16.from_ptr(
             <intptr_t>&(self._ptr[0].pitch2D),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pitch2d.setter
@@ -18763,7 +18763,7 @@ cdef class _py_anon_pod18:
         return _py_anon_pod19.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @win32.setter
@@ -18934,7 +18934,7 @@ cdef class _py_anon_pod20:
         return _py_anon_pod21.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @win32.setter
@@ -19106,7 +19106,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod23.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fence.setter
@@ -19122,7 +19122,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod24.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @nv_sci_sync.setter
@@ -19138,7 +19138,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod25.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @keyed_mutex.setter
@@ -19288,7 +19288,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod27.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fence.setter
@@ -19304,7 +19304,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod28.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @nv_sci_sync.setter
@@ -19320,7 +19320,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod29.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @keyed_mutex.setter
@@ -19468,7 +19468,7 @@ cdef class _py_anon_pod33:
         return _py_anon_pod34.from_ptr(
             <intptr_t>&(self._ptr[0].sparseLevel),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @sparse_level.setter
@@ -19484,7 +19484,7 @@ cdef class _py_anon_pod33:
         return _py_anon_pod35.from_ptr(
             <intptr_t>&(self._ptr[0].miptail),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @miptail.setter
@@ -19632,7 +19632,7 @@ cdef class _py_anon_pod42:
         return Offset3D_v1.from_ptr(
             <intptr_t>&(self._ptr[0].offset),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @offset.setter
@@ -20578,7 +20578,7 @@ cdef class AsyncNotificationInfo:
         return _py_anon_pod2.from_ptr(
             <intptr_t>&(self._ptr[0].info),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @info.setter
@@ -20725,7 +20725,7 @@ cdef class LaunchAttribute:
         return LaunchAttributeValue.from_ptr(
             <intptr_t>&(self._ptr[0].value),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @value.setter
@@ -21061,7 +21061,7 @@ cdef class ResourceDesc_v1:
         return _py_anon_pod12.from_ptr(
             <intptr_t>&(self._ptr[0].res),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @res.setter
@@ -21222,7 +21222,7 @@ cdef class ExternalMemoryHandleDesc_v1:
         return _py_anon_pod18.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @handle.setter
@@ -21393,7 +21393,7 @@ cdef class ExternalSemaphoreHandleDesc_v1:
         return _py_anon_pod20.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @handle.setter
@@ -22987,7 +22987,7 @@ cdef class LogicalEndpointProp:
         return _py_anon_pod47.from_ptr(
             <intptr_t>&(self._ptr[0].unicast),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @unicast.setter
@@ -23003,7 +23003,7 @@ cdef class LogicalEndpointProp:
         return _py_anon_pod48.from_ptr(
             <intptr_t>&(self._ptr[0].multicast),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @multicast.setter
@@ -24610,7 +24610,7 @@ cdef class MemAllocationProp_v1:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].location),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @location.setter
@@ -24626,7 +24626,7 @@ cdef class MemAllocationProp_v1:
         return _py_anon_pod39.from_ptr(
             <intptr_t>&(self._ptr[0].allocFlags),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @alloc_flags.setter
@@ -24989,7 +24989,7 @@ cdef class MemPoolProps_v1:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].location),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @location.setter
@@ -25397,7 +25397,7 @@ cdef class _py_anon_pod41:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].locHint),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @loc_hint.setter
@@ -25573,7 +25573,7 @@ cdef class MemAllocNodeParams_v1:
         return MemPoolProps_v1.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pool_props.setter
@@ -25764,7 +25764,7 @@ cdef class MemAllocNodeParams_v2:
         return MemPoolProps_v1.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pool_props.setter
@@ -26194,7 +26194,7 @@ cdef class _py_anon_pod40:
         return _py_anon_pod41.from_ptr(
             <intptr_t>&(self._ptr[0].ptr),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ptr_.setter
@@ -26210,7 +26210,7 @@ cdef class _py_anon_pod40:
         return _py_anon_pod42.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array.setter
@@ -26350,7 +26350,7 @@ cdef class MemCpy3dOperand_v1:
         return _py_anon_pod40.from_ptr(
             <intptr_t>&(self._ptr[0].op),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @op.setter
@@ -26515,7 +26515,7 @@ cdef class GraphNodeParams:
         return KernelNodeParams_v3.from_ptr(
             <intptr_t>&(self._ptr[0].kernel),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @kernel.setter
@@ -26531,7 +26531,7 @@ cdef class GraphNodeParams:
         return MemCpyNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].memcpy),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memcpy.setter
@@ -26547,7 +26547,7 @@ cdef class GraphNodeParams:
         return MemSetNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].memset),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memset.setter
@@ -26563,7 +26563,7 @@ cdef class GraphNodeParams:
         return HostNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].host),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @host.setter
@@ -26579,7 +26579,7 @@ cdef class GraphNodeParams:
         return ChildGraphNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].graph),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @graph.setter
@@ -26595,7 +26595,7 @@ cdef class GraphNodeParams:
         return EventWaitNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventWait),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @event_wait.setter
@@ -26611,7 +26611,7 @@ cdef class GraphNodeParams:
         return EventRecordNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventRecord),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @event_record.setter
@@ -26627,7 +26627,7 @@ cdef class GraphNodeParams:
         return ExtSemSignalNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemSignal),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ext_sem_signal.setter
@@ -26643,7 +26643,7 @@ cdef class GraphNodeParams:
         return ExtSemWaitNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemWait),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ext_sem_wait.setter
@@ -26659,7 +26659,7 @@ cdef class GraphNodeParams:
         return MemAllocNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].alloc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @alloc.setter
@@ -26675,7 +26675,7 @@ cdef class GraphNodeParams:
         return MemFreeNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].free),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @free.setter
@@ -26691,7 +26691,7 @@ cdef class GraphNodeParams:
         return BatchMemOpNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].memOp),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mem_op.setter
@@ -26707,7 +26707,7 @@ cdef class GraphNodeParams:
         return ConditionalNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].conditional),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @conditional.setter
@@ -26723,7 +26723,7 @@ cdef class GraphNodeParams:
         return MemcpyBatchNodeParamsV1.from_ptr(
             <intptr_t>&(self._ptr[0].memcpyBatch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memcpy_batch.setter
@@ -26739,7 +26739,7 @@ cdef class GraphNodeParams:
         return FabricCpyBatchNodeParamsV1.from_ptr(
             <intptr_t>&(self._ptr[0].fabricCpyBatch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fabric_cpy_batch.setter

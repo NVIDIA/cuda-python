@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8e800f1bd4527a451a01b691f1db7e30458ae24b4dfcdbd188eff08f76016fab
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=44cf221592b142c46023f544707396a13185951a37dec54ec50f9340ffc22c14
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1633,7 +1633,7 @@ cdef class _py_anon_pod2:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].batch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch.setter
@@ -1834,7 +1834,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].read_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @read_ops.setter
@@ -1850,7 +1850,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].write_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @write_ops.setter
@@ -1866,7 +1866,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].hdl_register_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @hdl_register_ops.setter
@@ -1882,7 +1882,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].hdl_deregister_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @hdl_deregister_ops.setter
@@ -1898,7 +1898,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].buf_register_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @buf_register_ops.setter
@@ -1914,7 +1914,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].buf_deregister_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @buf_deregister_ops.setter
@@ -1930,7 +1930,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_submit_ops.setter
@@ -1946,7 +1946,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_complete_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_complete_ops.setter
@@ -1962,7 +1962,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_setup_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_setup_ops.setter
@@ -1978,7 +1978,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_cancel_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_cancel_ops.setter
@@ -1994,7 +1994,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_destroy_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_destroy_ops.setter
@@ -2010,7 +2010,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_enqueued_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_enqueued_ops.setter
@@ -2026,7 +2026,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_posix_enqueued_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_posix_enqueued_ops.setter
@@ -2042,7 +2042,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_processed_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_processed_ops.setter
@@ -2058,7 +2058,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_posix_processed_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_posix_processed_ops.setter
@@ -2074,7 +2074,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_nvfs_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_nvfs_submit_ops.setter
@@ -2090,7 +2090,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_p2p_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_p2p_submit_ops.setter
@@ -2106,7 +2106,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_aio_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_aio_submit_ops.setter
@@ -2122,7 +2122,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_iouring_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_iouring_submit_ops.setter
@@ -2138,7 +2138,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_mixed_io_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_mixed_io_submit_ops.setter
@@ -2154,7 +2154,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_total_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_total_submit_ops.setter
@@ -2170,7 +2170,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].readv_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @readv_ops.setter
@@ -2186,7 +2186,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].writev_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @writev_ops.setter
@@ -3083,7 +3083,7 @@ cdef class StatsLevel2:
         return StatsLevel1.from_ptr(
             <intptr_t>&(self._ptr[0].basic),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @basic.setter
@@ -3266,7 +3266,7 @@ cdef class StatsLevel3:
         return StatsLevel2.from_ptr(
             <intptr_t>&(self._ptr[0].detailed),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @detailed.setter
@@ -3283,7 +3283,7 @@ cdef class StatsLevel3:
             <intptr_t>&(self._ptr[0].per_gpu_stats),
             16,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @per_gpu_stats.setter
