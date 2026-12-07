@@ -633,7 +633,7 @@ jobs:
               exit 0
             fi
             if (( attempt < 6 )); then
-              sleep 30
+              sleep 20
             fi
           done
           echo "::error::Could not download $COMPONENT==$VERSION from $INDEX_URL"
@@ -674,7 +674,12 @@ jobs:
               if imported != expected:
                   raise SystemExit(f"cuda.pathfinder: expected {expected}, imported {imported}")
           else:
-              # Import the extensions without invoking CUDA or requiring a GPU.
+              bindings_version = version("cuda-bindings")
+              imported = import_module("cuda.bindings").__version__
+              if imported != bindings_version:
+                  raise SystemExit(f"cuda.bindings: expected {bindings_version}, imported {imported}")
+
+              # Check imports on a CPU-only runner, as in ci-pixi-source-test.yml.
               import_module("cuda.bindings.driver")
               import_module("cuda.bindings.runtime")
 
