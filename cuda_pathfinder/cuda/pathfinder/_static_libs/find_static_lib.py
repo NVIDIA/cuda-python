@@ -7,8 +7,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from cuda.pathfinder._static_libs.locate_file import locate_file
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
-from cuda.pathfinder._utils.windows_arch import windows_python_arch
+from cuda.pathfinder._utils.platform_aware import Platform, current_platform
 
 
 class StaticLibNotFoundError(RuntimeError):
@@ -34,8 +33,9 @@ class _StaticLibInfo(TypedDict):
     site_packages_dirs: tuple[str, ...]
 
 
-def _cudadevrt_info() -> _StaticLibInfo:
-    if not IS_WINDOWS:
+def _cudadevrt_info(platform: Platform) -> _StaticLibInfo:
+    arch_dir = platform.windows_arch
+    if arch_dir is None:
         return {
             "filename": "libcudadevrt.a",
             "ctk_rel_paths": ("lib64", "lib"),
@@ -43,7 +43,6 @@ def _cudadevrt_info() -> _StaticLibInfo:
             "site_packages_dirs": ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib"),
         }
 
-    arch_dir = windows_python_arch()
     component_wheel_dirs = ("nvidia/cuda_runtime/lib/x64",) if arch_dir == "x64" else ()
     conda_fallback_dirs = ("lib",) if arch_dir == "x64" else ()
     return {
@@ -55,7 +54,7 @@ def _cudadevrt_info() -> _StaticLibInfo:
 
 
 _SUPPORTED_STATIC_LIBS_INFO: dict[str, _StaticLibInfo] = {
-    "cudadevrt": _cudadevrt_info(),
+    "cudadevrt": _cudadevrt_info(current_platform()),
 }
 
 SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_SUPPORTED_STATIC_LIBS_INFO.keys()))
@@ -78,6 +77,7 @@ def locate_static_lib(name: str) -> LocatedStaticLib:
         site_packages_dirs=info["site_packages_dirs"],
         conda_rel_paths=info["conda_rel_paths"],
         ctk_rel_paths=info["ctk_rel_paths"],
+        platform=current_platform(),
         not_found_error=StaticLibNotFoundError,
     )
     return LocatedStaticLib(name=name, abs_path=abs_path, filename=filename, found_via=found_via)

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TypedDict
 
 from cuda.pathfinder._static_libs.locate_file import locate_file
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import current_platform
 
 
 class BitcodeLibNotFoundError(RuntimeError):
@@ -59,7 +59,9 @@ _SUPPORTED_BITCODE_LIBS_INFO: dict[str, _BitcodeLibInfo] = {
 # Public API: just the supported library names
 SUPPORTED_BITCODE_LIBS: tuple[str, ...] = tuple(
     sorted(
-        name for name, info in _SUPPORTED_BITCODE_LIBS_INFO.items() if not IS_WINDOWS or info["available_on_windows"]
+        name
+        for name, info in _SUPPORTED_BITCODE_LIBS_INFO.items()
+        if not current_platform().is_windows or info["available_on_windows"]
     )
 )
 
@@ -82,6 +84,7 @@ def locate_bitcode_lib(name: str) -> LocatedBitcodeLib:
         site_packages_dirs=info["site_packages_dirs"],
         conda_rel_paths=rel_paths,
         ctk_rel_paths=rel_paths,
+        platform=current_platform(),
         not_found_error=BitcodeLibNotFoundError,
     )
     return LocatedBitcodeLib(name=name, abs_path=abs_path, filename=filename, found_via=found_via)

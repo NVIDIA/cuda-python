@@ -15,6 +15,7 @@ from cuda.pathfinder._static_libs.find_bitcode_lib import (
     locate_bitcode_lib,
 )
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
+from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_BITCODE_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -54,7 +55,7 @@ def _site_packages_bitcode_lib_dir_under(anchor_dir: Path, libname: str) -> Path
 
 
 def _conda_anchor(conda_prefix: Path) -> Path:
-    if find_bitcode_lib_module.IS_WINDOWS:
+    if IS_WINDOWS:
         return conda_prefix / "Library"
     return conda_prefix
 

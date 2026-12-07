@@ -16,6 +16,7 @@ from cuda.pathfinder._static_libs.find_static_lib import (
     locate_static_lib,
 )
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
+from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, Platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_STATIC_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -40,7 +41,7 @@ def _make_static_lib_file(dir_path: Path, filename: str) -> str:
 
 
 def _conda_anchor(conda_prefix: Path) -> Path:
-    if find_static_lib_module.IS_WINDOWS:
+    if IS_WINDOWS:
         return conda_prefix / "Library"
     return conda_prefix
 
@@ -244,16 +245,12 @@ def test_locate_static_lib_conda_rel_path_fallback(monkeypatch, tmp_path):
 )
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_cudadevrt_windows_paths_follow_python_arch(
-    monkeypatch,
     target_arch,
     expected_ctk_dirs,
     expected_conda_dirs,
     expected_site_packages_dirs,
 ):
-    monkeypatch.setattr(find_static_lib_module, "IS_WINDOWS", True)
-    monkeypatch.setattr(find_static_lib_module, "windows_python_arch", lambda: target_arch)
-
-    info = find_static_lib_module._cudadevrt_info()
+    info = find_static_lib_module._cudadevrt_info(Platform("windows", target_arch))
 
     assert info["ctk_rel_paths"] == expected_ctk_dirs
     assert info["conda_rel_paths"] == expected_conda_dirs
