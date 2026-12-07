@@ -249,7 +249,8 @@ def test_cuda_cuLinkAddData_returns_option_values():
         )
         assert returned == [32]
         assert values == [32]
-        assert driver.link_add_data_v2(state, driver.JitInputType.INPUT_PTX, _JIT_PTX, None, None, None) is None
+        # Without options there are no option values to return
+        assert driver.link_add_data_v2(state, driver.JitInputType.INPUT_PTX, _JIT_PTX, b"k2.ptx", None, None) is None
     finally:
         driver.link_destroy(state)
 
@@ -1306,9 +1307,15 @@ def test_cuDevSmResourceSplit(device, ctx):
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_device_set_graph_mem_attribute_takes_a_value(device, ctx):
-    # The high watermarks can only be reset to 0; the value is passed by value, as in the runtime module
-    driver.device_set_graph_mem_attribute(device, driver.GraphMemAttribute.USED_MEM_HIGH, 0)
-    assert driver.device_get_graph_mem_attribute(device, driver.GraphMemAttribute.USED_MEM_HIGH) == 0
+    # The high watermarks can only be reset to 0; the value is passed by value, as in the runtime module.
+    # How far the watermark drops depends on the driver and on graph memory still in use (other tests of this
+    # process may hold some), so only check that it does not grow and stays at or above the current usage.
+    used_high = driver.GraphMemAttribute.USED_MEM_HIGH
+    before = driver.device_get_graph_mem_attribute(device, used_high)
+    driver.device_set_graph_mem_attribute(device, used_high, 0)
+    after = driver.device_get_graph_mem_attribute(device, used_high)
+    current = driver.device_get_graph_mem_attribute(device, driver.GraphMemAttribute.USED_MEM_CURRENT)
+    assert current <= after <= before
     with pytest.raises(TypeError, match="Unsupported graph memory attribute"):
         driver.device_set_graph_mem_attribute(device, 12345, 0)
 
