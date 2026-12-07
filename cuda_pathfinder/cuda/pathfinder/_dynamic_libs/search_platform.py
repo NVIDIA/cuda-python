@@ -20,8 +20,8 @@ from cuda.pathfinder._dynamic_libs.lib_descriptor import LibDescriptor
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.found_via import FOUND_VIA_SITE_PACKAGES
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
-from cuda.pathfinder._utils.windows_arch import windows_pe_matches_arch, windows_python_arch
+from cuda.pathfinder._utils.platform_aware import Platform
+from cuda.pathfinder._utils.windows_arch import windows_pe_matches_arch
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,7 +51,7 @@ class SearchContext:
     """One library's search inputs, resolved for one target platform.
 
     Build one with :func:`linux_search_context`, :func:`windows_search_context`,
-    or :func:`search_context` (the platform this process runs on).
+    or :func:`search_context` (any :class:`Platform`).
     """
 
     desc: LibDescriptor
@@ -118,11 +118,11 @@ def windows_search_context(desc: LibDescriptor, target_arch: str) -> SearchConte
     )
 
 
-def search_context(desc: LibDescriptor) -> SearchContext:
-    """Resolve *desc* for the platform this process runs on."""
-    if IS_WINDOWS:
-        return windows_search_context(desc, windows_python_arch())
-    return linux_search_context(desc)
+def search_context(desc: LibDescriptor, platform: Platform) -> SearchContext:
+    """Resolve *desc* for *platform*."""
+    if platform.windows_arch is None:
+        return linux_search_context(desc)
+    return windows_search_context(desc, platform.windows_arch)
 
 
 def _listdir_attachment(dirpath: str) -> tuple[str, ...]:

@@ -41,7 +41,7 @@ from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     DYNAMIC_LIB_SUBPROCESS_MODULE,
     MODE_CANARY,
 )
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, current_platform
 from cuda.pathfinder._utils.windows_arch import windows_python_arch
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
@@ -51,7 +51,7 @@ _PACKAGE_ROOT = DYNAMIC_LIB_SUBPROCESS_CWD
 
 
 def _ctx(libname: str = "nvvm") -> SearchContext:
-    return search_context(LIB_DESCRIPTORS[libname])
+    return search_context(LIB_DESCRIPTORS[libname], current_platform())
 
 
 @pytest.fixture(autouse=True)

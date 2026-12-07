@@ -35,6 +35,7 @@ from cuda.pathfinder._dynamic_libs.search_steps import (
     run_find_steps,
 )
 from cuda.pathfinder._utils import windows_arch as windows_arch_mod
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64
 
 _STEPS_MOD = "cuda.pathfinder._dynamic_libs.search_steps"
 _PLAT_MOD = "cuda.pathfinder._dynamic_libs.search_platform"
@@ -117,15 +118,14 @@ class TestSearchContext:
 
 
 class TestWindowsPythonArch:
-    @pytest.mark.agent_authored(model="gpt-5")
-    def test_linux_platform_does_not_detect_windows_arch(self, mocker):
-        mocker.patch.object(search_platform_mod, "IS_WINDOWS", False)
-        get_windows_arch = mocker.patch.object(search_platform_mod, "windows_python_arch")
+    @pytest.mark.agent_authored(model="claude-fable-5-2")
+    @pytest.mark.parametrize(
+        "platform", [LINUX, WINDOWS_X64, WINDOWS_ARM64], ids=["linux", "windows-x64", "windows-arm64"]
+    )
+    def test_search_context_targets_the_platform_it_is_given(self, platform):
+        ctx = search_platform_mod.search_context(_make_desc(), platform)
 
-        ctx = search_platform_mod.search_context(_make_desc())
-
-        assert ctx.windows_arch is None
-        get_windows_arch.assert_not_called()
+        assert ctx.windows_arch == platform.windows_arch
 
     @pytest.mark.agent_authored(model="gpt-5")
     def test_detects_sysconfig_x64(self, mocker):

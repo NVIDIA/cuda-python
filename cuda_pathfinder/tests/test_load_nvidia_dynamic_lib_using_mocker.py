@@ -18,7 +18,7 @@ from cuda.pathfinder._dynamic_libs.search_platform import (
     windows_search_context,
 )
 from cuda.pathfinder._dynamic_libs.search_steps import EARLY_FIND_STEPS, NotFound
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, current_platform
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
 _PROBE_MODULE = "cuda.pathfinder._dynamic_libs.canary_probe"
@@ -180,7 +180,7 @@ def test_cupti_not_found_raises_error(mocker):
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_cuda_path_is_a_fallback_to_environment_and_native_search(tmp_path, mocker, monkeypatch, preferred_source):
     desc = load_mod.LIB_DESCRIPTORS["cublas"]
-    search_inputs = search_context(desc)
+    search_inputs = search_context(desc, current_platform())
     filename = desc.windows_dlls[0] if IS_WINDOWS else desc.linux_sonames[0]
 
     def create_library(root, relative_dir):
