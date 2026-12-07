@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import os
 import sys
 
 import pytest
@@ -19,12 +20,10 @@ def test_current_platform_matches_the_running_interpreter():
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_module_flags_describe_the_current_platform():
+def test_module_flag_describes_the_current_platform():
     platform = current_platform()
 
     assert platform.is_windows == platform_aware.IS_WINDOWS
-    assert (platform == WINDOWS_X64) == platform_aware.IS_WINDOWS_X64
-    assert (platform == WINDOWS_ARM64) == platform_aware.IS_WINDOWS_ARM64
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
@@ -54,3 +53,12 @@ def test_detection_reads_the_interpreter(monkeypatch, sys_platform, python_arch,
     monkeypatch.setattr("cuda.pathfinder._utils.windows_arch.windows_python_arch", lambda: python_arch)
 
     assert platform_aware._detect_current_platform() == expected
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_conda_root_is_the_library_directory_on_windows_only():
+    prefix = os.path.join(os.sep, "envs", "demo")
+
+    assert LINUX.conda_root(prefix) == prefix
+    assert WINDOWS_X64.conda_root(prefix) == os.path.join(prefix, "Library")
+    assert WINDOWS_ARM64.conda_root(prefix) == os.path.join(prefix, "Library")

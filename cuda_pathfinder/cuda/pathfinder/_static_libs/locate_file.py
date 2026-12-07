@@ -46,7 +46,7 @@ def locate_file(
 
     conda_prefix = get_conda_prefix()
     if conda_prefix is not None:
-        anchor = Path(conda_prefix, "Library") if platform.is_windows else Path(conda_prefix)
+        anchor = Path(platform.conda_root(conda_prefix))
         for rel_path in conda_rel_paths:
             abs_path = _resolved_if_file(anchor / rel_path, filename)
             if abs_path is not None:

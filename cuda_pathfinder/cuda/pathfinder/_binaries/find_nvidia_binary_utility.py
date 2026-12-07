@@ -192,10 +192,7 @@ def _find_binary_utility(utility_name: str, platform: Platform) -> str | None:
 
     # 2. Search in Conda environment
     if (conda_prefix := os.environ.get("CONDA_PREFIX")) is not None:
-        if platform.is_windows:
-            dirs.append(os.path.join(conda_prefix, "Library", "bin"))
-        else:
-            dirs.append(os.path.join(conda_prefix, "bin"))
+        dirs.append(os.path.join(platform.conda_root(conda_prefix), "bin"))
 
     normalized_name = _normalize_utility_name(utility_name, platform)
     if platform.is_windows and utility_name in ("compute-sanitizer", "ncu"):

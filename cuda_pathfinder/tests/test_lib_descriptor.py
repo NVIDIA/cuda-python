@@ -12,18 +12,16 @@ from cuda.pathfinder._dynamic_libs.supported_nvidia_libs import (
     SUPPORTED_LIBNAMES_WINDOWS_ARM64,
     SUPPORTED_LIBNAMES_WINDOWS_X64,
 )
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, IS_WINDOWS_ARM64, IS_WINDOWS_X64
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, current_platform
 
 
 @pytest.mark.agent_authored(model="gpt-5")
 def test_supported_libnames_selects_current_platform_and_arch():
-    if not IS_WINDOWS:
-        expected = SUPPORTED_LIBNAMES_LINUX
-    elif IS_WINDOWS_X64:
-        expected = SUPPORTED_LIBNAMES_WINDOWS_X64
-    else:
-        assert IS_WINDOWS_ARM64
-        expected = SUPPORTED_LIBNAMES_WINDOWS_ARM64
+    expected = {
+        LINUX: SUPPORTED_LIBNAMES_LINUX,
+        WINDOWS_X64: SUPPORTED_LIBNAMES_WINDOWS_X64,
+        WINDOWS_ARM64: SUPPORTED_LIBNAMES_WINDOWS_ARM64,
+    }[current_platform()]
     assert SUPPORTED_LIBNAMES is expected
 
 

@@ -59,7 +59,7 @@ def resolve_conda_anchor(desc: HeaderDescriptor, conda_prefix: str, platform: Pl
     *anchor_point*, or ``None`` if the conda layout is not usable.
     """
     if platform.is_windows:
-        anchor = os.path.join(conda_prefix, "Library")
+        anchor = platform.conda_root(conda_prefix)
         return anchor if os.path.isdir(anchor) else None
     if desc.conda_targets_layout:
         targets_include_path = glob.glob(os.path.join(conda_prefix, "targets", "*", "include"))

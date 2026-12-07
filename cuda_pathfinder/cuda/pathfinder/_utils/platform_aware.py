@@ -8,6 +8,7 @@ Search code takes a :class:`Platform` as an argument instead of reading
 any platform it likes, so Windows search rules can be tested on Linux.
 """
 
+import os
 import sys
 from dataclasses import dataclass
 from typing import Literal
@@ -27,6 +28,10 @@ class Platform:
     @property
     def is_windows(self) -> bool:
         return self.os == "windows"
+
+    def conda_root(self, conda_prefix: str) -> str:
+        """Return the directory in a conda environment that holds ``bin``, ``lib`` and ``include``."""
+        return os.path.join(conda_prefix, "Library") if self.is_windows else conda_prefix
 
 
 LINUX = Platform("linux")
@@ -51,7 +56,5 @@ def current_platform() -> Platform:
     return _CURRENT_PLATFORM
 
 
+# For tests and for code that calls the operating system. Search code takes a Platform.
 IS_WINDOWS = _CURRENT_PLATFORM.is_windows
-# These describe the Python process ABI, not the Windows host architecture.
-IS_WINDOWS_X64 = _CURRENT_PLATFORM == WINDOWS_X64
-IS_WINDOWS_ARM64 = _CURRENT_PLATFORM == WINDOWS_ARM64
