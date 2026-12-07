@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d502fc3256747260bcd8256be88101707d1aa9d86530ad6c5fe465fb9f4077f7
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5b1dfb516fc858c52fdcbb02f163889b396b2aa8502f540c8ea483f6a8322fdc
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -666,7 +666,7 @@ cdef class ModuleTensorDescriptor:
             <intptr_t>(&(self._ptr[0].stride)),
             sizeof(uint32_t) * 8,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -1247,6 +1247,9 @@ cdef class WaitEvents:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, WaitEvents) and (<WaitEvents>val)._refs is not None:
+                    self._refs.update((<WaitEvents>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1307,7 +1310,12 @@ cdef class WaitEvents:
             obj._ptr = <cudlaWaitEvents *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, WaitEvents):
+            if (<WaitEvents>owner)._refs is None:
+                (<WaitEvents>owner)._refs = {}
+            obj._refs = (<WaitEvents>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -1392,6 +1400,9 @@ cdef class SignalEvents:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, SignalEvents) and (<SignalEvents>val)._refs is not None:
+                    self._refs.update((<SignalEvents>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1484,7 +1495,12 @@ cdef class SignalEvents:
             obj._ptr = <cudlaSignalEvents *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, SignalEvents):
+            if (<SignalEvents>owner)._refs is None:
+                (<SignalEvents>owner)._refs = {}
+            obj._refs = (<SignalEvents>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -1573,6 +1589,9 @@ cdef class Task:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, Task) and (<Task>val)._refs is not None:
+                    self._refs.update((<Task>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1709,7 +1728,12 @@ cdef class Task:
             obj._ptr = <cudlaTask *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, Task):
+            if (<Task>owner)._refs is None:
+                (<Task>owner)._refs = {}
+            obj._refs = (<Task>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 

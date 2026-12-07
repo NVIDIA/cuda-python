@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c7d99ef24b94ca9dff969e520cbc4e347952d9a7ba23b8298147296990299aa4
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=028584aaa28cef89ce42804e4460770cb6d5442ef74b6ba48f9142580d9e86c0
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -3085,7 +3085,7 @@ cdef class MemFabricHandle_v1:
             <intptr_t>(&(self._ptr[0].data)),
             sizeof(unsigned char) * 64,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -4147,7 +4147,7 @@ cdef class DevProp_v1:
             <intptr_t>(&(self._ptr[0].maxThreadsDim)),
             sizeof(int) * 3,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
@@ -4168,7 +4168,7 @@ cdef class DevProp_v1:
             <intptr_t>(&(self._ptr[0].maxGridSize)),
             sizeof(int) * 3,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
@@ -10179,7 +10179,7 @@ cdef class TextureDesc_v1:
             <intptr_t>(&(self._ptr[0].addressMode)),
             sizeof(intptr_t) * 3,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.intp)
 
@@ -10277,7 +10277,7 @@ cdef class TextureDesc_v1:
             <intptr_t>(&(self._ptr[0].borderColor)),
             sizeof(float) * 4,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.float32)
 
@@ -10632,7 +10632,7 @@ cdef class TensorMap:
             <intptr_t>(&(self._ptr[0].opaque)),
             sizeof(intptr_t) * 16,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.intp)
 
@@ -16045,7 +16045,7 @@ cdef class LogicalEndpointFabricHandle:
             <intptr_t>(&(self._ptr[0].data)),
             sizeof(unsigned char) * 64,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 

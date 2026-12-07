@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=849719b258a336e36e3d878c7cb76adfe08e61d0e2c0e22b41bcde15b1ae2864
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c4c8bf9329ad3edc6a9232924381a767373feac486999e7679074be675a5f941
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -7159,7 +7159,7 @@ cdef class PlatformInfo_v1:
             <intptr_t>(&(self._ptr[0].ibGuid)),
             sizeof(unsigned char) * 16,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -7180,7 +7180,7 @@ cdef class PlatformInfo_v1:
             <intptr_t>(&(self._ptr[0].rackGuid)),
             sizeof(unsigned char) * 16,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -7393,7 +7393,7 @@ cdef class PlatformInfo_v2:
             <intptr_t>(&(self._ptr[0].ibGuid)),
             sizeof(unsigned char) * 16,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -7414,7 +7414,7 @@ cdef class PlatformInfo_v2:
             <intptr_t>(&(self._ptr[0].chassisSerialNumber)),
             sizeof(unsigned char) * 16,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -7803,6 +7803,9 @@ cdef class VgpuPlacementList_v2:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, VgpuPlacementList_v2) and (<VgpuPlacementList_v2>val)._refs is not None:
+                    self._refs.update((<VgpuPlacementList_v2>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7898,7 +7901,12 @@ cdef class VgpuPlacementList_v2:
             obj._ptr = <nvmlVgpuPlacementList_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuPlacementList_v2):
+            if (<VgpuPlacementList_v2>owner)._refs is None:
+                (<VgpuPlacementList_v2>owner)._refs = {}
+            obj._refs = (<VgpuPlacementList_v2>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -9496,7 +9504,7 @@ cdef class VgpuSchedulerCapabilities:
             <intptr_t>(&(self._ptr[0].supportedSchedulers)),
             sizeof(unsigned int) * 3,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10133,6 +10141,9 @@ cdef class VgpuTypeIdInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, VgpuTypeIdInfo_v1) and (<VgpuTypeIdInfo_v1>val)._refs is not None:
+                    self._refs.update((<VgpuTypeIdInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10206,7 +10217,12 @@ cdef class VgpuTypeIdInfo_v1:
             obj._ptr = <nvmlVgpuTypeIdInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuTypeIdInfo_v1):
+            if (<VgpuTypeIdInfo_v1>owner)._refs is None:
+                (<VgpuTypeIdInfo_v1>owner)._refs = {}
+            obj._refs = (<VgpuTypeIdInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -10291,6 +10307,9 @@ cdef class ActiveVgpuInstanceInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, ActiveVgpuInstanceInfo_v1) and (<ActiveVgpuInstanceInfo_v1>val)._refs is not None:
+                    self._refs.update((<ActiveVgpuInstanceInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10364,7 +10383,12 @@ cdef class ActiveVgpuInstanceInfo_v1:
             obj._ptr = <nvmlActiveVgpuInstanceInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, ActiveVgpuInstanceInfo_v1):
+            if (<ActiveVgpuInstanceInfo_v1>owner)._refs is None:
+                (<ActiveVgpuInstanceInfo_v1>owner)._refs = {}
+            obj._refs = (<ActiveVgpuInstanceInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -10451,6 +10475,9 @@ cdef class VgpuCreatablePlacementInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, VgpuCreatablePlacementInfo_v1) and (<VgpuCreatablePlacementInfo_v1>val)._refs is not None:
+                    self._refs.update((<VgpuCreatablePlacementInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10546,7 +10573,12 @@ cdef class VgpuCreatablePlacementInfo_v1:
             obj._ptr = <nvmlVgpuCreatablePlacementInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuCreatablePlacementInfo_v1):
+            if (<VgpuCreatablePlacementInfo_v1>owner)._refs is None:
+                (<VgpuCreatablePlacementInfo_v1>owner)._refs = {}
+            obj._refs = (<VgpuCreatablePlacementInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -13363,7 +13395,7 @@ cdef class ConfComputeGpuCertificate:
             <intptr_t>(&(self._ptr[0].certChain)),
             sizeof(unsigned char) * self._ptr[0].certChainSize,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -13389,7 +13421,7 @@ cdef class ConfComputeGpuCertificate:
             <intptr_t>(&(self._ptr[0].attestationCertChain)),
             sizeof(unsigned char) * self._ptr[0].attestationCertChainSize,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -13548,7 +13580,7 @@ cdef class ConfComputeGpuAttestationReport:
             <intptr_t>(&(self._ptr[0].nonce)),
             sizeof(unsigned char) * 32,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -13571,7 +13603,7 @@ cdef class ConfComputeGpuAttestationReport:
             <intptr_t>(&(self._ptr[0].attestationReport)),
             sizeof(unsigned char) * self._ptr[0].attestationReportSize,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -13597,7 +13629,7 @@ cdef class ConfComputeGpuAttestationReport:
             <intptr_t>(&(self._ptr[0].cecAttestationReport)),
             sizeof(unsigned char) * self._ptr[0].cecAttestationReportSize,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -13756,7 +13788,7 @@ cdef class GpuFabricInfo_v2:
             <intptr_t>(&(self._ptr[0].clusterUuid)),
             sizeof(unsigned char) * 16,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -13955,7 +13987,7 @@ cdef class NvlinkSupportedBwModes_v1:
             <intptr_t>(&(self._ptr[0].bwModes)),
             sizeof(unsigned char) * self._ptr[0].totalBwModes,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -16792,7 +16824,7 @@ cdef class GpuFabricInfo_v3:
             <intptr_t>(&(self._ptr[0].clusterUuid)),
             sizeof(unsigned char) * 16,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -18765,6 +18797,9 @@ cdef class SetMemoryLimits_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, SetMemoryLimits_v1) and (<SetMemoryLimits_v1>val)._refs is not None:
+                    self._refs.update((<SetMemoryLimits_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18843,7 +18878,12 @@ cdef class SetMemoryLimits_v1:
             obj._ptr = <nvmlSetMemoryLimits_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, SetMemoryLimits_v1):
+            if (<SetMemoryLimits_v1>owner)._refs is None:
+                (<SetMemoryLimits_v1>owner)._refs = {}
+            obj._refs = (<SetMemoryLimits_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -18929,6 +18969,9 @@ cdef class GetMemoryLimits_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, GetMemoryLimits_v1) and (<GetMemoryLimits_v1>val)._refs is not None:
+                    self._refs.update((<GetMemoryLimits_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -19018,7 +19061,12 @@ cdef class GetMemoryLimits_v1:
             obj._ptr = <nvmlGetMemoryLimits_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, GetMemoryLimits_v1):
+            if (<GetMemoryLimits_v1>owner)._refs is None:
+                (<GetMemoryLimits_v1>owner)._refs = {}
+            obj._refs = (<GetMemoryLimits_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -22165,7 +22213,7 @@ cdef class NvlinkGetRemapTableInfo_v1:
             <intptr_t>(&(self._ptr[0].flaRemapTabAddr)),
             sizeof(unsigned int) * self._ptr[0].remapTabSize,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -22191,7 +22239,7 @@ cdef class NvlinkGetRemapTableInfo_v1:
             <intptr_t>(&(self._ptr[0].gpaRemapTabAddr)),
             sizeof(unsigned int) * self._ptr[0].remapTabSize,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -22617,7 +22665,7 @@ cdef class NvlinkNvlePrivateInfo_v1:
             <intptr_t>(&(self._ptr[0].data)),
             sizeof(unsigned char) * self._ptr[0].size,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -22908,6 +22956,9 @@ cdef class ProcessDetailList_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, ProcessDetailList_v1) and (<ProcessDetailList_v1>val)._refs is not None:
+                    self._refs.update((<ProcessDetailList_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22990,7 +23041,12 @@ cdef class ProcessDetailList_v1:
             obj._ptr = <nvmlProcessDetailList_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, ProcessDetailList_v1):
+            if (<ProcessDetailList_v1>owner)._refs is None:
+                (<ProcessDetailList_v1>owner)._refs = {}
+            obj._refs = (<ProcessDetailList_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -24567,6 +24623,9 @@ cdef class ProcessesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, ProcessesUtilizationInfo_v1) and (<ProcessesUtilizationInfo_v1>val)._refs is not None:
+                    self._refs.update((<ProcessesUtilizationInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24649,7 +24708,12 @@ cdef class ProcessesUtilizationInfo_v1:
             obj._ptr = <nvmlProcessesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, ProcessesUtilizationInfo_v1):
+            if (<ProcessesUtilizationInfo_v1>owner)._refs is None:
+                (<ProcessesUtilizationInfo_v1>owner)._refs = {}
+            obj._refs = (<ProcessesUtilizationInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -24885,6 +24949,9 @@ cdef class VgpuProcessesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, VgpuProcessesUtilizationInfo_v1) and (<VgpuProcessesUtilizationInfo_v1>val)._refs is not None:
+                    self._refs.update((<VgpuProcessesUtilizationInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24967,7 +25034,12 @@ cdef class VgpuProcessesUtilizationInfo_v1:
             obj._ptr = <nvmlVgpuProcessesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuProcessesUtilizationInfo_v1):
+            if (<VgpuProcessesUtilizationInfo_v1>owner)._refs is None:
+                (<VgpuProcessesUtilizationInfo_v1>owner)._refs = {}
+            obj._refs = (<VgpuProcessesUtilizationInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -26483,6 +26555,9 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, EccSramUniqueUncorrectedErrorCounts_v1) and (<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs is not None:
+                    self._refs.update((<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26554,7 +26629,12 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
             obj._ptr = <nvmlEccSramUniqueUncorrectedErrorCounts_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, EccSramUniqueUncorrectedErrorCounts_v1):
+            if (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._refs is None:
+                (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._refs = {}
+            obj._refs = (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -27557,7 +27637,7 @@ cdef class GpuFabricInfo_v4:
             <intptr_t>(&(self._ptr[0].clusterUuid)),
             sizeof(unsigned char) * 16,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -27743,6 +27823,9 @@ cdef class NvlinkTelemetrySamples_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, NvlinkTelemetrySamples_v1) and (<NvlinkTelemetrySamples_v1>val)._refs is not None:
+                    self._refs.update((<NvlinkTelemetrySamples_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -27803,7 +27886,12 @@ cdef class NvlinkTelemetrySamples_v1:
             obj._ptr = <nvmlNvlinkTelemetrySamples_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, NvlinkTelemetrySamples_v1):
+            if (<NvlinkTelemetrySamples_v1>owner)._refs is None:
+                (<NvlinkTelemetrySamples_v1>owner)._refs = {}
+            obj._refs = (<NvlinkTelemetrySamples_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -28103,7 +28191,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
             <intptr_t>(&(self._ptr[0].nvleKey)),
             sizeof(unsigned char) * 32,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
@@ -28259,6 +28347,9 @@ cdef class VgpuInstancesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                # The copied struct points at buffers that only `val` records; keep them alive.
+                if isinstance(val, VgpuInstancesUtilizationInfo_v1) and (<VgpuInstancesUtilizationInfo_v1>val)._refs is not None:
+                    self._refs.update((<VgpuInstancesUtilizationInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28352,7 +28443,12 @@ cdef class VgpuInstancesUtilizationInfo_v1:
             obj._ptr = <nvmlVgpuInstancesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuInstancesUtilizationInfo_v1):
+            if (<VgpuInstancesUtilizationInfo_v1>owner)._refs is None:
+                (<VgpuInstancesUtilizationInfo_v1>owner)._refs = {}
+            obj._refs = (<VgpuInstancesUtilizationInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 

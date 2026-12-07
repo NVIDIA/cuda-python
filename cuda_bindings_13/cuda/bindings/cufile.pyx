@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a250bf1041dcdbd77ce8ec624364562438f3a8bd8c1d49c01b269ab5b38c5e27
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8e800f1bd4527a451a01b691f1db7e30458ae24b4dfcdbd188eff08f76016fab
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -3100,7 +3100,7 @@ cdef class StatsLevel2:
             <intptr_t>(&(self._ptr[0].read_size_kb_hist)),
             sizeof(uint64_t) * 32,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint64)
 
@@ -3121,7 +3121,7 @@ cdef class StatsLevel2:
             <intptr_t>(&(self._ptr[0].write_size_kb_hist)),
             sizeof(uint64_t) * 32,
             self._readonly,
-            self,
+            (self, self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint64)
 
