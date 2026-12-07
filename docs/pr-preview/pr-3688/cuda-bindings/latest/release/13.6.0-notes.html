@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=54e4ef90"></script>
+    <script src="../_static/documentation_options.js?v=631c65fa"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev181';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev182';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -678,6 +678,26 @@
 <section id="changes">
 <h2>Changes<a class="headerlink" href="#changes" title="Link to this heading">#</a></h2>
 <ul class="simple">
+<li><p>The modules whose bindings take pointers to arrays now accept more kinds of arguments, and in some places
+treat them differently:</p>
+<ul>
+<li><p>An array of pointers (for example, the <code class="docutils literal notranslate"><span class="pre">options</span></code> of <code class="docutils literal notranslate"><span class="pre">nvjitlink.create</span></code> or <code class="docutils literal notranslate"><span class="pre">nvvm.compile_program</span></code>) may
+contain NumPy integers, which were rejected before. The elements are converted with <code class="docutils literal notranslate"><span class="pre">__index__</span></code>, so a float
+or a string is still a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> is accepted for an array of pointers or an array of values, and is passed to the C function as
+<code class="docutils literal notranslate"><span class="pre">NULL</span></code>. Before, it was a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. Where the number of elements is a separate argument, as in
+<code class="docutils literal notranslate"><span class="pre">nvjitlink.create</span></code>, <code class="docutils literal notranslate"><span class="pre">nvvm.compile_program</span></code>, <code class="docutils literal notranslate"><span class="pre">nvvm.verify_program</span></code> and <code class="docutils literal notranslate"><span class="pre">nvfatbin.create</span></code>, passing
+<code class="docutils literal notranslate"><span class="pre">None</span></code> together with a nonzero count now reaches the C library as <code class="docutils literal notranslate"><span class="pre">NULL</span></code>, instead of raising an
+exception in Python.</p></li>
+</ul>
+</li>
+<li><p>A buffer argument (<code class="docutils literal notranslate"><span class="pre">bytes</span></code>, a NumPy array, <code class="docutils literal notranslate"><span class="pre">bytearray</span></code>, …) is now held for the whole call into the C
+library, and released when the function returns. Before, the buffer was released before the call, so another
+thread could resize a <code class="docutils literal notranslate"><span class="pre">bytearray</span></code> and free its memory during the call. This applies to all the bindings
+that take a buffer, such as those of <code class="docutils literal notranslate"><span class="pre">nvfatbin</span></code>, <code class="docutils literal notranslate"><span class="pre">nvjitlink</span></code>, <code class="docutils literal notranslate"><span class="pre">nvvm</span></code> and <code class="docutils literal notranslate"><span class="pre">cudla</span></code>. The accepted
+arguments and the errors are unchanged.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_clear_field_values</span></code> has some bugfixes: It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for
+an empty <code class="docutils literal notranslate"><span class="pre">values</span></code>. Before, it returned the <code class="docutils literal notranslate"><span class="pre">FieldValue</span></code> that it built.</p></li>
 <li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda.bindings.utils.get_cuda_native_handle()</span></code> now accepts a plain <code class="docutils literal notranslate"><span class="pre">int</span></code>
 and returns it unchanged, since the <code class="docutils literal notranslate"><span class="pre">_v2</span></code> bindings represent handles as
 integers.</p></li>
