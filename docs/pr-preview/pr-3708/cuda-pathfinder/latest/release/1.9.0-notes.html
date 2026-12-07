@@ -572,7 +572,8 @@ This minor release reflects the intentional change in returned path spelling.</p
 Conda, and CUDA Toolkit roots, keeping cached results valid after a change
 of working directory. Resolve Windows drive-relative roots such as
 <code class="docutils literal notranslate"><span class="pre">D:toolkit</span></code> correctly, including on Python 3.11.
-(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3418">PR #3418</a>)</p></li>
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3363">Issue #3363</a>,
+<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3418">PR #3418</a>)</p></li>
 <li><p>Preserve the filesystem meaning of roots containing a symlink followed by
 <code class="docutils literal notranslate"><span class="pre">..</span></code>. Header and binary utility lookups return the selected component’s
 resolved path, and dynamic-library directory discovery no longer collapses
