@@ -31,7 +31,7 @@ from cuda.pathfinder._dynamic_libs.canary_probe import _resolve_system_loaded_ab
 from cuda.pathfinder._headers.header_descriptor import HEADER_DESCRIPTORS, system_install_dir_patterns
 from cuda.pathfinder._headers.supported_nvidia_headers import SUPPORTED_HEADERS_CTK
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, LINUX, WINDOWS_X64, current_platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -269,14 +269,13 @@ def test_find_in_system_install_dirs_uses_native_linux_layouts(tmp_path, mocker,
     header_dir = tmp_path / libname
     header_dir.mkdir()
     (header_dir / HEADER_DESCRIPTORS[libname].header_basename).touch()
-    mocker.patch.object(header_descriptor_module, "IS_WINDOWS", False)
     glob_mock = mocker.patch.object(
         find_nvidia_headers_module.glob,
         "glob",
         side_effect=lambda pattern: [str(header_dir)] if pattern == system_pattern else [],
     )
 
-    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS[libname])
+    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS[libname], LINUX)
 
     assert located_hdr_dir is not None
     assert located_hdr_dir.abs_path == str(header_dir)
@@ -289,7 +288,6 @@ def test_find_in_system_install_dirs_uses_running_linux_multiarch(tmp_path, mock
     header_dir = tmp_path / "multiarch"
     header_dir.mkdir()
     (header_dir / "cudnn.h").touch()
-    mocker.patch.object(header_descriptor_module, "IS_WINDOWS", False)
     mocker.patch.object(header_descriptor_module.sysconfig, "get_config_var", return_value="x86_64-linux-gnu")
     expected_pattern = os.path.join("/usr/include", "x86_64-linux-gnu")
     glob_mock = mocker.patch.object(
@@ -298,7 +296,7 @@ def test_find_in_system_install_dirs_uses_running_linux_multiarch(tmp_path, mock
         side_effect=lambda pattern: [str(header_dir)] if pattern == expected_pattern else [],
     )
 
-    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"])
+    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"], LINUX)
 
     assert located_hdr_dir is not None
     assert located_hdr_dir.abs_path == str(header_dir)
@@ -307,16 +305,15 @@ def test_find_in_system_install_dirs_uses_running_linux_multiarch(tmp_path, mock
 
 
 @pytest.mark.agent_authored(model="gpt-5")
-def test_find_in_system_install_dirs_expands_program_files_and_prefers_newest_cudnn(tmp_path, monkeypatch, mocker):
+def test_find_in_system_install_dirs_expands_program_files_and_prefers_newest_cudnn(tmp_path, monkeypatch):
     program_files = tmp_path / "Program Files"
     older_header_dir = program_files / "NVIDIA" / "CUDNN" / "v9.9" / "include"
     newer_header_dir = program_files / "NVIDIA" / "CUDNN" / "v9.10" / "include"
     for header_dir in (older_header_dir, newer_header_dir):
         header_dir.mkdir(parents=True)
         (header_dir / "cudnn.h").touch()
-    mocker.patch.object(header_descriptor_module, "IS_WINDOWS", True)
     monkeypatch.setenv("ProgramFiles", str(program_files))
-    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"])
+    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"], WINDOWS_X64)
 
     assert located_hdr_dir is not None
     assert located_hdr_dir.abs_path == str(newer_header_dir)
@@ -345,7 +342,7 @@ def test_locate_non_ctk_headers(info_summary_append, libname):
         elif conda_prefix := os.environ.get("CONDA_PREFIX"):
             assert Path(hdr_dir).is_relative_to(Path(conda_prefix).resolve())
         else:
-            inst_dirs = system_install_dir_patterns(HEADER_DESCRIPTORS[libname])
+            inst_dirs = system_install_dir_patterns(HEADER_DESCRIPTORS[libname], current_platform())
             if inst_dirs:
                 for inst_dir in inst_dirs:
                     # Absolute glob pattern: Path.glob needs a separate base dir,

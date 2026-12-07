@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Final
 
 from cuda.pathfinder._headers.header_descriptor_catalog import HEADER_DESCRIPTOR_CATALOG
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import current_platform
 
 _CTK_DESCRIPTORS = tuple(desc for desc in HEADER_DESCRIPTOR_CATALOG if desc.packaged_with == "ctk")
 
@@ -35,5 +35,5 @@ SUPPORTED_HEADERS_CTK_WINDOWS_ONLY: Final[dict[str, str]] = {
 SUPPORTED_HEADERS_CTK_LINUX = SUPPORTED_HEADERS_CTK_COMMON | SUPPORTED_HEADERS_CTK_LINUX_ONLY
 SUPPORTED_HEADERS_CTK_WINDOWS = SUPPORTED_HEADERS_CTK_COMMON | SUPPORTED_HEADERS_CTK_WINDOWS_ONLY
 SUPPORTED_HEADERS_CTK: Final[dict[str, str]] = (
-    SUPPORTED_HEADERS_CTK_WINDOWS if IS_WINDOWS else SUPPORTED_HEADERS_CTK_LINUX
+    SUPPORTED_HEADERS_CTK_WINDOWS if current_platform().is_windows else SUPPORTED_HEADERS_CTK_LINUX
 )
