@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
+from sphinx.cmd.build import build_main
 
 from ci.tools.check_tagged_release_notes import main, notes_path
 
@@ -28,7 +30,7 @@ def check_rendered(root, tag, component, bindings_package=None):
 
 def write_source(root, package, version, content="Release notes."):
     path = root / "source" / notes_path(package, version)
-    path.parent.mkdir(parents=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
 
 
@@ -64,6 +66,42 @@ def test_required_bindings_page_and_link_must_be_in_the_versioned_tree(tmp_path,
 
     write_html(tmp_path, versioned_path, version, href)
     assert check_rendered(tmp_path, f"v{version}", component, package) == 0
+
+
+@pytest.mark.agent_authored(model="GPT-6")
+def test_sphinx_release_index_links_public_prereleases(tmp_path, monkeypatch):
+    repo = Path(__file__).resolve().parents[3]
+    docs = Path("cuda_bindings_13/docs/source")
+    component = "cuda-bindings"
+    version = "13.6.0rc1"
+    source = tmp_path / "source" / docs
+    rendered = tmp_path / "artifacts" / "docs" / component / version
+
+    for note_version in ("13.5.1", "13.6.0a1", "13.6.0b1", version, "13.6.1.dev1"):
+        write_source(tmp_path, "cuda_bindings_13", note_version, ":orphan:\n\nRelease notes\n=============\n")
+    (source / "release.rst").write_text((repo / docs / "release.rst").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.syspath_prepend(str(repo / "cuda_python/docs/exts"))
+
+    sphinx_args = [
+        "-q",
+        "-W",
+        "-C",
+        "-D",
+        "root_doc=release",
+        "-D",
+        "extensions=release_toc",
+        str(source),
+        str(rendered),
+    ]
+    assert build_main(sphinx_args) == 0
+
+    package = {"package_root": "cuda_bindings_13", "release_version": version}
+    assert check_rendered(tmp_path, f"v{version}", component, package) == 0
+    index = (rendered / "release.html").read_text(encoding="utf-8")
+    for visible in ("13.5.1", "13.6.0b1"):
+        assert f'href="release/{visible}-notes.html"' in index
+    for internal in ("13.6.0a1", "13.6.1.dev1"):
+        assert f'href="release/{internal}-notes.html"' not in index
 
 
 @pytest.mark.agent_authored(model="gpt-6")
