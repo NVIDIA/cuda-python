@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 12.9.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=1f9cdde8fd3b9a1f7e7f8fb750f80c74996bd3708fadb5f51a4efe7590d63777
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=58006645ed9e536487fc8b6e738f26451734b4977f1c00d5d493c9fe1c8956cc
 from typing import Any, Optional
 import cython
 import ctypes
@@ -45,7 +45,7 @@ ctypedef unsigned long long double_ptr
 ctypedef unsigned long long void_ptr
 
 class nvrtcResult(_FastEnum):
-    """
+    r"""
     The enumerated type :py:obj:`~.nvrtcResult` defines API call result
     codes. NVRTC API functions return :py:obj:`~.nvrtcResult` to
     indicate the call result.
@@ -89,7 +89,7 @@ cdef object _nvrtcResult = nvrtcResult
 cdef object _nvrtcResult_SUCCESS = nvrtcResult.NVRTC_SUCCESS
 
 cdef class nvrtcProgram:
-    """ nvrtcProgram is the unit of compilation, and an opaque handle for a program.
+    r""" nvrtcProgram is the unit of compilation, and an opaque handle for a program.
 
     To compile a CUDA program string, an instance of nvrtcProgram must be created first with nvrtcCreateProgram, then compiled with nvrtcCompileProgram.
 
@@ -744,7 +744,7 @@ def nvrtcAddNameExpression(prog, char* name_expression):
 
 @cython.embedsignature(True)
 def nvrtcGetLoweredName(prog, char* name_expression):
-    """ nvrtcGetLoweredName extracts the lowered (mangled) name for a global function or device/__constant__ variable, and updates lowered_name to point to it. The memory containing the name is released when the NVRTC program is destroyed by nvrtcDestroyProgram. The identical name expression must have been previously provided to nvrtcAddNameExpression.
+    r""" nvrtcGetLoweredName extracts the lowered (mangled) name for a global function or device/__constant__ variable, and updates lowered_name to point to it. The memory containing the name is released when the NVRTC program is destroyed by nvrtcDestroyProgram. The identical name expression must have been previously provided to nvrtcAddNameExpression.
 
     Parameters
     ----------
@@ -966,7 +966,7 @@ def nvrtcSetFlowCallback(prog, callback, payload):
 
 @cython.embedsignature(True)
 def sizeof(objType):
-    """ Returns the size of provided CUDA Python structure in bytes
+    r""" Returns the size of provided CUDA Python structure in bytes
 
     Parameters
     ----------

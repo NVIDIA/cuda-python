@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=67cf1eab6cc91b92735b0829298ad7a67db2469f20b4cd70c6bafbf1a0a99cf9
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=21f5735385de6a051af06969ac2126f0885060bf29b8eaf31d435e612b27c5d0
 cimport cuda.bindings.cydriver as cydriver
 
 include "_lib/utils.pxd"
 
 cdef class CUcontext:
-    """
+    r"""
 
     A regular context handle
 
@@ -22,7 +22,7 @@ cdef class CUcontext:
     cdef cydriver.CUcontext* _pvt_ptr
 
 cdef class CUmodule:
-    """
+    r"""
 
     CUDA module
 
@@ -36,7 +36,7 @@ cdef class CUmodule:
     cdef cydriver.CUmodule* _pvt_ptr
 
 cdef class CUfunction:
-    """
+    r"""
 
     CUDA function
 
@@ -50,7 +50,7 @@ cdef class CUfunction:
     cdef cydriver.CUfunction* _pvt_ptr
 
 cdef class CUlibrary:
-    """
+    r"""
 
     CUDA library
 
@@ -64,7 +64,7 @@ cdef class CUlibrary:
     cdef cydriver.CUlibrary* _pvt_ptr
 
 cdef class CUkernel:
-    """
+    r"""
 
     CUDA kernel
 
@@ -78,7 +78,7 @@ cdef class CUkernel:
     cdef cydriver.CUkernel* _pvt_ptr
 
 cdef class CUarray:
-    """
+    r"""
 
     CUDA array
 
@@ -92,7 +92,7 @@ cdef class CUarray:
     cdef cydriver.CUarray* _pvt_ptr
 
 cdef class CUmipmappedArray:
-    """
+    r"""
 
     CUDA mipmapped array
 
@@ -106,7 +106,7 @@ cdef class CUmipmappedArray:
     cdef cydriver.CUmipmappedArray* _pvt_ptr
 
 cdef class CUtexref:
-    """
+    r"""
 
     CUDA texture reference
 
@@ -120,7 +120,7 @@ cdef class CUtexref:
     cdef cydriver.CUtexref* _pvt_ptr
 
 cdef class CUsurfref:
-    """
+    r"""
 
     CUDA surface reference
 
@@ -134,7 +134,7 @@ cdef class CUsurfref:
     cdef cydriver.CUsurfref* _pvt_ptr
 
 cdef class CUevent:
-    """
+    r"""
 
     CUDA event
 
@@ -148,7 +148,7 @@ cdef class CUevent:
     cdef cydriver.CUevent* _pvt_ptr
 
 cdef class CUstream:
-    """
+    r"""
 
     CUDA stream
 
@@ -162,7 +162,7 @@ cdef class CUstream:
     cdef cydriver.CUstream* _pvt_ptr
 
 cdef class CUgraphicsResource:
-    """
+    r"""
 
     CUDA graphics interop resource
 
@@ -176,7 +176,7 @@ cdef class CUgraphicsResource:
     cdef cydriver.CUgraphicsResource* _pvt_ptr
 
 cdef class CUexternalMemory:
-    """
+    r"""
 
     CUDA external memory
 
@@ -190,7 +190,7 @@ cdef class CUexternalMemory:
     cdef cydriver.CUexternalMemory* _pvt_ptr
 
 cdef class CUexternalSemaphore:
-    """
+    r"""
 
     CUDA external semaphore
 
@@ -204,7 +204,7 @@ cdef class CUexternalSemaphore:
     cdef cydriver.CUexternalSemaphore* _pvt_ptr
 
 cdef class CUgraph:
-    """
+    r"""
 
     CUDA graph
 
@@ -218,7 +218,7 @@ cdef class CUgraph:
     cdef cydriver.CUgraph* _pvt_ptr
 
 cdef class CUgraphNode:
-    """
+    r"""
 
     CUDA graph node
 
@@ -232,7 +232,7 @@ cdef class CUgraphNode:
     cdef cydriver.CUgraphNode* _pvt_ptr
 
 cdef class CUgraphExec:
-    """
+    r"""
 
     CUDA executable graph
 
@@ -246,7 +246,7 @@ cdef class CUgraphExec:
     cdef cydriver.CUgraphExec* _pvt_ptr
 
 cdef class CUmemoryPool:
-    """
+    r"""
 
     CUDA memory pool
 
@@ -260,7 +260,7 @@ cdef class CUmemoryPool:
     cdef cydriver.CUmemoryPool* _pvt_ptr
 
 cdef class CUuserObject:
-    """
+    r"""
 
     CUDA user object for graphs
 
@@ -274,7 +274,7 @@ cdef class CUuserObject:
     cdef cydriver.CUuserObject* _pvt_ptr
 
 cdef class CUgraphDeviceNode:
-    """
+    r"""
 
     CUDA graph device node handle
 
@@ -288,7 +288,7 @@ cdef class CUgraphDeviceNode:
     cdef cydriver.CUgraphDeviceNode* _pvt_ptr
 
 cdef class CUasyncCallbackHandle:
-    """
+    r"""
 
     CUDA async notification callback handle
 
@@ -302,7 +302,7 @@ cdef class CUasyncCallbackHandle:
     cdef cydriver.CUasyncCallbackHandle* _pvt_ptr
 
 cdef class CUgreenCtx:
-    """
+    r"""
 
     A green context handle. This handle can be used safely from only one CPU thread at a time. Created via cuGreenCtxCreate
 
@@ -316,7 +316,7 @@ cdef class CUgreenCtx:
     cdef cydriver.CUgreenCtx* _pvt_ptr
 
 cdef class CUlinkState:
-    """
+    r"""
 
     Methods
     -------
@@ -329,7 +329,7 @@ cdef class CUlinkState:
     cdef list _keepalive
 
 cdef class CUcheckpointOperationHandle:
-    """
+    r"""
 
     Handle for a CUDA custom storage checkpoint or restore operation awaiting completion
 
@@ -343,7 +343,7 @@ cdef class CUcheckpointOperationHandle:
     cdef cydriver.CUcheckpointOperationHandle* _pvt_ptr
 
 cdef class CUcoredumpCallbackHandle:
-    """ Opaque handle representing a registered coredump status callback.
+    r""" Opaque handle representing a registered coredump status callback.
 
     This handle is returned when registering a callback and must be provided when deregistering the callback.
 
@@ -357,7 +357,7 @@ cdef class CUcoredumpCallbackHandle:
     cdef cydriver.CUcoredumpCallbackHandle* _pvt_ptr
 
 cdef class CUdevResourceDesc:
-    """
+    r"""
 
     An opaque descriptor handle. The descriptor encapsulates multiple created and configured resources. Created via cuDevResourceGenerateDesc
 
@@ -371,7 +371,7 @@ cdef class CUdevResourceDesc:
     cdef cydriver.CUdevResourceDesc* _pvt_ptr
 
 cdef class CUlogsCallbackHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -383,7 +383,7 @@ cdef class CUlogsCallbackHandle:
     cdef cydriver.CUlogsCallbackHandle* _pvt_ptr
 
 cdef class CUeglStreamConnection:
-    """
+    r"""
 
     CUDA EGLSream Connection
 
@@ -397,7 +397,7 @@ cdef class CUeglStreamConnection:
     cdef cydriver.CUeglStreamConnection* _pvt_ptr
 
 cdef class EGLImageKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -409,7 +409,7 @@ cdef class EGLImageKHR:
     cdef cydriver.EGLImageKHR* _pvt_ptr
 
 cdef class EGLStreamKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -421,7 +421,7 @@ cdef class EGLStreamKHR:
     cdef cydriver.EGLStreamKHR* _pvt_ptr
 
 cdef class EGLSyncKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -433,7 +433,7 @@ cdef class EGLSyncKHR:
     cdef cydriver.EGLSyncKHR* _pvt_ptr
 
 cdef class CUasyncCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -445,7 +445,7 @@ cdef class CUasyncCallback:
     cdef cydriver.CUasyncCallback* _pvt_ptr
 
 cdef class CUhostFn:
-    """
+    r"""
 
     Methods
     -------
@@ -457,7 +457,7 @@ cdef class CUhostFn:
     cdef cydriver.CUhostFn* _pvt_ptr
 
 cdef class CUstreamCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -469,7 +469,7 @@ cdef class CUstreamCallback:
     cdef cydriver.CUstreamCallback* _pvt_ptr
 
 cdef class CUoccupancyB2DSize:
-    """
+    r"""
 
     Methods
     -------
@@ -481,7 +481,7 @@ cdef class CUoccupancyB2DSize:
     cdef cydriver.CUoccupancyB2DSize* _pvt_ptr
 
 cdef class CUgraphRecaptureCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -493,7 +493,7 @@ cdef class CUgraphRecaptureCallback:
     cdef cydriver.CUgraphRecaptureCallback* _pvt_ptr
 
 cdef class CUcoredumpStatusCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -505,7 +505,7 @@ cdef class CUcoredumpStatusCallback:
     cdef cydriver.CUcoredumpStatusCallback* _pvt_ptr
 
 cdef class CUlogsCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -5931,7 +5931,7 @@ cdef class CUeglFrame_st:
 
 
 cdef class CUdeviceptr:
-    """
+    r"""
 
     CUDA device pointer CUdeviceptr is defined as an unsigned integer type whose size matches the size of a pointer on the target platform.
 
@@ -5945,7 +5945,7 @@ cdef class CUdeviceptr:
     cdef cydriver.CUdeviceptr* _pvt_ptr
 
 cdef class CUdevice:
-    """
+    r"""
 
     CUDA device
 
@@ -5959,7 +5959,7 @@ cdef class CUdevice:
     cdef cydriver.CUdevice* _pvt_ptr
 
 cdef class CUtexObject:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -5973,7 +5973,7 @@ cdef class CUtexObject:
     cdef cydriver.CUtexObject* _pvt_ptr
 
 cdef class CUsurfObject:
-    """
+    r"""
 
     An opaque value that represents a CUDA surface object
 
@@ -5987,7 +5987,7 @@ cdef class CUsurfObject:
     cdef cydriver.CUsurfObject* _pvt_ptr
 
 cdef class CUgraphConditionalHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -9775,7 +9775,7 @@ cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2_st)
     pass
 
 cdef class CUmemGenericAllocationHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -11405,7 +11405,7 @@ cdef class CUcliqueInfo(CUcliqueInfo_st):
     pass
 
 cdef class CUlogicalEndpointId:
-    """
+    r"""
 
     Methods
     -------
@@ -11801,7 +11801,7 @@ cdef class CUeglFrame(CUeglFrame_v1):
     pass
 
 cdef class cuuint32_t:
-    """
+    r"""
 
     Methods
     -------
@@ -11813,7 +11813,7 @@ cdef class cuuint32_t:
     cdef cydriver.cuuint32_t* _pvt_ptr
 
 cdef class cuuint64_t:
-    """
+    r"""
 
     Methods
     -------
@@ -11825,7 +11825,7 @@ cdef class cuuint64_t:
     cdef cydriver.cuuint64_t* _pvt_ptr
 
 cdef class CUdeviceptr_v2:
-    """
+    r"""
 
     CUDA device pointer CUdeviceptr is defined as an unsigned integer type whose size matches the size of a pointer on the target platform.
 
@@ -11839,7 +11839,7 @@ cdef class CUdeviceptr_v2:
     cdef cydriver.CUdeviceptr_v2* _pvt_ptr
 
 cdef class CUdevice_v1:
-    """
+    r"""
 
     CUDA device
 
@@ -11853,7 +11853,7 @@ cdef class CUdevice_v1:
     cdef cydriver.CUdevice_v1* _pvt_ptr
 
 cdef class CUtexObject_v1:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -11867,7 +11867,7 @@ cdef class CUtexObject_v1:
     cdef cydriver.CUtexObject_v1* _pvt_ptr
 
 cdef class CUsurfObject_v1:
-    """
+    r"""
 
     An opaque value that represents a CUDA surface object
 
@@ -11881,7 +11881,7 @@ cdef class CUsurfObject_v1:
     cdef cydriver.CUsurfObject_v1* _pvt_ptr
 
 cdef class CUmemGenericAllocationHandle_v1:
-    """
+    r"""
 
     Methods
     -------
@@ -11893,7 +11893,7 @@ cdef class CUmemGenericAllocationHandle_v1:
     cdef cydriver.CUmemGenericAllocationHandle_v1* _pvt_ptr
 
 cdef class CUlogIterator:
-    """
+    r"""
 
     Methods
     -------
@@ -11905,7 +11905,7 @@ cdef class CUlogIterator:
     cdef cydriver.CUlogIterator* _pvt_ptr
 
 cdef class GLenum:
-    """
+    r"""
 
     Methods
     -------
@@ -11917,7 +11917,7 @@ cdef class GLenum:
     cdef cydriver.GLenum* _pvt_ptr
 
 cdef class GLuint:
-    """
+    r"""
 
     Methods
     -------
@@ -11929,7 +11929,7 @@ cdef class GLuint:
     cdef cydriver.GLuint* _pvt_ptr
 
 cdef class EGLint:
-    """
+    r"""
 
     Methods
     -------
@@ -11941,7 +11941,7 @@ cdef class EGLint:
     cdef cydriver.EGLint* _pvt_ptr
 
 cdef class VdpDevice:
-    """
+    r"""
 
     Methods
     -------
@@ -11953,7 +11953,7 @@ cdef class VdpDevice:
     cdef cydriver.VdpDevice* _pvt_ptr
 
 cdef class VdpGetProcAddress:
-    """
+    r"""
 
     Methods
     -------
@@ -11965,7 +11965,7 @@ cdef class VdpGetProcAddress:
     cdef cydriver.VdpGetProcAddress* _pvt_ptr
 
 cdef class VdpVideoSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -11977,7 +11977,7 @@ cdef class VdpVideoSurface:
     cdef cydriver.VdpVideoSurface* _pvt_ptr
 
 cdef class VdpOutputSurface:
-    """
+    r"""
 
     Methods
     -------

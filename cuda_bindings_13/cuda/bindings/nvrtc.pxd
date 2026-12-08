@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d9b76a36f0d003c1ab26473814d482995d5a1f52b734adab978752ee3fb2ca12
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=479b837f1a9e76f299f58e1b774a2c780319e3931129699034f77e4f93234254
 cimport cuda.bindings.cynvrtc as cynvrtc
 
 include "_lib/utils.pxd"
 
 cdef class nvrtcProgram:
-    """ nvrtcProgram is the unit of compilation, and an opaque handle for a program.
+    r""" nvrtcProgram is the unit of compilation, and an opaque handle for a program.
 
     To compile a CUDA program string, an instance of nvrtcProgram must be created first with nvrtcCreateProgram, then compiled with nvrtcCompileProgram.
 

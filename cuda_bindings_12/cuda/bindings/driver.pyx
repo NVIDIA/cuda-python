@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 12.9.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b1f81fe67ccdf5ec792c18afd6d4c37a8a433dae3a3a5f5975d7af9aa50f21bd
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=aa47a0289d4ac6a155479a2be2c5709454a8326472d31bb5c7c578c067bf40bd
 from typing import Any, Optional
 import cython
 import ctypes
@@ -353,7 +353,7 @@ MAX_PLANES = cydriver.MAX_PLANES
 CUDA_EGL_INFINITE_TIMEOUT = cydriver.CUDA_EGL_INFINITE_TIMEOUT
 
 class CUipcMem_flags(_FastEnum):
-    """
+    r"""
     CUDA Ipc Mem Flags
     """
 
@@ -364,7 +364,7 @@ class CUipcMem_flags(_FastEnum):
     )
 
 class CUmemAttach_flags(_FastEnum):
-    """
+    r"""
     CUDA Mem Attach Flags
     """
 
@@ -387,7 +387,7 @@ class CUmemAttach_flags(_FastEnum):
     )
 
 class CUctx_flags(_FastEnum):
-    """
+    r"""
     Context creation flags
     """
 
@@ -457,7 +457,7 @@ class CUctx_flags(_FastEnum):
     CU_CTX_FLAGS_MASK = cydriver.CUctx_flags_enum.CU_CTX_FLAGS_MASK
 
 class CUevent_sched_flags(_FastEnum):
-    """
+    r"""
     Event sched flags
     """
 
@@ -486,7 +486,7 @@ class CUevent_sched_flags(_FastEnum):
     )
 
 class cl_event_flags(_FastEnum):
-    """
+    r"""
     NVCL event scheduling flags
     """
 
@@ -515,7 +515,7 @@ class cl_event_flags(_FastEnum):
     )
 
 class cl_context_flags(_FastEnum):
-    """
+    r"""
     NVCL context scheduling flags
     """
 
@@ -544,7 +544,7 @@ class cl_context_flags(_FastEnum):
     )
 
 class CUstream_flags(_FastEnum):
-    """
+    r"""
     Stream creation flags
     """
 
@@ -561,7 +561,7 @@ class CUstream_flags(_FastEnum):
     )
 
 class CUevent_flags(_FastEnum):
-    """
+    r"""
     Event creation flags
     """
 
@@ -590,7 +590,7 @@ class CUevent_flags(_FastEnum):
     )
 
 class CUevent_record_flags(_FastEnum):
-    """
+    r"""
     Event record flags
     """
 
@@ -608,7 +608,7 @@ class CUevent_record_flags(_FastEnum):
     )
 
 class CUevent_wait_flags(_FastEnum):
-    """
+    r"""
     Event wait flags
     """
 
@@ -626,7 +626,7 @@ class CUevent_wait_flags(_FastEnum):
     )
 
 class CUstreamWaitValue_flags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.cuStreamWaitValue32` and
     :py:obj:`~.cuStreamWaitValue64`
     """
@@ -674,7 +674,7 @@ class CUstreamWaitValue_flags(_FastEnum):
     )
 
 class CUstreamWriteValue_flags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.cuStreamWriteValue32`
     """
 
@@ -695,7 +695,7 @@ class CUstreamWriteValue_flags(_FastEnum):
     )
 
 class CUstreamBatchMemOpType(_FastEnum):
-    """
+    r"""
     Operations for :py:obj:`~.cuStreamBatchMemOp`
     """
 
@@ -737,7 +737,7 @@ class CUstreamBatchMemOpType(_FastEnum):
     )
 
 class CUstreamMemoryBarrier_flags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.CUstreamBatchMemOpParams.memoryBarrier`
     """
 
@@ -754,7 +754,7 @@ class CUstreamMemoryBarrier_flags(_FastEnum):
     )
 
 class CUoccupancy_flags(_FastEnum):
-    """
+    r"""
     Occupancy calculator flag
     """
 
@@ -771,7 +771,7 @@ class CUoccupancy_flags(_FastEnum):
     )
 
 class CUstreamUpdateCaptureDependencies_flags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.cuStreamUpdateCaptureDependencies`
     """
 
@@ -788,7 +788,7 @@ class CUstreamUpdateCaptureDependencies_flags(_FastEnum):
     )
 
 class CUasyncNotificationType(_FastEnum):
-    """
+    r"""
     Types of async notification that can be sent
     """
 
@@ -799,7 +799,7 @@ class CUasyncNotificationType(_FastEnum):
     )
 
 class CUarray_format(_FastEnum):
-    """
+    r"""
     Array formats
     """
 
@@ -1116,7 +1116,7 @@ class CUarray_format(_FastEnum):
     CU_AD_FORMAT_MAX = cydriver.CUarray_format_enum.CU_AD_FORMAT_MAX
 
 class CUaddress_mode(_FastEnum):
-    """
+    r"""
     Texture reference addressing modes
     """
 
@@ -1145,7 +1145,7 @@ class CUaddress_mode(_FastEnum):
     )
 
 class CUfilter_mode(_FastEnum):
-    """
+    r"""
     Texture reference filtering modes
     """
 
@@ -1162,7 +1162,7 @@ class CUfilter_mode(_FastEnum):
     )
 
 class CUdevice_attribute(_FastEnum):
-    """
+    r"""
     Device properties
     """
 
@@ -2104,7 +2104,7 @@ class CUdevice_attribute(_FastEnum):
     CU_DEVICE_ATTRIBUTE_MAX = cydriver.CUdevice_attribute_enum.CU_DEVICE_ATTRIBUTE_MAX
 
 class CUpointer_attribute(_FastEnum):
-    """
+    r"""
     Pointer information
     """
 
@@ -2243,7 +2243,7 @@ class CUpointer_attribute(_FastEnum):
     )
 
 class CUfunction_attribute(_FastEnum):
-    """
+    r"""
     Function properties
     """
 
@@ -2400,7 +2400,7 @@ class CUfunction_attribute(_FastEnum):
     CU_FUNC_ATTRIBUTE_MAX = cydriver.CUfunction_attribute_enum.CU_FUNC_ATTRIBUTE_MAX
 
 class CUfunc_cache(_FastEnum):
-    """
+    r"""
     Function cache configurations
     """
 
@@ -2429,7 +2429,7 @@ class CUfunc_cache(_FastEnum):
     )
 
 class CUsharedconfig(_FastEnum):
-    """
+    r"""
     [Deprecated]  Shared memory configurations
     """
 
@@ -2452,7 +2452,7 @@ class CUsharedconfig(_FastEnum):
     )
 
 class CUshared_carveout(_FastEnum):
-    """
+    r"""
     Shared memory carveout configurations. These may be passed to
     :py:obj:`~.cuFuncSetAttribute` or :py:obj:`~.cuKernelSetAttribute`
     """
@@ -2476,7 +2476,7 @@ class CUshared_carveout(_FastEnum):
     )
 
 class CUmemorytype(_FastEnum):
-    """
+    r"""
     Memory types
     """
 
@@ -2505,7 +2505,7 @@ class CUmemorytype(_FastEnum):
     )
 
 class CUcomputemode(_FastEnum):
-    """
+    r"""
     Compute Modes
     """
 
@@ -2530,7 +2530,7 @@ class CUcomputemode(_FastEnum):
     )
 
 class CUmem_advise(_FastEnum):
-    """
+    r"""
     Memory advise values
     """
 
@@ -2573,7 +2573,7 @@ class CUmem_advise(_FastEnum):
     )
 
 class CUmem_range_attribute(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -2627,7 +2627,7 @@ class CUmem_range_attribute(_FastEnum):
     )
 
 class CUjit_option(_FastEnum):
-    """
+    r"""
     Online compiler and linker options
     """
 
@@ -2941,7 +2941,7 @@ class CUjit_option(_FastEnum):
     CU_JIT_NUM_OPTIONS = cydriver.CUjit_option_enum.CU_JIT_NUM_OPTIONS
 
 class CUjit_target(_FastEnum):
-    """
+    r"""
     Online compilation targets
     """
 
@@ -3147,7 +3147,7 @@ class CUjit_target(_FastEnum):
     CU_TARGET_COMPUTE_121F = cydriver.CUjit_target_enum.CU_TARGET_COMPUTE_121F
 
 class CUjit_fallback(_FastEnum):
-    """
+    r"""
     Cubin matching fallback strategies
     """
 
@@ -3164,7 +3164,7 @@ class CUjit_fallback(_FastEnum):
     )
 
 class CUjit_cacheMode(_FastEnum):
-    """
+    r"""
     Caching modes for dlcm
     """
 
@@ -3187,7 +3187,7 @@ class CUjit_cacheMode(_FastEnum):
     )
 
 class CUjitInputType(_FastEnum):
-    """
+    r"""
     Device code formats
     """
 
@@ -3239,7 +3239,7 @@ class CUjitInputType(_FastEnum):
     CU_JIT_NUM_INPUT_TYPES = cydriver.CUjitInputType_enum.CU_JIT_NUM_INPUT_TYPES
 
 class CUgraphicsRegisterFlags(_FastEnum):
-    """
+    r"""
     Flags to register a graphics resource
     """
 
@@ -3254,7 +3254,7 @@ class CUgraphicsRegisterFlags(_FastEnum):
     CU_GRAPHICS_REGISTER_FLAGS_TEXTURE_GATHER = cydriver.CUgraphicsRegisterFlags_enum.CU_GRAPHICS_REGISTER_FLAGS_TEXTURE_GATHER
 
 class CUgraphicsMapResourceFlags(_FastEnum):
-    """
+    r"""
     Flags for mapping and unmapping interop resources
     """
 
@@ -3265,7 +3265,7 @@ class CUgraphicsMapResourceFlags(_FastEnum):
     CU_GRAPHICS_MAP_RESOURCE_FLAGS_WRITE_DISCARD = cydriver.CUgraphicsMapResourceFlags_enum.CU_GRAPHICS_MAP_RESOURCE_FLAGS_WRITE_DISCARD
 
 class CUarray_cubemap_face(_FastEnum):
-    """
+    r"""
     Array indices for cube faces
     """
 
@@ -3306,7 +3306,7 @@ class CUarray_cubemap_face(_FastEnum):
     )
 
 class CUlimit(_FastEnum):
-    """
+    r"""
     Limits
     """
 
@@ -3378,7 +3378,7 @@ class CUlimit(_FastEnum):
     CU_LIMIT_MAX = cydriver.CUlimit_enum.CU_LIMIT_MAX
 
 class CUresourcetype(_FastEnum):
-    """
+    r"""
     Resource types
     """
 
@@ -3407,7 +3407,7 @@ class CUresourcetype(_FastEnum):
     )
 
 class CUaccessProperty(_FastEnum):
-    """
+    r"""
     Specifies performance hint with :py:obj:`~.CUaccessPolicyWindow`
     for hitProp and missProp members.
     """
@@ -3431,7 +3431,7 @@ class CUaccessProperty(_FastEnum):
     )
 
 class CUgraphConditionalNodeType(_FastEnum):
-    """
+    r"""
     Conditional node types
     """
 
@@ -3459,7 +3459,7 @@ class CUgraphConditionalNodeType(_FastEnum):
     )
 
 class CUgraphNodeType(_FastEnum):
-    """
+    r"""
     Graph node types
     """
 
@@ -3569,7 +3569,7 @@ class CUgraphNodeType(_FastEnum):
     )
 
 class CUgraphDependencyType(_FastEnum):
-    """
+    r"""
     Type annotations that can be applied to graph edges as part of
     :py:obj:`~.CUgraphEdgeData`.
     """
@@ -3591,7 +3591,7 @@ class CUgraphDependencyType(_FastEnum):
     )
 
 class CUgraphInstantiateResult(_FastEnum):
-    """
+    r"""
     Graph instantiation results
     """
 
@@ -3635,7 +3635,7 @@ class CUgraphInstantiateResult(_FastEnum):
     )
 
 class CUsynchronizationPolicy(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -3648,7 +3648,7 @@ class CUsynchronizationPolicy(_FastEnum):
     CU_SYNC_POLICY_BLOCKING_SYNC = cydriver.CUsynchronizationPolicy_enum.CU_SYNC_POLICY_BLOCKING_SYNC
 
 class CUclusterSchedulingPolicy(_FastEnum):
-    """
+    r"""
     Cluster scheduling policies. These may be passed to
     :py:obj:`~.cuFuncSetAttribute` or :py:obj:`~.cuKernelSetAttribute`
     """
@@ -3672,7 +3672,7 @@ class CUclusterSchedulingPolicy(_FastEnum):
     )
 
 class CUlaunchMemSyncDomain(_FastEnum):
-    """
+    r"""
     Memory Synchronization Domain  A kernel can be launched in a
     specified memory synchronization domain that affects all memory
     operations issued by that kernel. A memory barrier issued in one
@@ -3706,7 +3706,7 @@ class CUlaunchMemSyncDomain(_FastEnum):
     )
 
 class CUlaunchAttributeID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.CUlaunchAttribute`
     """
@@ -3912,7 +3912,7 @@ class CUlaunchAttributeID(_FastEnum):
     )
 
 class CUstreamCaptureStatus(_FastEnum):
-    """
+    r"""
     Possible stream capture statuses returned by
     :py:obj:`~.cuStreamIsCapturing`
     """
@@ -3937,7 +3937,7 @@ class CUstreamCaptureStatus(_FastEnum):
     )
 
 class CUstreamCaptureMode(_FastEnum):
-    """
+    r"""
     Possible modes for stream capture thread interactions. For more
     details see :py:obj:`~.cuStreamBeginCapture` and
     :py:obj:`~.cuThreadExchangeStreamCaptureMode`
@@ -3950,7 +3950,7 @@ class CUstreamCaptureMode(_FastEnum):
     CU_STREAM_CAPTURE_MODE_RELAXED = cydriver.CUstreamCaptureMode_enum.CU_STREAM_CAPTURE_MODE_RELAXED
 
 class CUdriverProcAddress_flags(_FastEnum):
-    """
+    r"""
     Flags to specify search options. For more details see
     :py:obj:`~.cuGetProcAddress`
     """
@@ -3974,7 +3974,7 @@ class CUdriverProcAddress_flags(_FastEnum):
     )
 
 class CUdriverProcAddressQueryResult(_FastEnum):
-    """
+    r"""
     Flags to indicate search status. For more details see
     :py:obj:`~.cuGetProcAddress`
     """
@@ -3998,7 +3998,7 @@ class CUdriverProcAddressQueryResult(_FastEnum):
     )
 
 class CUexecAffinityType(_FastEnum):
-    """
+    r"""
     Execution Affinity Types
     """
 
@@ -4011,7 +4011,7 @@ class CUexecAffinityType(_FastEnum):
     CU_EXEC_AFFINITY_TYPE_MAX = cydriver.CUexecAffinityType_enum.CU_EXEC_AFFINITY_TYPE_MAX
 
 class CUcigDataType(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -4024,7 +4024,7 @@ class CUcigDataType(_FastEnum):
     )
 
 class CUlibraryOption(_FastEnum):
-    """
+    r"""
     Library options to be specified with
     :py:obj:`~.cuLibraryLoadData()` or
     :py:obj:`~.cuLibraryLoadFromFile()`
@@ -4048,7 +4048,7 @@ class CUlibraryOption(_FastEnum):
     CU_LIBRARY_NUM_OPTIONS = cydriver.CUlibraryOption_enum.CU_LIBRARY_NUM_OPTIONS
 
 class CUresult(_FastEnum):
-    """
+    r"""
     Error codes
     """
 
@@ -4819,7 +4819,7 @@ class CUresult(_FastEnum):
     )
 
 class CUdevice_P2PAttribute(_FastEnum):
-    """
+    r"""
     P2P Attributes
     """
 
@@ -4854,7 +4854,7 @@ class CUdevice_P2PAttribute(_FastEnum):
     )
 
 class CUresourceViewFormat(_FastEnum):
-    """
+    r"""
     Resource view format
     """
 
@@ -5069,7 +5069,7 @@ class CUresourceViewFormat(_FastEnum):
     )
 
 class CUtensorMapDataType(_FastEnum):
-    """
+    r"""
     Tensor map data type
     """
 
@@ -5106,7 +5106,7 @@ class CUtensorMapDataType(_FastEnum):
     CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B = cydriver.CUtensorMapDataType_enum.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B
 
 class CUtensorMapInterleave(_FastEnum):
-    """
+    r"""
     Tensor map interleave layout type
     """
 
@@ -5117,7 +5117,7 @@ class CUtensorMapInterleave(_FastEnum):
     CU_TENSOR_MAP_INTERLEAVE_32B = cydriver.CUtensorMapInterleave_enum.CU_TENSOR_MAP_INTERLEAVE_32B
 
 class CUtensorMapSwizzle(_FastEnum):
-    """
+    r"""
     Tensor map swizzling mode of shared memory banks
     """
 
@@ -5136,7 +5136,7 @@ class CUtensorMapSwizzle(_FastEnum):
     CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B = cydriver.CUtensorMapSwizzle_enum.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B
 
 class CUtensorMapL2promotion(_FastEnum):
-    """
+    r"""
     Tensor map L2 promotion type
     """
 
@@ -5149,7 +5149,7 @@ class CUtensorMapL2promotion(_FastEnum):
     CU_TENSOR_MAP_L2_PROMOTION_L2_256B = cydriver.CUtensorMapL2promotion_enum.CU_TENSOR_MAP_L2_PROMOTION_L2_256B
 
 class CUtensorMapFloatOOBfill(_FastEnum):
-    """
+    r"""
     Tensor map out-of-bounds fill type
     """
 
@@ -5158,7 +5158,7 @@ class CUtensorMapFloatOOBfill(_FastEnum):
     CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA = cydriver.CUtensorMapFloatOOBfill_enum.CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA
 
 class CUtensorMapIm2ColWideMode(_FastEnum):
-    """
+    r"""
     Tensor map Im2Col wide mode
     """
 
@@ -5167,7 +5167,7 @@ class CUtensorMapIm2ColWideMode(_FastEnum):
     CU_TENSOR_MAP_IM2COL_WIDE_MODE_W128 = cydriver.CUtensorMapIm2ColWideMode_enum.CU_TENSOR_MAP_IM2COL_WIDE_MODE_W128
 
 class CUDA_POINTER_ATTRIBUTE_ACCESS_FLAGS(_FastEnum):
-    """
+    r"""
     Access flags that specify the level of access the current context's
     device has on the memory referenced.
     """
@@ -5193,7 +5193,7 @@ class CUDA_POINTER_ATTRIBUTE_ACCESS_FLAGS(_FastEnum):
     )
 
 class CUexternalMemoryHandleType(_FastEnum):
-    """
+    r"""
     External memory handle types
     """
 
@@ -5246,7 +5246,7 @@ class CUexternalMemoryHandleType(_FastEnum):
     )
 
 class CUexternalSemaphoreHandleType(_FastEnum):
-    """
+    r"""
     External semaphore handle types
     """
 
@@ -5311,7 +5311,7 @@ class CUexternalSemaphoreHandleType(_FastEnum):
     )
 
 class CUmemAllocationHandleType(_FastEnum):
-    """
+    r"""
     Flags for specifying particular handle types
     """
 
@@ -5350,7 +5350,7 @@ class CUmemAllocationHandleType(_FastEnum):
     CU_MEM_HANDLE_TYPE_MAX = cydriver.CUmemAllocationHandleType_enum.CU_MEM_HANDLE_TYPE_MAX
 
 class CUmemAccess_flags(_FastEnum):
-    """
+    r"""
     Specifies the memory protection flags for mapping.
     """
 
@@ -5375,7 +5375,7 @@ class CUmemAccess_flags(_FastEnum):
     CU_MEM_ACCESS_FLAGS_PROT_MAX = cydriver.CUmemAccess_flags_enum.CU_MEM_ACCESS_FLAGS_PROT_MAX
 
 class CUmemLocationType(_FastEnum):
-    """
+    r"""
     Specifies the type of location
     """
 
@@ -5408,7 +5408,7 @@ class CUmemLocationType(_FastEnum):
     CU_MEM_LOCATION_TYPE_MAX = cydriver.CUmemLocationType_enum.CU_MEM_LOCATION_TYPE_MAX
 
 class CUmemAllocationType(_FastEnum):
-    """
+    r"""
     Defines the allocation types available
     """
 
@@ -5424,7 +5424,7 @@ class CUmemAllocationType(_FastEnum):
     CU_MEM_ALLOCATION_TYPE_MAX = cydriver.CUmemAllocationType_enum.CU_MEM_ALLOCATION_TYPE_MAX
 
 class CUmemAllocationGranularity_flags(_FastEnum):
-    """
+    r"""
     Flag for requesting different optimal and required granularities
     for an allocation.
     """
@@ -5442,7 +5442,7 @@ class CUmemAllocationGranularity_flags(_FastEnum):
     )
 
 class CUmemRangeHandleType(_FastEnum):
-    """
+    r"""
     Specifies the handle type for address range
     """
 
@@ -5451,7 +5451,7 @@ class CUmemRangeHandleType(_FastEnum):
     CU_MEM_RANGE_HANDLE_TYPE_MAX = cydriver.CUmemRangeHandleType_enum.CU_MEM_RANGE_HANDLE_TYPE_MAX
 
 class CUmemRangeFlags(_FastEnum):
-    """
+    r"""
     Flag for requesting handle type for address range.
     """
 
@@ -5462,7 +5462,7 @@ class CUmemRangeFlags(_FastEnum):
     )
 
 class CUarraySparseSubresourceType(_FastEnum):
-    """
+    r"""
     Sparse subresource types
     """
 
@@ -5471,7 +5471,7 @@ class CUarraySparseSubresourceType(_FastEnum):
     CU_ARRAY_SPARSE_SUBRESOURCE_TYPE_MIPTAIL = cydriver.CUarraySparseSubresourceType_enum.CU_ARRAY_SPARSE_SUBRESOURCE_TYPE_MIPTAIL
 
 class CUmemOperationType(_FastEnum):
-    """
+    r"""
     Memory operation types
     """
 
@@ -5480,14 +5480,14 @@ class CUmemOperationType(_FastEnum):
     CU_MEM_OPERATION_TYPE_UNMAP = cydriver.CUmemOperationType_enum.CU_MEM_OPERATION_TYPE_UNMAP
 
 class CUmemHandleType(_FastEnum):
-    """
+    r"""
     Memory handle types
     """
 
     CU_MEM_HANDLE_TYPE_GENERIC = cydriver.CUmemHandleType_enum.CU_MEM_HANDLE_TYPE_GENERIC
 
 class CUmemAllocationCompType(_FastEnum):
-    """
+    r"""
     Specifies compression attribute for an allocation.
     """
 
@@ -5504,7 +5504,7 @@ class CUmemAllocationCompType(_FastEnum):
     )
 
 class CUmulticastGranularity_flags(_FastEnum):
-    """
+    r"""
     Flags for querying different granularities for a multicast object
     """
 
@@ -5521,7 +5521,7 @@ class CUmulticastGranularity_flags(_FastEnum):
     )
 
 class CUgraphExecUpdateResult(_FastEnum):
-    """
+    r"""
     CUDA Graph Update error types
     """
 
@@ -5585,7 +5585,7 @@ class CUgraphExecUpdateResult(_FastEnum):
     )
 
 class CUmemPool_attribute(_FastEnum):
-    """
+    r"""
     CUDA memory pool attributes
     """
 
@@ -5655,7 +5655,7 @@ class CUmemPool_attribute(_FastEnum):
     )
 
 class CUmemcpyFlags(_FastEnum):
-    """
+    r"""
     Flags to specify for copies within a batch. For more details see
     :py:obj:`~.cuMemcpyBatchAsync`.
     """
@@ -5670,7 +5670,7 @@ class CUmemcpyFlags(_FastEnum):
     )
 
 class CUmemcpySrcAccessOrder(_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the source access ordering
     CUDA must maintain. The destination will always be accessed in
     stream order.
@@ -5715,7 +5715,7 @@ class CUmemcpySrcAccessOrder(_FastEnum):
     CU_MEMCPY_SRC_ACCESS_ORDER_MAX = cydriver.CUmemcpySrcAccessOrder_enum.CU_MEMCPY_SRC_ACCESS_ORDER_MAX
 
 class CUmemcpy3DOperandType(_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the operand type for
     individual copies specified in :py:obj:`~.cuMemcpy3DBatchAsync`.
     """
@@ -5735,7 +5735,7 @@ class CUmemcpy3DOperandType(_FastEnum):
     CU_MEMCPY_OPERAND_TYPE_MAX = cydriver.CUmemcpy3DOperandType_enum.CU_MEMCPY_OPERAND_TYPE_MAX
 
 class CUgraphMem_attribute(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -5769,7 +5769,7 @@ class CUgraphMem_attribute(_FastEnum):
     )
 
 class CUgraphChildGraphNodeOwnership(_FastEnum):
-    """
+    r"""
     Child graph node ownership
     """
 
@@ -5794,7 +5794,7 @@ class CUgraphChildGraphNodeOwnership(_FastEnum):
     )
 
 class CUflushGPUDirectRDMAWritesOptions(_FastEnum):
-    """
+    r"""
     Bitmasks for
     :py:obj:`~.CU_DEVICE_ATTRIBUTE_GPU_DIRECT_RDMA_FLUSH_WRITES_OPTIONS`
     """
@@ -5815,7 +5815,7 @@ class CUflushGPUDirectRDMAWritesOptions(_FastEnum):
     )
 
 class CUGPUDirectRDMAWritesOrdering(_FastEnum):
-    """
+    r"""
     Platform native ordering for GPUDirect RDMA writes
     """
 
@@ -5841,7 +5841,7 @@ class CUGPUDirectRDMAWritesOrdering(_FastEnum):
     )
 
 class CUflushGPUDirectRDMAWritesScope(_FastEnum):
-    """
+    r"""
     The scopes for :py:obj:`~.cuFlushGPUDirectRDMAWrites`
     """
 
@@ -5859,7 +5859,7 @@ class CUflushGPUDirectRDMAWritesScope(_FastEnum):
     )
 
 class CUflushGPUDirectRDMAWritesTarget(_FastEnum):
-    """
+    r"""
     The targets for :py:obj:`~.cuFlushGPUDirectRDMAWrites`
     """
 
@@ -5871,7 +5871,7 @@ class CUflushGPUDirectRDMAWritesTarget(_FastEnum):
     )
 
 class CUgraphDebugDot_flags(_FastEnum):
-    """
+    r"""
     The additional write options for :py:obj:`~.cuGraphDebugDotPrint`
     """
 
@@ -5972,7 +5972,7 @@ class CUgraphDebugDot_flags(_FastEnum):
     )
 
 class CUuserObject_flags(_FastEnum):
-    """
+    r"""
     Flags for user objects for graphs
     """
 
@@ -5983,7 +5983,7 @@ class CUuserObject_flags(_FastEnum):
     )
 
 class CUuserObjectRetain_flags(_FastEnum):
-    """
+    r"""
     Flags for retaining user object references for graphs
     """
 
@@ -5994,7 +5994,7 @@ class CUuserObjectRetain_flags(_FastEnum):
     )
 
 class CUgraphInstantiate_flags(_FastEnum):
-    """
+    r"""
     Flags for instantiating a graph
     """
 
@@ -6028,7 +6028,7 @@ class CUgraphInstantiate_flags(_FastEnum):
     )
 
 class CUdeviceNumaConfig(_FastEnum):
-    """
+    r"""
     CUDA device NUMA configuration
     """
 
@@ -6045,7 +6045,7 @@ class CUdeviceNumaConfig(_FastEnum):
     )
 
 class CUprocessState(_FastEnum):
-    """
+    r"""
     CUDA Process States
     """
 
@@ -6076,7 +6076,7 @@ class CUprocessState(_FastEnum):
     )
 
 class CUmoduleLoadingMode(_FastEnum):
-    """
+    r"""
     CUDA Lazy Loading status
     """
 
@@ -6093,7 +6093,7 @@ class CUmoduleLoadingMode(_FastEnum):
     )
 
 class CUmemDecompressAlgorithm(_FastEnum):
-    """
+    r"""
     Bitmasks for CU_DEVICE_ATTRIBUTE_MEM_DECOMPRESS_ALGORITHM_MASK.
     """
 
@@ -6122,7 +6122,7 @@ class CUmemDecompressAlgorithm(_FastEnum):
     )
 
 class CUfunctionLoadingState(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -6133,7 +6133,7 @@ class CUfunctionLoadingState(_FastEnum):
     CU_FUNCTION_LOADING_STATE_MAX = cydriver.CUfunctionLoadingState_enum.CU_FUNCTION_LOADING_STATE_MAX
 
 class CUcoredumpSettings(_FastEnum):
-    """
+    r"""
     Flags for choosing a coredump attribute to get/set
     """
 
@@ -6154,7 +6154,7 @@ class CUcoredumpSettings(_FastEnum):
     CU_COREDUMP_MAX = cydriver.CUcoredumpSettings_enum.CU_COREDUMP_MAX
 
 class CUCoredumpGenerationFlags(_FastEnum):
-    """
+    r"""
     Flags for controlling coredump contents
     """
 
@@ -6175,7 +6175,7 @@ class CUCoredumpGenerationFlags(_FastEnum):
     CU_COREDUMP_LIGHTWEIGHT_FLAGS = cydriver.CUCoredumpGenerationFlags.CU_COREDUMP_LIGHTWEIGHT_FLAGS
 
 class CUgreenCtxCreate_flags(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -6186,7 +6186,7 @@ class CUgreenCtxCreate_flags(_FastEnum):
     )
 
 class CUdevSmResourceSplit_flags(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -6195,7 +6195,7 @@ class CUdevSmResourceSplit_flags(_FastEnum):
     CU_DEV_SM_RESOURCE_SPLIT_MAX_POTENTIAL_CLUSTER_SIZE = cydriver.CUdevSmResourceSplit_flags.CU_DEV_SM_RESOURCE_SPLIT_MAX_POTENTIAL_CLUSTER_SIZE
 
 class CUdevResourceType(_FastEnum):
-    """
+    r"""
     Type of resource
     """
 
@@ -6208,7 +6208,7 @@ class CUdevResourceType(_FastEnum):
     )
 
 class CUlogLevel(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -6217,7 +6217,7 @@ class CUlogLevel(_FastEnum):
     CU_LOG_LEVEL_WARNING = cydriver.CUlogLevel_enum.CU_LOG_LEVEL_WARNING
 
 class CUoutput_mode(_FastEnum):
-    """
+    r"""
     Profiler Output Modes
     """
 
@@ -6234,7 +6234,7 @@ class CUoutput_mode(_FastEnum):
     )
 
 class CUeglFrameType(_FastEnum):
-    """
+    r"""
     CUDA EglFrame type - array or pointer
     """
 
@@ -6251,7 +6251,7 @@ class CUeglFrameType(_FastEnum):
     )
 
 class CUeglResourceLocationFlags(_FastEnum):
-    """
+    r"""
     Resource location flags- sysmem or vidmem  For CUDA context on
     iGPU, since video and system memory are equivalent - these flags
     will not have an effect on the execution.  For CUDA context on
@@ -6278,7 +6278,7 @@ class CUeglResourceLocationFlags(_FastEnum):
     )
 
 class CUeglColorFormat(_FastEnum):
-    """
+    r"""
     CUDA EGL Color Format - The different planar and multiplanar
     formats currently supported for CUDA_EGL interops. Three channel
     formats are currently not supported for
@@ -7071,7 +7071,7 @@ class CUeglColorFormat(_FastEnum):
     CU_EGL_COLOR_FORMAT_MAX = cydriver.CUeglColorFormat_enum.CU_EGL_COLOR_FORMAT_MAX
 
 class CUGLDeviceList(_FastEnum):
-    """
+    r"""
     CUDA devices corresponding to an OpenGL device
     """
 
@@ -7096,7 +7096,7 @@ class CUGLDeviceList(_FastEnum):
     )
 
 class CUGLmap_flags(_FastEnum):
-    """
+    r"""
     Flags to map or unmap a resource
     """
 
@@ -7110,7 +7110,7 @@ cdef object _CUresult = CUresult
 cdef object _CUresult_SUCCESS = CUresult.CUDA_SUCCESS
 
 cdef class CUdeviceptr:
-    """
+    r"""
 
     CUDA device pointer CUdeviceptr is defined as an unsigned integer type whose size matches the size of a pointer on the target platform.
 
@@ -7137,7 +7137,7 @@ cdef class CUdeviceptr:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUdevice:
-    """
+    r"""
 
     CUDA device
 
@@ -7164,7 +7164,7 @@ cdef class CUdevice:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUtexObject:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -7191,7 +7191,7 @@ cdef class CUtexObject:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUsurfObject:
-    """
+    r"""
 
     An opaque value that represents a CUDA surface object
 
@@ -7218,7 +7218,7 @@ cdef class CUsurfObject:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphConditionalHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -7243,7 +7243,7 @@ cdef class CUgraphConditionalHandle:
         return <void_ptr>self._pvt_ptr
 
 class CUkernelNodeAttrID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.CUlaunchAttribute`
     """
@@ -7449,7 +7449,7 @@ class CUkernelNodeAttrID(_FastEnum):
     )
 
 class CUstreamAttrID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.CUlaunchAttribute`
     """
@@ -7655,7 +7655,7 @@ class CUstreamAttrID(_FastEnum):
     )
 
 cdef class CUmemGenericAllocationHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -7680,7 +7680,7 @@ cdef class CUmemGenericAllocationHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUcontext:
-    """
+    r"""
 
     A regular context handle
 
@@ -7714,7 +7714,7 @@ cdef class CUcontext:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUmodule:
-    """
+    r"""
 
     CUDA module
 
@@ -7748,7 +7748,7 @@ cdef class CUmodule:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUfunction:
-    """
+    r"""
 
     CUDA function
 
@@ -7782,7 +7782,7 @@ cdef class CUfunction:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlibrary:
-    """
+    r"""
 
     CUDA library
 
@@ -7816,7 +7816,7 @@ cdef class CUlibrary:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUkernel:
-    """
+    r"""
 
     CUDA kernel
 
@@ -7850,7 +7850,7 @@ cdef class CUkernel:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUarray:
-    """
+    r"""
 
     CUDA array
 
@@ -7884,7 +7884,7 @@ cdef class CUarray:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUmipmappedArray:
-    """
+    r"""
 
     CUDA mipmapped array
 
@@ -7918,7 +7918,7 @@ cdef class CUmipmappedArray:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUtexref:
-    """
+    r"""
 
     CUDA texture reference
 
@@ -7952,7 +7952,7 @@ cdef class CUtexref:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUsurfref:
-    """
+    r"""
 
     CUDA surface reference
 
@@ -7986,7 +7986,7 @@ cdef class CUsurfref:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUevent:
-    """
+    r"""
 
     CUDA event
 
@@ -8020,7 +8020,7 @@ cdef class CUevent:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUstream:
-    """
+    r"""
 
     CUDA stream
 
@@ -8056,7 +8056,7 @@ cdef class CUstream:
         return (0, <uintptr_t><void_ptr>(self._pvt_ptr[0]))
 
 cdef class CUgraphicsResource:
-    """
+    r"""
 
     CUDA graphics interop resource
 
@@ -8090,7 +8090,7 @@ cdef class CUgraphicsResource:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUexternalMemory:
-    """
+    r"""
 
     CUDA external memory
 
@@ -8124,7 +8124,7 @@ cdef class CUexternalMemory:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUexternalSemaphore:
-    """
+    r"""
 
     CUDA external semaphore
 
@@ -8158,7 +8158,7 @@ cdef class CUexternalSemaphore:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraph:
-    """
+    r"""
 
     CUDA graph
 
@@ -8192,7 +8192,7 @@ cdef class CUgraph:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphNode:
-    """
+    r"""
 
     CUDA graph node
 
@@ -8226,7 +8226,7 @@ cdef class CUgraphNode:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphExec:
-    """
+    r"""
 
     CUDA executable graph
 
@@ -8260,7 +8260,7 @@ cdef class CUgraphExec:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUmemoryPool:
-    """
+    r"""
 
     CUDA memory pool
 
@@ -8294,7 +8294,7 @@ cdef class CUmemoryPool:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUuserObject:
-    """
+    r"""
 
     CUDA user object for graphs
 
@@ -8328,7 +8328,7 @@ cdef class CUuserObject:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphDeviceNode:
-    """
+    r"""
 
     CUDA graph device node handle
 
@@ -8362,7 +8362,7 @@ cdef class CUgraphDeviceNode:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUasyncCallbackHandle:
-    """
+    r"""
 
     CUDA async notification callback handle
 
@@ -8396,7 +8396,7 @@ cdef class CUasyncCallbackHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgreenCtx:
-    """
+    r"""
 
     A green context handle. This handle can be used safely from only one CPU thread at a time. Created via cuGreenCtxCreate
 
@@ -8430,7 +8430,7 @@ cdef class CUgreenCtx:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlinkState:
-    """
+    r"""
 
     Methods
     -------
@@ -8462,7 +8462,7 @@ cdef class CUlinkState:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUdevResourceDesc:
-    """
+    r"""
 
     An opaque descriptor handle. The descriptor encapsulates multiple created and configured resources. Created via cuDevResourceGenerateDesc
 
@@ -8496,7 +8496,7 @@ cdef class CUdevResourceDesc:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlogsCallbackHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -8528,7 +8528,7 @@ cdef class CUlogsCallbackHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUeglStreamConnection:
-    """
+    r"""
 
     CUDA EGLSream Connection
 
@@ -8562,7 +8562,7 @@ cdef class CUeglStreamConnection:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLImageKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -8594,7 +8594,7 @@ cdef class EGLImageKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLStreamKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -8626,7 +8626,7 @@ cdef class EGLStreamKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLSyncKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -8658,7 +8658,7 @@ cdef class EGLSyncKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUasyncCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -8684,7 +8684,7 @@ cdef class CUasyncCallback:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUhostFn:
-    """
+    r"""
 
     Methods
     -------
@@ -8710,7 +8710,7 @@ cdef class CUhostFn:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUstreamCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -8736,7 +8736,7 @@ cdef class CUstreamCallback:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUoccupancyB2DSize:
-    """
+    r"""
 
     Methods
     -------
@@ -8762,7 +8762,7 @@ cdef class CUoccupancyB2DSize:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlogsCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -22398,7 +22398,7 @@ cdef class CUeglFrame_st:
 
 
 cdef class cuuint32_t:
-    """
+    r"""
 
     Methods
     -------
@@ -22423,7 +22423,7 @@ cdef class cuuint32_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cuuint64_t:
-    """
+    r"""
 
     Methods
     -------
@@ -22448,7 +22448,7 @@ cdef class cuuint64_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUdeviceptr_v2:
-    """
+    r"""
 
     CUDA device pointer CUdeviceptr is defined as an unsigned integer type whose size matches the size of a pointer on the target platform.
 
@@ -22475,7 +22475,7 @@ cdef class CUdeviceptr_v2:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUdevice_v1:
-    """
+    r"""
 
     CUDA device
 
@@ -22502,7 +22502,7 @@ cdef class CUdevice_v1:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUtexObject_v1:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -22529,7 +22529,7 @@ cdef class CUtexObject_v1:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUsurfObject_v1:
-    """
+    r"""
 
     An opaque value that represents a CUDA surface object
 
@@ -22556,7 +22556,7 @@ cdef class CUsurfObject_v1:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUmemGenericAllocationHandle_v1:
-    """
+    r"""
 
     Methods
     -------
@@ -22581,7 +22581,7 @@ cdef class CUmemGenericAllocationHandle_v1:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlogIterator:
-    """
+    r"""
 
     Methods
     -------
@@ -22606,7 +22606,7 @@ cdef class CUlogIterator:
         return <void_ptr>self._pvt_ptr
 
 cdef class GLenum:
-    """
+    r"""
 
     Methods
     -------
@@ -22631,7 +22631,7 @@ cdef class GLenum:
         return <void_ptr>self._pvt_ptr
 
 cdef class GLuint:
-    """
+    r"""
 
     Methods
     -------
@@ -22656,7 +22656,7 @@ cdef class GLuint:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLint:
-    """
+    r"""
 
     Methods
     -------
@@ -22681,7 +22681,7 @@ cdef class EGLint:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpDevice:
-    """
+    r"""
 
     Methods
     -------
@@ -22706,7 +22706,7 @@ cdef class VdpDevice:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpGetProcAddress:
-    """
+    r"""
 
     Methods
     -------
@@ -22731,7 +22731,7 @@ cdef class VdpGetProcAddress:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpVideoSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -22756,7 +22756,7 @@ cdef class VdpVideoSurface:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpOutputSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -51929,7 +51929,7 @@ def cuGraphicsGLRegisterImage(image, target, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuGLGetDevices(unsigned int cudaDeviceCount, deviceList not None : CUGLDeviceList):
-    """ Gets the CUDA devices associated with the current OpenGL context.
+    r""" Gets the CUDA devices associated with the current OpenGL context.
 
     Returns in `*pCudaDeviceCount` the number of CUDA-compatible devices
     corresponding to the current OpenGL context. Also returns in
@@ -52255,7 +52255,7 @@ cdef cudaBindingsDriverGlobal m_global = cudaBindingsDriverGlobal()
 
 @cython.embedsignature(True)
 def sizeof(objType):
-    """ Returns the size of provided CUDA Python structure in bytes
+    r""" Returns the size of provided CUDA Python structure in bytes
 
     Parameters
     ----------

@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8b651565f248fa2ee5637fbc58a439870e47295f4ae1ef53e771e059b411dcd4
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=f14a55a212d85dfcd48d63661d915923795794ac868d9131404e274046001449
 cimport cuda.bindings.cyruntime as cyruntime
 
 include "_lib/utils.pxd"
 cimport cuda.bindings.driver as driver
 
 cdef class cudaDevResourceDesc_t:
-    """
+    r"""
 
     An opaque descriptor handle. The descriptor encapsulates multiple created and configured resources. Created via ::cudaDeviceResourceGenerateDesc
 
@@ -23,7 +23,7 @@ cdef class cudaDevResourceDesc_t:
     cdef cyruntime.cudaDevResourceDesc_t* _pvt_ptr
 
 cdef class cudaExecutionContext_t:
-    """
+    r"""
 
     An opaque handle to a CUDA execution context. It represents an execution context created via CUDA Runtime APIs such as cudaGreenCtxCreate.
 
@@ -37,7 +37,7 @@ cdef class cudaExecutionContext_t:
     cdef cyruntime.cudaExecutionContext_t* _pvt_ptr
 
 cdef class cudaArray_t:
-    """
+    r"""
 
     CUDA array
 
@@ -51,7 +51,7 @@ cdef class cudaArray_t:
     cdef cyruntime.cudaArray_t* _pvt_ptr
 
 cdef class cudaArray_const_t:
-    """
+    r"""
 
     CUDA array (as source copy argument)
 
@@ -65,7 +65,7 @@ cdef class cudaArray_const_t:
     cdef cyruntime.cudaArray_const_t* _pvt_ptr
 
 cdef class cudaMipmappedArray_t:
-    """
+    r"""
 
     CUDA mipmapped array
 
@@ -79,7 +79,7 @@ cdef class cudaMipmappedArray_t:
     cdef cyruntime.cudaMipmappedArray_t* _pvt_ptr
 
 cdef class cudaMipmappedArray_const_t:
-    """
+    r"""
 
     CUDA mipmapped array (as source argument)
 
@@ -93,7 +93,7 @@ cdef class cudaMipmappedArray_const_t:
     cdef cyruntime.cudaMipmappedArray_const_t* _pvt_ptr
 
 cdef class cudaGraphicsResource_t:
-    """
+    r"""
 
     CUDA graphics resource types
 
@@ -107,7 +107,7 @@ cdef class cudaGraphicsResource_t:
     cdef cyruntime.cudaGraphicsResource_t* _pvt_ptr
 
 cdef class cudaExternalMemory_t:
-    """
+    r"""
 
     CUDA external memory
 
@@ -121,7 +121,7 @@ cdef class cudaExternalMemory_t:
     cdef cyruntime.cudaExternalMemory_t* _pvt_ptr
 
 cdef class cudaExternalSemaphore_t:
-    """
+    r"""
 
     CUDA external semaphore
 
@@ -135,7 +135,7 @@ cdef class cudaExternalSemaphore_t:
     cdef cyruntime.cudaExternalSemaphore_t* _pvt_ptr
 
 cdef class cudaKernel_t:
-    """
+    r"""
 
     CUDA kernel
 
@@ -149,7 +149,7 @@ cdef class cudaKernel_t:
     cdef cyruntime.cudaKernel_t* _pvt_ptr
 
 cdef class cudaLibrary_t:
-    """
+    r"""
 
     CUDA library
 
@@ -163,7 +163,7 @@ cdef class cudaLibrary_t:
     cdef cyruntime.cudaLibrary_t* _pvt_ptr
 
 cdef class cudaGraphDeviceNode_t:
-    """
+    r"""
 
     CUDA device node handle for device-side node update
 
@@ -177,7 +177,7 @@ cdef class cudaGraphDeviceNode_t:
     cdef cyruntime.cudaGraphDeviceNode_t* _pvt_ptr
 
 cdef class cudaAsyncCallbackHandle_t:
-    """
+    r"""
 
     CUDA async callback handle
 
@@ -191,7 +191,7 @@ cdef class cudaAsyncCallbackHandle_t:
     cdef cyruntime.cudaAsyncCallbackHandle_t* _pvt_ptr
 
 cdef class cudaLogsCallbackHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -203,7 +203,7 @@ cdef class cudaLogsCallbackHandle:
     cdef cyruntime.cudaLogsCallbackHandle* _pvt_ptr
 
 cdef class EGLImageKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -215,7 +215,7 @@ cdef class EGLImageKHR:
     cdef cyruntime.EGLImageKHR* _pvt_ptr
 
 cdef class EGLStreamKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -227,7 +227,7 @@ cdef class EGLStreamKHR:
     cdef cyruntime.EGLStreamKHR* _pvt_ptr
 
 cdef class EGLSyncKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -239,7 +239,7 @@ cdef class EGLSyncKHR:
     cdef cyruntime.EGLSyncKHR* _pvt_ptr
 
 cdef class cudaHostFn_t:
-    """
+    r"""
 
     Methods
     -------
@@ -251,7 +251,7 @@ cdef class cudaHostFn_t:
     cdef cyruntime.cudaHostFn_t* _pvt_ptr
 
 cdef class cudaAsyncCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -263,7 +263,7 @@ cdef class cudaAsyncCallback:
     cdef cyruntime.cudaAsyncCallback* _pvt_ptr
 
 cdef class cudaStreamCallback_t:
-    """
+    r"""
 
     Methods
     -------
@@ -275,7 +275,7 @@ cdef class cudaStreamCallback_t:
     cdef cyruntime.cudaStreamCallback_t* _pvt_ptr
 
 cdef class cudaGraphRecaptureCallback_t:
-    """
+    r"""
 
     Methods
     -------
@@ -287,7 +287,7 @@ cdef class cudaGraphRecaptureCallback_t:
     cdef cyruntime.cudaGraphRecaptureCallback_t* _pvt_ptr
 
 cdef class cudaLogsCallback_t:
-    """
+    r"""
 
     Methods
     -------
@@ -5184,7 +5184,7 @@ cdef class cudaEglFrame(cudaEglFrame_st):
     pass
 
 cdef class cudaStream_t(driver.CUstream):
-    """
+    r"""
 
     CUDA stream
 
@@ -5197,7 +5197,7 @@ cdef class cudaStream_t(driver.CUstream):
     pass
 
 cdef class cudaEvent_t(driver.CUevent):
-    """
+    r"""
 
     CUDA event types
 
@@ -5210,7 +5210,7 @@ cdef class cudaEvent_t(driver.CUevent):
     pass
 
 cdef class cudaGraph_t(driver.CUgraph):
-    """
+    r"""
 
     CUDA graph
 
@@ -5223,7 +5223,7 @@ cdef class cudaGraph_t(driver.CUgraph):
     pass
 
 cdef class cudaGraphNode_t(driver.CUgraphNode):
-    """
+    r"""
 
     CUDA graph node.
 
@@ -5236,7 +5236,7 @@ cdef class cudaGraphNode_t(driver.CUgraphNode):
     pass
 
 cdef class cudaUserObject_t(driver.CUuserObject):
-    """
+    r"""
 
     CUDA user object for graphs
 
@@ -5249,7 +5249,7 @@ cdef class cudaUserObject_t(driver.CUuserObject):
     pass
 
 cdef class cudaFunction_t(driver.CUfunction):
-    """
+    r"""
 
     CUDA function
 
@@ -5262,7 +5262,7 @@ cdef class cudaFunction_t(driver.CUfunction):
     pass
 
 cdef class cudaMemPool_t(driver.CUmemoryPool):
-    """
+    r"""
 
     CUDA memory pool
 
@@ -5275,7 +5275,7 @@ cdef class cudaMemPool_t(driver.CUmemoryPool):
     pass
 
 cdef class cudaGraphExec_t(driver.CUgraphExec):
-    """
+    r"""
 
     CUDA executable (launchable) graph
 
@@ -5288,7 +5288,7 @@ cdef class cudaGraphExec_t(driver.CUgraphExec):
     pass
 
 cdef class cudaEglStreamConnection(driver.CUeglStreamConnection):
-    """
+    r"""
 
     CUDA EGLSream Connection
 
@@ -5301,7 +5301,7 @@ cdef class cudaEglStreamConnection(driver.CUeglStreamConnection):
     pass
 
 cdef class cudaGraphConditionalHandle:
-    """
+    r"""
 
     CUDA handle for conditional graph nodes
 
@@ -5315,7 +5315,7 @@ cdef class cudaGraphConditionalHandle:
     cdef cyruntime.cudaGraphConditionalHandle* _pvt_ptr
 
 cdef class cudaLogIterator:
-    """
+    r"""
 
     Methods
     -------
@@ -5327,7 +5327,7 @@ cdef class cudaLogIterator:
     cdef cyruntime.cudaLogIterator* _pvt_ptr
 
 cdef class cudaSurfaceObject_t:
-    """
+    r"""
 
     An opaque value that represents a CUDA Surface object
 
@@ -5341,7 +5341,7 @@ cdef class cudaSurfaceObject_t:
     cdef cyruntime.cudaSurfaceObject_t* _pvt_ptr
 
 cdef class cudaTextureObject_t:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -5355,7 +5355,7 @@ cdef class cudaTextureObject_t:
     cdef cyruntime.cudaTextureObject_t* _pvt_ptr
 
 cdef class GLenum:
-    """
+    r"""
 
     Methods
     -------
@@ -5367,7 +5367,7 @@ cdef class GLenum:
     cdef cyruntime.GLenum* _pvt_ptr
 
 cdef class GLuint:
-    """
+    r"""
 
     Methods
     -------
@@ -5379,7 +5379,7 @@ cdef class GLuint:
     cdef cyruntime.GLuint* _pvt_ptr
 
 cdef class EGLint:
-    """
+    r"""
 
     Methods
     -------
@@ -5391,7 +5391,7 @@ cdef class EGLint:
     cdef cyruntime.EGLint* _pvt_ptr
 
 cdef class VdpDevice:
-    """
+    r"""
 
     Methods
     -------
@@ -5403,7 +5403,7 @@ cdef class VdpDevice:
     cdef cyruntime.VdpDevice* _pvt_ptr
 
 cdef class VdpGetProcAddress:
-    """
+    r"""
 
     Methods
     -------
@@ -5415,7 +5415,7 @@ cdef class VdpGetProcAddress:
     cdef cyruntime.VdpGetProcAddress* _pvt_ptr
 
 cdef class VdpVideoSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -5427,7 +5427,7 @@ cdef class VdpVideoSurface:
     cdef cyruntime.VdpVideoSurface* _pvt_ptr
 
 cdef class VdpOutputSurface:
-    """
+    r"""
 
     Methods
     -------

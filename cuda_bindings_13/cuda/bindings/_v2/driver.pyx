@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=683e0027cacdfc047a89a628cb95358ea1ffb0b9e9b0e9ec77fc4de494213b63
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=870895229bb2e80b772d99150a3cf5aaf52625f5dfb9019213ba37e9146d9cea
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -220,7 +220,7 @@ globals()['CUDA_VERSION'] = cydriver.CUDA_VERSION
 ###############################################################################
 
 class IpcMemFlags(_cyb_FastEnum):
-    """
+    r"""
     CUDA Ipc Mem Flags
 
     See `CUipcMem_flags`.
@@ -228,7 +228,7 @@ class IpcMemFlags(_cyb_FastEnum):
     IPC_MEM_LAZY_ENABLE_PEER_ACCESS = (cydriver.CUipcMem_flags_enum.CU_IPC_MEM_LAZY_ENABLE_PEER_ACCESS, 'Automatically enable peer access between remote devices as needed')
 
 class MemAttachFlags(_cyb_FastEnum):
-    """
+    r"""
     CUDA Mem Attach Flags
 
     See `CUmemAttach_flags`.
@@ -238,7 +238,7 @@ class MemAttachFlags(_cyb_FastEnum):
     SINGLE = (cydriver.CUmemAttach_flags_enum.CU_MEM_ATTACH_SINGLE, 'Memory can only be accessed by a single stream on the associated device')
 
 class CtxFlags(_cyb_FastEnum):
-    """
+    r"""
     Context creation flags
 
     See `CUctx_flags`.
@@ -257,7 +257,7 @@ class CtxFlags(_cyb_FastEnum):
     FLAGS_MASK = cydriver.CUctx_flags_enum.CU_CTX_FLAGS_MASK
 
 class EventSchedFlags(_cyb_FastEnum):
-    """
+    r"""
     Event sched flags
 
     See `CUevent_sched_flags`.
@@ -268,7 +268,7 @@ class EventSchedFlags(_cyb_FastEnum):
     BLOCKING_SYNC = (cydriver.CUevent_sched_flags_enum.CU_EVENT_SCHED_BLOCKING_SYNC, 'Set blocking synchronization as default scheduling')
 
 class NvclEventFlags(_cyb_FastEnum):
-    """
+    r"""
     NVCL event scheduling flags
 
     See `cl_event_flags`.
@@ -279,7 +279,7 @@ class NvclEventFlags(_cyb_FastEnum):
     BLOCKING_SYNC = (cydriver.cl_event_flags_enum.NVCL_EVENT_SCHED_BLOCKING_SYNC, 'Set blocking synchronization as default scheduling')
 
 class ContextFlags(_cyb_FastEnum):
-    """
+    r"""
     NVCL context scheduling flags
 
     See `cl_context_flags`.
@@ -290,7 +290,7 @@ class ContextFlags(_cyb_FastEnum):
     BLOCKING_SYNC = (cydriver.cl_context_flags_enum.NVCL_CTX_SCHED_BLOCKING_SYNC, 'Set blocking synchronization as default scheduling')
 
 class StreamFlags(_cyb_FastEnum):
-    """
+    r"""
     Stream creation flags
 
     See `CUstream_flags`.
@@ -299,7 +299,7 @@ class StreamFlags(_cyb_FastEnum):
     NON_BLOCKING = (cydriver.CUstream_flags_enum.CU_STREAM_NON_BLOCKING, 'Stream does not synchronize with stream 0 (the NULL stream)')
 
 class EventFlags(_cyb_FastEnum):
-    """
+    r"""
     Event creation flags
 
     See `CUevent_flags`.
@@ -310,7 +310,7 @@ class EventFlags(_cyb_FastEnum):
     INTERPROCESS = (cydriver.CUevent_flags_enum.CU_EVENT_INTERPROCESS, 'Event is suitable for interprocess use. CU_EVENT_DISABLE_TIMING must be set')
 
 class EventRecordFlags(_cyb_FastEnum):
-    """
+    r"""
     Event record flags
 
     See `CUevent_record_flags`.
@@ -319,7 +319,7 @@ class EventRecordFlags(_cyb_FastEnum):
     EXTERNAL = (cydriver.CUevent_record_flags_enum.CU_EVENT_RECORD_EXTERNAL, 'When using stream capture, create an event record node instead of the default behavior. This flag is invalid when used outside of capture.')
 
 class EventWaitFlags(_cyb_FastEnum):
-    """
+    r"""
     Event wait flags
 
     See `CUevent_wait_flags`.
@@ -328,7 +328,7 @@ class EventWaitFlags(_cyb_FastEnum):
     EXTERNAL = (cydriver.CUevent_wait_flags_enum.CU_EVENT_WAIT_EXTERNAL, 'When using stream capture, create an event wait node instead of the default behavior. This flag is invalid when used outside of capture.')
 
 class StreamWaitValueFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for `cuStreamWaitValue32` and `cuStreamWaitValue64`
 
     See `CUstreamWaitValue_flags`.
@@ -340,7 +340,7 @@ class StreamWaitValueFlags(_cyb_FastEnum):
     FLUSH = (cydriver.CUstreamWaitValue_flags_enum.CU_STREAM_WAIT_VALUE_FLUSH, 'Follow the wait operation with a flush of outstanding remote writes. This means that, if a remote write operation is guaranteed to have reached the device before the wait can be satisfied, that write is guaranteed to be visible to downstream device work. The device is permitted to reorder remote writes internally. For example, this flag would be required if two remote writes arrive in a defined order, the wait is satisfied by the second write, and downstream work needs to observe the first write. Support for this operation is restricted to selected platforms and can be queried with `CU_DEVICE_ATTRIBUTE_CAN_FLUSH_REMOTE_WRITES`.')
 
 class StreamWriteValueFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for `cuStreamWriteValue32`
 
     See `CUstreamWriteValue_flags`.
@@ -349,7 +349,7 @@ class StreamWriteValueFlags(_cyb_FastEnum):
     NO_MEMORY_BARRIER = (cydriver.CUstreamWriteValue_flags_enum.CU_STREAM_WRITE_VALUE_NO_MEMORY_BARRIER, 'Permits the write to be reordered with writes which were issued before it, as a performance optimization. Normally, `cuStreamWriteValue32` will provide a memory fence before the write, which has similar semantics to __threadfence_system() but is scoped to the stream rather than a CUDA thread. This flag is not supported in the v2 API.')
 
 class StreamBatchMemOpType(_cyb_FastEnum):
-    """
+    r"""
     Operations for `cuStreamBatchMemOp`
 
     See `CUstreamBatchMemOpType`.
@@ -363,7 +363,7 @@ class StreamBatchMemOpType(_cyb_FastEnum):
     FLUSH_REMOTE_WRITES = (cydriver.CUstreamBatchMemOpType_enum.CU_STREAM_MEM_OP_FLUSH_REMOTE_WRITES, 'This has the same effect as `CU_STREAM_WAIT_VALUE_FLUSH`, but as a standalone operation.')
 
 class StreamMemoryBarrierFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for ``CUstreamBatchMemOpParams.memoryBarrier``
 
     See `CUstreamMemoryBarrier_flags`.
@@ -372,7 +372,7 @@ class StreamMemoryBarrierFlags(_cyb_FastEnum):
     GPU = (cydriver.CUstreamMemoryBarrier_flags_enum.CU_STREAM_MEMORY_BARRIER_TYPE_GPU, 'Limit memory barrier scope to the GPU.')
 
 class OccupancyFlags(_cyb_FastEnum):
-    """
+    r"""
     Occupancy calculator flag
 
     See `CUoccupancy_flags`.
@@ -381,7 +381,7 @@ class OccupancyFlags(_cyb_FastEnum):
     DISABLE_CACHING_OVERRIDE = (cydriver.CUoccupancy_flags_enum.CU_OCCUPANCY_DISABLE_CACHING_OVERRIDE, 'Assume global caching is enabled and cannot be automatically turned off')
 
 class StreamUpdateCaptureDependenciesFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for `cuStreamUpdateCaptureDependencies`
 
     See `CUstreamUpdateCaptureDependencies_flags`.
@@ -390,7 +390,7 @@ class StreamUpdateCaptureDependenciesFlags(_cyb_FastEnum):
     SET_CAPTURE_DEPENDENCIES = (cydriver.CUstreamUpdateCaptureDependencies_flags_enum.CU_STREAM_SET_CAPTURE_DEPENDENCIES, 'Replace the dependency set with the new nodes')
 
 class AsyncNotificationType(_cyb_FastEnum):
-    """
+    r"""
     Types of async notification that can be sent
 
     See `CUasyncNotificationType`.
@@ -398,7 +398,7 @@ class AsyncNotificationType(_cyb_FastEnum):
     OVER_BUDGET = (cydriver.CUasyncNotificationType_enum.CU_ASYNC_NOTIFICATION_TYPE_OVER_BUDGET, 'Sent when the process has exceeded its device memory budget')
 
 class ArrayFormat(_cyb_FastEnum):
-    """
+    r"""
     Array formats
 
     See `CUarray_format`.
@@ -471,7 +471,7 @@ class ArrayFormat(_cyb_FastEnum):
     MAX = cydriver.CUarray_format_enum.CU_AD_FORMAT_MAX
 
 class AddressMode(_cyb_FastEnum):
-    """
+    r"""
     Texture reference addressing modes
 
     See `CUaddress_mode`.
@@ -482,7 +482,7 @@ class AddressMode(_cyb_FastEnum):
     BORDER = (cydriver.CUaddress_mode_enum.CU_TR_ADDRESS_MODE_BORDER, 'Border address mode')
 
 class FilterMode(_cyb_FastEnum):
-    """
+    r"""
     Texture reference filtering modes
 
     See `CUfilter_mode`.
@@ -491,7 +491,7 @@ class FilterMode(_cyb_FastEnum):
     LINEAR = (cydriver.CUfilter_mode_enum.CU_TR_FILTER_MODE_LINEAR, 'Linear filter mode')
 
 class DeviceAttribute(_cyb_FastEnum):
-    """
+    r"""
     Device properties
 
     See `CUdevice_attribute`.
@@ -666,7 +666,7 @@ class DeviceAttribute(_cyb_FastEnum):
     MAX = cydriver.CUdevice_attribute_enum.CU_DEVICE_ATTRIBUTE_MAX
 
 class PointerAttribute(_cyb_FastEnum):
-    """
+    r"""
     Pointer information
 
     See `CUpointer_attribute`.
@@ -695,7 +695,7 @@ class PointerAttribute(_cyb_FastEnum):
     LOCALITY_DOMAIN_ORDINAL = (cydriver.CUpointer_attribute_enum.CU_POINTER_ATTRIBUTE_LOCALITY_DOMAIN_ORDINAL, 'Returns in `*data` an integer representing the locality domain ordinal of the memory allocation, or -1 if the allocation is not localized to a locality domain.')
 
 class FunctionAttribute(_cyb_FastEnum):
-    """
+    r"""
     Function properties
 
     See `CUfunction_attribute`.
@@ -721,7 +721,7 @@ class FunctionAttribute(_cyb_FastEnum):
     MAX = cydriver.CUfunction_attribute_enum.CU_FUNC_ATTRIBUTE_MAX
 
 class FuncCache(_cyb_FastEnum):
-    """
+    r"""
     Function cache configurations
 
     See `CUfunc_cache`.
@@ -732,7 +732,7 @@ class FuncCache(_cyb_FastEnum):
     EQUAL = (cydriver.CUfunc_cache_enum.CU_FUNC_CACHE_PREFER_EQUAL, 'prefer equal sized L1 cache and shared memory')
 
 class SharedConfig(_cyb_FastEnum):
-    """
+    r"""
     [Deprecated]  Shared memory configurations
 
     See `CUsharedconfig`.
@@ -742,7 +742,7 @@ class SharedConfig(_cyb_FastEnum):
     EIGHT_BYTE_BANK_SIZE = (cydriver.CUsharedconfig_enum.CU_SHARED_MEM_CONFIG_EIGHT_BYTE_BANK_SIZE, 'set shared memory bank width to eight bytes')
 
 class SharedCarveout(_cyb_FastEnum):
-    """
+    r"""
     Shared memory carveout configurations. These may be passed to
     `cuFuncSetAttribute` or `cuKernelSetAttribute`
 
@@ -753,7 +753,7 @@ class SharedCarveout(_cyb_FastEnum):
     MAX_L1 = (cydriver.CUshared_carveout_enum.CU_SHAREDMEM_CARVEOUT_MAX_L1, 'Prefer maximum available L1 cache, minimum shared memory')
 
 class MemoryType(_cyb_FastEnum):
-    """
+    r"""
     Memory types
 
     See `CUmemorytype`.
@@ -764,7 +764,7 @@ class MemoryType(_cyb_FastEnum):
     UNIFIED = (cydriver.CUmemorytype_enum.CU_MEMORYTYPE_UNIFIED, 'Unified device or host memory')
 
 class ComputeMode(_cyb_FastEnum):
-    """
+    r"""
     Compute Modes
 
     See `CUcomputemode`.
@@ -774,7 +774,7 @@ class ComputeMode(_cyb_FastEnum):
     EXCLUSIVE_PROCESS = (cydriver.CUcomputemode_enum.CU_COMPUTEMODE_EXCLUSIVE_PROCESS, 'Compute-exclusive-process mode (Only one context used by a single process can be present on this device at a time)')
 
 class MemAdvise(_cyb_FastEnum):
-    """
+    r"""
     Memory advise values
 
     See `CUmem_advise`.
@@ -787,7 +787,7 @@ class MemAdvise(_cyb_FastEnum):
     UNSET_ACCESSED_BY = (cydriver.CUmem_advise_enum.CU_MEM_ADVISE_UNSET_ACCESSED_BY, 'Let the Unified Memory subsystem decide on the page faulting policy for the specified device')
 
 class MemRangeAttribute(_cyb_FastEnum):
-    """
+    r"""
     See `CUmem_range_attribute`.
     """
     READ_MOSTLY = (cydriver.CUmem_range_attribute_enum.CU_MEM_RANGE_ATTRIBUTE_READ_MOSTLY, 'Whether the range will mostly be read and only occasionally be written to')
@@ -800,7 +800,7 @@ class MemRangeAttribute(_cyb_FastEnum):
     LAST_PREFETCH_LOCATION_ID = (cydriver.CUmem_range_attribute_enum.CU_MEM_RANGE_ATTRIBUTE_LAST_PREFETCH_LOCATION_ID, 'The last location id to which the range was prefetched')
 
 class JitOption(_cyb_FastEnum):
-    """
+    r"""
     Online compiler and linker options
 
     See `CUjit_option`.
@@ -844,7 +844,7 @@ class JitOption(_cyb_FastEnum):
     NUM_OPTIONS = cydriver.CUjit_option_enum.CU_JIT_NUM_OPTIONS
 
 class JitTarget(_cyb_FastEnum):
-    """
+    r"""
     Online compilation targets
 
     See `CUjit_target`.
@@ -888,7 +888,7 @@ class JitTarget(_cyb_FastEnum):
     TARGET_COMPUTE_121F = cydriver.CUjit_target_enum.CU_TARGET_COMPUTE_121F
 
 class JitFallback(_cyb_FastEnum):
-    """
+    r"""
     Cubin matching fallback strategies
 
     See `CUjit_fallback`.
@@ -897,7 +897,7 @@ class JitFallback(_cyb_FastEnum):
     BINARY = (cydriver.CUjit_fallback_enum.CU_PREFER_BINARY, 'Prefer to fall back to compatible binary code if exact match not found')
 
 class JitCacheMode(_cyb_FastEnum):
-    """
+    r"""
     Caching modes for dlcm
 
     See `CUjit_cacheMode`.
@@ -907,7 +907,7 @@ class JitCacheMode(_cyb_FastEnum):
     CA = (cydriver.CUjit_cacheMode_enum.CU_JIT_CACHE_OPTION_CA, 'Compile with L1 cache enabled')
 
 class JitInputType(_cyb_FastEnum):
-    """
+    r"""
     Device code formats
 
     See `CUjitInputType`.
@@ -921,7 +921,7 @@ class JitInputType(_cyb_FastEnum):
     NUM_INPUT_TYPES = cydriver.CUjitInputType_enum.CU_JIT_NUM_INPUT_TYPES
 
 class GraphicsRegisterFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags to register a graphics resource
 
     See `CUgraphicsRegisterFlags`.
@@ -933,7 +933,7 @@ class GraphicsRegisterFlags(_cyb_FastEnum):
     TEXTURE_GATHER = cydriver.CUgraphicsRegisterFlags_enum.CU_GRAPHICS_REGISTER_FLAGS_TEXTURE_GATHER
 
 class GraphicsMapResourceFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for mapping and unmapping interop resources
 
     See `CUgraphicsMapResourceFlags`.
@@ -943,7 +943,7 @@ class GraphicsMapResourceFlags(_cyb_FastEnum):
     WRITE_DISCARD = cydriver.CUgraphicsMapResourceFlags_enum.CU_GRAPHICS_MAP_RESOURCE_FLAGS_WRITE_DISCARD
 
 class ArrayCubemapFace(_cyb_FastEnum):
-    """
+    r"""
     Array indices for cube faces
 
     See `CUarray_cubemap_face`.
@@ -956,7 +956,7 @@ class ArrayCubemapFace(_cyb_FastEnum):
     NEGATIVE_Z = (cydriver.CUarray_cubemap_face_enum.CU_CUBEMAP_FACE_NEGATIVE_Z, 'Negative Z face of cubemap')
 
 class Limit(_cyb_FastEnum):
-    """
+    r"""
     Limits
 
     See `CUlimit`.
@@ -975,7 +975,7 @@ class Limit(_cyb_FastEnum):
     MAX = cydriver.CUlimit_enum.CU_LIMIT_MAX
 
 class ResourceType(_cyb_FastEnum):
-    """
+    r"""
     Resource types
 
     See `CUresourcetype`.
@@ -986,7 +986,7 @@ class ResourceType(_cyb_FastEnum):
     PITCH2D = (cydriver.CUresourcetype_enum.CU_RESOURCE_TYPE_PITCH2D, 'Pitch 2D resource')
 
 class AccessProperty(_cyb_FastEnum):
-    """
+    r"""
     Specifies performance hint with `CUaccessPolicyWindow` for hitProp and
     missProp members.
 
@@ -997,7 +997,7 @@ class AccessProperty(_cyb_FastEnum):
     PERSISTING = (cydriver.CUaccessProperty_enum.CU_ACCESS_PROPERTY_PERSISTING, 'Persisting access is more likely to persist in cache.')
 
 class GraphConditionalNodeType(_cyb_FastEnum):
-    """
+    r"""
     Conditional node types
 
     See `CUgraphConditionalNodeType`.
@@ -1007,7 +1007,7 @@ class GraphConditionalNodeType(_cyb_FastEnum):
     SWITCH = (cydriver.CUgraphConditionalNodeType_enum.CU_GRAPH_COND_TYPE_SWITCH, "Conditional 'switch' Node. Body[n] is executed once, where 'n' is the value of the condition. If the condition does not match a body index, no body is launched.")
 
 class GraphNodeType(_cyb_FastEnum):
-    """
+    r"""
     Graph node types
 
     See `CUgraphNodeType`.
@@ -1031,7 +1031,7 @@ class GraphNodeType(_cyb_FastEnum):
     FABRIC_CPY_BATCH = (cydriver.CUgraphNodeType_enum.CU_GRAPH_NODE_TYPE_FABRIC_CPY_BATCH, 'Fabric copy batch node')
 
 class GraphDependencyType(_cyb_FastEnum):
-    """
+    r"""
     Type annotations that can be applied to graph edges as part of
     `CUgraphEdgeData`.
 
@@ -1041,7 +1041,7 @@ class GraphDependencyType(_cyb_FastEnum):
     PROGRAMMATIC = (cydriver.CUgraphDependencyType_enum.CU_GRAPH_DEPENDENCY_TYPE_PROGRAMMATIC, 'This dependency type allows the downstream node to use cudaGridDependencySynchronize(). It may only be used between kernel nodes, and must be used with either the `CU_GRAPH_KERNEL_NODE_PORT_PROGRAMMATIC` or `CU_GRAPH_KERNEL_NODE_PORT_LAUNCH_ORDER` outgoing port.')
 
 class GraphInstantiateResult(_cyb_FastEnum):
-    """
+    r"""
     Graph instantiation results
 
     See `CUgraphInstantiateResult`.
@@ -1054,7 +1054,7 @@ class GraphInstantiateResult(_cyb_FastEnum):
     CONDITIONAL_HANDLE_UNUSED = (cydriver.CUgraphInstantiateResult_enum.CUDA_GRAPH_INSTANTIATE_CONDITIONAL_HANDLE_UNUSED, 'One or more conditional handles are not associated with conditional nodes')
 
 class SynchronizationPolicy(_cyb_FastEnum):
-    """
+    r"""
     See `CUsynchronizationPolicy`.
     """
     AUTO = cydriver.CUsynchronizationPolicy_enum.CU_SYNC_POLICY_AUTO
@@ -1063,7 +1063,7 @@ class SynchronizationPolicy(_cyb_FastEnum):
     BLOCKING_SYNC = cydriver.CUsynchronizationPolicy_enum.CU_SYNC_POLICY_BLOCKING_SYNC
 
 class ClusterSchedulingPolicy(_cyb_FastEnum):
-    """
+    r"""
     Cluster scheduling policies. These may be passed to
     `cuFuncSetAttribute` or `cuKernelSetAttribute`
 
@@ -1075,7 +1075,7 @@ class ClusterSchedulingPolicy(_cyb_FastEnum):
     RUBIN_DSMEM_LOCALITY = cydriver.CUclusterSchedulingPolicy_enum.CU_CLUSTER_SCHEDULING_POLICY_RUBIN_DSMEM_LOCALITY
 
 class LaunchMemSyncDomain(_cyb_FastEnum):
-    """
+    r"""
     Memory Synchronization Domain  A kernel can be launched in a specified
     memory synchronization domain that affects all memory operations issued
     by that kernel. A memory barrier issued in one domain will only order
@@ -1099,7 +1099,7 @@ class LaunchMemSyncDomain(_cyb_FastEnum):
     REMOTE = (cydriver.CUlaunchMemSyncDomain_enum.CU_LAUNCH_MEM_SYNC_DOMAIN_REMOTE, 'Launch kernels in the remote domain')
 
 class LaunchAttributeID(_cyb_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of `CUlaunchAttribute`
 
     See `CUlaunchAttributeID`.
@@ -1124,7 +1124,7 @@ class LaunchAttributeID(_cyb_FastEnum):
     SHARED_MEMORY_MODE = (cydriver.CUlaunchAttributeID_enum.CU_LAUNCH_ATTRIBUTE_SHARED_MEMORY_MODE, "Valid for graph nodes, launches. This controls a kernel's use of non-portable or oversized shared memory configurations.")
 
 class StreamCaptureStatus(_cyb_FastEnum):
-    """
+    r"""
     Possible stream capture statuses returned by `cuStreamIsCapturing`
 
     See `CUstreamCaptureStatus`.
@@ -1134,7 +1134,7 @@ class StreamCaptureStatus(_cyb_FastEnum):
     INVALIDATED = (cydriver.CUstreamCaptureStatus_enum.CU_STREAM_CAPTURE_STATUS_INVALIDATED, 'Stream is part of a capture sequence that has been invalidated, but not terminated')
 
 class StreamCaptureMode(_cyb_FastEnum):
-    """
+    r"""
     Possible modes for stream capture thread interactions. For more details
     see `cuStreamBeginCapture` and `cuThreadExchangeStreamCaptureMode`
 
@@ -1145,7 +1145,7 @@ class StreamCaptureMode(_cyb_FastEnum):
     RELAXED = cydriver.CUstreamCaptureMode_enum.CU_STREAM_CAPTURE_MODE_RELAXED
 
 class DriverProcAddressFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags to specify search options. For more details see
     `cuGetProcAddress`
 
@@ -1156,7 +1156,7 @@ class DriverProcAddressFlags(_cyb_FastEnum):
     PER_THREAD_DEFAULT_STREAM = (cydriver.CUdriverProcAddress_flags_enum.CU_GET_PROC_ADDRESS_PER_THREAD_DEFAULT_STREAM, 'Search for per-thread versions of driver symbols.')
 
 class DriverProcAddressQueryResult(_cyb_FastEnum):
-    """
+    r"""
     Flags to indicate search status. For more details see
     `cuGetProcAddress`
 
@@ -1167,7 +1167,7 @@ class DriverProcAddressQueryResult(_cyb_FastEnum):
     VERSION_NOT_SUFFICIENT = (cydriver.CUdriverProcAddressQueryResult_enum.CU_GET_PROC_ADDRESS_VERSION_NOT_SUFFICIENT, 'Symbol was found but version supplied was not sufficient')
 
 class ExecAffinityType(_cyb_FastEnum):
-    """
+    r"""
     Execution Affinity Types
 
     See `CUexecAffinityType`.
@@ -1176,14 +1176,14 @@ class ExecAffinityType(_cyb_FastEnum):
     MAX = cydriver.CUexecAffinityType_enum.CU_EXEC_AFFINITY_TYPE_MAX
 
 class CigDataType(_cyb_FastEnum):
-    """
+    r"""
     See `CUcigDataType`.
     """
     D3D12_COMMAND_QUEUE = (cydriver.CUcigDataType_enum.CIG_DATA_TYPE_D3D12_COMMAND_QUEUE, 'D3D12 Command Queue Handle')
     NV_BLOB = (cydriver.CUcigDataType_enum.CIG_DATA_TYPE_NV_BLOB, 'Nvidia specific data blob used for Vulkan and other NV clients')
 
 class LibraryOption(_cyb_FastEnum):
-    """
+    r"""
     Library options to be specified with `cuLibraryLoadData()` or
     `cuLibraryLoadFromFile()`
 
@@ -1194,7 +1194,7 @@ class LibraryOption(_cyb_FastEnum):
     NUM_OPTIONS = cydriver.CUlibraryOption_enum.CU_LIBRARY_NUM_OPTIONS
 
 class Result(_cyb_FastEnum):
-    """
+    r"""
     Error codes
 
     See `CUresult`.
@@ -1307,7 +1307,7 @@ class Result(_cyb_FastEnum):
     ERROR_UNKNOWN = (cydriver.cudaError_enum.CUDA_ERROR_UNKNOWN, 'This indicates that an unknown internal error has occurred.')
 
 class DeviceP2PAttribute(_cyb_FastEnum):
-    """
+    r"""
     P2P Attributes
 
     See `CUdevice_P2PAttribute`.
@@ -1320,7 +1320,7 @@ class DeviceP2PAttribute(_cyb_FastEnum):
     ONLY_PARTIAL_NATIVE_ATOMIC_SUPPORTED = (cydriver.CUdevice_P2PAttribute_enum.CU_DEVICE_P2P_ATTRIBUTE_ONLY_PARTIAL_NATIVE_ATOMIC_SUPPORTED, 'Only some CUDA-valid atomic operations over the link are supported.')
 
 class ResourceViewFormat(_cyb_FastEnum):
-    """
+    r"""
     Resource view format
 
     See `CUresourceViewFormat`.
@@ -1362,7 +1362,7 @@ class ResourceViewFormat(_cyb_FastEnum):
     UNSIGNED_BC7 = (cydriver.CUresourceViewFormat_enum.CU_RES_VIEW_FORMAT_UNSIGNED_BC7, 'Block compressed 7')
 
 class TensorMapDataType(_cyb_FastEnum):
-    """
+    r"""
     Tensor map data type
 
     See `CUtensorMapDataType`.
@@ -1385,7 +1385,7 @@ class TensorMapDataType(_cyb_FastEnum):
     TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B = cydriver.CUtensorMapDataType_enum.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B
 
 class TensorMapInterleave(_cyb_FastEnum):
-    """
+    r"""
     Tensor map interleave layout type
 
     See `CUtensorMapInterleave`.
@@ -1395,7 +1395,7 @@ class TensorMapInterleave(_cyb_FastEnum):
     TENSOR_MAP_INTERLEAVE_32B = cydriver.CUtensorMapInterleave_enum.CU_TENSOR_MAP_INTERLEAVE_32B
 
 class TensorMapSwizzle(_cyb_FastEnum):
-    """
+    r"""
     Tensor map swizzling mode of shared memory banks
 
     See `CUtensorMapSwizzle`.
@@ -1409,7 +1409,7 @@ class TensorMapSwizzle(_cyb_FastEnum):
     TENSOR_MAP_SWIZZLE_128B_ATOM_64B = cydriver.CUtensorMapSwizzle_enum.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B
 
 class TensorMapL2Promotion(_cyb_FastEnum):
-    """
+    r"""
     Tensor map L2 promotion type
 
     See `CUtensorMapL2promotion`.
@@ -1420,7 +1420,7 @@ class TensorMapL2Promotion(_cyb_FastEnum):
     L2_256B = cydriver.CUtensorMapL2promotion_enum.CU_TENSOR_MAP_L2_PROMOTION_L2_256B
 
 class TensorMapFloatOOBFill(_cyb_FastEnum):
-    """
+    r"""
     Tensor map out-of-bounds fill type
 
     See `CUtensorMapFloatOOBfill`.
@@ -1429,7 +1429,7 @@ class TensorMapFloatOOBFill(_cyb_FastEnum):
     NAN_REQUEST_ZERO_FMA = cydriver.CUtensorMapFloatOOBfill_enum.CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA
 
 class TensorMapIm2ColWideMode(_cyb_FastEnum):
-    """
+    r"""
     Tensor map Im2Col wide mode
 
     See `CUtensorMapIm2ColWideMode`.
@@ -1438,7 +1438,7 @@ class TensorMapIm2ColWideMode(_cyb_FastEnum):
     W128 = cydriver.CUtensorMapIm2ColWideMode_enum.CU_TENSOR_MAP_IM2COL_WIDE_MODE_W128
 
 class PointerAttributeAccessFlags(_cyb_FastEnum):
-    """
+    r"""
     Access flags that specify the level of access the current context's
     device has on the memory referenced.
 
@@ -1449,7 +1449,7 @@ class PointerAttributeAccessFlags(_cyb_FastEnum):
     READWRITE = (cydriver.CUDA_POINTER_ATTRIBUTE_ACCESS_FLAGS_enum.CU_POINTER_ATTRIBUTE_ACCESS_FLAG_READWRITE, 'Read-write access, the device has full read-write access to the memory')
 
 class ExternalMemoryHandleType(_cyb_FastEnum):
-    """
+    r"""
     External memory handle types
 
     See `CUexternalMemoryHandleType`.
@@ -1465,7 +1465,7 @@ class ExternalMemoryHandleType(_cyb_FastEnum):
     DMABUF_FD = (cydriver.CUexternalMemoryHandleType_enum.CU_EXTERNAL_MEMORY_HANDLE_TYPE_DMABUF_FD, 'Handle is a dma_buf file descriptor')
 
 class ExternalSemaphoreHandleType(_cyb_FastEnum):
-    """
+    r"""
     External semaphore handle types
 
     See `CUexternalSemaphoreHandleType`.
@@ -1482,7 +1482,7 @@ class ExternalSemaphoreHandleType(_cyb_FastEnum):
     TIMELINE_SEMAPHORE_WIN32 = (cydriver.CUexternalSemaphoreHandleType_enum.CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_TIMELINE_SEMAPHORE_WIN32, 'Handle is an opaque shared NT handle referencing a timeline semaphore')
 
 class MemAllocationHandleType(_cyb_FastEnum):
-    """
+    r"""
     Flags for specifying particular handle types
 
     See `CUmemAllocationHandleType`.
@@ -1495,7 +1495,7 @@ class MemAllocationHandleType(_cyb_FastEnum):
     MAX = cydriver.CUmemAllocationHandleType_enum.CU_MEM_HANDLE_TYPE_MAX
 
 class MemAccessFlags(_cyb_FastEnum):
-    """
+    r"""
     Specifies the memory protection flags for mapping.
 
     See `CUmemAccess_flags`.
@@ -1506,7 +1506,7 @@ class MemAccessFlags(_cyb_FastEnum):
     MAX = cydriver.CUmemAccess_flags_enum.CU_MEM_ACCESS_FLAGS_PROT_MAX
 
 class MemLocationType(_cyb_FastEnum):
-    """
+    r"""
     Specifies the type of location
 
     See `CUmemLocationType`.
@@ -1522,7 +1522,7 @@ class MemLocationType(_cyb_FastEnum):
     MAX = cydriver.CUmemLocationType_enum.CU_MEM_LOCATION_TYPE_MAX
 
 class MemAllocationType(_cyb_FastEnum):
-    """
+    r"""
     Defines the allocation types available
 
     See `CUmemAllocationType`.
@@ -1533,7 +1533,7 @@ class MemAllocationType(_cyb_FastEnum):
     MAX = cydriver.CUmemAllocationType_enum.CU_MEM_ALLOCATION_TYPE_MAX
 
 class MemAllocationGranularityFlags(_cyb_FastEnum):
-    """
+    r"""
     Flag for requesting different optimal and required granularities for an
     allocation.
 
@@ -1543,7 +1543,7 @@ class MemAllocationGranularityFlags(_cyb_FastEnum):
     RECOMMENDED = (cydriver.CUmemAllocationGranularity_flags_enum.CU_MEM_ALLOC_GRANULARITY_RECOMMENDED, 'Recommended granularity for allocation for best performance')
 
 class MemRangeHandleType(_cyb_FastEnum):
-    """
+    r"""
     Specifies the handle type for address range
 
     See `CUmemRangeHandleType`.
@@ -1552,7 +1552,7 @@ class MemRangeHandleType(_cyb_FastEnum):
     MAX = cydriver.CUmemRangeHandleType_enum.CU_MEM_RANGE_HANDLE_TYPE_MAX
 
 class MemRangeFlags(_cyb_FastEnum):
-    """
+    r"""
     Flag for requesting handle type for address range.
 
     See `CUmemRangeFlags`.
@@ -1560,7 +1560,7 @@ class MemRangeFlags(_cyb_FastEnum):
     MEM_RANGE_FLAG_DMA_BUF_MAPPING_TYPE_PCIE = (cydriver.CUmemRangeFlags_enum.CU_MEM_RANGE_FLAG_DMA_BUF_MAPPING_TYPE_PCIE, 'Indicates that DMA_BUF handle should be mapped via PCIe BAR1')
 
 class ArraySparseSubresourceType(_cyb_FastEnum):
-    """
+    r"""
     Sparse subresource types
 
     See `CUarraySparseSubresourceType`.
@@ -1569,7 +1569,7 @@ class ArraySparseSubresourceType(_cyb_FastEnum):
     MIPTAIL = cydriver.CUarraySparseSubresourceType_enum.CU_ARRAY_SPARSE_SUBRESOURCE_TYPE_MIPTAIL
 
 class MemOperationType(_cyb_FastEnum):
-    """
+    r"""
     Memory operation types
 
     See `CUmemOperationType`.
@@ -1578,7 +1578,7 @@ class MemOperationType(_cyb_FastEnum):
     UNMAP = cydriver.CUmemOperationType_enum.CU_MEM_OPERATION_TYPE_UNMAP
 
 class MemHandleType(_cyb_FastEnum):
-    """
+    r"""
     Memory handle types
 
     See `CUmemHandleType`.
@@ -1586,7 +1586,7 @@ class MemHandleType(_cyb_FastEnum):
     GENERIC = cydriver.CUmemHandleType_enum.CU_MEM_HANDLE_TYPE_GENERIC
 
 class MemAllocationCompType(_cyb_FastEnum):
-    """
+    r"""
     Specifies compression attribute for an allocation.
 
     See `CUmemAllocationCompType`.
@@ -1595,7 +1595,7 @@ class MemAllocationCompType(_cyb_FastEnum):
     GENERIC = (cydriver.CUmemAllocationCompType_enum.CU_MEM_ALLOCATION_COMP_GENERIC, 'Allocating compressible memory')
 
 class MulticastGranularityFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for querying different granularities for a multicast object
 
     See `CUmulticastGranularity_flags`.
@@ -1604,7 +1604,7 @@ class MulticastGranularityFlags(_cyb_FastEnum):
     RECOMMENDED = (cydriver.CUmulticastGranularity_flags_enum.CU_MULTICAST_GRANULARITY_RECOMMENDED, 'Recommended granularity for best performance')
 
 class GraphExecUpdateResult(_cyb_FastEnum):
-    """
+    r"""
     CUDA Graph Update error types
 
     See `CUgraphExecUpdateResult`.
@@ -1620,7 +1620,7 @@ class GraphExecUpdateResult(_cyb_FastEnum):
     ERROR_ATTRIBUTES_CHANGED = (cydriver.CUgraphExecUpdateResult_enum.CU_GRAPH_EXEC_UPDATE_ERROR_ATTRIBUTES_CHANGED, 'The update failed because the node attributes changed in a way that is not supported')
 
 class MemPoolAttribute(_cyb_FastEnum):
-    """
+    r"""
     CUDA memory pool attributes
 
     See `CUmemPool_attribute`.
@@ -1642,7 +1642,7 @@ class MemPoolAttribute(_cyb_FastEnum):
     LOCALITY_DOMAIN_ID = (cydriver.CUmemPool_attribute_enum.CU_MEMPOOL_ATTR_LOCALITY_DOMAIN_ID, '(value type = int) The locality domain ID for the mempool, if the mempool is localized to a locality domain. A value of -1 indicates that the mempool is not localized.  Note: On devices with a single locality domain, mempools created with `CU_MEM_LOCATION_TYPE_DEVICE_LOCALITY_DOMAIN` and localityDomainId 0 are equivalent to full-device mempools created with `CU_MEM_LOCATION_TYPE_DEVICE`. The value of this attribute will be -1 for such mempools.')
 
 class MemCpyFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags to specify for copies within a batch. For more details see
     `cuMemcpyBatchAsync`.
 
@@ -1652,7 +1652,7 @@ class MemCpyFlags(_cyb_FastEnum):
     PREFER_OVERLAP_WITH_COMPUTE = (cydriver.CUmemcpyFlags_enum.CU_MEMCPY_FLAG_PREFER_OVERLAP_WITH_COMPUTE, 'Hint to the driver to try and overlap the copy with compute work on the SMs.')
 
 class MemCpySrcAccessOrder(_cyb_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the source access ordering
     CUDA must maintain. The destination will always be accessed in stream
     order.
@@ -1666,7 +1666,7 @@ class MemCpySrcAccessOrder(_cyb_FastEnum):
     MAX = cydriver.CUmemcpySrcAccessOrder_enum.CU_MEMCPY_SRC_ACCESS_ORDER_MAX
 
 class MemCpy3DOperandType(_cyb_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the operand type for
     individual copies specified in `cuMemcpy3DBatchAsync`.
 
@@ -1677,7 +1677,7 @@ class MemCpy3DOperandType(_cyb_FastEnum):
     MAX = cydriver.CUmemcpy3DOperandType_enum.CU_MEMCPY_OPERAND_TYPE_MAX
 
 class GraphMemAttribute(_cyb_FastEnum):
-    """
+    r"""
     See `CUgraphMem_attribute`.
     """
     USED_MEM_CURRENT = (cydriver.CUgraphMem_attribute_enum.CU_GRAPH_MEM_ATTR_USED_MEM_CURRENT, '(value type = `cuuint64_t`) Amount of memory, in bytes, currently associated with graphs')
@@ -1686,7 +1686,7 @@ class GraphMemAttribute(_cyb_FastEnum):
     RESERVED_MEM_HIGH = (cydriver.CUgraphMem_attribute_enum.CU_GRAPH_MEM_ATTR_RESERVED_MEM_HIGH, '(value type = `cuuint64_t`) High watermark of memory, in bytes, currently allocated for use by the CUDA graphs asynchronous allocator.')
 
 class GraphChildGraphNodeOwnership(_cyb_FastEnum):
-    """
+    r"""
     Child graph node ownership
 
     See `CUgraphChildGraphNodeOwnership`.
@@ -1696,7 +1696,7 @@ class GraphChildGraphNodeOwnership(_cyb_FastEnum):
     INVALID = (cydriver.CUgraphChildGraphNodeOwnership_enum.CU_GRAPH_CHILD_GRAPH_OWNERSHIP_INVALID, 'Invalid ownership flag. Set when params are queried to prevent accidentally reusing the driver-owned graph object')
 
 class FlushGPUDirectRDMAWritesOptions(_cyb_FastEnum):
-    """
+    r"""
     Bitmasks for `CU_DEVICE_ATTRIBUTE_GPU_DIRECT_RDMA_FLUSH_WRITES_OPTIONS`
 
     See `CUflushGPUDirectRDMAWritesOptions`.
@@ -1705,7 +1705,7 @@ class FlushGPUDirectRDMAWritesOptions(_cyb_FastEnum):
     MEMOPS = (cydriver.CUflushGPUDirectRDMAWritesOptions_enum.CU_FLUSH_GPU_DIRECT_RDMA_WRITES_OPTION_MEMOPS, 'The `CU_STREAM_WAIT_VALUE_FLUSH` flag and the `CU_STREAM_MEM_OP_FLUSH_REMOTE_WRITES` MemOp are supported on the device.')
 
 class GPUDirectRDMAWritesOrdering(_cyb_FastEnum):
-    """
+    r"""
     Platform native ordering for GPUDirect RDMA writes
 
     See `CUGPUDirectRDMAWritesOrdering`.
@@ -1715,7 +1715,7 @@ class GPUDirectRDMAWritesOrdering(_cyb_FastEnum):
     ALL_DEVICES = (cydriver.CUGPUDirectRDMAWritesOrdering_enum.CU_GPU_DIRECT_RDMA_WRITES_ORDERING_ALL_DEVICES, 'Any CUDA device in the system can consistently consume remote writes to this device.')
 
 class FlushGPUDirectRDMAWritesScope(_cyb_FastEnum):
-    """
+    r"""
     The scopes for `cuFlushGPUDirectRDMAWrites`
 
     See `CUflushGPUDirectRDMAWritesScope`.
@@ -1724,7 +1724,7 @@ class FlushGPUDirectRDMAWritesScope(_cyb_FastEnum):
     ALL_DEVICES = (cydriver.CUflushGPUDirectRDMAWritesScope_enum.CU_FLUSH_GPU_DIRECT_RDMA_WRITES_TO_ALL_DEVICES, 'Blocks until remote writes are visible to all CUDA device contexts.')
 
 class FlushGPUDirectRDMAWritesTarget(_cyb_FastEnum):
-    """
+    r"""
     The targets for `cuFlushGPUDirectRDMAWrites`
 
     See `CUflushGPUDirectRDMAWritesTarget`.
@@ -1732,7 +1732,7 @@ class FlushGPUDirectRDMAWritesTarget(_cyb_FastEnum):
     CURRENT_CTX = (cydriver.CUflushGPUDirectRDMAWritesTarget_enum.CU_FLUSH_GPU_DIRECT_RDMA_WRITES_TARGET_CURRENT_CTX, 'Sets the target for `cuFlushGPUDirectRDMAWrites()` to the currently active CUDA device context.')
 
 class GraphDebugDotFlags(_cyb_FastEnum):
-    """
+    r"""
     The additional write options for `cuGraphDebugDotPrint`
 
     See `CUgraphDebugDot_flags`.
@@ -1757,7 +1757,7 @@ class GraphDebugDotFlags(_cyb_FastEnum):
     FABRIC_CPY_BATCH_NODE_PARAMS = (cydriver.CUgraphDebugDot_flags_enum.CU_GRAPH_DEBUG_DOT_FLAGS_FABRIC_CPY_BATCH_NODE_PARAMS, 'Adds fabric copy batch node parameters')
 
 class UserObjectFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for user objects for graphs
 
     See `CUuserObject_flags`.
@@ -1765,7 +1765,7 @@ class UserObjectFlags(_cyb_FastEnum):
     USER_OBJECT_NO_DESTRUCTOR_SYNC = (cydriver.CUuserObject_flags_enum.CU_USER_OBJECT_NO_DESTRUCTOR_SYNC, 'Indicates the destructor execution is not synchronized by any CUDA handle.')
 
 class UserObjectRetainFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for retaining user object references for graphs
 
     See `CUuserObjectRetain_flags`.
@@ -1773,7 +1773,7 @@ class UserObjectRetainFlags(_cyb_FastEnum):
     GRAPH_USER_OBJECT_MOVE = (cydriver.CUuserObjectRetain_flags_enum.CU_GRAPH_USER_OBJECT_MOVE, 'Transfer references from the caller rather than creating new references.')
 
 class GraphInstantiateFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for instantiating a graph
 
     See `CUgraphInstantiate_flags`.
@@ -1784,7 +1784,7 @@ class GraphInstantiateFlags(_cyb_FastEnum):
     USE_NODE_PRIORITY = (cydriver.CUgraphInstantiate_flags_enum.CUDA_GRAPH_INSTANTIATE_FLAG_USE_NODE_PRIORITY, 'Run the graph using the per-node priority attributes rather than the priority of the stream it is launched into.')
 
 class DeviceNumaConfig(_cyb_FastEnum):
-    """
+    r"""
     CUDA device NUMA configuration
 
     See `CUdeviceNumaConfig`.
@@ -1793,7 +1793,7 @@ class DeviceNumaConfig(_cyb_FastEnum):
     NUMA_NODE = (cydriver.CUdeviceNumaConfig_enum.CU_DEVICE_NUMA_CONFIG_NUMA_NODE, 'The GPU is a NUMA node, CU_DEVICE_ATTRIBUTE_NUMA_ID contains its NUMA ID')
 
 class ProcessState(_cyb_FastEnum):
-    """
+    r"""
     CUDA Process States
 
     See `CUprocessState`.
@@ -1806,7 +1806,7 @@ class ProcessState(_cyb_FastEnum):
     RESTORING = (cydriver.CUprocessState_enum.CU_PROCESS_STATE_RESTORING, 'Application memory contents are being restored')
 
 class ModuleLoadingMode(_cyb_FastEnum):
-    """
+    r"""
     CUDA Lazy Loading status
 
     See `CUmoduleLoadingMode`.
@@ -1815,7 +1815,7 @@ class ModuleLoadingMode(_cyb_FastEnum):
     LAZY_LOADING = (cydriver.CUmoduleLoadingMode_enum.CU_MODULE_LAZY_LOADING, 'Lazy Kernel Loading is enabled')
 
 class MemDecompressAlgorithm(_cyb_FastEnum):
-    """
+    r"""
     Bitmasks for CU_DEVICE_ATTRIBUTE_MEM_DECOMPRESS_ALGORITHM_MASK.
 
     See `CUmemDecompressAlgorithm`.
@@ -1826,7 +1826,7 @@ class MemDecompressAlgorithm(_cyb_FastEnum):
     ALGORITHM_LZ4 = (cydriver.CUmemDecompressAlgorithm_enum.CU_MEM_DECOMPRESS_ALGORITHM_LZ4, 'LZ4 is supported.')
 
 class FunctionLoadingState(_cyb_FastEnum):
-    """
+    r"""
     See `CUfunctionLoadingState`.
     """
     UNLOADED = cydriver.CUfunctionLoadingState_enum.CU_FUNCTION_LOADING_STATE_UNLOADED
@@ -1834,7 +1834,7 @@ class FunctionLoadingState(_cyb_FastEnum):
     MAX = cydriver.CUfunctionLoadingState_enum.CU_FUNCTION_LOADING_STATE_MAX
 
 class CoredumpSettings(_cyb_FastEnum):
-    """
+    r"""
     Flags for choosing a coredump attribute to get/set
 
     See `CUcoredumpSettings`.
@@ -1849,7 +1849,7 @@ class CoredumpSettings(_cyb_FastEnum):
     MAX = cydriver.CUcoredumpSettings_enum.CU_COREDUMP_MAX
 
 class CoredumpGenerationFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for controlling coredump contents
 
     See `CUCoredumpGenerationFlags`.
@@ -1869,7 +1869,7 @@ class CoredumpGenerationFlags(_cyb_FastEnum):
     LIGHTWEIGHT_FLAGS = cydriver.CUCoredumpGenerationFlags.CU_COREDUMP_LIGHTWEIGHT_FLAGS
 
 class GreenCtxCreateFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for green context creation
 
     See `CUgreenCtxCreate_flags`.
@@ -1878,7 +1878,7 @@ class GreenCtxCreateFlags(_cyb_FastEnum):
     DEFAULT_STREAM = (cydriver.CUgreenCtxCreate_flags.CU_GREEN_CTX_DEFAULT_STREAM, 'Creates a default stream to use inside the green context')
 
 class DevResourceType(_cyb_FastEnum):
-    """
+    r"""
     Type of resource
 
     See `CUdevResourceType`.
@@ -1889,14 +1889,14 @@ class DevResourceType(_cyb_FastEnum):
     WORKQUEUE = (cydriver.CUdevResourceType.CU_DEV_RESOURCE_TYPE_WORKQUEUE, 'Pre-existing workqueue related information')
 
 class LogLevel(_cyb_FastEnum):
-    """
+    r"""
     See `CUlogLevel`.
     """
     ERROR = cydriver.CUlogLevel_enum.CU_LOG_LEVEL_ERROR
     WARNING = cydriver.CUlogLevel_enum.CU_LOG_LEVEL_WARNING
 
 class EglFrameType(_cyb_FastEnum):
-    """
+    r"""
     CUDA EglFrame type - array or pointer
 
     See `CUeglFrameType`.
@@ -1905,7 +1905,7 @@ class EglFrameType(_cyb_FastEnum):
     PITCH = (cydriver.CUeglFrameType_enum.CU_EGL_FRAME_TYPE_PITCH, 'Frame type pointer')
 
 class EglResourceLocationFlags(_cyb_FastEnum):
-    """
+    r"""
     Resource location flags- sysmem or vidmem  For CUDA context on iGPU,
     since video and system memory are equivalent - these flags will not
     have an effect on the execution.  For CUDA context on dGPU,
@@ -1923,7 +1923,7 @@ class EglResourceLocationFlags(_cyb_FastEnum):
     VIDMEM = (cydriver.CUeglResourceLocationFlags_enum.CU_EGL_RESOURCE_LOCATION_VIDMEM, 'Resource location vidmem')
 
 class EglColorFormat(_cyb_FastEnum):
-    """
+    r"""
     CUDA EGL Color Format - The different planar and multiplanar formats
     currently supported for CUDA_EGL interops. Three channel formats are
     currently not supported for `CU_EGL_FRAME_TYPE_ARRAY`
@@ -2050,7 +2050,7 @@ class EglColorFormat(_cyb_FastEnum):
     MAX = cydriver.CUeglColorFormat_enum.CU_EGL_COLOR_FORMAT_MAX
 
 class GLMapFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags to map or unmap a resource
 
     See `CUGLmap_flags`.
@@ -2060,7 +2060,7 @@ class GLMapFlags(_cyb_FastEnum):
     WRITE_DISCARD = cydriver.CUGLmap_flags_enum.CU_GL_MAP_RESOURCE_FLAGS_WRITE_DISCARD
 
 class OutputMode(_cyb_FastEnum):
-    """
+    r"""
     Profiler Output Modes
 
     See `CUoutput_mode`.
@@ -2069,7 +2069,7 @@ class OutputMode(_cyb_FastEnum):
     CSV = (cydriver.CUoutput_mode_enum.CU_OUT_CSV, 'Output mode Comma separated values format.')
 
 class AtomicOperation(_cyb_FastEnum):
-    """
+    r"""
     CUDA-valid Atomic Operations
 
     See `CUatomicOperation`.
@@ -2090,7 +2090,7 @@ class AtomicOperation(_cyb_FastEnum):
     MAX = cydriver.CUatomicOperation_enum.CU_ATOMIC_OPERATION_MAX
 
 class AtomicOperationCapability(_cyb_FastEnum):
-    """
+    r"""
     CUDA-valid Atomic Operation capabilities
 
     See `CUatomicOperationCapability`.
@@ -2104,7 +2104,7 @@ class AtomicOperationCapability(_cyb_FastEnum):
     VECTOR_32x4 = cydriver.CUatomicOperationCapability_enum.CU_ATOMIC_CAPABILITY_VECTOR_32x4
 
 class StreamAtomicReductionOpType(_cyb_FastEnum):
-    """
+    r"""
     Atomic reduction operation types for
     ``CUstreamBatchMemOpParams.atomicReduction.reductionOp``
 
@@ -2115,7 +2115,7 @@ class StreamAtomicReductionOpType(_cyb_FastEnum):
     ADD = (cydriver.CUstreamAtomicReductionOpType_enum.CU_STREAM_ATOMIC_REDUCTION_OP_ADD, 'Performs an atomic ADD: \\*(address) = \\*(address) + value')
 
 class StreamAtomicReductionDataType(_cyb_FastEnum):
-    """
+    r"""
     Atomic reduction data types for
     ``CUstreamBatchMemOpParams.atomicReduction.dataType``
 
@@ -2125,7 +2125,7 @@ class StreamAtomicReductionDataType(_cyb_FastEnum):
     STREAM_ATOMIC_REDUCTION_UNSIGNED_64 = cydriver.CUstreamAtomicReductionDataType_enum.CU_STREAM_ATOMIC_REDUCTION_UNSIGNED_64
 
 class DevSmResourceGroupFlags(_cyb_FastEnum):
-    """
+    r"""
     Flags for a `CUdevSmResource` group
 
     See `CUdevSmResourceGroup_flags`.
@@ -2136,14 +2136,14 @@ class DevSmResourceGroupFlags(_cyb_FastEnum):
     LOCALITY_DOMAIN_SUPPLEMENTAL_SMS = (cydriver.CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS, 'Modifier to `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID` which allows selection of SMs in the locality domain exceeding the ``CUdevice_attribute.CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT``')
 
 class DevSmResourceSplitByCountFlags(_cyb_FastEnum):
-    """
+    r"""
     See `CUdevSmResourceSplitByCount_flags`.
     """
     IGNORE_SM_COSCHEDULING = cydriver.CUdevSmResourceSplitByCount_flags.CU_DEV_SM_RESOURCE_SPLIT_IGNORE_SM_COSCHEDULING
     MAX_POTENTIAL_CLUSTER_SIZE = cydriver.CUdevSmResourceSplitByCount_flags.CU_DEV_SM_RESOURCE_SPLIT_MAX_POTENTIAL_CLUSTER_SIZE
 
 class DevWorkqueueConfigScope(_cyb_FastEnum):
-    """
+    r"""
     Sharing scope for workqueues
 
     See `CUdevWorkqueueConfigScope`.
@@ -2152,14 +2152,14 @@ class DevWorkqueueConfigScope(_cyb_FastEnum):
     GREEN_CTX_BALANCED = (cydriver.CUdevWorkqueueConfigScope.CU_WORKQUEUE_SCOPE_GREEN_CTX_BALANCED, 'When possible, use non-overlapping workqueue resources with other balanced green contexts.')
 
 class HostTaskSyncMode(_cyb_FastEnum):
-    """
+    r"""
     See `CUhostTaskSyncMode`.
     """
     BLOCKING = (cydriver.CUhostTaskSyncMode_enum.CU_HOST_TASK_BLOCKING, 'The execution thread will block until new host tasks are ready to run')
     SPINWAIT = (cydriver.CUhostTaskSyncMode_enum.CU_HOST_TASK_SPINWAIT, 'The execution thread will spin wait until new host tasks are ready to run')
 
 class LaunchAttributePortableClusterMode(_cyb_FastEnum):
-    """
+    r"""
     Enum for defining applicability of portable cluster size, used with
     `cuLaunchKernelEx`
 
@@ -2170,7 +2170,7 @@ class LaunchAttributePortableClusterMode(_cyb_FastEnum):
     ALLOW_NON_PORTABLE = (cydriver.CUlaunchAttributePortableClusterMode_enum.CU_LAUNCH_PORTABLE_CLUSTER_MODE_ALLOW_NON_PORTABLE, 'Specifies that the cluster size requested may be a non-portable size')
 
 class SharedMemoryMode(_cyb_FastEnum):
-    """
+    r"""
     Shared memory related attributes for use with `cuLaunchKernelEx`
 
     See `CUsharedMemoryMode`.
@@ -2182,14 +2182,14 @@ class SharedMemoryMode(_cyb_FastEnum):
     PREFER_OVERSIZED_SHARED_MEMORY = (cydriver.CUsharedMemoryMode_enum.CU_SHARED_MEMORY_MODE_PREFER_OVERSIZED_SHARED_MEMORY, 'Specifies that oversized shared memory configurations may be used (with the limitation of only 8kB L1 cache), and prefer an oversized shared memory configuration')
 
 class StreamCigDataType(_cyb_FastEnum):
-    """
+    r"""
     See `CUstreamCigDataType`.
     """
     D3D12_COMMAND_LIST = (cydriver.CUstreamCigDataType_enum.STREAM_CIG_DATA_TYPE_D3D12_COMMAND_LIST, 'D3D12 Command List Handle')
     VULKAN_COMMAND_BUFFER_HANDLE_NV = (cydriver.CUstreamCigDataType_enum.STREAM_CIG_DATA_TYPE_VULKAN_COMMAND_BUFFER_HANDLE_NV, 'Vulkan Command Buffer Internal NVIDIA Handle')
 
 class LogicalEndpointIpcHandleType(_cyb_FastEnum):
-    """
+    r"""
     IPC handle types that can be requested/queried for a given logical
     endpoint
 
@@ -2199,7 +2199,7 @@ class LogicalEndpointIpcHandleType(_cyb_FastEnum):
     FABRIC = (cydriver.CUlogicalEndpointIpcHandleType_enum.CU_LOGICAL_ENDPOINT_IPC_HANDLE_TYPE_FABRIC, 'Allows export to a fabric handle (`CUlogicalEndpointFabricHandle`)')
 
 class LogicalEndpointType(_cyb_FastEnum):
-    """
+    r"""
     Logical endpoint type
 
     See `CUlogicalEndpointType`.
@@ -2209,7 +2209,7 @@ class LogicalEndpointType(_cyb_FastEnum):
     MULTICAST = cydriver.CUlogicalEndpointType_enum.CU_LOGICAL_ENDPOINT_TYPE_MULTICAST
 
 class LogicalEndpointFlag(_cyb_FastEnum):
-    """
+    r"""
     Flags for `CUlogicalEndpointProp`
 
     See `CUlogicalEndpointFlag`.
@@ -2218,7 +2218,7 @@ class LogicalEndpointFlag(_cyb_FastEnum):
     COUNTED_OPS = (cydriver.CUlogicalEndpointFlag_enum.CU_LOGICAL_ENDPOINT_FLAG_COUNTED_OPS, "Indicate the programmer's intention to use counted operations with the logical endpoint")
 
 class GraphRecaptureStatus(_cyb_FastEnum):
-    """
+    r"""
     See `CUgraphRecaptureStatus`.
     """
     ELIGIBLE_FOR_UPDATE = (cydriver.CUgraphRecaptureStatus_enum.CU_GRAPH_RECAPTURE_ELIGIBLE_FOR_UPDATE, 'Node is eligible for update in an instantiated graph.')
@@ -2226,7 +2226,7 @@ class GraphRecaptureStatus(_cyb_FastEnum):
     ERROR = (cydriver.CUgraphRecaptureStatus_enum.CU_GRAPH_RECAPTURE_ERROR, 'Error while attempting to recapture the node. The recapture will be ended regardless of the return value from the callback.')
 
 class CliqueType(_cyb_FastEnum):
-    """
+    r"""
     Fabric clique types
 
     See `CUcliqueType`.
@@ -2237,7 +2237,7 @@ class CliqueType(_cyb_FastEnum):
     MULTICAST_LOGICAL_ENDPOINT = (cydriver.CUcliqueType_enum.CU_CLIQUE_TYPE_MULTICAST_LOGICAL_ENDPOINT, 'Multicast logical endpoint clique')
 
 class TensorMapAllocClass(_cyb_FastEnum):
-    """
+    r"""
     Tensor-map allocation class. On devices where allocation-class
     selection affects Tensor Memory Accelerator (TMA) out-of-bounds address
     generation, this controls the mode encoded in a `CUtensorMap`. The
@@ -2255,7 +2255,7 @@ class TensorMapAllocClass(_cyb_FastEnum):
     LARGE = (cydriver.CUtensorMapAllocClass_enum.CU_TENSOR_MAP_ALLOC_CLASS_LARGE, 'Request the "large" class (128 KiB OOB window); when LARGE is effective, the caller guarantees the effective base allocation is accessible for at least `CU_DEVICE_ATTRIBUTE_TENSOR_MAP_LARGE_TENSOR_MIN_SIZE` bytes before use.')
 
 class FabricCpyOperandType(_cyb_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the operand type for
     individual copies specified in `cuFabricCpyBatchAsync`.
 
@@ -2271,7 +2271,7 @@ class FabricCpyOperandType(_cyb_FastEnum):
 ###############################################################################
 
 class Array3dFlags(_FastEnum):
-    """Flags for `Array3dDescriptor_v2.flags_` (`CUDA_ARRAY3D_*`)."""
+    r"""Flags for `Array3dDescriptor_v2.flags_` (`CUDA_ARRAY3D_*`)."""
     LAYERED = (cydriver.CUDA_ARRAY3D_LAYERED, 'If set, the CUDA array is a collection of layers, where each layer is either a 1D or a 2D array and the Depth member of CUDA_ARRAY3D_DESCRIPTOR specifies the number of layers, not the depth of a 3D array.')
     ARRAY_2D = (cydriver.CUDA_ARRAY3D_2DARRAY, 'Deprecated, use CUDA_ARRAY3D_LAYERED')
     SURFACE_LDST = (cydriver.CUDA_ARRAY3D_SURFACE_LDST, 'This flag must be set in order to bind a surface reference to the CUDA array')
@@ -2284,15 +2284,15 @@ class Array3dFlags(_FastEnum):
     VIDEO_ENCODE_DECODE = (cydriver.CUDA_ARRAY3D_VIDEO_ENCODE_DECODE, 'This flag indicates that the CUDA array will be used for hardware accelerated video encode/decode operations.')
 
 class ArraySparsePropertiesFlags(_FastEnum):
-    """Flags in `ArraySparseProperties_v1.flags_` (`CU_ARRAY_SPARSE_PROPERTIES_*`)."""
+    r"""Flags in `ArraySparseProperties_v1.flags_` (`CU_ARRAY_SPARSE_PROPERTIES_*`)."""
     SINGLE_MIPTAIL = (cydriver.CU_ARRAY_SPARSE_PROPERTIES_SINGLE_MIPTAIL, 'Indicates that the layered sparse CUDA array or CUDA mipmapped array has a single mip tail region for all layers')
 
 class TexRefArrayFlags(_FastEnum):
-    """Flags for `tex_ref_set_array` (`CU_TRSA_*`)."""
+    r"""Flags for `tex_ref_set_array` (`CU_TRSA_*`)."""
     OVERRIDE_FORMAT = (cydriver.CU_TRSA_OVERRIDE_FORMAT, 'Override the texref format with a format inferred from the array. Flag for cuTexRefSetArray()')
 
 class TexRefFlags(_FastEnum):
-    """Flags for `tex_ref_set_flags` (`CU_TRSF_*`)."""
+    r"""Flags for `tex_ref_set_flags` (`CU_TRSF_*`)."""
     READ_AS_INTEGER = (cydriver.CU_TRSF_READ_AS_INTEGER, 'Read the texture as integers rather than promoting the values to floats in the range [0,1]. Flag for cuTexRefSetFlags() and cuTexObjectCreate()')
     NORMALIZED_COORDINATES = (cydriver.CU_TRSF_NORMALIZED_COORDINATES, 'Use normalized texture coordinates in the range [0,1) instead of [0,dim). Flag for cuTexRefSetFlags() and cuTexObjectCreate()')
     SRGB = (cydriver.CU_TRSF_SRGB, 'Perform sRGB->linear conversion during texture read. Flag for cuTexRefSetFlags() and cuTexObjectCreate()')
@@ -2300,83 +2300,83 @@ class TexRefFlags(_FastEnum):
     SEAMLESS_CUBEMAP = (cydriver.CU_TRSF_SEAMLESS_CUBEMAP, 'Enable seamless cube map filtering. Flag for cuTexObjectCreate()')
 
 class MemHostAllocFlags(_FastEnum):
-    """Flags for `mem_host_alloc` (`CU_MEMHOSTALLOC_*`)."""
+    r"""Flags for `mem_host_alloc` (`CU_MEMHOSTALLOC_*`)."""
     PORTABLE = (cydriver.CU_MEMHOSTALLOC_PORTABLE, 'If set, host memory is portable between CUDA contexts. Flag for cuMemHostAlloc()')
     DEVICEMAP = (cydriver.CU_MEMHOSTALLOC_DEVICEMAP, 'If set, host memory is mapped into CUDA address space and cuMemHostGetDevicePointer() may be called on the host pointer. Flag for cuMemHostAlloc()')
     WRITECOMBINED = (cydriver.CU_MEMHOSTALLOC_WRITECOMBINED, 'If set, host memory is allocated as write-combined - fast to write, faster to DMA, slow to read except via SSE4 streaming load instruction (MOVNTDQA). Flag for cuMemHostAlloc()')
 
 class MemHostRegisterFlags(_FastEnum):
-    """Flags for `mem_host_register_v2` (`CU_MEMHOSTREGISTER_*`)."""
+    r"""Flags for `mem_host_register_v2` (`CU_MEMHOSTREGISTER_*`)."""
     PORTABLE = (cydriver.CU_MEMHOSTREGISTER_PORTABLE, 'If set, host memory is portable between CUDA contexts. Flag for cuMemHostRegister()')
     DEVICEMAP = (cydriver.CU_MEMHOSTREGISTER_DEVICEMAP, 'If set, host memory is mapped into CUDA address space and cuMemHostGetDevicePointer() may be called on the host pointer. Flag for cuMemHostRegister()')
     IOMEMORY = (cydriver.CU_MEMHOSTREGISTER_IOMEMORY, 'If set, the passed memory pointer is treated as pointing to some memory-mapped I/O space, e.g. belonging to a third-party PCIe device. On Windows the flag is a no-op. On Linux that memory is marked as non cache-coherent for the GPU and is expected to be physically contiguous. It may return CUDA_ERROR_NOT_PERMITTED if run as an unprivileged user, CUDA_ERROR_NOT_SUPPORTED on older Linux kernel versions. On all other platforms, it is not supported and CUDA_ERROR_NOT_SUPPORTED is returned. Flag for cuMemHostRegister()')
     READ_ONLY = (cydriver.CU_MEMHOSTREGISTER_READ_ONLY, 'If set, the passed memory pointer is treated as pointing to memory that is considered read-only by the device. On platforms without CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES, this flag is required in order to register memory mapped to the CPU as read-only. Support for the use of this flag can be queried from the device attribute CU_DEVICE_ATTRIBUTE_READ_ONLY_HOST_REGISTER_SUPPORTED. Using this flag with a current context associated with a device that does not have this attribute set will cause cuMemHostRegister to error with CUDA_ERROR_NOT_SUPPORTED.')
 
 class MemCreateUsage(_FastEnum):
-    """Usage hints for `MemAllocationProp_v1.alloc_flags` (`CU_MEM_CREATE_USAGE_*`)."""
+    r"""Usage hints for `MemAllocationProp_v1.alloc_flags` (`CU_MEM_CREATE_USAGE_*`)."""
     TILE_POOL = (cydriver.CU_MEM_CREATE_USAGE_TILE_POOL, 'This flag if set indicates that the memory will be used as a tile pool.')
     HW_DECOMPRESS = (cydriver.CU_MEM_CREATE_USAGE_HW_DECOMPRESS, 'This flag, if set, indicates that the memory will be used as a buffer for hardware accelerated decompression.')
     GPU_DIRECT_RDMA_OVER_PCIE = (cydriver.CU_MEM_CREATE_USAGE_GPU_DIRECT_RDMA_OVER_PCIE, 'Setting this flag forces GPUDirect RDMA on a locality-domain-localized allocation to use the PCIe (BAR1) path, allowing the allocation to remain locality-domain localized on platforms where the platform-coherent RDMA path does not support localized allocations. Because on some platforms the PCIe bandwidth is limited, using this flag may result in lower RDMA bandwidth than the default RDMA mapping link. Note that this flag does not itself force PCIe to be used, and that this must be done when creating the RDMA export. CU_DEVICE_ATTRIBUTE_GPU_DIRECT_RDMA_WITH_LOCALIZED_MEMORY_SUPPORTED indicates whether this flag is needed to create GPUDirect RDMA capable localized memory allocations. This flag is only valid if gpuDirectRDMACapable is set.')
 
 class MemPoolCreateUsage(_FastEnum):
-    """Usage hints for `MemPoolProps_v1.usage` (`CU_MEM_POOL_CREATE_USAGE_*`)."""
+    r"""Usage hints for `MemPoolProps_v1.usage` (`CU_MEM_POOL_CREATE_USAGE_*`)."""
     HW_DECOMPRESS = (cydriver.CU_MEM_POOL_CREATE_USAGE_HW_DECOMPRESS, 'This flag, if set, indicates that the memory will be used as a buffer for hardware accelerated decompression.')
 
 class CooperativeLaunchMultiDeviceFlags(_FastEnum):
-    """Flags for `launch_cooperative_kernel_multi_device` (`CUDA_COOPERATIVE_LAUNCH_MULTI_DEVICE_*`)."""
+    r"""Flags for `launch_cooperative_kernel_multi_device` (`CUDA_COOPERATIVE_LAUNCH_MULTI_DEVICE_*`)."""
     NO_PRE_LAUNCH_SYNC = (cydriver.CUDA_COOPERATIVE_LAUNCH_MULTI_DEVICE_NO_PRE_LAUNCH_SYNC, 'If set, each kernel launched as part of cuLaunchCooperativeKernelMultiDevice only waits for prior work in the stream corresponding to that GPU to complete before the kernel begins execution.')
     NO_POST_LAUNCH_SYNC = (cydriver.CUDA_COOPERATIVE_LAUNCH_MULTI_DEVICE_NO_POST_LAUNCH_SYNC, 'If set, any subsequent work pushed in a stream that participated in a call to cuLaunchCooperativeKernelMultiDevice will only wait for the kernel launched on the GPU corresponding to that stream to complete before it begins execution.')
 
 class ExternalMemoryFlags(_FastEnum):
-    """Flags for `ExternalMemoryHandleDesc_v1.flags_` (`CUDA_EXTERNAL_MEMORY_*`)."""
+    r"""Flags for `ExternalMemoryHandleDesc_v1.flags_` (`CUDA_EXTERNAL_MEMORY_*`)."""
     DEDICATED = (cydriver.CUDA_EXTERNAL_MEMORY_DEDICATED, 'Indicates that the external memory object is a dedicated resource')
 
 class ExternalSemaphoreSignalFlags(_FastEnum):
-    """Flags for `ExternalSemaphoreSignalParams_v1.flags_` (`CUDA_EXTERNAL_SEMAPHORE_SIGNAL_*`)."""
+    r"""Flags for `ExternalSemaphoreSignalParams_v1.flags_` (`CUDA_EXTERNAL_SEMAPHORE_SIGNAL_*`)."""
     SKIP_NVSCIBUF_MEMSYNC = (cydriver.CUDA_EXTERNAL_SEMAPHORE_SIGNAL_SKIP_NVSCIBUF_MEMSYNC, 'When the flags parameter of CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS contains this flag, it indicates that signaling an external semaphore object should skip performing appropriate memory synchronization operations over all the external memory objects that are imported as CU_EXTERNAL_MEMORY_HANDLE_TYPE_NVSCIBUF, which otherwise are performed by default to ensure data coherency with other importers of the same NvSciBuf memory objects.')
 
 class ExternalSemaphoreWaitFlags(_FastEnum):
-    """Flags for `ExternalSemaphoreWaitParams_v1.flags_` (`CUDA_EXTERNAL_SEMAPHORE_WAIT_*`)."""
+    r"""Flags for `ExternalSemaphoreWaitParams_v1.flags_` (`CUDA_EXTERNAL_SEMAPHORE_WAIT_*`)."""
     SKIP_NVSCIBUF_MEMSYNC = (cydriver.CUDA_EXTERNAL_SEMAPHORE_WAIT_SKIP_NVSCIBUF_MEMSYNC, 'When the flags parameter of CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS contains this flag, it indicates that waiting on an external semaphore object should skip performing appropriate memory synchronization operations over all the external memory objects that are imported as CU_EXTERNAL_MEMORY_HANDLE_TYPE_NVSCIBUF, which otherwise are performed by default to ensure data coherency with other importers of the same NvSciBuf memory objects.')
 
 class NvSciSyncAttr(_FastEnum):
-    """NvSciSync attribute directions (`CUDA_NVSCISYNC_ATTR_*`)."""
+    r"""NvSciSync attribute directions (`CUDA_NVSCISYNC_ATTR_*`)."""
     SIGNAL = (cydriver.CUDA_NVSCISYNC_ATTR_SIGNAL, 'When flags of cuDeviceGetNvSciSyncAttributes is set to this, it indicates that application needs signaler specific NvSciSyncAttr to be filled by cuDeviceGetNvSciSyncAttributes.')
     WAIT = (cydriver.CUDA_NVSCISYNC_ATTR_WAIT, 'When flags of cuDeviceGetNvSciSyncAttributes is set to this, it indicates that application needs waiter specific NvSciSyncAttr to be filled by cuDeviceGetNvSciSyncAttributes.')
 
 class GraphKernelNodePort(_FastEnum):
-    """Outgoing ports of a kernel node, for `GraphEdgeData.from_port` (`CU_GRAPH_KERNEL_NODE_PORT_*`)."""
+    r"""Outgoing ports of a kernel node, for `GraphEdgeData.from_port` (`CU_GRAPH_KERNEL_NODE_PORT_*`)."""
     DEFAULT = (cydriver.CU_GRAPH_KERNEL_NODE_PORT_DEFAULT, 'This port activates when the kernel has finished executing.')
     PROGRAMMATIC = (cydriver.CU_GRAPH_KERNEL_NODE_PORT_PROGRAMMATIC, 'This port activates when all blocks of the kernel have performed cudaTriggerProgrammaticLaunchCompletion() or have terminated. It must be used with edge type CU_GRAPH_DEPENDENCY_TYPE_PROGRAMMATIC. See also CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_EVENT.')
     LAUNCH_ORDER = (cydriver.CU_GRAPH_KERNEL_NODE_PORT_LAUNCH_ORDER, 'This port activates when all blocks of the kernel have begun execution. See also CU_LAUNCH_ATTRIBUTE_LAUNCH_COMPLETION_EVENT.')
 
 class GraphConditionalHandleFlags(_FastEnum):
-    """Flags for `graph_conditional_handle_create` (`CU_GRAPH_COND_*`)."""
+    r"""Flags for `graph_conditional_handle_create` (`CU_GRAPH_COND_*`)."""
     ASSIGN_DEFAULT = (cydriver.CU_GRAPH_COND_ASSIGN_DEFAULT, 'Default value is applied when graph is launched.')
 
 class ComputeTargetBase(_FastEnum):
-    """Offsets added to a compute capability to form a `JitTarget` with accelerated or family features (`CU_COMPUTE_*_TARGET_BASE`)."""
+    r"""Offsets added to a compute capability to form a `JitTarget` with accelerated or family features (`CU_COMPUTE_*_TARGET_BASE`)."""
     ACCELERATED = (cydriver.CU_COMPUTE_ACCELERATED_TARGET_BASE, 'Indicates that compute device class supports accelerated features.')
     FAMILY = (cydriver.CU_COMPUTE_FAMILY_TARGET_BASE, 'Indicates that compute device class supports family features.')
 
 class LaunchParam(_FastEnum):
-    """Markers in the `extra` array of `launch_kernel` (`CU_LAUNCH_PARAM_*`)."""
+    r"""Markers in the `extra` array of `launch_kernel` (`CU_LAUNCH_PARAM_*`)."""
     END = (cydriver.CU_LAUNCH_PARAM_END_AS_INT, 'End of array terminator for the extra parameter to cuLaunchKernel')
     BUFFER_POINTER = (cydriver.CU_LAUNCH_PARAM_BUFFER_POINTER_AS_INT, 'Indicator that the next value in the extra parameter to cuLaunchKernel will be a pointer to a buffer containing all kernel parameters used for launching kernel f. This buffer needs to honor all alignment/padding requirements of the individual parameters. If CU_LAUNCH_PARAM_BUFFER_SIZE is not also specified in the extra array, then CU_LAUNCH_PARAM_BUFFER_POINTER will have no effect.')
     BUFFER_SIZE = (cydriver.CU_LAUNCH_PARAM_BUFFER_SIZE_AS_INT, 'Indicator that the next value in the extra parameter to cuLaunchKernel will be a pointer to a size_t which contains the size of the buffer specified with CU_LAUNCH_PARAM_BUFFER_POINTER. It is required that CU_LAUNCH_PARAM_BUFFER_POINTER also be specified in the extra array if the value associated with CU_LAUNCH_PARAM_BUFFER_SIZE is not zero.')
 
 class SpecialDevice(_FastEnum):
-    """Special `int` device ordinals (`CU_DEVICE_*`)."""
+    r"""Special `int` device ordinals (`CU_DEVICE_*`)."""
     CPU = (cydriver.CU_DEVICE_CPU, 'Device that represents the CPU')
     INVALID = (cydriver.CU_DEVICE_INVALID, 'Device that represents an invalid device')
 
 class SpecialStream(_FastEnum):
-    """Special stream handles, as `int` (`CU_STREAM_*`)."""
+    r"""Special stream handles, as `int` (`CU_STREAM_*`)."""
     LEGACY = (cydriver.CU_STREAM_LEGACY, 'Legacy stream handle. Stream handle that can be passed as a CUstream to use an implicit stream with legacy synchronization behavior.')
     PER_THREAD = (cydriver.CU_STREAM_PER_THREAD, 'Per-thread stream handle. Stream handle that can be passed as a CUstream to use an implicit stream with per-thread synchronization behavior.')
 
 class ParamTexRef(_FastEnum):
-    """Special texture reference index for `param_set_tex_ref` (`CU_PARAM_TR_*`)."""
+    r"""Special texture reference index for `param_set_tex_ref` (`CU_PARAM_TR_*`)."""
     DEFAULT = (cydriver.CU_PARAM_TR_DEFAULT, 'For texture references loaded into the module, use default texunit from texture reference.')
 
 # Constants that do not belong to a natural group.
@@ -2867,7 +2867,7 @@ cdef _get_uuid_dtype_offsets():
 uuid_dtype = _get_uuid_dtype_offsets()
 
 cdef class Uuid:
-    """Empty-initialize an instance of `CUuuid`.
+    r"""Empty-initialize an instance of `CUuuid`.
 
 
     .. seealso:: `CUuuid`
@@ -2898,7 +2898,7 @@ cdef class Uuid:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -2940,7 +2940,7 @@ cdef class Uuid:
 
     @property
     def bytes(self):
-        """bytes: The 16 raw bytes of the UUID."""
+        r"""bytes: The 16 raw bytes of the UUID."""
         return self._ptr[0].bytes[:16]
 
     @bytes.setter
@@ -2957,12 +2957,12 @@ cdef class Uuid:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Uuid instance with the memory from the given buffer."""
+        r"""Create an Uuid instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUuuid), Uuid)
 
     @staticmethod
     def from_data(data):
-        """Create an Uuid instance wrapping the given NumPy array.
+        r"""Create an Uuid instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `uuid_dtype` holding the data.
@@ -2971,7 +2971,7 @@ cdef class Uuid:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Uuid instance wrapping the given pointer.
+        r"""Create an Uuid instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3015,7 +3015,7 @@ cdef _get_mem_fabric_handle_v1_dtype_offsets():
 mem_fabric_handle_v1_dtype = _get_mem_fabric_handle_v1_dtype_offsets()
 
 cdef class MemFabricHandle_v1:
-    """Empty-initialize an instance of `CUmemFabricHandle_v1`.
+    r"""Empty-initialize an instance of `CUmemFabricHandle_v1`.
 
 
     .. seealso:: `CUmemFabricHandle_v1`
@@ -3036,7 +3036,7 @@ cdef class MemFabricHandle_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3080,7 +3080,7 @@ cdef class MemFabricHandle_v1:
 
     @property
     def data_(self):
-        """~_numpy.uint8: (array of length 64)."""
+        r"""~_numpy.uint8: (array of length 64)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(64,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].data))
         return _numpy.asarray(arr)
@@ -3097,12 +3097,12 @@ cdef class MemFabricHandle_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemFabricHandle_v1 instance with the memory from the given buffer."""
+        r"""Create an MemFabricHandle_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUmemFabricHandle_v1), MemFabricHandle_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemFabricHandle_v1 instance wrapping the given NumPy array.
+        r"""Create an MemFabricHandle_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_fabric_handle_v1_dtype` holding the data.
@@ -3111,7 +3111,7 @@ cdef class MemFabricHandle_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemFabricHandle_v1 instance wrapping the given pointer.
+        r"""Create an MemFabricHandle_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3151,7 +3151,7 @@ cdef _get_ipc_event_handle_v1_dtype_offsets():
 ipc_event_handle_v1_dtype = _get_ipc_event_handle_v1_dtype_offsets()
 
 cdef class IpcEventHandle_v1:
-    """Empty-initialize an instance of `CUipcEventHandle_v1`.
+    r"""Empty-initialize an instance of `CUipcEventHandle_v1`.
 
 
     .. seealso:: `CUipcEventHandle_v1`
@@ -3172,7 +3172,7 @@ cdef class IpcEventHandle_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3216,12 +3216,12 @@ cdef class IpcEventHandle_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an IpcEventHandle_v1 instance with the memory from the given buffer."""
+        r"""Create an IpcEventHandle_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUipcEventHandle_v1), IpcEventHandle_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an IpcEventHandle_v1 instance wrapping the given NumPy array.
+        r"""Create an IpcEventHandle_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ipc_event_handle_v1_dtype` holding the data.
@@ -3230,7 +3230,7 @@ cdef class IpcEventHandle_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an IpcEventHandle_v1 instance wrapping the given pointer.
+        r"""Create an IpcEventHandle_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3270,7 +3270,7 @@ cdef _get_ipc_mem_handle_v1_dtype_offsets():
 ipc_mem_handle_v1_dtype = _get_ipc_mem_handle_v1_dtype_offsets()
 
 cdef class IpcMemHandle_v1:
-    """Empty-initialize an instance of `CUipcMemHandle_v1`.
+    r"""Empty-initialize an instance of `CUipcMemHandle_v1`.
 
 
     .. seealso:: `CUipcMemHandle_v1`
@@ -3291,7 +3291,7 @@ cdef class IpcMemHandle_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3335,12 +3335,12 @@ cdef class IpcMemHandle_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an IpcMemHandle_v1 instance with the memory from the given buffer."""
+        r"""Create an IpcMemHandle_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUipcMemHandle_v1), IpcMemHandle_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an IpcMemHandle_v1 instance wrapping the given NumPy array.
+        r"""Create an IpcMemHandle_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ipc_mem_handle_v1_dtype` holding the data.
@@ -3349,7 +3349,7 @@ cdef class IpcMemHandle_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an IpcMemHandle_v1 instance wrapping the given pointer.
+        r"""Create an IpcMemHandle_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3390,7 +3390,7 @@ cdef _get_stream_mem_op_flush_remote_writes_params_dtype_offsets():
 stream_mem_op_flush_remote_writes_params_dtype = _get_stream_mem_op_flush_remote_writes_params_dtype_offsets()
 
 cdef class StreamMemOpFlushRemoteWritesParams:
-    """Empty-initialize an instance of `CUstreamMemOpFlushRemoteWritesParams_st`.
+    r"""Empty-initialize an instance of `CUstreamMemOpFlushRemoteWritesParams_st`.
 
 
     .. seealso:: `CUstreamMemOpFlushRemoteWritesParams_st`
@@ -3421,7 +3421,7 @@ cdef class StreamMemOpFlushRemoteWritesParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3463,7 +3463,7 @@ cdef class StreamMemOpFlushRemoteWritesParams:
 
     @property
     def operation(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].operation)
 
     @operation.setter
@@ -3474,7 +3474,7 @@ cdef class StreamMemOpFlushRemoteWritesParams:
 
     @property
     def flags_(self):
-        """int: Must be 0."""
+        r"""int: Must be 0."""
         return self._ptr[0].flags
 
     @flags_.setter
@@ -3485,12 +3485,12 @@ cdef class StreamMemOpFlushRemoteWritesParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StreamMemOpFlushRemoteWritesParams instance with the memory from the given buffer."""
+        r"""Create an StreamMemOpFlushRemoteWritesParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUstreamMemOpFlushRemoteWritesParams_st), StreamMemOpFlushRemoteWritesParams)
 
     @staticmethod
     def from_data(data):
-        """Create an StreamMemOpFlushRemoteWritesParams instance wrapping the given NumPy array.
+        r"""Create an StreamMemOpFlushRemoteWritesParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stream_mem_op_flush_remote_writes_params_dtype` holding the data.
@@ -3499,7 +3499,7 @@ cdef class StreamMemOpFlushRemoteWritesParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StreamMemOpFlushRemoteWritesParams instance wrapping the given pointer.
+        r"""Create an StreamMemOpFlushRemoteWritesParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3544,7 +3544,7 @@ cdef _get_stream_mem_op_memory_barrier_params_dtype_offsets():
 stream_mem_op_memory_barrier_params_dtype = _get_stream_mem_op_memory_barrier_params_dtype_offsets()
 
 cdef class StreamMemOpMemoryBarrierParams:
-    """Empty-initialize an instance of `CUstreamMemOpMemoryBarrierParams_st`.
+    r"""Empty-initialize an instance of `CUstreamMemOpMemoryBarrierParams_st`.
 
 
     .. seealso:: `CUstreamMemOpMemoryBarrierParams_st`
@@ -3575,7 +3575,7 @@ cdef class StreamMemOpMemoryBarrierParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3617,7 +3617,7 @@ cdef class StreamMemOpMemoryBarrierParams:
 
     @property
     def operation(self):
-        """int: < Only supported in the _v2 API"""
+        r"""int: < Only supported in the _v2 API"""
         return <int>(self._ptr[0].operation)
 
     @operation.setter
@@ -3628,7 +3628,7 @@ cdef class StreamMemOpMemoryBarrierParams:
 
     @property
     def flags_(self):
-        """int: See CUstreamMemoryBarrier_flags"""
+        r"""int: See CUstreamMemoryBarrier_flags"""
         return self._ptr[0].flags
 
     @flags_.setter
@@ -3639,12 +3639,12 @@ cdef class StreamMemOpMemoryBarrierParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StreamMemOpMemoryBarrierParams instance with the memory from the given buffer."""
+        r"""Create an StreamMemOpMemoryBarrierParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUstreamMemOpMemoryBarrierParams_st), StreamMemOpMemoryBarrierParams)
 
     @staticmethod
     def from_data(data):
-        """Create an StreamMemOpMemoryBarrierParams instance wrapping the given NumPy array.
+        r"""Create an StreamMemOpMemoryBarrierParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stream_mem_op_memory_barrier_params_dtype` holding the data.
@@ -3653,7 +3653,7 @@ cdef class StreamMemOpMemoryBarrierParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StreamMemOpMemoryBarrierParams instance wrapping the given pointer.
+        r"""Create an StreamMemOpMemoryBarrierParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3703,7 +3703,7 @@ cdef _get_stream_mem_op_atomic_reduction_params_dtype_offsets():
 stream_mem_op_atomic_reduction_params_dtype = _get_stream_mem_op_atomic_reduction_params_dtype_offsets()
 
 cdef class StreamMemOpAtomicReductionParams:
-    """Empty-initialize an instance of `CUstreamMemOpAtomicReductionParams_st`.
+    r"""Empty-initialize an instance of `CUstreamMemOpAtomicReductionParams_st`.
 
 
     .. seealso:: `CUstreamMemOpAtomicReductionParams_st`
@@ -3734,7 +3734,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3776,7 +3776,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @property
     def operation(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].operation)
 
     @operation.setter
@@ -3787,7 +3787,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @property
     def flags_(self):
-        """int: Must be 0"""
+        r"""int: Must be 0"""
         return self._ptr[0].flags
 
     @flags_.setter
@@ -3798,7 +3798,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @property
     def reduction_op(self):
-        """int: See CUstreamAtomicReductionOpType"""
+        r"""int: See CUstreamAtomicReductionOpType"""
         return <int>(self._ptr[0].reductionOp)
 
     @reduction_op.setter
@@ -3809,7 +3809,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @property
     def data_type(self):
-        """int: See CUstreamAtomicReductionDataType"""
+        r"""int: See CUstreamAtomicReductionDataType"""
         return <int>(self._ptr[0].dataType)
 
     @data_type.setter
@@ -3820,7 +3820,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @property
     def address(self):
-        """int: The address the atomic operation will be operated on"""
+        r"""int: The address the atomic operation will be operated on"""
         return <uint64_t>(self._ptr[0].address)
 
     @address.setter
@@ -3831,7 +3831,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @property
     def value(self):
-        """int: The operand value the atomic operation will operate with"""
+        r"""int: The operand value the atomic operation will operate with"""
         return <uint64_t>(self._ptr[0].value)
 
     @value.setter
@@ -3842,7 +3842,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @property
     def alias(self):
-        """int: For driver internal use. Initial value is unimportant."""
+        r"""int: For driver internal use. Initial value is unimportant."""
         return <uint64_t>(self._ptr[0].alias)
 
     @alias.setter
@@ -3853,12 +3853,12 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StreamMemOpAtomicReductionParams instance with the memory from the given buffer."""
+        r"""Create an StreamMemOpAtomicReductionParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUstreamMemOpAtomicReductionParams_st), StreamMemOpAtomicReductionParams)
 
     @staticmethod
     def from_data(data):
-        """Create an StreamMemOpAtomicReductionParams instance wrapping the given NumPy array.
+        r"""Create an StreamMemOpAtomicReductionParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stream_mem_op_atomic_reduction_params_dtype` holding the data.
@@ -3867,7 +3867,7 @@ cdef class StreamMemOpAtomicReductionParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StreamMemOpAtomicReductionParams instance wrapping the given pointer.
+        r"""Create an StreamMemOpAtomicReductionParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3911,7 +3911,7 @@ cdef _get__py_anon_pod3_dtype_offsets():
 _py_anon_pod3_dtype = _get__py_anon_pod3_dtype_offsets()
 
 cdef class _py_anon_pod3:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod3`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod3`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod3`
@@ -3942,7 +3942,7 @@ cdef class _py_anon_pod3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3984,7 +3984,7 @@ cdef class _py_anon_pod3:
 
     @property
     def bytes_over_budget(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bytesOverBudget
 
     @bytes_over_budget.setter
@@ -3995,12 +3995,12 @@ cdef class _py_anon_pod3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod3 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod3), _py_anon_pod3)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod3 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod3_dtype` holding the data.
@@ -4009,7 +4009,7 @@ cdef class _py_anon_pod3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod3 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4062,7 +4062,7 @@ cdef _get_dev_prop_v1_dtype_offsets():
 dev_prop_v1_dtype = _get_dev_prop_v1_dtype_offsets()
 
 cdef class DevProp_v1:
-    """Empty-initialize an instance of `CUdevprop_v1`.
+    r"""Empty-initialize an instance of `CUdevprop_v1`.
 
 
     .. seealso:: `CUdevprop_v1`
@@ -4083,7 +4083,7 @@ cdef class DevProp_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -4127,7 +4127,7 @@ cdef class DevProp_v1:
 
     @property
     def max_threads_per_block(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxThreadsPerBlock
 
     @max_threads_per_block.setter
@@ -4138,7 +4138,7 @@ cdef class DevProp_v1:
 
     @property
     def max_threads_dim(self):
-        """~_numpy.int32: (array of length 3)."""
+        r"""~_numpy.int32: (array of length 3)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].maxThreadsDim))
         return _numpy.asarray(arr)
@@ -4155,7 +4155,7 @@ cdef class DevProp_v1:
 
     @property
     def max_grid_size(self):
-        """~_numpy.int32: (array of length 3)."""
+        r"""~_numpy.int32: (array of length 3)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].maxGridSize))
         return _numpy.asarray(arr)
@@ -4172,7 +4172,7 @@ cdef class DevProp_v1:
 
     @property
     def shared_mem_per_block(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedMemPerBlock
 
     @shared_mem_per_block.setter
@@ -4183,7 +4183,7 @@ cdef class DevProp_v1:
 
     @property
     def total_constant_memory(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].totalConstantMemory
 
     @total_constant_memory.setter
@@ -4194,7 +4194,7 @@ cdef class DevProp_v1:
 
     @property
     def simd_width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].SIMDWidth
 
     @simd_width.setter
@@ -4205,7 +4205,7 @@ cdef class DevProp_v1:
 
     @property
     def mem_pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].memPitch
 
     @mem_pitch.setter
@@ -4216,7 +4216,7 @@ cdef class DevProp_v1:
 
     @property
     def regs_per_block(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].regsPerBlock
 
     @regs_per_block.setter
@@ -4227,7 +4227,7 @@ cdef class DevProp_v1:
 
     @property
     def clock_rate(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].clockRate
 
     @clock_rate.setter
@@ -4238,7 +4238,7 @@ cdef class DevProp_v1:
 
     @property
     def texture_align(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].textureAlign
 
     @texture_align.setter
@@ -4249,12 +4249,12 @@ cdef class DevProp_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DevProp_v1 instance with the memory from the given buffer."""
+        r"""Create an DevProp_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUdevprop_v1), DevProp_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an DevProp_v1 instance wrapping the given NumPy array.
+        r"""Create an DevProp_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `dev_prop_v1_dtype` holding the data.
@@ -4263,7 +4263,7 @@ cdef class DevProp_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an DevProp_v1 instance wrapping the given pointer.
+        r"""Create an DevProp_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4307,7 +4307,7 @@ cdef _get_access_policy_window_v1_dtype_offsets():
 access_policy_window_v1_dtype = _get_access_policy_window_v1_dtype_offsets()
 
 cdef class AccessPolicyWindow_v1:
-    """Empty-initialize an instance of `CUaccessPolicyWindow_v1`.
+    r"""Empty-initialize an instance of `CUaccessPolicyWindow_v1`.
 
 
     .. seealso:: `CUaccessPolicyWindow_v1`
@@ -4328,7 +4328,7 @@ cdef class AccessPolicyWindow_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -4372,7 +4372,7 @@ cdef class AccessPolicyWindow_v1:
 
     @property
     def base_ptr(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].base_ptr)
 
     @base_ptr.setter
@@ -4383,7 +4383,7 @@ cdef class AccessPolicyWindow_v1:
 
     @property
     def num_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].num_bytes
 
     @num_bytes.setter
@@ -4394,7 +4394,7 @@ cdef class AccessPolicyWindow_v1:
 
     @property
     def hit_ratio(self):
-        """float: """
+        r"""float: """
         return self._ptr[0].hitRatio
 
     @hit_ratio.setter
@@ -4405,7 +4405,7 @@ cdef class AccessPolicyWindow_v1:
 
     @property
     def hit_prop(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].hitProp)
 
     @hit_prop.setter
@@ -4416,7 +4416,7 @@ cdef class AccessPolicyWindow_v1:
 
     @property
     def miss_prop(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].missProp)
 
     @miss_prop.setter
@@ -4427,12 +4427,12 @@ cdef class AccessPolicyWindow_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an AccessPolicyWindow_v1 instance with the memory from the given buffer."""
+        r"""Create an AccessPolicyWindow_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUaccessPolicyWindow_v1), AccessPolicyWindow_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an AccessPolicyWindow_v1 instance wrapping the given NumPy array.
+        r"""Create an AccessPolicyWindow_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `access_policy_window_v1_dtype` holding the data.
@@ -4441,7 +4441,7 @@ cdef class AccessPolicyWindow_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an AccessPolicyWindow_v1 instance wrapping the given pointer.
+        r"""Create an AccessPolicyWindow_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4492,7 +4492,7 @@ cdef _get_kernel_node_params_v2_dtype_offsets():
 kernel_node_params_v2_dtype = _get_kernel_node_params_v2_dtype_offsets()
 
 cdef class KernelNodeParams_v2:
-    """Empty-initialize an instance of `CUDA_KERNEL_NODE_PARAMS_v2`.
+    r"""Empty-initialize an instance of `CUDA_KERNEL_NODE_PARAMS_v2`.
 
 
     .. seealso:: `CUDA_KERNEL_NODE_PARAMS_v2`
@@ -4513,7 +4513,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -4557,7 +4557,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def func(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].func)
 
     @func.setter
@@ -4568,7 +4568,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def grid_dim_x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimX
 
     @grid_dim_x.setter
@@ -4579,7 +4579,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def grid_dim_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimY
 
     @grid_dim_y.setter
@@ -4590,7 +4590,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def grid_dim_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimZ
 
     @grid_dim_z.setter
@@ -4601,7 +4601,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def block_dim_x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimX
 
     @block_dim_x.setter
@@ -4612,7 +4612,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def block_dim_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimY
 
     @block_dim_y.setter
@@ -4623,7 +4623,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def block_dim_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimZ
 
     @block_dim_z.setter
@@ -4634,7 +4634,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def shared_mem_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedMemBytes
 
     @shared_mem_bytes.setter
@@ -4645,7 +4645,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def kernel_params(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].kernelParams)
 
     @kernel_params.setter
@@ -4656,7 +4656,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def extra(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].extra)
 
     @extra.setter
@@ -4667,7 +4667,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def kern(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].kern)
 
     @kern.setter
@@ -4678,7 +4678,7 @@ cdef class KernelNodeParams_v2:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -4689,12 +4689,12 @@ cdef class KernelNodeParams_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an KernelNodeParams_v2 instance with the memory from the given buffer."""
+        r"""Create an KernelNodeParams_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_KERNEL_NODE_PARAMS_v2), KernelNodeParams_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an KernelNodeParams_v2 instance wrapping the given NumPy array.
+        r"""Create an KernelNodeParams_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `kernel_node_params_v2_dtype` holding the data.
@@ -4703,7 +4703,7 @@ cdef class KernelNodeParams_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an KernelNodeParams_v2 instance wrapping the given pointer.
+        r"""Create an KernelNodeParams_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4754,7 +4754,7 @@ cdef _get_kernel_node_params_v3_dtype_offsets():
 kernel_node_params_v3_dtype = _get_kernel_node_params_v3_dtype_offsets()
 
 cdef class KernelNodeParams_v3:
-    """Empty-initialize an instance of `CUDA_KERNEL_NODE_PARAMS_v3`.
+    r"""Empty-initialize an instance of `CUDA_KERNEL_NODE_PARAMS_v3`.
 
 
     .. seealso:: `CUDA_KERNEL_NODE_PARAMS_v3`
@@ -4785,7 +4785,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -4827,7 +4827,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def func(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].func)
 
     @func.setter
@@ -4838,7 +4838,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def grid_dim_x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimX
 
     @grid_dim_x.setter
@@ -4849,7 +4849,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def grid_dim_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimY
 
     @grid_dim_y.setter
@@ -4860,7 +4860,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def grid_dim_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimZ
 
     @grid_dim_z.setter
@@ -4871,7 +4871,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def block_dim_x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimX
 
     @block_dim_x.setter
@@ -4882,7 +4882,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def block_dim_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimY
 
     @block_dim_y.setter
@@ -4893,7 +4893,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def block_dim_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimZ
 
     @block_dim_z.setter
@@ -4904,7 +4904,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def shared_mem_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedMemBytes
 
     @shared_mem_bytes.setter
@@ -4915,7 +4915,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def kernel_params(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].kernelParams)
 
     @kernel_params.setter
@@ -4926,7 +4926,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def extra(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].extra)
 
     @extra.setter
@@ -4937,7 +4937,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def kern(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].kern)
 
     @kern.setter
@@ -4948,7 +4948,7 @@ cdef class KernelNodeParams_v3:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -4959,12 +4959,12 @@ cdef class KernelNodeParams_v3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an KernelNodeParams_v3 instance with the memory from the given buffer."""
+        r"""Create an KernelNodeParams_v3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_KERNEL_NODE_PARAMS_v3), KernelNodeParams_v3)
 
     @staticmethod
     def from_data(data):
-        """Create an KernelNodeParams_v3 instance wrapping the given NumPy array.
+        r"""Create an KernelNodeParams_v3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `kernel_node_params_v3_dtype` holding the data.
@@ -4973,7 +4973,7 @@ cdef class KernelNodeParams_v3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an KernelNodeParams_v3 instance wrapping the given pointer.
+        r"""Create an KernelNodeParams_v3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5022,7 +5022,7 @@ cdef _get_mem_set_node_params_v1_dtype_offsets():
 mem_set_node_params_v1_dtype = _get_mem_set_node_params_v1_dtype_offsets()
 
 cdef class MemSetNodeParams_v1:
-    """Empty-initialize an instance of `CUDA_MEMSET_NODE_PARAMS_v1`.
+    r"""Empty-initialize an instance of `CUDA_MEMSET_NODE_PARAMS_v1`.
 
 
     .. seealso:: `CUDA_MEMSET_NODE_PARAMS_v1`
@@ -5043,7 +5043,7 @@ cdef class MemSetNodeParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -5087,7 +5087,7 @@ cdef class MemSetNodeParams_v1:
 
     @property
     def dst(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].dst)
 
     @dst.setter
@@ -5098,7 +5098,7 @@ cdef class MemSetNodeParams_v1:
 
     @property
     def pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].pitch
 
     @pitch.setter
@@ -5109,7 +5109,7 @@ cdef class MemSetNodeParams_v1:
 
     @property
     def value(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].value
 
     @value.setter
@@ -5120,7 +5120,7 @@ cdef class MemSetNodeParams_v1:
 
     @property
     def element_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].elementSize
 
     @element_size.setter
@@ -5131,7 +5131,7 @@ cdef class MemSetNodeParams_v1:
 
     @property
     def width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].width
 
     @width.setter
@@ -5142,7 +5142,7 @@ cdef class MemSetNodeParams_v1:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].height
 
     @height.setter
@@ -5153,12 +5153,12 @@ cdef class MemSetNodeParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemSetNodeParams_v1 instance with the memory from the given buffer."""
+        r"""Create an MemSetNodeParams_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEMSET_NODE_PARAMS_v1), MemSetNodeParams_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemSetNodeParams_v1 instance wrapping the given NumPy array.
+        r"""Create an MemSetNodeParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_set_node_params_v1_dtype` holding the data.
@@ -5167,7 +5167,7 @@ cdef class MemSetNodeParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemSetNodeParams_v1 instance wrapping the given pointer.
+        r"""Create an MemSetNodeParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5213,7 +5213,7 @@ cdef _get_mem_set_node_params_v2_dtype_offsets():
 mem_set_node_params_v2_dtype = _get_mem_set_node_params_v2_dtype_offsets()
 
 cdef class MemSetNodeParams_v2:
-    """Empty-initialize an instance of `CUDA_MEMSET_NODE_PARAMS_v2`.
+    r"""Empty-initialize an instance of `CUDA_MEMSET_NODE_PARAMS_v2`.
 
 
     .. seealso:: `CUDA_MEMSET_NODE_PARAMS_v2`
@@ -5244,7 +5244,7 @@ cdef class MemSetNodeParams_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -5286,7 +5286,7 @@ cdef class MemSetNodeParams_v2:
 
     @property
     def dst(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].dst)
 
     @dst.setter
@@ -5297,7 +5297,7 @@ cdef class MemSetNodeParams_v2:
 
     @property
     def pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].pitch
 
     @pitch.setter
@@ -5308,7 +5308,7 @@ cdef class MemSetNodeParams_v2:
 
     @property
     def value(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].value
 
     @value.setter
@@ -5319,7 +5319,7 @@ cdef class MemSetNodeParams_v2:
 
     @property
     def element_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].elementSize
 
     @element_size.setter
@@ -5330,7 +5330,7 @@ cdef class MemSetNodeParams_v2:
 
     @property
     def width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].width
 
     @width.setter
@@ -5341,7 +5341,7 @@ cdef class MemSetNodeParams_v2:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].height
 
     @height.setter
@@ -5352,7 +5352,7 @@ cdef class MemSetNodeParams_v2:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -5363,12 +5363,12 @@ cdef class MemSetNodeParams_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemSetNodeParams_v2 instance with the memory from the given buffer."""
+        r"""Create an MemSetNodeParams_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEMSET_NODE_PARAMS_v2), MemSetNodeParams_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an MemSetNodeParams_v2 instance wrapping the given NumPy array.
+        r"""Create an MemSetNodeParams_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_set_node_params_v2_dtype` holding the data.
@@ -5377,7 +5377,7 @@ cdef class MemSetNodeParams_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemSetNodeParams_v2 instance wrapping the given pointer.
+        r"""Create an MemSetNodeParams_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5422,7 +5422,7 @@ cdef _get_host_node_params_v1_dtype_offsets():
 host_node_params_v1_dtype = _get_host_node_params_v1_dtype_offsets()
 
 cdef class HostNodeParams_v1:
-    """Empty-initialize an instance of `CUDA_HOST_NODE_PARAMS_v1`.
+    r"""Empty-initialize an instance of `CUDA_HOST_NODE_PARAMS_v1`.
 
 
     .. seealso:: `CUDA_HOST_NODE_PARAMS_v1`
@@ -5443,7 +5443,7 @@ cdef class HostNodeParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -5487,7 +5487,7 @@ cdef class HostNodeParams_v1:
 
     @property
     def fn(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].fn)
 
     @fn.setter
@@ -5498,7 +5498,7 @@ cdef class HostNodeParams_v1:
 
     @property
     def user_data(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].userData)
 
     @user_data.setter
@@ -5509,12 +5509,12 @@ cdef class HostNodeParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an HostNodeParams_v1 instance with the memory from the given buffer."""
+        r"""Create an HostNodeParams_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_HOST_NODE_PARAMS_v1), HostNodeParams_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an HostNodeParams_v1 instance wrapping the given NumPy array.
+        r"""Create an HostNodeParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `host_node_params_v1_dtype` holding the data.
@@ -5523,7 +5523,7 @@ cdef class HostNodeParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an HostNodeParams_v1 instance wrapping the given pointer.
+        r"""Create an HostNodeParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5567,7 +5567,7 @@ cdef _get_conditional_node_params_dtype_offsets():
 conditional_node_params_dtype = _get_conditional_node_params_dtype_offsets()
 
 cdef class ConditionalNodeParams:
-    """Empty-initialize an instance of `CUDA_CONDITIONAL_NODE_PARAMS`.
+    r"""Empty-initialize an instance of `CUDA_CONDITIONAL_NODE_PARAMS`.
 
 
     .. seealso:: `CUDA_CONDITIONAL_NODE_PARAMS`
@@ -5598,7 +5598,7 @@ cdef class ConditionalNodeParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -5640,7 +5640,7 @@ cdef class ConditionalNodeParams:
 
     @property
     def handle(self):
-        """int: Conditional node handle. Handles must be created in advance of creating the node using cuGraphConditionalHandleCreate."""
+        r"""int: Conditional node handle. Handles must be created in advance of creating the node using cuGraphConditionalHandleCreate."""
         return <uint64_t>(self._ptr[0].handle)
 
     @handle.setter
@@ -5651,7 +5651,7 @@ cdef class ConditionalNodeParams:
 
     @property
     def type(self):
-        """int: Type of conditional node."""
+        r"""int: Type of conditional node."""
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -5662,7 +5662,7 @@ cdef class ConditionalNodeParams:
 
     @property
     def size_(self):
-        """int: Size of graph output array. Allowed values are 1 for CU_GRAPH_COND_TYPE_WHILE, 1 or 2 for CU_GRAPH_COND_TYPE_IF, or any value greater than zero for CU_GRAPH_COND_TYPE_SWITCH."""
+        r"""int: Size of graph output array. Allowed values are 1 for CU_GRAPH_COND_TYPE_WHILE, 1 or 2 for CU_GRAPH_COND_TYPE_IF, or any value greater than zero for CU_GRAPH_COND_TYPE_SWITCH."""
         return self._ptr[0].size
 
     @size_.setter
@@ -5673,7 +5673,7 @@ cdef class ConditionalNodeParams:
 
     @property
     def ph_graph_out(self):
-        """int: CUDA-owned array populated with conditional node child graphs during creation of the node. Valid for the lifetime of the conditional node. The contents of the graph(s) are subject to the following constraints:   - Allowed node types are kernel nodes, empty nodes, child graphs, memsets, memcopies, and conditionals. This applies recursively to child graphs and conditional bodies.    - All kernels, including kernels in nested conditionals or child graphs at any level, must belong to the same device context.      These graphs may be populated using graph node creation APIs or cuStreamBeginCaptureToGraph.  CU_GRAPH_COND_TYPE_IF: phGraph_out[0] is executed when the condition is non-zero. If ``size`` == 2, phGraph_out[1] will be executed when the condition is zero. CU_GRAPH_COND_TYPE_WHILE: phGraph_out[0] is executed as long as the condition is non-zero. CU_GRAPH_COND_TYPE_SWITCH: phGraph_out[n] is executed when the condition is equal to n. If the condition >= ``size``, no body graph is executed."""
+        r"""int: CUDA-owned array populated with conditional node child graphs during creation of the node. Valid for the lifetime of the conditional node. The contents of the graph(s) are subject to the following constraints:   - Allowed node types are kernel nodes, empty nodes, child graphs, memsets, memcopies, and conditionals. This applies recursively to child graphs and conditional bodies.    - All kernels, including kernels in nested conditionals or child graphs at any level, must belong to the same device context.      These graphs may be populated using graph node creation APIs or cuStreamBeginCaptureToGraph.  CU_GRAPH_COND_TYPE_IF: phGraph_out[0] is executed when the condition is non-zero. If ``size`` == 2, phGraph_out[1] will be executed when the condition is zero. CU_GRAPH_COND_TYPE_WHILE: phGraph_out[0] is executed as long as the condition is non-zero. CU_GRAPH_COND_TYPE_SWITCH: phGraph_out[n] is executed when the condition is equal to n. If the condition >= ``size``, no body graph is executed."""
         return <intptr_t>(self._ptr[0].phGraph_out)
 
     @ph_graph_out.setter
@@ -5684,7 +5684,7 @@ cdef class ConditionalNodeParams:
 
     @property
     def ctx(self):
-        """int: Context on which to run the node. Must match context used to create the handle and all body nodes."""
+        r"""int: Context on which to run the node. Must match context used to create the handle and all body nodes."""
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -5695,12 +5695,12 @@ cdef class ConditionalNodeParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ConditionalNodeParams instance with the memory from the given buffer."""
+        r"""Create an ConditionalNodeParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_CONDITIONAL_NODE_PARAMS), ConditionalNodeParams)
 
     @staticmethod
     def from_data(data):
-        """Create an ConditionalNodeParams instance wrapping the given NumPy array.
+        r"""Create an ConditionalNodeParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `conditional_node_params_dtype` holding the data.
@@ -5709,7 +5709,7 @@ cdef class ConditionalNodeParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ConditionalNodeParams instance wrapping the given pointer.
+        r"""Create an ConditionalNodeParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5757,7 +5757,7 @@ graph_edge_data_dtype = _get_graph_edge_data_dtype_offsets()
 cdef object graph_edge_data_dtype_record = _numpy.dtype((_numpy.record, graph_edge_data_dtype))
 
 cdef class GraphEdgeData:
-    """Empty-initialize an array of `CUgraphEdgeData`.
+    r"""Empty-initialize an array of `CUgraphEdgeData`.
     The resulting object is of length `size` and of dtype `graph_edge_data_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -5783,7 +5783,7 @@ cdef class GraphEdgeData:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -5813,7 +5813,7 @@ cdef class GraphEdgeData:
 
     @property
     def from_port(self):
-        """Union[~_numpy.uint8, int]: """
+        r"""Union[~_numpy.uint8, int]: """
         if self._data.size == 1:
             return int(self._data["from_port"][0])
         return self._data["from_port"]
@@ -5826,7 +5826,7 @@ cdef class GraphEdgeData:
 
     @property
     def to_port(self):
-        """Union[~_numpy.uint8, int]: """
+        r"""Union[~_numpy.uint8, int]: """
         if self._data.size == 1:
             return int(self._data["to_port"][0])
         return self._data["to_port"]
@@ -5839,7 +5839,7 @@ cdef class GraphEdgeData:
 
     @property
     def type(self):
-        """Union[~_numpy.uint8, int]: """
+        r"""Union[~_numpy.uint8, int]: """
         if self._data.size == 1:
             return int(self._data["type"][0])
         return self._data["type"]
@@ -5880,12 +5880,12 @@ cdef class GraphEdgeData:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GraphEdgeData instance with the memory from the given buffer."""
+        r"""Create an GraphEdgeData instance with the memory from the given buffer."""
         return GraphEdgeData.from_data(_numpy.frombuffer(buffer, dtype=graph_edge_data_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an GraphEdgeData instance wrapping the given NumPy array.
+        r"""Create an GraphEdgeData instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `graph_edge_data_dtype` holding the data.
@@ -5902,7 +5902,7 @@ cdef class GraphEdgeData:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an GraphEdgeData instance wrapping the given pointer.
+        r"""Create an GraphEdgeData instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5943,7 +5943,7 @@ cdef _get_graph_instantiate_params_dtype_offsets():
 graph_instantiate_params_dtype = _get_graph_instantiate_params_dtype_offsets()
 
 cdef class GraphInstantiateParams:
-    """Empty-initialize an instance of `CUDA_GRAPH_INSTANTIATE_PARAMS`.
+    r"""Empty-initialize an instance of `CUDA_GRAPH_INSTANTIATE_PARAMS`.
 
 
     .. seealso:: `CUDA_GRAPH_INSTANTIATE_PARAMS`
@@ -5964,7 +5964,7 @@ cdef class GraphInstantiateParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6008,7 +6008,7 @@ cdef class GraphInstantiateParams:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].flags)
 
     @flags_.setter
@@ -6019,7 +6019,7 @@ cdef class GraphInstantiateParams:
 
     @property
     def h_upload_stream(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].hUploadStream)
 
     @h_upload_stream.setter
@@ -6030,7 +6030,7 @@ cdef class GraphInstantiateParams:
 
     @property
     def h_err_node_out(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].hErrNode_out)
 
     @h_err_node_out.setter
@@ -6041,7 +6041,7 @@ cdef class GraphInstantiateParams:
 
     @property
     def result_out(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].result_out)
 
     @result_out.setter
@@ -6052,12 +6052,12 @@ cdef class GraphInstantiateParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GraphInstantiateParams instance with the memory from the given buffer."""
+        r"""Create an GraphInstantiateParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_GRAPH_INSTANTIATE_PARAMS), GraphInstantiateParams)
 
     @staticmethod
     def from_data(data):
-        """Create an GraphInstantiateParams instance wrapping the given NumPy array.
+        r"""Create an GraphInstantiateParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `graph_instantiate_params_dtype` holding the data.
@@ -6066,7 +6066,7 @@ cdef class GraphInstantiateParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GraphInstantiateParams instance wrapping the given pointer.
+        r"""Create an GraphInstantiateParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6107,7 +6107,7 @@ cdef _get_launch_mem_sync_domain_map_dtype_offsets():
 launch_mem_sync_domain_map_dtype = _get_launch_mem_sync_domain_map_dtype_offsets()
 
 cdef class LaunchMemSyncDomainMap:
-    """Empty-initialize an instance of `CUlaunchMemSyncDomainMap`.
+    r"""Empty-initialize an instance of `CUlaunchMemSyncDomainMap`.
 
 
     .. seealso:: `CUlaunchMemSyncDomainMap`
@@ -6138,7 +6138,7 @@ cdef class LaunchMemSyncDomainMap:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6180,7 +6180,7 @@ cdef class LaunchMemSyncDomainMap:
 
     @property
     def default_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].default_
 
     @default_.setter
@@ -6191,7 +6191,7 @@ cdef class LaunchMemSyncDomainMap:
 
     @property
     def remote(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].remote
 
     @remote.setter
@@ -6202,12 +6202,12 @@ cdef class LaunchMemSyncDomainMap:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LaunchMemSyncDomainMap instance with the memory from the given buffer."""
+        r"""Create an LaunchMemSyncDomainMap instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUlaunchMemSyncDomainMap), LaunchMemSyncDomainMap)
 
     @staticmethod
     def from_data(data):
-        """Create an LaunchMemSyncDomainMap instance wrapping the given NumPy array.
+        r"""Create an LaunchMemSyncDomainMap instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `launch_mem_sync_domain_map_dtype` holding the data.
@@ -6216,7 +6216,7 @@ cdef class LaunchMemSyncDomainMap:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an LaunchMemSyncDomainMap instance wrapping the given pointer.
+        r"""Create an LaunchMemSyncDomainMap instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6262,7 +6262,7 @@ cdef _get__py_anon_pod5_dtype_offsets():
 _py_anon_pod5_dtype = _get__py_anon_pod5_dtype_offsets()
 
 cdef class _py_anon_pod5:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod5`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod5`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod5`
@@ -6293,7 +6293,7 @@ cdef class _py_anon_pod5:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6335,7 +6335,7 @@ cdef class _py_anon_pod5:
 
     @property
     def x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].x
 
     @x.setter
@@ -6346,7 +6346,7 @@ cdef class _py_anon_pod5:
 
     @property
     def y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].y
 
     @y.setter
@@ -6357,7 +6357,7 @@ cdef class _py_anon_pod5:
 
     @property
     def z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].z
 
     @z.setter
@@ -6368,12 +6368,12 @@ cdef class _py_anon_pod5:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod5 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod5 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod5), _py_anon_pod5)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod5 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod5 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod5_dtype` holding the data.
@@ -6382,7 +6382,7 @@ cdef class _py_anon_pod5:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod5 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod5 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6428,7 +6428,7 @@ cdef _get__py_anon_pod6_dtype_offsets():
 _py_anon_pod6_dtype = _get__py_anon_pod6_dtype_offsets()
 
 cdef class _py_anon_pod6:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod6`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod6`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod6`
@@ -6459,7 +6459,7 @@ cdef class _py_anon_pod6:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6501,7 +6501,7 @@ cdef class _py_anon_pod6:
 
     @property
     def event(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].event)
 
     @event.setter
@@ -6512,7 +6512,7 @@ cdef class _py_anon_pod6:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -6523,7 +6523,7 @@ cdef class _py_anon_pod6:
 
     @property
     def trigger_at_block_start(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].triggerAtBlockStart
 
     @trigger_at_block_start.setter
@@ -6534,12 +6534,12 @@ cdef class _py_anon_pod6:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod6 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod6 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod6), _py_anon_pod6)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod6 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod6 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod6_dtype` holding the data.
@@ -6548,7 +6548,7 @@ cdef class _py_anon_pod6:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod6 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod6 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6593,7 +6593,7 @@ cdef _get__py_anon_pod7_dtype_offsets():
 _py_anon_pod7_dtype = _get__py_anon_pod7_dtype_offsets()
 
 cdef class _py_anon_pod7:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod7`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod7`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod7`
@@ -6624,7 +6624,7 @@ cdef class _py_anon_pod7:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6666,7 +6666,7 @@ cdef class _py_anon_pod7:
 
     @property
     def event(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].event)
 
     @event.setter
@@ -6677,7 +6677,7 @@ cdef class _py_anon_pod7:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -6688,12 +6688,12 @@ cdef class _py_anon_pod7:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod7 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod7 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod7), _py_anon_pod7)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod7 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod7 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod7_dtype` holding the data.
@@ -6702,7 +6702,7 @@ cdef class _py_anon_pod7:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod7 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod7 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6748,7 +6748,7 @@ cdef _get__py_anon_pod8_dtype_offsets():
 _py_anon_pod8_dtype = _get__py_anon_pod8_dtype_offsets()
 
 cdef class _py_anon_pod8:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod8`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod8`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod8`
@@ -6779,7 +6779,7 @@ cdef class _py_anon_pod8:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6821,7 +6821,7 @@ cdef class _py_anon_pod8:
 
     @property
     def x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].x
 
     @x.setter
@@ -6832,7 +6832,7 @@ cdef class _py_anon_pod8:
 
     @property
     def y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].y
 
     @y.setter
@@ -6843,7 +6843,7 @@ cdef class _py_anon_pod8:
 
     @property
     def z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].z
 
     @z.setter
@@ -6854,12 +6854,12 @@ cdef class _py_anon_pod8:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod8 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod8 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod8), _py_anon_pod8)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod8 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod8 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod8_dtype` holding the data.
@@ -6868,7 +6868,7 @@ cdef class _py_anon_pod8:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod8 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod8 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6913,7 +6913,7 @@ cdef _get__py_anon_pod9_dtype_offsets():
 _py_anon_pod9_dtype = _get__py_anon_pod9_dtype_offsets()
 
 cdef class _py_anon_pod9:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod9`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod9`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod9`
@@ -6944,7 +6944,7 @@ cdef class _py_anon_pod9:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6986,7 +6986,7 @@ cdef class _py_anon_pod9:
 
     @property
     def device_updatable(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].deviceUpdatable
 
     @device_updatable.setter
@@ -6997,7 +6997,7 @@ cdef class _py_anon_pod9:
 
     @property
     def dev_node(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].devNode)
 
     @dev_node.setter
@@ -7008,12 +7008,12 @@ cdef class _py_anon_pod9:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod9 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod9 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod9), _py_anon_pod9)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod9 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod9 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod9_dtype` holding the data.
@@ -7022,7 +7022,7 @@ cdef class _py_anon_pod9:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod9 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod9 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7066,7 +7066,7 @@ cdef _get_exec_affinity_sm_count_v1_dtype_offsets():
 exec_affinity_sm_count_v1_dtype = _get_exec_affinity_sm_count_v1_dtype_offsets()
 
 cdef class ExecAffinitySmCount_v1:
-    """Empty-initialize an instance of `CUexecAffinitySmCount_v1`.
+    r"""Empty-initialize an instance of `CUexecAffinitySmCount_v1`.
 
 
     .. seealso:: `CUexecAffinitySmCount_v1`
@@ -7087,7 +7087,7 @@ cdef class ExecAffinitySmCount_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7131,7 +7131,7 @@ cdef class ExecAffinitySmCount_v1:
 
     @property
     def val(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].val
 
     @val.setter
@@ -7142,12 +7142,12 @@ cdef class ExecAffinitySmCount_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExecAffinitySmCount_v1 instance with the memory from the given buffer."""
+        r"""Create an ExecAffinitySmCount_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUexecAffinitySmCount_v1), ExecAffinitySmCount_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ExecAffinitySmCount_v1 instance wrapping the given NumPy array.
+        r"""Create an ExecAffinitySmCount_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `exec_affinity_sm_count_v1_dtype` holding the data.
@@ -7156,7 +7156,7 @@ cdef class ExecAffinitySmCount_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExecAffinitySmCount_v1 instance wrapping the given pointer.
+        r"""Create an ExecAffinitySmCount_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7197,7 +7197,7 @@ cdef _get_ctx_cig_param_dtype_offsets():
 ctx_cig_param_dtype = _get_ctx_cig_param_dtype_offsets()
 
 cdef class CtxCigParam:
-    """Empty-initialize an instance of `CUctxCigParam`.
+    r"""Empty-initialize an instance of `CUctxCigParam`.
 
 
     .. seealso:: `CUctxCigParam`
@@ -7218,7 +7218,7 @@ cdef class CtxCigParam:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7262,7 +7262,7 @@ cdef class CtxCigParam:
 
     @property
     def shared_data_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].sharedDataType)
 
     @shared_data_type.setter
@@ -7273,7 +7273,7 @@ cdef class CtxCigParam:
 
     @property
     def shared_data(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].sharedData)
 
     @shared_data.setter
@@ -7284,12 +7284,12 @@ cdef class CtxCigParam:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CtxCigParam instance with the memory from the given buffer."""
+        r"""Create an CtxCigParam instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUctxCigParam), CtxCigParam)
 
     @staticmethod
     def from_data(data):
-        """Create an CtxCigParam instance wrapping the given NumPy array.
+        r"""Create an CtxCigParam instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ctx_cig_param_dtype` holding the data.
@@ -7298,7 +7298,7 @@ cdef class CtxCigParam:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CtxCigParam instance wrapping the given pointer.
+        r"""Create an CtxCigParam instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7341,7 +7341,7 @@ cdef _get_library_host_universal_function_and_data_table_dtype_offsets():
 library_host_universal_function_and_data_table_dtype = _get_library_host_universal_function_and_data_table_dtype_offsets()
 
 cdef class LibraryHostUniversalFunctionAndDataTable:
-    """Empty-initialize an instance of `CUlibraryHostUniversalFunctionAndDataTable`.
+    r"""Empty-initialize an instance of `CUlibraryHostUniversalFunctionAndDataTable`.
 
 
     .. seealso:: `CUlibraryHostUniversalFunctionAndDataTable`
@@ -7362,7 +7362,7 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7406,7 +7406,7 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     @property
     def function_table(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].functionTable)
 
     @function_table.setter
@@ -7417,7 +7417,7 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     @property
     def function_window_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].functionWindowSize
 
     @function_window_size.setter
@@ -7428,7 +7428,7 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     @property
     def data_table(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dataTable)
 
     @data_table.setter
@@ -7439,7 +7439,7 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     @property
     def data_window_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dataWindowSize
 
     @data_window_size.setter
@@ -7450,12 +7450,12 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LibraryHostUniversalFunctionAndDataTable instance with the memory from the given buffer."""
+        r"""Create an LibraryHostUniversalFunctionAndDataTable instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUlibraryHostUniversalFunctionAndDataTable), LibraryHostUniversalFunctionAndDataTable)
 
     @staticmethod
     def from_data(data):
-        """Create an LibraryHostUniversalFunctionAndDataTable instance wrapping the given NumPy array.
+        r"""Create an LibraryHostUniversalFunctionAndDataTable instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `library_host_universal_function_and_data_table_dtype` holding the data.
@@ -7464,7 +7464,7 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an LibraryHostUniversalFunctionAndDataTable instance wrapping the given pointer.
+        r"""Create an LibraryHostUniversalFunctionAndDataTable instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7519,7 +7519,7 @@ cdef _get_mem_cpy2d_v2_dtype_offsets():
 mem_cpy2d_v2_dtype = _get_mem_cpy2d_v2_dtype_offsets()
 
 cdef class MemCpy2d_v2:
-    """Empty-initialize an instance of `CUDA_MEMCPY2D_v2`.
+    r"""Empty-initialize an instance of `CUDA_MEMCPY2D_v2`.
 
 
     .. seealso:: `CUDA_MEMCPY2D_v2`
@@ -7540,7 +7540,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7584,7 +7584,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def src_x_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcXInBytes
 
     @src_x_in_bytes.setter
@@ -7595,7 +7595,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def src_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcY
 
     @src_y.setter
@@ -7606,7 +7606,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def src_memory_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].srcMemoryType)
 
     @src_memory_type.setter
@@ -7617,7 +7617,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def src_host(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].srcHost)
 
     @src_host.setter
@@ -7628,7 +7628,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def src_device(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].srcDevice)
 
     @src_device.setter
@@ -7639,7 +7639,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def src_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].srcArray)
 
     @src_array.setter
@@ -7650,7 +7650,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def src_pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcPitch
 
     @src_pitch.setter
@@ -7661,7 +7661,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def dst_x_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstXInBytes
 
     @dst_x_in_bytes.setter
@@ -7672,7 +7672,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def dst_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstY
 
     @dst_y.setter
@@ -7683,7 +7683,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def dst_memory_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].dstMemoryType)
 
     @dst_memory_type.setter
@@ -7694,7 +7694,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def dst_host(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dstHost)
 
     @dst_host.setter
@@ -7705,7 +7705,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def dst_device(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].dstDevice)
 
     @dst_device.setter
@@ -7716,7 +7716,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def dst_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dstArray)
 
     @dst_array.setter
@@ -7727,7 +7727,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def dst_pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstPitch
 
     @dst_pitch.setter
@@ -7738,7 +7738,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def width_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].WidthInBytes
 
     @width_in_bytes.setter
@@ -7749,7 +7749,7 @@ cdef class MemCpy2d_v2:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Height
 
     @height.setter
@@ -7760,12 +7760,12 @@ cdef class MemCpy2d_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemCpy2d_v2 instance with the memory from the given buffer."""
+        r"""Create an MemCpy2d_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEMCPY2D_v2), MemCpy2d_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an MemCpy2d_v2 instance wrapping the given NumPy array.
+        r"""Create an MemCpy2d_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_cpy2d_v2_dtype` holding the data.
@@ -7774,7 +7774,7 @@ cdef class MemCpy2d_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemCpy2d_v2 instance wrapping the given pointer.
+        r"""Create an MemCpy2d_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7838,7 +7838,7 @@ cdef _get_mem_cpy3d_v2_dtype_offsets():
 mem_cpy3d_v2_dtype = _get_mem_cpy3d_v2_dtype_offsets()
 
 cdef class MemCpy3d_v2:
-    """Empty-initialize an instance of `CUDA_MEMCPY3D_v2`.
+    r"""Empty-initialize an instance of `CUDA_MEMCPY3D_v2`.
 
 
     .. seealso:: `CUDA_MEMCPY3D_v2`
@@ -7859,7 +7859,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7903,7 +7903,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_x_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcXInBytes
 
     @src_x_in_bytes.setter
@@ -7914,7 +7914,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcY
 
     @src_y.setter
@@ -7925,7 +7925,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcZ
 
     @src_z.setter
@@ -7936,7 +7936,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_lod(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcLOD
 
     @src_lod.setter
@@ -7947,7 +7947,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_memory_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].srcMemoryType)
 
     @src_memory_type.setter
@@ -7958,7 +7958,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_host(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].srcHost)
 
     @src_host.setter
@@ -7969,7 +7969,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_device(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].srcDevice)
 
     @src_device.setter
@@ -7980,7 +7980,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].srcArray)
 
     @src_array.setter
@@ -7991,7 +7991,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcPitch
 
     @src_pitch.setter
@@ -8002,7 +8002,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def src_height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcHeight
 
     @src_height.setter
@@ -8013,7 +8013,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_x_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstXInBytes
 
     @dst_x_in_bytes.setter
@@ -8024,7 +8024,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstY
 
     @dst_y.setter
@@ -8035,7 +8035,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstZ
 
     @dst_z.setter
@@ -8046,7 +8046,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_lod(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstLOD
 
     @dst_lod.setter
@@ -8057,7 +8057,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_memory_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].dstMemoryType)
 
     @dst_memory_type.setter
@@ -8068,7 +8068,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_host(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dstHost)
 
     @dst_host.setter
@@ -8079,7 +8079,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_device(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].dstDevice)
 
     @dst_device.setter
@@ -8090,7 +8090,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dstArray)
 
     @dst_array.setter
@@ -8101,7 +8101,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstPitch
 
     @dst_pitch.setter
@@ -8112,7 +8112,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def dst_height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstHeight
 
     @dst_height.setter
@@ -8123,7 +8123,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def width_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].WidthInBytes
 
     @width_in_bytes.setter
@@ -8134,7 +8134,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Height
 
     @height.setter
@@ -8145,7 +8145,7 @@ cdef class MemCpy3d_v2:
 
     @property
     def depth(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Depth
 
     @depth.setter
@@ -8156,12 +8156,12 @@ cdef class MemCpy3d_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemCpy3d_v2 instance with the memory from the given buffer."""
+        r"""Create an MemCpy3d_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEMCPY3D_v2), MemCpy3d_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an MemCpy3d_v2 instance wrapping the given NumPy array.
+        r"""Create an MemCpy3d_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_cpy3d_v2_dtype` holding the data.
@@ -8170,7 +8170,7 @@ cdef class MemCpy3d_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemCpy3d_v2 instance wrapping the given pointer.
+        r"""Create an MemCpy3d_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8234,7 +8234,7 @@ cdef _get_mem_cpy3d_peer_v1_dtype_offsets():
 mem_cpy3d_peer_v1_dtype = _get_mem_cpy3d_peer_v1_dtype_offsets()
 
 cdef class MemCpy3dPeer_v1:
-    """Empty-initialize an instance of `CUDA_MEMCPY3D_PEER_v1`.
+    r"""Empty-initialize an instance of `CUDA_MEMCPY3D_PEER_v1`.
 
 
     .. seealso:: `CUDA_MEMCPY3D_PEER_v1`
@@ -8255,7 +8255,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -8299,7 +8299,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_x_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcXInBytes
 
     @src_x_in_bytes.setter
@@ -8310,7 +8310,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcY
 
     @src_y.setter
@@ -8321,7 +8321,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcZ
 
     @src_z.setter
@@ -8332,7 +8332,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_lod(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcLOD
 
     @src_lod.setter
@@ -8343,7 +8343,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_memory_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].srcMemoryType)
 
     @src_memory_type.setter
@@ -8354,7 +8354,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_host(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].srcHost)
 
     @src_host.setter
@@ -8365,7 +8365,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_device(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].srcDevice)
 
     @src_device.setter
@@ -8376,7 +8376,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].srcArray)
 
     @src_array.setter
@@ -8387,7 +8387,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_context(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].srcContext)
 
     @src_context.setter
@@ -8398,7 +8398,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcPitch
 
     @src_pitch.setter
@@ -8409,7 +8409,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def src_height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].srcHeight
 
     @src_height.setter
@@ -8420,7 +8420,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_x_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstXInBytes
 
     @dst_x_in_bytes.setter
@@ -8431,7 +8431,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstY
 
     @dst_y.setter
@@ -8442,7 +8442,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstZ
 
     @dst_z.setter
@@ -8453,7 +8453,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_lod(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstLOD
 
     @dst_lod.setter
@@ -8464,7 +8464,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_memory_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].dstMemoryType)
 
     @dst_memory_type.setter
@@ -8475,7 +8475,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_host(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dstHost)
 
     @dst_host.setter
@@ -8486,7 +8486,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_device(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].dstDevice)
 
     @dst_device.setter
@@ -8497,7 +8497,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dstArray)
 
     @dst_array.setter
@@ -8508,7 +8508,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_context(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dstContext)
 
     @dst_context.setter
@@ -8519,7 +8519,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_pitch(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstPitch
 
     @dst_pitch.setter
@@ -8530,7 +8530,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def dst_height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dstHeight
 
     @dst_height.setter
@@ -8541,7 +8541,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def width_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].WidthInBytes
 
     @width_in_bytes.setter
@@ -8552,7 +8552,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Height
 
     @height.setter
@@ -8563,7 +8563,7 @@ cdef class MemCpy3dPeer_v1:
 
     @property
     def depth(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Depth
 
     @depth.setter
@@ -8574,12 +8574,12 @@ cdef class MemCpy3dPeer_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemCpy3dPeer_v1 instance with the memory from the given buffer."""
+        r"""Create an MemCpy3dPeer_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEMCPY3D_PEER_v1), MemCpy3dPeer_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemCpy3dPeer_v1 instance wrapping the given NumPy array.
+        r"""Create an MemCpy3dPeer_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_cpy3d_peer_v1_dtype` holding the data.
@@ -8588,7 +8588,7 @@ cdef class MemCpy3dPeer_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemCpy3dPeer_v1 instance wrapping the given pointer.
+        r"""Create an MemCpy3dPeer_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8631,7 +8631,7 @@ cdef _get_array_descriptor_v2_dtype_offsets():
 array_descriptor_v2_dtype = _get_array_descriptor_v2_dtype_offsets()
 
 cdef class ArrayDescriptor_v2:
-    """Empty-initialize an instance of `CUDA_ARRAY_DESCRIPTOR_v2`.
+    r"""Empty-initialize an instance of `CUDA_ARRAY_DESCRIPTOR_v2`.
 
 
     .. seealso:: `CUDA_ARRAY_DESCRIPTOR_v2`
@@ -8652,7 +8652,7 @@ cdef class ArrayDescriptor_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -8696,7 +8696,7 @@ cdef class ArrayDescriptor_v2:
 
     @property
     def width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Width
 
     @width.setter
@@ -8707,7 +8707,7 @@ cdef class ArrayDescriptor_v2:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Height
 
     @height.setter
@@ -8718,7 +8718,7 @@ cdef class ArrayDescriptor_v2:
 
     @property
     def format(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].Format)
 
     @format.setter
@@ -8729,7 +8729,7 @@ cdef class ArrayDescriptor_v2:
 
     @property
     def num_channels(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].NumChannels
 
     @num_channels.setter
@@ -8740,12 +8740,12 @@ cdef class ArrayDescriptor_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ArrayDescriptor_v2 instance with the memory from the given buffer."""
+        r"""Create an ArrayDescriptor_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_ARRAY_DESCRIPTOR_v2), ArrayDescriptor_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an ArrayDescriptor_v2 instance wrapping the given NumPy array.
+        r"""Create an ArrayDescriptor_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `array_descriptor_v2_dtype` holding the data.
@@ -8754,7 +8754,7 @@ cdef class ArrayDescriptor_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ArrayDescriptor_v2 instance wrapping the given pointer.
+        r"""Create an ArrayDescriptor_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8799,7 +8799,7 @@ cdef _get_array3d_descriptor_v2_dtype_offsets():
 array3d_descriptor_v2_dtype = _get_array3d_descriptor_v2_dtype_offsets()
 
 cdef class Array3dDescriptor_v2:
-    """Empty-initialize an instance of `CUDA_ARRAY3D_DESCRIPTOR_v2`.
+    r"""Empty-initialize an instance of `CUDA_ARRAY3D_DESCRIPTOR_v2`.
 
 
     .. seealso:: `CUDA_ARRAY3D_DESCRIPTOR_v2`
@@ -8820,7 +8820,7 @@ cdef class Array3dDescriptor_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -8864,7 +8864,7 @@ cdef class Array3dDescriptor_v2:
 
     @property
     def width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Width
 
     @width.setter
@@ -8875,7 +8875,7 @@ cdef class Array3dDescriptor_v2:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Height
 
     @height.setter
@@ -8886,7 +8886,7 @@ cdef class Array3dDescriptor_v2:
 
     @property
     def depth(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Depth
 
     @depth.setter
@@ -8897,7 +8897,7 @@ cdef class Array3dDescriptor_v2:
 
     @property
     def format(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].Format)
 
     @format.setter
@@ -8908,7 +8908,7 @@ cdef class Array3dDescriptor_v2:
 
     @property
     def num_channels(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].NumChannels
 
     @num_channels.setter
@@ -8919,7 +8919,7 @@ cdef class Array3dDescriptor_v2:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].Flags
 
     @flags_.setter
@@ -8930,12 +8930,12 @@ cdef class Array3dDescriptor_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Array3dDescriptor_v2 instance with the memory from the given buffer."""
+        r"""Create an Array3dDescriptor_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_ARRAY3D_DESCRIPTOR_v2), Array3dDescriptor_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an Array3dDescriptor_v2 instance wrapping the given NumPy array.
+        r"""Create an Array3dDescriptor_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `array3d_descriptor_v2_dtype` holding the data.
@@ -8944,7 +8944,7 @@ cdef class Array3dDescriptor_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Array3dDescriptor_v2 instance wrapping the given pointer.
+        r"""Create an Array3dDescriptor_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8986,7 +8986,7 @@ cdef _get__py_anon_pod11_dtype_offsets():
 _py_anon_pod11_dtype = _get__py_anon_pod11_dtype_offsets()
 
 cdef class _py_anon_pod11:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod11`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod11`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod11`
@@ -9017,7 +9017,7 @@ cdef class _py_anon_pod11:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9059,7 +9059,7 @@ cdef class _py_anon_pod11:
 
     @property
     def width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].width
 
     @width.setter
@@ -9070,7 +9070,7 @@ cdef class _py_anon_pod11:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].height
 
     @height.setter
@@ -9081,7 +9081,7 @@ cdef class _py_anon_pod11:
 
     @property
     def depth(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].depth
 
     @depth.setter
@@ -9092,12 +9092,12 @@ cdef class _py_anon_pod11:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod11 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod11 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod11), _py_anon_pod11)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod11 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod11 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod11_dtype` holding the data.
@@ -9106,7 +9106,7 @@ cdef class _py_anon_pod11:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod11 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod11 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9152,7 +9152,7 @@ cdef _get_array_memory_requirements_v1_dtype_offsets():
 array_memory_requirements_v1_dtype = _get_array_memory_requirements_v1_dtype_offsets()
 
 cdef class ArrayMemoryRequirements_v1:
-    """Empty-initialize an instance of `CUDA_ARRAY_MEMORY_REQUIREMENTS_v1`.
+    r"""Empty-initialize an instance of `CUDA_ARRAY_MEMORY_REQUIREMENTS_v1`.
 
 
     .. seealso:: `CUDA_ARRAY_MEMORY_REQUIREMENTS_v1`
@@ -9173,7 +9173,7 @@ cdef class ArrayMemoryRequirements_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9217,7 +9217,7 @@ cdef class ArrayMemoryRequirements_v1:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -9228,7 +9228,7 @@ cdef class ArrayMemoryRequirements_v1:
 
     @property
     def alignment(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].alignment
 
     @alignment.setter
@@ -9239,12 +9239,12 @@ cdef class ArrayMemoryRequirements_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ArrayMemoryRequirements_v1 instance with the memory from the given buffer."""
+        r"""Create an ArrayMemoryRequirements_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_ARRAY_MEMORY_REQUIREMENTS_v1), ArrayMemoryRequirements_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ArrayMemoryRequirements_v1 instance wrapping the given NumPy array.
+        r"""Create an ArrayMemoryRequirements_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `array_memory_requirements_v1_dtype` holding the data.
@@ -9253,7 +9253,7 @@ cdef class ArrayMemoryRequirements_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ArrayMemoryRequirements_v1 instance wrapping the given pointer.
+        r"""Create an ArrayMemoryRequirements_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9293,7 +9293,7 @@ cdef _get__py_anon_pod13_dtype_offsets():
 _py_anon_pod13_dtype = _get__py_anon_pod13_dtype_offsets()
 
 cdef class _py_anon_pod13:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod13`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod13`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod13`
@@ -9324,7 +9324,7 @@ cdef class _py_anon_pod13:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9366,7 +9366,7 @@ cdef class _py_anon_pod13:
 
     @property
     def h_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].hArray)
 
     @h_array.setter
@@ -9377,12 +9377,12 @@ cdef class _py_anon_pod13:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod13 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod13 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod13), _py_anon_pod13)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod13 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod13 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod13_dtype` holding the data.
@@ -9391,7 +9391,7 @@ cdef class _py_anon_pod13:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod13 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod13 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9435,7 +9435,7 @@ cdef _get__py_anon_pod14_dtype_offsets():
 _py_anon_pod14_dtype = _get__py_anon_pod14_dtype_offsets()
 
 cdef class _py_anon_pod14:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod14`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod14`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod14`
@@ -9466,7 +9466,7 @@ cdef class _py_anon_pod14:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9508,7 +9508,7 @@ cdef class _py_anon_pod14:
 
     @property
     def h_mipmapped_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].hMipmappedArray)
 
     @h_mipmapped_array.setter
@@ -9519,12 +9519,12 @@ cdef class _py_anon_pod14:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod14 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod14 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod14), _py_anon_pod14)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod14 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod14 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod14_dtype` holding the data.
@@ -9533,7 +9533,7 @@ cdef class _py_anon_pod14:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod14 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod14 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9580,7 +9580,7 @@ cdef _get__py_anon_pod15_dtype_offsets():
 _py_anon_pod15_dtype = _get__py_anon_pod15_dtype_offsets()
 
 cdef class _py_anon_pod15:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod15`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod15`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod15`
@@ -9611,7 +9611,7 @@ cdef class _py_anon_pod15:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9653,7 +9653,7 @@ cdef class _py_anon_pod15:
 
     @property
     def dev_ptr(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].devPtr)
 
     @dev_ptr.setter
@@ -9664,7 +9664,7 @@ cdef class _py_anon_pod15:
 
     @property
     def format(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].format)
 
     @format.setter
@@ -9675,7 +9675,7 @@ cdef class _py_anon_pod15:
 
     @property
     def num_channels(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numChannels
 
     @num_channels.setter
@@ -9686,7 +9686,7 @@ cdef class _py_anon_pod15:
 
     @property
     def size_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sizeInBytes
 
     @size_in_bytes.setter
@@ -9697,12 +9697,12 @@ cdef class _py_anon_pod15:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod15 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod15 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod15), _py_anon_pod15)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod15 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod15 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod15_dtype` holding the data.
@@ -9711,7 +9711,7 @@ cdef class _py_anon_pod15:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod15 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod15 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9760,7 +9760,7 @@ cdef _get__py_anon_pod16_dtype_offsets():
 _py_anon_pod16_dtype = _get__py_anon_pod16_dtype_offsets()
 
 cdef class _py_anon_pod16:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod16`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod16`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod16`
@@ -9791,7 +9791,7 @@ cdef class _py_anon_pod16:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9833,7 +9833,7 @@ cdef class _py_anon_pod16:
 
     @property
     def dev_ptr(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].devPtr)
 
     @dev_ptr.setter
@@ -9844,7 +9844,7 @@ cdef class _py_anon_pod16:
 
     @property
     def format(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].format)
 
     @format.setter
@@ -9855,7 +9855,7 @@ cdef class _py_anon_pod16:
 
     @property
     def num_channels(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numChannels
 
     @num_channels.setter
@@ -9866,7 +9866,7 @@ cdef class _py_anon_pod16:
 
     @property
     def width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].width
 
     @width.setter
@@ -9877,7 +9877,7 @@ cdef class _py_anon_pod16:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].height
 
     @height.setter
@@ -9888,7 +9888,7 @@ cdef class _py_anon_pod16:
 
     @property
     def pitch_in_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].pitchInBytes
 
     @pitch_in_bytes.setter
@@ -9899,12 +9899,12 @@ cdef class _py_anon_pod16:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod16 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod16 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod16), _py_anon_pod16)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod16 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod16 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod16_dtype` holding the data.
@@ -9913,7 +9913,7 @@ cdef class _py_anon_pod16:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod16 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod16 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9957,7 +9957,7 @@ cdef _get__py_anon_pod17_dtype_offsets():
 _py_anon_pod17_dtype = _get__py_anon_pod17_dtype_offsets()
 
 cdef class _py_anon_pod17:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod17`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod17`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod17`
@@ -9988,7 +9988,7 @@ cdef class _py_anon_pod17:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10030,12 +10030,12 @@ cdef class _py_anon_pod17:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod17 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod17 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod17), _py_anon_pod17)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod17 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod17 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod17_dtype` holding the data.
@@ -10044,7 +10044,7 @@ cdef class _py_anon_pod17:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod17 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod17 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10097,7 +10097,7 @@ cdef _get_texture_desc_v1_dtype_offsets():
 texture_desc_v1_dtype = _get_texture_desc_v1_dtype_offsets()
 
 cdef class TextureDesc_v1:
-    """Empty-initialize an instance of `CUDA_TEXTURE_DESC_v1`.
+    r"""Empty-initialize an instance of `CUDA_TEXTURE_DESC_v1`.
 
 
     .. seealso:: `CUDA_TEXTURE_DESC_v1`
@@ -10118,7 +10118,7 @@ cdef class TextureDesc_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10162,7 +10162,7 @@ cdef class TextureDesc_v1:
 
     @property
     def address_mode(self):
-        """~_numpy.int32: (array of length 3)."""
+        r"""~_numpy.int32: (array of length 3)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].addressMode))
         return _numpy.asarray(arr)
@@ -10179,7 +10179,7 @@ cdef class TextureDesc_v1:
 
     @property
     def filter_mode(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].filterMode)
 
     @filter_mode.setter
@@ -10190,7 +10190,7 @@ cdef class TextureDesc_v1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -10201,7 +10201,7 @@ cdef class TextureDesc_v1:
 
     @property
     def max_anisotropy(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxAnisotropy
 
     @max_anisotropy.setter
@@ -10212,7 +10212,7 @@ cdef class TextureDesc_v1:
 
     @property
     def mipmap_filter_mode(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].mipmapFilterMode)
 
     @mipmap_filter_mode.setter
@@ -10223,7 +10223,7 @@ cdef class TextureDesc_v1:
 
     @property
     def mipmap_level_bias(self):
-        """float: """
+        r"""float: """
         return self._ptr[0].mipmapLevelBias
 
     @mipmap_level_bias.setter
@@ -10234,7 +10234,7 @@ cdef class TextureDesc_v1:
 
     @property
     def min_mipmap_level_clamp(self):
-        """float: """
+        r"""float: """
         return self._ptr[0].minMipmapLevelClamp
 
     @min_mipmap_level_clamp.setter
@@ -10245,7 +10245,7 @@ cdef class TextureDesc_v1:
 
     @property
     def max_mipmap_level_clamp(self):
-        """float: """
+        r"""float: """
         return self._ptr[0].maxMipmapLevelClamp
 
     @max_mipmap_level_clamp.setter
@@ -10256,7 +10256,7 @@ cdef class TextureDesc_v1:
 
     @property
     def border_color(self):
-        """~_numpy.float32: (array of length 4)."""
+        r"""~_numpy.float32: (array of length 4)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(4,), itemsize=sizeof(float), format="f", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].borderColor))
         return _numpy.asarray(arr)
@@ -10273,12 +10273,12 @@ cdef class TextureDesc_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an TextureDesc_v1 instance with the memory from the given buffer."""
+        r"""Create an TextureDesc_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_TEXTURE_DESC_v1), TextureDesc_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an TextureDesc_v1 instance wrapping the given NumPy array.
+        r"""Create an TextureDesc_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `texture_desc_v1_dtype` holding the data.
@@ -10287,7 +10287,7 @@ cdef class TextureDesc_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an TextureDesc_v1 instance wrapping the given pointer.
+        r"""Create an TextureDesc_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10335,7 +10335,7 @@ cdef _get_resource_view_desc_v1_dtype_offsets():
 resource_view_desc_v1_dtype = _get_resource_view_desc_v1_dtype_offsets()
 
 cdef class ResourceViewDesc_v1:
-    """Empty-initialize an instance of `CUDA_RESOURCE_VIEW_DESC_v1`.
+    r"""Empty-initialize an instance of `CUDA_RESOURCE_VIEW_DESC_v1`.
 
 
     .. seealso:: `CUDA_RESOURCE_VIEW_DESC_v1`
@@ -10356,7 +10356,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10400,7 +10400,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def format(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].format)
 
     @format.setter
@@ -10411,7 +10411,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].width
 
     @width.setter
@@ -10422,7 +10422,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].height
 
     @height.setter
@@ -10433,7 +10433,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def depth(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].depth
 
     @depth.setter
@@ -10444,7 +10444,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def first_mipmap_level(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].firstMipmapLevel
 
     @first_mipmap_level.setter
@@ -10455,7 +10455,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def last_mipmap_level(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].lastMipmapLevel
 
     @last_mipmap_level.setter
@@ -10466,7 +10466,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def first_layer(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].firstLayer
 
     @first_layer.setter
@@ -10477,7 +10477,7 @@ cdef class ResourceViewDesc_v1:
 
     @property
     def last_layer(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].lastLayer
 
     @last_layer.setter
@@ -10488,12 +10488,12 @@ cdef class ResourceViewDesc_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ResourceViewDesc_v1 instance with the memory from the given buffer."""
+        r"""Create an ResourceViewDesc_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_RESOURCE_VIEW_DESC_v1), ResourceViewDesc_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ResourceViewDesc_v1 instance wrapping the given NumPy array.
+        r"""Create an ResourceViewDesc_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `resource_view_desc_v1_dtype` holding the data.
@@ -10502,7 +10502,7 @@ cdef class ResourceViewDesc_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ResourceViewDesc_v1 instance wrapping the given pointer.
+        r"""Create an ResourceViewDesc_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10542,7 +10542,7 @@ cdef _get_tensor_map_dtype_offsets():
 tensor_map_dtype = _get_tensor_map_dtype_offsets()
 
 cdef class TensorMap:
-    """Empty-initialize an instance of `CUtensorMap`.
+    r"""Empty-initialize an instance of `CUtensorMap`.
 
 
     .. seealso:: `CUtensorMap`
@@ -10563,7 +10563,7 @@ cdef class TensorMap:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10607,7 +10607,7 @@ cdef class TensorMap:
 
     @property
     def opaque(self):
-        """~_numpy.uint64: (array of length 16)."""
+        r"""~_numpy.uint64: (array of length 16)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].opaque))
         return _numpy.asarray(arr)
@@ -10624,12 +10624,12 @@ cdef class TensorMap:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an TensorMap instance with the memory from the given buffer."""
+        r"""Create an TensorMap instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUtensorMap), TensorMap)
 
     @staticmethod
     def from_data(data):
-        """Create an TensorMap instance wrapping the given NumPy array.
+        r"""Create an TensorMap instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `tensor_map_dtype` holding the data.
@@ -10638,7 +10638,7 @@ cdef class TensorMap:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an TensorMap instance wrapping the given pointer.
+        r"""Create an TensorMap instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10679,7 +10679,7 @@ cdef _get_pointer_attribute_p2p_tokens_v1_dtype_offsets():
 pointer_attribute_p2p_tokens_v1_dtype = _get_pointer_attribute_p2p_tokens_v1_dtype_offsets()
 
 cdef class PointerAttributeP2PTokens_v1:
-    """Empty-initialize an instance of `CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1`.
+    r"""Empty-initialize an instance of `CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1`.
 
 
     .. seealso:: `CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1`
@@ -10700,7 +10700,7 @@ cdef class PointerAttributeP2PTokens_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10744,7 +10744,7 @@ cdef class PointerAttributeP2PTokens_v1:
 
     @property
     def p2p_token(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].p2pToken
 
     @p2p_token.setter
@@ -10755,7 +10755,7 @@ cdef class PointerAttributeP2PTokens_v1:
 
     @property
     def va_space_token(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].vaSpaceToken
 
     @va_space_token.setter
@@ -10766,12 +10766,12 @@ cdef class PointerAttributeP2PTokens_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PointerAttributeP2PTokens_v1 instance with the memory from the given buffer."""
+        r"""Create an PointerAttributeP2PTokens_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1), PointerAttributeP2PTokens_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an PointerAttributeP2PTokens_v1 instance wrapping the given NumPy array.
+        r"""Create an PointerAttributeP2PTokens_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `pointer_attribute_p2p_tokens_v1_dtype` holding the data.
@@ -10780,7 +10780,7 @@ cdef class PointerAttributeP2PTokens_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PointerAttributeP2PTokens_v1 instance wrapping the given pointer.
+        r"""Create an PointerAttributeP2PTokens_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10830,7 +10830,7 @@ launch_params_v1_dtype = _get_launch_params_v1_dtype_offsets()
 cdef object launch_params_v1_dtype_record = _numpy.dtype((_numpy.record, launch_params_v1_dtype))
 
 cdef class LaunchParams_v1:
-    """Empty-initialize an array of `CUDA_LAUNCH_PARAMS_v1`.
+    r"""Empty-initialize an array of `CUDA_LAUNCH_PARAMS_v1`.
     The resulting object is of length `size` and of dtype `launch_params_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -10856,7 +10856,7 @@ cdef class LaunchParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -10886,7 +10886,7 @@ cdef class LaunchParams_v1:
 
     @property
     def function(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["function"][0])
         return self._data["function"]
@@ -10899,7 +10899,7 @@ cdef class LaunchParams_v1:
 
     @property
     def grid_dim_x(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["grid_dim_x"][0])
         return self._data["grid_dim_x"]
@@ -10912,7 +10912,7 @@ cdef class LaunchParams_v1:
 
     @property
     def grid_dim_y(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["grid_dim_y"][0])
         return self._data["grid_dim_y"]
@@ -10925,7 +10925,7 @@ cdef class LaunchParams_v1:
 
     @property
     def grid_dim_z(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["grid_dim_z"][0])
         return self._data["grid_dim_z"]
@@ -10938,7 +10938,7 @@ cdef class LaunchParams_v1:
 
     @property
     def block_dim_x(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["block_dim_x"][0])
         return self._data["block_dim_x"]
@@ -10951,7 +10951,7 @@ cdef class LaunchParams_v1:
 
     @property
     def block_dim_y(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["block_dim_y"][0])
         return self._data["block_dim_y"]
@@ -10964,7 +10964,7 @@ cdef class LaunchParams_v1:
 
     @property
     def block_dim_z(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["block_dim_z"][0])
         return self._data["block_dim_z"]
@@ -10977,7 +10977,7 @@ cdef class LaunchParams_v1:
 
     @property
     def shared_mem_bytes(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["shared_mem_bytes"][0])
         return self._data["shared_mem_bytes"]
@@ -10990,7 +10990,7 @@ cdef class LaunchParams_v1:
 
     @property
     def h_stream(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["h_stream"][0])
         return self._data["h_stream"]
@@ -11003,7 +11003,7 @@ cdef class LaunchParams_v1:
 
     @property
     def kernel_params(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["kernel_params"][0])
         return self._data["kernel_params"]
@@ -11044,12 +11044,12 @@ cdef class LaunchParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LaunchParams_v1 instance with the memory from the given buffer."""
+        r"""Create an LaunchParams_v1 instance with the memory from the given buffer."""
         return LaunchParams_v1.from_data(_numpy.frombuffer(buffer, dtype=launch_params_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an LaunchParams_v1 instance wrapping the given NumPy array.
+        r"""Create an LaunchParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `launch_params_v1_dtype` holding the data.
@@ -11066,7 +11066,7 @@ cdef class LaunchParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an LaunchParams_v1 instance wrapping the given pointer.
+        r"""Create an LaunchParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11105,7 +11105,7 @@ cdef _get__py_anon_pod19_dtype_offsets():
 _py_anon_pod19_dtype = _get__py_anon_pod19_dtype_offsets()
 
 cdef class _py_anon_pod19:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod19`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod19`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod19`
@@ -11136,7 +11136,7 @@ cdef class _py_anon_pod19:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11178,7 +11178,7 @@ cdef class _py_anon_pod19:
 
     @property
     def handle(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].handle)
 
     @handle.setter
@@ -11189,7 +11189,7 @@ cdef class _py_anon_pod19:
 
     @property
     def name(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].name)
 
     @name.setter
@@ -11200,12 +11200,12 @@ cdef class _py_anon_pod19:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod19 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod19 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod19), _py_anon_pod19)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod19 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod19 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod19_dtype` holding the data.
@@ -11214,7 +11214,7 @@ cdef class _py_anon_pod19:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod19 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod19 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11261,7 +11261,7 @@ cdef _get_external_memory_buffer_desc_v1_dtype_offsets():
 external_memory_buffer_desc_v1_dtype = _get_external_memory_buffer_desc_v1_dtype_offsets()
 
 cdef class ExternalMemoryBufferDesc_v1:
-    """Empty-initialize an instance of `CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1`.
+    r"""Empty-initialize an instance of `CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1`.
 
 
     .. seealso:: `CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1`
@@ -11282,7 +11282,7 @@ cdef class ExternalMemoryBufferDesc_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11326,7 +11326,7 @@ cdef class ExternalMemoryBufferDesc_v1:
 
     @property
     def offset(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].offset
 
     @offset.setter
@@ -11337,7 +11337,7 @@ cdef class ExternalMemoryBufferDesc_v1:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -11348,7 +11348,7 @@ cdef class ExternalMemoryBufferDesc_v1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -11359,12 +11359,12 @@ cdef class ExternalMemoryBufferDesc_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExternalMemoryBufferDesc_v1 instance with the memory from the given buffer."""
+        r"""Create an ExternalMemoryBufferDesc_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1), ExternalMemoryBufferDesc_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ExternalMemoryBufferDesc_v1 instance wrapping the given NumPy array.
+        r"""Create an ExternalMemoryBufferDesc_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `external_memory_buffer_desc_v1_dtype` holding the data.
@@ -11373,7 +11373,7 @@ cdef class ExternalMemoryBufferDesc_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExternalMemoryBufferDesc_v1 instance wrapping the given pointer.
+        r"""Create an ExternalMemoryBufferDesc_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11414,7 +11414,7 @@ cdef _get__py_anon_pod21_dtype_offsets():
 _py_anon_pod21_dtype = _get__py_anon_pod21_dtype_offsets()
 
 cdef class _py_anon_pod21:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod21`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod21`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod21`
@@ -11445,7 +11445,7 @@ cdef class _py_anon_pod21:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11487,7 +11487,7 @@ cdef class _py_anon_pod21:
 
     @property
     def handle(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].handle)
 
     @handle.setter
@@ -11498,7 +11498,7 @@ cdef class _py_anon_pod21:
 
     @property
     def name(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].name)
 
     @name.setter
@@ -11509,12 +11509,12 @@ cdef class _py_anon_pod21:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod21 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod21 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod21), _py_anon_pod21)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod21 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod21 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod21_dtype` holding the data.
@@ -11523,7 +11523,7 @@ cdef class _py_anon_pod21:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod21 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod21 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11567,7 +11567,7 @@ cdef _get__py_anon_pod23_dtype_offsets():
 _py_anon_pod23_dtype = _get__py_anon_pod23_dtype_offsets()
 
 cdef class _py_anon_pod23:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod23`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod23`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod23`
@@ -11598,7 +11598,7 @@ cdef class _py_anon_pod23:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11640,7 +11640,7 @@ cdef class _py_anon_pod23:
 
     @property
     def value(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].value
 
     @value.setter
@@ -11651,12 +11651,12 @@ cdef class _py_anon_pod23:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod23 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod23 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod23), _py_anon_pod23)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod23 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod23 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod23_dtype` holding the data.
@@ -11665,7 +11665,7 @@ cdef class _py_anon_pod23:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod23 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod23 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11710,7 +11710,7 @@ cdef _get__py_anon_pod24_dtype_offsets():
 _py_anon_pod24_dtype = _get__py_anon_pod24_dtype_offsets()
 
 cdef class _py_anon_pod24:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod24`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod24`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod24`
@@ -11741,7 +11741,7 @@ cdef class _py_anon_pod24:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11783,7 +11783,7 @@ cdef class _py_anon_pod24:
 
     @property
     def fence(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].fence)
 
     @fence.setter
@@ -11794,12 +11794,12 @@ cdef class _py_anon_pod24:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod24 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod24 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod24), _py_anon_pod24)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod24 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod24 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod24_dtype` holding the data.
@@ -11808,7 +11808,7 @@ cdef class _py_anon_pod24:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod24 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod24 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11852,7 +11852,7 @@ cdef _get__py_anon_pod25_dtype_offsets():
 _py_anon_pod25_dtype = _get__py_anon_pod25_dtype_offsets()
 
 cdef class _py_anon_pod25:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod25`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod25`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod25`
@@ -11883,7 +11883,7 @@ cdef class _py_anon_pod25:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11925,7 +11925,7 @@ cdef class _py_anon_pod25:
 
     @property
     def key(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].key
 
     @key.setter
@@ -11936,12 +11936,12 @@ cdef class _py_anon_pod25:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod25 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod25 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod25), _py_anon_pod25)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod25 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod25 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod25_dtype` holding the data.
@@ -11950,7 +11950,7 @@ cdef class _py_anon_pod25:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod25 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod25 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11994,7 +11994,7 @@ cdef _get__py_anon_pod27_dtype_offsets():
 _py_anon_pod27_dtype = _get__py_anon_pod27_dtype_offsets()
 
 cdef class _py_anon_pod27:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod27`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod27`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod27`
@@ -12025,7 +12025,7 @@ cdef class _py_anon_pod27:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12067,7 +12067,7 @@ cdef class _py_anon_pod27:
 
     @property
     def value(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].value
 
     @value.setter
@@ -12078,12 +12078,12 @@ cdef class _py_anon_pod27:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod27 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod27 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod27), _py_anon_pod27)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod27 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod27 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod27_dtype` holding the data.
@@ -12092,7 +12092,7 @@ cdef class _py_anon_pod27:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod27 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod27 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12137,7 +12137,7 @@ cdef _get__py_anon_pod28_dtype_offsets():
 _py_anon_pod28_dtype = _get__py_anon_pod28_dtype_offsets()
 
 cdef class _py_anon_pod28:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod28`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod28`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod28`
@@ -12168,7 +12168,7 @@ cdef class _py_anon_pod28:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12210,7 +12210,7 @@ cdef class _py_anon_pod28:
 
     @property
     def fence(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].fence)
 
     @fence.setter
@@ -12221,12 +12221,12 @@ cdef class _py_anon_pod28:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod28 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod28 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod28), _py_anon_pod28)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod28 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod28 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod28_dtype` holding the data.
@@ -12235,7 +12235,7 @@ cdef class _py_anon_pod28:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod28 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod28 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12280,7 +12280,7 @@ cdef _get__py_anon_pod29_dtype_offsets():
 _py_anon_pod29_dtype = _get__py_anon_pod29_dtype_offsets()
 
 cdef class _py_anon_pod29:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod29`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod29`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod29`
@@ -12311,7 +12311,7 @@ cdef class _py_anon_pod29:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12353,7 +12353,7 @@ cdef class _py_anon_pod29:
 
     @property
     def key(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].key
 
     @key.setter
@@ -12364,7 +12364,7 @@ cdef class _py_anon_pod29:
 
     @property
     def timeout_ms(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].timeoutMs
 
     @timeout_ms.setter
@@ -12375,12 +12375,12 @@ cdef class _py_anon_pod29:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod29 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod29 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod29), _py_anon_pod29)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod29 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod29 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod29_dtype` holding the data.
@@ -12389,7 +12389,7 @@ cdef class _py_anon_pod29:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod29 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod29 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12434,7 +12434,7 @@ cdef _get__py_anon_pod32_dtype_offsets():
 _py_anon_pod32_dtype = _get__py_anon_pod32_dtype_offsets()
 
 cdef class _py_anon_pod32:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod32`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod32`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod32`
@@ -12465,7 +12465,7 @@ cdef class _py_anon_pod32:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12507,7 +12507,7 @@ cdef class _py_anon_pod32:
 
     @property
     def mipmap(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].mipmap)
 
     @mipmap.setter
@@ -12518,7 +12518,7 @@ cdef class _py_anon_pod32:
 
     @property
     def array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].array)
 
     @array.setter
@@ -12529,12 +12529,12 @@ cdef class _py_anon_pod32:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod32 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod32 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod32), _py_anon_pod32)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod32 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod32 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod32_dtype` holding the data.
@@ -12543,7 +12543,7 @@ cdef class _py_anon_pod32:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod32 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod32 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12594,7 +12594,7 @@ cdef _get__py_anon_pod34_dtype_offsets():
 _py_anon_pod34_dtype = _get__py_anon_pod34_dtype_offsets()
 
 cdef class _py_anon_pod34:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod34`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod34`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod34`
@@ -12625,7 +12625,7 @@ cdef class _py_anon_pod34:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12667,7 +12667,7 @@ cdef class _py_anon_pod34:
 
     @property
     def level(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].level
 
     @level.setter
@@ -12678,7 +12678,7 @@ cdef class _py_anon_pod34:
 
     @property
     def layer(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].layer
 
     @layer.setter
@@ -12689,7 +12689,7 @@ cdef class _py_anon_pod34:
 
     @property
     def offset_x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].offsetX
 
     @offset_x.setter
@@ -12700,7 +12700,7 @@ cdef class _py_anon_pod34:
 
     @property
     def offset_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].offsetY
 
     @offset_y.setter
@@ -12711,7 +12711,7 @@ cdef class _py_anon_pod34:
 
     @property
     def offset_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].offsetZ
 
     @offset_z.setter
@@ -12722,7 +12722,7 @@ cdef class _py_anon_pod34:
 
     @property
     def extent_width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].extentWidth
 
     @extent_width.setter
@@ -12733,7 +12733,7 @@ cdef class _py_anon_pod34:
 
     @property
     def extent_height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].extentHeight
 
     @extent_height.setter
@@ -12744,7 +12744,7 @@ cdef class _py_anon_pod34:
 
     @property
     def extent_depth(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].extentDepth
 
     @extent_depth.setter
@@ -12755,12 +12755,12 @@ cdef class _py_anon_pod34:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod34 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod34 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod34), _py_anon_pod34)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod34 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod34 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod34_dtype` holding the data.
@@ -12769,7 +12769,7 @@ cdef class _py_anon_pod34:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod34 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod34 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12815,7 +12815,7 @@ cdef _get__py_anon_pod35_dtype_offsets():
 _py_anon_pod35_dtype = _get__py_anon_pod35_dtype_offsets()
 
 cdef class _py_anon_pod35:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod35`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod35`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod35`
@@ -12846,7 +12846,7 @@ cdef class _py_anon_pod35:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12888,7 +12888,7 @@ cdef class _py_anon_pod35:
 
     @property
     def layer(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].layer
 
     @layer.setter
@@ -12899,7 +12899,7 @@ cdef class _py_anon_pod35:
 
     @property
     def offset(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].offset
 
     @offset.setter
@@ -12910,7 +12910,7 @@ cdef class _py_anon_pod35:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -12921,12 +12921,12 @@ cdef class _py_anon_pod35:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod35 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod35 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod35), _py_anon_pod35)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod35 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod35 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod35_dtype` holding the data.
@@ -12935,7 +12935,7 @@ cdef class _py_anon_pod35:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod35 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod35 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12979,7 +12979,7 @@ cdef _get__py_anon_pod36_dtype_offsets():
 _py_anon_pod36_dtype = _get__py_anon_pod36_dtype_offsets()
 
 cdef class _py_anon_pod36:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod36`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod36`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod36`
@@ -13010,7 +13010,7 @@ cdef class _py_anon_pod36:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13052,7 +13052,7 @@ cdef class _py_anon_pod36:
 
     @property
     def mem_handle(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].memHandle)
 
     @mem_handle.setter
@@ -13063,12 +13063,12 @@ cdef class _py_anon_pod36:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod36 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod36 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod36), _py_anon_pod36)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod36 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod36 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod36_dtype` holding the data.
@@ -13077,7 +13077,7 @@ cdef class _py_anon_pod36:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod36 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod36 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13122,7 +13122,7 @@ cdef _get__py_anon_pod38_dtype_offsets():
 _py_anon_pod38_dtype = _get__py_anon_pod38_dtype_offsets()
 
 cdef class _py_anon_pod38:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod38`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod38`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod38`
@@ -13153,7 +13153,7 @@ cdef class _py_anon_pod38:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13195,7 +13195,7 @@ cdef class _py_anon_pod38:
 
     @property
     def device_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].deviceId
 
     @device_id.setter
@@ -13206,7 +13206,7 @@ cdef class _py_anon_pod38:
 
     @property
     def locality_domain_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].localityDomainId
 
     @locality_domain_id.setter
@@ -13217,12 +13217,12 @@ cdef class _py_anon_pod38:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod38 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod38 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod38), _py_anon_pod38)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod38 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod38 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod38_dtype` holding the data.
@@ -13231,7 +13231,7 @@ cdef class _py_anon_pod38:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod38 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod38 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13278,7 +13278,7 @@ cdef _get__py_anon_pod39_dtype_offsets():
 _py_anon_pod39_dtype = _get__py_anon_pod39_dtype_offsets()
 
 cdef class _py_anon_pod39:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod39`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod39`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod39`
@@ -13309,7 +13309,7 @@ cdef class _py_anon_pod39:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13351,7 +13351,7 @@ cdef class _py_anon_pod39:
 
     @property
     def compression_type(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].compressionType
 
     @compression_type.setter
@@ -13362,7 +13362,7 @@ cdef class _py_anon_pod39:
 
     @property
     def gpu_direct_rdma_capable(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gpuDirectRDMACapable
 
     @gpu_direct_rdma_capable.setter
@@ -13373,7 +13373,7 @@ cdef class _py_anon_pod39:
 
     @property
     def usage(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].usage
 
     @usage.setter
@@ -13384,12 +13384,12 @@ cdef class _py_anon_pod39:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod39 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod39 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod39), _py_anon_pod39)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod39 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod39 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod39_dtype` holding the data.
@@ -13398,7 +13398,7 @@ cdef class _py_anon_pod39:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod39 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod39 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13445,7 +13445,7 @@ cdef _get_multicast_object_prop_v1_dtype_offsets():
 multicast_object_prop_v1_dtype = _get_multicast_object_prop_v1_dtype_offsets()
 
 cdef class MulticastObjectProp_v1:
-    """Empty-initialize an instance of `CUmulticastObjectProp_v1`.
+    r"""Empty-initialize an instance of `CUmulticastObjectProp_v1`.
 
 
     .. seealso:: `CUmulticastObjectProp_v1`
@@ -13466,7 +13466,7 @@ cdef class MulticastObjectProp_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13510,7 +13510,7 @@ cdef class MulticastObjectProp_v1:
 
     @property
     def num_devices(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numDevices
 
     @num_devices.setter
@@ -13521,7 +13521,7 @@ cdef class MulticastObjectProp_v1:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -13532,7 +13532,7 @@ cdef class MulticastObjectProp_v1:
 
     @property
     def handle_types(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].handleTypes
 
     @handle_types.setter
@@ -13543,7 +13543,7 @@ cdef class MulticastObjectProp_v1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -13554,12 +13554,12 @@ cdef class MulticastObjectProp_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MulticastObjectProp_v1 instance with the memory from the given buffer."""
+        r"""Create an MulticastObjectProp_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUmulticastObjectProp_v1), MulticastObjectProp_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MulticastObjectProp_v1 instance wrapping the given NumPy array.
+        r"""Create an MulticastObjectProp_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `multicast_object_prop_v1_dtype` holding the data.
@@ -13568,7 +13568,7 @@ cdef class MulticastObjectProp_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MulticastObjectProp_v1 instance wrapping the given pointer.
+        r"""Create an MulticastObjectProp_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13610,7 +13610,7 @@ cdef _get_graph_exec_update_result_info_v1_dtype_offsets():
 graph_exec_update_result_info_v1_dtype = _get_graph_exec_update_result_info_v1_dtype_offsets()
 
 cdef class GraphExecUpdateResultInfo_v1:
-    """Empty-initialize an instance of `CUgraphExecUpdateResultInfo_v1`.
+    r"""Empty-initialize an instance of `CUgraphExecUpdateResultInfo_v1`.
 
 
     .. seealso:: `CUgraphExecUpdateResultInfo_v1`
@@ -13631,7 +13631,7 @@ cdef class GraphExecUpdateResultInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13675,7 +13675,7 @@ cdef class GraphExecUpdateResultInfo_v1:
 
     @property
     def result(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].result)
 
     @result.setter
@@ -13686,7 +13686,7 @@ cdef class GraphExecUpdateResultInfo_v1:
 
     @property
     def error_node(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].errorNode)
 
     @error_node.setter
@@ -13697,7 +13697,7 @@ cdef class GraphExecUpdateResultInfo_v1:
 
     @property
     def error_from_node(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].errorFromNode)
 
     @error_from_node.setter
@@ -13708,12 +13708,12 @@ cdef class GraphExecUpdateResultInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GraphExecUpdateResultInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an GraphExecUpdateResultInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUgraphExecUpdateResultInfo_v1), GraphExecUpdateResultInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an GraphExecUpdateResultInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an GraphExecUpdateResultInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `graph_exec_update_result_info_v1_dtype` holding the data.
@@ -13722,7 +13722,7 @@ cdef class GraphExecUpdateResultInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GraphExecUpdateResultInfo_v1 instance wrapping the given pointer.
+        r"""Create an GraphExecUpdateResultInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13762,7 +13762,7 @@ cdef _get_mem_pool_ptr_export_data_v1_dtype_offsets():
 mem_pool_ptr_export_data_v1_dtype = _get_mem_pool_ptr_export_data_v1_dtype_offsets()
 
 cdef class MemPoolPtrExportData_v1:
-    """Empty-initialize an instance of `CUmemPoolPtrExportData_v1`.
+    r"""Empty-initialize an instance of `CUmemPoolPtrExportData_v1`.
 
 
     .. seealso:: `CUmemPoolPtrExportData_v1`
@@ -13783,7 +13783,7 @@ cdef class MemPoolPtrExportData_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13827,12 +13827,12 @@ cdef class MemPoolPtrExportData_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemPoolPtrExportData_v1 instance with the memory from the given buffer."""
+        r"""Create an MemPoolPtrExportData_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUmemPoolPtrExportData_v1), MemPoolPtrExportData_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemPoolPtrExportData_v1 instance wrapping the given NumPy array.
+        r"""Create an MemPoolPtrExportData_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_pool_ptr_export_data_v1_dtype` holding the data.
@@ -13841,7 +13841,7 @@ cdef class MemPoolPtrExportData_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemPoolPtrExportData_v1 instance wrapping the given pointer.
+        r"""Create an MemPoolPtrExportData_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13883,7 +13883,7 @@ cdef _get_offset3d_v1_dtype_offsets():
 offset3d_v1_dtype = _get_offset3d_v1_dtype_offsets()
 
 cdef class Offset3D_v1:
-    """Empty-initialize an instance of `CUoffset3D_v1`.
+    r"""Empty-initialize an instance of `CUoffset3D_v1`.
 
 
     .. seealso:: `CUoffset3D_v1`
@@ -13904,7 +13904,7 @@ cdef class Offset3D_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13948,7 +13948,7 @@ cdef class Offset3D_v1:
 
     @property
     def x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].x
 
     @x.setter
@@ -13959,7 +13959,7 @@ cdef class Offset3D_v1:
 
     @property
     def y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].y
 
     @y.setter
@@ -13970,7 +13970,7 @@ cdef class Offset3D_v1:
 
     @property
     def z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].z
 
     @z.setter
@@ -13981,12 +13981,12 @@ cdef class Offset3D_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Offset3D_v1 instance with the memory from the given buffer."""
+        r"""Create an Offset3D_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUoffset3D_v1), Offset3D_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an Offset3D_v1 instance wrapping the given NumPy array.
+        r"""Create an Offset3D_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `offset3d_v1_dtype` holding the data.
@@ -13995,7 +13995,7 @@ cdef class Offset3D_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Offset3D_v1 instance wrapping the given pointer.
+        r"""Create an Offset3D_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14037,7 +14037,7 @@ cdef _get_extent3d_v1_dtype_offsets():
 extent3d_v1_dtype = _get_extent3d_v1_dtype_offsets()
 
 cdef class Extent3D_v1:
-    """Empty-initialize an instance of `CUextent3D_v1`.
+    r"""Empty-initialize an instance of `CUextent3D_v1`.
 
 
     .. seealso:: `CUextent3D_v1`
@@ -14058,7 +14058,7 @@ cdef class Extent3D_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14102,7 +14102,7 @@ cdef class Extent3D_v1:
 
     @property
     def width(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].width
 
     @width.setter
@@ -14113,7 +14113,7 @@ cdef class Extent3D_v1:
 
     @property
     def height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].height
 
     @height.setter
@@ -14124,7 +14124,7 @@ cdef class Extent3D_v1:
 
     @property
     def depth(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].depth
 
     @depth.setter
@@ -14135,12 +14135,12 @@ cdef class Extent3D_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Extent3D_v1 instance with the memory from the given buffer."""
+        r"""Create an Extent3D_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUextent3D_v1), Extent3D_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an Extent3D_v1 instance wrapping the given NumPy array.
+        r"""Create an Extent3D_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `extent3d_v1_dtype` holding the data.
@@ -14149,7 +14149,7 @@ cdef class Extent3D_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Extent3D_v1 instance wrapping the given pointer.
+        r"""Create an Extent3D_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14189,7 +14189,7 @@ cdef _get_mem_free_node_params_dtype_offsets():
 mem_free_node_params_dtype = _get_mem_free_node_params_dtype_offsets()
 
 cdef class MemFreeNodeParams:
-    """Empty-initialize an instance of `CUDA_MEM_FREE_NODE_PARAMS`.
+    r"""Empty-initialize an instance of `CUDA_MEM_FREE_NODE_PARAMS`.
 
 
     .. seealso:: `CUDA_MEM_FREE_NODE_PARAMS`
@@ -14220,7 +14220,7 @@ cdef class MemFreeNodeParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14262,7 +14262,7 @@ cdef class MemFreeNodeParams:
 
     @property
     def dptr(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].dptr)
 
     @dptr.setter
@@ -14273,12 +14273,12 @@ cdef class MemFreeNodeParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemFreeNodeParams instance with the memory from the given buffer."""
+        r"""Create an MemFreeNodeParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEM_FREE_NODE_PARAMS), MemFreeNodeParams)
 
     @staticmethod
     def from_data(data):
-        """Create an MemFreeNodeParams instance wrapping the given NumPy array.
+        r"""Create an MemFreeNodeParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_free_node_params_dtype` holding the data.
@@ -14287,7 +14287,7 @@ cdef class MemFreeNodeParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemFreeNodeParams instance wrapping the given pointer.
+        r"""Create an MemFreeNodeParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14332,7 +14332,7 @@ cdef _get_child_graph_node_params_dtype_offsets():
 child_graph_node_params_dtype = _get_child_graph_node_params_dtype_offsets()
 
 cdef class ChildGraphNodeParams:
-    """Empty-initialize an instance of `CUDA_CHILD_GRAPH_NODE_PARAMS`.
+    r"""Empty-initialize an instance of `CUDA_CHILD_GRAPH_NODE_PARAMS`.
 
 
     .. seealso:: `CUDA_CHILD_GRAPH_NODE_PARAMS`
@@ -14363,7 +14363,7 @@ cdef class ChildGraphNodeParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14405,7 +14405,7 @@ cdef class ChildGraphNodeParams:
 
     @property
     def graph(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].graph)
 
     @graph.setter
@@ -14416,7 +14416,7 @@ cdef class ChildGraphNodeParams:
 
     @property
     def ownership(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].ownership)
 
     @ownership.setter
@@ -14427,12 +14427,12 @@ cdef class ChildGraphNodeParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ChildGraphNodeParams instance with the memory from the given buffer."""
+        r"""Create an ChildGraphNodeParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_CHILD_GRAPH_NODE_PARAMS), ChildGraphNodeParams)
 
     @staticmethod
     def from_data(data):
-        """Create an ChildGraphNodeParams instance wrapping the given NumPy array.
+        r"""Create an ChildGraphNodeParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `child_graph_node_params_dtype` holding the data.
@@ -14441,7 +14441,7 @@ cdef class ChildGraphNodeParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ChildGraphNodeParams instance wrapping the given pointer.
+        r"""Create an ChildGraphNodeParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14485,7 +14485,7 @@ cdef _get_event_wait_node_params_dtype_offsets():
 event_wait_node_params_dtype = _get_event_wait_node_params_dtype_offsets()
 
 cdef class EventWaitNodeParams:
-    """Empty-initialize an instance of `CUDA_EVENT_WAIT_NODE_PARAMS`.
+    r"""Empty-initialize an instance of `CUDA_EVENT_WAIT_NODE_PARAMS`.
 
 
     .. seealso:: `CUDA_EVENT_WAIT_NODE_PARAMS`
@@ -14516,7 +14516,7 @@ cdef class EventWaitNodeParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14558,7 +14558,7 @@ cdef class EventWaitNodeParams:
 
     @property
     def event(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].event)
 
     @event.setter
@@ -14569,12 +14569,12 @@ cdef class EventWaitNodeParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EventWaitNodeParams instance with the memory from the given buffer."""
+        r"""Create an EventWaitNodeParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EVENT_WAIT_NODE_PARAMS), EventWaitNodeParams)
 
     @staticmethod
     def from_data(data):
-        """Create an EventWaitNodeParams instance wrapping the given NumPy array.
+        r"""Create an EventWaitNodeParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `event_wait_node_params_dtype` holding the data.
@@ -14583,7 +14583,7 @@ cdef class EventWaitNodeParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EventWaitNodeParams instance wrapping the given pointer.
+        r"""Create an EventWaitNodeParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14629,7 +14629,7 @@ cdef _get_checkpoint_lock_args_dtype_offsets():
 checkpoint_lock_args_dtype = _get_checkpoint_lock_args_dtype_offsets()
 
 cdef class CheckpointLockArgs:
-    """Empty-initialize an instance of `CUcheckpointLockArgs`.
+    r"""Empty-initialize an instance of `CUcheckpointLockArgs`.
 
 
     .. seealso:: `CUcheckpointLockArgs`
@@ -14650,7 +14650,7 @@ cdef class CheckpointLockArgs:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14694,7 +14694,7 @@ cdef class CheckpointLockArgs:
 
     @property
     def timeout_ms(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].timeoutMs
 
     @timeout_ms.setter
@@ -14705,12 +14705,12 @@ cdef class CheckpointLockArgs:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CheckpointLockArgs instance with the memory from the given buffer."""
+        r"""Create an CheckpointLockArgs instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUcheckpointLockArgs), CheckpointLockArgs)
 
     @staticmethod
     def from_data(data):
-        """Create an CheckpointLockArgs instance wrapping the given NumPy array.
+        r"""Create an CheckpointLockArgs instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `checkpoint_lock_args_dtype` holding the data.
@@ -14719,7 +14719,7 @@ cdef class CheckpointLockArgs:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CheckpointLockArgs instance wrapping the given pointer.
+        r"""Create an CheckpointLockArgs instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14759,7 +14759,7 @@ cdef _get_checkpoint_unlock_args_dtype_offsets():
 checkpoint_unlock_args_dtype = _get_checkpoint_unlock_args_dtype_offsets()
 
 cdef class CheckpointUnlockArgs:
-    """Empty-initialize an instance of `CUcheckpointUnlockArgs`.
+    r"""Empty-initialize an instance of `CUcheckpointUnlockArgs`.
 
 
     .. seealso:: `CUcheckpointUnlockArgs`
@@ -14780,7 +14780,7 @@ cdef class CheckpointUnlockArgs:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14824,12 +14824,12 @@ cdef class CheckpointUnlockArgs:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CheckpointUnlockArgs instance with the memory from the given buffer."""
+        r"""Create an CheckpointUnlockArgs instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUcheckpointUnlockArgs), CheckpointUnlockArgs)
 
     @staticmethod
     def from_data(data):
-        """Create an CheckpointUnlockArgs instance wrapping the given NumPy array.
+        r"""Create an CheckpointUnlockArgs instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `checkpoint_unlock_args_dtype` holding the data.
@@ -14838,7 +14838,7 @@ cdef class CheckpointUnlockArgs:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CheckpointUnlockArgs instance wrapping the given pointer.
+        r"""Create an CheckpointUnlockArgs instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14885,7 +14885,7 @@ mem_decompress_params_dtype = _get_mem_decompress_params_dtype_offsets()
 cdef object mem_decompress_params_dtype_record = _numpy.dtype((_numpy.record, mem_decompress_params_dtype))
 
 cdef class MemDecompressParams:
-    """Empty-initialize an array of `CUmemDecompressParams`.
+    r"""Empty-initialize an array of `CUmemDecompressParams`.
     The resulting object is of length `size` and of dtype `mem_decompress_params_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -14911,7 +14911,7 @@ cdef class MemDecompressParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -14941,7 +14941,7 @@ cdef class MemDecompressParams:
 
     @property
     def src_num_bytes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["src_num_bytes"][0])
         return self._data["src_num_bytes"]
@@ -14954,7 +14954,7 @@ cdef class MemDecompressParams:
 
     @property
     def dst_num_bytes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["dst_num_bytes"][0])
         return self._data["dst_num_bytes"]
@@ -14967,7 +14967,7 @@ cdef class MemDecompressParams:
 
     @property
     def dst_act_bytes(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["dst_act_bytes"][0])
         return self._data["dst_act_bytes"]
@@ -14980,7 +14980,7 @@ cdef class MemDecompressParams:
 
     @property
     def src(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["src"][0])
         return self._data["src"]
@@ -14993,7 +14993,7 @@ cdef class MemDecompressParams:
 
     @property
     def dst(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["dst"][0])
         return self._data["dst"]
@@ -15006,7 +15006,7 @@ cdef class MemDecompressParams:
 
     @property
     def algo(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["algo"][0])
         return self._data["algo"]
@@ -15047,12 +15047,12 @@ cdef class MemDecompressParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemDecompressParams instance with the memory from the given buffer."""
+        r"""Create an MemDecompressParams instance with the memory from the given buffer."""
         return MemDecompressParams.from_data(_numpy.frombuffer(buffer, dtype=mem_decompress_params_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an MemDecompressParams instance wrapping the given NumPy array.
+        r"""Create an MemDecompressParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `mem_decompress_params_dtype` holding the data.
@@ -15069,7 +15069,7 @@ cdef class MemDecompressParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an MemDecompressParams instance wrapping the given pointer.
+        r"""Create an MemDecompressParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15111,7 +15111,7 @@ cdef _get_dev_sm_resource_dtype_offsets():
 dev_sm_resource_dtype = _get_dev_sm_resource_dtype_offsets()
 
 cdef class DevSmResource:
-    """Empty-initialize an instance of `CUdevSmResource`.
+    r"""Empty-initialize an instance of `CUdevSmResource`.
 
 
     .. seealso:: `CUdevSmResource`
@@ -15142,7 +15142,7 @@ cdef class DevSmResource:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -15184,7 +15184,7 @@ cdef class DevSmResource:
 
     @property
     def sm_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].smCount
 
     @sm_count.setter
@@ -15195,7 +15195,7 @@ cdef class DevSmResource:
 
     @property
     def min_sm_partition_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].minSmPartitionSize
 
     @min_sm_partition_size.setter
@@ -15206,7 +15206,7 @@ cdef class DevSmResource:
 
     @property
     def sm_coscheduled_alignment(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].smCoscheduledAlignment
 
     @sm_coscheduled_alignment.setter
@@ -15217,7 +15217,7 @@ cdef class DevSmResource:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -15228,7 +15228,7 @@ cdef class DevSmResource:
 
     @property
     def locality_domain_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].localityDomainId
 
     @locality_domain_id.setter
@@ -15239,12 +15239,12 @@ cdef class DevSmResource:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DevSmResource instance with the memory from the given buffer."""
+        r"""Create an DevSmResource instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUdevSmResource), DevSmResource)
 
     @staticmethod
     def from_data(data):
-        """Create an DevSmResource instance wrapping the given NumPy array.
+        r"""Create an DevSmResource instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `dev_sm_resource_dtype` holding the data.
@@ -15253,7 +15253,7 @@ cdef class DevSmResource:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an DevSmResource instance wrapping the given pointer.
+        r"""Create an DevSmResource instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15299,7 +15299,7 @@ cdef _get_dev_workqueue_config_resource_dtype_offsets():
 dev_workqueue_config_resource_dtype = _get_dev_workqueue_config_resource_dtype_offsets()
 
 cdef class DevWorkqueueConfigResource:
-    """Empty-initialize an instance of `CUdevWorkqueueConfigResource`.
+    r"""Empty-initialize an instance of `CUdevWorkqueueConfigResource`.
 
 
     .. seealso:: `CUdevWorkqueueConfigResource`
@@ -15330,7 +15330,7 @@ cdef class DevWorkqueueConfigResource:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -15372,7 +15372,7 @@ cdef class DevWorkqueueConfigResource:
 
     @property
     def device_(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].device)
 
     @device_.setter
@@ -15383,7 +15383,7 @@ cdef class DevWorkqueueConfigResource:
 
     @property
     def wq_concurrency_limit(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].wqConcurrencyLimit
 
     @wq_concurrency_limit.setter
@@ -15394,7 +15394,7 @@ cdef class DevWorkqueueConfigResource:
 
     @property
     def sharing_scope(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].sharingScope)
 
     @sharing_scope.setter
@@ -15405,12 +15405,12 @@ cdef class DevWorkqueueConfigResource:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DevWorkqueueConfigResource instance with the memory from the given buffer."""
+        r"""Create an DevWorkqueueConfigResource instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUdevWorkqueueConfigResource), DevWorkqueueConfigResource)
 
     @staticmethod
     def from_data(data):
-        """Create an DevWorkqueueConfigResource instance wrapping the given NumPy array.
+        r"""Create an DevWorkqueueConfigResource instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `dev_workqueue_config_resource_dtype` holding the data.
@@ -15419,7 +15419,7 @@ cdef class DevWorkqueueConfigResource:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an DevWorkqueueConfigResource instance wrapping the given pointer.
+        r"""Create an DevWorkqueueConfigResource instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15463,7 +15463,7 @@ cdef _get_dev_workqueue_resource_dtype_offsets():
 dev_workqueue_resource_dtype = _get_dev_workqueue_resource_dtype_offsets()
 
 cdef class DevWorkqueueResource:
-    """Empty-initialize an instance of `CUdevWorkqueueResource`.
+    r"""Empty-initialize an instance of `CUdevWorkqueueResource`.
 
 
     .. seealso:: `CUdevWorkqueueResource`
@@ -15494,7 +15494,7 @@ cdef class DevWorkqueueResource:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -15536,12 +15536,12 @@ cdef class DevWorkqueueResource:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DevWorkqueueResource instance with the memory from the given buffer."""
+        r"""Create an DevWorkqueueResource instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUdevWorkqueueResource), DevWorkqueueResource)
 
     @staticmethod
     def from_data(data):
-        """Create an DevWorkqueueResource instance wrapping the given NumPy array.
+        r"""Create an DevWorkqueueResource instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `dev_workqueue_resource_dtype` holding the data.
@@ -15550,7 +15550,7 @@ cdef class DevWorkqueueResource:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an DevWorkqueueResource instance wrapping the given pointer.
+        r"""Create an DevWorkqueueResource instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15600,7 +15600,7 @@ dev_sm_resource_group_params_dtype = _get_dev_sm_resource_group_params_dtype_off
 cdef object dev_sm_resource_group_params_dtype_record = _numpy.dtype((_numpy.record, dev_sm_resource_group_params_dtype))
 
 cdef class DevSmResourceGroupParams:
-    """Empty-initialize an array of `CU_DEV_SM_RESOURCE_GROUP_PARAMS`.
+    r"""Empty-initialize an array of `CU_DEV_SM_RESOURCE_GROUP_PARAMS`.
     The resulting object is of length `size` and of dtype `dev_sm_resource_group_params_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -15626,7 +15626,7 @@ cdef class DevSmResourceGroupParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -15656,7 +15656,7 @@ cdef class DevSmResourceGroupParams:
 
     @property
     def sm_count(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["sm_count"][0])
         return self._data["sm_count"]
@@ -15669,7 +15669,7 @@ cdef class DevSmResourceGroupParams:
 
     @property
     def coscheduled_sm_count(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["coscheduled_sm_count"][0])
         return self._data["coscheduled_sm_count"]
@@ -15682,7 +15682,7 @@ cdef class DevSmResourceGroupParams:
 
     @property
     def preferred_coscheduled_sm_count(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["preferred_coscheduled_sm_count"][0])
         return self._data["preferred_coscheduled_sm_count"]
@@ -15695,7 +15695,7 @@ cdef class DevSmResourceGroupParams:
 
     @property
     def flags_(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["flags_"][0])
         return self._data["flags_"]
@@ -15708,7 +15708,7 @@ cdef class DevSmResourceGroupParams:
 
     @property
     def locality_domain_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["locality_domain_id"][0])
         return self._data["locality_domain_id"]
@@ -15749,12 +15749,12 @@ cdef class DevSmResourceGroupParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DevSmResourceGroupParams instance with the memory from the given buffer."""
+        r"""Create an DevSmResourceGroupParams instance with the memory from the given buffer."""
         return DevSmResourceGroupParams.from_data(_numpy.frombuffer(buffer, dtype=dev_sm_resource_group_params_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an DevSmResourceGroupParams instance wrapping the given NumPy array.
+        r"""Create an DevSmResourceGroupParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `dev_sm_resource_group_params_dtype` holding the data.
@@ -15771,7 +15771,7 @@ cdef class DevSmResourceGroupParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an DevSmResourceGroupParams instance wrapping the given pointer.
+        r"""Create an DevSmResourceGroupParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15810,7 +15810,7 @@ cdef _get_stream_cig_param_dtype_offsets():
 stream_cig_param_dtype = _get_stream_cig_param_dtype_offsets()
 
 cdef class StreamCigParam:
-    """Empty-initialize an instance of `CUstreamCigParam`.
+    r"""Empty-initialize an instance of `CUstreamCigParam`.
 
 
     .. seealso:: `CUstreamCigParam`
@@ -15831,7 +15831,7 @@ cdef class StreamCigParam:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -15875,7 +15875,7 @@ cdef class StreamCigParam:
 
     @property
     def stream_shared_data_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].streamSharedDataType)
 
     @stream_shared_data_type.setter
@@ -15886,7 +15886,7 @@ cdef class StreamCigParam:
 
     @property
     def stream_shared_data(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].streamSharedData)
 
     @stream_shared_data.setter
@@ -15897,12 +15897,12 @@ cdef class StreamCigParam:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StreamCigParam instance with the memory from the given buffer."""
+        r"""Create an StreamCigParam instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUstreamCigParam), StreamCigParam)
 
     @staticmethod
     def from_data(data):
-        """Create an StreamCigParam instance wrapping the given NumPy array.
+        r"""Create an StreamCigParam instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stream_cig_param_dtype` holding the data.
@@ -15911,7 +15911,7 @@ cdef class StreamCigParam:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StreamCigParam instance wrapping the given pointer.
+        r"""Create an StreamCigParam instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15951,7 +15951,7 @@ cdef _get_logical_endpoint_fabric_handle_dtype_offsets():
 logical_endpoint_fabric_handle_dtype = _get_logical_endpoint_fabric_handle_dtype_offsets()
 
 cdef class LogicalEndpointFabricHandle:
-    """Empty-initialize an instance of `CUlogicalEndpointFabricHandle`.
+    r"""Empty-initialize an instance of `CUlogicalEndpointFabricHandle`.
 
 
     .. seealso:: `CUlogicalEndpointFabricHandle`
@@ -15972,7 +15972,7 @@ cdef class LogicalEndpointFabricHandle:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16016,7 +16016,7 @@ cdef class LogicalEndpointFabricHandle:
 
     @property
     def data_(self):
-        """~_numpy.uint8: (array of length 64)."""
+        r"""~_numpy.uint8: (array of length 64)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(64,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].data))
         return _numpy.asarray(arr)
@@ -16033,12 +16033,12 @@ cdef class LogicalEndpointFabricHandle:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LogicalEndpointFabricHandle instance with the memory from the given buffer."""
+        r"""Create an LogicalEndpointFabricHandle instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUlogicalEndpointFabricHandle), LogicalEndpointFabricHandle)
 
     @staticmethod
     def from_data(data):
-        """Create an LogicalEndpointFabricHandle instance wrapping the given NumPy array.
+        r"""Create an LogicalEndpointFabricHandle instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `logical_endpoint_fabric_handle_dtype` holding the data.
@@ -16047,7 +16047,7 @@ cdef class LogicalEndpointFabricHandle:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an LogicalEndpointFabricHandle instance wrapping the given pointer.
+        r"""Create an LogicalEndpointFabricHandle instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16087,7 +16087,7 @@ cdef _get__py_anon_pod47_dtype_offsets():
 _py_anon_pod47_dtype = _get__py_anon_pod47_dtype_offsets()
 
 cdef class _py_anon_pod47:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod47`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod47`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod47`
@@ -16118,7 +16118,7 @@ cdef class _py_anon_pod47:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16160,7 +16160,7 @@ cdef class _py_anon_pod47:
 
     @property
     def device_(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].device)
 
     @device_.setter
@@ -16171,12 +16171,12 @@ cdef class _py_anon_pod47:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod47 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod47 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod47), _py_anon_pod47)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod47 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod47 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod47_dtype` holding the data.
@@ -16185,7 +16185,7 @@ cdef class _py_anon_pod47:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod47 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod47 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16229,7 +16229,7 @@ cdef _get__py_anon_pod48_dtype_offsets():
 _py_anon_pod48_dtype = _get__py_anon_pod48_dtype_offsets()
 
 cdef class _py_anon_pod48:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod48`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod48`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod48`
@@ -16260,7 +16260,7 @@ cdef class _py_anon_pod48:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16302,7 +16302,7 @@ cdef class _py_anon_pod48:
 
     @property
     def num_devices(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numDevices
 
     @num_devices.setter
@@ -16313,12 +16313,12 @@ cdef class _py_anon_pod48:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod48 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod48 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod48), _py_anon_pod48)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod48 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod48 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod48_dtype` holding the data.
@@ -16327,7 +16327,7 @@ cdef class _py_anon_pod48:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod48 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod48 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16373,7 +16373,7 @@ clique_info_dtype = _get_clique_info_dtype_offsets()
 cdef object clique_info_dtype_record = _numpy.dtype((_numpy.record, clique_info_dtype))
 
 cdef class CliqueInfo:
-    """Empty-initialize an array of `CUcliqueInfo`.
+    r"""Empty-initialize an array of `CUcliqueInfo`.
     The resulting object is of length `size` and of dtype `clique_info_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -16399,7 +16399,7 @@ cdef class CliqueInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -16429,7 +16429,7 @@ cdef class CliqueInfo:
 
     @property
     def type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["type"][0])
         return self._data["type"]
@@ -16442,7 +16442,7 @@ cdef class CliqueInfo:
 
     @property
     def id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["id"][0])
         return self._data["id"]
@@ -16483,12 +16483,12 @@ cdef class CliqueInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CliqueInfo instance with the memory from the given buffer."""
+        r"""Create an CliqueInfo instance with the memory from the given buffer."""
         return CliqueInfo.from_data(_numpy.frombuffer(buffer, dtype=clique_info_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an CliqueInfo instance wrapping the given NumPy array.
+        r"""Create an CliqueInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `clique_info_dtype` holding the data.
@@ -16505,7 +16505,7 @@ cdef class CliqueInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an CliqueInfo instance wrapping the given pointer.
+        r"""Create an CliqueInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16544,7 +16544,7 @@ cdef _get_checkpoint_gpu_pair_dtype_offsets():
 checkpoint_gpu_pair_dtype = _get_checkpoint_gpu_pair_dtype_offsets()
 
 cdef class CheckpointGpuPair:
-    """Empty-initialize an instance of `CUcheckpointGpuPair`.
+    r"""Empty-initialize an instance of `CUcheckpointGpuPair`.
 
 
     .. seealso:: `CUcheckpointGpuPair`
@@ -16565,7 +16565,7 @@ cdef class CheckpointGpuPair:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16609,7 +16609,7 @@ cdef class CheckpointGpuPair:
 
     @property
     def old_uuid(self):
-        """Uuid: """
+        r"""Uuid: """
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].oldUuid),
             readonly=self._readonly,
@@ -16625,7 +16625,7 @@ cdef class CheckpointGpuPair:
 
     @property
     def new_uuid(self):
-        """Uuid: """
+        r"""Uuid: """
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].newUuid),
             readonly=self._readonly,
@@ -16641,12 +16641,12 @@ cdef class CheckpointGpuPair:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CheckpointGpuPair instance with the memory from the given buffer."""
+        r"""Create an CheckpointGpuPair instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUcheckpointGpuPair), CheckpointGpuPair)
 
     @staticmethod
     def from_data(data):
-        """Create an CheckpointGpuPair instance wrapping the given NumPy array.
+        r"""Create an CheckpointGpuPair instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `checkpoint_gpu_pair_dtype` holding the data.
@@ -16655,7 +16655,7 @@ cdef class CheckpointGpuPair:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CheckpointGpuPair instance wrapping the given pointer.
+        r"""Create an CheckpointGpuPair instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16700,7 +16700,7 @@ cdef _get_stream_mem_op_wait_value_params_dtype_offsets():
 stream_mem_op_wait_value_params_dtype = _get_stream_mem_op_wait_value_params_dtype_offsets()
 
 cdef class StreamMemOpWaitValueParams:
-    """Empty-initialize an instance of `CUstreamMemOpWaitValueParams_st`.
+    r"""Empty-initialize an instance of `CUstreamMemOpWaitValueParams_st`.
 
 
     .. seealso:: `CUstreamMemOpWaitValueParams_st`
@@ -16731,7 +16731,7 @@ cdef class StreamMemOpWaitValueParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16773,7 +16773,7 @@ cdef class StreamMemOpWaitValueParams:
 
     @property
     def operation(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].operation)
 
     @operation.setter
@@ -16784,7 +16784,7 @@ cdef class StreamMemOpWaitValueParams:
 
     @property
     def address(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].address)
 
     @address.setter
@@ -16795,7 +16795,7 @@ cdef class StreamMemOpWaitValueParams:
 
     @property
     def value(self):
-        """int: """
+        r"""int: """
         return <uint32_t>(self._ptr[0].value)
 
     @value.setter
@@ -16806,7 +16806,7 @@ cdef class StreamMemOpWaitValueParams:
 
     @property
     def value64(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].value64)
 
     @value64.setter
@@ -16817,7 +16817,7 @@ cdef class StreamMemOpWaitValueParams:
 
     @property
     def flags_(self):
-        """int: See CUstreamWaitValue_flags."""
+        r"""int: See CUstreamWaitValue_flags."""
         return self._ptr[0].flags
 
     @flags_.setter
@@ -16828,7 +16828,7 @@ cdef class StreamMemOpWaitValueParams:
 
     @property
     def alias(self):
-        """int: For driver internal use. Initial value is unimportant."""
+        r"""int: For driver internal use. Initial value is unimportant."""
         return <uint64_t>(self._ptr[0].alias)
 
     @alias.setter
@@ -16839,12 +16839,12 @@ cdef class StreamMemOpWaitValueParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StreamMemOpWaitValueParams instance with the memory from the given buffer."""
+        r"""Create an StreamMemOpWaitValueParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUstreamMemOpWaitValueParams_st), StreamMemOpWaitValueParams)
 
     @staticmethod
     def from_data(data):
-        """Create an StreamMemOpWaitValueParams instance wrapping the given NumPy array.
+        r"""Create an StreamMemOpWaitValueParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stream_mem_op_wait_value_params_dtype` holding the data.
@@ -16853,7 +16853,7 @@ cdef class StreamMemOpWaitValueParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StreamMemOpWaitValueParams instance wrapping the given pointer.
+        r"""Create an StreamMemOpWaitValueParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16902,7 +16902,7 @@ cdef _get_stream_mem_op_write_value_params_dtype_offsets():
 stream_mem_op_write_value_params_dtype = _get_stream_mem_op_write_value_params_dtype_offsets()
 
 cdef class StreamMemOpWriteValueParams:
-    """Empty-initialize an instance of `CUstreamMemOpWriteValueParams_st`.
+    r"""Empty-initialize an instance of `CUstreamMemOpWriteValueParams_st`.
 
 
     .. seealso:: `CUstreamMemOpWriteValueParams_st`
@@ -16933,7 +16933,7 @@ cdef class StreamMemOpWriteValueParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16975,7 +16975,7 @@ cdef class StreamMemOpWriteValueParams:
 
     @property
     def operation(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].operation)
 
     @operation.setter
@@ -16986,7 +16986,7 @@ cdef class StreamMemOpWriteValueParams:
 
     @property
     def address(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].address)
 
     @address.setter
@@ -16997,7 +16997,7 @@ cdef class StreamMemOpWriteValueParams:
 
     @property
     def value(self):
-        """int: """
+        r"""int: """
         return <uint32_t>(self._ptr[0].value)
 
     @value.setter
@@ -17008,7 +17008,7 @@ cdef class StreamMemOpWriteValueParams:
 
     @property
     def value64(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].value64)
 
     @value64.setter
@@ -17019,7 +17019,7 @@ cdef class StreamMemOpWriteValueParams:
 
     @property
     def flags_(self):
-        """int: See CUstreamWriteValue_flags."""
+        r"""int: See CUstreamWriteValue_flags."""
         return self._ptr[0].flags
 
     @flags_.setter
@@ -17030,7 +17030,7 @@ cdef class StreamMemOpWriteValueParams:
 
     @property
     def alias(self):
-        """int: For driver internal use. Initial value is unimportant."""
+        r"""int: For driver internal use. Initial value is unimportant."""
         return <uint64_t>(self._ptr[0].alias)
 
     @alias.setter
@@ -17041,12 +17041,12 @@ cdef class StreamMemOpWriteValueParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StreamMemOpWriteValueParams instance with the memory from the given buffer."""
+        r"""Create an StreamMemOpWriteValueParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUstreamMemOpWriteValueParams_st), StreamMemOpWriteValueParams)
 
     @staticmethod
     def from_data(data):
-        """Create an StreamMemOpWriteValueParams instance wrapping the given NumPy array.
+        r"""Create an StreamMemOpWriteValueParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stream_mem_op_write_value_params_dtype` holding the data.
@@ -17055,7 +17055,7 @@ cdef class StreamMemOpWriteValueParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StreamMemOpWriteValueParams instance wrapping the given pointer.
+        r"""Create an StreamMemOpWriteValueParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17099,7 +17099,7 @@ cdef _get__py_anon_pod2_dtype_offsets():
 _py_anon_pod2_dtype = _get__py_anon_pod2_dtype_offsets()
 
 cdef class _py_anon_pod2:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod2`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod2`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod2`
@@ -17130,7 +17130,7 @@ cdef class _py_anon_pod2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -17172,7 +17172,7 @@ cdef class _py_anon_pod2:
 
     @property
     def over_budget(self):
-        """_py_anon_pod3: """
+        r"""_py_anon_pod3: """
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].overBudget),
             readonly=self._readonly,
@@ -17188,12 +17188,12 @@ cdef class _py_anon_pod2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod2 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod2), _py_anon_pod2)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod2 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod2_dtype` holding the data.
@@ -17202,7 +17202,7 @@ cdef class _py_anon_pod2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod2 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17250,7 +17250,7 @@ cdef _get_host_node_params_v2_dtype_offsets():
 host_node_params_v2_dtype = _get_host_node_params_v2_dtype_offsets()
 
 cdef class HostNodeParams_v2:
-    """Empty-initialize an instance of `CUDA_HOST_NODE_PARAMS_v2`.
+    r"""Empty-initialize an instance of `CUDA_HOST_NODE_PARAMS_v2`.
 
 
     .. seealso:: `CUDA_HOST_NODE_PARAMS_v2`
@@ -17281,7 +17281,7 @@ cdef class HostNodeParams_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -17323,7 +17323,7 @@ cdef class HostNodeParams_v2:
 
     @property
     def fn(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].fn)
 
     @fn.setter
@@ -17334,7 +17334,7 @@ cdef class HostNodeParams_v2:
 
     @property
     def user_data(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].userData)
 
     @user_data.setter
@@ -17345,7 +17345,7 @@ cdef class HostNodeParams_v2:
 
     @property
     def sync_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].syncMode
 
     @sync_mode.setter
@@ -17356,7 +17356,7 @@ cdef class HostNodeParams_v2:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -17367,7 +17367,7 @@ cdef class HostNodeParams_v2:
 
     @property
     def g_ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].gCtx)
 
     @g_ctx.setter
@@ -17378,12 +17378,12 @@ cdef class HostNodeParams_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an HostNodeParams_v2 instance with the memory from the given buffer."""
+        r"""Create an HostNodeParams_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_HOST_NODE_PARAMS_v2), HostNodeParams_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an HostNodeParams_v2 instance wrapping the given NumPy array.
+        r"""Create an HostNodeParams_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `host_node_params_v2_dtype` holding the data.
@@ -17392,7 +17392,7 @@ cdef class HostNodeParams_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an HostNodeParams_v2 instance wrapping the given pointer.
+        r"""Create an HostNodeParams_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17453,7 +17453,7 @@ cdef _get_launch_attribute_value_dtype_offsets():
 launch_attribute_value_dtype = _get_launch_attribute_value_dtype_offsets()
 
 cdef class LaunchAttributeValue:
-    """Empty-initialize an instance of `CUlaunchAttributeValue`.
+    r"""Empty-initialize an instance of `CUlaunchAttributeValue`.
 
 
     .. seealso:: `CUlaunchAttributeValue`
@@ -17484,7 +17484,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -17526,7 +17526,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def access_policy_window(self):
-        """AccessPolicyWindow_v1: """
+        r"""AccessPolicyWindow_v1: """
         return AccessPolicyWindow_v1.from_ptr(
             <intptr_t>&(self._ptr[0].accessPolicyWindow),
             readonly=self._readonly,
@@ -17542,7 +17542,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def cluster_dim(self):
-        """_py_anon_pod5: """
+        r"""_py_anon_pod5: """
         return _py_anon_pod5.from_ptr(
             <intptr_t>&(self._ptr[0].clusterDim),
             readonly=self._readonly,
@@ -17558,7 +17558,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def programmatic_event(self):
-        """_py_anon_pod6: """
+        r"""_py_anon_pod6: """
         return _py_anon_pod6.from_ptr(
             <intptr_t>&(self._ptr[0].programmaticEvent),
             readonly=self._readonly,
@@ -17574,7 +17574,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def launch_completion_event(self):
-        """_py_anon_pod7: """
+        r"""_py_anon_pod7: """
         return _py_anon_pod7.from_ptr(
             <intptr_t>&(self._ptr[0].launchCompletionEvent),
             readonly=self._readonly,
@@ -17590,7 +17590,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def mem_sync_domain_map(self):
-        """LaunchMemSyncDomainMap: """
+        r"""LaunchMemSyncDomainMap: """
         return LaunchMemSyncDomainMap.from_ptr(
             <intptr_t>&(self._ptr[0].memSyncDomainMap),
             readonly=self._readonly,
@@ -17606,7 +17606,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def preferred_cluster_dim(self):
-        """_py_anon_pod8: """
+        r"""_py_anon_pod8: """
         return _py_anon_pod8.from_ptr(
             <intptr_t>&(self._ptr[0].preferredClusterDim),
             readonly=self._readonly,
@@ -17622,7 +17622,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def device_updatable_kernel_node(self):
-        """_py_anon_pod9: """
+        r"""_py_anon_pod9: """
         return _py_anon_pod9.from_ptr(
             <intptr_t>&(self._ptr[0].deviceUpdatableKernelNode),
             readonly=self._readonly,
@@ -17638,7 +17638,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def cooperative(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].cooperative
 
     @cooperative.setter
@@ -17649,7 +17649,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def sync_policy(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].syncPolicy)
 
     @sync_policy.setter
@@ -17660,7 +17660,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def cluster_scheduling_policy_preference(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].clusterSchedulingPolicyPreference)
 
     @cluster_scheduling_policy_preference.setter
@@ -17671,7 +17671,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def programmatic_stream_serialization_allowed(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].programmaticStreamSerializationAllowed
 
     @programmatic_stream_serialization_allowed.setter
@@ -17682,7 +17682,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def priority(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].priority
 
     @priority.setter
@@ -17693,7 +17693,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def mem_sync_domain(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].memSyncDomain)
 
     @mem_sync_domain.setter
@@ -17704,7 +17704,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def shared_mem_carveout(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedMemCarveout
 
     @shared_mem_carveout.setter
@@ -17715,7 +17715,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def nvlink_util_centric_scheduling(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].nvlinkUtilCentricScheduling
 
     @nvlink_util_centric_scheduling.setter
@@ -17726,7 +17726,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def portable_cluster_size_mode(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].portableClusterSizeMode)
 
     @portable_cluster_size_mode.setter
@@ -17737,7 +17737,7 @@ cdef class LaunchAttributeValue:
 
     @property
     def shared_memory_mode(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].sharedMemoryMode)
 
     @shared_memory_mode.setter
@@ -17748,12 +17748,12 @@ cdef class LaunchAttributeValue:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LaunchAttributeValue instance with the memory from the given buffer."""
+        r"""Create an LaunchAttributeValue instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUlaunchAttributeValue), LaunchAttributeValue)
 
     @staticmethod
     def from_data(data):
-        """Create an LaunchAttributeValue instance wrapping the given NumPy array.
+        r"""Create an LaunchAttributeValue instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `launch_attribute_value_dtype` holding the data.
@@ -17762,7 +17762,7 @@ cdef class LaunchAttributeValue:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an LaunchAttributeValue instance wrapping the given pointer.
+        r"""Create an LaunchAttributeValue instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17806,7 +17806,7 @@ cdef _get__py_anon_pod10_dtype_offsets():
 _py_anon_pod10_dtype = _get__py_anon_pod10_dtype_offsets()
 
 cdef class _py_anon_pod10:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod10`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod10`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod10`
@@ -17837,7 +17837,7 @@ cdef class _py_anon_pod10:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -17879,7 +17879,7 @@ cdef class _py_anon_pod10:
 
     @property
     def sm_count(self):
-        """ExecAffinitySmCount_v1: """
+        r"""ExecAffinitySmCount_v1: """
         return ExecAffinitySmCount_v1.from_ptr(
             <intptr_t>&(self._ptr[0].smCount),
             readonly=self._readonly,
@@ -17895,12 +17895,12 @@ cdef class _py_anon_pod10:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod10 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod10 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod10), _py_anon_pod10)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod10 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod10 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod10_dtype` holding the data.
@@ -17909,7 +17909,7 @@ cdef class _py_anon_pod10:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod10 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod10 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17956,7 +17956,7 @@ cdef _get_mem_cpy_node_params_dtype_offsets():
 mem_cpy_node_params_dtype = _get_mem_cpy_node_params_dtype_offsets()
 
 cdef class MemCpyNodeParams:
-    """Empty-initialize an instance of `CUDA_MEMCPY_NODE_PARAMS`.
+    r"""Empty-initialize an instance of `CUDA_MEMCPY_NODE_PARAMS`.
 
 
     .. seealso:: `CUDA_MEMCPY_NODE_PARAMS`
@@ -17987,7 +17987,7 @@ cdef class MemCpyNodeParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18029,7 +18029,7 @@ cdef class MemCpyNodeParams:
 
     @property
     def copy_params(self):
-        """MemCpy3d_v2: """
+        r"""MemCpy3d_v2: """
         return MemCpy3d_v2.from_ptr(
             <intptr_t>&(self._ptr[0].copyParams),
             readonly=self._readonly,
@@ -18045,7 +18045,7 @@ cdef class MemCpyNodeParams:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -18056,7 +18056,7 @@ cdef class MemCpyNodeParams:
 
     @property
     def copy_ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].copyCtx)
 
     @copy_ctx.setter
@@ -18067,12 +18067,12 @@ cdef class MemCpyNodeParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemCpyNodeParams instance with the memory from the given buffer."""
+        r"""Create an MemCpyNodeParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEMCPY_NODE_PARAMS), MemCpyNodeParams)
 
     @staticmethod
     def from_data(data):
-        """Create an MemCpyNodeParams instance wrapping the given NumPy array.
+        r"""Create an MemCpyNodeParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_cpy_node_params_dtype` holding the data.
@@ -18081,7 +18081,7 @@ cdef class MemCpyNodeParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemCpyNodeParams instance wrapping the given pointer.
+        r"""Create an MemCpyNodeParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18128,7 +18128,7 @@ cdef _get_external_memory_mipmapped_array_desc_v1_dtype_offsets():
 external_memory_mipmapped_array_desc_v1_dtype = _get_external_memory_mipmapped_array_desc_v1_dtype_offsets()
 
 cdef class ExternalMemoryMipmappedArrayDesc_v1:
-    """Empty-initialize an instance of `CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1`.
+    r"""Empty-initialize an instance of `CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1`.
 
 
     .. seealso:: `CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1`
@@ -18149,7 +18149,7 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18193,7 +18193,7 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
 
     @property
     def array_desc(self):
-        """Array3dDescriptor_v2: """
+        r"""Array3dDescriptor_v2: """
         return Array3dDescriptor_v2.from_ptr(
             <intptr_t>&(self._ptr[0].arrayDesc),
             readonly=self._readonly,
@@ -18209,7 +18209,7 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
 
     @property
     def offset(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].offset
 
     @offset.setter
@@ -18220,7 +18220,7 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
 
     @property
     def num_levels(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numLevels
 
     @num_levels.setter
@@ -18231,12 +18231,12 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExternalMemoryMipmappedArrayDesc_v1 instance with the memory from the given buffer."""
+        r"""Create an ExternalMemoryMipmappedArrayDesc_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1), ExternalMemoryMipmappedArrayDesc_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ExternalMemoryMipmappedArrayDesc_v1 instance wrapping the given NumPy array.
+        r"""Create an ExternalMemoryMipmappedArrayDesc_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `external_memory_mipmapped_array_desc_v1_dtype` holding the data.
@@ -18245,7 +18245,7 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExternalMemoryMipmappedArrayDesc_v1 instance wrapping the given pointer.
+        r"""Create an ExternalMemoryMipmappedArrayDesc_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18289,7 +18289,7 @@ cdef _get_array_sparse_properties_v1_dtype_offsets():
 array_sparse_properties_v1_dtype = _get_array_sparse_properties_v1_dtype_offsets()
 
 cdef class ArraySparseProperties_v1:
-    """Empty-initialize an instance of `CUDA_ARRAY_SPARSE_PROPERTIES_v1`.
+    r"""Empty-initialize an instance of `CUDA_ARRAY_SPARSE_PROPERTIES_v1`.
 
 
     .. seealso:: `CUDA_ARRAY_SPARSE_PROPERTIES_v1`
@@ -18310,7 +18310,7 @@ cdef class ArraySparseProperties_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18354,7 +18354,7 @@ cdef class ArraySparseProperties_v1:
 
     @property
     def tile_extent(self):
-        """_py_anon_pod11: """
+        r"""_py_anon_pod11: """
         return _py_anon_pod11.from_ptr(
             <intptr_t>&(self._ptr[0].tileExtent),
             readonly=self._readonly,
@@ -18370,7 +18370,7 @@ cdef class ArraySparseProperties_v1:
 
     @property
     def miptail_first_level(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].miptailFirstLevel
 
     @miptail_first_level.setter
@@ -18381,7 +18381,7 @@ cdef class ArraySparseProperties_v1:
 
     @property
     def miptail_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].miptailSize
 
     @miptail_size.setter
@@ -18392,7 +18392,7 @@ cdef class ArraySparseProperties_v1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -18403,12 +18403,12 @@ cdef class ArraySparseProperties_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ArraySparseProperties_v1 instance with the memory from the given buffer."""
+        r"""Create an ArraySparseProperties_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_ARRAY_SPARSE_PROPERTIES_v1), ArraySparseProperties_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ArraySparseProperties_v1 instance wrapping the given NumPy array.
+        r"""Create an ArraySparseProperties_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `array_sparse_properties_v1_dtype` holding the data.
@@ -18417,7 +18417,7 @@ cdef class ArraySparseProperties_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ArraySparseProperties_v1 instance wrapping the given pointer.
+        r"""Create an ArraySparseProperties_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18461,7 +18461,7 @@ cdef _get__py_anon_pod12_dtype_offsets():
 _py_anon_pod12_dtype = _get__py_anon_pod12_dtype_offsets()
 
 cdef class _py_anon_pod12:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod12`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod12`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod12`
@@ -18492,7 +18492,7 @@ cdef class _py_anon_pod12:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18534,7 +18534,7 @@ cdef class _py_anon_pod12:
 
     @property
     def array(self):
-        """_py_anon_pod13: """
+        r"""_py_anon_pod13: """
         return _py_anon_pod13.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
@@ -18550,7 +18550,7 @@ cdef class _py_anon_pod12:
 
     @property
     def mipmap(self):
-        """_py_anon_pod14: """
+        r"""_py_anon_pod14: """
         return _py_anon_pod14.from_ptr(
             <intptr_t>&(self._ptr[0].mipmap),
             readonly=self._readonly,
@@ -18566,7 +18566,7 @@ cdef class _py_anon_pod12:
 
     @property
     def linear(self):
-        """_py_anon_pod15: """
+        r"""_py_anon_pod15: """
         return _py_anon_pod15.from_ptr(
             <intptr_t>&(self._ptr[0].linear),
             readonly=self._readonly,
@@ -18582,7 +18582,7 @@ cdef class _py_anon_pod12:
 
     @property
     def pitch2d(self):
-        """_py_anon_pod16: """
+        r"""_py_anon_pod16: """
         return _py_anon_pod16.from_ptr(
             <intptr_t>&(self._ptr[0].pitch2D),
             readonly=self._readonly,
@@ -18598,12 +18598,12 @@ cdef class _py_anon_pod12:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod12 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod12 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod12), _py_anon_pod12)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod12 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod12 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod12_dtype` holding the data.
@@ -18612,7 +18612,7 @@ cdef class _py_anon_pod12:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod12 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod12 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18658,7 +18658,7 @@ cdef _get__py_anon_pod18_dtype_offsets():
 _py_anon_pod18_dtype = _get__py_anon_pod18_dtype_offsets()
 
 cdef class _py_anon_pod18:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod18`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod18`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod18`
@@ -18689,7 +18689,7 @@ cdef class _py_anon_pod18:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18731,7 +18731,7 @@ cdef class _py_anon_pod18:
 
     @property
     def win32(self):
-        """_py_anon_pod19: """
+        r"""_py_anon_pod19: """
         return _py_anon_pod19.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
@@ -18747,7 +18747,7 @@ cdef class _py_anon_pod18:
 
     @property
     def fd(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].fd
 
     @fd.setter
@@ -18758,7 +18758,7 @@ cdef class _py_anon_pod18:
 
     @property
     def nv_sci_buf_object(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].nvSciBufObject)
 
     @nv_sci_buf_object.setter
@@ -18769,12 +18769,12 @@ cdef class _py_anon_pod18:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod18 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod18 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod18), _py_anon_pod18)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod18 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod18 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod18_dtype` holding the data.
@@ -18783,7 +18783,7 @@ cdef class _py_anon_pod18:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod18 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod18 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18829,7 +18829,7 @@ cdef _get__py_anon_pod20_dtype_offsets():
 _py_anon_pod20_dtype = _get__py_anon_pod20_dtype_offsets()
 
 cdef class _py_anon_pod20:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod20`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod20`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod20`
@@ -18860,7 +18860,7 @@ cdef class _py_anon_pod20:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18902,7 +18902,7 @@ cdef class _py_anon_pod20:
 
     @property
     def win32(self):
-        """_py_anon_pod21: """
+        r"""_py_anon_pod21: """
         return _py_anon_pod21.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
@@ -18918,7 +18918,7 @@ cdef class _py_anon_pod20:
 
     @property
     def fd(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].fd
 
     @fd.setter
@@ -18929,7 +18929,7 @@ cdef class _py_anon_pod20:
 
     @property
     def nv_sci_sync_obj(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].nvSciSyncObj)
 
     @nv_sci_sync_obj.setter
@@ -18940,12 +18940,12 @@ cdef class _py_anon_pod20:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod20 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod20 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod20), _py_anon_pod20)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod20 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod20 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod20_dtype` holding the data.
@@ -18954,7 +18954,7 @@ cdef class _py_anon_pod20:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod20 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod20 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19001,7 +19001,7 @@ cdef _get__py_anon_pod22_dtype_offsets():
 _py_anon_pod22_dtype = _get__py_anon_pod22_dtype_offsets()
 
 cdef class _py_anon_pod22:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod22`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod22`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod22`
@@ -19032,7 +19032,7 @@ cdef class _py_anon_pod22:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -19074,7 +19074,7 @@ cdef class _py_anon_pod22:
 
     @property
     def fence(self):
-        """_py_anon_pod23: """
+        r"""_py_anon_pod23: """
         return _py_anon_pod23.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
@@ -19090,7 +19090,7 @@ cdef class _py_anon_pod22:
 
     @property
     def nv_sci_sync(self):
-        """_py_anon_pod24: """
+        r"""_py_anon_pod24: """
         return _py_anon_pod24.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
@@ -19106,7 +19106,7 @@ cdef class _py_anon_pod22:
 
     @property
     def keyed_mutex(self):
-        """_py_anon_pod25: """
+        r"""_py_anon_pod25: """
         return _py_anon_pod25.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
@@ -19122,12 +19122,12 @@ cdef class _py_anon_pod22:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod22 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod22 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod22), _py_anon_pod22)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod22 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod22 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod22_dtype` holding the data.
@@ -19136,7 +19136,7 @@ cdef class _py_anon_pod22:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod22 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod22 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19183,7 +19183,7 @@ cdef _get__py_anon_pod26_dtype_offsets():
 _py_anon_pod26_dtype = _get__py_anon_pod26_dtype_offsets()
 
 cdef class _py_anon_pod26:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod26`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod26`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod26`
@@ -19214,7 +19214,7 @@ cdef class _py_anon_pod26:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -19256,7 +19256,7 @@ cdef class _py_anon_pod26:
 
     @property
     def fence(self):
-        """_py_anon_pod27: """
+        r"""_py_anon_pod27: """
         return _py_anon_pod27.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
@@ -19272,7 +19272,7 @@ cdef class _py_anon_pod26:
 
     @property
     def nv_sci_sync(self):
-        """_py_anon_pod28: """
+        r"""_py_anon_pod28: """
         return _py_anon_pod28.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
@@ -19288,7 +19288,7 @@ cdef class _py_anon_pod26:
 
     @property
     def keyed_mutex(self):
-        """_py_anon_pod29: """
+        r"""_py_anon_pod29: """
         return _py_anon_pod29.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
@@ -19304,12 +19304,12 @@ cdef class _py_anon_pod26:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod26 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod26 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod26), _py_anon_pod26)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod26 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod26 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod26_dtype` holding the data.
@@ -19318,7 +19318,7 @@ cdef class _py_anon_pod26:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod26 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod26 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19363,7 +19363,7 @@ cdef _get__py_anon_pod33_dtype_offsets():
 _py_anon_pod33_dtype = _get__py_anon_pod33_dtype_offsets()
 
 cdef class _py_anon_pod33:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod33`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod33`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod33`
@@ -19394,7 +19394,7 @@ cdef class _py_anon_pod33:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -19436,7 +19436,7 @@ cdef class _py_anon_pod33:
 
     @property
     def sparse_level(self):
-        """_py_anon_pod34: """
+        r"""_py_anon_pod34: """
         return _py_anon_pod34.from_ptr(
             <intptr_t>&(self._ptr[0].sparseLevel),
             readonly=self._readonly,
@@ -19452,7 +19452,7 @@ cdef class _py_anon_pod33:
 
     @property
     def miptail(self):
-        """_py_anon_pod35: """
+        r"""_py_anon_pod35: """
         return _py_anon_pod35.from_ptr(
             <intptr_t>&(self._ptr[0].miptail),
             readonly=self._readonly,
@@ -19468,12 +19468,12 @@ cdef class _py_anon_pod33:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod33 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod33 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod33), _py_anon_pod33)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod33 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod33 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod33_dtype` holding the data.
@@ -19482,7 +19482,7 @@ cdef class _py_anon_pod33:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod33 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod33 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19527,7 +19527,7 @@ cdef _get__py_anon_pod42_dtype_offsets():
 _py_anon_pod42_dtype = _get__py_anon_pod42_dtype_offsets()
 
 cdef class _py_anon_pod42:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod42`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod42`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod42`
@@ -19558,7 +19558,7 @@ cdef class _py_anon_pod42:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -19600,7 +19600,7 @@ cdef class _py_anon_pod42:
 
     @property
     def offset(self):
-        """Offset3D_v1: """
+        r"""Offset3D_v1: """
         return Offset3D_v1.from_ptr(
             <intptr_t>&(self._ptr[0].offset),
             readonly=self._readonly,
@@ -19616,7 +19616,7 @@ cdef class _py_anon_pod42:
 
     @property
     def array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].array)
 
     @array.setter
@@ -19627,12 +19627,12 @@ cdef class _py_anon_pod42:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod42 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod42 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod42), _py_anon_pod42)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod42 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod42 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod42_dtype` holding the data.
@@ -19641,7 +19641,7 @@ cdef class _py_anon_pod42:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod42 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod42 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19687,7 +19687,7 @@ cdef _get_event_record_node_params_dtype_offsets():
 event_record_node_params_dtype = _get_event_record_node_params_dtype_offsets()
 
 cdef class EventRecordNodeParams:
-    """Empty-initialize an instance of `CUDA_EVENT_RECORD_NODE_PARAMS`.
+    r"""Empty-initialize an instance of `CUDA_EVENT_RECORD_NODE_PARAMS`.
 
 
     .. seealso:: `CUDA_EVENT_RECORD_NODE_PARAMS`
@@ -19718,7 +19718,7 @@ cdef class EventRecordNodeParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -19760,7 +19760,7 @@ cdef class EventRecordNodeParams:
 
     @property
     def event(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].event)
 
     @event.setter
@@ -19771,7 +19771,7 @@ cdef class EventRecordNodeParams:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -19782,7 +19782,7 @@ cdef class EventRecordNodeParams:
 
     @property
     def g_ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].gCtx)
 
     @g_ctx.setter
@@ -19793,12 +19793,12 @@ cdef class EventRecordNodeParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EventRecordNodeParams instance with the memory from the given buffer."""
+        r"""Create an EventRecordNodeParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EVENT_RECORD_NODE_PARAMS), EventRecordNodeParams)
 
     @staticmethod
     def from_data(data):
-        """Create an EventRecordNodeParams instance wrapping the given NumPy array.
+        r"""Create an EventRecordNodeParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `event_record_node_params_dtype` holding the data.
@@ -19807,7 +19807,7 @@ cdef class EventRecordNodeParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EventRecordNodeParams instance wrapping the given pointer.
+        r"""Create an EventRecordNodeParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19855,7 +19855,7 @@ cdef _get_fabric_cpy_batch_node_params_v1_dtype_offsets():
 fabric_cpy_batch_node_params_v1_dtype = _get_fabric_cpy_batch_node_params_v1_dtype_offsets()
 
 cdef class FabricCpyBatchNodeParamsV1:
-    """Empty-initialize an instance of `CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`.
+    r"""Empty-initialize an instance of `CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`.
 
 
     .. seealso:: `CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`
@@ -19886,7 +19886,7 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -19928,7 +19928,7 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     @property
     def num_ops(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numOps
 
     @num_ops.setter
@@ -19939,7 +19939,7 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     @property
     def op_list(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].opList)
 
     @op_list.setter
@@ -19950,7 +19950,7 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -19961,7 +19961,7 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -19972,7 +19972,7 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     @property
     def g_ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].gCtx)
 
     @g_ctx.setter
@@ -19983,12 +19983,12 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an FabricCpyBatchNodeParamsV1 instance with the memory from the given buffer."""
+        r"""Create an FabricCpyBatchNodeParamsV1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1), FabricCpyBatchNodeParamsV1)
 
     @staticmethod
     def from_data(data):
-        """Create an FabricCpyBatchNodeParamsV1 instance wrapping the given NumPy array.
+        r"""Create an FabricCpyBatchNodeParamsV1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `fabric_cpy_batch_node_params_v1_dtype` holding the data.
@@ -19997,7 +19997,7 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an FabricCpyBatchNodeParamsV1 instance wrapping the given pointer.
+        r"""Create an FabricCpyBatchNodeParamsV1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20041,7 +20041,7 @@ cdef _get_stream_cig_capture_params_dtype_offsets():
 stream_cig_capture_params_dtype = _get_stream_cig_capture_params_dtype_offsets()
 
 cdef class StreamCigCaptureParams:
-    """Empty-initialize an instance of `CUstreamCigCaptureParams`.
+    r"""Empty-initialize an instance of `CUstreamCigCaptureParams`.
 
 
     .. seealso:: `CUstreamCigCaptureParams`
@@ -20062,7 +20062,7 @@ cdef class StreamCigCaptureParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20106,7 +20106,7 @@ cdef class StreamCigCaptureParams:
 
     @property
     def stream_cig_params(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].streamCigParams)
 
     @stream_cig_params.setter
@@ -20117,12 +20117,12 @@ cdef class StreamCigCaptureParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StreamCigCaptureParams instance with the memory from the given buffer."""
+        r"""Create an StreamCigCaptureParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUstreamCigCaptureParams), StreamCigCaptureParams)
 
     @staticmethod
     def from_data(data):
-        """Create an StreamCigCaptureParams instance wrapping the given NumPy array.
+        r"""Create an StreamCigCaptureParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stream_cig_capture_params_dtype` holding the data.
@@ -20131,7 +20131,7 @@ cdef class StreamCigCaptureParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StreamCigCaptureParams instance wrapping the given pointer.
+        r"""Create an StreamCigCaptureParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20178,7 +20178,7 @@ stream_batch_mem_op_params_v1_dtype = _get_stream_batch_mem_op_params_v1_dtype_o
 cdef object stream_batch_mem_op_params_v1_dtype_record = _numpy.dtype((_numpy.record, stream_batch_mem_op_params_v1_dtype))
 
 cdef class StreamBatchMemOpParams_v1:
-    """Empty-initialize an array of `CUstreamBatchMemOpParams_v1`.
+    r"""Empty-initialize an array of `CUstreamBatchMemOpParams_v1`.
     The resulting object is of length `size` and of dtype `stream_batch_mem_op_params_v1_dtype`.
     If default-constructed, the instance represents a single union.
 
@@ -20209,7 +20209,7 @@ cdef class StreamBatchMemOpParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -20239,7 +20239,7 @@ cdef class StreamBatchMemOpParams_v1:
 
     @property
     def wait_value(self):
-        """StreamMemOpWaitValueParams: """
+        r"""StreamMemOpWaitValueParams: """
         if self._wait_value is None:
             wait_value_list = list()
             wait_value_base = _cyb_array_ptr(self._data)
@@ -20267,7 +20267,7 @@ cdef class StreamBatchMemOpParams_v1:
 
     @property
     def write_value(self):
-        """StreamMemOpWriteValueParams: """
+        r"""StreamMemOpWriteValueParams: """
         if self._write_value is None:
             write_value_list = list()
             write_value_base = _cyb_array_ptr(self._data)
@@ -20295,7 +20295,7 @@ cdef class StreamBatchMemOpParams_v1:
 
     @property
     def flush_remote_writes(self):
-        """StreamMemOpFlushRemoteWritesParams: """
+        r"""StreamMemOpFlushRemoteWritesParams: """
         if self._flush_remote_writes is None:
             flush_remote_writes_list = list()
             flush_remote_writes_base = _cyb_array_ptr(self._data)
@@ -20323,7 +20323,7 @@ cdef class StreamBatchMemOpParams_v1:
 
     @property
     def memory_barrier(self):
-        """StreamMemOpMemoryBarrierParams: """
+        r"""StreamMemOpMemoryBarrierParams: """
         if self._memory_barrier is None:
             memory_barrier_list = list()
             memory_barrier_base = _cyb_array_ptr(self._data)
@@ -20351,7 +20351,7 @@ cdef class StreamBatchMemOpParams_v1:
 
     @property
     def atomic_reduction(self):
-        """StreamMemOpAtomicReductionParams: """
+        r"""StreamMemOpAtomicReductionParams: """
         if self._atomic_reduction is None:
             atomic_reduction_list = list()
             atomic_reduction_base = _cyb_array_ptr(self._data)
@@ -20379,7 +20379,7 @@ cdef class StreamBatchMemOpParams_v1:
 
     @property
     def operation(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["operation"][0])
         return self._data["operation"]
@@ -20420,12 +20420,12 @@ cdef class StreamBatchMemOpParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StreamBatchMemOpParams_v1 instance with the memory from the given buffer."""
+        r"""Create an StreamBatchMemOpParams_v1 instance with the memory from the given buffer."""
         return StreamBatchMemOpParams_v1.from_data(_numpy.frombuffer(buffer, dtype=stream_batch_mem_op_params_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an StreamBatchMemOpParams_v1 instance wrapping the given NumPy array.
+        r"""Create an StreamBatchMemOpParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `stream_batch_mem_op_params_v1_dtype` holding the data.
@@ -20442,7 +20442,7 @@ cdef class StreamBatchMemOpParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an StreamBatchMemOpParams_v1 instance wrapping the given pointer.
+        r"""Create an StreamBatchMemOpParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20481,7 +20481,7 @@ cdef _get_async_notification_info_dtype_offsets():
 async_notification_info_dtype = _get_async_notification_info_dtype_offsets()
 
 cdef class AsyncNotificationInfo:
-    """Empty-initialize an instance of `CUasyncNotificationInfo`.
+    r"""Empty-initialize an instance of `CUasyncNotificationInfo`.
 
 
     .. seealso:: `CUasyncNotificationInfo`
@@ -20502,7 +20502,7 @@ cdef class AsyncNotificationInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20546,7 +20546,7 @@ cdef class AsyncNotificationInfo:
 
     @property
     def info(self):
-        """_py_anon_pod2: """
+        r"""_py_anon_pod2: """
         return _py_anon_pod2.from_ptr(
             <intptr_t>&(self._ptr[0].info),
             readonly=self._readonly,
@@ -20562,7 +20562,7 @@ cdef class AsyncNotificationInfo:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -20573,12 +20573,12 @@ cdef class AsyncNotificationInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an AsyncNotificationInfo instance with the memory from the given buffer."""
+        r"""Create an AsyncNotificationInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUasyncNotificationInfo), AsyncNotificationInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an AsyncNotificationInfo instance wrapping the given NumPy array.
+        r"""Create an AsyncNotificationInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `async_notification_info_dtype` holding the data.
@@ -20587,7 +20587,7 @@ cdef class AsyncNotificationInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an AsyncNotificationInfo instance wrapping the given pointer.
+        r"""Create an AsyncNotificationInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20628,7 +20628,7 @@ cdef _get_launch_attribute_dtype_offsets():
 launch_attribute_dtype = _get_launch_attribute_dtype_offsets()
 
 cdef class LaunchAttribute:
-    """Empty-initialize an instance of `CUlaunchAttribute`.
+    r"""Empty-initialize an instance of `CUlaunchAttribute`.
 
 
     .. seealso:: `CUlaunchAttribute`
@@ -20649,7 +20649,7 @@ cdef class LaunchAttribute:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20693,7 +20693,7 @@ cdef class LaunchAttribute:
 
     @property
     def value(self):
-        """LaunchAttributeValue: """
+        r"""LaunchAttributeValue: """
         return LaunchAttributeValue.from_ptr(
             <intptr_t>&(self._ptr[0].value),
             readonly=self._readonly,
@@ -20709,7 +20709,7 @@ cdef class LaunchAttribute:
 
     @property
     def id(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].id)
 
     @id.setter
@@ -20720,12 +20720,12 @@ cdef class LaunchAttribute:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LaunchAttribute instance with the memory from the given buffer."""
+        r"""Create an LaunchAttribute instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUlaunchAttribute), LaunchAttribute)
 
     @staticmethod
     def from_data(data):
-        """Create an LaunchAttribute instance wrapping the given NumPy array.
+        r"""Create an LaunchAttribute instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `launch_attribute_dtype` holding the data.
@@ -20734,7 +20734,7 @@ cdef class LaunchAttribute:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an LaunchAttribute instance wrapping the given pointer.
+        r"""Create an LaunchAttribute instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20776,7 +20776,7 @@ exec_affinity_param_v1_dtype = _get_exec_affinity_param_v1_dtype_offsets()
 cdef object exec_affinity_param_v1_dtype_record = _numpy.dtype((_numpy.record, exec_affinity_param_v1_dtype))
 
 cdef class ExecAffinityParam_v1:
-    """Empty-initialize an array of `CUexecAffinityParam_v1`.
+    r"""Empty-initialize an array of `CUexecAffinityParam_v1`.
     The resulting object is of length `size` and of dtype `exec_affinity_param_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -20803,7 +20803,7 @@ cdef class ExecAffinityParam_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -20833,7 +20833,7 @@ cdef class ExecAffinityParam_v1:
 
     @property
     def param(self):
-        """_py_anon_pod10: """
+        r"""_py_anon_pod10: """
         if self._param is None:
             param_list = list()
             param_base = _cyb_array_ptr(self._data)
@@ -20861,7 +20861,7 @@ cdef class ExecAffinityParam_v1:
 
     @property
     def type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["type"][0])
         return self._data["type"]
@@ -20902,12 +20902,12 @@ cdef class ExecAffinityParam_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExecAffinityParam_v1 instance with the memory from the given buffer."""
+        r"""Create an ExecAffinityParam_v1 instance with the memory from the given buffer."""
         return ExecAffinityParam_v1.from_data(_numpy.frombuffer(buffer, dtype=exec_affinity_param_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ExecAffinityParam_v1 instance wrapping the given NumPy array.
+        r"""Create an ExecAffinityParam_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `exec_affinity_param_v1_dtype` holding the data.
@@ -20924,7 +20924,7 @@ cdef class ExecAffinityParam_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ExecAffinityParam_v1 instance wrapping the given pointer.
+        r"""Create an ExecAffinityParam_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20964,7 +20964,7 @@ cdef _get_resource_desc_v1_dtype_offsets():
 resource_desc_v1_dtype = _get_resource_desc_v1_dtype_offsets()
 
 cdef class ResourceDesc_v1:
-    """Empty-initialize an instance of `CUDA_RESOURCE_DESC_v1`.
+    r"""Empty-initialize an instance of `CUDA_RESOURCE_DESC_v1`.
 
 
     .. seealso:: `CUDA_RESOURCE_DESC_v1`
@@ -20985,7 +20985,7 @@ cdef class ResourceDesc_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -21029,7 +21029,7 @@ cdef class ResourceDesc_v1:
 
     @property
     def res(self):
-        """_py_anon_pod12: """
+        r"""_py_anon_pod12: """
         return _py_anon_pod12.from_ptr(
             <intptr_t>&(self._ptr[0].res),
             readonly=self._readonly,
@@ -21045,7 +21045,7 @@ cdef class ResourceDesc_v1:
 
     @property
     def res_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].resType)
 
     @res_type.setter
@@ -21056,7 +21056,7 @@ cdef class ResourceDesc_v1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -21067,12 +21067,12 @@ cdef class ResourceDesc_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ResourceDesc_v1 instance with the memory from the given buffer."""
+        r"""Create an ResourceDesc_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_RESOURCE_DESC_v1), ResourceDesc_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ResourceDesc_v1 instance wrapping the given NumPy array.
+        r"""Create an ResourceDesc_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `resource_desc_v1_dtype` holding the data.
@@ -21081,7 +21081,7 @@ cdef class ResourceDesc_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ResourceDesc_v1 instance wrapping the given pointer.
+        r"""Create an ResourceDesc_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21125,7 +21125,7 @@ cdef _get_external_memory_handle_desc_v1_dtype_offsets():
 external_memory_handle_desc_v1_dtype = _get_external_memory_handle_desc_v1_dtype_offsets()
 
 cdef class ExternalMemoryHandleDesc_v1:
-    """Empty-initialize an instance of `CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1`.
+    r"""Empty-initialize an instance of `CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1`.
 
 
     .. seealso:: `CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1`
@@ -21146,7 +21146,7 @@ cdef class ExternalMemoryHandleDesc_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -21190,7 +21190,7 @@ cdef class ExternalMemoryHandleDesc_v1:
 
     @property
     def handle(self):
-        """_py_anon_pod18: """
+        r"""_py_anon_pod18: """
         return _py_anon_pod18.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
@@ -21206,7 +21206,7 @@ cdef class ExternalMemoryHandleDesc_v1:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -21217,7 +21217,7 @@ cdef class ExternalMemoryHandleDesc_v1:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -21228,7 +21228,7 @@ cdef class ExternalMemoryHandleDesc_v1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -21239,12 +21239,12 @@ cdef class ExternalMemoryHandleDesc_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExternalMemoryHandleDesc_v1 instance with the memory from the given buffer."""
+        r"""Create an ExternalMemoryHandleDesc_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1), ExternalMemoryHandleDesc_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ExternalMemoryHandleDesc_v1 instance wrapping the given NumPy array.
+        r"""Create an ExternalMemoryHandleDesc_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `external_memory_handle_desc_v1_dtype` holding the data.
@@ -21253,7 +21253,7 @@ cdef class ExternalMemoryHandleDesc_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExternalMemoryHandleDesc_v1 instance wrapping the given pointer.
+        r"""Create an ExternalMemoryHandleDesc_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21296,7 +21296,7 @@ cdef _get_external_semaphore_handle_desc_v1_dtype_offsets():
 external_semaphore_handle_desc_v1_dtype = _get_external_semaphore_handle_desc_v1_dtype_offsets()
 
 cdef class ExternalSemaphoreHandleDesc_v1:
-    """Empty-initialize an instance of `CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1`.
+    r"""Empty-initialize an instance of `CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1`.
 
 
     .. seealso:: `CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1`
@@ -21317,7 +21317,7 @@ cdef class ExternalSemaphoreHandleDesc_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -21361,7 +21361,7 @@ cdef class ExternalSemaphoreHandleDesc_v1:
 
     @property
     def handle(self):
-        """_py_anon_pod20: """
+        r"""_py_anon_pod20: """
         return _py_anon_pod20.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
@@ -21377,7 +21377,7 @@ cdef class ExternalSemaphoreHandleDesc_v1:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -21388,7 +21388,7 @@ cdef class ExternalSemaphoreHandleDesc_v1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -21399,12 +21399,12 @@ cdef class ExternalSemaphoreHandleDesc_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExternalSemaphoreHandleDesc_v1 instance with the memory from the given buffer."""
+        r"""Create an ExternalSemaphoreHandleDesc_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1), ExternalSemaphoreHandleDesc_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ExternalSemaphoreHandleDesc_v1 instance wrapping the given NumPy array.
+        r"""Create an ExternalSemaphoreHandleDesc_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `external_semaphore_handle_desc_v1_dtype` holding the data.
@@ -21413,7 +21413,7 @@ cdef class ExternalSemaphoreHandleDesc_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExternalSemaphoreHandleDesc_v1 instance wrapping the given pointer.
+        r"""Create an ExternalSemaphoreHandleDesc_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21456,7 +21456,7 @@ external_semaphore_signal_params_v1_dtype = _get_external_semaphore_signal_param
 cdef object external_semaphore_signal_params_v1_dtype_record = _numpy.dtype((_numpy.record, external_semaphore_signal_params_v1_dtype))
 
 cdef class ExternalSemaphoreSignalParams_v1:
-    """Empty-initialize an array of `CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1`.
+    r"""Empty-initialize an array of `CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1`.
     The resulting object is of length `size` and of dtype `external_semaphore_signal_params_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -21482,7 +21482,7 @@ cdef class ExternalSemaphoreSignalParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -21512,7 +21512,7 @@ cdef class ExternalSemaphoreSignalParams_v1:
 
     @property
     def params(self):
-        """_py_anon_pod22_dtype: """
+        r"""_py_anon_pod22_dtype: """
         return self._data["params"].view(_numpy.recarray)
 
     @params.setter
@@ -21523,7 +21523,7 @@ cdef class ExternalSemaphoreSignalParams_v1:
 
     @property
     def flags_(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["flags_"][0])
         return self._data["flags_"]
@@ -21564,12 +21564,12 @@ cdef class ExternalSemaphoreSignalParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExternalSemaphoreSignalParams_v1 instance with the memory from the given buffer."""
+        r"""Create an ExternalSemaphoreSignalParams_v1 instance with the memory from the given buffer."""
         return ExternalSemaphoreSignalParams_v1.from_data(_numpy.frombuffer(buffer, dtype=external_semaphore_signal_params_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ExternalSemaphoreSignalParams_v1 instance wrapping the given NumPy array.
+        r"""Create an ExternalSemaphoreSignalParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `external_semaphore_signal_params_v1_dtype` holding the data.
@@ -21586,7 +21586,7 @@ cdef class ExternalSemaphoreSignalParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ExternalSemaphoreSignalParams_v1 instance wrapping the given pointer.
+        r"""Create an ExternalSemaphoreSignalParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21627,7 +21627,7 @@ external_semaphore_wait_params_v1_dtype = _get_external_semaphore_wait_params_v1
 cdef object external_semaphore_wait_params_v1_dtype_record = _numpy.dtype((_numpy.record, external_semaphore_wait_params_v1_dtype))
 
 cdef class ExternalSemaphoreWaitParams_v1:
-    """Empty-initialize an array of `CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_v1`.
+    r"""Empty-initialize an array of `CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_v1`.
     The resulting object is of length `size` and of dtype `external_semaphore_wait_params_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -21653,7 +21653,7 @@ cdef class ExternalSemaphoreWaitParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -21683,7 +21683,7 @@ cdef class ExternalSemaphoreWaitParams_v1:
 
     @property
     def params(self):
-        """_py_anon_pod26_dtype: """
+        r"""_py_anon_pod26_dtype: """
         return self._data["params"].view(_numpy.recarray)
 
     @params.setter
@@ -21694,7 +21694,7 @@ cdef class ExternalSemaphoreWaitParams_v1:
 
     @property
     def flags_(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["flags_"][0])
         return self._data["flags_"]
@@ -21735,12 +21735,12 @@ cdef class ExternalSemaphoreWaitParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExternalSemaphoreWaitParams_v1 instance with the memory from the given buffer."""
+        r"""Create an ExternalSemaphoreWaitParams_v1 instance with the memory from the given buffer."""
         return ExternalSemaphoreWaitParams_v1.from_data(_numpy.frombuffer(buffer, dtype=external_semaphore_wait_params_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ExternalSemaphoreWaitParams_v1 instance wrapping the given NumPy array.
+        r"""Create an ExternalSemaphoreWaitParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `external_semaphore_wait_params_v1_dtype` holding the data.
@@ -21757,7 +21757,7 @@ cdef class ExternalSemaphoreWaitParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ExternalSemaphoreWaitParams_v1 instance wrapping the given pointer.
+        r"""Create an ExternalSemaphoreWaitParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21806,7 +21806,7 @@ array_map_info_v1_dtype = _get_array_map_info_v1_dtype_offsets()
 cdef object array_map_info_v1_dtype_record = _numpy.dtype((_numpy.record, array_map_info_v1_dtype))
 
 cdef class ArrayMapInfo_v1:
-    """Empty-initialize an array of `CUarrayMapInfo_v1`.
+    r"""Empty-initialize an array of `CUarrayMapInfo_v1`.
     The resulting object is of length `size` and of dtype `array_map_info_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -21835,7 +21835,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -21865,7 +21865,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def resource(self):
-        """_py_anon_pod32: """
+        r"""_py_anon_pod32: """
         if self._resource is None:
             resource_list = list()
             resource_base = _cyb_array_ptr(self._data)
@@ -21893,7 +21893,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def subresource(self):
-        """_py_anon_pod33: """
+        r"""_py_anon_pod33: """
         if self._subresource is None:
             subresource_list = list()
             subresource_base = _cyb_array_ptr(self._data)
@@ -21921,7 +21921,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def mem_handle(self):
-        """_py_anon_pod36: """
+        r"""_py_anon_pod36: """
         if self._mem_handle is None:
             mem_handle_list = list()
             mem_handle_base = _cyb_array_ptr(self._data)
@@ -21949,7 +21949,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def resource_type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["resource_type"][0])
         return self._data["resource_type"]
@@ -21962,7 +21962,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def subresource_type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["subresource_type"][0])
         return self._data["subresource_type"]
@@ -21975,7 +21975,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def mem_operation_type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["mem_operation_type"][0])
         return self._data["mem_operation_type"]
@@ -21988,7 +21988,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def mem_handle_type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["mem_handle_type"][0])
         return self._data["mem_handle_type"]
@@ -22001,7 +22001,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def offset(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["offset"][0])
         return self._data["offset"]
@@ -22014,7 +22014,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def device_bit_mask(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["device_bit_mask"][0])
         return self._data["device_bit_mask"]
@@ -22027,7 +22027,7 @@ cdef class ArrayMapInfo_v1:
 
     @property
     def flags_(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["flags_"][0])
         return self._data["flags_"]
@@ -22068,12 +22068,12 @@ cdef class ArrayMapInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ArrayMapInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an ArrayMapInfo_v1 instance with the memory from the given buffer."""
         return ArrayMapInfo_v1.from_data(_numpy.frombuffer(buffer, dtype=array_map_info_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ArrayMapInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an ArrayMapInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `array_map_info_v1_dtype` holding the data.
@@ -22090,7 +22090,7 @@ cdef class ArrayMapInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ArrayMapInfo_v1 instance wrapping the given pointer.
+        r"""Create an ArrayMapInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22131,7 +22131,7 @@ mem_location_v1_dtype = _get_mem_location_v1_dtype_offsets()
 cdef object mem_location_v1_dtype_record = _numpy.dtype((_numpy.record, mem_location_v1_dtype))
 
 cdef class MemLocation_v1:
-    """Empty-initialize an array of `CUmemLocation_v1`.
+    r"""Empty-initialize an array of `CUmemLocation_v1`.
     The resulting object is of length `size` and of dtype `mem_location_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -22157,7 +22157,7 @@ cdef class MemLocation_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -22187,7 +22187,7 @@ cdef class MemLocation_v1:
 
     @property
     def type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["type"][0])
         return self._data["type"]
@@ -22200,7 +22200,7 @@ cdef class MemLocation_v1:
 
     @property
     def id(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["id"][0])
         return self._data["id"]
@@ -22213,7 +22213,7 @@ cdef class MemLocation_v1:
 
     @property
     def localized(self):
-        """_py_anon_pod38_dtype: """
+        r"""_py_anon_pod38_dtype: """
         return self._data["localized"].view(_numpy.recarray)
 
     @localized.setter
@@ -22252,12 +22252,12 @@ cdef class MemLocation_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemLocation_v1 instance with the memory from the given buffer."""
+        r"""Create an MemLocation_v1 instance with the memory from the given buffer."""
         return MemLocation_v1.from_data(_numpy.frombuffer(buffer, dtype=mem_location_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an MemLocation_v1 instance wrapping the given NumPy array.
+        r"""Create an MemLocation_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `mem_location_v1_dtype` holding the data.
@@ -22274,7 +22274,7 @@ cdef class MemLocation_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an MemLocation_v1 instance wrapping the given pointer.
+        r"""Create an MemLocation_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22313,7 +22313,7 @@ cdef _get_checkpoint_checkpoint_args_dtype_offsets():
 checkpoint_checkpoint_args_dtype = _get_checkpoint_checkpoint_args_dtype_offsets()
 
 cdef class CheckpointCheckpointArgs:
-    """Empty-initialize an instance of `CUcheckpointCheckpointArgs`.
+    r"""Empty-initialize an instance of `CUcheckpointCheckpointArgs`.
 
 
     .. seealso:: `CUcheckpointCheckpointArgs`
@@ -22334,7 +22334,7 @@ cdef class CheckpointCheckpointArgs:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22378,7 +22378,7 @@ cdef class CheckpointCheckpointArgs:
 
     @property
     def custom_storage_info_out(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].customStorageInfo_out)
 
     @custom_storage_info_out.setter
@@ -22389,12 +22389,12 @@ cdef class CheckpointCheckpointArgs:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CheckpointCheckpointArgs instance with the memory from the given buffer."""
+        r"""Create an CheckpointCheckpointArgs instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUcheckpointCheckpointArgs), CheckpointCheckpointArgs)
 
     @staticmethod
     def from_data(data):
-        """Create an CheckpointCheckpointArgs instance wrapping the given NumPy array.
+        r"""Create an CheckpointCheckpointArgs instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `checkpoint_checkpoint_args_dtype` holding the data.
@@ -22403,7 +22403,7 @@ cdef class CheckpointCheckpointArgs:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CheckpointCheckpointArgs instance wrapping the given pointer.
+        r"""Create an CheckpointCheckpointArgs instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22447,7 +22447,7 @@ cdef _get_checkpoint_restore_args_dtype_offsets():
 checkpoint_restore_args_dtype = _get_checkpoint_restore_args_dtype_offsets()
 
 cdef class CheckpointRestoreArgs:
-    """Empty-initialize an instance of `CUcheckpointRestoreArgs`.
+    r"""Empty-initialize an instance of `CUcheckpointRestoreArgs`.
 
 
     .. seealso:: `CUcheckpointRestoreArgs`
@@ -22468,7 +22468,7 @@ cdef class CheckpointRestoreArgs:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22512,7 +22512,7 @@ cdef class CheckpointRestoreArgs:
 
     @property
     def gpu_pairs(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].gpuPairs)
 
     @gpu_pairs.setter
@@ -22523,7 +22523,7 @@ cdef class CheckpointRestoreArgs:
 
     @property
     def gpu_pairs_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gpuPairsCount
 
     @gpu_pairs_count.setter
@@ -22534,7 +22534,7 @@ cdef class CheckpointRestoreArgs:
 
     @property
     def custom_storage_info_out(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].customStorageInfo_out)
 
     @custom_storage_info_out.setter
@@ -22545,12 +22545,12 @@ cdef class CheckpointRestoreArgs:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CheckpointRestoreArgs instance with the memory from the given buffer."""
+        r"""Create an CheckpointRestoreArgs instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUcheckpointRestoreArgs), CheckpointRestoreArgs)
 
     @staticmethod
     def from_data(data):
-        """Create an CheckpointRestoreArgs instance wrapping the given NumPy array.
+        r"""Create an CheckpointRestoreArgs instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `checkpoint_restore_args_dtype` holding the data.
@@ -22559,7 +22559,7 @@ cdef class CheckpointRestoreArgs:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CheckpointRestoreArgs instance wrapping the given pointer.
+        r"""Create an CheckpointRestoreArgs instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22606,7 +22606,7 @@ dev_resource_v1_dtype = _get_dev_resource_v1_dtype_offsets()
 cdef object dev_resource_v1_dtype_record = _numpy.dtype((_numpy.record, dev_resource_v1_dtype))
 
 cdef class DevResource_v1:
-    """Empty-initialize an array of `CUdevResource_v1`.
+    r"""Empty-initialize an array of `CUdevResource_v1`.
     The resulting object is of length `size` and of dtype `dev_resource_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -22635,7 +22635,7 @@ cdef class DevResource_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -22665,7 +22665,7 @@ cdef class DevResource_v1:
 
     @property
     def sm(self):
-        """DevSmResource: """
+        r"""DevSmResource: """
         if self._sm is None:
             sm_list = list()
             sm_base = _cyb_array_ptr(self._data)
@@ -22693,7 +22693,7 @@ cdef class DevResource_v1:
 
     @property
     def wq_config(self):
-        """DevWorkqueueConfigResource: """
+        r"""DevWorkqueueConfigResource: """
         if self._wq_config is None:
             wq_config_list = list()
             wq_config_base = _cyb_array_ptr(self._data)
@@ -22721,7 +22721,7 @@ cdef class DevResource_v1:
 
     @property
     def wq(self):
-        """DevWorkqueueResource: """
+        r"""DevWorkqueueResource: """
         if self._wq is None:
             wq_list = list()
             wq_base = _cyb_array_ptr(self._data)
@@ -22749,7 +22749,7 @@ cdef class DevResource_v1:
 
     @property
     def type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["type"][0])
         return self._data["type"]
@@ -22762,7 +22762,7 @@ cdef class DevResource_v1:
 
     @property
     def _internal_padding(self):
-        """~_numpy.uint8: (array of length 92)."""
+        r"""~_numpy.uint8: (array of length 92)."""
         return self._data["_internal_padding"]
 
     @_internal_padding.setter
@@ -22773,7 +22773,7 @@ cdef class DevResource_v1:
 
     @property
     def _oversize(self):
-        """~_numpy.uint8: (array of length 40)."""
+        r"""~_numpy.uint8: (array of length 40)."""
         return self._data["_oversize"]
 
     @_oversize.setter
@@ -22784,7 +22784,7 @@ cdef class DevResource_v1:
 
     @property
     def next_resource(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["next_resource"][0])
         return self._data["next_resource"]
@@ -22825,12 +22825,12 @@ cdef class DevResource_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DevResource_v1 instance with the memory from the given buffer."""
+        r"""Create an DevResource_v1 instance with the memory from the given buffer."""
         return DevResource_v1.from_data(_numpy.frombuffer(buffer, dtype=dev_resource_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an DevResource_v1 instance wrapping the given NumPy array.
+        r"""Create an DevResource_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `dev_resource_v1_dtype` holding the data.
@@ -22847,7 +22847,7 @@ cdef class DevResource_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an DevResource_v1 instance wrapping the given pointer.
+        r"""Create an DevResource_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22890,7 +22890,7 @@ cdef _get_logical_endpoint_prop_dtype_offsets():
 logical_endpoint_prop_dtype = _get_logical_endpoint_prop_dtype_offsets()
 
 cdef class LogicalEndpointProp:
-    """Empty-initialize an instance of `CUlogicalEndpointProp`.
+    r"""Empty-initialize an instance of `CUlogicalEndpointProp`.
 
 
     .. seealso:: `CUlogicalEndpointProp`
@@ -22911,7 +22911,7 @@ cdef class LogicalEndpointProp:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22955,7 +22955,7 @@ cdef class LogicalEndpointProp:
 
     @property
     def unicast(self):
-        """_py_anon_pod47: """
+        r"""_py_anon_pod47: """
         return _py_anon_pod47.from_ptr(
             <intptr_t>&(self._ptr[0].unicast),
             readonly=self._readonly,
@@ -22971,7 +22971,7 @@ cdef class LogicalEndpointProp:
 
     @property
     def multicast(self):
-        """_py_anon_pod48: """
+        r"""_py_anon_pod48: """
         return _py_anon_pod48.from_ptr(
             <intptr_t>&(self._ptr[0].multicast),
             readonly=self._readonly,
@@ -22987,7 +22987,7 @@ cdef class LogicalEndpointProp:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -22998,7 +22998,7 @@ cdef class LogicalEndpointProp:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -23009,7 +23009,7 @@ cdef class LogicalEndpointProp:
 
     @property
     def ipc_handle_types(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].ipcHandleTypes
 
     @ipc_handle_types.setter
@@ -23020,7 +23020,7 @@ cdef class LogicalEndpointProp:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -23031,12 +23031,12 @@ cdef class LogicalEndpointProp:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LogicalEndpointProp instance with the memory from the given buffer."""
+        r"""Create an LogicalEndpointProp instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUlogicalEndpointProp), LogicalEndpointProp)
 
     @staticmethod
     def from_data(data):
-        """Create an LogicalEndpointProp instance wrapping the given NumPy array.
+        r"""Create an LogicalEndpointProp instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `logical_endpoint_prop_dtype` holding the data.
@@ -23045,7 +23045,7 @@ cdef class LogicalEndpointProp:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an LogicalEndpointProp instance wrapping the given pointer.
+        r"""Create an LogicalEndpointProp instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23088,7 +23088,7 @@ cdef _get_batch_mem_op_node_params_v1_dtype_offsets():
 batch_mem_op_node_params_v1_dtype = _get_batch_mem_op_node_params_v1_dtype_offsets()
 
 cdef class BatchMemOpNodeParams_v1:
-    """Empty-initialize an instance of `CUDA_BATCH_MEM_OP_NODE_PARAMS_v1`.
+    r"""Empty-initialize an instance of `CUDA_BATCH_MEM_OP_NODE_PARAMS_v1`.
 
 
     .. seealso:: `CUDA_BATCH_MEM_OP_NODE_PARAMS_v1`
@@ -23109,7 +23109,7 @@ cdef class BatchMemOpNodeParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -23153,7 +23153,7 @@ cdef class BatchMemOpNodeParams_v1:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -23164,7 +23164,7 @@ cdef class BatchMemOpNodeParams_v1:
 
     @property
     def count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].count
 
     @count.setter
@@ -23175,7 +23175,7 @@ cdef class BatchMemOpNodeParams_v1:
 
     @property
     def param_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].paramArray)
 
     @param_array.setter
@@ -23186,7 +23186,7 @@ cdef class BatchMemOpNodeParams_v1:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -23197,12 +23197,12 @@ cdef class BatchMemOpNodeParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an BatchMemOpNodeParams_v1 instance with the memory from the given buffer."""
+        r"""Create an BatchMemOpNodeParams_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1), BatchMemOpNodeParams_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an BatchMemOpNodeParams_v1 instance wrapping the given NumPy array.
+        r"""Create an BatchMemOpNodeParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `batch_mem_op_node_params_v1_dtype` holding the data.
@@ -23211,7 +23211,7 @@ cdef class BatchMemOpNodeParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an BatchMemOpNodeParams_v1 instance wrapping the given pointer.
+        r"""Create an BatchMemOpNodeParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23254,7 +23254,7 @@ cdef _get_batch_mem_op_node_params_v2_dtype_offsets():
 batch_mem_op_node_params_v2_dtype = _get_batch_mem_op_node_params_v2_dtype_offsets()
 
 cdef class BatchMemOpNodeParams_v2:
-    """Empty-initialize an instance of `CUDA_BATCH_MEM_OP_NODE_PARAMS_v2`.
+    r"""Empty-initialize an instance of `CUDA_BATCH_MEM_OP_NODE_PARAMS_v2`.
 
 
     .. seealso:: `CUDA_BATCH_MEM_OP_NODE_PARAMS_v2`
@@ -23285,7 +23285,7 @@ cdef class BatchMemOpNodeParams_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -23327,7 +23327,7 @@ cdef class BatchMemOpNodeParams_v2:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -23338,7 +23338,7 @@ cdef class BatchMemOpNodeParams_v2:
 
     @property
     def count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].count
 
     @count.setter
@@ -23349,7 +23349,7 @@ cdef class BatchMemOpNodeParams_v2:
 
     @property
     def param_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].paramArray)
 
     @param_array.setter
@@ -23360,7 +23360,7 @@ cdef class BatchMemOpNodeParams_v2:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -23371,12 +23371,12 @@ cdef class BatchMemOpNodeParams_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an BatchMemOpNodeParams_v2 instance with the memory from the given buffer."""
+        r"""Create an BatchMemOpNodeParams_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v2), BatchMemOpNodeParams_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an BatchMemOpNodeParams_v2 instance wrapping the given NumPy array.
+        r"""Create an BatchMemOpNodeParams_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `batch_mem_op_node_params_v2_dtype` holding the data.
@@ -23385,7 +23385,7 @@ cdef class BatchMemOpNodeParams_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an BatchMemOpNodeParams_v2 instance wrapping the given pointer.
+        r"""Create an BatchMemOpNodeParams_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23438,7 +23438,7 @@ cdef _get_launch_config_dtype_offsets():
 launch_config_dtype = _get_launch_config_dtype_offsets()
 
 cdef class LaunchConfig:
-    """Empty-initialize an instance of `CUlaunchConfig`.
+    r"""Empty-initialize an instance of `CUlaunchConfig`.
 
 
     .. seealso:: `CUlaunchConfig`
@@ -23459,7 +23459,7 @@ cdef class LaunchConfig:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -23503,7 +23503,7 @@ cdef class LaunchConfig:
 
     @property
     def grid_dim_x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimX
 
     @grid_dim_x.setter
@@ -23514,7 +23514,7 @@ cdef class LaunchConfig:
 
     @property
     def grid_dim_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimY
 
     @grid_dim_y.setter
@@ -23525,7 +23525,7 @@ cdef class LaunchConfig:
 
     @property
     def grid_dim_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gridDimZ
 
     @grid_dim_z.setter
@@ -23536,7 +23536,7 @@ cdef class LaunchConfig:
 
     @property
     def block_dim_x(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimX
 
     @block_dim_x.setter
@@ -23547,7 +23547,7 @@ cdef class LaunchConfig:
 
     @property
     def block_dim_y(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimY
 
     @block_dim_y.setter
@@ -23558,7 +23558,7 @@ cdef class LaunchConfig:
 
     @property
     def block_dim_z(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].blockDimZ
 
     @block_dim_z.setter
@@ -23569,7 +23569,7 @@ cdef class LaunchConfig:
 
     @property
     def shared_mem_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedMemBytes
 
     @shared_mem_bytes.setter
@@ -23580,7 +23580,7 @@ cdef class LaunchConfig:
 
     @property
     def h_stream(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].hStream)
 
     @h_stream.setter
@@ -23591,7 +23591,7 @@ cdef class LaunchConfig:
 
     @property
     def attrs(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].attrs)
 
     @attrs.setter
@@ -23602,7 +23602,7 @@ cdef class LaunchConfig:
 
     @property
     def num_attrs(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numAttrs
 
     @num_attrs.setter
@@ -23613,12 +23613,12 @@ cdef class LaunchConfig:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LaunchConfig instance with the memory from the given buffer."""
+        r"""Create an LaunchConfig instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUlaunchConfig), LaunchConfig)
 
     @staticmethod
     def from_data(data):
-        """Create an LaunchConfig instance wrapping the given NumPy array.
+        r"""Create an LaunchConfig instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `launch_config_dtype` holding the data.
@@ -23627,7 +23627,7 @@ cdef class LaunchConfig:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an LaunchConfig instance wrapping the given pointer.
+        r"""Create an LaunchConfig instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23669,7 +23669,7 @@ cdef _get_ctx_create_params_dtype_offsets():
 ctx_create_params_dtype = _get_ctx_create_params_dtype_offsets()
 
 cdef class CtxCreateParams:
-    """Empty-initialize an instance of `CUctxCreateParams`.
+    r"""Empty-initialize an instance of `CUctxCreateParams`.
 
 
     .. seealso:: `CUctxCreateParams`
@@ -23690,7 +23690,7 @@ cdef class CtxCreateParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -23734,7 +23734,7 @@ cdef class CtxCreateParams:
 
     @property
     def exec_affinity_params(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].execAffinityParams)
 
     @exec_affinity_params.setter
@@ -23745,7 +23745,7 @@ cdef class CtxCreateParams:
 
     @property
     def num_exec_affinity_params(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numExecAffinityParams
 
     @num_exec_affinity_params.setter
@@ -23756,7 +23756,7 @@ cdef class CtxCreateParams:
 
     @property
     def cig_params(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].cigParams)
 
     @cig_params.setter
@@ -23767,12 +23767,12 @@ cdef class CtxCreateParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CtxCreateParams instance with the memory from the given buffer."""
+        r"""Create an CtxCreateParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUctxCreateParams), CtxCreateParams)
 
     @staticmethod
     def from_data(data):
-        """Create an CtxCreateParams instance wrapping the given NumPy array.
+        r"""Create an CtxCreateParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ctx_create_params_dtype` holding the data.
@@ -23781,7 +23781,7 @@ cdef class CtxCreateParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CtxCreateParams instance wrapping the given pointer.
+        r"""Create an CtxCreateParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23823,7 +23823,7 @@ cdef _get_ext_sem_signal_node_params_v1_dtype_offsets():
 ext_sem_signal_node_params_v1_dtype = _get_ext_sem_signal_node_params_v1_dtype_offsets()
 
 cdef class ExtSemSignalNodeParams_v1:
-    """Empty-initialize an instance of `CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1`.
+    r"""Empty-initialize an instance of `CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1`.
 
 
     .. seealso:: `CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1`
@@ -23844,7 +23844,7 @@ cdef class ExtSemSignalNodeParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -23888,7 +23888,7 @@ cdef class ExtSemSignalNodeParams_v1:
 
     @property
     def ext_sem_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].extSemArray)
 
     @ext_sem_array.setter
@@ -23899,7 +23899,7 @@ cdef class ExtSemSignalNodeParams_v1:
 
     @property
     def params_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].paramsArray)
 
     @params_array.setter
@@ -23910,7 +23910,7 @@ cdef class ExtSemSignalNodeParams_v1:
 
     @property
     def num_ext_sems(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numExtSems
 
     @num_ext_sems.setter
@@ -23921,12 +23921,12 @@ cdef class ExtSemSignalNodeParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExtSemSignalNodeParams_v1 instance with the memory from the given buffer."""
+        r"""Create an ExtSemSignalNodeParams_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1), ExtSemSignalNodeParams_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ExtSemSignalNodeParams_v1 instance wrapping the given NumPy array.
+        r"""Create an ExtSemSignalNodeParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ext_sem_signal_node_params_v1_dtype` holding the data.
@@ -23935,7 +23935,7 @@ cdef class ExtSemSignalNodeParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExtSemSignalNodeParams_v1 instance wrapping the given pointer.
+        r"""Create an ExtSemSignalNodeParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23979,7 +23979,7 @@ cdef _get_ext_sem_signal_node_params_v2_dtype_offsets():
 ext_sem_signal_node_params_v2_dtype = _get_ext_sem_signal_node_params_v2_dtype_offsets()
 
 cdef class ExtSemSignalNodeParams_v2:
-    """Empty-initialize an instance of `CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2`.
+    r"""Empty-initialize an instance of `CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2`.
 
 
     .. seealso:: `CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2`
@@ -24010,7 +24010,7 @@ cdef class ExtSemSignalNodeParams_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24052,7 +24052,7 @@ cdef class ExtSemSignalNodeParams_v2:
 
     @property
     def ext_sem_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].extSemArray)
 
     @ext_sem_array.setter
@@ -24063,7 +24063,7 @@ cdef class ExtSemSignalNodeParams_v2:
 
     @property
     def params_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].paramsArray)
 
     @params_array.setter
@@ -24074,7 +24074,7 @@ cdef class ExtSemSignalNodeParams_v2:
 
     @property
     def num_ext_sems(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numExtSems
 
     @num_ext_sems.setter
@@ -24085,7 +24085,7 @@ cdef class ExtSemSignalNodeParams_v2:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -24096,7 +24096,7 @@ cdef class ExtSemSignalNodeParams_v2:
 
     @property
     def g_ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].gCtx)
 
     @g_ctx.setter
@@ -24107,12 +24107,12 @@ cdef class ExtSemSignalNodeParams_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExtSemSignalNodeParams_v2 instance with the memory from the given buffer."""
+        r"""Create an ExtSemSignalNodeParams_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2), ExtSemSignalNodeParams_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an ExtSemSignalNodeParams_v2 instance wrapping the given NumPy array.
+        r"""Create an ExtSemSignalNodeParams_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ext_sem_signal_node_params_v2_dtype` holding the data.
@@ -24121,7 +24121,7 @@ cdef class ExtSemSignalNodeParams_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExtSemSignalNodeParams_v2 instance wrapping the given pointer.
+        r"""Create an ExtSemSignalNodeParams_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24167,7 +24167,7 @@ cdef _get_ext_sem_wait_node_params_v1_dtype_offsets():
 ext_sem_wait_node_params_v1_dtype = _get_ext_sem_wait_node_params_v1_dtype_offsets()
 
 cdef class ExtSemWaitNodeParams_v1:
-    """Empty-initialize an instance of `CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1`.
+    r"""Empty-initialize an instance of `CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1`.
 
 
     .. seealso:: `CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1`
@@ -24188,7 +24188,7 @@ cdef class ExtSemWaitNodeParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24232,7 +24232,7 @@ cdef class ExtSemWaitNodeParams_v1:
 
     @property
     def ext_sem_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].extSemArray)
 
     @ext_sem_array.setter
@@ -24243,7 +24243,7 @@ cdef class ExtSemWaitNodeParams_v1:
 
     @property
     def params_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].paramsArray)
 
     @params_array.setter
@@ -24254,7 +24254,7 @@ cdef class ExtSemWaitNodeParams_v1:
 
     @property
     def num_ext_sems(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numExtSems
 
     @num_ext_sems.setter
@@ -24265,12 +24265,12 @@ cdef class ExtSemWaitNodeParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExtSemWaitNodeParams_v1 instance with the memory from the given buffer."""
+        r"""Create an ExtSemWaitNodeParams_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1), ExtSemWaitNodeParams_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ExtSemWaitNodeParams_v1 instance wrapping the given NumPy array.
+        r"""Create an ExtSemWaitNodeParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ext_sem_wait_node_params_v1_dtype` holding the data.
@@ -24279,7 +24279,7 @@ cdef class ExtSemWaitNodeParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExtSemWaitNodeParams_v1 instance wrapping the given pointer.
+        r"""Create an ExtSemWaitNodeParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24323,7 +24323,7 @@ cdef _get_ext_sem_wait_node_params_v2_dtype_offsets():
 ext_sem_wait_node_params_v2_dtype = _get_ext_sem_wait_node_params_v2_dtype_offsets()
 
 cdef class ExtSemWaitNodeParams_v2:
-    """Empty-initialize an instance of `CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2`.
+    r"""Empty-initialize an instance of `CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2`.
 
 
     .. seealso:: `CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2`
@@ -24354,7 +24354,7 @@ cdef class ExtSemWaitNodeParams_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24396,7 +24396,7 @@ cdef class ExtSemWaitNodeParams_v2:
 
     @property
     def ext_sem_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].extSemArray)
 
     @ext_sem_array.setter
@@ -24407,7 +24407,7 @@ cdef class ExtSemWaitNodeParams_v2:
 
     @property
     def params_array(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].paramsArray)
 
     @params_array.setter
@@ -24418,7 +24418,7 @@ cdef class ExtSemWaitNodeParams_v2:
 
     @property
     def num_ext_sems(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numExtSems
 
     @num_ext_sems.setter
@@ -24429,7 +24429,7 @@ cdef class ExtSemWaitNodeParams_v2:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -24440,7 +24440,7 @@ cdef class ExtSemWaitNodeParams_v2:
 
     @property
     def g_ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].gCtx)
 
     @g_ctx.setter
@@ -24451,12 +24451,12 @@ cdef class ExtSemWaitNodeParams_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExtSemWaitNodeParams_v2 instance with the memory from the given buffer."""
+        r"""Create an ExtSemWaitNodeParams_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2), ExtSemWaitNodeParams_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an ExtSemWaitNodeParams_v2 instance wrapping the given NumPy array.
+        r"""Create an ExtSemWaitNodeParams_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ext_sem_wait_node_params_v2_dtype` holding the data.
@@ -24465,7 +24465,7 @@ cdef class ExtSemWaitNodeParams_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExtSemWaitNodeParams_v2 instance wrapping the given pointer.
+        r"""Create an ExtSemWaitNodeParams_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24513,7 +24513,7 @@ cdef _get_mem_allocation_prop_v1_dtype_offsets():
 mem_allocation_prop_v1_dtype = _get_mem_allocation_prop_v1_dtype_offsets()
 
 cdef class MemAllocationProp_v1:
-    """Empty-initialize an instance of `CUmemAllocationProp_v1`.
+    r"""Empty-initialize an instance of `CUmemAllocationProp_v1`.
 
 
     .. seealso:: `CUmemAllocationProp_v1`
@@ -24534,7 +24534,7 @@ cdef class MemAllocationProp_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24578,7 +24578,7 @@ cdef class MemAllocationProp_v1:
 
     @property
     def location(self):
-        """MemLocation_v1: """
+        r"""MemLocation_v1: """
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].location),
             readonly=self._readonly,
@@ -24594,7 +24594,7 @@ cdef class MemAllocationProp_v1:
 
     @property
     def alloc_flags(self):
-        """_py_anon_pod39: """
+        r"""_py_anon_pod39: """
         return _py_anon_pod39.from_ptr(
             <intptr_t>&(self._ptr[0].allocFlags),
             readonly=self._readonly,
@@ -24610,7 +24610,7 @@ cdef class MemAllocationProp_v1:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -24621,7 +24621,7 @@ cdef class MemAllocationProp_v1:
 
     @property
     def requested_handle_types(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].requestedHandleTypes)
 
     @requested_handle_types.setter
@@ -24632,7 +24632,7 @@ cdef class MemAllocationProp_v1:
 
     @property
     def win32handle_meta_data(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].win32HandleMetaData)
 
     @win32handle_meta_data.setter
@@ -24643,12 +24643,12 @@ cdef class MemAllocationProp_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemAllocationProp_v1 instance with the memory from the given buffer."""
+        r"""Create an MemAllocationProp_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUmemAllocationProp_v1), MemAllocationProp_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemAllocationProp_v1 instance wrapping the given NumPy array.
+        r"""Create an MemAllocationProp_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_allocation_prop_v1_dtype` holding the data.
@@ -24657,7 +24657,7 @@ cdef class MemAllocationProp_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemAllocationProp_v1 instance wrapping the given pointer.
+        r"""Create an MemAllocationProp_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24699,7 +24699,7 @@ mem_access_desc_v1_dtype = _get_mem_access_desc_v1_dtype_offsets()
 cdef object mem_access_desc_v1_dtype_record = _numpy.dtype((_numpy.record, mem_access_desc_v1_dtype))
 
 cdef class MemAccessDesc_v1:
-    """Empty-initialize an array of `CUmemAccessDesc_v1`.
+    r"""Empty-initialize an array of `CUmemAccessDesc_v1`.
     The resulting object is of length `size` and of dtype `mem_access_desc_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -24726,7 +24726,7 @@ cdef class MemAccessDesc_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -24756,7 +24756,7 @@ cdef class MemAccessDesc_v1:
 
     @property
     def location(self):
-        """MemLocation_v1: """
+        r"""MemLocation_v1: """
         if self._location is None:
             location_list = list()
             location_base = _cyb_array_ptr(self._data)
@@ -24784,7 +24784,7 @@ cdef class MemAccessDesc_v1:
 
     @property
     def flags_(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["flags_"][0])
         return self._data["flags_"]
@@ -24825,12 +24825,12 @@ cdef class MemAccessDesc_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemAccessDesc_v1 instance with the memory from the given buffer."""
+        r"""Create an MemAccessDesc_v1 instance with the memory from the given buffer."""
         return MemAccessDesc_v1.from_data(_numpy.frombuffer(buffer, dtype=mem_access_desc_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an MemAccessDesc_v1 instance wrapping the given NumPy array.
+        r"""Create an MemAccessDesc_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `mem_access_desc_v1_dtype` holding the data.
@@ -24847,7 +24847,7 @@ cdef class MemAccessDesc_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an MemAccessDesc_v1 instance wrapping the given pointer.
+        r"""Create an MemAccessDesc_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24892,7 +24892,7 @@ cdef _get_mem_pool_props_v1_dtype_offsets():
 mem_pool_props_v1_dtype = _get_mem_pool_props_v1_dtype_offsets()
 
 cdef class MemPoolProps_v1:
-    """Empty-initialize an instance of `CUmemPoolProps_v1`.
+    r"""Empty-initialize an instance of `CUmemPoolProps_v1`.
 
 
     .. seealso:: `CUmemPoolProps_v1`
@@ -24913,7 +24913,7 @@ cdef class MemPoolProps_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24957,7 +24957,7 @@ cdef class MemPoolProps_v1:
 
     @property
     def location(self):
-        """MemLocation_v1: """
+        r"""MemLocation_v1: """
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].location),
             readonly=self._readonly,
@@ -24973,7 +24973,7 @@ cdef class MemPoolProps_v1:
 
     @property
     def alloc_type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].allocType)
 
     @alloc_type.setter
@@ -24984,7 +24984,7 @@ cdef class MemPoolProps_v1:
 
     @property
     def handle_types(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].handleTypes)
 
     @handle_types.setter
@@ -24995,7 +24995,7 @@ cdef class MemPoolProps_v1:
 
     @property
     def win32security_attributes(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].win32SecurityAttributes)
 
     @win32security_attributes.setter
@@ -25006,7 +25006,7 @@ cdef class MemPoolProps_v1:
 
     @property
     def max_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxSize
 
     @max_size.setter
@@ -25017,7 +25017,7 @@ cdef class MemPoolProps_v1:
 
     @property
     def usage(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].usage
 
     @usage.setter
@@ -25028,7 +25028,7 @@ cdef class MemPoolProps_v1:
 
     @property
     def gpu_direct_rdma_capable(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gpuDirectRDMACapable
 
     @gpu_direct_rdma_capable.setter
@@ -25039,12 +25039,12 @@ cdef class MemPoolProps_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemPoolProps_v1 instance with the memory from the given buffer."""
+        r"""Create an MemPoolProps_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUmemPoolProps_v1), MemPoolProps_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemPoolProps_v1 instance wrapping the given NumPy array.
+        r"""Create an MemPoolProps_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_pool_props_v1_dtype` holding the data.
@@ -25053,7 +25053,7 @@ cdef class MemPoolProps_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemPoolProps_v1 instance wrapping the given pointer.
+        r"""Create an MemPoolProps_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25097,7 +25097,7 @@ mem_cpy_attributes_v1_dtype = _get_mem_cpy_attributes_v1_dtype_offsets()
 cdef object mem_cpy_attributes_v1_dtype_record = _numpy.dtype((_numpy.record, mem_cpy_attributes_v1_dtype))
 
 cdef class MemCpyAttributes_v1:
-    """Empty-initialize an array of `CUmemcpyAttributes_v1`.
+    r"""Empty-initialize an array of `CUmemcpyAttributes_v1`.
     The resulting object is of length `size` and of dtype `mem_cpy_attributes_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -25123,7 +25123,7 @@ cdef class MemCpyAttributes_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -25153,7 +25153,7 @@ cdef class MemCpyAttributes_v1:
 
     @property
     def src_access_order(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["src_access_order"][0])
         return self._data["src_access_order"]
@@ -25166,7 +25166,7 @@ cdef class MemCpyAttributes_v1:
 
     @property
     def src_loc_hint(self):
-        """mem_location_v1_dtype: """
+        r"""mem_location_v1_dtype: """
         return self._data["src_loc_hint"].view(_numpy.recarray)
 
     @src_loc_hint.setter
@@ -25177,7 +25177,7 @@ cdef class MemCpyAttributes_v1:
 
     @property
     def dst_loc_hint(self):
-        """mem_location_v1_dtype: """
+        r"""mem_location_v1_dtype: """
         return self._data["dst_loc_hint"].view(_numpy.recarray)
 
     @dst_loc_hint.setter
@@ -25188,7 +25188,7 @@ cdef class MemCpyAttributes_v1:
 
     @property
     def flags_(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["flags_"][0])
         return self._data["flags_"]
@@ -25229,12 +25229,12 @@ cdef class MemCpyAttributes_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemCpyAttributes_v1 instance with the memory from the given buffer."""
+        r"""Create an MemCpyAttributes_v1 instance with the memory from the given buffer."""
         return MemCpyAttributes_v1.from_data(_numpy.frombuffer(buffer, dtype=mem_cpy_attributes_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an MemCpyAttributes_v1 instance wrapping the given NumPy array.
+        r"""Create an MemCpyAttributes_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `mem_cpy_attributes_v1_dtype` holding the data.
@@ -25251,7 +25251,7 @@ cdef class MemCpyAttributes_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an MemCpyAttributes_v1 instance wrapping the given pointer.
+        r"""Create an MemCpyAttributes_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25292,7 +25292,7 @@ cdef _get__py_anon_pod41_dtype_offsets():
 _py_anon_pod41_dtype = _get__py_anon_pod41_dtype_offsets()
 
 cdef class _py_anon_pod41:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod41`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod41`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod41`
@@ -25323,7 +25323,7 @@ cdef class _py_anon_pod41:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -25365,7 +25365,7 @@ cdef class _py_anon_pod41:
 
     @property
     def loc_hint(self):
-        """MemLocation_v1: """
+        r"""MemLocation_v1: """
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].locHint),
             readonly=self._readonly,
@@ -25381,7 +25381,7 @@ cdef class _py_anon_pod41:
 
     @property
     def ptr_(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].ptr)
 
     @ptr_.setter
@@ -25392,7 +25392,7 @@ cdef class _py_anon_pod41:
 
     @property
     def row_length(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].rowLength
 
     @row_length.setter
@@ -25403,7 +25403,7 @@ cdef class _py_anon_pod41:
 
     @property
     def layer_height(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].layerHeight
 
     @layer_height.setter
@@ -25414,12 +25414,12 @@ cdef class _py_anon_pod41:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod41 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod41 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod41), _py_anon_pod41)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod41 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod41 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod41_dtype` holding the data.
@@ -25428,7 +25428,7 @@ cdef class _py_anon_pod41:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod41 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod41 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25476,7 +25476,7 @@ cdef _get_mem_alloc_node_params_v1_dtype_offsets():
 mem_alloc_node_params_v1_dtype = _get_mem_alloc_node_params_v1_dtype_offsets()
 
 cdef class MemAllocNodeParams_v1:
-    """Empty-initialize an instance of `CUDA_MEM_ALLOC_NODE_PARAMS_v1`.
+    r"""Empty-initialize an instance of `CUDA_MEM_ALLOC_NODE_PARAMS_v1`.
 
 
     .. seealso:: `CUDA_MEM_ALLOC_NODE_PARAMS_v1`
@@ -25497,7 +25497,7 @@ cdef class MemAllocNodeParams_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -25541,7 +25541,7 @@ cdef class MemAllocNodeParams_v1:
 
     @property
     def pool_props(self):
-        """MemPoolProps_v1: """
+        r"""MemPoolProps_v1: """
         return MemPoolProps_v1.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
@@ -25557,7 +25557,7 @@ cdef class MemAllocNodeParams_v1:
 
     @property
     def access_descs(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].accessDescs)
 
     @access_descs.setter
@@ -25568,7 +25568,7 @@ cdef class MemAllocNodeParams_v1:
 
     @property
     def access_desc_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].accessDescCount
 
     @access_desc_count.setter
@@ -25579,7 +25579,7 @@ cdef class MemAllocNodeParams_v1:
 
     @property
     def bytesize(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bytesize
 
     @bytesize.setter
@@ -25590,7 +25590,7 @@ cdef class MemAllocNodeParams_v1:
 
     @property
     def dptr(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].dptr)
 
     @dptr.setter
@@ -25601,12 +25601,12 @@ cdef class MemAllocNodeParams_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemAllocNodeParams_v1 instance with the memory from the given buffer."""
+        r"""Create an MemAllocNodeParams_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v1), MemAllocNodeParams_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemAllocNodeParams_v1 instance wrapping the given NumPy array.
+        r"""Create an MemAllocNodeParams_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_alloc_node_params_v1_dtype` holding the data.
@@ -25615,7 +25615,7 @@ cdef class MemAllocNodeParams_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemAllocNodeParams_v1 instance wrapping the given pointer.
+        r"""Create an MemAllocNodeParams_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25659,7 +25659,7 @@ cdef _get_mem_alloc_node_params_v2_dtype_offsets():
 mem_alloc_node_params_v2_dtype = _get_mem_alloc_node_params_v2_dtype_offsets()
 
 cdef class MemAllocNodeParams_v2:
-    """Empty-initialize an instance of `CUDA_MEM_ALLOC_NODE_PARAMS_v2`.
+    r"""Empty-initialize an instance of `CUDA_MEM_ALLOC_NODE_PARAMS_v2`.
 
 
     .. seealso:: `CUDA_MEM_ALLOC_NODE_PARAMS_v2`
@@ -25690,7 +25690,7 @@ cdef class MemAllocNodeParams_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -25732,7 +25732,7 @@ cdef class MemAllocNodeParams_v2:
 
     @property
     def pool_props(self):
-        """MemPoolProps_v1: """
+        r"""MemPoolProps_v1: """
         return MemPoolProps_v1.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
@@ -25748,7 +25748,7 @@ cdef class MemAllocNodeParams_v2:
 
     @property
     def access_descs(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].accessDescs)
 
     @access_descs.setter
@@ -25759,7 +25759,7 @@ cdef class MemAllocNodeParams_v2:
 
     @property
     def access_desc_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].accessDescCount
 
     @access_desc_count.setter
@@ -25770,7 +25770,7 @@ cdef class MemAllocNodeParams_v2:
 
     @property
     def bytesize(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bytesize
 
     @bytesize.setter
@@ -25781,7 +25781,7 @@ cdef class MemAllocNodeParams_v2:
 
     @property
     def dptr(self):
-        """int: """
+        r"""int: """
         return <uint64_t>(self._ptr[0].dptr)
 
     @dptr.setter
@@ -25792,12 +25792,12 @@ cdef class MemAllocNodeParams_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemAllocNodeParams_v2 instance with the memory from the given buffer."""
+        r"""Create an MemAllocNodeParams_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v2), MemAllocNodeParams_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an MemAllocNodeParams_v2 instance wrapping the given NumPy array.
+        r"""Create an MemAllocNodeParams_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_alloc_node_params_v2_dtype` holding the data.
@@ -25806,7 +25806,7 @@ cdef class MemAllocNodeParams_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemAllocNodeParams_v2 instance wrapping the given pointer.
+        r"""Create an MemAllocNodeParams_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25858,7 +25858,7 @@ cdef _get_memcpy_batch_node_params_v1_dtype_offsets():
 memcpy_batch_node_params_v1_dtype = _get_memcpy_batch_node_params_v1_dtype_offsets()
 
 cdef class MemcpyBatchNodeParamsV1:
-    """Empty-initialize an instance of `CUDA_MEMCPY_BATCH_NODE_PARAMS_V1`.
+    r"""Empty-initialize an instance of `CUDA_MEMCPY_BATCH_NODE_PARAMS_V1`.
 
 
     .. seealso:: `CUDA_MEMCPY_BATCH_NODE_PARAMS_V1`
@@ -25889,7 +25889,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -25931,7 +25931,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].count
 
     @count.setter
@@ -25942,7 +25942,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def dsts(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].dsts)
 
     @dsts.setter
@@ -25953,7 +25953,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def srcs(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].srcs)
 
     @srcs.setter
@@ -25964,7 +25964,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def sizes(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].sizes)
 
     @sizes.setter
@@ -25975,7 +25975,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def attrs(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].attrs)
 
     @attrs.setter
@@ -25986,7 +25986,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def attrs_idxs(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].attrsIdxs)
 
     @attrs_idxs.setter
@@ -25997,7 +25997,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def num_attrs(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numAttrs
 
     @num_attrs.setter
@@ -26008,7 +26008,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].ctx)
 
     @ctx.setter
@@ -26019,7 +26019,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @property
     def g_ctx(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].gCtx)
 
     @g_ctx.setter
@@ -26030,12 +26030,12 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemcpyBatchNodeParamsV1 instance with the memory from the given buffer."""
+        r"""Create an MemcpyBatchNodeParamsV1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1), MemcpyBatchNodeParamsV1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemcpyBatchNodeParamsV1 instance wrapping the given NumPy array.
+        r"""Create an MemcpyBatchNodeParamsV1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `memcpy_batch_node_params_v1_dtype` holding the data.
@@ -26044,7 +26044,7 @@ cdef class MemcpyBatchNodeParamsV1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemcpyBatchNodeParamsV1 instance wrapping the given pointer.
+        r"""Create an MemcpyBatchNodeParamsV1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26089,7 +26089,7 @@ cdef _get__py_anon_pod40_dtype_offsets():
 _py_anon_pod40_dtype = _get__py_anon_pod40_dtype_offsets()
 
 cdef class _py_anon_pod40:
-    """Empty-initialize an instance of `cuda_bindings_driver__anon_pod40`.
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod40`.
 
 
     .. seealso:: `cuda_bindings_driver__anon_pod40`
@@ -26120,7 +26120,7 @@ cdef class _py_anon_pod40:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26162,7 +26162,7 @@ cdef class _py_anon_pod40:
 
     @property
     def ptr_(self):
-        """_py_anon_pod41: """
+        r"""_py_anon_pod41: """
         return _py_anon_pod41.from_ptr(
             <intptr_t>&(self._ptr[0].ptr),
             readonly=self._readonly,
@@ -26178,7 +26178,7 @@ cdef class _py_anon_pod40:
 
     @property
     def array(self):
-        """_py_anon_pod42: """
+        r"""_py_anon_pod42: """
         return _py_anon_pod42.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
@@ -26194,12 +26194,12 @@ cdef class _py_anon_pod40:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod40 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod40 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod40), _py_anon_pod40)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod40 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod40 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod40_dtype` holding the data.
@@ -26208,7 +26208,7 @@ cdef class _py_anon_pod40:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod40 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod40 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26253,7 +26253,7 @@ cdef _get_mem_cpy3d_operand_v1_dtype_offsets():
 mem_cpy3d_operand_v1_dtype = _get_mem_cpy3d_operand_v1_dtype_offsets()
 
 cdef class MemCpy3dOperand_v1:
-    """Empty-initialize an instance of `CUmemcpy3DOperand_v1`.
+    r"""Empty-initialize an instance of `CUmemcpy3DOperand_v1`.
 
 
     .. seealso:: `CUmemcpy3DOperand_v1`
@@ -26274,7 +26274,7 @@ cdef class MemCpy3dOperand_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26318,7 +26318,7 @@ cdef class MemCpy3dOperand_v1:
 
     @property
     def op(self):
-        """_py_anon_pod40: """
+        r"""_py_anon_pod40: """
         return _py_anon_pod40.from_ptr(
             <intptr_t>&(self._ptr[0].op),
             readonly=self._readonly,
@@ -26334,7 +26334,7 @@ cdef class MemCpy3dOperand_v1:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -26345,12 +26345,12 @@ cdef class MemCpy3dOperand_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemCpy3dOperand_v1 instance with the memory from the given buffer."""
+        r"""Create an MemCpy3dOperand_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUmemcpy3DOperand_v1), MemCpy3dOperand_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an MemCpy3dOperand_v1 instance wrapping the given NumPy array.
+        r"""Create an MemCpy3dOperand_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `mem_cpy3d_operand_v1_dtype` holding the data.
@@ -26359,7 +26359,7 @@ cdef class MemCpy3dOperand_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an MemCpy3dOperand_v1 instance wrapping the given pointer.
+        r"""Create an MemCpy3dOperand_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26418,7 +26418,7 @@ cdef _get_graph_node_params_dtype_offsets():
 graph_node_params_dtype = _get_graph_node_params_dtype_offsets()
 
 cdef class GraphNodeParams:
-    """Empty-initialize an instance of `CUgraphNodeParams`.
+    r"""Empty-initialize an instance of `CUgraphNodeParams`.
 
 
     .. seealso:: `CUgraphNodeParams`
@@ -26439,7 +26439,7 @@ cdef class GraphNodeParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26483,7 +26483,7 @@ cdef class GraphNodeParams:
 
     @property
     def kernel(self):
-        """KernelNodeParams_v3: """
+        r"""KernelNodeParams_v3: """
         return KernelNodeParams_v3.from_ptr(
             <intptr_t>&(self._ptr[0].kernel),
             readonly=self._readonly,
@@ -26499,7 +26499,7 @@ cdef class GraphNodeParams:
 
     @property
     def memcpy(self):
-        """MemCpyNodeParams: """
+        r"""MemCpyNodeParams: """
         return MemCpyNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].memcpy),
             readonly=self._readonly,
@@ -26515,7 +26515,7 @@ cdef class GraphNodeParams:
 
     @property
     def memset(self):
-        """MemSetNodeParams_v2: """
+        r"""MemSetNodeParams_v2: """
         return MemSetNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].memset),
             readonly=self._readonly,
@@ -26531,7 +26531,7 @@ cdef class GraphNodeParams:
 
     @property
     def host(self):
-        """HostNodeParams_v2: """
+        r"""HostNodeParams_v2: """
         return HostNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].host),
             readonly=self._readonly,
@@ -26547,7 +26547,7 @@ cdef class GraphNodeParams:
 
     @property
     def graph(self):
-        """ChildGraphNodeParams: """
+        r"""ChildGraphNodeParams: """
         return ChildGraphNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].graph),
             readonly=self._readonly,
@@ -26563,7 +26563,7 @@ cdef class GraphNodeParams:
 
     @property
     def event_wait(self):
-        """EventWaitNodeParams: """
+        r"""EventWaitNodeParams: """
         return EventWaitNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventWait),
             readonly=self._readonly,
@@ -26579,7 +26579,7 @@ cdef class GraphNodeParams:
 
     @property
     def event_record(self):
-        """EventRecordNodeParams: """
+        r"""EventRecordNodeParams: """
         return EventRecordNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventRecord),
             readonly=self._readonly,
@@ -26595,7 +26595,7 @@ cdef class GraphNodeParams:
 
     @property
     def ext_sem_signal(self):
-        """ExtSemSignalNodeParams_v2: """
+        r"""ExtSemSignalNodeParams_v2: """
         return ExtSemSignalNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemSignal),
             readonly=self._readonly,
@@ -26611,7 +26611,7 @@ cdef class GraphNodeParams:
 
     @property
     def ext_sem_wait(self):
-        """ExtSemWaitNodeParams_v2: """
+        r"""ExtSemWaitNodeParams_v2: """
         return ExtSemWaitNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemWait),
             readonly=self._readonly,
@@ -26627,7 +26627,7 @@ cdef class GraphNodeParams:
 
     @property
     def alloc(self):
-        """MemAllocNodeParams_v2: """
+        r"""MemAllocNodeParams_v2: """
         return MemAllocNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].alloc),
             readonly=self._readonly,
@@ -26643,7 +26643,7 @@ cdef class GraphNodeParams:
 
     @property
     def free(self):
-        """MemFreeNodeParams: """
+        r"""MemFreeNodeParams: """
         return MemFreeNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].free),
             readonly=self._readonly,
@@ -26659,7 +26659,7 @@ cdef class GraphNodeParams:
 
     @property
     def mem_op(self):
-        """BatchMemOpNodeParams_v2: """
+        r"""BatchMemOpNodeParams_v2: """
         return BatchMemOpNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].memOp),
             readonly=self._readonly,
@@ -26675,7 +26675,7 @@ cdef class GraphNodeParams:
 
     @property
     def conditional(self):
-        """ConditionalNodeParams: """
+        r"""ConditionalNodeParams: """
         return ConditionalNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].conditional),
             readonly=self._readonly,
@@ -26691,7 +26691,7 @@ cdef class GraphNodeParams:
 
     @property
     def memcpy_batch(self):
-        """MemcpyBatchNodeParamsV1: """
+        r"""MemcpyBatchNodeParamsV1: """
         return MemcpyBatchNodeParamsV1.from_ptr(
             <intptr_t>&(self._ptr[0].memcpyBatch),
             readonly=self._readonly,
@@ -26707,7 +26707,7 @@ cdef class GraphNodeParams:
 
     @property
     def fabric_cpy_batch(self):
-        """FabricCpyBatchNodeParamsV1: """
+        r"""FabricCpyBatchNodeParamsV1: """
         return FabricCpyBatchNodeParamsV1.from_ptr(
             <intptr_t>&(self._ptr[0].fabricCpyBatch),
             readonly=self._readonly,
@@ -26723,7 +26723,7 @@ cdef class GraphNodeParams:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -26734,7 +26734,7 @@ cdef class GraphNodeParams:
 
     @property
     def as_bytes(self):
-        """bytes: The raw 232 bytes of the union."""
+        r"""bytes: The raw 232 bytes of the union."""
         return self._ptr[0].asBytes[:232]
 
     @as_bytes.setter
@@ -26751,12 +26751,12 @@ cdef class GraphNodeParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GraphNodeParams instance with the memory from the given buffer."""
+        r"""Create an GraphNodeParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUgraphNodeParams), GraphNodeParams)
 
     @staticmethod
     def from_data(data):
-        """Create an GraphNodeParams instance wrapping the given NumPy array.
+        r"""Create an GraphNodeParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `graph_node_params_dtype` holding the data.
@@ -26765,7 +26765,7 @@ cdef class GraphNodeParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GraphNodeParams instance wrapping the given pointer.
+        r"""Create an GraphNodeParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26810,7 +26810,7 @@ mem_cpy3d_batch_op_v1_dtype = _get_mem_cpy3d_batch_op_v1_dtype_offsets()
 cdef object mem_cpy3d_batch_op_v1_dtype_record = _numpy.dtype((_numpy.record, mem_cpy3d_batch_op_v1_dtype))
 
 cdef class MemCpy3dBatchOp_v1:
-    """Empty-initialize an array of `CUDA_MEMCPY3D_BATCH_OP_v1`.
+    r"""Empty-initialize an array of `CUDA_MEMCPY3D_BATCH_OP_v1`.
     The resulting object is of length `size` and of dtype `mem_cpy3d_batch_op_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -26839,7 +26839,7 @@ cdef class MemCpy3dBatchOp_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -26869,7 +26869,7 @@ cdef class MemCpy3dBatchOp_v1:
 
     @property
     def src(self):
-        """MemCpy3dOperand_v1: """
+        r"""MemCpy3dOperand_v1: """
         if self._src is None:
             src_list = list()
             src_base = _cyb_array_ptr(self._data)
@@ -26897,7 +26897,7 @@ cdef class MemCpy3dBatchOp_v1:
 
     @property
     def dst(self):
-        """MemCpy3dOperand_v1: """
+        r"""MemCpy3dOperand_v1: """
         if self._dst is None:
             dst_list = list()
             dst_base = _cyb_array_ptr(self._data)
@@ -26925,7 +26925,7 @@ cdef class MemCpy3dBatchOp_v1:
 
     @property
     def extent(self):
-        """Extent3D_v1: """
+        r"""Extent3D_v1: """
         if self._extent is None:
             extent_list = list()
             extent_base = _cyb_array_ptr(self._data)
@@ -26953,7 +26953,7 @@ cdef class MemCpy3dBatchOp_v1:
 
     @property
     def src_access_order(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["src_access_order"][0])
         return self._data["src_access_order"]
@@ -26966,7 +26966,7 @@ cdef class MemCpy3dBatchOp_v1:
 
     @property
     def flags_(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["flags_"][0])
         return self._data["flags_"]
@@ -27007,12 +27007,12 @@ cdef class MemCpy3dBatchOp_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an MemCpy3dBatchOp_v1 instance with the memory from the given buffer."""
+        r"""Create an MemCpy3dBatchOp_v1 instance with the memory from the given buffer."""
         return MemCpy3dBatchOp_v1.from_data(_numpy.frombuffer(buffer, dtype=mem_cpy3d_batch_op_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an MemCpy3dBatchOp_v1 instance wrapping the given NumPy array.
+        r"""Create an MemCpy3dBatchOp_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `mem_cpy3d_batch_op_v1_dtype` holding the data.
@@ -27029,7 +27029,7 @@ cdef class MemCpy3dBatchOp_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an MemCpy3dBatchOp_v1 instance wrapping the given pointer.
+        r"""Create an MemCpy3dBatchOp_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -27053,7 +27053,7 @@ cdef class MemCpy3dBatchOp_v1:
 ###############################################################################
 
 cdef void _acquire_buffer(object obj, Py_buffer* view) except *:
-    """Acquire a buffer view of obj, copying to C-contiguous if not already contiguous."""
+    r"""Acquire a buffer view of obj, copying to C-contiguous if not already contiguous."""
     cdef object _cont_
     try:
         PyObject_GetBuffer(obj, view, PyBUF_ANY_CONTIGUOUS)
@@ -27063,7 +27063,7 @@ cdef void _acquire_buffer(object obj, Py_buffer* view) except *:
 
 
 cdef Py_ssize_t _buffer_item_count(const Py_buffer* view, size_t itemsize, str name, bint allow_raw_bytes=False) except -1:
-    """Return the number of items in `view`, which must hold items of exactly `itemsize` bytes.
+    r"""Return the number of items in `view`, which must hold items of exactly `itemsize` bytes.
 
     The buffer is later cast to a C array of that item type, so a buffer with another item size
     (for example an ``int64`` array where ``int32`` values are expected) is rejected rather than
@@ -27078,7 +27078,7 @@ cdef Py_ssize_t _buffer_item_count(const Py_buffer* view, size_t itemsize, str n
 
 
 cpdef object device_get_host_atomic_capabilities(object operations, int dev):
-    """Query atomic operation capabilities between host and device.
+    r"""Query atomic operation capabilities between host and device.
 
     Returns details about the requested atomic ``operations`` over the link
     between ``dev`` and the host. For each :class:`AtomicOperation` in
@@ -27126,7 +27126,7 @@ cpdef object device_get_host_atomic_capabilities(object operations, int dev):
 
 
 cpdef egl_stream_producer_present_frame(intptr_t conn, intptr_t eglframe, intptr_t p_stream):
-    """Present a CUDA eglFrame to the EGL stream.
+    r"""Present a CUDA eglFrame to the EGL stream.
 
     When a frame is presented by the producer it gets associated with the
     EGLStream; freeing the frame before the producer is disconnected leads to
@@ -27153,7 +27153,7 @@ cpdef egl_stream_producer_present_frame(intptr_t conn, intptr_t eglframe, intptr
 
 
 cpdef egl_stream_producer_return_frame(intptr_t conn, intptr_t eglframe, intptr_t p_stream):
-    """Return a CUDA eglFrame to the EGL stream released by the consumer.
+    r"""Return a CUDA eglFrame to the EGL stream released by the consumer.
 
     This API can potentially return ``CUDA_ERROR_LAUNCH_TIMEOUT`` if the
     consumer has not returned a frame to the EGL stream. If timeout is
@@ -27174,7 +27174,7 @@ cpdef egl_stream_producer_return_frame(intptr_t conn, intptr_t eglframe, intptr_
 
 
 cpdef graphics_resource_get_mapped_egl_frame(intptr_t egl_frame, intptr_t resource, unsigned int index, unsigned int mip_level):
-    """Get an EGL frame through which to access a registered EGL resource.
+    r"""Get an EGL frame through which to access a registered EGL resource.
 
     Returns an eglFrame pointer through which the registered graphics resource
     ``resource`` may be accessed. This API can only be called for registered
@@ -27195,7 +27195,7 @@ cpdef graphics_resource_get_mapped_egl_frame(intptr_t egl_frame, intptr_t resour
 
 
 cpdef intptr_t device_get_nv_sci_sync_attributes(intptr_t nv_sci_sync_attr_list, int dev, int flags):
-    """Fill in NvSciSync attributes for the given CUDA device.
+    r"""Fill in NvSciSync attributes for the given CUDA device.
 
     Returns in ``nv_sci_sync_attr_list`` the properties of NvSciSync that
     ``dev`` can support. The list can be used to create an NvSciSync object
@@ -27230,7 +27230,7 @@ cpdef intptr_t device_get_nv_sci_sync_attributes(intptr_t nv_sci_sync_attr_list,
 
 
 cpdef object gl_get_devices_v2(int device_list):
-    """Gets the CUDA devices associated with the current OpenGL context.
+    r"""Gets the CUDA devices associated with the current OpenGL context.
 
     Returns the CUDA-compatible devices for the current OpenGL context. If any
     of the GPUs used by the current OpenGL context are not CUDA-capable,
@@ -27269,7 +27269,7 @@ cpdef object gl_get_devices_v2(int device_list):
 
 cpdef memcpy_batch_async(object dsts, object srcs, object sizes,
                           object attrs, object attrs_idxs, intptr_t h_stream):
-    """Perform a batch of memory copies asynchronously.
+    r"""Perform a batch of memory copies asynchronously.
 
     The batch as a whole executes in stream order but copies within a batch are
     not guaranteed to execute in any specific order. This API only supports
@@ -27458,7 +27458,7 @@ cdef _coredump_set(int attrib, value, bint is_global):
 
 
 cpdef object coredump_get_attribute(int attrib):
-    """Fetch a coredump attribute value for the current context.
+    r"""Fetch a coredump attribute value for the current context.
 
     Args:
         attrib (int): A :class:`CoredumpSettings` value.
@@ -27475,7 +27475,7 @@ cpdef object coredump_get_attribute(int attrib):
 
 
 cpdef object coredump_get_attribute_global(int attrib):
-    """Fetch a coredump attribute value for the entire application.
+    r"""Fetch a coredump attribute value for the entire application.
 
     Args:
         attrib (int): A :class:`CoredumpSettings` value.
@@ -27489,7 +27489,7 @@ cpdef object coredump_get_attribute_global(int attrib):
 
 
 cpdef coredump_set_attribute(int attrib, value):
-    """Set a coredump attribute value for the current context.
+    r"""Set a coredump attribute value for the current context.
 
     Args:
         attrib (int): A :class:`CoredumpSettings` value.
@@ -27502,7 +27502,7 @@ cpdef coredump_set_attribute(int attrib, value):
 
 
 cpdef coredump_set_attribute_global(int attrib, value):
-    """Set a coredump attribute value globally.
+    r"""Set a coredump attribute value globally.
 
     Args:
         attrib (int): A :class:`CoredumpSettings` value.
@@ -27628,7 +27628,7 @@ cdef object _attr_slot_to_python(_AttrKind kind, _AttrSlot* slot):
 
 
 cpdef object pointer_get_attribute(int attribute, uint64_t ptr):
-    """Return an attribute of a pointer.
+    r"""Return an attribute of a pointer.
 
     The type of the result depends on ``attribute``: an ``int`` (also for pointers
     and device addresses), a ``bool``, or a :class:`PointerAttributeP2PTokens_v1`
@@ -27654,7 +27654,7 @@ cpdef object pointer_get_attribute(int attribute, uint64_t ptr):
 
 
 cpdef list pointer_get_attributes(attributes, uint64_t ptr):
-    """Return several attributes of a pointer, in one call.
+    r"""Return several attributes of a pointer, in one call.
 
     Args:
         attributes (sequence of int): :class:`PointerAttribute` values.
@@ -27702,7 +27702,7 @@ cpdef list pointer_get_attributes(attributes, uint64_t ptr):
 
 
 cpdef object mem_pool_get_attribute(intptr_t pool, int attr):
-    """Return an attribute of a memory pool (an ``int``).
+    r"""Return an attribute of a memory pool (an ``int``).
 
     Args:
         pool (intptr_t): Memory pool handle.
@@ -27724,7 +27724,7 @@ cpdef object mem_pool_get_attribute(intptr_t pool, int attr):
 
 
 cpdef unsigned long long device_get_graph_mem_attribute(int device, int attr) except? 0:
-    """Return a graph memory attribute of a device, in bytes.
+    r"""Return a graph memory attribute of a device, in bytes.
 
     Args:
         device (int): Device ordinal.
@@ -27775,7 +27775,7 @@ cdef object _mem_range_value_to_python(int attribute, void* buf, size_t size):
 
 
 cpdef object mem_range_get_attribute(size_t data_size, int attribute, uint64_t dev_ptr, size_t count):
-    """Return an attribute of a memory range.
+    r"""Return an attribute of a memory range.
 
     Args:
         data_size (size_t): Size in bytes of the result; for ``ACCESSED_BY`` it sets how many
@@ -27807,7 +27807,7 @@ cpdef object mem_range_get_attribute(size_t data_size, int attribute, uint64_t d
 
 
 cpdef list mem_range_get_attributes(data_sizes, attributes, uint64_t dev_ptr, size_t count):
-    """Return several attributes of a memory range, in one call.
+    r"""Return several attributes of a memory range, in one call.
 
     Args:
         data_sizes (sequence of int): Size in bytes of each result.
@@ -27890,7 +27890,7 @@ cdef object _shareable_handle_to_python(int handle_type, _HandleSlot* slot):
 
 
 cpdef object mem_export_to_shareable_handle(uint64_t handle, int handle_type, unsigned long long flags):
-    """Export an allocation to an OS-specific shareable handle.
+    r"""Export an allocation to an OS-specific shareable handle.
 
     Args:
         handle (uint64_t): Memory allocation handle to export.
@@ -27914,7 +27914,7 @@ cpdef object mem_export_to_shareable_handle(uint64_t handle, int handle_type, un
 
 
 cpdef object mem_pool_export_to_shareable_handle(intptr_t pool, int handle_type, unsigned long long flags):
-    """Export a memory pool to an OS-specific shareable handle.
+    r"""Export a memory pool to an OS-specific shareable handle.
 
     Args:
         pool (intptr_t): Memory pool to export.
@@ -27937,7 +27937,7 @@ cpdef object mem_pool_export_to_shareable_handle(intptr_t pool, int handle_type,
 
 
 cpdef object logical_endpoint_export(uint32_t le_id, int handle_type):
-    """Export a logical endpoint to an IPC handle.
+    r"""Export a logical endpoint to an IPC handle.
 
     Args:
         le_id (uint32_t): Logical endpoint id.
@@ -27963,7 +27963,7 @@ cpdef object logical_endpoint_export(uint32_t le_id, int handle_type):
 
 
 cpdef int mem_get_handle_for_address_range(uint64_t dptr, size_t size, int handle_type, unsigned long long flags) except? -1:
-    """Return a handle (a dma-buf file descriptor) for an address range.
+    r"""Return a handle (a dma-buf file descriptor) for an address range.
 
     Args:
         dptr (uint64_t): Start of the address range.
@@ -27991,7 +27991,7 @@ cdef dict _link_option_values = {}
 
 
 cpdef intptr_t link_create_v2(options, option_values) except? 0:
-    """Creates a pending JIT linker invocation.
+    r"""Creates a pending JIT linker invocation.
 
     If the call is successful, the caller owns the returned ``CUlinkState``, which
     should eventually be destroyed with :func:`link_destroy`. The device code machine
@@ -28071,7 +28071,7 @@ cpdef intptr_t link_create_v2(options, option_values) except? 0:
 
 
 cpdef link_destroy(intptr_t state):
-    """Destroys state for a JIT linker invocation.
+    r"""Destroys state for a JIT linker invocation.
 
     This also releases the copy of the option values that :func:`link_create_v2` made.
 
@@ -28096,7 +28096,7 @@ cpdef link_destroy(intptr_t state):
 
 
 cpdef object mem_get_location_info(uint64_t ptr, size_t size, size_t summary_granularity, size_t sampling_granularity):
-    """Gets residency information for a memory address range.
+    r"""Gets residency information for a memory address range.
 
     Retrieves memory location information for the specified address range starting
     at ``ptr`` with size ``size``. The API summarizes the location information with
@@ -28179,7 +28179,7 @@ cpdef object mem_get_location_info(uint64_t ptr, size_t size, size_t summary_gra
 
 
 cpdef int thread_exchange_stream_capture_mode(int mode) except? -1:
-    """Swap the stream capture interaction mode of the calling thread.
+    r"""Swap the stream capture interaction mode of the calling thread.
 
     Sets the calling thread's stream capture interaction mode to ``mode`` and returns the
     mode it had before. Callers are encouraged to use this in a push-pop fashion: set the
@@ -28206,7 +28206,7 @@ cpdef int thread_exchange_stream_capture_mode(int mode) except? -1:
 
 
 cpdef list tex_ref_get_border_color(intptr_t h_tex_ref):
-    """Return the border color of a texture reference.
+    r"""Return the border color of a texture reference.
 
     Args:
         h_tex_ref (intptr_t): Texture reference.
@@ -28226,7 +28226,7 @@ cpdef list tex_ref_get_border_color(intptr_t h_tex_ref):
 
 
 cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags) except? 0:
-    """Dump the driver's error log buffer to a file.
+    r"""Dump the driver's error log buffer to a file.
 
     Args:
         iterator (int | None): Iterator from a previous call, or ``None`` to dump the whole
@@ -28291,7 +28291,7 @@ assert ((_MAX_PARAM_SIZE - 1) & _MAX_PARAM_SIZE) == 0
 
 
 cdef int _try_specific_types(char* slot, object value, object ctype) except -1:
-    """Fast paths for the common argument types.  If this returns 0, the caller
+    r"""Fast paths for the common argument types.  If this returns 0, the caller
     falls back to `ctype(value)`.  This converter is stricter than ctypes
     (e.g. raises for out of bound integers).
     """
@@ -28449,7 +28449,7 @@ cdef class _HelperKernelParams:
 
 
 cpdef str get_error_string(int error):
-    """Gets the string description of an error code.
+    r"""Gets the string description of an error code.
 
     Sets ``*p_str`` to the address of a NULL-terminated string description of the
     error code ``error``. If the error code is not recognized,
@@ -28472,7 +28472,7 @@ cpdef str get_error_string(int error):
 
 
 cpdef str get_error_name(int error):
-    """Gets the string representation of an error code enum name.
+    r"""Gets the string representation of an error code enum name.
 
     Sets ``*p_str`` to the address of a NULL-terminated string representation of
     the name of the enum error code ``error``. If the error code is not recognized,
@@ -28495,7 +28495,7 @@ cpdef str get_error_name(int error):
 
 
 cpdef init(unsigned int flags):
-    """Initialize the CUDA driver API Initializes the driver API and must be called before any other function from the driver API in the current process. Currently, the ``flags`` parameter must be 0. If :func:`init` has not been called, any function from the driver API will return ``CUDA_ERROR_NOT_INITIALIZED``. Repeated calls to :func:`init` have no additional effect.
+    r"""Initialize the CUDA driver API Initializes the driver API and must be called before any other function from the driver API in the current process. Currently, the ``flags`` parameter must be 0. If :func:`init` has not been called, any function from the driver API will return ``CUDA_ERROR_NOT_INITIALIZED``. Repeated calls to :func:`init` have no additional effect.
 
     Note: cuInit preloads various libraries needed for JIT compilation. To opt-out
     of this behavior, set the environment variable CUDA_FORCE_PRELOAD_LIBRARIES=0.
@@ -28513,7 +28513,7 @@ cpdef init(unsigned int flags):
 
 
 cpdef int driver_get_version() except? -1:
-    """Returns the latest CUDA version supported by driver.
+    r"""Returns the latest CUDA version supported by driver.
 
     Returns in ``*driver_version`` the version of CUDA supported by the driver. The
     version is returned as (1000 \* major + 10 \* minor). For example, CUDA 9.2
@@ -28534,7 +28534,7 @@ cpdef int driver_get_version() except? -1:
 
 
 cpdef int device_get(int ordinal) except? -1:
-    """Returns a handle to a compute device.
+    r"""Returns a handle to a compute device.
 
     Returns in ``*device`` a device handle given an ordinal in the range [0,
     :func:`device_get_count`-1].
@@ -28555,7 +28555,7 @@ cpdef int device_get(int ordinal) except? -1:
 
 
 cpdef int device_get_count() except? -1:
-    """Returns the number of compute-capable devices.
+    r"""Returns the number of compute-capable devices.
 
     Returns in ``*count`` the number of devices with compute capability greater
     than or equal to 2.0 that are available for execution. If there is no such
@@ -28574,7 +28574,7 @@ cpdef int device_get_count() except? -1:
 
 
 cpdef bytes device_get_name(int len, int dev):
-    """Returns an identifier string for the device.
+    r"""Returns an identifier string for the device.
 
     Returns an ASCII string identifying the device ``dev`` in the NULL-terminated
     string pointed to by ``name``. ``length`` specifies the maximum length of the
@@ -28599,7 +28599,7 @@ cpdef bytes device_get_name(int len, int dev):
 
 
 cpdef object device_get_uuid_v2(int dev):
-    """Return an UUID for the device.
+    r"""Return an UUID for the device.
 
     Returns 16-octets identifying the device ``dev`` in the structure pointed by
     the ``uuid``. If the device is in MIG mode, returns its MIG UUID which uniquely
@@ -28622,7 +28622,7 @@ cpdef object device_get_uuid_v2(int dev):
 
 
 cpdef tuple device_get_luid(int dev):
-    """Return an LUID and device node mask for the device.
+    r"""Return an LUID and device node mask for the device.
 
     Return identifying information (``luid`` and ``device_node_mask``) to allow
     matching device with graphics APIs.
@@ -28646,7 +28646,7 @@ cpdef tuple device_get_luid(int dev):
 
 
 cpdef size_t device_total_mem_v2(int dev) except? 0:
-    """Returns the total amount of memory on the device.
+    r"""Returns the total amount of memory on the device.
 
     Returns in ``*bytes`` the total amount of memory available on the device
     ``dev`` in bytes.
@@ -28667,7 +28667,7 @@ cpdef size_t device_total_mem_v2(int dev) except? 0:
 
 
 cpdef size_t device_get_texture_1d_linear_max_width(int format, unsigned num_channels, int dev) except? 0:
-    """Returns the maximum number of elements allocatable in a 1D linear texture for a given texture element size.
+    r"""Returns the maximum number of elements allocatable in a 1D linear texture for a given texture element size.
 
     Returns in ``max_width_in_elements`` the maximum number of texture elements
     allocatable in a 1D linear texture for given ``pformat`` and ``num_channels``.
@@ -28691,7 +28691,7 @@ cpdef size_t device_get_texture_1d_linear_max_width(int format, unsigned num_cha
 
 
 cpdef int device_get_attribute(int attrib, int dev) except? -1:
-    """Returns information about the device.
+    r"""Returns information about the device.
 
     Returns in ``*pi`` the integer value of the attribute ``attrib`` on device
     ``dev``.
@@ -28713,7 +28713,7 @@ cpdef int device_get_attribute(int attrib, int dev) except? -1:
 
 
 cpdef device_set_mem_pool(int dev, intptr_t pool):
-    """Sets the current memory pool of a device.
+    r"""Sets the current memory pool of a device.
 
     The memory pool must be local to the specified device. ``cuMemAllocAsync``
     allocates from the current mempool of the provided stream's device. By default,
@@ -28735,7 +28735,7 @@ cpdef device_set_mem_pool(int dev, intptr_t pool):
 
 
 cpdef intptr_t device_get_mem_pool(int dev) except? 0:
-    """Gets the current mempool for a device.
+    r"""Gets the current mempool for a device.
 
     Returns the last pool provided to ``cuDeviceSetMemPool`` for this device or the
     device's default memory pool if ``cuDeviceSetMemPool`` has never been called.
@@ -28758,7 +28758,7 @@ cpdef intptr_t device_get_mem_pool(int dev) except? 0:
 
 
 cpdef intptr_t device_get_default_mem_pool(int dev) except? 0:
-    """Returns the default mempool of a device.
+    r"""Returns the default mempool of a device.
 
     The default mempool of a device contains device memory from that device.
 
@@ -28778,7 +28778,7 @@ cpdef intptr_t device_get_default_mem_pool(int dev) except? 0:
 
 
 cpdef int device_get_exec_affinity_support(int type, int dev) except? -1:
-    """Returns information about the execution affinity support of the device.
+    r"""Returns information about the execution affinity support of the device.
 
     Returns in ``*pi`` whether execution affinity type ``typename`` is supported by
     device ``dev``. The supported types are:.
@@ -28804,7 +28804,7 @@ cpdef int device_get_exec_affinity_support(int type, int dev) except? -1:
 
 
 cpdef flush_gpu_direct_rdma_writes(int target, int scope):
-    """Blocks until remote writes are visible to the specified scope.
+    r"""Blocks until remote writes are visible to the specified scope.
 
     Blocks until GPUDirect RDMA writes to the target context via mappings created
     through APIs like nvidia_p2p_get_pages (see
@@ -28840,7 +28840,7 @@ cpdef flush_gpu_direct_rdma_writes(int target, int scope):
 
 
 cpdef object device_get_properties(int dev):
-    """Returns properties for a selected device.
+    r"""Returns properties for a selected device.
 
     [Deprecated].
     This function was deprecated as of CUDA 5.0 and replaced by
@@ -28883,7 +28883,7 @@ cpdef object device_get_properties(int dev):
 
 
 cpdef tuple device_compute_capability(int dev):
-    """Returns the compute capability of the device.
+    r"""Returns the compute capability of the device.
 
     [Deprecated].
     This function was deprecated as of CUDA 5.0 and its functionality superseded by
@@ -28910,7 +28910,7 @@ cpdef tuple device_compute_capability(int dev):
 
 
 cpdef intptr_t device_primary_ctx_retain(int dev) except? 0:
-    """Retain the primary context on the GPU.
+    r"""Retain the primary context on the GPU.
 
     Retains the primary context on the device. Once the user successfully retains
     the primary context, the primary context will be active and available to the
@@ -28943,7 +28943,7 @@ cpdef intptr_t device_primary_ctx_retain(int dev) except? 0:
 
 
 cpdef device_primary_ctx_release_v2(int dev):
-    """Release the primary context on the GPU.
+    r"""Release the primary context on the GPU.
 
     Releases the primary context interop on the device. A retained context should
     always be released once the user is done using it. The context is automatically
@@ -28966,7 +28966,7 @@ cpdef device_primary_ctx_release_v2(int dev):
 
 
 cpdef device_primary_ctx_set_flags_v2(int dev, unsigned int flags):
-    """Set flags for the primary context.
+    r"""Set flags for the primary context.
 
     Sets the flags for the primary context on the device overwriting perviously set
     ones.
@@ -29042,7 +29042,7 @@ cpdef device_primary_ctx_set_flags_v2(int dev, unsigned int flags):
 
 
 cpdef tuple device_primary_ctx_get_state(int dev):
-    """Get the state of the primary context.
+    r"""Get the state of the primary context.
 
     Returns in ``*flags`` the flags for the primary context of ``dev``, and in
     ``*active`` whether it is active. See ``cuDevicePrimaryCtxSetFlags`` for flag
@@ -29067,7 +29067,7 @@ cpdef tuple device_primary_ctx_get_state(int dev):
 
 
 cpdef device_primary_ctx_reset_v2(int dev):
-    """Destroy all allocations and reset all state on the primary context.
+    r"""Destroy all allocations and reset all state on the primary context.
 
     Explicitly destroys and cleans up all resources associated with the current
     device in the current process.
@@ -29090,7 +29090,7 @@ cpdef device_primary_ctx_reset_v2(int dev):
 
 
 cpdef intptr_t ctx_create_v3(params_array, unsigned int flags, int dev) except? 0:
-    """Create a CUDA context with execution affinity.
+    r"""Create a CUDA context with execution affinity.
 
     Creates a new CUDA context with execution affinity and associates it with the
     calling thread. The ``params_array`` and ``flags`` parameter are described
@@ -29223,7 +29223,7 @@ cpdef intptr_t ctx_create_v3(params_array, unsigned int flags, int dev) except? 
 
 
 cpdef intptr_t ctx_create_v4(ctx_create_params, unsigned int flags, int dev) except? 0:
-    """Create a CUDA context.
+    r"""Create a CUDA context.
 
     Creates a new CUDA context and associates it with the calling thread. The
     ``flags`` parameter is described below. The context is created with a usage
@@ -29361,7 +29361,7 @@ cpdef intptr_t ctx_create_v4(ctx_create_params, unsigned int flags, int dev) exc
 
 
 cpdef ctx_destroy_v2(intptr_t ctx):
-    """Destroy a CUDA context.
+    r"""Destroy a CUDA context.
 
     Destroys the CUDA context specified by ``ctx``. The context ``ctx`` will be
     destroyed regardless of how many threads it is current to. It is the
@@ -29399,7 +29399,7 @@ cpdef ctx_destroy_v2(intptr_t ctx):
 
 
 cpdef ctx_push_current_v2(intptr_t ctx):
-    """Pushes a context on the current CPU thread.
+    r"""Pushes a context on the current CPU thread.
 
     Pushes the given context ``ctx`` onto the CPU thread's stack of current
     contexts. The specified context becomes the CPU thread's current context, so
@@ -29418,7 +29418,7 @@ cpdef ctx_push_current_v2(intptr_t ctx):
 
 
 cpdef intptr_t ctx_pop_current_v2() except? 0:
-    """Pops the current CUDA context from the current CPU thread.
+    r"""Pops the current CUDA context from the current CPU thread.
 
     Pops the current CUDA context from the CPU thread and passes back the old
     context handle in ``*pctx``. That context may then be made current to a
@@ -29440,7 +29440,7 @@ cpdef intptr_t ctx_pop_current_v2() except? 0:
 
 
 cpdef ctx_set_current(intptr_t ctx):
-    """Binds the specified CUDA context to the calling CPU thread.
+    r"""Binds the specified CUDA context to the calling CPU thread.
 
     Binds the specified CUDA context to the calling CPU thread. If ``ctx`` is NULL
     then the CUDA context previously bound to the calling CPU thread is unbound and
@@ -29461,7 +29461,7 @@ cpdef ctx_set_current(intptr_t ctx):
 
 
 cpdef intptr_t ctx_get_current() except? 0:
-    """Returns the CUDA context bound to the calling CPU thread.
+    r"""Returns the CUDA context bound to the calling CPU thread.
 
     Returns in ``*pctx`` the CUDA context bound to the calling CPU thread. If no
     context is bound to the calling CPU thread then ``*pctx`` is set to NULL and
@@ -29480,7 +29480,7 @@ cpdef intptr_t ctx_get_current() except? 0:
 
 
 cpdef int ctx_get_device() except? -1:
-    """Returns the device handle for the current context.
+    r"""Returns the device handle for the current context.
 
     Returns in ``*device`` the handle of the current context's device.
 
@@ -29497,7 +29497,7 @@ cpdef int ctx_get_device() except? -1:
 
 
 cpdef unsigned int ctx_get_flags() except? 0:
-    """Returns the flags for the current context.
+    r"""Returns the flags for the current context.
 
     Returns in ``*flags`` the flags of the current context. See ``cuCtxCreate`` for
     flag values.
@@ -29515,7 +29515,7 @@ cpdef unsigned int ctx_get_flags() except? 0:
 
 
 cpdef ctx_set_flags(unsigned int flags):
-    """Sets the flags for the current context.
+    r"""Sets the flags for the current context.
 
     Sets the flags for the current context overwriting previously set ones. See
     ``cuDevicePrimaryCtxSetFlags`` for flag values.
@@ -29531,7 +29531,7 @@ cpdef ctx_set_flags(unsigned int flags):
 
 
 cpdef unsigned long long ctx_get_id(intptr_t ctx) except? 0:
-    """Returns the unique Id associated with the context supplied.
+    r"""Returns the unique Id associated with the context supplied.
 
     Returns in ``ctx_id`` the unique Id which is associated with a given context.
     The Id is unique for the life of the program for this instance of CUDA. If
@@ -29554,7 +29554,7 @@ cpdef unsigned long long ctx_get_id(intptr_t ctx) except? 0:
 
 
 cpdef ctx_synchronize():
-    """Block for the current context's tasks to complete.
+    r"""Block for the current context's tasks to complete.
 
     Blocks until the current context has completed all preceding requested tasks.
     If the current context is the primary context, green contexts that have been
@@ -29571,7 +29571,7 @@ cpdef ctx_synchronize():
 
 
 cpdef ctx_set_limit(int limit, size_t value):
-    """Set resource limits.
+    r"""Set resource limits.
 
     Setting ``limit`` to ``value`` is a request by the application to update the
     current limit maintained by the context. The driver is free to modify the
@@ -29647,7 +29647,7 @@ cpdef ctx_set_limit(int limit, size_t value):
 
 
 cpdef size_t ctx_get_limit(int limit) except? 0:
-    """Returns resource limits.
+    r"""Returns resource limits.
 
     Returns in ``*pvalue`` the current size of ``limit``. The supported ``CUlimit``
     values are:.
@@ -29682,7 +29682,7 @@ cpdef size_t ctx_get_limit(int limit) except? 0:
 
 
 cpdef int ctx_get_cache_config() except? -1:
-    """Returns the preferred cache configuration for the current context.
+    r"""Returns the preferred cache configuration for the current context.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this function returns through ``pconfig`` the preferred cache
@@ -29715,7 +29715,7 @@ cpdef int ctx_get_cache_config() except? -1:
 
 
 cpdef ctx_set_cache_config(int config):
-    """Sets the preferred cache configuration for the current context.
+    r"""Sets the preferred cache configuration for the current context.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this sets through ``config`` the preferred cache configuration for
@@ -29753,7 +29753,7 @@ cpdef ctx_set_cache_config(int config):
 
 
 cpdef unsigned int ctx_get_api_version(intptr_t ctx) except? 0:
-    """Gets the context's API version.
+    r"""Gets the context's API version.
 
     Returns a version number in ``version`` corresponding to the capabilities of
     the context (e.g. 3010 or 3020), which library developers can use to direct
@@ -29780,7 +29780,7 @@ cpdef unsigned int ctx_get_api_version(intptr_t ctx) except? 0:
 
 
 cpdef tuple ctx_get_stream_priority_range():
-    """Returns numerical values that correspond to the least and greatest stream priorities.
+    r"""Returns numerical values that correspond to the least and greatest stream priorities.
 
     Returns in ``*least_priority`` and ``*greatest_priority`` the numerical values
     that correspond to the least and greatest stream priorities respectively.
@@ -29815,7 +29815,7 @@ cpdef tuple ctx_get_stream_priority_range():
 
 
 cpdef ctx_reset_persisting_l2cache():
-    """Resets all persisting lines in cache to normal status.
+    r"""Resets all persisting lines in cache to normal status.
 
     ``cuCtxResetPersistingL2Cache`` Resets all persisting lines in cache to normal
     status. Takes effect on function return.
@@ -29828,7 +29828,7 @@ cpdef ctx_reset_persisting_l2cache():
 
 
 cpdef object ctx_get_exec_affinity(int type):
-    """Returns the execution affinity setting for the current context.
+    r"""Returns the execution affinity setting for the current context.
 
     Returns in ``*p_exec_affinity`` the current value of ``typename``. The
     supported ``CUexecAffinityType`` values are:.
@@ -29853,7 +29853,7 @@ cpdef object ctx_get_exec_affinity(int type):
 
 
 cpdef ctx_record_event(intptr_t h_ctx, intptr_t h_event):
-    """Records an event.
+    r"""Records an event.
 
     Captures in ``h_event`` all the activities of the context ``h_ctx`` at the time
     of this call. ``h_event`` and ``h_ctx`` must be from the same CUDA context,
@@ -29882,7 +29882,7 @@ cpdef ctx_record_event(intptr_t h_ctx, intptr_t h_event):
 
 
 cpdef ctx_wait_event(intptr_t h_ctx, intptr_t h_event):
-    """Make a context wait on an event.
+    r"""Make a context wait on an event.
 
     Makes all future work submitted to context ``h_ctx`` wait for all work captured
     in ``h_event``. The synchronization will be performed on the device and will
@@ -29911,7 +29911,7 @@ cpdef ctx_wait_event(intptr_t h_ctx, intptr_t h_event):
 
 
 cpdef intptr_t ctx_attach(unsigned int flags) except? 0:
-    """Increment a context's usage-count.
+    r"""Increment a context's usage-count.
 
     [Deprecated].
     Note that this function is deprecated and should not be used.
@@ -29937,7 +29937,7 @@ cpdef intptr_t ctx_attach(unsigned int flags) except? 0:
 
 
 cpdef ctx_detach(intptr_t ctx):
-    """Decrement a context's usage-count.
+    r"""Decrement a context's usage-count.
 
     [Deprecated].
     Note that this function is deprecated and should not be used.
@@ -29957,7 +29957,7 @@ cpdef ctx_detach(intptr_t ctx):
 
 
 cpdef int ctx_get_shared_mem_config() except? -1:
-    """Returns the current shared memory configuration for the current context.
+    r"""Returns the current shared memory configuration for the current context.
 
     [Deprecated].
     This function will return in ``p_config`` the current size of shared memory
@@ -29986,7 +29986,7 @@ cpdef int ctx_get_shared_mem_config() except? -1:
 
 
 cpdef ctx_set_shared_mem_config(int config):
-    """Sets the shared memory configuration for the current context.
+    r"""Sets the shared memory configuration for the current context.
 
     [Deprecated].
     On devices with configurable shared memory banks, this function will set the
@@ -30019,7 +30019,7 @@ cpdef ctx_set_shared_mem_config(int config):
 
 
 cpdef intptr_t module_load(fname) except? 0:
-    """Loads a compute module.
+    r"""Loads a compute module.
 
     Takes a filename ``fname`` and loads the corresponding module ``module`` into
     the current context. The CUDA driver API does not attempt to lazily allocate
@@ -30048,7 +30048,7 @@ cpdef intptr_t module_load(fname) except? 0:
 
 
 cpdef intptr_t module_load_data(image) except? 0:
-    """Load a module's data.
+    r"""Load a module's data.
 
     Takes a pointer ``image`` and loads the corresponding module ``module`` into
     the current context. The ``image`` may be a ``cubin`` or ``fatbin`` as output
@@ -30073,7 +30073,7 @@ cpdef intptr_t module_load_data(image) except? 0:
 
 
 cpdef intptr_t module_load_data_ex(image, options, option_values) except? 0:
-    """Load a module's data with options.
+    r"""Load a module's data with options.
 
     Takes a pointer ``image`` and loads the corresponding module ``module`` into
     the current context. The ``image`` may be a ``cubin`` or ``fatbin`` as output
@@ -30137,7 +30137,7 @@ cpdef intptr_t module_load_data_ex(image, options, option_values) except? 0:
 
 
 cpdef intptr_t module_load_fat_binary(fat_cubin) except? 0:
-    """Load a module's data.
+    r"""Load a module's data.
 
     Takes a pointer ``fat_cubin`` and loads the corresponding module ``module``
     into the current context. The pointer represents a ``fat binary`` object, which
@@ -30166,7 +30166,7 @@ cpdef intptr_t module_load_fat_binary(fat_cubin) except? 0:
 
 
 cpdef module_unload(intptr_t hmod):
-    """Unloads a module.
+    r"""Unloads a module.
 
     Unloads a module ``hmod`` from the current context. Attempting to unload a
     module which was obtained from the Library Management API such as
@@ -30183,7 +30183,7 @@ cpdef module_unload(intptr_t hmod):
 
 
 cpdef int module_get_loading_mode() except? -1:
-    """Query lazy loading mode.
+    r"""Query lazy loading mode.
 
     Returns lazy loading mode Module loading mode is controlled by
     CUDA_MODULE_LOADING env variable.
@@ -30201,7 +30201,7 @@ cpdef int module_get_loading_mode() except? -1:
 
 
 cpdef intptr_t module_get_function(intptr_t hmod, name) except? 0:
-    """Returns a function handle.
+    r"""Returns a function handle.
 
     Returns in ``*hfunc`` the handle of the function of name ``name`` located in
     module ``hmod``. If no function of that name exists,
@@ -30226,7 +30226,7 @@ cpdef intptr_t module_get_function(intptr_t hmod, name) except? 0:
 
 
 cpdef unsigned int module_get_function_count(intptr_t mod) except? 0:
-    """Returns the number of functions within a module.
+    r"""Returns the number of functions within a module.
 
     Returns in ``count`` the number of functions in ``mod``.
 
@@ -30246,7 +30246,7 @@ cpdef unsigned int module_get_function_count(intptr_t mod) except? 0:
 
 
 cpdef object module_enumerate_functions(intptr_t mod):
-    """Returns the function handles within a module.
+    r"""Returns the function handles within a module.
 
     Returns in ``functions`` a maximum number of ``num_functions`` function handles
     within ``mod``. When function loading mode is set to LAZY the function
@@ -30280,7 +30280,7 @@ cpdef object module_enumerate_functions(intptr_t mod):
 
 
 cpdef tuple module_get_global_v2(intptr_t hmod, name):
-    """Returns a global pointer from a module.
+    r"""Returns a global pointer from a module.
 
     Returns in ``*dptr`` and ``*bytes`` the base pointer and size of the global of
     name ``name`` located in module ``hmod``. If no variable of that name exists,
@@ -30309,7 +30309,7 @@ cpdef tuple module_get_global_v2(intptr_t hmod, name):
 
 
 cpdef link_add_data_v2(intptr_t state, int type, data, name, options, option_values):
-    """Add an input to a pending linker invocation.
+    r"""Add an input to a pending linker invocation.
 
     Ownership of ``data`` is retained by the caller. No reference is retained to
     any inputs after this call returns.
@@ -30393,7 +30393,7 @@ cpdef link_add_data_v2(intptr_t state, int type, data, name, options, option_val
 
 
 cpdef link_add_file_v2(intptr_t state, int type, path, options, option_values):
-    """Add a file input to a pending linker invocation.
+    r"""Add a file input to a pending linker invocation.
 
     No reference is retained to any inputs after this call returns.
     This method accepts only compiler options, which are used if the input must be
@@ -30462,7 +30462,7 @@ cpdef link_add_file_v2(intptr_t state, int type, path, options, option_values):
 
 
 cpdef bytes link_complete(intptr_t state):
-    """Complete a pending linker invocation.
+    r"""Complete a pending linker invocation.
 
     Completes the pending linker action and returns the cubin image for the linked
     device code, which can be used with ``cuModuleLoadData``. The cubin is owned by
@@ -30486,7 +30486,7 @@ cpdef bytes link_complete(intptr_t state):
 
 
 cpdef intptr_t module_get_tex_ref(intptr_t hmod, name) except? 0:
-    """Returns a handle to a texture reference.
+    r"""Returns a handle to a texture reference.
 
     [Deprecated].
     Returns in ``*p_tex_ref`` the handle of the texture reference of name ``name``
@@ -30514,7 +30514,7 @@ cpdef intptr_t module_get_tex_ref(intptr_t hmod, name) except? 0:
 
 
 cpdef intptr_t module_get_surf_ref(intptr_t hmod, name) except? 0:
-    """Returns a handle to a surface reference.
+    r"""Returns a handle to a surface reference.
 
     [Deprecated].
     Returns in ``*p_surf_ref`` the handle of the surface reference of name ``name``
@@ -30540,7 +30540,7 @@ cpdef intptr_t module_get_surf_ref(intptr_t hmod, name) except? 0:
 
 
 cpdef intptr_t library_load_data(code, jit_options, jit_options_values, library_options, library_option_values) except? 0:
-    """Load a library with specified code and options.
+    r"""Load a library with specified code and options.
 
     Takes a pointer ``code`` and loads the corresponding library ``library`` based
     on the application defined library loading mode:.
@@ -30660,7 +30660,7 @@ cpdef intptr_t library_load_data(code, jit_options, jit_options_values, library_
 
 
 cpdef intptr_t library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values) except? 0:
-    """Load a library with specified file and options.
+    r"""Load a library with specified file and options.
 
     Takes a pointer ``code`` and loads the corresponding library ``library`` based
     on the application defined library loading mode:.
@@ -30780,7 +30780,7 @@ cpdef intptr_t library_load_from_file(file_name, jit_options, jit_options_values
 
 
 cpdef library_unload(intptr_t library):
-    """Unloads a library.
+    r"""Unloads a library.
 
     Unloads the library specified with ``library``.
 
@@ -30795,7 +30795,7 @@ cpdef library_unload(intptr_t library):
 
 
 cpdef intptr_t library_get_kernel(intptr_t library, name) except? 0:
-    """Returns a kernel handle.
+    r"""Returns a kernel handle.
 
     Returns in ``p_kernel`` the handle of the kernel with name ``name`` located in
     library ``library``. If kernel handle is not found, the call returns
@@ -30820,7 +30820,7 @@ cpdef intptr_t library_get_kernel(intptr_t library, name) except? 0:
 
 
 cpdef unsigned int library_get_kernel_count(intptr_t lib) except? 0:
-    """Returns the number of kernels within a library.
+    r"""Returns the number of kernels within a library.
 
     Returns in ``count`` the number of kernels in ``lib``.
 
@@ -30840,7 +30840,7 @@ cpdef unsigned int library_get_kernel_count(intptr_t lib) except? 0:
 
 
 cpdef object library_enumerate_kernels(intptr_t lib):
-    """Retrieve the kernel handles within a library.
+    r"""Retrieve the kernel handles within a library.
 
     Returns in ``kernels`` a maximum number of ``num_kernels`` kernel handles
     within ``lib``. The returned kernel handle becomes invalid when the library is
@@ -30869,7 +30869,7 @@ cpdef object library_enumerate_kernels(intptr_t lib):
 
 
 cpdef intptr_t library_get_module(intptr_t library) except? 0:
-    """Returns a module handle.
+    r"""Returns a module handle.
 
     Returns in ``p_mod`` the module handle associated with the current context
     located in library ``library``. If module handle is not found, the call returns
@@ -30891,7 +30891,7 @@ cpdef intptr_t library_get_module(intptr_t library) except? 0:
 
 
 cpdef intptr_t kernel_get_function(intptr_t kernel) except? 0:
-    """Returns a function handle.
+    r"""Returns a function handle.
 
     Returns in ``p_func`` the handle of the function for the requested kernel
     ``kernel`` and the current context. If function handle is not found, the call
@@ -30914,7 +30914,7 @@ cpdef intptr_t kernel_get_function(intptr_t kernel) except? 0:
 
 
 cpdef intptr_t kernel_get_library(intptr_t kernel) except? 0:
-    """Returns a library handle.
+    r"""Returns a library handle.
 
     Returns in ``p_lib`` the handle of the library for the requested kernel
     ``kernel``.
@@ -30935,7 +30935,7 @@ cpdef intptr_t kernel_get_library(intptr_t kernel) except? 0:
 
 
 cpdef tuple library_get_global(intptr_t library, name):
-    """Returns a global device pointer.
+    r"""Returns a global device pointer.
 
     Returns in ``*dptr`` and ``*bytes`` the base pointer and size of the global
     with name ``name`` for the requested library ``library`` and the current
@@ -30966,7 +30966,7 @@ cpdef tuple library_get_global(intptr_t library, name):
 
 
 cpdef tuple library_get_managed(intptr_t library, name):
-    """Returns a pointer to managed memory.
+    r"""Returns a pointer to managed memory.
 
     Returns in ``*dptr`` and ``*bytes`` the base pointer and size of the managed
     memory with name ``name`` for the requested library ``library``. If no managed
@@ -30998,7 +30998,7 @@ cpdef tuple library_get_managed(intptr_t library, name):
 
 
 cpdef intptr_t library_get_unified_function(intptr_t library, symbol) except? 0:
-    """Returns a pointer to a unified function.
+    r"""Returns a pointer to a unified function.
 
     Returns in ``*fptr`` the function pointer to a unified function denoted by
     ``symbol``. If no unified function with name ``symbol`` exists, the call
@@ -31026,7 +31026,7 @@ cpdef intptr_t library_get_unified_function(intptr_t library, symbol) except? 0:
 
 
 cpdef int kernel_get_attribute(int attrib, intptr_t kernel, int dev) except? -1:
-    """Returns information about a kernel.
+    r"""Returns information about a kernel.
 
     Returns in ``*pi`` the integer value of the attribute ``attrib`` for the kernel
     ``kernel`` for the requested device ``dev``. The supported attributes are:.
@@ -31109,7 +31109,7 @@ cpdef int kernel_get_attribute(int attrib, intptr_t kernel, int dev) except? -1:
 
 
 cpdef kernel_set_attribute(int attrib, int val, intptr_t kernel, int dev):
-    """Sets information about a kernel.
+    r"""Sets information about a kernel.
 
     This call sets the value of a specified attribute ``attrib`` on the kernel
     ``kernel`` for the requested device ``dev`` to an integer value specified by
@@ -31181,7 +31181,7 @@ cpdef kernel_set_attribute(int attrib, int val, intptr_t kernel, int dev):
 
 
 cpdef kernel_set_cache_config(intptr_t kernel, int config, int dev):
-    """Sets the preferred cache configuration for a device kernel.
+    r"""Sets the preferred cache configuration for a device kernel.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this sets through ``config`` the preferred cache configuration for
@@ -31227,7 +31227,7 @@ cpdef kernel_set_cache_config(intptr_t kernel, int config, int dev):
 
 
 cpdef bytes kernel_get_name(intptr_t hfunc):
-    """Returns the function name for a ``CUkernel`` handle.
+    r"""Returns the function name for a ``CUkernel`` handle.
 
     Returns in ``**name`` the function name associated with the kernel handle
     ``hfunc`` . The function name is returned as a null-terminated string. The
@@ -31253,7 +31253,7 @@ cpdef bytes kernel_get_name(intptr_t hfunc):
 
 
 cpdef tuple kernel_get_param_info(intptr_t kernel, size_t param_index):
-    """Returns the offset and size of a kernel parameter in the device-side parameter layout.
+    r"""Returns the offset and size of a kernel parameter in the device-side parameter layout.
 
     Queries the kernel parameter at ``param_index`` into ``kernel's`` list of
     parameters, and returns in ``param_offset`` and ``param_size`` the offset and
@@ -31286,7 +31286,7 @@ cpdef tuple kernel_get_param_info(intptr_t kernel, size_t param_index):
 
 
 cpdef tuple mem_get_info_v2():
-    """Gets free and total memory.
+    r"""Gets free and total memory.
 
     Returns in ``*total`` the total amount of memory available to the the current
     context. Returns in ``*free`` the amount of memory on the device that is free
@@ -31318,7 +31318,7 @@ cpdef tuple mem_get_info_v2():
 
 
 cpdef uint64_t mem_alloc_v2(size_t bytesize) except? 0:
-    """Allocates device memory.
+    r"""Allocates device memory.
 
     Allocates ``bytesize`` bytes of linear memory on the device and returns in
     ``*dptr`` a pointer to the allocated memory. The allocated memory is suitably
@@ -31341,7 +31341,7 @@ cpdef uint64_t mem_alloc_v2(size_t bytesize) except? 0:
 
 
 cpdef tuple mem_alloc_pitch_v2(size_t width_in_bytes, size_t height, unsigned int element_size_bytes):
-    """Allocates pitched device memory.
+    r"""Allocates pitched device memory.
 
     Allocates at least ``width_in_bytes`` \* ``height`` bytes of linear memory on
     the device and returns in ``*dptr`` a pointer to the allocated memory. The
@@ -31390,7 +31390,7 @@ cpdef tuple mem_alloc_pitch_v2(size_t width_in_bytes, size_t height, unsigned in
 
 
 cpdef mem_free_v2(uint64_t dptr):
-    """Frees device memory.
+    r"""Frees device memory.
 
     Frees the memory space pointed to by ``dptr``, which must have been returned by
     a previous call to one of the following memory allocation APIs -
@@ -31415,7 +31415,7 @@ cpdef mem_free_v2(uint64_t dptr):
 
 
 cpdef tuple mem_get_address_range_v2(uint64_t dptr):
-    """Get information on memory allocations.
+    r"""Get information on memory allocations.
 
     Returns the base address in ``*pbase`` and size in ``*psize`` of the allocation
     that contains the input pointer ``dptr``. Both parameters ``pbase`` and
@@ -31440,7 +31440,7 @@ cpdef tuple mem_get_address_range_v2(uint64_t dptr):
 
 
 cpdef intptr_t mem_alloc_host_v2(size_t bytesize) except? 0:
-    """Allocates page-locked host memory.
+    r"""Allocates page-locked host memory.
 
     Allocates ``bytesize`` bytes of host memory that is page-locked and accessible
     to the device. The driver tracks the virtual memory ranges allocated with this
@@ -31479,7 +31479,7 @@ cpdef intptr_t mem_alloc_host_v2(size_t bytesize) except? 0:
 
 
 cpdef mem_free_host(p):
-    """Frees page-locked host memory.
+    r"""Frees page-locked host memory.
 
     Frees the memory space pointed to by ``p``, which must have been returned by a
     previous call to ``cuMemAllocHost()``.
@@ -31497,7 +31497,7 @@ cpdef mem_free_host(p):
 
 
 cpdef intptr_t mem_host_alloc(size_t bytesize, unsigned int flags) except? 0:
-    """Allocates page-locked host memory.
+    r"""Allocates page-locked host memory.
 
     Allocates ``bytesize`` bytes of host memory that is page-locked and accessible
     to the device. The driver tracks the virtual memory ranges allocated with this
@@ -31562,7 +31562,7 @@ cpdef intptr_t mem_host_alloc(size_t bytesize, unsigned int flags) except? 0:
 
 
 cpdef uint64_t mem_host_get_device_pointer_v2(intptr_t p, unsigned int flags) except? 0:
-    """Passes back device pointer of mapped pinned memory.
+    r"""Passes back device pointer of mapped pinned memory.
 
     Passes back the device pointer ``pdptr`` corresponding to the mapped, pinned
     host buffer ``p`` allocated by ``cuMemHostAlloc``.
@@ -31603,7 +31603,7 @@ cpdef uint64_t mem_host_get_device_pointer_v2(intptr_t p, unsigned int flags) ex
 
 
 cpdef unsigned int mem_host_get_flags(intptr_t p) except? 0:
-    """Passes back flags that were used for a pinned allocation.
+    r"""Passes back flags that were used for a pinned allocation.
 
     Passes back the flags ``p_flags`` that were specified when allocating the
     pinned host buffer ``p`` allocated by ``cuMemHostAlloc``.
@@ -31626,7 +31626,7 @@ cpdef unsigned int mem_host_get_flags(intptr_t p) except? 0:
 
 
 cpdef uint64_t mem_alloc_managed(size_t bytesize, unsigned int flags) except? 0:
-    """Allocates memory that will be automatically managed by the Unified Memory system.
+    r"""Allocates memory that will be automatically managed by the Unified Memory system.
 
     Allocates ``bytesize`` bytes of managed memory on the device and returns in
     ``*dptr`` a pointer to the allocated memory. If the device doesn't support
@@ -31729,7 +31729,7 @@ cpdef uint64_t mem_alloc_managed(size_t bytesize, unsigned int flags) except? 0:
 
 
 cpdef intptr_t device_register_async_notification(int device, intptr_t callback_func, intptr_t user_data) except? 0:
-    """Registers a callback function to receive async notifications.
+    r"""Registers a callback function to receive async notifications.
 
     Registers ``callback_func`` to receive async notifications.
     The ``user_data`` parameter is passed to the callback function at async
@@ -31764,7 +31764,7 @@ cpdef intptr_t device_register_async_notification(int device, intptr_t callback_
 
 
 cpdef device_unregister_async_notification(int device, intptr_t callback):
-    """Unregisters an async notification callback.
+    r"""Unregisters an async notification callback.
 
     Unregisters ``callback`` so that the corresponding callback function will stop
     receiving async notifications.
@@ -31782,7 +31782,7 @@ cpdef device_unregister_async_notification(int device, intptr_t callback):
 
 
 cpdef int device_get_by_pci_bus_id(pci_bus_id) except? -1:
-    """Returns a handle to a compute device.
+    r"""Returns a handle to a compute device.
 
     Returns in ``*device`` a device handle given a PCI bus ID string.
     where ``domain``, ``bus``, ``device``, and ``function`` are all hexadecimal
@@ -31806,7 +31806,7 @@ cpdef int device_get_by_pci_bus_id(pci_bus_id) except? -1:
 
 
 cpdef bytes device_get_pci_bus_id(int len, int dev):
-    """Returns a PCI Bus Id string for the device.
+    r"""Returns a PCI Bus Id string for the device.
 
     Returns an ASCII string identifying the device ``dev`` in the NULL-terminated
     string pointed to by ``pci_bus_id``. ``length`` specifies the maximum length of
@@ -31834,7 +31834,7 @@ cpdef bytes device_get_pci_bus_id(int len, int dev):
 
 
 cpdef object ipc_get_event_handle(intptr_t event):
-    """Gets an interprocess handle for a previously allocated event.
+    r"""Gets an interprocess handle for a previously allocated event.
 
     Takes as input a previously allocated event. This event must have been created
     with the ``CU_EVENT_INTERPROCESS`` and ``CU_EVENT_DISABLE_TIMING`` flags set.
@@ -31872,7 +31872,7 @@ cpdef object ipc_get_event_handle(intptr_t event):
 
 
 cpdef intptr_t ipc_open_event_handle(handle) except? 0:
-    """Opens an interprocess event handle for use in the current process.
+    r"""Opens an interprocess event handle for use in the current process.
 
     Opens an interprocess event handle exported from another process with
     ``cuIpcGetEventHandle``. This function returns a ``CUevent`` that behaves like
@@ -31903,7 +31903,7 @@ cpdef intptr_t ipc_open_event_handle(handle) except? 0:
 
 
 cpdef object ipc_get_mem_handle(uint64_t dptr):
-    """Gets an interprocess memory handle for an existing device memory allocation.
+    r"""Gets an interprocess memory handle for an existing device memory allocation.
 
     Takes a pointer to the base of an existing device memory allocation created
     with ``cuMemAlloc`` and exports it for use in another process. This is a
@@ -31937,7 +31937,7 @@ cpdef object ipc_get_mem_handle(uint64_t dptr):
 
 
 cpdef uint64_t ipc_open_mem_handle_v2(handle, unsigned int flags) except? 0:
-    """Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
+    r"""Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
 
     Maps memory exported from another process with ``cuIpcGetMemHandle`` into the
     current device address space. For contexts on different devices
@@ -31984,7 +31984,7 @@ cpdef uint64_t ipc_open_mem_handle_v2(handle, unsigned int flags) except? 0:
 
 
 cpdef ipc_close_mem_handle(uint64_t dptr):
-    """Attempts to close memory mapped with ``cuIpcOpenMemHandle``.
+    r"""Attempts to close memory mapped with ``cuIpcOpenMemHandle``.
 
     Decrements the reference count of the memory returned by ``cuIpcOpenMemHandle``
     by 1. When the reference count reaches 0, this API unmaps the memory. The
@@ -32010,7 +32010,7 @@ cpdef ipc_close_mem_handle(uint64_t dptr):
 
 
 cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags):
-    """Registers an existing host memory range for use by CUDA.
+    r"""Registers an existing host memory range for use by CUDA.
 
     Page-locks the memory range specified by ``p`` and ``bytesize`` and maps it for
     the device(s) as specified by ``flags``. This memory range also is added to the
@@ -32087,7 +32087,7 @@ cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags):
 
 
 cpdef mem_host_unregister(p):
-    """Unregisters a memory range that was registered with cuMemHostRegister.
+    r"""Unregisters a memory range that was registered with cuMemHostRegister.
 
     Unmaps the memory range whose base address is specified by ``p``, and makes it
     pageable again.
@@ -32106,7 +32106,7 @@ cpdef mem_host_unregister(p):
 
 
 cpdef memcpy(uint64_t dst, uint64_t src, size_t byte_count):
-    """Copies memory.
+    r"""Copies memory.
 
     Copies data between two pointers. ``dst`` and ``src`` are base pointers of the
     destination and source, respectively. ``byte_count`` specifies the number of
@@ -32128,7 +32128,7 @@ cpdef memcpy(uint64_t dst, uint64_t src, size_t byte_count):
 
 
 cpdef memcpy_peer(uint64_t dst_device, intptr_t dst_context, uint64_t src_device, intptr_t src_context, size_t byte_count):
-    """Copies device memory between two contexts.
+    r"""Copies device memory between two contexts.
 
     Copies from device memory in one context to device memory in another context.
     ``dst_device`` is the base device pointer of the destination memory and
@@ -32151,7 +32151,7 @@ cpdef memcpy_peer(uint64_t dst_device, intptr_t dst_context, uint64_t src_device
 
 
 cpdef memcpy_htod_v2(uint64_t dst_device, src_host, size_t byte_count):
-    """Copies memory from Host to Device.
+    r"""Copies memory from Host to Device.
 
     Copies from host memory to device memory. ``dst_device`` and ``src_host`` are
     the base addresses of the destination and source, respectively. ``byte_count``
@@ -32172,7 +32172,7 @@ cpdef memcpy_htod_v2(uint64_t dst_device, src_host, size_t byte_count):
 
 
 cpdef memcpy_dtoh_v2(dst_host, uint64_t src_device, size_t byte_count):
-    """Copies memory from Device to Host.
+    r"""Copies memory from Device to Host.
 
     Copies from device to host memory. ``dst_host`` and ``src_device`` specify the
     base pointers of the destination and source, respectively. ``byte_count``
@@ -32193,7 +32193,7 @@ cpdef memcpy_dtoh_v2(dst_host, uint64_t src_device, size_t byte_count):
 
 
 cpdef memcpy_dtod_v2(uint64_t dst_device, uint64_t src_device, size_t byte_count):
-    """Copies memory from Device to Device.
+    r"""Copies memory from Device to Device.
 
     Copies from device memory to device memory. ``dst_device`` and ``src_device``
     are the base pointers of the destination and source, respectively.
@@ -32212,7 +32212,7 @@ cpdef memcpy_dtod_v2(uint64_t dst_device, uint64_t src_device, size_t byte_count
 
 
 cpdef memcpy_dtoa_v2(intptr_t dst_array, size_t dst_offset, uint64_t src_device, size_t byte_count):
-    """Copies memory from Device to Array.
+    r"""Copies memory from Device to Array.
 
     Copies from device memory to a 1D CUDA array. ``dst_array`` and ``dst_offset``
     specify the CUDA array handle and starting index of the destination data.
@@ -32233,7 +32233,7 @@ cpdef memcpy_dtoa_v2(intptr_t dst_array, size_t dst_offset, uint64_t src_device,
 
 
 cpdef memcpy_atod_v2(uint64_t dst_device, intptr_t src_array, size_t src_offset, size_t byte_count):
-    """Copies memory from Array to Device.
+    r"""Copies memory from Array to Device.
 
     Copies from one 1D CUDA array to device memory. ``dst_device`` specifies the
     base pointer of the destination and must be naturally aligned with the CUDA
@@ -32256,7 +32256,7 @@ cpdef memcpy_atod_v2(uint64_t dst_device, intptr_t src_array, size_t src_offset,
 
 
 cpdef memcpy_htoa_v2(intptr_t dst_array, size_t dst_offset, src_host, size_t byte_count):
-    """Copies memory from Host to Array.
+    r"""Copies memory from Host to Array.
 
     Copies from host memory to a 1D CUDA array. ``dst_array`` and ``dst_offset``
     specify the CUDA array handle and starting offset in bytes of the destination
@@ -32279,7 +32279,7 @@ cpdef memcpy_htoa_v2(intptr_t dst_array, size_t dst_offset, src_host, size_t byt
 
 
 cpdef memcpy_atoh_v2(dst_host, intptr_t src_array, size_t src_offset, size_t byte_count):
-    """Copies memory from Array to Host.
+    r"""Copies memory from Array to Host.
 
     Copies from one 1D CUDA array to host memory. ``dst_host`` specifies the base
     pointer of the destination. ``src_array`` and ``src_offset`` specify the CUDA
@@ -32302,7 +32302,7 @@ cpdef memcpy_atoh_v2(dst_host, intptr_t src_array, size_t src_offset, size_t byt
 
 
 cpdef memcpy_atoa_v2(intptr_t dst_array, size_t dst_offset, intptr_t src_array, size_t src_offset, size_t byte_count):
-    """Copies memory from Array to Array.
+    r"""Copies memory from Array to Array.
 
     Copies from one 1D CUDA array to another. ``dst_array`` and ``src_array``
     specify the handles of the destination and source CUDA arrays for the copy,
@@ -32327,7 +32327,7 @@ cpdef memcpy_atoa_v2(intptr_t dst_array, size_t dst_offset, intptr_t src_array, 
 
 
 cpdef memcpy_2d_v2(p_copy):
-    """Copies memory for 2D arrays.
+    r"""Copies memory for 2D arrays.
 
     Perform a 2D memory copy according to the parameters specified in ``p_copy``.
     The ``CUDA_MEMCPY2D`` structure is defined as:.
@@ -32412,7 +32412,7 @@ cpdef memcpy_2d_v2(p_copy):
 
 
 cpdef memcpy_2d_unaligned_v2(p_copy):
-    """Copies memory for 2D arrays.
+    r"""Copies memory for 2D arrays.
 
     Perform a 2D memory copy according to the parameters specified in ``p_copy``.
     The ``CUDA_MEMCPY2D`` structure is defined as:.
@@ -32497,7 +32497,7 @@ cpdef memcpy_2d_unaligned_v2(p_copy):
 
 
 cpdef memcpy_3d_v2(p_copy):
-    """Copies memory for 3D arrays.
+    r"""Copies memory for 3D arrays.
 
     Perform a 3D memory copy according to the parameters specified in ``p_copy``.
     The ``CUDA_MEMCPY3D`` structure is defined as:.
@@ -32583,7 +32583,7 @@ cpdef memcpy_3d_v2(p_copy):
 
 
 cpdef memcpy_3d_peer(p_copy):
-    """Copies memory between contexts.
+    r"""Copies memory between contexts.
 
     Perform a 3D memory copy according to the parameters specified in ``p_copy``.
     See the definition of the ``CUDA_MEMCPY3D_PEER`` structure for documentation of
@@ -32601,7 +32601,7 @@ cpdef memcpy_3d_peer(p_copy):
 
 
 cpdef memcpy_async(uint64_t dst, uint64_t src, size_t byte_count, intptr_t h_stream):
-    """Copies memory asynchronously.
+    r"""Copies memory asynchronously.
 
     Copies data between two pointers. ``dst`` and ``src`` are base pointers of the
     destination and source, respectively. ``byte_count`` specifies the number of
@@ -32624,7 +32624,7 @@ cpdef memcpy_async(uint64_t dst, uint64_t src, size_t byte_count, intptr_t h_str
 
 
 cpdef memcpy_peer_async(uint64_t dst_device, intptr_t dst_context, uint64_t src_device, intptr_t src_context, size_t byte_count, intptr_t h_stream):
-    """Copies device memory between two contexts asynchronously.
+    r"""Copies device memory between two contexts asynchronously.
 
     Copies from device memory in one context to device memory in another context.
     ``dst_device`` is the base device pointer of the destination memory and
@@ -32648,7 +32648,7 @@ cpdef memcpy_peer_async(uint64_t dst_device, intptr_t dst_context, uint64_t src_
 
 
 cpdef memcpy_htod_async_v2(uint64_t dst_device, src_host, size_t byte_count, intptr_t h_stream):
-    """Copies memory from Host to Device.
+    r"""Copies memory from Host to Device.
 
     Copies from host memory to device memory. ``dst_device`` and ``src_host`` are
     the base addresses of the destination and source, respectively. ``byte_count``
@@ -32670,7 +32670,7 @@ cpdef memcpy_htod_async_v2(uint64_t dst_device, src_host, size_t byte_count, int
 
 
 cpdef memcpy_dtoh_async_v2(dst_host, uint64_t src_device, size_t byte_count, intptr_t h_stream):
-    """Copies memory from Device to Host.
+    r"""Copies memory from Device to Host.
 
     Copies from device to host memory. ``dst_host`` and ``src_device`` specify the
     base pointers of the destination and source, respectively. ``byte_count``
@@ -32692,7 +32692,7 @@ cpdef memcpy_dtoh_async_v2(dst_host, uint64_t src_device, size_t byte_count, int
 
 
 cpdef memcpy_dtod_async_v2(uint64_t dst_device, uint64_t src_device, size_t byte_count, intptr_t h_stream):
-    """Copies memory from Device to Device.
+    r"""Copies memory from Device to Device.
 
     Copies from device memory to device memory. ``dst_device`` and ``src_device``
     are the base pointers of the destination and source, respectively.
@@ -32712,7 +32712,7 @@ cpdef memcpy_dtod_async_v2(uint64_t dst_device, uint64_t src_device, size_t byte
 
 
 cpdef memcpy_htoa_async_v2(intptr_t dst_array, size_t dst_offset, src_host, size_t byte_count, intptr_t h_stream):
-    """Copies memory from Host to Array.
+    r"""Copies memory from Host to Array.
 
     Copies from host memory to a 1D CUDA array. ``dst_array`` and ``dst_offset``
     specify the CUDA array handle and starting offset in bytes of the destination
@@ -32736,7 +32736,7 @@ cpdef memcpy_htoa_async_v2(intptr_t dst_array, size_t dst_offset, src_host, size
 
 
 cpdef memcpy_atoh_async_v2(dst_host, intptr_t src_array, size_t src_offset, size_t byte_count, intptr_t h_stream):
-    """Copies memory from Array to Host.
+    r"""Copies memory from Array to Host.
 
     Copies from one 1D CUDA array to host memory. ``dst_host`` specifies the base
     pointer of the destination. ``src_array`` and ``src_offset`` specify the CUDA
@@ -32760,7 +32760,7 @@ cpdef memcpy_atoh_async_v2(dst_host, intptr_t src_array, size_t src_offset, size
 
 
 cpdef memcpy_2d_async_v2(p_copy, intptr_t h_stream):
-    """Copies memory for 2D arrays.
+    r"""Copies memory for 2D arrays.
 
     Perform a 2D memory copy according to the parameters specified in ``p_copy``.
     The ``CUDA_MEMCPY2D`` structure is defined as:.
@@ -32850,7 +32850,7 @@ cpdef memcpy_2d_async_v2(p_copy, intptr_t h_stream):
 
 
 cpdef memcpy_3d_async_v2(p_copy, intptr_t h_stream):
-    """Copies memory for 3D arrays.
+    r"""Copies memory for 3D arrays.
 
     Perform a 3D memory copy according to the parameters specified in ``p_copy``.
     The ``CUDA_MEMCPY3D`` structure is defined as:.
@@ -32937,7 +32937,7 @@ cpdef memcpy_3d_async_v2(p_copy, intptr_t h_stream):
 
 
 cpdef memcpy_3d_peer_async(p_copy, intptr_t h_stream):
-    """Copies memory between contexts asynchronously.
+    r"""Copies memory between contexts asynchronously.
 
     Perform a 3D memory copy according to the parameters specified in ``p_copy``.
     See the definition of the ``CUDA_MEMCPY3D_PEER`` structure for documentation of
@@ -32956,7 +32956,7 @@ cpdef memcpy_3d_peer_async(p_copy, intptr_t h_stream):
 
 
 cpdef memset_d8_v2(uint64_t dst_device, unsigned char uc, size_t n):
-    """Initializes device memory.
+    r"""Initializes device memory.
 
     Sets the memory range of ``n`` 8-bit values to the specified value ``uc``.
 
@@ -32973,7 +32973,7 @@ cpdef memset_d8_v2(uint64_t dst_device, unsigned char uc, size_t n):
 
 
 cpdef memset_d16_v2(uint64_t dst_device, unsigned short us, size_t n):
-    """Initializes device memory.
+    r"""Initializes device memory.
 
     Sets the memory range of ``n`` 16-bit values to the specified value ``us``. The
     ``dst_device`` pointer must be two byte aligned.
@@ -32991,7 +32991,7 @@ cpdef memset_d16_v2(uint64_t dst_device, unsigned short us, size_t n):
 
 
 cpdef memset_d32_v2(uint64_t dst_device, unsigned int ui, size_t n):
-    """Initializes device memory.
+    r"""Initializes device memory.
 
     Sets the memory range of ``n`` 32-bit values to the specified value ``ui``. The
     ``dst_device`` pointer must be four byte aligned.
@@ -33009,7 +33009,7 @@ cpdef memset_d32_v2(uint64_t dst_device, unsigned int ui, size_t n):
 
 
 cpdef memset_d2d8_v2(uint64_t dst_device, size_t dst_pitch, unsigned char uc, size_t width, size_t height):
-    """Initializes device memory.
+    r"""Initializes device memory.
 
     Sets the 2D memory range of ``width`` 8-bit values to the specified value
     ``uc``. ``height`` specifies the number of rows to set, and ``dst_pitch``
@@ -33032,7 +33032,7 @@ cpdef memset_d2d8_v2(uint64_t dst_device, size_t dst_pitch, unsigned char uc, si
 
 
 cpdef memset_d2d16_v2(uint64_t dst_device, size_t dst_pitch, unsigned short us, size_t width, size_t height):
-    """Initializes device memory.
+    r"""Initializes device memory.
 
     Sets the 2D memory range of ``width`` 16-bit values to the specified value
     ``us``. ``height`` specifies the number of rows to set, and ``dst_pitch``
@@ -33056,7 +33056,7 @@ cpdef memset_d2d16_v2(uint64_t dst_device, size_t dst_pitch, unsigned short us, 
 
 
 cpdef memset_d2d32_v2(uint64_t dst_device, size_t dst_pitch, unsigned int ui, size_t width, size_t height):
-    """Initializes device memory.
+    r"""Initializes device memory.
 
     Sets the 2D memory range of ``width`` 32-bit values to the specified value
     ``ui``. ``height`` specifies the number of rows to set, and ``dst_pitch``
@@ -33080,7 +33080,7 @@ cpdef memset_d2d32_v2(uint64_t dst_device, size_t dst_pitch, unsigned int ui, si
 
 
 cpdef memset_d8_async(uint64_t dst_device, unsigned char uc, size_t n, intptr_t h_stream):
-    """Sets device memory.
+    r"""Sets device memory.
 
     Sets the memory range of ``n`` 8-bit values to the specified value ``uc``.
 
@@ -33098,7 +33098,7 @@ cpdef memset_d8_async(uint64_t dst_device, unsigned char uc, size_t n, intptr_t 
 
 
 cpdef memset_d16_async(uint64_t dst_device, unsigned short us, size_t n, intptr_t h_stream):
-    """Sets device memory.
+    r"""Sets device memory.
 
     Sets the memory range of ``n`` 16-bit values to the specified value ``us``. The
     ``dst_device`` pointer must be two byte aligned.
@@ -33117,7 +33117,7 @@ cpdef memset_d16_async(uint64_t dst_device, unsigned short us, size_t n, intptr_
 
 
 cpdef memset_d32_async(uint64_t dst_device, unsigned int ui, size_t n, intptr_t h_stream):
-    """Sets device memory.
+    r"""Sets device memory.
 
     Sets the memory range of ``n`` 32-bit values to the specified value ``ui``. The
     ``dst_device`` pointer must be four byte aligned.
@@ -33136,7 +33136,7 @@ cpdef memset_d32_async(uint64_t dst_device, unsigned int ui, size_t n, intptr_t 
 
 
 cpdef memset_d2d8_async(uint64_t dst_device, size_t dst_pitch, unsigned char uc, size_t width, size_t height, intptr_t h_stream):
-    """Sets device memory.
+    r"""Sets device memory.
 
     Sets the 2D memory range of ``width`` 8-bit values to the specified value
     ``uc``. ``height`` specifies the number of rows to set, and ``dst_pitch``
@@ -33160,7 +33160,7 @@ cpdef memset_d2d8_async(uint64_t dst_device, size_t dst_pitch, unsigned char uc,
 
 
 cpdef memset_d2d16_async(uint64_t dst_device, size_t dst_pitch, unsigned short us, size_t width, size_t height, intptr_t h_stream):
-    """Sets device memory.
+    r"""Sets device memory.
 
     Sets the 2D memory range of ``width`` 16-bit values to the specified value
     ``us``. ``height`` specifies the number of rows to set, and ``dst_pitch``
@@ -33185,7 +33185,7 @@ cpdef memset_d2d16_async(uint64_t dst_device, size_t dst_pitch, unsigned short u
 
 
 cpdef memset_d2d32_async(uint64_t dst_device, size_t dst_pitch, unsigned int ui, size_t width, size_t height, intptr_t h_stream):
-    """Sets device memory.
+    r"""Sets device memory.
 
     Sets the 2D memory range of ``width`` 32-bit values to the specified value
     ``ui``. ``height`` specifies the number of rows to set, and ``dst_pitch``
@@ -33210,7 +33210,7 @@ cpdef memset_d2d32_async(uint64_t dst_device, size_t dst_pitch, unsigned int ui,
 
 
 cpdef intptr_t array_create_v2(p_allocate_array) except? 0:
-    """Creates a 1D or 2D CUDA array.
+    r"""Creates a 1D or 2D CUDA array.
 
     Creates a CUDA array according to the ``CUDA_ARRAY_DESCRIPTOR`` structure
     ``p_allocate_array`` and returns a handle to the new CUDA array in
@@ -33256,7 +33256,7 @@ cpdef intptr_t array_create_v2(p_allocate_array) except? 0:
 
 
 cpdef object array_get_descriptor_v2(intptr_t h_array):
-    """Get a 1D or 2D CUDA array descriptor.
+    r"""Get a 1D or 2D CUDA array descriptor.
 
     Returns in ``*p_array_descriptor`` a descriptor containing information on the
     format and dimensions of the CUDA array ``h_array``. It is useful for
@@ -33280,7 +33280,7 @@ cpdef object array_get_descriptor_v2(intptr_t h_array):
 
 
 cpdef object array_get_sparse_properties(intptr_t array):
-    """Returns the layout properties of a sparse CUDA array.
+    r"""Returns the layout properties of a sparse CUDA array.
 
     Returns the layout properties of a sparse CUDA array in ``sparse_properties``
     If the CUDA array is not allocated with flag ``CUDA_ARRAY3D_SPARSE``
@@ -33315,7 +33315,7 @@ cpdef object array_get_sparse_properties(intptr_t array):
 
 
 cpdef object mipmapped_array_get_sparse_properties(intptr_t mipmap):
-    """Returns the layout properties of a sparse CUDA mipmapped array.
+    r"""Returns the layout properties of a sparse CUDA mipmapped array.
 
     Returns the sparse array layout properties in ``sparse_properties`` If the CUDA
     mipmapped array is not allocated with flag ``CUDA_ARRAY3D_SPARSE``
@@ -33351,7 +33351,7 @@ cpdef object mipmapped_array_get_sparse_properties(intptr_t mipmap):
 
 
 cpdef object array_get_memory_requirements(intptr_t array, int device):
-    """Returns the memory requirements of a CUDA array.
+    r"""Returns the memory requirements of a CUDA array.
 
     Returns the memory requirements of a CUDA array in ``memory_requirements`` If
     the CUDA array is not allocated with flag ``CUDA_ARRAY3D_DEFERRED_MAPPING``
@@ -33380,7 +33380,7 @@ cpdef object array_get_memory_requirements(intptr_t array, int device):
 
 
 cpdef object mipmapped_array_get_memory_requirements(intptr_t mipmap, int device):
-    """Returns the memory requirements of a CUDA mipmapped array.
+    r"""Returns the memory requirements of a CUDA mipmapped array.
 
     Returns the memory requirements of a CUDA mipmapped array in
     ``memory_requirements`` If the CUDA mipmapped array is not allocated with flag
@@ -33411,7 +33411,7 @@ cpdef object mipmapped_array_get_memory_requirements(intptr_t mipmap, int device
 
 
 cpdef intptr_t array_get_plane(intptr_t h_array, unsigned int plane_idx) except? 0:
-    """Gets a CUDA array plane from a CUDA array.
+    r"""Gets a CUDA array plane from a CUDA array.
 
     Returns in ``p_plane_array`` a CUDA array that represents a single format plane
     of the CUDA array ``h_array``.
@@ -33442,7 +33442,7 @@ cpdef intptr_t array_get_plane(intptr_t h_array, unsigned int plane_idx) except?
 
 
 cpdef array_destroy(intptr_t h_array):
-    """Destroys a CUDA array.
+    r"""Destroys a CUDA array.
 
     Destroys the CUDA array ``h_array``.
 
@@ -33457,7 +33457,7 @@ cpdef array_destroy(intptr_t h_array):
 
 
 cpdef intptr_t array_3d_create_v2(p_allocate_array) except? 0:
-    """Creates a 3D CUDA array.
+    r"""Creates a 3D CUDA array.
 
     Creates a CUDA array according to the ``CUDA_ARRAY3D_DESCRIPTOR`` structure
     ``p_allocate_array`` and returns a handle to the new CUDA array in
@@ -33547,7 +33547,7 @@ cpdef intptr_t array_3d_create_v2(p_allocate_array) except? 0:
 
 
 cpdef object array_3d_get_descriptor_v2(intptr_t h_array):
-    """Get a 3D CUDA array descriptor.
+    r"""Get a 3D CUDA array descriptor.
 
     Returns in ``*p_array_descriptor`` a descriptor containing information on the
     format and dimensions of the CUDA array ``h_array``. It is useful for
@@ -33573,7 +33573,7 @@ cpdef object array_3d_get_descriptor_v2(intptr_t h_array):
 
 
 cpdef intptr_t mipmapped_array_create(p_mipmapped_array_desc, unsigned int num_mipmap_levels) except? 0:
-    """Creates a CUDA mipmapped array.
+    r"""Creates a CUDA mipmapped array.
 
     Creates a CUDA mipmapped array according to the ``CUDA_ARRAY3D_DESCRIPTOR``
     structure ``p_mipmapped_array_desc`` and returns a handle to the new CUDA
@@ -33656,7 +33656,7 @@ cpdef intptr_t mipmapped_array_create(p_mipmapped_array_desc, unsigned int num_m
 
 
 cpdef intptr_t mipmapped_array_get_level(intptr_t h_mipmapped_array, unsigned int level) except? 0:
-    """Gets a mipmap level of a CUDA mipmapped array.
+    r"""Gets a mipmap level of a CUDA mipmapped array.
 
     Returns in ``*p_level_array`` a CUDA array that represents a single mipmap
     level of the CUDA mipmapped array ``h_mipmapped_array``.
@@ -33680,7 +33680,7 @@ cpdef intptr_t mipmapped_array_get_level(intptr_t h_mipmapped_array, unsigned in
 
 
 cpdef mipmapped_array_destroy(intptr_t h_mipmapped_array):
-    """Destroys a CUDA mipmapped array.
+    r"""Destroys a CUDA mipmapped array.
 
     Destroys the CUDA mipmapped array ``h_mipmapped_array``.
 
@@ -33695,7 +33695,7 @@ cpdef mipmapped_array_destroy(intptr_t h_mipmapped_array):
 
 
 cpdef size_t mem_batch_decompress_async(params_array, unsigned int flags, intptr_t stream) except? 0:
-    """Submit a batch of ``len(params_array)`` independent decompression operations.
+    r"""Submit a batch of ``len(params_array)`` independent decompression operations.
 
     Each of the ``len(params_array)`` decompression operations is described by a
     single entry in the ``params_array`` array. Once the batch has been submitted,
@@ -33768,7 +33768,7 @@ cpdef size_t mem_batch_decompress_async(params_array, unsigned int flags, intptr
 
 
 cpdef uint64_t mem_address_reserve(size_t size, size_t alignment, uint64_t addr, unsigned long long flags) except? 0:
-    """Allocate an address range reservation.
+    r"""Allocate an address range reservation.
 
     Reserves a virtual address range based on the given parameters, giving the
     starting address of the range in ``ptr``. This API requires a system that
@@ -33800,7 +33800,7 @@ cpdef uint64_t mem_address_reserve(size_t size, size_t alignment, uint64_t addr,
 
 
 cpdef mem_address_free(uint64_t ptr, size_t size):
-    """Free an address range reservation.
+    r"""Free an address range reservation.
 
     Frees a virtual address range reserved by cuMemAddressReserve. The size must
     match what was given to memAddressReserve and the ptr given must match what was
@@ -33819,7 +33819,7 @@ cpdef mem_address_free(uint64_t ptr, size_t size):
 
 
 cpdef uint64_t mem_create(size_t size, prop, unsigned long long flags) except? 0:
-    """Create a CUDA memory handle representing a memory allocation of a given size described by the given properties.
+    r"""Create a CUDA memory handle representing a memory allocation of a given size described by the given properties.
 
     This creates a memory allocation on the target device specified through the
     ``prop`` structure. The created allocation will not have any device or host
@@ -33898,7 +33898,7 @@ cpdef uint64_t mem_create(size_t size, prop, unsigned long long flags) except? 0
 
 
 cpdef mem_release(uint64_t handle):
-    """Release a memory handle representing a memory allocation which was previously allocated through cuMemCreate.
+    r"""Release a memory handle representing a memory allocation which was previously allocated through cuMemCreate.
 
     Frees the memory that was allocated on a device through cuMemCreate.
     The memory allocation will be freed when all outstanding mappings to the memory
@@ -33921,7 +33921,7 @@ cpdef mem_release(uint64_t handle):
 
 
 cpdef mem_map(uint64_t ptr, size_t size, size_t offset, uint64_t handle, unsigned long long flags):
-    """Maps an allocation handle to a reserved virtual address range.
+    r"""Maps an allocation handle to a reserved virtual address range.
 
     Maps bytes of memory represented by ``handle`` starting from byte ``offset`` to
     ``size`` to address range [``addr``, ``addr`` + ``size``]. This range must be
@@ -33968,7 +33968,7 @@ cpdef mem_map(uint64_t ptr, size_t size, size_t offset, uint64_t handle, unsigne
 
 
 cpdef mem_map_array_async(map_info_list, intptr_t h_stream):
-    """Maps or unmaps subregions of sparse CUDA arrays and sparse CUDA mipmapped arrays.
+    r"""Maps or unmaps subregions of sparse CUDA arrays and sparse CUDA mipmapped arrays.
 
     Performs map or unmap operations on subregions of sparse CUDA arrays and sparse
     CUDA mipmapped arrays. Each operation is specified by a ``CUarrayMapInfo``
@@ -34095,7 +34095,7 @@ cpdef mem_map_array_async(map_info_list, intptr_t h_stream):
 
 
 cpdef mem_unmap(uint64_t ptr, size_t size):
-    """Unmap the backing memory of a given address range.
+    r"""Unmap the backing memory of a given address range.
 
     The range must be the entire contiguous address range that was mapped to. In
     other words, ``cuMemUnmap`` cannot unmap a sub-range of an address range mapped
@@ -34119,7 +34119,7 @@ cpdef mem_unmap(uint64_t ptr, size_t size):
 
 
 cpdef mem_set_access(uint64_t ptr, size_t size, desc):
-    """Set the access flags for each location specified in ``desc`` for the given virtual address range.
+    r"""Set the access flags for each location specified in ``desc`` for the given virtual address range.
 
     Given the virtual address range via ``ptr`` and ``size``, and the locations in
     the array given by ``desc`` and ``len(desc)``, set the access flags for the
@@ -34171,7 +34171,7 @@ cpdef mem_set_access(uint64_t ptr, size_t size, desc):
 
 
 cpdef unsigned long long mem_get_access(location, uint64_t ptr) except? 0:
-    """Get the access ``flags`` set for the given ``location`` and ``ptr``.
+    r"""Get the access ``flags`` set for the given ``location`` and ``ptr``.
 
 
     Args:
@@ -34192,7 +34192,7 @@ cpdef unsigned long long mem_get_access(location, uint64_t ptr) except? 0:
 
 
 cpdef uint64_t mem_import_from_shareable_handle(intptr_t os_handle, int sh_handle_type) except? 0:
-    """Imports an allocation from a requested shareable handle type.
+    r"""Imports an allocation from a requested shareable handle type.
 
     If the current process cannot support the memory described by this shareable
     handle, this API will error as ``CUDA_ERROR_NOT_SUPPORTED``.
@@ -34225,7 +34225,7 @@ cpdef uint64_t mem_import_from_shareable_handle(intptr_t os_handle, int sh_handl
 
 
 cpdef size_t mem_get_allocation_granularity(prop, int option) except? 0:
-    """Calculates either the minimal or recommended granularity.
+    r"""Calculates either the minimal or recommended granularity.
 
     Calculates either the minimal or recommended granularity for a given allocation
     specification and returns it in granularity. This granularity can be used as a
@@ -34251,7 +34251,7 @@ cpdef size_t mem_get_allocation_granularity(prop, int option) except? 0:
 
 
 cpdef object mem_get_allocation_properties_from_handle(uint64_t handle):
-    """Retrieve the contents of the property structure defining properties for this handle.
+    r"""Retrieve the contents of the property structure defining properties for this handle.
 
 
     Args:
@@ -34272,7 +34272,7 @@ cpdef object mem_get_allocation_properties_from_handle(uint64_t handle):
 
 
 cpdef uint64_t mem_retain_allocation_handle(intptr_t addr) except? 0:
-    """Given an address ``addr``, returns the allocation handle of the backing memory allocation.
+    r"""Given an address ``addr``, returns the allocation handle of the backing memory allocation.
 
     The handle is guaranteed to be the same handle value used to map the memory. If
     the address requested is not mapped, the function will fail. The returned
@@ -34298,7 +34298,7 @@ cpdef uint64_t mem_retain_allocation_handle(intptr_t addr) except? 0:
 
 
 cpdef mem_free_async(uint64_t dptr, intptr_t h_stream):
-    """Frees memory with stream ordered semantics.
+    r"""Frees memory with stream ordered semantics.
 
     Inserts a free operation into ``h_stream``. The allocation must not be accessed
     after stream execution reaches the free. After this API returns, accessing the
@@ -34321,7 +34321,7 @@ cpdef mem_free_async(uint64_t dptr, intptr_t h_stream):
 
 
 cpdef uint64_t mem_alloc_async(size_t bytesize, intptr_t h_stream) except? 0:
-    """Allocates memory with stream ordered semantics.
+    r"""Allocates memory with stream ordered semantics.
 
     Inserts an allocation operation into ``h_stream``. A pointer to the allocated
     memory is returned immediately in \*dptr. The allocation must not be accessed
@@ -34358,7 +34358,7 @@ cpdef uint64_t mem_alloc_async(size_t bytesize, intptr_t h_stream) except? 0:
 
 
 cpdef mem_pool_trim_to(intptr_t pool, size_t min_bytes_to_keep):
-    """Tries to release memory back to the OS.
+    r"""Tries to release memory back to the OS.
 
     Releases memory back to the OS until the pool contains fewer than
     min_bytes_to_keep reserved bytes, or there is no more memory that the allocator
@@ -34386,7 +34386,7 @@ cpdef mem_pool_trim_to(intptr_t pool, size_t min_bytes_to_keep):
 
 
 cpdef mem_pool_set_attribute(intptr_t pool, int attr, intptr_t value):
-    """Sets attributes of a memory pool.
+    r"""Sets attributes of a memory pool.
 
     Supported attributes are:.
 
@@ -34428,7 +34428,7 @@ cpdef mem_pool_set_attribute(intptr_t pool, int attr, intptr_t value):
 
 
 cpdef mem_pool_set_access(intptr_t pool, map):
-    """Controls visibility of pools between devices.
+    r"""Controls visibility of pools between devices.
 
 
     Args:
@@ -34465,7 +34465,7 @@ cpdef mem_pool_set_access(intptr_t pool, map):
 
 
 cpdef int mem_pool_get_access(intptr_t mem_pool, location) except? 0:
-    """Returns the accessibility of a pool from a device.
+    r"""Returns the accessibility of a pool from a device.
 
     Returns the accessibility of the pool's memory from the specified location.
 
@@ -34487,7 +34487,7 @@ cpdef int mem_pool_get_access(intptr_t mem_pool, location) except? 0:
 
 
 cpdef intptr_t mem_pool_create(pool_props) except? 0:
-    """Creates a memory pool.
+    r"""Creates a memory pool.
 
     Creates a CUDA memory pool and returns the handle in ``pool``. The
     ``pool_props`` determines the properties of the pool such as the backing device
@@ -34574,7 +34574,7 @@ cpdef intptr_t mem_pool_create(pool_props) except? 0:
 
 
 cpdef mem_pool_destroy(intptr_t pool):
-    """Destroys the specified memory pool.
+    r"""Destroys the specified memory pool.
 
     If any pointers obtained from this pool haven't been freed or the pool has free
     operations that haven't completed when ``cuMemPoolDestroy`` is invoked, the
@@ -34596,7 +34596,7 @@ cpdef mem_pool_destroy(intptr_t pool):
 
 
 cpdef uint64_t mem_alloc_from_pool_async(size_t bytesize, intptr_t pool, intptr_t h_stream) except? 0:
-    """Allocates memory from a specified pool with stream ordered semantics.
+    r"""Allocates memory from a specified pool with stream ordered semantics.
 
     Inserts an allocation operation into ``h_stream``. A pointer to the allocated
     memory is returned immediately in \*dptr. The allocation must not be accessed
@@ -34635,7 +34635,7 @@ cpdef uint64_t mem_alloc_from_pool_async(size_t bytesize, intptr_t pool, intptr_
 
 
 cpdef intptr_t mem_pool_import_from_shareable_handle(intptr_t handle, int handle_type, unsigned long long flags) except? 0:
-    """imports a memory pool from a shared handle.
+    r"""imports a memory pool from a shared handle.
 
     Specific allocations can be imported from the imported pool with
     cuMemPoolImportPointer.
@@ -34666,7 +34666,7 @@ cpdef intptr_t mem_pool_import_from_shareable_handle(intptr_t handle, int handle
 
 
 cpdef object mem_pool_export_pointer(uint64_t ptr):
-    """Export data to share a memory pool allocation between processes.
+    r"""Export data to share a memory pool allocation between processes.
 
     Constructs ``share_data_out`` for sharing a specific allocation from an already
     shared memory pool. The recipient process can import the allocation with the
@@ -34690,7 +34690,7 @@ cpdef object mem_pool_export_pointer(uint64_t ptr):
 
 
 cpdef uint64_t mem_pool_import_pointer(intptr_t pool, share_data) except? 0:
-    """Import a memory pool allocation from another process.
+    r"""Import a memory pool allocation from another process.
 
     Returns in ``ptr_out`` a pointer to the imported memory. The imported memory
     must not be accessed before the allocation operation completes in the exporting
@@ -34722,7 +34722,7 @@ cpdef uint64_t mem_pool_import_pointer(intptr_t pool, share_data) except? 0:
 
 
 cpdef uint64_t multicast_create(prop) except? 0:
-    """Create a generic allocation handle representing a multicast object described by the given properties.
+    r"""Create a generic allocation handle representing a multicast object described by the given properties.
 
     This creates a multicast object as described by ``prop``. The number of
     participating devices is specified by ``CUmulticastObjectProp.numDevices``.
@@ -34763,7 +34763,7 @@ cpdef uint64_t multicast_create(prop) except? 0:
 
 
 cpdef multicast_add_device(uint64_t mc_handle, int dev):
-    """Associate a device to a multicast object.
+    r"""Associate a device to a multicast object.
 
     Associates a device to a multicast object. The added device will be a part of
     the multicast team of size specified by ``CUmulticastObjectProp.numDevices``
@@ -34792,7 +34792,7 @@ cpdef multicast_add_device(uint64_t mc_handle, int dev):
 
 
 cpdef multicast_bind_mem(uint64_t mc_handle, size_t mc_offset, uint64_t mem_handle, size_t mem_offset, size_t size, unsigned long long flags):
-    """Bind a memory allocation represented by a handle to a multicast object.
+    r"""Bind a memory allocation represented by a handle to a multicast object.
 
     Binds a memory allocation specified by ``mem_handle`` and created via
     ``cuMemCreate`` to a multicast object represented by ``mc_handle`` and created
@@ -34858,7 +34858,7 @@ cpdef multicast_bind_mem(uint64_t mc_handle, size_t mc_offset, uint64_t mem_hand
 
 
 cpdef multicast_bind_addr(uint64_t mc_handle, size_t mc_offset, uint64_t memptr, size_t size, unsigned long long flags):
-    """Bind a memory allocation represented by a virtual address to a multicast object.
+    r"""Bind a memory allocation represented by a virtual address to a multicast object.
 
     Binds a memory allocation specified by its mapped address ``memptr`` to a
     multicast object represented by ``mc_handle``. The memory must have been
@@ -34920,7 +34920,7 @@ cpdef multicast_bind_addr(uint64_t mc_handle, size_t mc_offset, uint64_t memptr,
 
 
 cpdef multicast_unbind(uint64_t mc_handle, int dev, size_t mc_offset, size_t size):
-    """Unbind any memory allocations bound to a multicast object at a given offset and upto a given size.
+    r"""Unbind any memory allocations bound to a multicast object at a given offset and upto a given size.
 
     Unbinds any memory allocations hosted on ``dev`` and bound to a multicast
     object at ``mc_offset`` and upto a given ``size``. The intended ``size`` of the
@@ -34947,7 +34947,7 @@ cpdef multicast_unbind(uint64_t mc_handle, int dev, size_t mc_offset, size_t siz
 
 
 cpdef size_t multicast_get_granularity(prop, int option) except? 0:
-    """Calculates either the minimal or recommended granularity for multicast object.
+    r"""Calculates either the minimal or recommended granularity for multicast object.
 
     Calculates either the minimal or recommended granularity for a given set of
     multicast object properties and returns it in granularity. This granularity can
@@ -34973,7 +34973,7 @@ cpdef size_t multicast_get_granularity(prop, int option) except? 0:
 
 
 cpdef mem_prefetch_async_v2(uint64_t dev_ptr, size_t count, location, unsigned int flags, intptr_t h_stream):
-    """Prefetches memory to the specified destination location.
+    r"""Prefetches memory to the specified destination location.
 
     Prefetches memory to the specified destination location. ``dev_ptr`` is the
     base device pointer of the memory to be prefetched and ``location`` specifies
@@ -35046,7 +35046,7 @@ cpdef mem_prefetch_async_v2(uint64_t dev_ptr, size_t count, location, unsigned i
 
 
 cpdef mem_advise_v2(uint64_t dev_ptr, size_t count, int advice, location):
-    """Advise about the usage of a given memory range.
+    r"""Advise about the usage of a given memory range.
 
     Advise the Unified Memory subsystem about the usage pattern for the memory
     range starting at ``dev_ptr`` with a size of ``count`` bytes. The start address
@@ -35199,7 +35199,7 @@ cpdef mem_advise_v2(uint64_t dev_ptr, size_t count, int advice, location):
 
 
 cpdef pointer_set_attribute(value, int attribute, uint64_t ptr):
-    """Set attributes on a previously allocated memory region.
+    r"""Set attributes on a previously allocated memory region.
 
     The supported attributes are:.
 
@@ -35230,7 +35230,7 @@ cpdef pointer_set_attribute(value, int attribute, uint64_t ptr):
 
 
 cpdef intptr_t stream_create(unsigned int flags) except? 0:
-    """Create a stream.
+    r"""Create a stream.
 
     Creates a stream and returns a handle in ``ph_stream``. The ``flags`` argument
     determines behaviors of the stream.
@@ -35257,7 +35257,7 @@ cpdef intptr_t stream_create(unsigned int flags) except? 0:
 
 
 cpdef intptr_t stream_create_with_priority(unsigned int flags, int priority) except? 0:
-    """Create a stream with the given priority.
+    r"""Create a stream with the given priority.
 
     Creates a stream with the specified priority and returns a handle in
     ``ph_stream``. This affects the scheduling priority of work in the stream.
@@ -35299,7 +35299,7 @@ cpdef intptr_t stream_create_with_priority(unsigned int flags, int priority) exc
 
 
 cpdef int stream_get_priority(intptr_t h_stream) except? -1:
-    """Query the priority of a given stream.
+    r"""Query the priority of a given stream.
 
     Query the priority of a stream created using ``cuStreamCreate``,
     ``cuStreamCreateWithPriority`` or ``cuGreenCtxStreamCreate`` and return the
@@ -35325,7 +35325,7 @@ cpdef int stream_get_priority(intptr_t h_stream) except? -1:
 
 
 cpdef int stream_get_device(intptr_t h_stream) except? -1:
-    """Returns the device handle of the stream.
+    r"""Returns the device handle of the stream.
 
     Returns in ``*device`` the device handle of the stream.
 
@@ -35345,7 +35345,7 @@ cpdef int stream_get_device(intptr_t h_stream) except? -1:
 
 
 cpdef unsigned int stream_get_flags(intptr_t h_stream) except? 0:
-    """Query the flags of a given stream.
+    r"""Query the flags of a given stream.
 
     Query the flags of a stream created using ``cuStreamCreate``,
     ``cuStreamCreateWithPriority`` or ``cuGreenCtxStreamCreate`` and return the
@@ -35370,7 +35370,7 @@ cpdef unsigned int stream_get_flags(intptr_t h_stream) except? 0:
 
 
 cpdef unsigned long long stream_get_id(intptr_t h_stream) except? 0:
-    """Returns the unique Id associated with the stream handle supplied.
+    r"""Returns the unique Id associated with the stream handle supplied.
 
     Returns in ``stream_id`` the unique Id which is associated with the given
     stream handle. The Id is unique for the life of the program.
@@ -35402,7 +35402,7 @@ cpdef unsigned long long stream_get_id(intptr_t h_stream) except? 0:
 
 
 cpdef intptr_t stream_get_ctx(intptr_t h_stream) except? 0:
-    """Query the context associated with a stream.
+    r"""Query the context associated with a stream.
 
     Returns the CUDA context that the stream is associated with.
     If the stream was created via the API ``cuGreenCtxStreamCreate``, the returned
@@ -35439,7 +35439,7 @@ cpdef intptr_t stream_get_ctx(intptr_t h_stream) except? 0:
 
 
 cpdef tuple stream_get_ctx_v2(intptr_t h_stream):
-    """Query the contexts associated with a stream.
+    r"""Query the contexts associated with a stream.
 
     Returns the contexts that the stream is associated with.
     If the stream is associated with a green context, the API returns the green
@@ -35489,7 +35489,7 @@ cpdef tuple stream_get_ctx_v2(intptr_t h_stream):
 
 
 cpdef stream_wait_event(intptr_t h_stream, intptr_t h_event, unsigned int flags):
-    """Make a compute stream wait on an event.
+    r"""Make a compute stream wait on an event.
 
     Makes all future work submitted to ``h_stream`` wait for all work captured in
     ``h_event``. See :func:`event_record` for details on what is captured by an
@@ -35516,7 +35516,7 @@ cpdef stream_wait_event(intptr_t h_stream, intptr_t h_event, unsigned int flags)
 
 
 cpdef stream_add_callback(intptr_t h_stream, intptr_t callback, intptr_t user_data, unsigned int flags):
-    """Add a callback to a compute stream.
+    r"""Add a callback to a compute stream.
 
     Adds a callback to be called on the host after all currently enqueued items in
     the stream have completed. For each cuStreamAddCallback call, the callback will
@@ -35572,7 +35572,7 @@ cpdef stream_add_callback(intptr_t h_stream, intptr_t callback, intptr_t user_da
 
 
 cpdef stream_begin_capture_v2(intptr_t h_stream, int mode):
-    """Begins graph capture on a stream.
+    r"""Begins graph capture on a stream.
 
     Begin graph capture on ``h_stream``. When a stream is in capture mode, all
     operations pushed into the stream will not be executed, but will instead be
@@ -35603,7 +35603,7 @@ cpdef stream_begin_capture_v2(intptr_t h_stream, int mode):
 
 
 cpdef stream_begin_capture_to_graph(intptr_t h_stream, intptr_t h_graph, dependencies, dependency_data, int mode):
-    """Begins graph capture on a stream to an existing graph.
+    r"""Begins graph capture on a stream to an existing graph.
 
     Begin graph capture on ``h_stream``, placing new nodes into an existing graph.
     When a stream is in capture mode, all operations pushed into the stream will
@@ -35676,7 +35676,7 @@ cpdef stream_begin_capture_to_graph(intptr_t h_stream, intptr_t h_graph, depende
 
 
 cpdef intptr_t stream_end_capture(intptr_t h_stream) except? 0:
-    """Ends capture on a stream, returning the captured graph.
+    r"""Ends capture on a stream, returning the captured graph.
 
     End capture on ``h_stream``, returning the captured graph via ``ph_graph``.
     Capture must have been initiated on ``h_stream`` via a call to
@@ -35702,7 +35702,7 @@ cpdef intptr_t stream_end_capture(intptr_t h_stream) except? 0:
 
 
 cpdef int stream_is_capturing(intptr_t h_stream) except? -1:
-    """Returns a stream's capture status.
+    r"""Returns a stream's capture status.
 
     Return the capture status of ``h_stream`` via ``capture_status``. After a
     successful call, ``*capture_status`` will contain one of the following:.
@@ -35739,7 +35739,7 @@ cpdef int stream_is_capturing(intptr_t h_stream) except? -1:
 
 
 cpdef tuple stream_get_capture_info_v2(intptr_t h_stream):
-    """Query a stream's capture state.
+    r"""Query a stream's capture state.
 
     Query stream state related to stream capture.
     If called on ``CU_STREAM_LEGACY`` (the "null stream") while a stream not
@@ -35794,7 +35794,7 @@ cpdef tuple stream_get_capture_info_v2(intptr_t h_stream):
 
 
 cpdef tuple stream_get_capture_info_v3(intptr_t h_stream):
-    """Query a stream's capture state.
+    r"""Query a stream's capture state.
 
     Query stream state related to stream capture.
     If called on ``CU_STREAM_LEGACY`` (the "null stream") while a stream not
@@ -35862,7 +35862,7 @@ cpdef tuple stream_get_capture_info_v3(intptr_t h_stream):
 
 
 cpdef stream_update_capture_dependencies_v2(intptr_t h_stream, dependencies, dependency_data, unsigned int flags):
-    """Update the set of dependencies in a capturing stream.
+    r"""Update the set of dependencies in a capturing stream.
 
     Modifies the dependency set of a capturing stream. The dependency set is the
     set of nodes that the next captured node in the stream will depend on along
@@ -35927,7 +35927,7 @@ cpdef stream_update_capture_dependencies_v2(intptr_t h_stream, dependencies, dep
 
 
 cpdef stream_attach_mem_async(intptr_t h_stream, uint64_t dptr, size_t length, unsigned int flags):
-    """Attach memory to a stream asynchronously.
+    r"""Attach memory to a stream asynchronously.
 
     Enqueues an operation in ``h_stream`` to specify stream association of
     ``length`` bytes of memory starting from ``dptr``. This function is a
@@ -35999,7 +35999,7 @@ cpdef stream_attach_mem_async(intptr_t h_stream, uint64_t dptr, size_t length, u
 
 
 cpdef stream_query(intptr_t h_stream):
-    """Determine status of a compute stream.
+    r"""Determine status of a compute stream.
 
     Returns ``CUDA_SUCCESS`` if all operations in the stream specified by
     ``h_stream`` have completed, or ``CUDA_ERROR_NOT_READY`` if not.
@@ -36017,7 +36017,7 @@ cpdef stream_query(intptr_t h_stream):
 
 
 cpdef stream_synchronize(intptr_t h_stream):
-    """Wait until a stream's tasks are completed.
+    r"""Wait until a stream's tasks are completed.
 
     Waits until the device has completed all operations in the stream specified by
     ``h_stream``. If the context was created with the
@@ -36036,7 +36036,7 @@ cpdef stream_synchronize(intptr_t h_stream):
 
 
 cpdef stream_destroy_v2(intptr_t h_stream):
-    """Destroys a stream.
+    r"""Destroys a stream.
 
     Destroys the stream specified by ``h_stream``.
     In case the device is still doing work in the stream ``h_stream`` when
@@ -36055,7 +36055,7 @@ cpdef stream_destroy_v2(intptr_t h_stream):
 
 
 cpdef stream_copy_attributes(intptr_t dst, intptr_t src):
-    """Copies attributes from source stream to destination stream.
+    r"""Copies attributes from source stream to destination stream.
 
     Copies attributes from source stream ``src`` to destination stream ``dst``.
     Both streams must have the same context.
@@ -36073,7 +36073,7 @@ cpdef stream_copy_attributes(intptr_t dst, intptr_t src):
 
 
 cpdef object stream_get_attribute(intptr_t h_stream, int attr):
-    """Queries stream attribute.
+    r"""Queries stream attribute.
 
     Queries attribute ``attr`` from ``h_stream`` and stores it in corresponding
     member of ``value_out``.
@@ -36096,7 +36096,7 @@ cpdef object stream_get_attribute(intptr_t h_stream, int attr):
 
 
 cpdef stream_set_attribute(intptr_t h_stream, int attr, value):
-    """Sets stream attribute.
+    r"""Sets stream attribute.
 
     Sets attribute ``attr`` on ``h_stream`` from corresponding attribute of
     ``value``. The updated attribute will be applied to subsequent work submitted
@@ -36116,7 +36116,7 @@ cpdef stream_set_attribute(intptr_t h_stream, int attr, value):
 
 
 cpdef intptr_t event_create(unsigned int flags) except? 0:
-    """Creates an event.
+    r"""Creates an event.
 
     Creates an event \*ph_event for the current context with the flags specified
     via ``flags``. Valid flags include:.
@@ -36150,7 +36150,7 @@ cpdef intptr_t event_create(unsigned int flags) except? 0:
 
 
 cpdef event_record(intptr_t h_event, intptr_t h_stream):
-    """Records an event.
+    r"""Records an event.
 
     Captures in ``h_event`` the contents of ``h_stream`` at the time of this call.
     ``h_event`` and ``h_stream`` must be from the same context otherwise
@@ -36178,7 +36178,7 @@ cpdef event_record(intptr_t h_event, intptr_t h_stream):
 
 
 cpdef event_record_with_flags(intptr_t h_event, intptr_t h_stream, unsigned int flags):
-    """Records an event.
+    r"""Records an event.
 
     Captures in ``h_event`` the contents of ``h_stream`` at the time of this call.
     ``h_event`` and ``h_stream`` must be from the same context otherwise
@@ -36214,7 +36214,7 @@ cpdef event_record_with_flags(intptr_t h_event, intptr_t h_stream, unsigned int 
 
 
 cpdef event_query(intptr_t h_event):
-    """Queries an event's status.
+    r"""Queries an event's status.
 
     Queries the status of all work currently captured by ``h_event``. See
     :func:`event_record` for details on what is captured by an event.
@@ -36234,7 +36234,7 @@ cpdef event_query(intptr_t h_event):
 
 
 cpdef event_synchronize(intptr_t h_event):
-    """Waits for an event to complete.
+    r"""Waits for an event to complete.
 
     Waits until the completion of all work currently captured in ``h_event``. See
     :func:`event_record` for details on what is captured by an event.
@@ -36254,7 +36254,7 @@ cpdef event_synchronize(intptr_t h_event):
 
 
 cpdef event_destroy_v2(intptr_t h_event):
-    """Destroys an event.
+    r"""Destroys an event.
 
     Destroys the event specified by ``h_event``.
     An event may be destroyed before it is complete (i.e., while
@@ -36273,7 +36273,7 @@ cpdef event_destroy_v2(intptr_t h_event):
 
 
 cpdef float event_elapsed_time_v2(intptr_t h_start, intptr_t h_end) except? -1.0:
-    """Computes the elapsed time between two events.
+    r"""Computes the elapsed time between two events.
 
     Computes the elapsed time between two events (in milliseconds with a resolution
     of around 0.5 microseconds). Note this API is not guaranteed to return the
@@ -36312,7 +36312,7 @@ cpdef float event_elapsed_time_v2(intptr_t h_start, intptr_t h_end) except? -1.0
 
 
 cpdef intptr_t import_external_memory(mem_handle_desc) except? 0:
-    """Imports an external memory object.
+    r"""Imports an external memory object.
 
     Imports an externally allocated memory object and returns a handle to that in
     ``ext_mem_out``.
@@ -36435,7 +36435,7 @@ cpdef intptr_t import_external_memory(mem_handle_desc) except? 0:
 
 
 cpdef uint64_t external_memory_get_mapped_buffer(intptr_t ext_mem, buffer_desc) except? 0:
-    """Maps a buffer onto an imported memory object.
+    r"""Maps a buffer onto an imported memory object.
 
     Maps a buffer onto an imported memory object and returns a device pointer in
     ``dev_ptr``.
@@ -36475,7 +36475,7 @@ cpdef uint64_t external_memory_get_mapped_buffer(intptr_t ext_mem, buffer_desc) 
 
 
 cpdef intptr_t external_memory_get_mapped_mipmapped_array(intptr_t ext_mem, mipmap_desc) except? 0:
-    """Maps a CUDA mipmapped array onto an external memory object.
+    r"""Maps a CUDA mipmapped array onto an external memory object.
 
     Maps a CUDA mipmapped array onto an external object and returns a handle to it
     in ``mipmap``.
@@ -36520,7 +36520,7 @@ cpdef intptr_t external_memory_get_mapped_mipmapped_array(intptr_t ext_mem, mipm
 
 
 cpdef destroy_external_memory(intptr_t ext_mem):
-    """Destroys an external memory object.
+    r"""Destroys an external memory object.
 
     Destroys the specified external memory object. Any existing buffers and CUDA
     mipmapped arrays mapped onto this object must no longer be used and must be
@@ -36538,7 +36538,7 @@ cpdef destroy_external_memory(intptr_t ext_mem):
 
 
 cpdef intptr_t import_external_semaphore(sem_handle_desc) except? 0:
-    """Imports an external semaphore.
+    r"""Imports an external semaphore.
 
     Imports an externally allocated synchronization object and returns a handle to
     that in ``ext_sem_out``.
@@ -36643,7 +36643,7 @@ cpdef intptr_t import_external_semaphore(sem_handle_desc) except? 0:
 
 
 cpdef signal_external_semaphores_async(ext_sem_array, params_array, intptr_t stream):
-    """Signals a set of external semaphore objects.
+    r"""Signals a set of external semaphore objects.
 
     Enqueues a signal operation on a set of externally allocated semaphore object
     in the specified stream. The operations will be executed when all prior
@@ -36765,7 +36765,7 @@ cpdef signal_external_semaphores_async(ext_sem_array, params_array, intptr_t str
 
 
 cpdef wait_external_semaphores_async(ext_sem_array, params_array, intptr_t stream):
-    """Waits on a set of external semaphore objects.
+    r"""Waits on a set of external semaphore objects.
 
     Enqueues a wait operation on a set of externally allocated semaphore object in
     the specified stream. The operations will be executed when all prior operations
@@ -36866,7 +36866,7 @@ cpdef wait_external_semaphores_async(ext_sem_array, params_array, intptr_t strea
 
 
 cpdef destroy_external_semaphore(intptr_t ext_sem):
-    """Destroys an external semaphore.
+    r"""Destroys an external semaphore.
 
     Destroys an external semaphore object and releases any references to the
     underlying resource. Any outstanding signals or waits must have completed
@@ -36883,7 +36883,7 @@ cpdef destroy_external_semaphore(intptr_t ext_sem):
 
 
 cpdef stream_wait_value32_v2(intptr_t stream, uint64_t addr, uint32_t value, unsigned int flags):
-    """Wait on a memory location.
+    r"""Wait on a memory location.
 
     Enqueues a synchronization of the stream on the given memory location. Work
     ordered after the operation will block until the given condition on the memory
@@ -36918,7 +36918,7 @@ cpdef stream_wait_value32_v2(intptr_t stream, uint64_t addr, uint32_t value, uns
 
 
 cpdef stream_wait_value64_v2(intptr_t stream, uint64_t addr, uint64_t value, unsigned int flags):
-    """Wait on a memory location.
+    r"""Wait on a memory location.
 
     Enqueues a synchronization of the stream on the given memory location. Work
     ordered after the operation will block until the given condition on the memory
@@ -36951,7 +36951,7 @@ cpdef stream_wait_value64_v2(intptr_t stream, uint64_t addr, uint64_t value, uns
 
 
 cpdef stream_write_value32_v2(intptr_t stream, uint64_t addr, uint32_t value, unsigned int flags):
-    """Write a value to memory.
+    r"""Write a value to memory.
 
     Write a value to memory.
     If the memory was registered via ``cuMemHostRegister()``, the device pointer
@@ -36972,7 +36972,7 @@ cpdef stream_write_value32_v2(intptr_t stream, uint64_t addr, uint32_t value, un
 
 
 cpdef stream_write_value64_v2(intptr_t stream, uint64_t addr, uint64_t value, unsigned int flags):
-    """Write a value to memory.
+    r"""Write a value to memory.
 
     Write a value to memory.
     If the memory was registered via ``cuMemHostRegister()``, the device pointer
@@ -36994,7 +36994,7 @@ cpdef stream_write_value64_v2(intptr_t stream, uint64_t addr, uint64_t value, un
 
 
 cpdef stream_batch_mem_op_v2(intptr_t stream, param_array, unsigned int flags):
-    """Batch operations to synchronize the stream via memory operations.
+    r"""Batch operations to synchronize the stream via memory operations.
 
     This is a batch version of ``cuStreamWaitValue32()`` and
     ``cuStreamWriteValue32()``. Batching operations may avoid some performance
@@ -37048,7 +37048,7 @@ cpdef stream_batch_mem_op_v2(intptr_t stream, param_array, unsigned int flags):
 
 
 cpdef int func_get_attribute(int attrib, intptr_t hfunc) except? -1:
-    """Returns information about a function.
+    r"""Returns information about a function.
 
     Returns in ``*pi`` the integer value of the attribute ``attrib`` on the kernel
     given by ``hfunc``. The supported attributes are:.
@@ -37138,7 +37138,7 @@ cpdef int func_get_attribute(int attrib, intptr_t hfunc) except? -1:
 
 
 cpdef func_set_attribute(intptr_t hfunc, int attrib, int value):
-    """Sets information about a function.
+    r"""Sets information about a function.
 
     This call sets the value of a specified attribute ``attrib`` on the kernel
     given by ``hfunc`` to an integer value specified by ``val`` This function
@@ -37198,7 +37198,7 @@ cpdef func_set_attribute(intptr_t hfunc, int attrib, int value):
 
 
 cpdef func_set_cache_config(intptr_t hfunc, int config):
-    """Sets the preferred cache configuration for a device function.
+    r"""Sets the preferred cache configuration for a device function.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this sets through ``config`` the preferred cache configuration for
@@ -37235,7 +37235,7 @@ cpdef func_set_cache_config(intptr_t hfunc, int config):
 
 
 cpdef intptr_t func_get_module(intptr_t hfunc) except? 0:
-    """Returns a module handle.
+    r"""Returns a module handle.
 
     Returns in ``*hmod`` the handle of the module that function ``hfunc`` is
     located in. The lifetime of the module corresponds to the lifetime of the
@@ -37260,7 +37260,7 @@ cpdef intptr_t func_get_module(intptr_t hfunc) except? 0:
 
 
 cpdef bytes func_get_name(intptr_t hfunc):
-    """Returns the function name for a ``CUfunction`` handle.
+    r"""Returns the function name for a ``CUfunction`` handle.
 
     Returns in ``**name`` the function name associated with the function handle
     ``hfunc`` . The function name is returned as a null-terminated string. The
@@ -37286,7 +37286,7 @@ cpdef bytes func_get_name(intptr_t hfunc):
 
 
 cpdef tuple func_get_param_info(intptr_t func, size_t param_index):
-    """Returns the offset and size of a kernel parameter in the device-side parameter layout.
+    r"""Returns the offset and size of a kernel parameter in the device-side parameter layout.
 
     Queries the kernel parameter at ``param_index`` into ``func's`` list of
     parameters, and returns in ``param_offset`` and ``param_size`` the offset and
@@ -37319,7 +37319,7 @@ cpdef tuple func_get_param_info(intptr_t func, size_t param_index):
 
 
 cpdef int func_is_loaded(intptr_t function) except? -1:
-    """Returns if the function is loaded.
+    r"""Returns if the function is loaded.
 
     Returns in ``state`` the loading state of ``function``.
 
@@ -37339,7 +37339,7 @@ cpdef int func_is_loaded(intptr_t function) except? -1:
 
 
 cpdef func_load(intptr_t function):
-    """Loads a function.
+    r"""Loads a function.
 
     Finalizes function loading for ``function``. Calling this API with a fully
     loaded function has no effect.
@@ -37355,7 +37355,7 @@ cpdef func_load(intptr_t function):
 
 
 cpdef launch_kernel(intptr_t f, unsigned int grid_dim_x, unsigned int grid_dim_y, unsigned int grid_dim_z, unsigned int block_dim_x, unsigned int block_dim_y, unsigned int block_dim_z, unsigned int shared_mem_bytes, intptr_t h_stream, kernel_params, intptr_t extra):
-    """Launches a CUDA function ``CUfunction`` or a CUDA kernel ``CUkernel``.
+    r"""Launches a CUDA function ``CUfunction`` or a CUDA kernel ``CUkernel``.
 
     Invokes the function ``CUfunction`` or the kernel ``CUkernel`` ``f`` on a
     ``grid_dim_x`` x ``grid_dim_y`` x ``grid_dim_z`` grid of blocks. Each block
@@ -37432,7 +37432,7 @@ cpdef launch_kernel(intptr_t f, unsigned int grid_dim_x, unsigned int grid_dim_y
 
 
 cpdef launch_kernel_ex(config, intptr_t f, kernel_params, intptr_t extra):
-    """Launches a CUDA function ``CUfunction`` or a CUDA kernel ``CUkernel`` with launch-time configuration.
+    r"""Launches a CUDA function ``CUfunction`` or a CUDA kernel ``CUkernel`` with launch-time configuration.
 
     Invokes the function ``CUfunction`` or the kernel ``CUkernel`` ``f`` with the
     specified launch-time configuration ``config``.
@@ -37592,7 +37592,7 @@ cpdef launch_kernel_ex(config, intptr_t f, kernel_params, intptr_t extra):
 
 
 cpdef launch_cooperative_kernel(intptr_t f, unsigned int grid_dim_x, unsigned int grid_dim_y, unsigned int grid_dim_z, unsigned int block_dim_x, unsigned int block_dim_y, unsigned int block_dim_z, unsigned int shared_mem_bytes, intptr_t h_stream, kernel_params):
-    """Launches a CUDA function ``CUfunction`` or a CUDA kernel ``CUkernel`` where thread blocks can cooperate and synchronize as they execute.
+    r"""Launches a CUDA function ``CUfunction`` or a CUDA kernel ``CUkernel`` where thread blocks can cooperate and synchronize as they execute.
 
     Invokes the function ``CUfunction`` or the kernel ``CUkernel`` ``f`` on a
     ``grid_dim_x`` x ``grid_dim_y`` x ``grid_dim_z`` grid of blocks. Each block
@@ -37654,7 +37654,7 @@ cpdef launch_cooperative_kernel(intptr_t f, unsigned int grid_dim_x, unsigned in
 
 
 cpdef launch_cooperative_kernel_multi_device(launch_params_list, unsigned int flags):
-    """Launches CUDA functions on multiple devices where thread blocks can cooperate and synchronize as they execute.
+    r"""Launches CUDA functions on multiple devices where thread blocks can cooperate and synchronize as they execute.
 
     [Deprecated].
     Invokes kernels as specified in the ``launch_params_list`` array where each
@@ -37783,7 +37783,7 @@ cpdef launch_cooperative_kernel_multi_device(launch_params_list, unsigned int fl
 
 
 cpdef launch_host_func(intptr_t h_stream, intptr_t fn, intptr_t user_data):
-    """Enqueues a host function call in a stream.
+    r"""Enqueues a host function call in a stream.
 
     Enqueues a host function to run in a stream. The function will be called after
     currently enqueued work and will block work added after it.
@@ -37831,7 +37831,7 @@ cpdef launch_host_func(intptr_t h_stream, intptr_t fn, intptr_t user_data):
 
 
 cpdef func_set_block_shape(intptr_t hfunc, int x, int y, int z):
-    """Sets the block-dimensions for the function.
+    r"""Sets the block-dimensions for the function.
 
     [Deprecated].
     Specifies the ``x``, ``y``, and ``z`` dimensions of the thread blocks that are
@@ -37851,7 +37851,7 @@ cpdef func_set_block_shape(intptr_t hfunc, int x, int y, int z):
 
 
 cpdef func_set_shared_size(intptr_t hfunc, unsigned int bytes):
-    """Sets the dynamic shared-memory size for the function.
+    r"""Sets the dynamic shared-memory size for the function.
 
     [Deprecated].
     Sets through ``numbytes`` the amount of dynamic shared memory that will be
@@ -37871,7 +37871,7 @@ cpdef func_set_shared_size(intptr_t hfunc, unsigned int bytes):
 
 
 cpdef param_set_size(intptr_t hfunc, unsigned int numbytes):
-    """Sets the parameter size for the function.
+    r"""Sets the parameter size for the function.
 
     [Deprecated].
     Sets through ``numbytes`` the total size in bytes needed by the function
@@ -37889,7 +37889,7 @@ cpdef param_set_size(intptr_t hfunc, unsigned int numbytes):
 
 
 cpdef param_seti(intptr_t hfunc, int offset, unsigned int value):
-    """Adds an integer parameter to the function's argument list.
+    r"""Adds an integer parameter to the function's argument list.
 
     [Deprecated].
     Sets an integer parameter that will be specified the next time the kernel
@@ -37908,7 +37908,7 @@ cpdef param_seti(intptr_t hfunc, int offset, unsigned int value):
 
 
 cpdef param_setf(intptr_t hfunc, int offset, float value):
-    """Adds a floating-point parameter to the function's argument list.
+    r"""Adds a floating-point parameter to the function's argument list.
 
     [Deprecated].
     Sets a floating-point parameter that will be specified the next time the kernel
@@ -37927,7 +37927,7 @@ cpdef param_setf(intptr_t hfunc, int offset, float value):
 
 
 cpdef param_setv(intptr_t hfunc, int offset, ptr):
-    """Adds arbitrary data to the function's argument list.
+    r"""Adds arbitrary data to the function's argument list.
 
     [Deprecated].
     Copies an arbitrary amount of data (specified in ``memoryview(ptr).nbytes``)
@@ -37962,7 +37962,7 @@ cpdef param_setv(intptr_t hfunc, int offset, ptr):
 
 
 cpdef launch(intptr_t f):
-    """Launches a CUDA function.
+    r"""Launches a CUDA function.
 
     [Deprecated].
     Invokes the kernel ``f`` on a 1 x 1 x 1 grid of blocks. The block contains the
@@ -37987,7 +37987,7 @@ cpdef launch(intptr_t f):
 
 
 cpdef launch_grid(intptr_t f, int grid_width, int grid_height):
-    """Launches a CUDA function.
+    r"""Launches a CUDA function.
 
     [Deprecated].
     Invokes the kernel ``f`` on a ``grid_width`` x ``grid_height`` grid of blocks.
@@ -38015,7 +38015,7 @@ cpdef launch_grid(intptr_t f, int grid_width, int grid_height):
 
 
 cpdef launch_grid_async(intptr_t f, int grid_width, int grid_height, intptr_t h_stream):
-    """Launches a CUDA function.
+    r"""Launches a CUDA function.
 
     [Deprecated].
     Invokes the kernel ``f`` on a ``grid_width`` x ``grid_height`` grid of blocks.
@@ -38050,7 +38050,7 @@ cpdef launch_grid_async(intptr_t f, int grid_width, int grid_height, intptr_t h_
 
 
 cpdef param_set_tex_ref(intptr_t hfunc, int texunit, intptr_t h_tex_ref):
-    """Adds a texture-reference to the function's argument list.
+    r"""Adds a texture-reference to the function's argument list.
 
     [Deprecated].
     Makes the CUDA array or linear memory bound to the texture reference
@@ -38071,7 +38071,7 @@ cpdef param_set_tex_ref(intptr_t hfunc, int texunit, intptr_t h_tex_ref):
 
 
 cpdef func_set_shared_mem_config(intptr_t hfunc, int config):
-    """Sets the shared memory configuration for a device function.
+    r"""Sets the shared memory configuration for a device function.
 
     [Deprecated].
     On devices with configurable shared memory banks, this function will force all
@@ -38111,7 +38111,7 @@ cpdef func_set_shared_mem_config(intptr_t hfunc, int config):
 
 
 cpdef intptr_t graph_create(unsigned int flags) except? 0:
-    """Creates a graph.
+    r"""Creates a graph.
 
     Creates an empty graph, which is returned via ``ph_graph``.
 
@@ -38131,7 +38131,7 @@ cpdef intptr_t graph_create(unsigned int flags) except? 0:
 
 
 cpdef intptr_t graph_add_kernel_node_v2(intptr_t h_graph, dependencies, node_params) except? 0:
-    """Creates a kernel execution node and adds it to a graph.
+    r"""Creates a kernel execution node and adds it to a graph.
 
     Creates a new kernel execution node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and arguments
@@ -38225,7 +38225,7 @@ cpdef intptr_t graph_add_kernel_node_v2(intptr_t h_graph, dependencies, node_par
 
 
 cpdef object graph_kernel_node_get_params_v2(intptr_t h_node):
-    """Returns a kernel node's parameters.
+    r"""Returns a kernel node's parameters.
 
     Returns the parameters of kernel node ``h_node`` in ``node_params``. The
     ``kernelParams`` or ``extra`` array returned in ``node_params``, as well as the
@@ -38256,7 +38256,7 @@ cpdef object graph_kernel_node_get_params_v2(intptr_t h_node):
 
 
 cpdef graph_kernel_node_set_params_v2(intptr_t h_node, node_params):
-    """Sets a kernel node's parameters.
+    r"""Sets a kernel node's parameters.
 
     Sets the parameters of kernel node ``h_node`` to ``node_params``.
 
@@ -38276,7 +38276,7 @@ cpdef graph_kernel_node_set_params_v2(intptr_t h_node, node_params):
 
 
 cpdef intptr_t graph_add_memcpy_node(intptr_t h_graph, dependencies, copy_params, intptr_t ctx) except? 0:
-    """Creates a memcpy node and adds it to a graph.
+    r"""Creates a memcpy node and adds it to a graph.
 
     Creates a new memcpy node and adds it to ``h_graph`` with ``len(dependencies)``
     dependencies specified via ``dependencies``. It is possible for
@@ -38339,7 +38339,7 @@ cpdef intptr_t graph_add_memcpy_node(intptr_t h_graph, dependencies, copy_params
 
 
 cpdef object graph_memcpy_node_get_params(intptr_t h_node):
-    """Returns a memcpy node's parameters.
+    r"""Returns a memcpy node's parameters.
 
     Returns the parameters of memcpy node ``h_node`` in ``node_params``.
 
@@ -38363,7 +38363,7 @@ cpdef object graph_memcpy_node_get_params(intptr_t h_node):
 
 
 cpdef graph_memcpy_node_set_params(intptr_t h_node, node_params):
-    """Sets a memcpy node's parameters.
+    r"""Sets a memcpy node's parameters.
 
     Sets the parameters of memcpy node ``h_node`` to ``node_params``.
 
@@ -38383,7 +38383,7 @@ cpdef graph_memcpy_node_set_params(intptr_t h_node, node_params):
 
 
 cpdef intptr_t graph_add_memset_node(intptr_t h_graph, dependencies, memset_params, intptr_t ctx) except? 0:
-    """Creates a memset node and adds it to a graph.
+    r"""Creates a memset node and adds it to a graph.
 
     Creates a new memset node and adds it to ``h_graph`` with ``len(dependencies)``
     dependencies specified via ``dependencies``. It is possible for
@@ -38438,7 +38438,7 @@ cpdef intptr_t graph_add_memset_node(intptr_t h_graph, dependencies, memset_para
 
 
 cpdef object graph_memset_node_get_params(intptr_t h_node):
-    """Returns a memset node's parameters.
+    r"""Returns a memset node's parameters.
 
     Returns the parameters of memset node ``h_node`` in ``node_params``.
 
@@ -38462,7 +38462,7 @@ cpdef object graph_memset_node_get_params(intptr_t h_node):
 
 
 cpdef graph_memset_node_set_params(intptr_t h_node, node_params):
-    """Sets a memset node's parameters.
+    r"""Sets a memset node's parameters.
 
     Sets the parameters of memset node ``h_node`` to ``node_params``.
 
@@ -38482,7 +38482,7 @@ cpdef graph_memset_node_set_params(intptr_t h_node, node_params):
 
 
 cpdef intptr_t graph_add_host_node(intptr_t h_graph, dependencies, node_params) except? 0:
-    """Creates a host execution node and adds it to a graph.
+    r"""Creates a host execution node and adds it to a graph.
 
     Creates a new CPU execution node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and arguments
@@ -38537,7 +38537,7 @@ cpdef intptr_t graph_add_host_node(intptr_t h_graph, dependencies, node_params) 
 
 
 cpdef object graph_host_node_get_params(intptr_t h_node):
-    """Returns a host node's parameters.
+    r"""Returns a host node's parameters.
 
     Returns the parameters of host node ``h_node`` in ``node_params``.
 
@@ -38561,7 +38561,7 @@ cpdef object graph_host_node_get_params(intptr_t h_node):
 
 
 cpdef graph_host_node_set_params(intptr_t h_node, node_params):
-    """Sets a host node's parameters.
+    r"""Sets a host node's parameters.
 
     Sets the parameters of host node ``h_node`` to ``node_params``.
 
@@ -38581,7 +38581,7 @@ cpdef graph_host_node_set_params(intptr_t h_node, node_params):
 
 
 cpdef intptr_t graph_add_child_graph_node(intptr_t h_graph, dependencies, intptr_t child_graph) except? 0:
-    """Creates a child graph node and adds it to a graph.
+    r"""Creates a child graph node and adds it to a graph.
 
     Creates a new node which executes an embedded graph, and adds it to ``h_graph``
     with ``len(dependencies)`` dependencies specified via ``dependencies``. It is
@@ -38636,7 +38636,7 @@ cpdef intptr_t graph_add_child_graph_node(intptr_t h_graph, dependencies, intptr
 
 
 cpdef intptr_t graph_child_graph_node_get_graph(intptr_t h_node) except? 0:
-    """Gets a handle to the embedded graph of a child graph node.
+    r"""Gets a handle to the embedded graph of a child graph node.
 
     Gets a handle to the embedded graph in a child graph node. This call does not
     clone the graph. Changes to the graph will be reflected in the node, and the
@@ -38663,7 +38663,7 @@ cpdef intptr_t graph_child_graph_node_get_graph(intptr_t h_node) except? 0:
 
 
 cpdef intptr_t graph_add_empty_node(intptr_t h_graph, dependencies) except? 0:
-    """Creates an empty node and adds it to a graph.
+    r"""Creates an empty node and adds it to a graph.
 
     Creates a new node which performs no operation, and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies``. It is
@@ -38717,7 +38717,7 @@ cpdef intptr_t graph_add_empty_node(intptr_t h_graph, dependencies) except? 0:
 
 
 cpdef intptr_t graph_add_event_record_node(intptr_t h_graph, dependencies, intptr_t event) except? 0:
-    """Creates an event record node and adds it to a graph.
+    r"""Creates an event record node and adds it to a graph.
 
     Creates a new event record node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and event
@@ -38771,7 +38771,7 @@ cpdef intptr_t graph_add_event_record_node(intptr_t h_graph, dependencies, intpt
 
 
 cpdef intptr_t graph_event_record_node_get_event(intptr_t h_node) except? 0:
-    """Returns the event associated with an event record node.
+    r"""Returns the event associated with an event record node.
 
     Returns the event of event record node ``h_node`` in ``event_out``.
 
@@ -38794,7 +38794,7 @@ cpdef intptr_t graph_event_record_node_get_event(intptr_t h_node) except? 0:
 
 
 cpdef graph_event_record_node_set_event(intptr_t h_node, intptr_t event):
-    """Sets an event record node's event.
+    r"""Sets an event record node's event.
 
     Sets the event of event record node ``h_node`` to ``event``.
 
@@ -38815,7 +38815,7 @@ cpdef graph_event_record_node_set_event(intptr_t h_node, intptr_t event):
 
 
 cpdef intptr_t graph_add_event_wait_node(intptr_t h_graph, dependencies, intptr_t event) except? 0:
-    """Creates an event wait node and adds it to a graph.
+    r"""Creates an event wait node and adds it to a graph.
 
     Creates a new event wait node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and event
@@ -38870,7 +38870,7 @@ cpdef intptr_t graph_add_event_wait_node(intptr_t h_graph, dependencies, intptr_
 
 
 cpdef intptr_t graph_event_wait_node_get_event(intptr_t h_node) except? 0:
-    """Returns the event associated with an event wait node.
+    r"""Returns the event associated with an event wait node.
 
     Returns the event of event wait node ``h_node`` in ``event_out``.
 
@@ -38893,7 +38893,7 @@ cpdef intptr_t graph_event_wait_node_get_event(intptr_t h_node) except? 0:
 
 
 cpdef graph_event_wait_node_set_event(intptr_t h_node, intptr_t event):
-    """Sets an event wait node's event.
+    r"""Sets an event wait node's event.
 
     Sets the event of event wait node ``h_node`` to ``event``.
 
@@ -38912,7 +38912,7 @@ cpdef graph_event_wait_node_set_event(intptr_t h_node, intptr_t event):
 
 
 cpdef intptr_t graph_add_external_semaphores_signal_node(intptr_t h_graph, dependencies, node_params) except? 0:
-    """Creates an external semaphore signal node and adds it to a graph.
+    r"""Creates an external semaphore signal node and adds it to a graph.
 
     Creates a new external semaphore signal node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and arguments
@@ -38968,7 +38968,7 @@ cpdef intptr_t graph_add_external_semaphores_signal_node(intptr_t h_graph, depen
 
 
 cpdef object graph_external_semaphores_signal_node_get_params(intptr_t h_node):
-    """Returns an external semaphore signal node's parameters.
+    r"""Returns an external semaphore signal node's parameters.
 
     Returns the parameters of an external semaphore signal node ``h_node`` in
     ``params_out``. The ``extSemArray`` and ``paramsArray`` returned in
@@ -38998,7 +38998,7 @@ cpdef object graph_external_semaphores_signal_node_get_params(intptr_t h_node):
 
 
 cpdef graph_external_semaphores_signal_node_set_params(intptr_t h_node, node_params):
-    """Sets an external semaphore signal node's parameters.
+    r"""Sets an external semaphore signal node's parameters.
 
     Sets the parameters of an external semaphore signal node ``h_node`` to
     ``node_params``.
@@ -39019,7 +39019,7 @@ cpdef graph_external_semaphores_signal_node_set_params(intptr_t h_node, node_par
 
 
 cpdef intptr_t graph_add_external_semaphores_wait_node(intptr_t h_graph, dependencies, node_params) except? 0:
-    """Creates an external semaphore wait node and adds it to a graph.
+    r"""Creates an external semaphore wait node and adds it to a graph.
 
     Creates a new external semaphore wait node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and arguments
@@ -39075,7 +39075,7 @@ cpdef intptr_t graph_add_external_semaphores_wait_node(intptr_t h_graph, depende
 
 
 cpdef object graph_external_semaphores_wait_node_get_params(intptr_t h_node):
-    """Returns an external semaphore wait node's parameters.
+    r"""Returns an external semaphore wait node's parameters.
 
     Returns the parameters of an external semaphore wait node ``h_node`` in
     ``params_out``. The ``extSemArray`` and ``paramsArray`` returned in
@@ -39105,7 +39105,7 @@ cpdef object graph_external_semaphores_wait_node_get_params(intptr_t h_node):
 
 
 cpdef graph_external_semaphores_wait_node_set_params(intptr_t h_node, node_params):
-    """Sets an external semaphore wait node's parameters.
+    r"""Sets an external semaphore wait node's parameters.
 
     Sets the parameters of an external semaphore wait node ``h_node`` to
     ``node_params``.
@@ -39126,7 +39126,7 @@ cpdef graph_external_semaphores_wait_node_set_params(intptr_t h_node, node_param
 
 
 cpdef intptr_t graph_add_batch_mem_op_node(intptr_t h_graph, dependencies, node_params) except? 0:
-    """Creates a batch memory operation node and adds it to a graph.
+    r"""Creates a batch memory operation node and adds it to a graph.
 
     Creates a new batch memory operation node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and arguments
@@ -39187,7 +39187,7 @@ cpdef intptr_t graph_add_batch_mem_op_node(intptr_t h_graph, dependencies, node_
 
 
 cpdef object graph_batch_mem_op_node_get_params(intptr_t h_node):
-    """Returns a batch mem op node's parameters.
+    r"""Returns a batch mem op node's parameters.
 
     Returns the parameters of batch mem op node ``h_node`` in ``node_params_out``.
     The ``paramArray`` returned in ``node_params_out`` is owned by the node. This
@@ -39216,7 +39216,7 @@ cpdef object graph_batch_mem_op_node_get_params(intptr_t h_node):
 
 
 cpdef graph_batch_mem_op_node_set_params(intptr_t h_node, node_params):
-    """Sets a batch mem op node's parameters.
+    r"""Sets a batch mem op node's parameters.
 
     Sets the parameters of batch mem op node ``h_node`` to ``node_params``.
     The paramArray inside ``node_params`` is copied and therefore it can be freed
@@ -39238,7 +39238,7 @@ cpdef graph_batch_mem_op_node_set_params(intptr_t h_node, node_params):
 
 
 cpdef graph_exec_batch_mem_op_node_set_params(intptr_t h_graph_exec, intptr_t h_node, node_params):
-    """Sets the parameters for a batch mem op node in the given graphExec.
+    r"""Sets the parameters for a batch mem op node in the given graphExec.
 
     Sets the parameters of a batch mem op node in an executable graph
     ``h_graph_exec``. The node is identified by the corresponding node ``h_node``
@@ -39275,7 +39275,7 @@ cpdef graph_exec_batch_mem_op_node_set_params(intptr_t h_graph_exec, intptr_t h_
 
 
 cpdef intptr_t graph_add_mem_alloc_node(intptr_t h_graph, dependencies, node_params) except? 0:
-    """Creates an allocation node and adds it to a graph.
+    r"""Creates an allocation node and adds it to a graph.
 
     Creates a new allocation node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and arguments
@@ -39360,7 +39360,7 @@ cpdef intptr_t graph_add_mem_alloc_node(intptr_t h_graph, dependencies, node_par
 
 
 cpdef object graph_mem_alloc_node_get_params(intptr_t h_node):
-    """Returns a memory alloc node's parameters.
+    r"""Returns a memory alloc node's parameters.
 
     Returns the parameters of a memory alloc node ``h_node`` in ``params_out``. The
     ``poolProps`` and ``accessDescs`` returned in ``params_out``, are owned by the
@@ -39387,7 +39387,7 @@ cpdef object graph_mem_alloc_node_get_params(intptr_t h_node):
 
 
 cpdef intptr_t graph_add_mem_free_node(intptr_t h_graph, dependencies, uint64_t dptr) except? 0:
-    """Creates a memory free node and adds it to a graph.
+    r"""Creates a memory free node and adds it to a graph.
 
     Creates a new memory free node and adds it to ``h_graph`` with
     ``len(dependencies)`` dependencies specified via ``dependencies`` and arguments
@@ -39454,7 +39454,7 @@ cpdef intptr_t graph_add_mem_free_node(intptr_t h_graph, dependencies, uint64_t 
 
 
 cpdef uint64_t graph_mem_free_node_get_params(intptr_t h_node) except? 0:
-    """Returns a memory free node's parameters.
+    r"""Returns a memory free node's parameters.
 
     Returns the address of a memory free node ``h_node`` in ``dptr_out``.
 
@@ -39477,7 +39477,7 @@ cpdef uint64_t graph_mem_free_node_get_params(intptr_t h_node) except? 0:
 
 
 cpdef device_graph_mem_trim(int device):
-    """Free unused memory that was cached on the specified device for use with graphs back to the OS.
+    r"""Free unused memory that was cached on the specified device for use with graphs back to the OS.
 
     Blocks which are not in use by a graph that is either currently executing or
     scheduled to execute are freed back to the operating system.
@@ -39493,7 +39493,7 @@ cpdef device_graph_mem_trim(int device):
 
 
 cpdef device_set_graph_mem_attribute(int device, int attr, intptr_t value):
-    """Set asynchronous allocation attributes related to graphs.
+    r"""Set asynchronous allocation attributes related to graphs.
 
     Valid attributes are:.
 
@@ -39516,7 +39516,7 @@ cpdef device_set_graph_mem_attribute(int device, int attr, intptr_t value):
 
 
 cpdef intptr_t graph_clone(intptr_t original_graph) except? 0:
-    """Clones a graph.
+    r"""Clones a graph.
 
     This function creates a copy of ``original_graph`` and returns it in
     ``ph_graph_clone``. All parameters are copied into the cloned graph. The
@@ -39542,7 +39542,7 @@ cpdef intptr_t graph_clone(intptr_t original_graph) except? 0:
 
 
 cpdef intptr_t graph_node_find_in_clone(intptr_t h_original_node, intptr_t h_cloned_graph) except? 0:
-    """Finds a cloned version of a node.
+    r"""Finds a cloned version of a node.
 
     This function returns the node in ``h_cloned_graph`` corresponding to
     ``h_original_node`` in the original graph.
@@ -39569,7 +39569,7 @@ cpdef intptr_t graph_node_find_in_clone(intptr_t h_original_node, intptr_t h_clo
 
 
 cpdef int graph_node_get_type(intptr_t h_node) except? -1:
-    """Returns a node's type.
+    r"""Returns a node's type.
 
     Returns the node type of ``h_node`` in ``typename``.
 
@@ -39589,7 +39589,7 @@ cpdef int graph_node_get_type(intptr_t h_node) except? -1:
 
 
 cpdef object graph_get_nodes(intptr_t h_graph):
-    """Returns a graph's nodes.
+    r"""Returns a graph's nodes.
 
     Returns a list of ``h_graph's`` nodes. ``nodes`` may be NULL, in which case
     this function will return the number of nodes in ``num_nodes``. Otherwise,
@@ -39620,7 +39620,7 @@ cpdef object graph_get_nodes(intptr_t h_graph):
 
 
 cpdef object graph_get_root_nodes(intptr_t h_graph):
-    """Returns a graph's root nodes.
+    r"""Returns a graph's root nodes.
 
     Returns a list of ``h_graph's`` root nodes. ``root_nodes`` may be NULL, in
     which case this function will return the number of root nodes in
@@ -39652,7 +39652,7 @@ cpdef object graph_get_root_nodes(intptr_t h_graph):
 
 
 cpdef tuple graph_get_edges_v2(intptr_t h_graph):
-    """Returns a graph's dependency edges.
+    r"""Returns a graph's dependency edges.
 
     Returns a list of ``h_graph's`` dependency edges. Edges are returned via
     corresponding indices in ``from_``, ``to`` and ``edge_data``; that is, the node
@@ -39698,7 +39698,7 @@ cpdef tuple graph_get_edges_v2(intptr_t h_graph):
 
 
 cpdef tuple graph_node_get_dependencies_v2(intptr_t h_node):
-    """Returns a node's dependencies.
+    r"""Returns a node's dependencies.
 
     Returns a list of ``node's`` dependencies. ``dependencies`` may be NULL, in
     which case this function will return the number of dependencies in
@@ -39738,7 +39738,7 @@ cpdef tuple graph_node_get_dependencies_v2(intptr_t h_node):
 
 
 cpdef tuple graph_node_get_dependent_nodes_v2(intptr_t h_node):
-    """Returns a node's dependent nodes.
+    r"""Returns a node's dependent nodes.
 
     Returns a list of ``node's`` dependent nodes. ``dependent_nodes`` may be NULL,
     in which case this function will return the number of dependent nodes in
@@ -39779,7 +39779,7 @@ cpdef tuple graph_node_get_dependent_nodes_v2(intptr_t h_node):
 
 
 cpdef graph_add_dependencies_v2(intptr_t h_graph, from_, to, edge_data):
-    """Adds dependency edges to a graph.
+    r"""Adds dependency edges to a graph.
 
     The number of dependencies to be added is defined by ``len(from_)`` Elements in
     ``from_`` and ``to`` at corresponding indices define a dependency. Each node in
@@ -39853,7 +39853,7 @@ cpdef graph_add_dependencies_v2(intptr_t h_graph, from_, to, edge_data):
 
 
 cpdef graph_remove_dependencies_v2(intptr_t h_graph, from_, to, edge_data):
-    """Removes dependency edges from a graph.
+    r"""Removes dependency edges from a graph.
 
     The number of ``dependencies`` to be removed is defined by ``len(from_)``.
     Elements in ``from_`` and ``to`` at corresponding indices define a dependency.
@@ -39931,7 +39931,7 @@ cpdef graph_remove_dependencies_v2(intptr_t h_graph, from_, to, edge_data):
 
 
 cpdef graph_destroy_node(intptr_t h_node):
-    """Remove a node from the graph.
+    r"""Remove a node from the graph.
 
     Removes ``h_node`` from its graph. This operation also severs any dependencies
     of other nodes on ``h_node`` and vice versa.
@@ -39949,7 +39949,7 @@ cpdef graph_destroy_node(intptr_t h_node):
 
 
 cpdef intptr_t graph_instantiate_with_flags(intptr_t h_graph, unsigned long long flags) except? 0:
-    """Creates an executable graph from a graph.
+    r"""Creates an executable graph from a graph.
 
     Instantiates ``h_graph`` as an executable graph. The graph is validated for any
     structural constraints or intra-node constraints which were not previously
@@ -40015,7 +40015,7 @@ cpdef intptr_t graph_instantiate_with_flags(intptr_t h_graph, unsigned long long
 
 
 cpdef intptr_t graph_instantiate_with_params(intptr_t h_graph, instantiate_params) except? 0:
-    """Creates an executable graph from a graph.
+    r"""Creates an executable graph from a graph.
 
     Instantiates ``h_graph`` as an executable graph according to the
     ``instantiate_params`` structure. The graph is validated for any structural
@@ -40112,7 +40112,7 @@ cpdef intptr_t graph_instantiate_with_params(intptr_t h_graph, instantiate_param
 
 
 cpdef uint64_t graph_exec_get_flags(intptr_t h_graph_exec) except? 0:
-    """Query the instantiation flags of an executable graph.
+    r"""Query the instantiation flags of an executable graph.
 
     Returns the flags that were passed to instantiation for the given executable
     graph. ``CUDA_GRAPH_INSTANTIATE_FLAG_UPLOAD`` will not be returned by this API
@@ -40134,7 +40134,7 @@ cpdef uint64_t graph_exec_get_flags(intptr_t h_graph_exec) except? 0:
 
 
 cpdef graph_exec_kernel_node_set_params_v2(intptr_t h_graph_exec, intptr_t h_node, node_params):
-    """Sets the parameters for a kernel node in the given graphExec.
+    r"""Sets the parameters for a kernel node in the given graphExec.
 
     Sets the parameters of a kernel node in an executable graph ``h_graph_exec``.
     The node is identified by the corresponding node ``h_node`` in the
@@ -40182,7 +40182,7 @@ cpdef graph_exec_kernel_node_set_params_v2(intptr_t h_graph_exec, intptr_t h_nod
 
 
 cpdef graph_exec_memcpy_node_set_params(intptr_t h_graph_exec, intptr_t h_node, copy_params, intptr_t ctx):
-    """Sets the parameters for a memcpy node in the given graphExec.
+    r"""Sets the parameters for a memcpy node in the given graphExec.
 
     Updates the work represented by ``h_node`` in ``h_graph_exec`` as though
     ``h_node`` had contained ``copy_params`` at instantiation. h_node must remain
@@ -40218,7 +40218,7 @@ cpdef graph_exec_memcpy_node_set_params(intptr_t h_graph_exec, intptr_t h_node, 
 
 
 cpdef graph_exec_memset_node_set_params(intptr_t h_graph_exec, intptr_t h_node, memset_params, intptr_t ctx):
-    """Sets the parameters for a memset node in the given graphExec.
+    r"""Sets the parameters for a memset node in the given graphExec.
 
     Updates the work represented by ``h_node`` in ``h_graph_exec`` as though
     ``h_node`` had contained ``memset_params`` at instantiation. h_node must remain
@@ -40258,7 +40258,7 @@ cpdef graph_exec_memset_node_set_params(intptr_t h_graph_exec, intptr_t h_node, 
 
 
 cpdef graph_exec_host_node_set_params(intptr_t h_graph_exec, intptr_t h_node, node_params):
-    """Sets the parameters for a host node in the given graphExec.
+    r"""Sets the parameters for a host node in the given graphExec.
 
     Updates the work represented by ``h_node`` in ``h_graph_exec`` as though
     ``h_node`` had contained ``node_params`` at instantiation. h_node must remain
@@ -40287,7 +40287,7 @@ cpdef graph_exec_host_node_set_params(intptr_t h_graph_exec, intptr_t h_node, no
 
 
 cpdef graph_exec_child_graph_node_set_params(intptr_t h_graph_exec, intptr_t h_node, intptr_t child_graph):
-    """Updates node parameters in the child graph node in the given graphExec.
+    r"""Updates node parameters in the child graph node in the given graphExec.
 
     Updates the work represented by ``h_node`` in ``h_graph_exec`` as though the
     nodes contained in ``h_node's`` graph had the parameters contained in
@@ -40322,7 +40322,7 @@ cpdef graph_exec_child_graph_node_set_params(intptr_t h_graph_exec, intptr_t h_n
 
 
 cpdef graph_exec_event_record_node_set_event(intptr_t h_graph_exec, intptr_t h_node, intptr_t event):
-    """Sets the event for an event record node in the given graphExec.
+    r"""Sets the event for an event record node in the given graphExec.
 
     Sets the event of an event record node in an executable graph ``h_graph_exec``.
     The node is identified by the corresponding node ``h_node`` in the
@@ -40349,7 +40349,7 @@ cpdef graph_exec_event_record_node_set_event(intptr_t h_graph_exec, intptr_t h_n
 
 
 cpdef graph_exec_event_wait_node_set_event(intptr_t h_graph_exec, intptr_t h_node, intptr_t event):
-    """Sets the event for an event wait node in the given graphExec.
+    r"""Sets the event for an event wait node in the given graphExec.
 
     Sets the event of an event wait node in an executable graph ``h_graph_exec``.
     The node is identified by the corresponding node ``h_node`` in the
@@ -40376,7 +40376,7 @@ cpdef graph_exec_event_wait_node_set_event(intptr_t h_graph_exec, intptr_t h_nod
 
 
 cpdef graph_exec_external_semaphores_signal_node_set_params(intptr_t h_graph_exec, intptr_t h_node, node_params):
-    """Sets the parameters for an external semaphore signal node in the given graphExec.
+    r"""Sets the parameters for an external semaphore signal node in the given graphExec.
 
     Sets the parameters of an external semaphore signal node in an executable graph
     ``h_graph_exec``. The node is identified by the corresponding node ``h_node``
@@ -40406,7 +40406,7 @@ cpdef graph_exec_external_semaphores_signal_node_set_params(intptr_t h_graph_exe
 
 
 cpdef graph_exec_external_semaphores_wait_node_set_params(intptr_t h_graph_exec, intptr_t h_node, node_params):
-    """Sets the parameters for an external semaphore wait node in the given graphExec.
+    r"""Sets the parameters for an external semaphore wait node in the given graphExec.
 
     Sets the parameters of an external semaphore wait node in an executable graph
     ``h_graph_exec``. The node is identified by the corresponding node ``h_node``
@@ -40436,7 +40436,7 @@ cpdef graph_exec_external_semaphores_wait_node_set_params(intptr_t h_graph_exec,
 
 
 cpdef graph_node_set_enabled(intptr_t h_graph_exec, intptr_t h_node, unsigned int is_enabled):
-    """Enables or disables the specified node in the given graphExec.
+    r"""Enables or disables the specified node in the given graphExec.
 
     Sets ``h_node`` to be either enabled or disabled. Disabled nodes are
     functionally equivalent to empty nodes until they are reenabled. Existing node
@@ -40468,7 +40468,7 @@ cpdef graph_node_set_enabled(intptr_t h_graph_exec, intptr_t h_node, unsigned in
 
 
 cpdef unsigned int graph_node_get_enabled(intptr_t h_graph_exec, intptr_t h_node) except? 0:
-    """Query whether a node in the given graphExec is enabled.
+    r"""Query whether a node in the given graphExec is enabled.
 
     Sets is_enabled to 1 if ``h_node`` is enabled, or 0 if ``h_node`` is disabled.
     The node is identified by the corresponding node ``h_node`` in the
@@ -40497,7 +40497,7 @@ cpdef unsigned int graph_node_get_enabled(intptr_t h_graph_exec, intptr_t h_node
 
 
 cpdef graph_upload(intptr_t h_graph_exec, intptr_t h_stream):
-    """Uploads an executable graph in a stream.
+    r"""Uploads an executable graph in a stream.
 
     Uploads ``h_graph_exec`` to the device in ``h_stream`` without executing it.
     Uploads of the same ``h_graph_exec`` will be serialized. Each upload is ordered
@@ -40517,7 +40517,7 @@ cpdef graph_upload(intptr_t h_graph_exec, intptr_t h_stream):
 
 
 cpdef graph_launch(intptr_t h_graph_exec, intptr_t h_stream):
-    """Launches an executable graph in a stream.
+    r"""Launches an executable graph in a stream.
 
     Executes ``h_graph_exec`` in ``h_stream``. Only one instance of
     ``h_graph_exec`` may be executing at a time. Each launch is ordered behind both
@@ -40541,7 +40541,7 @@ cpdef graph_launch(intptr_t h_graph_exec, intptr_t h_stream):
 
 
 cpdef graph_exec_destroy(intptr_t h_graph_exec):
-    """Destroys an executable graph.
+    r"""Destroys an executable graph.
 
     Destroys the executable graph specified by ``h_graph_exec``, as well as all of
     its executable nodes. If the executable graph is in-flight, it will not be
@@ -40558,7 +40558,7 @@ cpdef graph_exec_destroy(intptr_t h_graph_exec):
 
 
 cpdef graph_destroy(intptr_t h_graph):
-    """Destroys a graph.
+    r"""Destroys a graph.
 
     Destroys the graph specified by ``h_graph``, as well as all of its nodes.
 
@@ -40573,7 +40573,7 @@ cpdef graph_destroy(intptr_t h_graph):
 
 
 cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph):
-    """Check whether an executable graph can be updated with a graph and perform the update if possible.
+    r"""Check whether an executable graph can be updated with a graph and perform the update if possible.
 
     Updates the node parameters in the instantiated graph specified by
     ``h_graph_exec`` with the node parameters in a topologically identical graph
@@ -40685,7 +40685,7 @@ cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph):
 
 
 cpdef graph_kernel_node_copy_attributes(intptr_t dst, intptr_t src):
-    """Copies attributes from source node to destination node.
+    r"""Copies attributes from source node to destination node.
 
     Copies attributes from source node ``src`` to destination node ``dst``. Both
     node must have the same context.
@@ -40703,7 +40703,7 @@ cpdef graph_kernel_node_copy_attributes(intptr_t dst, intptr_t src):
 
 
 cpdef object graph_kernel_node_get_attribute(intptr_t h_node, int attr):
-    """Queries node attribute.
+    r"""Queries node attribute.
 
     Queries attribute ``attr`` from node ``h_node`` and stores it in corresponding
     member of ``value_out``.
@@ -40726,7 +40726,7 @@ cpdef object graph_kernel_node_get_attribute(intptr_t h_node, int attr):
 
 
 cpdef graph_kernel_node_set_attribute(intptr_t h_node, int attr, value):
-    """Sets node attribute.
+    r"""Sets node attribute.
 
     Sets attribute ``attr`` on node ``h_node`` from corresponding attribute of
     ``value``.
@@ -40745,7 +40745,7 @@ cpdef graph_kernel_node_set_attribute(intptr_t h_node, int attr, value):
 
 
 cpdef graph_debug_dot_print(intptr_t h_graph, path, unsigned int flags):
-    """Write a DOT file describing graph structure.
+    r"""Write a DOT file describing graph structure.
 
     Using the provided ``h_graph``, write to ``path`` a DOT formatted description
     of the graph. By default this includes the graph topology, node types, node id,
@@ -40769,7 +40769,7 @@ cpdef graph_debug_dot_print(intptr_t h_graph, path, unsigned int flags):
 
 
 cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0:
-    """Create a user object.
+    r"""Create a user object.
 
     Create a user object with the specified destructor callback and initial
     reference count. The initial references are owned by the caller.
@@ -40808,7 +40808,7 @@ cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_re
 
 
 cpdef user_object_retain(intptr_t object, unsigned int count):
-    """Retain a reference to a user object.
+    r"""Retain a reference to a user object.
 
     Retains new references to a user object. The new references are owned by the
     caller.
@@ -40828,7 +40828,7 @@ cpdef user_object_retain(intptr_t object, unsigned int count):
 
 
 cpdef user_object_release(intptr_t object, unsigned int count):
-    """Release a reference to a user object.
+    r"""Release a reference to a user object.
 
     Releases user object references owned by the caller. The object's destructor is
     invoked if the reference count reaches zero.
@@ -40850,7 +40850,7 @@ cpdef user_object_release(intptr_t object, unsigned int count):
 
 
 cpdef graph_retain_user_object(intptr_t graph, intptr_t object, unsigned int count, unsigned int flags):
-    """Retain a reference to a user object from a graph.
+    r"""Retain a reference to a user object from a graph.
 
     Creates or moves user object references that will be owned by a CUDA graph.
     See CUDA User Objects in the CUDA C++ Programming Guide for more information on
@@ -40875,7 +40875,7 @@ cpdef graph_retain_user_object(intptr_t graph, intptr_t object, unsigned int cou
 
 
 cpdef graph_release_user_object(intptr_t graph, intptr_t object, unsigned int count):
-    """Release a user object reference from a graph.
+    r"""Release a user object reference from a graph.
 
     Releases user object references owned by a graph.
     See CUDA User Objects in the CUDA C++ Programming Guide for more information on
@@ -40895,7 +40895,7 @@ cpdef graph_release_user_object(intptr_t graph, intptr_t object, unsigned int co
 
 
 cpdef intptr_t graph_add_node_v2(intptr_t h_graph, dependencies, dependency_data, node_params) except? 0:
-    """Adds a node of arbitrary type to a graph.
+    r"""Adds a node of arbitrary type to a graph.
 
     Creates a new node in ``h_graph`` described by ``node_params`` with
     ``len(dependencies)`` dependencies specified via ``dependencies``.
@@ -40969,7 +40969,7 @@ cpdef intptr_t graph_add_node_v2(intptr_t h_graph, dependencies, dependency_data
 
 
 cpdef graph_node_set_params(intptr_t h_node, node_params):
-    """Update a graph node's parameters.
+    r"""Update a graph node's parameters.
 
     Sets the parameters of graph node ``h_node`` to ``node_params``. The node type
     specified by ``node_params->type`` must match the type of ``h_node``.
@@ -40991,7 +40991,7 @@ cpdef graph_node_set_params(intptr_t h_node, node_params):
 
 
 cpdef graph_exec_node_set_params(intptr_t h_graph_exec, intptr_t h_node, node_params):
-    """Update a graph node's parameters in an instantiated graph.
+    r"""Update a graph node's parameters in an instantiated graph.
 
     Sets the parameters of a node in an executable graph ``h_graph_exec``. The node
     is identified by the corresponding node ``h_node`` in the non-executable graph
@@ -41019,7 +41019,7 @@ cpdef graph_exec_node_set_params(intptr_t h_graph_exec, intptr_t h_node, node_pa
 
 
 cpdef uint64_t graph_conditional_handle_create(intptr_t h_graph, intptr_t ctx, unsigned int default_launch_value, unsigned int flags) except? 0:
-    """Create a conditional handle.
+    r"""Create a conditional handle.
 
     Creates a conditional handle associated with ``h_graph``.
     The conditional handle must be associated with a conditional node in this graph
@@ -41053,7 +41053,7 @@ cpdef uint64_t graph_conditional_handle_create(intptr_t h_graph, intptr_t ctx, u
 
 
 cpdef int occupancy_max_active_blocks_per_multiprocessor(intptr_t func, int block_size, size_t dynamic_s_mem_size) except? -1:
-    """Returns occupancy of a function.
+    r"""Returns occupancy of a function.
 
     Returns in ``*num_blocks`` the number of the maximum active blocks per
     streaming multiprocessor.
@@ -41082,7 +41082,7 @@ cpdef int occupancy_max_active_blocks_per_multiprocessor(intptr_t func, int bloc
 
 
 cpdef int occupancy_max_active_blocks_per_multiprocessor_with_flags(intptr_t func, int block_size, size_t dynamic_s_mem_size, unsigned int flags) except? -1:
-    """Returns occupancy of a function.
+    r"""Returns occupancy of a function.
 
     Returns in ``*num_blocks`` the number of the maximum active blocks per
     streaming multiprocessor.
@@ -41127,7 +41127,7 @@ cpdef int occupancy_max_active_blocks_per_multiprocessor_with_flags(intptr_t fun
 
 
 cpdef tuple occupancy_max_potential_block_size(intptr_t func, intptr_t block_size_to_dynamic_s_mem_size, size_t dynamic_s_mem_size, int block_size_limit):
-    """Suggest a launch configuration with reasonable occupancy.
+    r"""Suggest a launch configuration with reasonable occupancy.
 
     Returns in ``*block_size`` a reasonable block size that can achieve the maximum
     occupancy (or, the maximum number of active warps with the fewest blocks per
@@ -41181,7 +41181,7 @@ cpdef tuple occupancy_max_potential_block_size(intptr_t func, intptr_t block_siz
 
 
 cpdef tuple occupancy_max_potential_block_size_with_flags(intptr_t func, intptr_t block_size_to_dynamic_s_mem_size, size_t dynamic_s_mem_size, int block_size_limit, unsigned int flags):
-    """Suggest a launch configuration with reasonable occupancy.
+    r"""Suggest a launch configuration with reasonable occupancy.
 
     An extended version of ``cuOccupancyMaxPotentialBlockSize``. In addition to
     arguments passed to ``cuOccupancyMaxPotentialBlockSize``,
@@ -41235,7 +41235,7 @@ cpdef tuple occupancy_max_potential_block_size_with_flags(intptr_t func, intptr_
 
 
 cpdef size_t occupancy_available_dynamic_smem_per_block(intptr_t func, int num_blocks, int block_size) except? 0:
-    """Returns dynamic shared memory available per block when launching ``num_blocks`` blocks on SM.
+    r"""Returns dynamic shared memory available per block when launching ``num_blocks`` blocks on SM.
 
     Returns in ``*dynamic_smem_size`` the maximum size of dynamic shared memory to
     allow ``num_blocks`` blocks per SM.
@@ -41263,7 +41263,7 @@ cpdef size_t occupancy_available_dynamic_smem_per_block(intptr_t func, int num_b
 
 
 cpdef int occupancy_max_potential_cluster_size(intptr_t func, config) except? -1:
-    """Given the kernel function (``func``) and launch configuration (``config``), return the maximum cluster size in ``*cluster_size``.
+    r"""Given the kernel function (``func``) and launch configuration (``config``), return the maximum cluster size in ``*cluster_size``.
 
     The cluster dimensions in ``config`` are ignored. If func has a required
     cluster size set (see ``cudaFuncGetAttributes`` /
@@ -41300,7 +41300,7 @@ cpdef int occupancy_max_potential_cluster_size(intptr_t func, config) except? -1
 
 
 cpdef int occupancy_max_active_clusters(intptr_t func, config) except? -1:
-    """Given the kernel function (``func``) and launch configuration (``config``), return the maximum number of clusters that could co-exist on the target device in ``*num_clusters``.
+    r"""Given the kernel function (``func``) and launch configuration (``config``), return the maximum number of clusters that could co-exist on the target device in ``*num_clusters``.
 
     If the function has required cluster size already set (see
     ``cudaFuncGetAttributes`` / ``cuFuncGetAttribute``), the cluster size from
@@ -41337,7 +41337,7 @@ cpdef int occupancy_max_active_clusters(intptr_t func, config) except? -1:
 
 
 cpdef tex_ref_set_array(intptr_t h_tex_ref, intptr_t h_array, unsigned int flags):
-    """Binds an array as a texture reference.
+    r"""Binds an array as a texture reference.
 
     [Deprecated].
     Binds the CUDA array ``h_array`` to the texture reference ``h_tex_ref``. Any
@@ -41360,7 +41360,7 @@ cpdef tex_ref_set_array(intptr_t h_tex_ref, intptr_t h_array, unsigned int flags
 
 
 cpdef tex_ref_set_mipmapped_array(intptr_t h_tex_ref, intptr_t h_mipmapped_array, unsigned int flags):
-    """Binds a mipmapped array to a texture reference.
+    r"""Binds a mipmapped array to a texture reference.
 
     [Deprecated].
     Binds the CUDA mipmapped array ``h_mipmapped_array`` to the texture reference
@@ -41383,7 +41383,7 @@ cpdef tex_ref_set_mipmapped_array(intptr_t h_tex_ref, intptr_t h_mipmapped_array
 
 
 cpdef size_t tex_ref_set_address_v2(intptr_t h_tex_ref, uint64_t dptr, size_t bytes) except? 0:
-    """Binds an address as a texture reference.
+    r"""Binds an address as a texture reference.
 
     [Deprecated].
     Binds a linear address range to the texture reference ``h_tex_ref``. Any
@@ -41421,7 +41421,7 @@ cpdef size_t tex_ref_set_address_v2(intptr_t h_tex_ref, uint64_t dptr, size_t by
 
 
 cpdef tex_ref_set_address2d_v3(intptr_t h_tex_ref, desc, uint64_t dptr, size_t pitch):
-    """Binds an address as a 2D texture reference.
+    r"""Binds an address as a 2D texture reference.
 
     [Deprecated].
     Binds a linear address range to the texture reference ``h_tex_ref``. Any
@@ -41463,7 +41463,7 @@ cpdef tex_ref_set_address2d_v3(intptr_t h_tex_ref, desc, uint64_t dptr, size_t p
 
 
 cpdef tex_ref_set_format(intptr_t h_tex_ref, int fmt, int num_packed_components):
-    """Sets the format for a texture reference.
+    r"""Sets the format for a texture reference.
 
     [Deprecated].
     Specifies the format of the data to be read by the texture reference
@@ -41486,7 +41486,7 @@ cpdef tex_ref_set_format(intptr_t h_tex_ref, int fmt, int num_packed_components)
 
 
 cpdef tex_ref_set_address_mode(intptr_t h_tex_ref, int dim, int am):
-    """Sets the addressing mode for a texture reference.
+    r"""Sets the addressing mode for a texture reference.
 
     [Deprecated].
     Specifies the addressing mode ``am`` for the given dimension ``dim`` of the
@@ -41511,7 +41511,7 @@ cpdef tex_ref_set_address_mode(intptr_t h_tex_ref, int dim, int am):
 
 
 cpdef tex_ref_set_filter_mode(intptr_t h_tex_ref, int fm):
-    """Sets the filtering mode for a texture reference.
+    r"""Sets the filtering mode for a texture reference.
 
     [Deprecated].
     Specifies the filtering mode ``fm`` to be used when reading memory through the
@@ -41531,7 +41531,7 @@ cpdef tex_ref_set_filter_mode(intptr_t h_tex_ref, int fm):
 
 
 cpdef tex_ref_set_mipmap_filter_mode(intptr_t h_tex_ref, int fm):
-    """Sets the mipmap filtering mode for a texture reference.
+    r"""Sets the mipmap filtering mode for a texture reference.
 
     [Deprecated].
     Specifies the mipmap filtering mode ``fm`` to be used when reading memory
@@ -41553,7 +41553,7 @@ cpdef tex_ref_set_mipmap_filter_mode(intptr_t h_tex_ref, int fm):
 
 
 cpdef tex_ref_set_mipmap_level_bias(intptr_t h_tex_ref, float bias):
-    """Sets the mipmap level bias for a texture reference.
+    r"""Sets the mipmap level bias for a texture reference.
 
     [Deprecated].
     Specifies the mipmap level bias ``bias`` to be added to the specified mipmap
@@ -41573,7 +41573,7 @@ cpdef tex_ref_set_mipmap_level_bias(intptr_t h_tex_ref, float bias):
 
 
 cpdef tex_ref_set_mipmap_level_clamp(intptr_t h_tex_ref, float min_mipmap_level_clamp, float max_mipmap_level_clamp):
-    """Sets the mipmap min/max mipmap level clamps for a texture reference.
+    r"""Sets the mipmap min/max mipmap level clamps for a texture reference.
 
     [Deprecated].
     Specifies the min/max mipmap level clamps, ``min_mipmap_level_clamp`` and
@@ -41595,7 +41595,7 @@ cpdef tex_ref_set_mipmap_level_clamp(intptr_t h_tex_ref, float min_mipmap_level_
 
 
 cpdef tex_ref_set_max_anisotropy(intptr_t h_tex_ref, unsigned int max_aniso):
-    """Sets the maximum anisotropy for a texture reference.
+    r"""Sets the maximum anisotropy for a texture reference.
 
     [Deprecated].
     Specifies the maximum anisotropy ``max_aniso`` to be used when reading memory
@@ -41614,7 +41614,7 @@ cpdef tex_ref_set_max_anisotropy(intptr_t h_tex_ref, unsigned int max_aniso):
 
 
 cpdef tex_ref_set_border_color(intptr_t h_tex_ref, intptr_t p_border_color):
-    """Sets the border color for a texture reference.
+    r"""Sets the border color for a texture reference.
 
     [Deprecated].
     Specifies the value of the RGBA color via the ``p_border_color`` to the texture
@@ -41638,7 +41638,7 @@ cpdef tex_ref_set_border_color(intptr_t h_tex_ref, intptr_t p_border_color):
 
 
 cpdef tex_ref_set_flags(intptr_t h_tex_ref, unsigned int flags):
-    """Sets the flags for a texture reference.
+    r"""Sets the flags for a texture reference.
 
     [Deprecated].
     Specifies optional flags via ``flags`` to specify the behavior of data returned
@@ -41669,7 +41669,7 @@ cpdef tex_ref_set_flags(intptr_t h_tex_ref, unsigned int flags):
 
 
 cpdef uint64_t tex_ref_get_address_v2(intptr_t h_tex_ref) except? 0:
-    """Gets the address associated with a texture reference.
+    r"""Gets the address associated with a texture reference.
 
     [Deprecated].
     Returns in ``*pdptr`` the base address bound to the texture reference
@@ -41692,7 +41692,7 @@ cpdef uint64_t tex_ref_get_address_v2(intptr_t h_tex_ref) except? 0:
 
 
 cpdef intptr_t tex_ref_get_array(intptr_t h_tex_ref) except? 0:
-    """Gets the array bound to a texture reference.
+    r"""Gets the array bound to a texture reference.
 
     [Deprecated].
     Returns in ``*ph_array`` the CUDA array bound to the texture reference
@@ -41715,7 +41715,7 @@ cpdef intptr_t tex_ref_get_array(intptr_t h_tex_ref) except? 0:
 
 
 cpdef intptr_t tex_ref_get_mipmapped_array(intptr_t h_tex_ref) except? 0:
-    """Gets the mipmapped array bound to a texture reference.
+    r"""Gets the mipmapped array bound to a texture reference.
 
     [Deprecated].
     Returns in ``*ph_mipmapped_array`` the CUDA mipmapped array bound to the
@@ -41738,7 +41738,7 @@ cpdef intptr_t tex_ref_get_mipmapped_array(intptr_t h_tex_ref) except? 0:
 
 
 cpdef int tex_ref_get_address_mode(intptr_t h_tex_ref, int dim) except? -1:
-    """Gets the addressing mode used by a texture reference.
+    r"""Gets the addressing mode used by a texture reference.
 
     [Deprecated].
     Returns in ``*pam`` the addressing mode corresponding to the dimension ``dim``
@@ -41762,7 +41762,7 @@ cpdef int tex_ref_get_address_mode(intptr_t h_tex_ref, int dim) except? -1:
 
 
 cpdef int tex_ref_get_filter_mode(intptr_t h_tex_ref) except? -1:
-    """Gets the filter-mode used by a texture reference.
+    r"""Gets the filter-mode used by a texture reference.
 
     [Deprecated].
     Returns in ``*pfm`` the filtering mode of the texture reference ``h_tex_ref``.
@@ -41783,7 +41783,7 @@ cpdef int tex_ref_get_filter_mode(intptr_t h_tex_ref) except? -1:
 
 
 cpdef tuple tex_ref_get_format(intptr_t h_tex_ref):
-    """Gets the format used by a texture reference.
+    r"""Gets the format used by a texture reference.
 
     [Deprecated].
     Returns in ``*p_format`` and ``*p_num_channels`` the format and number of
@@ -41809,7 +41809,7 @@ cpdef tuple tex_ref_get_format(intptr_t h_tex_ref):
 
 
 cpdef int tex_ref_get_mipmap_filter_mode(intptr_t h_tex_ref) except? -1:
-    """Gets the mipmap filtering mode for a texture reference.
+    r"""Gets the mipmap filtering mode for a texture reference.
 
     [Deprecated].
     Returns the mipmap filtering mode in ``pfm`` that's used when reading memory
@@ -41831,7 +41831,7 @@ cpdef int tex_ref_get_mipmap_filter_mode(intptr_t h_tex_ref) except? -1:
 
 
 cpdef float tex_ref_get_mipmap_level_bias(intptr_t h_tex_ref) except? -1.0:
-    """Gets the mipmap level bias for a texture reference.
+    r"""Gets the mipmap level bias for a texture reference.
 
     [Deprecated].
     Returns the mipmap level bias in ``pBias`` that's added to the specified mipmap
@@ -41853,7 +41853,7 @@ cpdef float tex_ref_get_mipmap_level_bias(intptr_t h_tex_ref) except? -1.0:
 
 
 cpdef tuple tex_ref_get_mipmap_level_clamp(intptr_t h_tex_ref):
-    """Gets the min/max mipmap level clamps for a texture reference.
+    r"""Gets the min/max mipmap level clamps for a texture reference.
 
     [Deprecated].
     Returns the min/max mipmap level clamps in ``pmin_mipmap_level_clamp`` and
@@ -41879,7 +41879,7 @@ cpdef tuple tex_ref_get_mipmap_level_clamp(intptr_t h_tex_ref):
 
 
 cpdef int tex_ref_get_max_anisotropy(intptr_t h_tex_ref) except? -1:
-    """Gets the maximum anisotropy for a texture reference.
+    r"""Gets the maximum anisotropy for a texture reference.
 
     [Deprecated].
     Returns the maximum anisotropy in ``pmax_aniso`` that's used when reading
@@ -41901,7 +41901,7 @@ cpdef int tex_ref_get_max_anisotropy(intptr_t h_tex_ref) except? -1:
 
 
 cpdef unsigned int tex_ref_get_flags(intptr_t h_tex_ref) except? 0:
-    """Gets the flags used by a texture reference.
+    r"""Gets the flags used by a texture reference.
 
     [Deprecated].
     Returns in ``*p_flags`` the flags of the texture reference ``h_tex_ref``.
@@ -41922,7 +41922,7 @@ cpdef unsigned int tex_ref_get_flags(intptr_t h_tex_ref) except? 0:
 
 
 cpdef intptr_t tex_ref_create() except? 0:
-    """Creates a texture reference.
+    r"""Creates a texture reference.
 
     [Deprecated].
     Creates a texture reference and returns its handle in ``*p_tex_ref``. Once
@@ -41945,7 +41945,7 @@ cpdef intptr_t tex_ref_create() except? 0:
 
 
 cpdef tex_ref_destroy(intptr_t h_tex_ref):
-    """Destroys a texture reference.
+    r"""Destroys a texture reference.
 
     [Deprecated].
     Destroys the texture reference specified by ``h_tex_ref``.
@@ -41961,7 +41961,7 @@ cpdef tex_ref_destroy(intptr_t h_tex_ref):
 
 
 cpdef surf_ref_set_array(intptr_t h_surf_ref, intptr_t h_array, unsigned int flags):
-    """Sets the CUDA array for a surface reference.
+    r"""Sets the CUDA array for a surface reference.
 
     [Deprecated].
     Sets the CUDA array ``h_array`` to be read and written by the surface reference
@@ -41983,7 +41983,7 @@ cpdef surf_ref_set_array(intptr_t h_surf_ref, intptr_t h_array, unsigned int fla
 
 
 cpdef intptr_t surf_ref_get_array(intptr_t h_surf_ref) except? 0:
-    """Passes back the CUDA array bound to a surface reference.
+    r"""Passes back the CUDA array bound to a surface reference.
 
     [Deprecated].
     Returns in ``*ph_array`` the CUDA array bound to the surface reference
@@ -42006,7 +42006,7 @@ cpdef intptr_t surf_ref_get_array(intptr_t h_surf_ref) except? 0:
 
 
 cpdef uint64_t tex_object_create(p_res_desc, p_tex_desc, p_res_view_desc) except? 0:
-    """Creates a texture object.
+    r"""Creates a texture object.
 
     Creates a texture object and returns it in ``p_tex_object``. ``p_res_desc``
     describes the data to texture from. ``p_tex_desc`` describes how the data
@@ -42174,7 +42174,7 @@ cpdef uint64_t tex_object_create(p_res_desc, p_tex_desc, p_res_view_desc) except
 
 
 cpdef tex_object_destroy(uint64_t tex_object):
-    """Destroys a texture object.
+    r"""Destroys a texture object.
 
     Destroys the texture object specified by ``tex_object``.
 
@@ -42189,7 +42189,7 @@ cpdef tex_object_destroy(uint64_t tex_object):
 
 
 cpdef object tex_object_get_resource_desc(uint64_t tex_object):
-    """Returns a texture object's resource descriptor.
+    r"""Returns a texture object's resource descriptor.
 
     Returns the resource descriptor for the texture object specified by
     ``tex_object``.
@@ -42211,7 +42211,7 @@ cpdef object tex_object_get_resource_desc(uint64_t tex_object):
 
 
 cpdef object tex_object_get_texture_desc(uint64_t tex_object):
-    """Returns a texture object's texture descriptor.
+    r"""Returns a texture object's texture descriptor.
 
     Returns the texture descriptor for the texture object specified by
     ``tex_object``.
@@ -42233,7 +42233,7 @@ cpdef object tex_object_get_texture_desc(uint64_t tex_object):
 
 
 cpdef object tex_object_get_resource_view_desc(uint64_t tex_object):
-    """Returns a texture object's resource view descriptor.
+    r"""Returns a texture object's resource view descriptor.
 
     Returns the resource view descriptor for the texture object specified by
     ``tex_object``. If no resource view was set for ``tex_object``, the
@@ -42256,7 +42256,7 @@ cpdef object tex_object_get_resource_view_desc(uint64_t tex_object):
 
 
 cpdef uint64_t surf_object_create(p_res_desc) except? 0:
-    """Creates a surface object.
+    r"""Creates a surface object.
 
     Creates a surface object and returns it in ``p_surf_object``. ``p_res_desc``
     describes the data to perform surface load/stores on.
@@ -42284,7 +42284,7 @@ cpdef uint64_t surf_object_create(p_res_desc) except? 0:
 
 
 cpdef surf_object_destroy(uint64_t surf_object):
-    """Destroys a surface object.
+    r"""Destroys a surface object.
 
     Destroys the surface object specified by ``surf_object``.
 
@@ -42299,7 +42299,7 @@ cpdef surf_object_destroy(uint64_t surf_object):
 
 
 cpdef object surf_object_get_resource_desc(uint64_t surf_object):
-    """Returns a surface object's resource descriptor.
+    r"""Returns a surface object's resource descriptor.
 
     Returns the resource descriptor for the surface object specified by
     ``surf_object``.
@@ -42321,7 +42321,7 @@ cpdef object surf_object_get_resource_desc(uint64_t surf_object):
 
 
 cpdef object tensor_map_encode_tiled(int tensor_data_type, uint32_t tensor_rank, intptr_t global_address, intptr_t global_dim, intptr_t global_strides, intptr_t box_dim, intptr_t element_strides, int interleave, int swizzle, int l2promotion, int oob_fill):
-    """Create a tensor map descriptor object representing tiled memory region.
+    r"""Create a tensor map descriptor object representing tiled memory region.
 
     Creates a descriptor for Tensor Memory Access (TMA) object specified by the
     parameters describing a tiled region and returns it in ``tensor_map``.
@@ -42483,7 +42483,7 @@ cpdef object tensor_map_encode_tiled(int tensor_data_type, uint32_t tensor_rank,
 
 
 cpdef object tensor_map_encode_im2col(int tensor_data_type, uint32_t tensor_rank, intptr_t global_address, intptr_t global_dim, intptr_t global_strides, intptr_t pixel_box_lower_corner, intptr_t pixel_box_upper_corner, uint32_t channels_per_pixel, uint32_t pixels_per_column, intptr_t element_strides, int interleave, int swizzle, int l2promotion, int oob_fill):
-    """Create a tensor map descriptor object representing im2col memory region.
+    r"""Create a tensor map descriptor object representing im2col memory region.
 
     Creates a descriptor for Tensor Memory Access (TMA) object specified by the
     parameters describing a im2col memory layout and returns it in ``tensor_map``.
@@ -42666,7 +42666,7 @@ cpdef object tensor_map_encode_im2col(int tensor_data_type, uint32_t tensor_rank
 
 
 cpdef object tensor_map_encode_im2col_wide(int tensor_data_type, uint32_t tensor_rank, intptr_t global_address, intptr_t global_dim, intptr_t global_strides, int pixel_box_lower_corner_width, int pixel_box_upper_corner_width, uint32_t channels_per_pixel, uint32_t pixels_per_column, intptr_t element_strides, int interleave, int mode, int swizzle, int l2promotion, int oob_fill):
-    """Create a tensor map descriptor object representing im2col memory region, but where the elements are exclusively loaded along the W dimension.
+    r"""Create a tensor map descriptor object representing im2col memory region, but where the elements are exclusively loaded along the W dimension.
 
     Creates a descriptor for Tensor Memory Access (TMA) object specified by the
     parameters describing a im2col memory layout and where the row is always loaded
@@ -42846,7 +42846,7 @@ cpdef object tensor_map_encode_im2col_wide(int tensor_data_type, uint32_t tensor
 
 
 cpdef tensor_map_replace_address(tensor_map, intptr_t global_address):
-    """Modify an existing tensor map descriptor with an updated global address.
+    r"""Modify an existing tensor map descriptor with an updated global address.
 
     Modifies the descriptor for Tensor Memory Access (TMA) object passed in
     ``tensor_map`` with an updated ``global_address``.
@@ -42869,7 +42869,7 @@ cpdef tensor_map_replace_address(tensor_map, intptr_t global_address):
 
 
 cpdef int device_can_access_peer(int dev, int peer_dev) except? -1:
-    """Queries if a device may directly access a peer device's memory.
+    r"""Queries if a device may directly access a peer device's memory.
 
     Returns in ``*can_access_peer`` a value of 1 if contexts on ``dev`` are capable
     of directly accessing memory from contexts on ``peer_dev`` and 0 otherwise. If
@@ -42895,7 +42895,7 @@ cpdef int device_can_access_peer(int dev, int peer_dev) except? -1:
 
 
 cpdef ctx_enable_peer_access(intptr_t peer_context, unsigned int flags):
-    """Enables direct access to memory allocations in a peer context.
+    r"""Enables direct access to memory allocations in a peer context.
 
     If both the current context and ``peer_context`` are on devices which support
     unified addressing (as may be queried using
@@ -42936,7 +42936,7 @@ cpdef ctx_enable_peer_access(intptr_t peer_context, unsigned int flags):
 
 
 cpdef ctx_disable_peer_access(intptr_t peer_context):
-    """Disables direct access to memory allocations in a peer context and unregisters any registered allocations.
+    r"""Disables direct access to memory allocations in a peer context and unregisters any registered allocations.
 
     Returns ``CUDA_ERROR_PEER_ACCESS_NOT_ENABLED`` if direct peer access has not
     yet been enabled from ``peer_context`` to the current context.
@@ -42954,7 +42954,7 @@ cpdef ctx_disable_peer_access(intptr_t peer_context):
 
 
 cpdef int device_get_p2p_attribute(int attrib, int src_device, int dst_device) except? -1:
-    """Queries attributes of the link between two devices.
+    r"""Queries attributes of the link between two devices.
 
     Returns in ``*value`` the value of the requested attribute ``attrib`` of the
     link between ``src_device`` and ``dst_device``. The supported attributes are:.
@@ -42995,7 +42995,7 @@ cpdef int device_get_p2p_attribute(int attrib, int src_device, int dst_device) e
 
 
 cpdef graphics_unregister_resource(intptr_t resource):
-    """Unregisters a graphics resource for access by CUDA.
+    r"""Unregisters a graphics resource for access by CUDA.
 
     Unregisters the graphics resource ``resource`` so it is not accessible by CUDA
     unless registered again.
@@ -43012,7 +43012,7 @@ cpdef graphics_unregister_resource(intptr_t resource):
 
 
 cpdef intptr_t graphics_sub_resource_get_mapped_array(intptr_t resource, unsigned int array_index, unsigned int mip_level) except? 0:
-    """Get an array through which to access a subresource of a mapped graphics resource.
+    r"""Get an array through which to access a subresource of a mapped graphics resource.
 
     Returns in ``*p_array`` an array through which the subresource of the mapped
     graphics resource ``resource`` which corresponds to array index ``array_index``
@@ -43047,7 +43047,7 @@ cpdef intptr_t graphics_sub_resource_get_mapped_array(intptr_t resource, unsigne
 
 
 cpdef intptr_t graphics_resource_get_mapped_mipmapped_array(intptr_t resource) except? 0:
-    """Get a mipmapped array through which to access a mapped graphics resource.
+    r"""Get a mipmapped array through which to access a mapped graphics resource.
 
     Returns in ``*p_mipmapped_array`` a mipmapped array through which the mapped
     graphics resource ``resource``. The value set in ``*p_mipmapped_array`` may
@@ -43073,7 +43073,7 @@ cpdef intptr_t graphics_resource_get_mapped_mipmapped_array(intptr_t resource) e
 
 
 cpdef tuple graphics_resource_get_mapped_pointer_v2(intptr_t resource):
-    """Get a device pointer through which to access a mapped graphics resource.
+    r"""Get a device pointer through which to access a mapped graphics resource.
 
     Returns in ``*p_dev_ptr`` a pointer through which the mapped graphics resource
     ``resource`` may be accessed. Returns in ``p_size`` the size of the memory in
@@ -43104,7 +43104,7 @@ cpdef tuple graphics_resource_get_mapped_pointer_v2(intptr_t resource):
 
 
 cpdef graphics_resource_set_map_flags_v2(intptr_t resource, unsigned int flags):
-    """Set usage flags for mapping a graphics resource.
+    r"""Set usage flags for mapping a graphics resource.
 
     Set ``flags`` for mapping the graphics resource ``resource``.
     Changes to ``flags`` will take effect the next time ``resource`` is mapped. The
@@ -43136,7 +43136,7 @@ cpdef graphics_resource_set_map_flags_v2(intptr_t resource, unsigned int flags):
 
 
 cpdef graphics_map_resources(resources, intptr_t h_stream):
-    """Map graphics resources for access by CUDA.
+    r"""Map graphics resources for access by CUDA.
 
     Maps the ``len(resources)`` graphics resources in ``resources`` for access by
     CUDA.
@@ -43186,7 +43186,7 @@ cpdef graphics_map_resources(resources, intptr_t h_stream):
 
 
 cpdef graphics_unmap_resources(resources, intptr_t h_stream):
-    """Unmap graphics resources.
+    r"""Unmap graphics resources.
 
     Unmaps the ``len(resources)`` graphics resources in ``resources``.
     Once unmapped, the resources in ``resources`` may not be accessed by CUDA until
@@ -43232,7 +43232,7 @@ cpdef graphics_unmap_resources(resources, intptr_t h_stream):
 
 
 cpdef tuple get_proc_address_v2(symbol, int cuda_version, uint64_t flags):
-    """Returns the requested driver API function pointer.
+    r"""Returns the requested driver API function pointer.
 
     Returns in ``**pfn`` the address of the CUDA driver function for the requested
     CUDA version and flags.
@@ -43315,7 +43315,7 @@ cpdef intptr_t get_export_table(p_export_table_id) except? 0:
 
 
 cpdef intptr_t green_ctx_create(intptr_t desc, int dev, unsigned int flags) except? 0:
-    """Creates a green context with a specified set of resources.
+    r"""Creates a green context with a specified set of resources.
 
     This API creates a green context with the resources specified in the descriptor
     ``desc`` and returns it in the handle represented by ``ph_ctx``. This API will
@@ -43355,7 +43355,7 @@ cpdef intptr_t green_ctx_create(intptr_t desc, int dev, unsigned int flags) exce
 
 
 cpdef green_ctx_destroy(intptr_t h_ctx):
-    """Destroys a green context.
+    r"""Destroys a green context.
 
     Destroys the green context, releasing the primary context of the device that
     this green context was created for. Any resources provisioned for this green
@@ -43383,7 +43383,7 @@ cpdef green_ctx_destroy(intptr_t h_ctx):
 
 
 cpdef intptr_t ctx_from_green_ctx(intptr_t h_ctx) except? 0:
-    """Returns a ``CUcontext`` handle for a green context.
+    r"""Returns a ``CUcontext`` handle for a green context.
 
     This API returns in ``p_context`` a ``CUcontext`` handle that represents the
     specified green context ``h_ctx``. The returned handle can be passed to CUDA
@@ -43426,7 +43426,7 @@ cpdef intptr_t ctx_from_green_ctx(intptr_t h_ctx) except? 0:
 
 
 cpdef object device_get_dev_resource(int device, int type):
-    """Get device resources.
+    r"""Get device resources.
 
     Get the ``typename`` resources available to the ``device``. This may often be
     the starting point for further partitioning or configuring of resources.
@@ -43450,7 +43450,7 @@ cpdef object device_get_dev_resource(int device, int type):
 
 
 cpdef object ctx_get_dev_resource(intptr_t h_ctx, int type):
-    """Get context resources.
+    r"""Get context resources.
 
     Get the ``typename`` resources available to the context represented by
     ``h_ctx``  Note: The API is not supported on 32-bit platforms.
@@ -43473,7 +43473,7 @@ cpdef object ctx_get_dev_resource(intptr_t h_ctx, int type):
 
 
 cpdef object green_ctx_get_dev_resource(intptr_t h_ctx, int type):
-    """Get green context resources.
+    r"""Get green context resources.
 
     Get the ``typename`` resources available to the green context represented by
     ``h_ctx``.
@@ -43496,7 +43496,7 @@ cpdef object green_ctx_get_dev_resource(intptr_t h_ctx, int type):
 
 
 cpdef tuple dev_sm_resource_split_by_count(input, unsigned int flags, unsigned int min_count):
-    """Splits ``CU_DEV_RESOURCE_TYPE_SM`` resources.
+    r"""Splits ``CU_DEV_RESOURCE_TYPE_SM`` resources.
 
     Splits ``CU_DEV_RESOURCE_TYPE_SM`` resources into ``nb_groups``, adhering to
     the minimum SM count specified in ``min_count`` and the usage flags in
@@ -43582,7 +43582,7 @@ cpdef tuple dev_sm_resource_split_by_count(input, unsigned int flags, unsigned i
 
 
 cpdef intptr_t dev_resource_generate_desc(resources) except? 0:
-    """Generate a resource descriptor.
+    r"""Generate a resource descriptor.
 
     Generates a single resource descriptor with the set of resources specified in
     ``resources``. The generated resource descriptor is necessary for the creation
@@ -43643,7 +43643,7 @@ cpdef intptr_t dev_resource_generate_desc(resources) except? 0:
 
 
 cpdef green_ctx_record_event(intptr_t h_ctx, intptr_t h_event):
-    """Records an event.
+    r"""Records an event.
 
     Captures in ``h_event`` all the activities of the green context of ``h_ctx`` at
     the time of this call. ``h_event`` and ``h_ctx`` must be from the same primary
@@ -43668,7 +43668,7 @@ cpdef green_ctx_record_event(intptr_t h_ctx, intptr_t h_event):
 
 
 cpdef green_ctx_wait_event(intptr_t h_ctx, intptr_t h_event):
-    """Make a green context wait on an event.
+    r"""Make a green context wait on an event.
 
     Makes all future work submitted to green context ``h_ctx`` wait for all work
     captured in ``h_event``. The synchronization will be performed on the device
@@ -43694,7 +43694,7 @@ cpdef green_ctx_wait_event(intptr_t h_ctx, intptr_t h_event):
 
 
 cpdef intptr_t stream_get_green_ctx(intptr_t h_stream) except? 0:
-    """Query the green context associated with a stream.
+    r"""Query the green context associated with a stream.
 
     Returns the CUDA green context that the stream is associated with, or NULL if
     the stream is not associated with any green context.
@@ -43730,7 +43730,7 @@ cpdef intptr_t stream_get_green_ctx(intptr_t h_stream) except? 0:
 
 
 cpdef intptr_t green_ctx_stream_create(intptr_t green_ctx, unsigned int flags, int priority) except? 0:
-    """Create a stream for use in the green context.
+    r"""Create a stream for use in the green context.
 
     Creates a stream for use in the specified green context ``green_ctx`` and
     returns a handle in ``ph_stream``. The stream can be destroyed by calling
@@ -43781,7 +43781,7 @@ cpdef intptr_t green_ctx_stream_create(intptr_t green_ctx, unsigned int flags, i
 
 
 cpdef intptr_t logs_register_callback(intptr_t callback_func, intptr_t user_data) except? 0:
-    """Register a callback function to receive error log messages.
+    r"""Register a callback function to receive error log messages.
 
 
     Args:
@@ -43803,7 +43803,7 @@ cpdef intptr_t logs_register_callback(intptr_t callback_func, intptr_t user_data
 
 
 cpdef logs_unregister_callback(intptr_t callback):
-    """Unregister a log message callback.
+    r"""Unregister a log message callback.
 
 
     Args:
@@ -43818,7 +43818,7 @@ cpdef logs_unregister_callback(intptr_t callback):
 
 
 cpdef unsigned int logs_current(unsigned int flags) except? 0:
-    """Sets log iterator to point to the end of log buffer, where the next message would be written.
+    r"""Sets log iterator to point to the end of log buffer, where the next message would be written.
 
 
     Args:
@@ -43838,13 +43838,13 @@ cpdef unsigned int logs_current(unsigned int flags) except? 0:
 
 
 cpdef logs_dump_to_memory(intptr_t iterator, intptr_t buffer, intptr_t size, unsigned int flags):
-    """Dump accumulated driver logs into a buffer.
+    r"""Dump accumulated driver logs into a buffer.
 
     Logs generated by the driver are stored in an internal buffer and can be copied
     out using this API. This API dumps driver logs from ``iterator`` into
     ``buffer`` up to the size specified in ``*size``. The driver will always null
     terminate the buffer but there will not be a null character between log
-    entries, only a newline ``\\n``. The driver will then return the actual number
+    entries, only a newline ``\n``. The driver will then return the actual number
     of bytes written in ``*size``, excluding the null terminator. If there are no
     messages to dump, ``*size`` will be set to 0 and the function will return
     ``CUDA_SUCCESS``. If the provided ``buffer`` is not large enough to hold any
@@ -43880,7 +43880,7 @@ cpdef logs_dump_to_memory(intptr_t iterator, intptr_t buffer, intptr_t size, uns
 
 
 cpdef int checkpoint_process_get_restore_thread_id(int pid) except? -1:
-    """Returns the restore thread ID for a CUDA process.
+    r"""Returns the restore thread ID for a CUDA process.
 
     Returns in ``*tid`` the thread ID of the CUDA restore thread for the process
     specified by ``pid``.
@@ -43901,7 +43901,7 @@ cpdef int checkpoint_process_get_restore_thread_id(int pid) except? -1:
 
 
 cpdef int checkpoint_process_get_state(int pid) except? -1:
-    """Returns the process state of a CUDA process.
+    r"""Returns the process state of a CUDA process.
 
     Returns in ``*state`` the current state of the CUDA process specified by
     ``pid``.
@@ -43922,7 +43922,7 @@ cpdef int checkpoint_process_get_state(int pid) except? -1:
 
 
 cpdef checkpoint_process_lock(int pid, args):
-    """Lock a running CUDA process.
+    r"""Lock a running CUDA process.
 
     Lock the CUDA process specified by ``pid`` which will block further CUDA API
     calls. Process must be in the RUNNING state in order to lock.
@@ -43943,7 +43943,7 @@ cpdef checkpoint_process_lock(int pid, args):
 
 
 cpdef checkpoint_process_checkpoint(int pid, args):
-    """Checkpoint a CUDA process's GPU memory contents.
+    r"""Checkpoint a CUDA process's GPU memory contents.
 
     Checkpoints a CUDA process specified by ``pid``. The GPU memory contents will
     be brought into host memory or mapped onto the calling process's GPUs for
@@ -44003,7 +44003,7 @@ cpdef checkpoint_process_checkpoint(int pid, args):
 
 
 cpdef checkpoint_process_restore(int pid, args):
-    """Restore a CUDA process's GPU memory contents from its last checkpoint.
+    r"""Restore a CUDA process's GPU memory contents from its last checkpoint.
 
     Restores a CUDA process specified by ``pid`` from its last checkpoint. Process
     must be in the ``CU_PROCESS_STATE_CHECKPOINTED`` state to restore.
@@ -44064,7 +44064,7 @@ cpdef checkpoint_process_restore(int pid, args):
 
 
 cpdef checkpoint_process_unlock(int pid, args):
-    """Unlock a CUDA process to allow CUDA API calls.
+    r"""Unlock a CUDA process to allow CUDA API calls.
 
     Unlocks a process specified by ``pid`` allowing it to resume making CUDA API
     calls. Process must be in the LOCKED state.
@@ -44083,7 +44083,7 @@ cpdef checkpoint_process_unlock(int pid, args):
 
 
 cpdef intptr_t graphics_egl_register_image(intptr_t image, unsigned int flags) except? 0:
-    """Registers an EGL image.
+    r"""Registers an EGL image.
 
     Registers the ``EGLImageKHR`` specified by ``image`` for access by CUDA. A
     handle to the registered object is returned as ``p_cuda_resource``. Additional
@@ -44132,7 +44132,7 @@ cpdef intptr_t graphics_egl_register_image(intptr_t image, unsigned int flags) e
 
 
 cpdef intptr_t egl_stream_consumer_connect(intptr_t stream) except? 0:
-    """Connect CUDA to EGLStream as a consumer.
+    r"""Connect CUDA to EGLStream as a consumer.
 
     Connect CUDA as a consumer to ``EGLStreamKHR`` specified by ``stream``.
     The ``EGLStreamKHR`` is an EGL object that transfers a sequence of image frames
@@ -44154,7 +44154,7 @@ cpdef intptr_t egl_stream_consumer_connect(intptr_t stream) except? 0:
 
 
 cpdef intptr_t egl_stream_consumer_connect_with_flags(intptr_t stream, unsigned int flags) except? 0:
-    """Connect CUDA to EGLStream as a consumer with given flags.
+    r"""Connect CUDA to EGLStream as a consumer with given flags.
 
     Connect CUDA as a consumer to ``EGLStreamKHR`` specified by ``stream`` with
     specified ``flags`` defined by ``CUeglResourceLocationFlags``.
@@ -44179,7 +44179,7 @@ cpdef intptr_t egl_stream_consumer_connect_with_flags(intptr_t stream, unsigned 
 
 
 cpdef egl_stream_consumer_disconnect(intptr_t conn):
-    """Disconnect CUDA as a consumer to EGLStream .
+    r"""Disconnect CUDA as a consumer to EGLStream .
 
     Disconnect CUDA as a consumer to ``EGLStreamKHR``.
 
@@ -44195,7 +44195,7 @@ cpdef egl_stream_consumer_disconnect(intptr_t conn):
 
 
 cpdef intptr_t egl_stream_consumer_acquire_frame(intptr_t conn, intptr_t p_stream, unsigned int timeout) except? 0:
-    """Acquire an image frame from the EGLStream with CUDA as a consumer.
+    r"""Acquire an image frame from the EGLStream with CUDA as a consumer.
 
     Acquire an image frame from ``EGLStreamKHR``. This API can also acquire an old
     frame presented by the producer unless explicitly disabled by setting
@@ -44230,7 +44230,7 @@ cpdef intptr_t egl_stream_consumer_acquire_frame(intptr_t conn, intptr_t p_strea
 
 
 cpdef egl_stream_consumer_release_frame(intptr_t conn, intptr_t p_cuda_resource, intptr_t p_stream):
-    """Releases the last frame acquired from the EGLStream.
+    r"""Releases the last frame acquired from the EGLStream.
 
     Release the acquired image frame specified by ``p_cuda_resource`` to
     ``EGLStreamKHR``. If EGL_SUPPORT_REUSE_NV flag is set to EGL_TRUE, at the time
@@ -44253,7 +44253,7 @@ cpdef egl_stream_consumer_release_frame(intptr_t conn, intptr_t p_cuda_resource,
 
 
 cpdef intptr_t egl_stream_producer_connect(intptr_t stream, unsigned int width, unsigned int height) except? 0:
-    """Connect CUDA to EGLStream as a producer.
+    r"""Connect CUDA to EGLStream as a producer.
 
     Connect CUDA as a producer to ``EGLStreamKHR`` specified by ``stream``.
     The ``EGLStreamKHR`` is an EGL object that transfers a sequence of image frames
@@ -44279,7 +44279,7 @@ cpdef intptr_t egl_stream_producer_connect(intptr_t stream, unsigned int width, 
 
 
 cpdef egl_stream_producer_disconnect(intptr_t conn):
-    """Disconnect CUDA as a producer to EGLStream .
+    r"""Disconnect CUDA as a producer to EGLStream .
 
     Disconnect CUDA as a producer to ``EGLStreamKHR``.
 
@@ -44295,7 +44295,7 @@ cpdef egl_stream_producer_disconnect(intptr_t conn):
 
 
 cpdef intptr_t event_create_from_egl_sync(intptr_t egl_sync, unsigned int flags) except? 0:
-    """Creates an event from EGLSync object.
+    r"""Creates an event from EGLSync object.
 
     Creates an event \*ph_event from an ``EGLSyncKHR`` egl_sync with the flags
     specified via ``flags``. Valid flags include:.
@@ -44330,7 +44330,7 @@ cpdef intptr_t event_create_from_egl_sync(intptr_t egl_sync, unsigned int flags)
 
 
 cpdef intptr_t graphics_gl_register_buffer(GLuint buffer, unsigned int flags) except? 0:
-    """Registers an OpenGL buffer object.
+    r"""Registers an OpenGL buffer object.
 
     Registers the buffer object specified by ``buffer`` for access by CUDA. A
     handle to the registered object is returned as ``p_cuda_resource``. The
@@ -44363,7 +44363,7 @@ cpdef intptr_t graphics_gl_register_buffer(GLuint buffer, unsigned int flags) ex
 
 
 cpdef intptr_t graphics_gl_register_image(GLuint image, GLenum target, unsigned int flags) except? 0:
-    """Register an OpenGL texture or renderbuffer object.
+    r"""Register an OpenGL texture or renderbuffer object.
 
     Registers the texture or renderbuffer object specified by ``image`` for access
     by CUDA.   A handle to the registered object is returned as
@@ -44422,7 +44422,7 @@ cpdef intptr_t graphics_gl_register_image(GLuint image, GLenum target, unsigned 
 
 
 cpdef profiler_start():
-    """Enable profiling.
+    r"""Enable profiling.
 
     Enables profile collection by the active profiling tool for the current
     context. If profiling is already enabled, then :func:`profiler_start` has no
@@ -44439,7 +44439,7 @@ cpdef profiler_start():
 
 
 cpdef profiler_stop():
-    """Disable profiling.
+    r"""Disable profiling.
 
     Disables profile collection by the active profiling tool for the current
     context. If profiling is already disabled, then :func:`profiler_stop` has no
@@ -44456,7 +44456,7 @@ cpdef profiler_stop():
 
 
 cpdef int vdpau_get_device(VdpDevice vdp_device, intptr_t vdp_get_proc_address) except? -1:
-    """Gets the CUDA device associated with a VDPAU device.
+    r"""Gets the CUDA device associated with a VDPAU device.
 
     Returns in ``*p_device`` the CUDA device associated with a ``vdp_device``, if
     applicable.
@@ -44479,7 +44479,7 @@ cpdef int vdpau_get_device(VdpDevice vdp_device, intptr_t vdp_get_proc_address) 
 
 
 cpdef intptr_t vdpau_ctx_create_v2(unsigned int flags, int device, VdpDevice vdp_device, intptr_t vdp_get_proc_address) except? 0:
-    """Create a CUDA context for interoperability with VDPAU.
+    r"""Create a CUDA context for interoperability with VDPAU.
 
     Creates a new CUDA context, initializes VDPAU interoperability, and associates
     the CUDA context with the calling thread. It must be called before performing
@@ -44507,7 +44507,7 @@ cpdef intptr_t vdpau_ctx_create_v2(unsigned int flags, int device, VdpDevice vdp
 
 
 cpdef intptr_t graphics_vdpau_register_video_surface(VdpVideoSurface vdp_surface, unsigned int flags) except? 0:
-    """Registers a VDPAU ``VdpVideoSurface`` object.
+    r"""Registers a VDPAU ``VdpVideoSurface`` object.
 
     Registers the ``VdpVideoSurface`` specified by ``vdp_surface`` for access by
     CUDA. A handle to the registered object is returned as ``p_cuda_resource``. The
@@ -44546,7 +44546,7 @@ cpdef intptr_t graphics_vdpau_register_video_surface(VdpVideoSurface vdp_surface
 
 
 cpdef intptr_t graphics_vdpau_register_output_surface(VdpOutputSurface vdp_surface, unsigned int flags) except? 0:
-    """Registers a VDPAU ``VdpOutputSurface`` object.
+    r"""Registers a VDPAU ``VdpOutputSurface`` object.
 
     Registers the ``VdpOutputSurface`` specified by ``vdp_surface`` for access by
     CUDA. A handle to the registered object is returned as ``p_cuda_resource``. The
@@ -44585,7 +44585,7 @@ cpdef intptr_t graphics_vdpau_register_output_surface(VdpOutputSurface vdp_surfa
 
 
 cpdef int ctx_get_device_v2(intptr_t ctx) except? -1:
-    """Returns the device handle for the specified context.
+    r"""Returns the device handle for the specified context.
 
     Returns in ``*device`` the handle of the specified context's device. If the
     specified context is NULL, the API will return the current context's device.
@@ -44606,7 +44606,7 @@ cpdef int ctx_get_device_v2(intptr_t ctx) except? -1:
 
 
 cpdef ctx_synchronize_v2(intptr_t ctx):
-    """Block for the specified context's tasks to complete.
+    r"""Block for the specified context's tasks to complete.
 
     Blocks until the specified context has completed all preceding requested tasks.
     If the specified context is the primary context, green contexts that have been
@@ -44627,7 +44627,7 @@ cpdef ctx_synchronize_v2(intptr_t ctx):
 
 
 cpdef memcpy_batch_async_v2(dsts, srcs, sizes, attrs, attrs_idxs, intptr_t h_stream):
-    """Performs a batch of memory copies asynchronously.
+    r"""Performs a batch of memory copies asynchronously.
 
     Performs a batch of memory copies. The batch as a whole executes in stream
     order but copies within a batch are not guaranteed to execute in any specific
@@ -44794,7 +44794,7 @@ cpdef memcpy_batch_async_v2(dsts, srcs, sizes, attrs, attrs_idxs, intptr_t h_str
 
 
 cpdef memcpy_3d_batch_async_v2(op_list, unsigned long long flags, intptr_t h_stream):
-    """Performs a batch of 3D memory copies asynchronously.
+    r"""Performs a batch of 3D memory copies asynchronously.
 
     Performs a batch of memory copies. The batch as a whole executes in stream
     order but copies within a batch are not guaranteed to execute in any specific
@@ -44897,7 +44897,7 @@ cpdef memcpy_3d_batch_async_v2(op_list, unsigned long long flags, intptr_t h_str
 
 
 cpdef intptr_t mem_get_default_mem_pool(location, int type) except? 0:
-    """Returns the default memory pool for a given location and allocation type.
+    r"""Returns the default memory pool for a given location and allocation type.
 
     The memory location can be of one of ``CU_MEM_LOCATION_TYPE_DEVICE``,
     ``CU_MEM_LOCATION_TYPE_HOST``, ``CU_MEM_LOCATION_TYPE_HOST_NUMA``, or
@@ -44929,7 +44929,7 @@ cpdef intptr_t mem_get_default_mem_pool(location, int type) except? 0:
 
 
 cpdef intptr_t mem_get_mem_pool(location, int type) except? 0:
-    """Gets the current memory pool for a memory location and of a particular allocation type.
+    r"""Gets the current memory pool for a memory location and of a particular allocation type.
 
     The memory location can be of one of ``CU_MEM_LOCATION_TYPE_DEVICE``,
     ``CU_MEM_LOCATION_TYPE_HOST`` or ``CU_MEM_LOCATION_TYPE_HOST_NUMA``,
@@ -44969,7 +44969,7 @@ cpdef intptr_t mem_get_mem_pool(location, int type) except? 0:
 
 
 cpdef mem_set_mem_pool(location, int type, intptr_t pool):
-    """Sets the current memory pool for a memory location and allocation type.
+    r"""Sets the current memory pool for a memory location and allocation type.
 
     The memory location can be of one of ``CU_MEM_LOCATION_TYPE_DEVICE``,
     ``CU_MEM_LOCATION_TYPE_HOST`` or ``CU_MEM_LOCATION_TYPE_HOST_NUMA``,
@@ -45011,7 +45011,7 @@ cpdef mem_set_mem_pool(location, int type, intptr_t pool):
 
 
 cpdef mem_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch_loc_idxs, unsigned long long flags, intptr_t h_stream):
-    """Performs a batch of memory prefetches asynchronously.
+    r"""Performs a batch of memory prefetches asynchronously.
 
     Performs a batch of memory prefetches. The batch as a whole executes in stream
     order but operations within a batch are not guaranteed to execute in any
@@ -45140,7 +45140,7 @@ cpdef mem_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch_loc_idxs, u
 
 
 cpdef mem_discard_batch_async(dptrs, sizes, unsigned long long flags, intptr_t h_stream):
-    """Performs a batch of memory discards asynchronously.
+    r"""Performs a batch of memory discards asynchronously.
 
     Performs a batch of memory discards. The batch as a whole executes in stream
     order but operations within a batch are not guaranteed to execute in any
@@ -45216,7 +45216,7 @@ cpdef mem_discard_batch_async(dptrs, sizes, unsigned long long flags, intptr_t h
 
 
 cpdef mem_discard_and_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch_loc_idxs, unsigned long long flags, intptr_t h_stream):
-    """Performs a batch of memory discards and prefetches asynchronously.
+    r"""Performs a batch of memory discards and prefetches asynchronously.
 
     Performs a batch of memory discards followed by prefetches. The batch as a
     whole executes in stream order but operations within a batch are not guaranteed
@@ -45351,7 +45351,7 @@ cpdef mem_discard_and_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch
 
 
 cpdef object device_get_p2p_atomic_capabilities(operations, int src_device, int dst_device):
-    """Queries details about atomic operations supported between two devices.
+    r"""Queries details about atomic operations supported between two devices.
 
     Returns in ``*capabilities`` the details about requested atomic ``*operations``
     over the the link between ``src_device`` and ``dst_device``. The allocated size
@@ -45407,7 +45407,7 @@ cpdef object device_get_p2p_atomic_capabilities(operations, int src_device, int 
 
 
 cpdef unsigned long long green_ctx_get_id(intptr_t green_ctx) except? 0:
-    """Returns the unique Id associated with the green context supplied.
+    r"""Returns the unique Id associated with the green context supplied.
 
     Returns in ``green_ctxId`` the unique Id which is associated with a given green
     context. The Id is unique for the life of the program for this instance of
@@ -45430,7 +45430,7 @@ cpdef unsigned long long green_ctx_get_id(intptr_t green_ctx) except? 0:
 
 
 cpdef multicast_bind_mem_v2(uint64_t mc_handle, int dev, size_t mc_offset, uint64_t mem_handle, size_t mem_offset, size_t size, unsigned long long flags):
-    """Bind a memory allocation represented by a handle to a multicast object.
+    r"""Bind a memory allocation represented by a handle to a multicast object.
 
     Binds a memory allocation specified by ``mem_handle`` and created via
     ``cuMemCreate`` to a multicast object represented by ``mc_handle`` and created
@@ -45506,7 +45506,7 @@ cpdef multicast_bind_mem_v2(uint64_t mc_handle, int dev, size_t mc_offset, uint6
 
 
 cpdef multicast_bind_addr_v2(uint64_t mc_handle, int dev, size_t mc_offset, uint64_t memptr, size_t size, unsigned long long flags):
-    """Bind a memory allocation represented by a virtual address to a multicast object.
+    r"""Bind a memory allocation represented by a virtual address to a multicast object.
 
     Binds a memory allocation specified by its mapped address ``memptr`` to a
     multicast object represented by ``mc_handle``. The binding will be applicable
@@ -45577,7 +45577,7 @@ cpdef multicast_bind_addr_v2(uint64_t mc_handle, int dev, size_t mc_offset, uint
 
 
 cpdef intptr_t graph_node_get_containing_graph(intptr_t h_node) except? 0:
-    """Returns the graph that contains a given graph node.
+    r"""Returns the graph that contains a given graph node.
 
     Returns the graph that contains ``h_node`` in ``*ph_graph``. If ``h_node`` is
     in a child graph, the child graph it is in is returned.
@@ -45598,7 +45598,7 @@ cpdef intptr_t graph_node_get_containing_graph(intptr_t h_node) except? 0:
 
 
 cpdef unsigned int graph_node_get_local_id(intptr_t h_node) except? 0:
-    """Returns the local node id of a given graph node.
+    r"""Returns the local node id of a given graph node.
 
     Returns the node id of ``h_node`` in ``*node_id``. The node_id matches that
     referenced by ``cuGraphDebugDotPrint``. The local node_id and graphId together
@@ -45620,7 +45620,7 @@ cpdef unsigned int graph_node_get_local_id(intptr_t h_node) except? 0:
 
 
 cpdef unsigned long long graph_node_get_tools_id(intptr_t h_node) except? 0:
-    """Returns an id used by tools to identify a given node.
+    r"""Returns an id used by tools to identify a given node.
 
 
     Args:
@@ -45639,7 +45639,7 @@ cpdef unsigned long long graph_node_get_tools_id(intptr_t h_node) except? 0:
 
 
 cpdef unsigned int graph_get_id(intptr_t h_graph) except? 0:
-    """Returns the id of a given graph.
+    r"""Returns the id of a given graph.
 
     Returns the id of ``h_graph`` in ``*graph_id``. The value in ``*graph_id`` will
     match that referenced by ``cuGraphDebugDotPrint``.
@@ -45660,7 +45660,7 @@ cpdef unsigned int graph_get_id(intptr_t h_graph) except? 0:
 
 
 cpdef unsigned int graph_exec_get_id(intptr_t h_graph_exec) except? 0:
-    """Returns the id of a given graph exec.
+    r"""Returns the id of a given graph exec.
 
     Returns the id of ``h_graph_exec`` in ``*graph_id``. The value in ``*graph_id``
     will match that referenced by ``cuGraphDebugDotPrint``.
@@ -45681,7 +45681,7 @@ cpdef unsigned int graph_exec_get_id(intptr_t h_graph_exec) except? 0:
 
 
 cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
-    """Splits a ``CU_DEV_RESOURCE_TYPE_SM`` resource into structured groups.
+    r"""Splits a ``CU_DEV_RESOURCE_TYPE_SM`` resource into structured groups.
 
     This API will split a resource of ``CU_DEV_RESOURCE_TYPE_SM`` into
     ``len(group_params)`` structured device resource groups (the ``result`` array),
@@ -45836,7 +45836,7 @@ cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
 
 
 cpdef object stream_get_dev_resource(intptr_t h_stream, int type):
-    """Get stream resources.
+    r"""Get stream resources.
 
     Get the ``typename`` resources available to the ``h_stream`` and store them in
     ``resource``.
@@ -45862,7 +45862,7 @@ cpdef object stream_get_dev_resource(intptr_t h_stream, int type):
 
 
 cpdef size_t kernel_get_param_count(intptr_t kernel) except? 0:
-    """Returns the number of parameters used by the kernel.
+    r"""Returns the number of parameters used by the kernel.
 
     Queries the number of kernel parameters used by ``kernel`` and returns it in
     ``param_count``.
@@ -45883,7 +45883,7 @@ cpdef size_t kernel_get_param_count(intptr_t kernel) except? 0:
 
 
 cpdef memcpy_with_attributes_async(uint64_t dst, uint64_t src, size_t size, attr, intptr_t h_stream):
-    """Performs asynchronous memory copy operation with the specified attributes.
+    r"""Performs asynchronous memory copy operation with the specified attributes.
 
     Performs asynchronous memory copy operation where ``dst`` and ``src`` are the
     destination and source pointers respectively. ``size`` specifies the number of
@@ -45908,7 +45908,7 @@ cpdef memcpy_with_attributes_async(uint64_t dst, uint64_t src, size_t size, attr
 
 
 cpdef memcpy_3d_with_attributes_async(op, unsigned long long flags, intptr_t h_stream):
-    """Performs 3D memory copy with attributes asynchronously.
+    r"""Performs 3D memory copy with attributes asynchronously.
 
     Performs the copy operation specified in ``op``. ``flags`` specifies the flags
     for the copy and ``h_stream`` specifies the stream to enqueue the operation in.
@@ -45930,7 +45930,7 @@ cpdef memcpy_3d_with_attributes_async(op, unsigned long long flags, intptr_t h_s
 
 
 cpdef stream_begin_capture_to_cig(intptr_t h_stream, stream_cig_capture_params):
-    """Begins capture to CIG on a stream.
+    r"""Begins capture to CIG on a stream.
 
     Support for CIG streams with D3D12 can be determined using
     :func:`device_get_attribute` with
@@ -45993,7 +45993,7 @@ cpdef stream_begin_capture_to_cig(intptr_t h_stream, stream_cig_capture_params):
 
 
 cpdef stream_end_capture_to_cig(intptr_t h_stream):
-    """Ends CIG capture on a stream.
+    r"""Ends CIG capture on a stream.
 
     End CIG capture on ``h_stream``. Capture must have been initiated on
     ``h_stream`` via a call to ``cuStreamBeginCaptureToCig``. Once this function is
@@ -46016,7 +46016,7 @@ cpdef stream_end_capture_to_cig(intptr_t h_stream):
 
 
 cpdef size_t func_get_param_count(intptr_t func) except? 0:
-    """Returns the number of parameters used by the function.
+    r"""Returns the number of parameters used by the function.
 
     Queries the number of kernel parameters used by ``func`` and returns it in
     ``param_count``.
@@ -46037,7 +46037,7 @@ cpdef size_t func_get_param_count(intptr_t func) except? 0:
 
 
 cpdef launch_host_func_v2(intptr_t h_stream, intptr_t fn, intptr_t user_data, unsigned int sync_mode):
-    """Enqueues a host function call in a stream.
+    r"""Enqueues a host function call in a stream.
 
     Enqueues a host function to run in a stream. The function will be called after
     currently enqueued work and will block work added after it.
@@ -46087,7 +46087,7 @@ cpdef launch_host_func_v2(intptr_t h_stream, intptr_t fn, intptr_t user_data, un
 
 
 cpdef object graph_node_get_params(intptr_t h_node):
-    """Return a graph node's parameters.
+    r"""Return a graph node's parameters.
 
     Returns the parameters of graph node ``h_node`` in ``*node_params``.
     Any pointers returned in ``*node_params`` point to driver-owned memory
@@ -46117,7 +46117,7 @@ cpdef object graph_node_get_params(intptr_t h_node):
 
 
 cpdef intptr_t coredump_register_start_callback(intptr_t callback, intptr_t user_data) except? 0:
-    """Register a callback to be invoked when a GPU coredump begins.
+    r"""Register a callback to be invoked when a GPU coredump begins.
 
     This function registers a callback that will be called when a GPU coredump is
     initiated, before any coredump data is collected. Callbacks are executed in the
@@ -46146,7 +46146,7 @@ cpdef intptr_t coredump_register_start_callback(intptr_t callback, intptr_t user
 
 
 cpdef intptr_t coredump_register_complete_callback(intptr_t callback, intptr_t user_data) except? 0:
-    """Register a callback to be invoked when a GPU coredump completes.
+    r"""Register a callback to be invoked when a GPU coredump completes.
 
     This function registers a callback that will be called when a GPU coredump has
     been fully collected and written to disk. Callbacks are executed in the order
@@ -46175,7 +46175,7 @@ cpdef intptr_t coredump_register_complete_callback(intptr_t callback, intptr_t u
 
 
 cpdef coredump_deregister_start_callback(intptr_t callback):
-    """Deregister a previously registered coredump start callback.
+    r"""Deregister a previously registered coredump start callback.
 
     This function removes a callback that was registered with
     ``cuCoredumpRegisterStartCallback``. The callback handle becomes invalid after
@@ -46197,7 +46197,7 @@ cpdef coredump_deregister_start_callback(intptr_t callback):
 
 
 cpdef coredump_deregister_complete_callback(intptr_t callback):
-    """Deregister a previously registered coredump complete callback.
+    r"""Deregister a previously registered coredump complete callback.
 
     This function removes a callback that was registered with
     ``cuCoredumpRegisterCompleteCallback``. The callback handle becomes invalid
@@ -46219,7 +46219,7 @@ cpdef coredump_deregister_complete_callback(intptr_t callback):
 
 
 cpdef uint32_t logical_endpoint_id_reserve(uint32_t count) except? 0:
-    """Reserves a range of logical endpoint ids.
+    r"""Reserves a range of logical endpoint ids.
 
     Reserves a range of logical endpoint ids starting at ``*base_le_id`` and
     extending for ``count``. The reserved ids can be used to create or import
@@ -46244,7 +46244,7 @@ cpdef uint32_t logical_endpoint_id_reserve(uint32_t count) except? 0:
 
 
 cpdef logical_endpoint_id_release(uint32_t base_le_id, uint32_t count):
-    """Releases a range of logical endpoint ids.
+    r"""Releases a range of logical endpoint ids.
 
     Releases up to ``count`` logical endpoint ids starting at ``base_le_id``. The
     range of ids represented by [``base_le_id``, ``base_le_id`` + ``count``) must
@@ -46265,7 +46265,7 @@ cpdef logical_endpoint_id_release(uint32_t base_le_id, uint32_t count):
 
 
 cpdef logical_endpoint_create(uint32_t le_id, prop):
-    """Creates a logical endpoint with the requested properties and associates it with the logical endpoint id.
+    r"""Creates a logical endpoint with the requested properties and associates it with the logical endpoint id.
 
     This creates a logical endpoint as described by ``prop``. The number of
     participating devices is determined by the ``CUlogicalEndpointProp.type``. If
@@ -46306,7 +46306,7 @@ cpdef logical_endpoint_create(uint32_t le_id, prop):
 
 
 cpdef logical_endpoint_add_device(uint32_t le_id, int dev):
-    """Associates a device to a multicast logical endpoint.
+    r"""Associates a device to a multicast logical endpoint.
 
     Associates a device to a logical endpoint. The type of the logical endpoint
     must be ``CU_LOGICAL_ENDPOINT_TYPE_MULTICAST``. The added device will be a part
@@ -46336,7 +46336,7 @@ cpdef logical_endpoint_add_device(uint32_t le_id, int dev):
 
 
 cpdef logical_endpoint_destroy(uint32_t le_id):
-    """Removes the association of the logical endpoint from the logical endpoint id.
+    r"""Removes the association of the logical endpoint from the logical endpoint id.
 
     Removes the association between the logical endpoint id and the logical
     endpoint resources. Any memory bound by this process to any device associated
@@ -46355,7 +46355,7 @@ cpdef logical_endpoint_destroy(uint32_t le_id):
 
 
 cpdef logical_endpoint_bind_addr(uint32_t le_id, int dev, uint64_t offset, intptr_t ptr, uint64_t size, unsigned long long flags):
-    """Bind a memory allocation represented by a virtual address to a logical endpoint.
+    r"""Bind a memory allocation represented by a virtual address to a logical endpoint.
 
     Binds the memory allocation specified by its mapped address ``ptr`` to a
     logical endpoint represented by ``le_id`` at the offset ``offset``. The memory
@@ -46411,7 +46411,7 @@ cpdef logical_endpoint_bind_addr(uint32_t le_id, int dev, uint64_t offset, intpt
 
 
 cpdef logical_endpoint_bind_mem(uint32_t le_id, int dev, uint64_t offset, uint64_t mem_handle, uint64_t mem_offset, uint64_t size, unsigned long long flags):
-    """Binds memory object represented by a handle to the logical endpoint.
+    r"""Binds memory object represented by a handle to the logical endpoint.
 
     Binds the memory allocation specified by ``mem_handle`` to a logical endpoint
     represented by ``le_id`` at the offset ``offset``. The memory must have been
@@ -46468,7 +46468,7 @@ cpdef logical_endpoint_bind_mem(uint32_t le_id, int dev, uint64_t offset, uint64
 
 
 cpdef logical_endpoint_unbind(uint32_t le_id, int dev, uint64_t offset, uint64_t size):
-    """Unbinds any binding at offset from the logical endpoint.
+    r"""Unbinds any binding at offset from the logical endpoint.
 
     Unbinds any memory allocations bound to the logical endpoint on ``dev`` at
     ``offset`` and up to the given ``size``. The intended ``size`` of the unbind
@@ -46496,7 +46496,7 @@ cpdef logical_endpoint_unbind(uint32_t le_id, int dev, uint64_t offset, uint64_t
 
 
 cpdef logical_endpoint_import(uint32_t le_id, handle, int handle_type):
-    """Imports a logical endpoint from the given IPC handle and associates it with a logical endpoint id.
+    r"""Imports a logical endpoint from the given IPC handle and associates it with a logical endpoint id.
 
     Imports a logical endpoint from the given IPC ``handle`` and associates it with
     the logical endpoint id specified by ``le_id``.
@@ -46524,7 +46524,7 @@ cpdef logical_endpoint_import(uint32_t le_id, handle, int handle_type):
 
 
 cpdef tuple logical_endpoint_get_limits(prop):
-    """Calculates the minimum alignment and the maximum size for the given logical endpoint properties.
+    r"""Calculates the minimum alignment and the maximum size for the given logical endpoint properties.
 
     The ``bind_alignment`` can be used as a multiple for size and bind offset
     values. The ``max_size`` is the maximum size of the logical endpoint. If
@@ -46552,7 +46552,7 @@ cpdef tuple logical_endpoint_get_limits(prop):
 
 
 cpdef int logical_endpoint_query(uint32_t le_id, uint32_t count) except? -1:
-    """Determines if all logical endpoints in the range have been successfully constructed.
+    r"""Determines if all logical endpoints in the range have been successfully constructed.
 
     Queries the driver to determine if all logical endpoints in the given range
     starting at ``le_id`` and extending for ``count`` have been successfully
@@ -46588,7 +46588,7 @@ cpdef int logical_endpoint_query(uint32_t le_id, uint32_t count) except? -1:
 
 
 cpdef stream_begin_recapture_to_graph(intptr_t h_stream, int mode, intptr_t h_graph, intptr_t callback_func, intptr_t user_data):
-    """Begin graph capture on a stream to an existing graph.
+    r"""Begin graph capture on a stream to an existing graph.
 
     Begin graph capture on ``h_stream`` to the existing ``h_graph``. The node
     creation order while recapturing the graph must be identical to the original
@@ -46626,7 +46626,7 @@ cpdef stream_begin_recapture_to_graph(intptr_t h_stream, int mode, intptr_t h_gr
 
 
 cpdef object device_get_fabric_cluster_uuid(int dev):
-    """Retrieves the fabric cluster UUID.
+    r"""Retrieves the fabric cluster UUID.
 
     Retrieves the fabric cluster UUID for the given device.
 
@@ -46647,7 +46647,7 @@ cpdef object device_get_fabric_cluster_uuid(int dev):
 
 
 cpdef size_t device_get_clique_count(int dev) except? 0:
-    """Retrieves the number of fabric cliques.
+    r"""Retrieves the number of fabric cliques.
 
     Retrieves the number of fabric cliques that the device is part of.
 
@@ -46668,7 +46668,7 @@ cpdef size_t device_get_clique_count(int dev) except? 0:
 
 
 cpdef object device_get_clique_info(int dev):
-    """Retrieves fabric clique information.
+    r"""Retrieves fabric clique information.
 
     Returns the fabric clique information for the cliques that the device is a part
     of. User must specify the size of the ``clique_info`` array in ``count``. The
@@ -46693,7 +46693,7 @@ cpdef object device_get_clique_info(int dev):
 
 
 cpdef intptr_t graph_add_node_v3(intptr_t h_graph, dependencies, dependency_data, node_params) except? 0:
-    """Adds a node of arbitrary type to a graph.
+    r"""Adds a node of arbitrary type to a graph.
 
     Creates a new node in ``h_graph`` described by ``node_params`` with
     ``len(dependencies)`` dependencies specified via ``dependencies``.
@@ -46771,7 +46771,7 @@ cpdef intptr_t graph_add_node_v3(intptr_t h_graph, dependencies, dependency_data
 
 
 cpdef graph_node_set_params_v2(intptr_t h_node, node_params):
-    """Update a graph node's parameters.
+    r"""Update a graph node's parameters.
 
     Sets the parameters of graph node ``h_node`` to ``node_params``. The node type
     specified by ``node_params->type`` must match the type of ``h_node``.
@@ -46797,7 +46797,7 @@ cpdef graph_node_set_params_v2(intptr_t h_node, node_params):
 
 
 cpdef checkpoint_operation_complete(intptr_t handle):
-    """Complete a custom-storage checkpoint or restore operation.
+    r"""Complete a custom-storage checkpoint or restore operation.
 
     After ``cuCheckpointProcessCheckpoint`` or ``cuCheckpointProcessRestore`` with
     custom storage, ``cuCheckpointOperationComplete`` should be called when the
@@ -46834,7 +46834,7 @@ cpdef checkpoint_operation_complete(intptr_t handle):
 
 
 cpdef fabric_cpy_batch_async(size_t num_ops, intptr_t op_list, unsigned long long flags, intptr_t h_stream):
-    """Performs a batch of copies over a fabric asynchronously.
+    r"""Performs a batch of copies over a fabric asynchronously.
 
     The batch as a whole executes in stream order but copies within a batch are not
     guaranteed to execute in any specific order. Specifying dependent copies within
@@ -46885,7 +46885,7 @@ cpdef fabric_cpy_batch_async(size_t num_ops, intptr_t op_list, unsigned long lon
 
 
 cpdef tensor_map_set_allocation_class(tensor_map, int alloc_class, intptr_t out_alloc_class):
-    """Sets the allocation class of an already-encoded tensor map.
+    r"""Sets the allocation class of an already-encoded tensor map.
 
     Requests a Tensor Memory Accelerator (TMA) allocation class for an existing
     ``tensor_map`` that was previously initialized by a tensor-map encoding API. No
