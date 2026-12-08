@@ -168,7 +168,7 @@
             <a id="nextFileLink" class="nav" href="z_b173e2ae1fca2bc7_subprocess_protocol_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-07 01:32 +0000
+            created at 2026-12-08 01:03 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -219,7 +219,7 @@
     <p class="run run2"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">    <span class="nam">find_lib_in_dir</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">    <span class="nam">find_lib_in_site_packages</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t"><span class="key">from</span> <span class="nam">cuda</span><span class="op">.</span><span class="nam">pathfinder</span><span class="op">.</span><span class="nam">_utils</span><span class="op">.</span><span class="nam">env_vars</span> <span class="key">import</span> <span class="nam">get_cuda_path_or_home</span>&nbsp;</span><span class="r"><label for="ctxs37" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t"><span class="key">from</span> <span class="nam">cuda</span><span class="op">.</span><span class="nam">pathfinder</span><span class="op">.</span><span class="nam">_utils</span><span class="op">.</span><span class="nam">env_vars</span> <span class="key">import</span> <span class="nam">get_conda_prefix</span><span class="op">,</span> <span class="nam">get_cuda_path_or_home</span>&nbsp;</span><span class="r"><label for="ctxs37" class="ctx">(empty)</label></span></p>
     <p class="run"><span class="n"><a id="t38" href="#t38">38</a></span><span class="t"><span class="key">from</span> <span class="nam">cuda</span><span class="op">.</span><span class="nam">pathfinder</span><span class="op">.</span><span class="nam">_utils</span><span class="op">.</span><span class="nam">found_via</span> <span class="key">import</span> <span class="op">(</span>&nbsp;</span><span class="r"><label for="ctxs38" class="ctx">(empty)</label></span></p>
     <p class="run run2"><span class="n"><a id="t39" href="#t39">39</a></span><span class="t">    <span class="nam">FOUND_VIA_CONDA</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t40" href="#t40">40</a></span><span class="t">    <span class="nam">FOUND_VIA_CUDA_PATH</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -331,8 +331,8 @@
     <p class="pln"><span class="n"><a id="t146" href="#t146">146</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t147" href="#t147">147</a></span><span class="t"><span class="key">def</span> <span class="nam">find_in_conda</span><span class="op">(</span><span class="nam">ctx</span><span class="op">:</span> <span class="nam">SearchContext</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">FindResult</span> <span class="op">|</span> <span class="nam">NotFound</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs147" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t148" href="#t148">148</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Search ``$CONDA_PREFIX``.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t149" href="#t149">149</a></span><span class="t">    <span class="nam">conda_prefix</span> <span class="op">=</span> <span class="nam">os</span><span class="op">.</span><span class="nam">environ</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;CONDA_PREFIX&quot;</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs149"><span class="r"><label for="ctxs149" class="ctx">20 ctx</label></span><span class="ctxs">1ace2j3fGHIJKLBCDE?@F</span></p>
-    <p class="run"><span class="n"><a id="t150" href="#t150">150</a></span><span class="t">    <span class="key">if</span> <span class="key">not</span> <span class="nam">conda_prefix</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs150"><span class="r"><label for="ctxs150" class="ctx">20 ctx</label></span><span class="ctxs">1ace2j3fGHIJKLBCDE?@F</span></p>
+    <p class="run"><span class="n"><a id="t149" href="#t149">149</a></span><span class="t">    <span class="nam">conda_prefix</span> <span class="op">=</span> <span class="nam">get_conda_prefix</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs149"><span class="r"><label for="ctxs149" class="ctx">20 ctx</label></span><span class="ctxs">1ace2j3fGHIJKLBCDE?@F</span></p>
+    <p class="run"><span class="n"><a id="t150" href="#t150">150</a></span><span class="t">    <span class="key">if</span> <span class="nam">conda_prefix</span> <span class="key">is</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs150"><span class="r"><label for="ctxs150" class="ctx">20 ctx</label></span><span class="ctxs">1ace2j3fGHIJKLBCDE?@F</span></p>
     <p class="run"><span class="n"><a id="t151" href="#t151">151</a></span><span class="t">        <span class="key">return</span> <span class="nam">NotFound</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs151"><span class="r"><label for="ctxs151" class="ctx">7 ctx</label></span><span class="ctxs">1ae23f?@</span></p>
     <p class="run"><span class="n"><a id="t152" href="#t152">152</a></span><span class="t">    <span class="nam">anchor</span> <span class="op">=</span> <span class="nam">ctx</span><span class="op">.</span><span class="nam">conda_anchor_point</span><span class="op">(</span><span class="nam">conda_prefix</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs152"><span class="r"><label for="ctxs152" class="ctx">13 ctx</label></span><span class="ctxs">1cjGHIJKLBCDEF</span></p>
     <p class="run"><span class="n"><a id="t153" href="#t153">153</a></span><span class="t">    <span class="key">return</span> <span class="nam">_find_under_anchor_root</span><span class="op">(</span><span class="nam">ctx</span><span class="op">,</span> <span class="nam">anchor</span><span class="op">,</span> <span class="nam">FOUND_VIA_CONDA</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs153"><span class="r"><label for="ctxs153" class="ctx">13 ctx</label></span><span class="ctxs">1cjGHIJKLBCDEF</span></p>
@@ -422,7 +422,7 @@
             <a class="nav" href="z_b173e2ae1fca2bc7_subprocess_protocol_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-07 01:32 +0000
+            created at 2026-12-08 01:03 +0000
         </p>
     </div>
 </footer>

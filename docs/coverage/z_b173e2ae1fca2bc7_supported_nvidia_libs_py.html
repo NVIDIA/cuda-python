@@ -2,35 +2,12 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Coverage for cuda/pathfinder/_dynamic_libs/supported_nvidia_libs.py: 91.67%</title>
+    <title>Coverage for cuda/pathfinder/_dynamic_libs/supported_nvidia_libs.py: 90.00%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
     <link rel="stylesheet" href="style_cb_4667309f.css" type="text/css">
     <script type="text/javascript">
         contexts = {
-  "a": "(empty)",
-  "b": "tests/test_ctk_root_discovery.py::test_canary_finds_nvvm|run",
-  "c": "tests/test_ctk_root_discovery.py::test_canary_fires_only_after_all_earlier_steps_fail|run",
-  "d": "tests/test_ctk_root_discovery.py::test_cuda_home_takes_priority_over_canary|run",
-  "e": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_finds_nvvm|run",
-  "f": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
-  "g": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_windows_arm64_prefers_arch_dir|run",
-  "h": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[conda]|run",
-  "i": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[site-packages]|run",
-  "j": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cudnn_arm64_archive_layout_reaches_loader|run",
-  "k": "tests/test_search_steps.py::TestFindInConda::test_found_windows_arm64_prefers_arch_dir|run",
-  "l": "tests/test_search_steps.py::TestFindInConda::test_found_windows|run",
-  "m": "tests/test_search_steps.py::TestFindInCudaHome::test_found_windows_arm64_prefers_arch_dir|run",
-  "n": "tests/test_search_steps.py::TestFindInCudaHome::test_found_windows|run",
-  "o": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[arm64-34404-False]|run",
-  "p": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[arm64-43620-True]|run",
-  "q": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[x64-34404-True]|run",
-  "r": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[x64-43620-False]|run",
-  "s": "tests/test_search_steps.py::TestFindInSitePackages::test_windows_known_cupti_names_follow_declared_preference_order|run",
-  "t": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[arm64-bin/arm64]|run",
-  "u": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[x64-bin/x64]|run",
-  "v": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[x64-bin]|run",
-  "w": "tests/test_search_steps.py::TestWindowsInstallRoots::test_program_files_finds_versioned_cudnn_install|run",
-  "x": "tests/test_search_steps.py::TestWindowsInstallRoots::test_program_files_prefers_newest_numeric_cudnn_version_across_layouts|run"
+  "a": "(empty)"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -40,7 +17,7 @@
     <div class="content">
         <h1>
             <span class="text">Coverage for </span><b>cuda<span class="sep">/</span>pathfinder<span class="sep">/</span>_dynamic_libs<span class="sep">/</span>supported_nvidia_libs.py</b>:
-            <span class="pc_cov">91.67%</span>
+            <span class="pc_cov">90.00%</span>
         </h1>
         <aside id="help_panel_wrapper">
             <input id="help_panel_state" type="checkbox">
@@ -82,8 +59,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">24 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">22<span class="text"> run</span></button>
+            <span class="text">20 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">18<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">2<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
         </h2>
@@ -93,7 +70,7 @@
             <a id="nextFileLink" class="nav" href="z_6650cae04eb59e5d_find_nvidia_headers_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-07 01:32 +0000
+            created at 2026-12-08 01:03 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -151,17 +128,6 @@
     <p class="pln"><span class="n"><a id="t41" href="#t41">41</a></span><span class="t"><span class="key">else</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t">    <span class="key">assert</span> <span class="nam">IS_WINDOWS_ARM64</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t43" href="#t43">43</a></span><span class="t">    <span class="nam">SUPPORTED_LIBNAMES</span> <span class="op">=</span> <span class="nam">SUPPORTED_LIBNAMES_WINDOWS_ARM64</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t44" href="#t44">44</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t45" href="#t45">45</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t46" href="#t46">46</a></span><span class="t"><span class="key">def</span> <span class="nam">is_suppressed_dll_file</span><span class="op">(</span><span class="nam">path_basename</span><span class="op">:</span> <span class="nam">str</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">bool</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs46" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t47" href="#t47">47</a></span><span class="t">    <span class="key">if</span> <span class="nam">path_basename</span><span class="op">.</span><span class="nam">startswith</span><span class="op">(</span><span class="str">&quot;nvrtc&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs47"><span class="r"><label for="ctxs47" class="ctx">24 ctx</label></span><span class="ctxs">1abcdefghijklmnopqrstuvwx</span></p>
-    <p class="pln"><span class="n"><a id="t48" href="#t48">48</a></span><span class="t">        <span class="com"># nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t49" href="#t49">49</a></span><span class="t">        <span class="com">#     nvidia\cuda_nvrtc\bin\</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t50" href="#t50">50</a></span><span class="t">        <span class="com">#         nvrtc-builtins64_128.dll</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t51" href="#t51">51</a></span><span class="t">        <span class="com">#         nvrtc64_120_0.alt.dll</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t52" href="#t52">52</a></span><span class="t">        <span class="com">#         nvrtc64_120_0.dll</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t53" href="#t53">53</a></span><span class="t">        <span class="key">return</span> <span class="nam">path_basename</span><span class="op">.</span><span class="nam">endswith</span><span class="op">(</span><span class="str">&quot;.alt.dll&quot;</span><span class="op">)</span> <span class="key">or</span> <span class="str">&quot;-builtins&quot;</span> <span class="key">in</span> <span class="nam">path_basename</span>&nbsp;</span><span class="r"><label for="ctxs53" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t54" href="#t54">54</a></span><span class="t">    <span class="key">return</span> <span class="nam">path_basename</span><span class="op">.</span><span class="nam">startswith</span><span class="op">(</span><span class="op">(</span><span class="str">&quot;cudart32_&quot;</span><span class="op">,</span> <span class="str">&quot;nvvm32&quot;</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs54"><span class="r"><label for="ctxs54" class="ctx">24 ctx</label></span><span class="ctxs">1abcdefghijklmnopqrstuvwx</span></p>
 </main>
 <footer>
     <div class="content">
@@ -171,7 +137,7 @@
             <a class="nav" href="z_6650cae04eb59e5d_find_nvidia_headers_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-07 01:32 +0000
+            created at 2026-12-08 01:03 +0000
         </p>
     </div>
 </footer>
