@@ -3,8 +3,10 @@
 
 import contextlib
 import ctypes
+import gc
 import math
 import threading
+import weakref
 
 import numpy as np
 import pytest
@@ -1913,6 +1915,45 @@ def test_cudart_texture_desc_address_mode_is_three_enums():
     assert desc.filter_mode == runtime.TextureFilterMode.LINEAR
     assert desc.read_mode == runtime.TextureReadMode.NORMALIZED_FLOAT
     assert desc.s_rgb == 1
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_texture_desc_address_mode_view_keeps_owner_alive():
+    modes = [
+        runtime.TextureAddressMode.WRAP,
+        runtime.TextureAddressMode.CLAMP,
+        runtime.TextureAddressMode.MIRROR,
+    ]
+    backing = np.zeros(512, dtype=np.uint8)  # larger than a cudaTextureDesc
+    owner_ref = weakref.ref(backing)
+
+    desc = runtime.TextureDesc.from_ptr(backing.ctypes.data, owner=backing)
+    desc.address_mode = modes
+    view = desc.address_mode
+    del desc, backing
+    gc.collect()
+
+    # The view must keep the memory it points into (and so the owner of that memory) alive.
+    assert owner_ref() is not None
+    assert list(view) == modes
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_texture_desc_address_mode_view_is_read_only_for_read_only_desc():
+    desc = runtime.TextureDesc()
+    desc.address_mode = [
+        runtime.TextureAddressMode.WRAP,
+        runtime.TextureAddressMode.CLAMP,
+        runtime.TextureAddressMode.MIRROR,
+    ]
+    read_only = runtime.TextureDesc.from_ptr(desc.ptr, readonly=True, owner=desc)
+
+    view = read_only.address_mode
+    assert not view.flags.writeable
+    with pytest.raises(ValueError):
+        view[0] = runtime.TextureAddressMode.BORDER
+    # A writable descriptor still hands out a writable view.
+    assert desc.address_mode.flags.writeable
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
