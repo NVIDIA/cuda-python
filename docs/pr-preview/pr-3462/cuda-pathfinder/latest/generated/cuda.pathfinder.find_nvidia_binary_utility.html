@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=60b3a732"></script>
+    <script src="../_static/documentation_options.js?v=574b2d58"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-pathfinder/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -461,6 +461,7 @@
 </ul>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../release/1.9.1-notes.html">1.9.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.9.0-notes.html">1.9.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.8.6-notes.html">1.8.6</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.8.5-notes.html">1.8.5</a></li>
@@ -638,9 +639,10 @@ the CUDA Toolkit root from it, and search that root’s bin layout.</p></li>
 <p class="admonition-title">Note</p>
 <p>Results are cached using <code class="docutils literal notranslate"><span class="pre">&#64;functools.cache</span></code> for performance. The cache
 persists for the lifetime of the process.</p>
-<p>On Windows, executables are identified by their file extensions
-(<code class="docutils literal notranslate"><span class="pre">.exe</span></code>, <code class="docutils literal notranslate"><span class="pre">.bat</span></code>, <code class="docutils literal notranslate"><span class="pre">.cmd</span></code>). On Unix-like systems, executables
-are identified by the <code class="docutils literal notranslate"><span class="pre">X_OK</span></code> (execute) permission bit.</p>
+<p>On Windows, the search looks for <code class="docutils literal notranslate"><span class="pre">&lt;utility_name&gt;.exe</span></code>. For
+<code class="docutils literal notranslate"><span class="pre">compute-sanitizer</span></code> and <code class="docutils literal notranslate"><span class="pre">ncu</span></code> it tries <code class="docutils literal notranslate"><span class="pre">&lt;utility_name&gt;.bat</span></code>
+first. On Unix-like systems, a file counts only if it has the
+<code class="docutils literal notranslate"><span class="pre">X_OK</span></code> (execute) permission bit.</p>
 <p>Lookup is restricted to the trusted directories and the canary-derived
 CTK root listed above.</p>
 </div>
