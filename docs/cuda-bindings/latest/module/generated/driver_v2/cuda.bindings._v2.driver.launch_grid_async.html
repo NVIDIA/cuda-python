@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=f09c6b89"></script>
+    <script src="../../../_static/documentation_options.js?v=0ced712e"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev180';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev184';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -545,6 +545,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.2-notes.html">13.4.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.1-notes.html">13.4.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.0-notes.html">13.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.0b1-notes.html">13.4.0b1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.3.1-notes.html">13.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.3.0-notes.html">13.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.2.0-notes.html">13.2.0</a></li>
@@ -2323,8 +2324,7 @@
 
 <span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings._v2.driver.launch_grid_async" title="Link to this definition">#</a></dt>
 <dd><p>Launches a CUDA function.</p>
-<blockquote>
-<div><p>[Deprecated].
+<p>[Deprecated].
 Invokes the kernel <code class="docutils literal notranslate"><span class="pre">f</span></code> on a <code class="docutils literal notranslate"><span class="pre">grid_width</span></code> x <code class="docutils literal notranslate"><span class="pre">grid_height</span></code> grid of blocks.
 Each block contains the number of threads specified by a previous call to
 <a class="reference internal" href="cuda.bindings._v2.driver.func_set_block_shape.html#cuda.bindings._v2.driver.func_set_block_shape" title="cuda.bindings._v2.driver.func_set_block_shape"><code class="xref py py-func docutils literal notranslate"><span class="pre">func_set_block_shape()</span></code></a>.
@@ -2335,15 +2335,16 @@ set using <a class="reference internal" href="cuda.bindings._v2.driver.func_set_
 Launching a function via <a class="reference internal" href="cuda.bindings._v2.driver.launch_kernel.html#cuda.bindings._v2.driver.launch_kernel" title="cuda.bindings._v2.driver.launch_kernel"><code class="xref py py-func docutils literal notranslate"><span class="pre">launch_kernel()</span></code></a> invalidates the function’s block
 shape, dynamic shared memory size, and parameter information. After launching
 via cuLaunchKernel, this state must be re-initialized prior to calling this
-function. Failure to do so results in undefined behavior.</p>
-</div></blockquote>
-<p>ote_null_stream.</p>
-<blockquote>
-<div><dl class="simple">
-<dt>Args:</dt><dd><p>f (intptr_t): Kernel to launch.
-grid_width (int): Width of grid in blocks.
-grid_height (int): Height of grid in blocks.
-h_stream (intptr_t): Stream identifier.</p>
+function. Failure to do so results in undefined behavior.
+note_null_stream.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>f</strong> (<em>intptr_t</em>) – Kernel to launch.</p></li>
+<li><p><strong>grid_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Width of grid in blocks.</p></li>
+<li><p><strong>grid_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Height of grid in blocks.</p></li>
+<li><p><strong>h_stream</strong> (<em>intptr_t</em>) – Stream identifier.</p></li>
+</ul>
 </dd>
 </dl>
 <div class="admonition note">
@@ -2357,7 +2358,6 @@ needed per launch and not shrinking it afterwards.</p>
 <p class="admonition-title">See also</p>
 <p><cite>cuLaunchGridAsync</cite></p>
 </div>
-</div></blockquote>
 </dd></dl>
 
 </section>

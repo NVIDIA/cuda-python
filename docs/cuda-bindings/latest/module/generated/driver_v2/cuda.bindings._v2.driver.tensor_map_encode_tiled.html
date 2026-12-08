@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=f09c6b89"></script>
+    <script src="../../../_static/documentation_options.js?v=0ced712e"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev180';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev184';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -545,6 +545,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.2-notes.html">13.4.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.1-notes.html">13.4.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.0-notes.html">13.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../release/13.4.0b1-notes.html">13.4.0b1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.3.1-notes.html">13.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.3.0-notes.html">13.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../release/13.2.0-notes.html">13.2.0</a></li>
@@ -2361,52 +2362,45 @@ must be 32 byte aligned.</p></li>
 <li><p>When <code class="docutils literal notranslate"><span class="pre">tensor_data_type</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code> or
 <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code>, <code class="docutils literal notranslate"><span class="pre">global_address</span></code> must be 32
 byte aligned.</p></li>
-</ul>
-<p><code class="docutils literal notranslate"><span class="pre">global_dim</span></code> array, which specifies tensor size of each of the
+<li><p><code class="docutils literal notranslate"><span class="pre">global_dim</span></code> array, which specifies tensor size of each of the
 <code class="docutils literal notranslate"><span class="pre">tensor_rank</span></code> dimensions, must be non-zero and less than or equal to 2^32.
 Additionally, the following requirements need to be met for the packed data
-types:.</p>
-<ul class="simple">
+types:.</p></li>
 <li><p>When <code class="docutils literal notranslate"><span class="pre">tensor_data_type</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code> or
 <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code>, global_dim[0] must be a multiple
 of 128.</p></li>
 <li><p>When <code class="docutils literal notranslate"><span class="pre">tensor_data_type</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code>,
 <code class="docutils literal notranslate"><span class="pre">global_dim</span></code>[0] must be a multiple of 2.</p></li>
-<li><p>Dimension for the packed data types must reflect the number of individual U#
-values.</p></li>
-</ul>
-<p><code class="docutils literal notranslate"><span class="pre">global_strides</span></code> array, which specifies tensor stride of each of the lower
-<code class="docutils literal notranslate"><span class="pre">tensor_rank</span></code> - 1 dimensions in bytes, must be a multiple of 16 and less than
-2^40. Additionally, the following requirements need to be met:.</p>
-<ul class="simple">
-<li><p>When <code class="docutils literal notranslate"><span class="pre">interleave</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_32B</span></code>, the strides must be
-a multiple of 32.</p></li>
+<li><p>Dimension for the packed data types must reflect the number of individual
+U# values.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_strides</span></code> array, which specifies tensor stride of each of the lower
+<code class="docutils literal notranslate"><span class="pre">tensor_rank</span></code> - 1 dimensions in bytes, must be a multiple of 16 and less
+than 2^40. Additionally, the following requirements need to be met:.</p></li>
+<li><p>When <code class="docutils literal notranslate"><span class="pre">interleave</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_32B</span></code>, the strides must
+be a multiple of 32.</p></li>
 <li><p>When <code class="docutils literal notranslate"><span class="pre">tensor_data_type</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code> or
-<code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code>, the strides must be a multiple of
-32. Each following dimension specified includes previous dimension stride:.</p></li>
+<code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code>, the strides must be a multiple
+of 32. Each following dimension specified includes previous dimension
+stride:.</p></li>
 <li><p>**View CUDA Toolkit Documentation for a C++ code example**.</p></li>
-</ul>
-<p><code class="docutils literal notranslate"><span class="pre">box_dim</span></code> array, which specifies number of elements to be traversed along
-each of the <code class="docutils literal notranslate"><span class="pre">tensor_rank</span></code> dimensions, must be non-zero and less than or equal
-to 256. Additionally, the following requirements need to be met:.</p>
-<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">box_dim</span></code> array, which specifies number of elements to be traversed along
+each of the <code class="docutils literal notranslate"><span class="pre">tensor_rank</span></code> dimensions, must be non-zero and less than or
+equal to 256. Additionally, the following requirements need to be met:.</p></li>
 <li><p>When <code class="docutils literal notranslate"><span class="pre">interleave</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_NONE</span></code>, { <code class="docutils literal notranslate"><span class="pre">box_dim</span></code>[0]
 * elementSizeInBytes( <code class="docutils literal notranslate"><span class="pre">tensor_data_type</span></code> ) } must be a multiple of 16
 bytes.</p></li>
 <li><p>When <code class="docutils literal notranslate"><span class="pre">tensor_data_type</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code> or
 <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code>, box_dim[0] must be 128.</p></li>
-</ul>
-<p><code class="docutils literal notranslate"><span class="pre">element_strides</span></code> array, which specifies the iteration step along each of the
-<code class="docutils literal notranslate"><span class="pre">tensor_rank</span></code> dimensions, must be non-zero and less than or equal to 8. Note
-that when <code class="docutils literal notranslate"><span class="pre">interleave</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_NONE</span></code>, the first
+<li><p><code class="docutils literal notranslate"><span class="pre">element_strides</span></code> array, which specifies the iteration step along each of
+the <code class="docutils literal notranslate"><span class="pre">tensor_rank</span></code> dimensions, must be non-zero and less than or equal to 8.
+Note that when <code class="docutils literal notranslate"><span class="pre">interleave</span></code> is <code class="docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_NONE</span></code>, the first
 element of this array is ignored since TMA doesn’t support the stride for
 dimension zero. When all elements of <code class="docutils literal notranslate"><span class="pre">element_strides</span></code> array is one,
 <code class="docutils literal notranslate"><span class="pre">box_dim</span></code> specifies the number of elements to load. However, if the
 <code class="docutils literal notranslate"><span class="pre">element_strides</span></code>[i] is not equal to one, then TMA loads ceil(
 <code class="docutils literal notranslate"><span class="pre">box_dim</span></code>[i] / <code class="docutils literal notranslate"><span class="pre">element_strides</span></code>[i]) number of elements along i-th
-dimension. To load N elements along i-th dimension, <code class="docutils literal notranslate"><span class="pre">box_dim</span></code>[i] must be set
-to N * <code class="docutils literal notranslate"><span class="pre">element_strides</span></code>[i].</p>
-<ul class="simple">
+dimension. To load N elements along i-th dimension, <code class="docutils literal notranslate"><span class="pre">box_dim</span></code>[i] must be
+set to N * <code class="docutils literal notranslate"><span class="pre">element_strides</span></code>[i].</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">interleave</span></code> specifies the interleaved layout of type
 <code class="docutils literal notranslate"><span class="pre">CUtensor_mapInterleave</span></code>, which is defined as:.</p></li>
 <li><p>**View CUDA Toolkit Documentation for a C++ code example**.</p></li>

@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=f09c6b89"></script>
+    <script src="../_static/documentation_options.js?v=0ced712e"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev180';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev184';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -545,6 +545,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.2-notes.html">13.4.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.1-notes.html">13.4.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.0-notes.html">13.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/13.4.0b1-notes.html">13.4.0b1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.3.1-notes.html">13.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.3.0-notes.html">13.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.2.0-notes.html">13.2.0</a></li>
@@ -13507,58 +13508,6 @@ ignored if func is set.</p>
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="id0">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">CUDA_CONDITIONAL_NODE_PARAMS</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">void_ptr</span> <span class="pre">_ptr=0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#id0" title="Link to this definition">#</a></dt>
-<dd><p>Conditional node parameters</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="id1">
-<span class="sig-name descname"><span class="pre">handle</span></span><a class="headerlink" href="#id1" title="Link to this definition">#</a></dt>
-<dd><p>Conditional node handle. Handles must be created in advance of
-creating the node using cuGraphConditionalHandleCreate.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#cuda.bindings.driver.CUgraphConditionalHandle" title="cuda.bindings.driver.CUgraphConditionalHandle">CUgraphConditionalHandle</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="simple">
-<dt>type<span class="classifier">CUgraphConditionalNodeType</span></dt><dd><p>Type of conditional node.</p>
-</dd>
-<dt>size<span class="classifier">unsigned int</span></dt><dd><p>Size of graph output array. Allowed values are 1 for
-CU_GRAPH_COND_TYPE_WHILE, 1 or 2 for CU_GRAPH_COND_TYPE_IF, or any
-value greater than zero for CU_GRAPH_COND_TYPE_SWITCH.</p>
-</dd>
-<dt>phGraph_out<span class="classifier">CUgraph</span></dt><dd><p>CUDA-owned array populated with conditional node child graphs
-during creation of the node. Valid for the lifetime of the
-conditional node. The contents of the graph(s) are subject to the
-following constraints:   - Allowed node types are kernel nodes,
-empty nodes, child graphs, memsets, memcopies, and conditionals.
-This applies recursively to child graphs and conditional bodies.
-- All kernels, including kernels in nested conditionals or child
-graphs at any level, must belong to the same device context.
-These graphs may be populated using graph node creation APIs or
-cuStreamBeginCaptureToGraph.  CU_GRAPH_COND_TYPE_IF: phGraph_out[0]
-is executed when the condition is non-zero. If <cite>size</cite> == 2,
-phGraph_out[1] will be executed when the condition is zero.
-CU_GRAPH_COND_TYPE_WHILE: phGraph_out[0] is executed as long as the
-condition is non-zero. CU_GRAPH_COND_TYPE_SWITCH: phGraph_out[n] is
-executed when the condition is equal to n. If the condition &gt;=
-<cite>size</cite>, no body graph is executed.</p>
-</dd>
-<dt>ctx<span class="classifier">CUcontext</span></dt><dd><p>Context on which to run the node. Must match context used to create
-the handle and all body nodes.</p>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="id2">
-<span class="sig-name descname"><span class="pre">getPtr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#id2" title="Link to this definition">#</a></dt>
-<dd><p>Get memory address of class instance</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
 <dt class="sig sig-object py" id="cuda.bindings.driver.CUgraphEdgeData">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">CUgraphEdgeData</span></span><a class="headerlink" href="#cuda.bindings.driver.CUgraphEdgeData" title="Link to this definition">#</a></dt>
 <dd><p>Optional annotation for edges in a CUDA graph. Note, all edges
@@ -18378,10 +18327,10 @@ is no such device, <a class="reference internal" href="#cuda.bindings.driver.cuD
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuDeviceGetName">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuDeviceGetName</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dev</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuDeviceGetName" title="Link to this definition">#</a></dt>
 <dd><p>Returns an identifier string for the device.</p>
-<p>Returns an ASCII string identifying the device <cite>dev</cite> in the NULL-
-terminated string pointed to by <cite>name</cite>. <cite>length</cite> specifies the maximum
-length of the string that may be returned. <cite>name</cite> is shortened to the
-specified <cite>length</cite>, if <cite>length</cite> is less than the device name</p>
+<p>Returns an ASCII string identifying the device <cite>dev</cite> in the
+NULL-terminated string pointed to by <cite>name</cite>. <cite>length</cite> specifies the
+maximum length of the string that may be returned. <cite>name</cite> is shortened
+to the specified <cite>length</cite>, if <cite>length</cite> is less than the device name</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -20305,7 +20254,7 @@ must be compiled from PTX, and does not accept any of
 <li><p><strong>numOptions</strong> (<em>unsigned int</em>) – Size of options.</p></li>
 <li><p><strong>options</strong> (list[<a class="reference internal" href="#cuda.bindings.driver.CUjit_option" title="cuda.bindings.driver.CUjit_option"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUjit_option</span></code></a>]) – Options to be applied only for this input (overrides options from
 <a class="reference internal" href="#cuda.bindings.driver.cuLinkCreate" title="cuda.bindings.driver.cuLinkCreate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuLinkCreate</span></code></a>).</p></li>
-<li><p><strong>optionValues</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><em>Any</em><em>]</em>) – Array of option values, each cast to void <a href="#id3"><span class="problematic" id="id4">*</span></a>.</p></li>
+<li><p><strong>optionValues</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><em>Any</em><em>]</em>) – Array of option values, each cast to void *.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -20434,10 +20383,10 @@ when a function is needed for that context, such as a kernel launch.</p></li>
 </ul>
 <p>These environment variables are described in the CUDA programming guide
 under the “CUDA environment variables” section.</p>
-<p>The <cite>code</cite> may be a <cite>cubin</cite> or <cite>fatbin</cite> as output by nvcc, or a NULL-
-terminated <cite>PTX</cite>, either as output by nvcc or hand-written, or <cite>Tile</cite>
-IR data. A fatbin should also contain relocatable code when doing
-separate compilation.</p>
+<p>The <cite>code</cite> may be a <cite>cubin</cite> or <cite>fatbin</cite> as output by nvcc, or a
+NULL-terminated <cite>PTX</cite>, either as output by nvcc or hand-written, or
+<cite>Tile</cite> IR data. A fatbin should also contain relocatable code when
+doing separate compilation.</p>
 <p>Options are passed as an array via <cite>jitOptions</cite> and any corresponding
 parameters are passed in <cite>jitOptionsValues</cite>. The number of total JIT
 options is supplied via <cite>numJitOptions</cite>. Any outputs will be returned
@@ -20925,10 +20874,10 @@ the attribute value set by this API.</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES" title="cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES</span></code></a>: This is
 the maximum size in bytes of dynamically-allocated shared memory. The
-value should contain the requested maximum size of dynamically-
-allocated shared memory. The sum of this value and the function
-attribute <a class="reference internal" href="#cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES" title="cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES</span></code></a> cannot
-exceed the device attribute
+value should contain the requested maximum size of
+dynamically-allocated shared memory. The sum of this value and the
+function attribute <a class="reference internal" href="#cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES" title="cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES</span></code></a>
+cannot exceed the device attribute
 <a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN</span></code></a>.
 The maximal size of requestable dynamic shared memory may differ by
 GPU architecture.</p></li>
@@ -21263,12 +21212,12 @@ the memory pointed to by CUmemDecompressParams_st.dstActBytes</p>
 <p>Returns in <cite>*total</cite> the total amount of memory available to the the
 current context. Returns in <cite>*free</cite> the amount of memory on the device
 that is free according to the OS. CUDA is not guaranteed to be able to
-allocate all of the memory that the OS reports as free. In a multi-
-tenet situation, free estimate returned is prone to race condition
-where a new allocation/free done by a different process or a different
-thread in the same process between the time when free memory was
-estimated and reported, will result in deviation in free value reported
-and actual free memory.</p>
+allocate all of the memory that the OS reports as free. In a
+multi-tenet situation, free estimate returned is prone to race
+condition where a new allocation/free done by a different process or a
+different thread in the same process between the time when free memory
+was estimated and reported, will result in deviation in free value
+reported and actual free memory.</p>
 <p>The integrated GPU on Tegra shares memory with CPU and other component
 of the SoC. The free and total values returned by the API excludes the
 SWAP memory space maintained by the OS on some platforms. The OS may
@@ -21698,8 +21647,8 @@ the change to default association won’t happen until all work in the
 stream has completed.</p>
 <p>Memory allocated with <a class="reference internal" href="#cuda.bindings.driver.cuMemAllocManaged" title="cuda.bindings.driver.cuMemAllocManaged"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemAllocManaged</span></code></a> should be released
 with <a class="reference internal" href="#cuda.bindings.driver.cuMemFree" title="cuda.bindings.driver.cuMemFree"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemFree</span></code></a>.</p>
-<p>Device memory oversubscription is possible for GPUs that have a non-
-zero value for the device attribute
+<p>Device memory oversubscription is possible for GPUs that have a
+non-zero value for the device attribute
 <a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS</span></code></a>. Managed
 memory on such GPUs may be evicted from device memory to host memory at
 any time by the Unified Memory driver in order to make room for other
@@ -21729,8 +21678,8 @@ at least one of those GPUs, the location chosen for physical storage of
 managed memory is system-dependent.</p>
 <ul class="simple">
 <li><p>On Linux, the location chosen will be device memory as long as the
-current set of active contexts are on devices that either have peer-
-to-peer support with each other or have a non-zero value for the
+current set of active contexts are on devices that either have
+peer-to-peer support with each other or have a non-zero value for the
 device attribute
 <a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS</span></code></a>. If there
 is an active context on a GPU that does not have a non-zero value for
@@ -21881,8 +21830,8 @@ values</p>
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuDeviceGetPCIBusId">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuDeviceGetPCIBusId</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">int</span> <span class="pre">length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dev</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuDeviceGetPCIBusId" title="Link to this definition">#</a></dt>
 <dd><p>Returns a PCI Bus Id string for the device.</p>
-<p>Returns an ASCII string identifying the device <cite>dev</cite> in the NULL-
-terminated string pointed to by <cite>pciBusId</cite>. <cite>length</cite> specifies the
+<p>Returns an ASCII string identifying the device <cite>dev</cite> in the
+NULL-terminated string pointed to by <cite>pciBusId</cite>. <cite>length</cite> specifies the
 maximum length of the string that may be returned.</p>
 <p>where <cite>domain</cite>, <cite>bus</cite>, <cite>device</cite>, and <cite>function</cite> are all hexadecimal
 values. pciBusId should be large enough to store 13 characters
@@ -22161,8 +22110,8 @@ Using this flag with a current context associated with a device that
 does not have this attribute set will cause
 <a class="reference internal" href="#cuda.bindings.driver.cuMemHostRegister" title="cuda.bindings.driver.cuMemHostRegister"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemHostRegister</span></code></a> to error with CUDA_ERROR_NOT_SUPPORTED.</p></li>
 </ul>
-<p>All of these flags are orthogonal to one another: a developer may page-
-lock memory that is portable or mapped with no restrictions.</p>
+<p>All of these flags are orthogonal to one another: a developer may
+page-lock memory that is portable or mapped with no restrictions.</p>
 <p>The <a class="reference internal" href="#cuda.bindings.driver.CU_MEMHOSTREGISTER_DEVICEMAP" title="cuda.bindings.driver.CU_MEMHOSTREGISTER_DEVICEMAP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEMHOSTREGISTER_DEVICEMAP</span></code></a> flag may be specified on
 CUDA contexts for devices that do not support mapped pinned memory. The
 failure is deferred to <a class="reference internal" href="#cuda.bindings.driver.cuMemHostGetDevicePointer" title="cuda.bindings.driver.cuMemHostGetDevicePointer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemHostGetDevicePointer()</span></code></a> because
@@ -23486,11 +23435,11 @@ source and destination operands for the copy as specified in
 destination operands of a copy can either be a pointer or a CUDA array.
 The width, height and depth of a copy is specified in
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">extent</span></code>. The width, height and depth
-of a copy are specified in elements and must not be zero. For pointer-
-to-pointer copies, the element size is considered to be 1. For pointer
-to CUDA array or vice versa copies, the element size is determined by
-the CUDA array. For CUDA array to CUDA array copies, the element size
-of the two CUDA arrays must match.</p>
+of a copy are specified in elements and must not be zero. For
+pointer-to-pointer copies, the element size is considered to be 1. For
+pointer to CUDA array or vice versa copies, the element size is
+determined by the CUDA array. For CUDA array to CUDA array copies, the
+element size of the two CUDA arrays must match.</p>
 <p>For a given operand, if <a class="reference internal" href="#cuda.bindings.driver.CUmemcpy3DOperand.type" title="cuda.bindings.driver.CUmemcpy3DOperand.type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">type</span></code></a> is specified
 as <a class="reference internal" href="#cuda.bindings.driver.CUmemcpy3DOperandType.CU_MEMCPY_OPERAND_TYPE_POINTER" title="cuda.bindings.driver.CUmemcpy3DOperandType.CU_MEMCPY_OPERAND_TYPE_POINTER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEMCPY_OPERAND_TYPE_POINTER</span></code></a>, then
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">ptr</span></code> will be used. The
@@ -24067,8 +24016,8 @@ in <cite>*pHandle</cite>. The <a class="reference internal" href="#cuda.bindings
 <p>where:</p>
 <ul class="simple">
 <li><p><cite>Width</cite>, and <cite>Height</cite> are the width, and height of the CUDA array (in
-elements); the CUDA array is one-dimensional if height is 0, two-
-dimensional otherwise;</p></li>
+elements); the CUDA array is one-dimensional if height is 0,
+two-dimensional otherwise;</p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">Format</span></code> specifies the format of the elements;
 <a class="reference internal" href="#cuda.bindings.driver.CUarray_format" title="cuda.bindings.driver.CUarray_format"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUarray_format</span></code></a> is defined as:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
@@ -24188,8 +24137,8 @@ of the mip tail of all layers combined. Otherwise,
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">miptailSize</span></code> specifies mip tail
 size per layer. The returned value of
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">miptailFirstLevel</span></code> is valid
-only if <code class="xref py py-obj docutils literal notranslate"><span class="pre">miptailSize</span></code> is non-
-zero.</p>
+only if <code class="xref py py-obj docutils literal notranslate"><span class="pre">miptailSize</span></code> is
+non-zero.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>mipmap</strong> (<a class="reference internal" href="#cuda.bindings.driver.CUmipmappedArray" title="cuda.bindings.driver.CUmipmappedArray"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUmipmappedArray</span></code></a>) – CUDA mipmapped array to get the sparse properties of</p>
@@ -24357,8 +24306,8 @@ zero.</p></li>
 <li><p>A 1D layered CUDA array is allocated if only <cite>Height</cite> is zero and
 the <a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_LAYERED" title="cuda.bindings.driver.CUDA_ARRAY3D_LAYERED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_LAYERED</span></code></a> flag is set. Each layer is a
 1D array. The number of layers is determined by the depth extent.</p></li>
-<li><p>A 2D layered CUDA array is allocated if all three extents are non-
-zero and the <a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_LAYERED" title="cuda.bindings.driver.CUDA_ARRAY3D_LAYERED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_LAYERED</span></code></a> flag is set. Each
+<li><p>A 2D layered CUDA array is allocated if all three extents are
+non-zero and the <a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_LAYERED" title="cuda.bindings.driver.CUDA_ARRAY3D_LAYERED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_LAYERED</span></code></a> flag is set. Each
 layer is a 2D array. The number of layers is determined by the
 depth extent.</p></li>
 <li><p>A cubemap CUDA array is allocated if all three extents are non-zero
@@ -24490,8 +24439,8 @@ be allocated:</p>
 <li><p>A 1D mipmapped array is allocated if <cite>Height</cite> and <cite>Depth</cite> extents
 are both zero.</p></li>
 <li><p>A 2D mipmapped array is allocated if only <cite>Depth</cite> extent is zero.</p></li>
-<li><p>A 3D mipmapped array is allocated if all three extents are non-
-zero.</p></li>
+<li><p>A 3D mipmapped array is allocated if all three extents are
+non-zero.</p></li>
 <li><p>A 1D layered CUDA mipmapped array is allocated if only <cite>Height</cite> is
 zero and the <a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_LAYERED" title="cuda.bindings.driver.CUDA_ARRAY3D_LAYERED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_LAYERED</span></code></a> flag is set. Each
 layer is a 1D array. The number of layers is determined by the
@@ -24532,20 +24481,16 @@ to be bound to individual mipmap levels of the CUDA mipmapped
 array. If this flag is not set, <code class="xref py py-obj docutils literal notranslate"><span class="pre">cuSurfRefSetArray</span></code> will
 fail when attempting to bind a mipmap level of the CUDA mipmapped
 array to a surface reference.</p></li>
-</ul>
-</li>
-<li><p><a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_CUBEMAP" title="cuda.bindings.driver.CUDA_ARRAY3D_CUBEMAP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_CUBEMAP</span></code></a> to enable creation of mipmapped</p></li>
-</ul>
-<p>cubemaps. If this flag is set, <cite>Width</cite> must be equal to <cite>Height</cite>, and
-<cite>Depth</cite> must be six. If the <a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_LAYERED" title="cuda.bindings.driver.CUDA_ARRAY3D_LAYERED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_LAYERED</span></code></a> flag is
-also set, then <cite>Depth</cite> must be a multiple of six.</p>
-<blockquote>
-<div><ul class="simple">
+<li><p><a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_CUBEMAP" title="cuda.bindings.driver.CUDA_ARRAY3D_CUBEMAP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_CUBEMAP</span></code></a> to enable creation of mipmapped
+cubemaps. If this flag is set, <cite>Width</cite> must be equal to <cite>Height</cite>,
+and <cite>Depth</cite> must be six. If the <a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_LAYERED" title="cuda.bindings.driver.CUDA_ARRAY3D_LAYERED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_LAYERED</span></code></a>
+flag is also set, then <cite>Depth</cite> must be a multiple of six.</p></li>
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUDA_ARRAY3D_TEXTURE_GATHER" title="cuda.bindings.driver.CUDA_ARRAY3D_TEXTURE_GATHER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ARRAY3D_TEXTURE_GATHER</span></code></a> to indicate that the CUDA
 mipmapped array will be used for texture gather. Texture gather can
 only be performed on 2D CUDA mipmapped arrays.</p></li>
 </ul>
-</div></blockquote>
+</li>
+</ul>
 <p><cite>Width</cite>, <cite>Height</cite> and <cite>Depth</cite> must meet certain size requirements as
 listed in the following table. All values are specified in elements.
 Note that for brevity’s sake, the full name of the device attribute is
@@ -25140,7 +25085,7 @@ associated with the stream. If
 must also match the device associated with the tile pool memory
 allocation as specified by <code class="xref py py-obj docutils literal notranslate"><span class="pre">memHandle</span></code>.</p>
 <p><code class="xref py py-obj docutils literal notranslate"><span class="pre">flags</span></code> and
-:py:obj:<a href="#id5"><span class="problematic" id="id6">`</span></a>~.CUarrayMapInfo.reserved`[] are unused and must be set to
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">reserved</span></code>[] are unused and must be set to
 zero.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -25478,7 +25423,7 @@ GPU or querying its pointer attributes results in undefined behavior.</p>
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuMemAllocAsync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">bytesize</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hStream</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuMemAllocAsync" title="Link to this definition">#</a></dt>
 <dd><p>Allocates memory with stream ordered semantics.</p>
 <p>Inserts an allocation operation into <cite>hStream</cite>. A pointer to the
-allocated memory is returned immediately in <a href="#id7"><span class="problematic" id="id8">*</span></a>dptr. The allocation must
+allocated memory is returned immediately in *dptr. The allocation must
 not be accessed until the the allocation operation completes. The
 allocation comes from the memory pool current to the stream’s device.</p>
 <dl class="field-list simple">
@@ -26004,7 +25949,7 @@ location and allocation type</p></li>
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuMemAllocFromPoolAsync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">size_t</span> <span class="pre">bytesize</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hStream</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuMemAllocFromPoolAsync" title="Link to this definition">#</a></dt>
 <dd><p>Allocates memory from a specified pool with stream ordered semantics.</p>
 <p>Inserts an allocation operation into <cite>hStream</cite>. A pointer to the
-allocated memory is returned immediately in <a href="#id9"><span class="problematic" id="id10">*</span></a>dptr. The allocation must
+allocated memory is returned immediately in *dptr. The allocation must
 not be accessed until the the allocation operation completes. The
 allocation comes from the specified memory pool.</p>
 <dl class="field-list simple">
@@ -27059,7 +27004,7 @@ logical endpoints via <a class="reference internal" href="#cuda.bindings.driver.
 <dd class="field-even"><p><ul class="simple">
 <li><p><em>CUresult</em> – <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_INITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_DEINITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_PERMITTED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_PERMITTED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_PERMITTED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_SUPPORTED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_SUPPORTED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_SUPPORTED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_OUT_OF_MEMORY" title="cuda.bindings.driver.CUresult.CUDA_ERROR_OUT_OF_MEMORY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_OUT_OF_MEMORY</span></code></a>,</p></li>
 <li><p><strong>baseLeId</strong> (<a class="reference internal" href="#cuda.bindings.driver.CUlogicalEndpointId" title="cuda.bindings.driver.CUlogicalEndpointId"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUlogicalEndpointId</span></code></a>) – If <a class="reference internal" href="#cuda.bindings.driver.cuLogicalEndpointIdReserve" title="cuda.bindings.driver.cuLogicalEndpointIdReserve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuLogicalEndpointIdReserve</span></code></a> returns CUDA_SUCCESS,
-<a href="#id11"><span class="problematic" id="id12">*</span></a>baseLeId contains the base logical endpoint id of the reserved
+*baseLeId contains the base logical endpoint id of the reserved
 logical endpoint id range.</p></li>
 </ul>
 </p>
@@ -27666,8 +27611,7 @@ individual copies specified in <a class="reference internal" href="#cuda.binding
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuFabricCpyBatchAsync">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuFabricCpyBatchAsync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">size_t</span> <span class="pre">numOps,</span> <span class="pre">opList:</span> <span class="pre">Optional[tuple[CUDA_FABRIC_COPY_BATCH_OP]</span> <span class="pre">|</span> <span class="pre">list[CUDA_FABRIC_COPY_BATCH_OP]],</span> <span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">long</span> <span class="pre">flags,</span> <span class="pre">hStream</span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuFabricCpyBatchAsync" title="Link to this definition">#</a></dt>
 <dd><p>Performs a batch of copies over a fabric asynchronously.</p>
-<blockquote>
-<div><p>The batch as a whole executes in stream order but copies within a batch
+<p>The batch as a whole executes in stream order but copies within a batch
 are not guaranteed to execute in any specific order. Specifying
 dependent copies within a single batch results in undefined behavior.</p>
 <p>Performs copies as specified in the <cite>opList</cite> array. The length of this
@@ -27703,26 +27647,28 @@ the operand.</p>
 specifies the logical endpoint and
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">offset</span></code> specifies the byte offset
 into that endpoint.</p>
-</div></blockquote>
-<p>otes</p>
-<blockquote>
-<div><dl>
-<dt>numOps<span class="classifier">size_t</span></dt><dd><p>Total number of copy operations.</p>
+<p>notes</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>numOps</strong> (<em>size_t</em>) – Total number of copy operations.</p></li>
+<li><p><strong>opList</strong> (list[<a class="reference internal" href="#cuda.bindings.driver.CUDA_FABRIC_COPY_BATCH_OP" title="cuda.bindings.driver.CUDA_FABRIC_COPY_BATCH_OP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_FABRIC_COPY_BATCH_OP</span></code></a>]) – Array of size <cite>numOps</cite> containing the copy operations.</p></li>
+<li><p><strong>flags</strong> (<em>unsigned long long</em>) – Flags for future use, must be zero.</p></li>
+<li><p><strong>hStream</strong> (<a class="reference internal" href="#cuda.bindings.driver.CUstream" title="cuda.bindings.driver.CUstream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUstream</span></code></a> or <a class="reference internal" href="runtime.html#cuda.bindings.runtime.cudaStream_t" title="cuda.bindings.runtime.cudaStream_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaStream_t</span></code></a>) – Stream to enqueue the operations in. Must not be the legacy NULL
+stream.</p></li>
+</ul>
 </dd>
-<dt>opList<span class="classifier">list[<a class="reference internal" href="#cuda.bindings.driver.CUDA_FABRIC_COPY_BATCH_OP" title="cuda.bindings.driver.CUDA_FABRIC_COPY_BATCH_OP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_FABRIC_COPY_BATCH_OP</span></code></a>]</span></dt><dd><p>Array of size <cite>numOps</cite> containing the copy operations.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_DEINITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_INITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_SUPPORTED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_SUPPORTED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_SUPPORTED</span></code></a></p>
 </dd>
-<dt>flags<span class="classifier">unsigned long long</span></dt><dd><p>Flags for future use, must be zero.</p>
-</dd>
-<dt>hStream<span class="classifier"><a class="reference internal" href="#cuda.bindings.driver.CUstream" title="cuda.bindings.driver.CUstream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUstream</span></code></a> or <a class="reference internal" href="runtime.html#cuda.bindings.runtime.cudaStream_t" title="cuda.bindings.runtime.cudaStream_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaStream_t</span></code></a></span></dt><dd><p>Stream to enqueue the operations in. Must not be the legacy NULL
-stream.</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#cuda.bindings.driver.CUresult" title="cuda.bindings.driver.CUresult">CUresult</a></p>
 </dd>
 </dl>
-<dl class="simple">
-<dt>CUresult</dt><dd><p><a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_DEINITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_INITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_SUPPORTED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_SUPPORTED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_SUPPORTED</span></code></a></p>
-</dd>
-</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
 <p><a class="reference internal" href="#cuda.bindings.driver.cuLogicalEndpointCreate" title="cuda.bindings.driver.cuLogicalEndpointCreate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuLogicalEndpointCreate</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.cuLogicalEndpointBindAddr" title="cuda.bindings.driver.cuLogicalEndpointBindAddr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuLogicalEndpointBindAddr</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.cuLogicalEndpointBindMem" title="cuda.bindings.driver.cuLogicalEndpointBindMem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuLogicalEndpointBindMem</span></code></a></p>
-</div></blockquote>
+</div>
 </dd></dl>
 
 </section>
@@ -27756,7 +27702,7 @@ stream.</p>
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUpointer_attribute.CU_POINTER_ATTRIBUTE_CONTEXT" title="cuda.bindings.driver.CUpointer_attribute.CU_POINTER_ATTRIBUTE_CONTEXT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_POINTER_ATTRIBUTE_CONTEXT</span></code></a>:</p></li>
 <li><p>Returns in <cite>*data</cite> the <a class="reference internal" href="#cuda.bindings.driver.CUcontext" title="cuda.bindings.driver.CUcontext"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUcontext</span></code></a> in which <cite>ptr</cite> was
 allocated or registered. The type of <cite>data</cite> must be
-<a class="reference internal" href="#cuda.bindings.driver.CUcontext" title="cuda.bindings.driver.CUcontext"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUcontext</span></code></a> <a href="#id13"><span class="problematic" id="id14">*</span></a>.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUcontext" title="cuda.bindings.driver.CUcontext"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUcontext</span></code></a> *.</p></li>
 <li><p>If <cite>ptr</cite> was not allocated by, mapped by, or registered with a
 <a class="reference internal" href="#cuda.bindings.driver.CUcontext" title="cuda.bindings.driver.CUcontext"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUcontext</span></code></a> which uses unified virtual addressing then
 <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a> is returned.</p></li>
@@ -27779,7 +27725,7 @@ addressing then <a class="reference internal" href="#cuda.bindings.driver.CUresu
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUpointer_attribute.CU_POINTER_ATTRIBUTE_DEVICE_POINTER" title="cuda.bindings.driver.CUpointer_attribute.CU_POINTER_ATTRIBUTE_DEVICE_POINTER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_POINTER_ATTRIBUTE_DEVICE_POINTER</span></code></a>:</p></li>
 <li><p>Returns in <cite>*data</cite> the device pointer value through which <cite>ptr</cite> may
 be accessed by kernels running in the current <a class="reference internal" href="#cuda.bindings.driver.CUcontext" title="cuda.bindings.driver.CUcontext"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUcontext</span></code></a>.
-The type of <cite>data</cite> must be <a class="reference internal" href="#cuda.bindings.driver.CUdeviceptr" title="cuda.bindings.driver.CUdeviceptr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUdeviceptr</span></code></a> <a href="#id15"><span class="problematic" id="id16">*</span></a>.</p></li>
+The type of <cite>data</cite> must be <a class="reference internal" href="#cuda.bindings.driver.CUdeviceptr" title="cuda.bindings.driver.CUdeviceptr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUdeviceptr</span></code></a> *.</p></li>
 <li><p>If there exists no device pointer value through which kernels running
 in the current <a class="reference internal" href="#cuda.bindings.driver.CUcontext" title="cuda.bindings.driver.CUcontext"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUcontext</span></code></a> may access <cite>ptr</cite> then
 <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a> is returned.</p></li>
@@ -27789,10 +27735,10 @@ in the current <a class="reference internal" href="#cuda.bindings.driver.CUconte
 the value returned in <cite>*data</cite> will equal the input value <cite>ptr</cite>.</p></li>
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUpointer_attribute.CU_POINTER_ATTRIBUTE_HOST_POINTER" title="cuda.bindings.driver.CUpointer_attribute.CU_POINTER_ATTRIBUTE_HOST_POINTER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_POINTER_ATTRIBUTE_HOST_POINTER</span></code></a>:</p></li>
 <li><p>Returns in <cite>*data</cite> the host pointer value through which <cite>ptr</cite> may be
-accessed by by the host program. The type of <cite>data</cite> must be void <a href="#id17"><span class="problematic" id="id18">**</span></a>.
-If there exists no host pointer value through which the host program
-may directly access <cite>ptr</cite> then <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a>
-is returned.</p></li>
+accessed by by the host program. The type of <cite>data</cite> must be void
+**. If there exists no host pointer value through which the host
+program may directly access <cite>ptr</cite> then
+<a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a> is returned.</p></li>
 <li><p>Except in the exceptional disjoint addressing cases discussed below,
 the value returned in <cite>*data</cite> will equal the input value <cite>ptr</cite>.</p></li>
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUpointer_attribute.CU_POINTER_ATTRIBUTE_P2P_TOKENS" title="cuda.bindings.driver.CUpointer_attribute.CU_POINTER_ATTRIBUTE_P2P_TOKENS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_POINTER_ATTRIBUTE_P2P_TOKENS</span></code></a>:</p></li>
@@ -28028,16 +27974,17 @@ allocated via <a class="reference internal" href="#cuda.bindings.driver.cuMemAll
 variables. The memory range could also refer to system-allocated
 pageable memory provided it represents a valid, host-accessible region
 of memory and all additional constraints imposed by <cite>advice</cite> as
-outlined below are also satisfied. Specifying an invalid system-
-allocated pageable memory range results in an error being returned.</p>
+outlined below are also satisfied. Specifying an invalid
+system-allocated pageable memory range results in an error being
+returned.</p>
 <p>The <cite>advice</cite> parameter can take the following values:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_SET_READ_MOSTLY" title="cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_SET_READ_MOSTLY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEM_ADVISE_SET_READ_MOSTLY</span></code></a>: This implies that the data
 is mostly going to be read from and only occasionally written to. Any
-read accesses from any processor to this region will create a read-
-only copy of at least the accessed pages in that processor’s memory.
-Additionally, if <a class="reference internal" href="#cuda.bindings.driver.cuMemPrefetchAsync" title="cuda.bindings.driver.cuMemPrefetchAsync"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemPrefetchAsync</span></code></a> is called on this
-region, it will create a read-only copy of the data on the
+read accesses from any processor to this region will create a
+read-only copy of at least the accessed pages in that processor’s
+memory. Additionally, if <a class="reference internal" href="#cuda.bindings.driver.cuMemPrefetchAsync" title="cuda.bindings.driver.cuMemPrefetchAsync"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemPrefetchAsync</span></code></a> is called on
+this region, it will create a read-only copy of the data on the
 destination processor. If the target location for
 <a class="reference internal" href="#cuda.bindings.driver.cuMemPrefetchAsync" title="cuda.bindings.driver.cuMemPrefetchAsync"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemPrefetchAsync</span></code></a> is a host NUMA node and a read-only
 copy already exists on another host NUMA node, that copy will be
@@ -28056,8 +28003,8 @@ set, then read-duplication will not occur until all such contexts are
 destroyed. If the memory region refers to valid system-allocated
 pageable memory, then the accessing device must have a non-zero value
 for the device attribute
-<a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS</span></code></a> for a read-
-only copy to be created on that device. Note however that if the
+<a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS</span></code></a> for a
+read-only copy to be created on that device. Note however that if the
 accessing device also has a non-zero value for the device attribute
 <a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES</span></code></a>,
 then setting this advice will not create a read-only copy when that
@@ -28115,8 +28062,8 @@ created on that procesor as outlined in description for the advice
 <a class="reference internal" href="#cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_SET_READ_MOSTLY" title="cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_SET_READ_MOSTLY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEM_ADVISE_SET_READ_MOSTLY</span></code></a>. If the memory region
 refers to valid system-allocated pageable memory, and
 <a class="reference internal" href="#cuda.bindings.driver.CUmemLocation.type" title="cuda.bindings.driver.CUmemLocation.type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">type</span></code></a> is CU_MEM_LOCATION_TYPE_DEVICE then
-<code class="xref py py-obj docutils literal notranslate"><span class="pre">id</span></code> must be a valid device that has a non-
-zero alue for the device attribute
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">id</span></code> must be a valid device that has a
+non-zero alue for the device attribute
 <a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS</span></code></a>.</p></li>
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_UNSET_PREFERRED_LOCATION" title="cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_UNSET_PREFERRED_LOCATION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEM_ADVISE_UNSET_PREFERRED_LOCATION</span></code></a>: Undoes the effect
 of <a class="reference internal" href="#cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_SET_PREFERRED_LOCATION" title="cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_SET_PREFERRED_LOCATION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEM_ADVISE_SET_PREFERRED_LOCATION</span></code></a> and changes the
@@ -28156,9 +28103,9 @@ advice will override the policies of this advice. Additionally, if
 the preferred location of this memory region or any subset of it is
 also <cite>location</cite>, then the policies associated with
 <a class="reference internal" href="#cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_SET_PREFERRED_LOCATION" title="cuda.bindings.driver.CUmem_advise.CU_MEM_ADVISE_SET_PREFERRED_LOCATION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEM_ADVISE_SET_PREFERRED_LOCATION</span></code></a> will override the
-policies of this advice. If the memory region refers to valid system-
-allocated pageable memory, and <a class="reference internal" href="#cuda.bindings.driver.CUmemLocation.type" title="cuda.bindings.driver.CUmemLocation.type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">type</span></code></a> is
-<a class="reference internal" href="#cuda.bindings.driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE" title="cuda.bindings.driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEM_LOCATION_TYPE_DEVICE</span></code></a> then device in
+policies of this advice. If the memory region refers to valid
+system-allocated pageable memory, and <a class="reference internal" href="#cuda.bindings.driver.CUmemLocation.type" title="cuda.bindings.driver.CUmemLocation.type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">type</span></code></a>
+is <a class="reference internal" href="#cuda.bindings.driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE" title="cuda.bindings.driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_MEM_LOCATION_TYPE_DEVICE</span></code></a> then device in
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">id</span></code> must have a non-zero value for the
 device attribute
 <a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS</span></code></a>. Additionally,
@@ -29601,8 +29548,8 @@ The driver-owned array may also be passed directly to APIs that
 operate on the graph (not the stream) without copying.</p></li>
 <li><p><strong>edgeData_out</strong> (list[<a class="reference internal" href="#cuda.bindings.driver.CUgraphEdgeData" title="cuda.bindings.driver.CUgraphEdgeData"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUgraphEdgeData</span></code></a>]) – Optional location to store a pointer to an array of graph edge
 data. This array parallels <cite>dependencies_out</cite>; the next node to be
-added has an edge to <cite>dependencies_out`[i] with annotation
-`edgeData_out`[i] for each `i</cite>. The array pointer is valid until
+added has an edge to <cite>dependencies_out</cite>[i] with annotation
+<cite>edgeData_out</cite>[i] for each <cite>i</cite>. The array pointer is valid until
 the next API call which operates on the stream or until the capture
 is terminated.</p></li>
 <li><p><strong>numDependencies_out</strong> (<em>int</em>) – Optional location to store the size of the array returned in
@@ -29780,24 +29727,26 @@ specified by <cite>hStream</cite> have completed, or
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuStreamSynchronize">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuStreamSynchronize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hStream</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuStreamSynchronize" title="Link to this definition">#</a></dt>
 <dd><p>Wait until a stream’s tasks are completed.</p>
-<blockquote>
-<div><p>Waits until the device has completed all operations in the stream
+<p>Waits until the device has completed all operations in the stream
 specified by <cite>hStream</cite>. If the context was created with the
 <a class="reference internal" href="#cuda.bindings.driver.CUctx_flags.CU_CTX_SCHED_BLOCKING_SYNC" title="cuda.bindings.driver.CUctx_flags.CU_CTX_SCHED_BLOCKING_SYNC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_CTX_SCHED_BLOCKING_SYNC</span></code></a> flag, the CPU thread will block
 until the stream is finished with all of its tasks.</p>
-</div></blockquote>
-<p>ote_null_stream</p>
-<blockquote>
-<div><dl>
-<dt>hStream<span class="classifier"><a class="reference internal" href="#cuda.bindings.driver.CUstream" title="cuda.bindings.driver.CUstream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUstream</span></code></a> or <a class="reference internal" href="runtime.html#cuda.bindings.runtime.cudaStream_t" title="cuda.bindings.runtime.cudaStream_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaStream_t</span></code></a></span></dt><dd><p>Stream to wait for</p>
+<p>note_null_stream</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>hStream</strong> (<a class="reference internal" href="#cuda.bindings.driver.CUstream" title="cuda.bindings.driver.CUstream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUstream</span></code></a> or <a class="reference internal" href="runtime.html#cuda.bindings.runtime.cudaStream_t" title="cuda.bindings.runtime.cudaStream_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaStream_t</span></code></a>) – Stream to wait for</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_DEINITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_INITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_CONTEXT" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_CONTEXT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_CONTEXT</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_HANDLE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_HANDLE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_HANDLE</span></code></a></p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#cuda.bindings.driver.CUresult" title="cuda.bindings.driver.CUresult">CUresult</a></p>
 </dd>
 </dl>
-<dl class="simple">
-<dt>CUresult</dt><dd><p><a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_DEINITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_DEINITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED" title="cuda.bindings.driver.CUresult.CUDA_ERROR_NOT_INITIALIZED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_NOT_INITIALIZED</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_CONTEXT" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_CONTEXT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_CONTEXT</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_HANDLE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_HANDLE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_HANDLE</span></code></a></p>
-</dd>
-</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
 <p><a class="reference internal" href="#cuda.bindings.driver.cuStreamCreate" title="cuda.bindings.driver.cuStreamCreate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuStreamCreate</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.cuStreamDestroy" title="cuda.bindings.driver.cuStreamDestroy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuStreamDestroy</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.cuStreamWaitEvent" title="cuda.bindings.driver.cuStreamWaitEvent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuStreamWaitEvent</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.cuStreamQuery" title="cuda.bindings.driver.cuStreamQuery"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuStreamQuery</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.cuStreamAddCallback" title="cuda.bindings.driver.cuStreamAddCallback"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuStreamAddCallback</span></code></a>, <a class="reference internal" href="runtime.html#cuda.bindings.runtime.cudaStreamSynchronize" title="cuda.bindings.runtime.cudaStreamSynchronize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaStreamSynchronize</span></code></a></p>
-</div></blockquote>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -29917,7 +29866,7 @@ submitted to the stream. It will not affect previously submitted work.</p>
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuEventCreate">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuEventCreate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">Flags</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuEventCreate" title="Link to this definition">#</a></dt>
 <dd><p>Creates an event.</p>
-<p>Creates an event <a href="#id19"><span class="problematic" id="id20">*</span></a>phEvent for the current context with the flags
+<p>Creates an event *phEvent for the current context with the flags
 specified via <cite>Flags</cite>. Valid flags include:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUevent_flags.CU_EVENT_DEFAULT" title="cuda.bindings.driver.CUevent_flags.CU_EVENT_DEFAULT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_EVENT_DEFAULT</span></code></a>: Default event creation flag.</p></li>
@@ -30789,7 +30738,7 @@ completed before the semaphore is destroyed.</p>
 <p>Enqueues a synchronization of the stream on the given memory location.
 Work ordered after the operation will block until the given condition
 on the memory is satisfied. By default, the condition is to wait for
-(int32_t)(<a href="#id21"><span class="problematic" id="id22">*</span></a>addr - value) &gt;= 0, a cyclic greater-or-equal. Other
+(int32_t)(*addr - value) &gt;= 0, a cyclic greater-or-equal. Other
 condition types can be specified via <cite>flags</cite>.</p>
 <p>If the memory was registered via <a class="reference internal" href="#cuda.bindings.driver.cuMemHostRegister" title="cuda.bindings.driver.cuMemHostRegister"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemHostRegister()</span></code></a>, the
 device pointer should be obtained with
@@ -30829,7 +30778,7 @@ with managed memory (<a class="reference internal" href="#cuda.bindings.driver.c
 <p>Enqueues a synchronization of the stream on the given memory location.
 Work ordered after the operation will block until the given condition
 on the memory is satisfied. By default, the condition is to wait for
-(int64_t)(<a href="#id23"><span class="problematic" id="id24">*</span></a>addr - value) &gt;= 0, a cyclic greater-or-equal. Other
+(int64_t)(*addr - value) &gt;= 0, a cyclic greater-or-equal. Other
 condition types can be specified via <cite>flags</cite>.</p>
 <p>If the memory was registered via <a class="reference internal" href="#cuda.bindings.driver.cuMemHostRegister" title="cuda.bindings.driver.cuMemHostRegister"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuMemHostRegister()</span></code></a>, the
 device pointer should be obtained with
@@ -31110,10 +31059,10 @@ read-only attribute will result in an error (CUDA_ERROR_INVALID_VALUE)</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES" title="cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES</span></code></a>: This
 maximum size in bytes of dynamically-allocated shared memory. The
-value should contain the requested maximum size of dynamically-
-allocated shared memory. The sum of this value and the function
-attribute <a class="reference internal" href="#cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES" title="cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES</span></code></a> cannot
-exceed the device attribute
+value should contain the requested maximum size of
+dynamically-allocated shared memory. The sum of this value and the
+function attribute <a class="reference internal" href="#cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES" title="cuda.bindings.driver.CUfunction_attribute.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES</span></code></a>
+cannot exceed the device attribute
 <a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN</span></code></a>.
 The maximal size of requestable dynamic shared memory may differ by
 GPU architecture.</p></li>
@@ -31408,7 +31357,7 @@ available to each thread block.</p>
 <p>Kernel parameters to <cite>f</cite> can be specified in one of two ways:</p>
 <p>1) Kernel parameters can be specified via <cite>kernelParams</cite>. If <cite>f</cite> has N
 parameters, then <cite>kernelParams</cite> needs to be an array of N pointers.
-Each of <a href="#id25"><span class="problematic" id="id26">`</span></a>kernelParams`[0] through <a href="#id27"><span class="problematic" id="id28">`</span></a>kernelParams`[N-1] must point to a
+Each of <cite>kernelParams</cite>[0] through <cite>kernelParams</cite>[N-1] must point to a
 region of memory from which the actual kernel parameter will be copied.
 The number of kernel parameters and their offsets and sizes do not need
 to be specified as that information is retrieved directly from the
@@ -31509,8 +31458,8 @@ thread block.</p></li>
 thread block.</p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">blockDimZ</span></code> is the Z dimension of each
 thread block.</p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sharedMemBytes</span></code> is the dynamic shared-
-memory size per thread block in bytes.</p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sharedMemBytes</span></code> is the dynamic
+shared-memory size per thread block in bytes.</p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">hStream</span></code> is the handle to the stream to
 perform the launch in. The CUDA context associated with this stream
 must match that associated with function f.</p></li>
@@ -31582,10 +31531,10 @@ The event supplied must not be an interprocess or interop event. The
 event must disable timing (i.e. must be created with the
 <a class="reference internal" href="#cuda.bindings.driver.CUevent_flags.CU_EVENT_DISABLE_TIMING" title="cuda.bindings.driver.CUevent_flags.CU_EVENT_DISABLE_TIMING"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_EVENT_DISABLE_TIMING</span></code></a> flag set).</p>
 <p>Setting <a class="reference internal" href="#cuda.bindings.driver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_DEVICE_UPDATABLE_KERNEL_NODE" title="cuda.bindings.driver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_DEVICE_UPDATABLE_KERNEL_NODE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_LAUNCH_ATTRIBUTE_DEVICE_UPDATABLE_KERNEL_NODE</span></code></a> to
-1 on a captured launch causes the resulting kernel node to be device-
-updatable. This attribute is specific to graphs, and passing it to a
-launch in a non-capturing stream results in an error. Passing a value
-other than 0 or 1 is not allowed.</p>
+1 on a captured launch causes the resulting kernel node to be
+device-updatable. This attribute is specific to graphs, and passing it
+to a launch in a non-capturing stream results in an error. Passing a
+value other than 0 or 1 is not allowed.</p>
 <p>On success, a handle will be returned via
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">devNode</span></code>
 which can be passed to the various device-side update functions to
@@ -31710,7 +31659,7 @@ the number of multiprocessors as specified by the device attribute
 <p>The kernel cannot make use of CUDA dynamic parallelism.</p>
 <p>Kernel parameters must be specified via <cite>kernelParams</cite>. If <cite>f</cite> has N
 parameters, then <cite>kernelParams</cite> needs to be an array of N pointers.
-Each of <a href="#id29"><span class="problematic" id="id30">`</span></a>kernelParams`[0] through <a href="#id31"><span class="problematic" id="id32">`</span></a>kernelParams`[N-1] must point to a
+Each of <cite>kernelParams</cite>[0] through <cite>kernelParams</cite>[N-1] must point to a
 region of memory from which the actual kernel parameter will be copied.
 The number of kernel parameters and their offsets and sizes do not need
 to be specified as that information is retrieved directly from the
@@ -31927,11 +31876,11 @@ available to each thread block.</p>
 <p>Kernel parameters to <cite>func</cite> can be specified in one of two ways:</p>
 <p>1) Kernel parameters can be specified via <cite>kernelParams</cite>. If the kernel
 has N parameters, then <cite>kernelParams</cite> needs to be an array of N
-pointers. Each pointer, from <a href="#id33"><span class="problematic" id="id34">`</span></a>kernelParams`[0] to <a href="#id35"><span class="problematic" id="id36">`</span></a>kernelParams`[N-1],
-points to the region of memory from which the actual parameter will be
-copied. The number of kernel parameters and their offsets and sizes do
-not need to be specified as that information is retrieved directly from
-the kernel’s image.</p>
+pointers. Each pointer, from <cite>kernelParams</cite>[0] to
+<cite>kernelParams</cite>[N-1], points to the region of memory from which the
+actual parameter will be copied. The number of kernel parameters and
+their offsets and sizes do not need to be specified as that information
+is retrieved directly from the kernel’s image.</p>
 <p>2) Kernel parameters for non-cooperative kernels can also be packaged
 by the application into a single buffer that is passed in via <cite>extra</cite>.
 This places the burden on the application of knowing each kernel
@@ -33500,8 +33449,8 @@ nodes actually obtained will be returned in <cite>numRootNodes</cite>.</p>
 <dd><p>Returns a graph’s dependency edges.</p>
 <p>Returns a list of <cite>hGraph’s</cite> dependency edges. Edges are returned via
 corresponding indices in <cite>from</cite>, <cite>to</cite> and <cite>edgeData</cite>; that is, the node
-in <cite>to`[i] has a dependency on the node in `from`[i] with data
-`edgeData`[i]. `from</cite> and <cite>to</cite> may both be NULL, in which case this
+in <cite>to</cite>[i] has a dependency on the node in <cite>from</cite>[i] with data
+<cite>edgeData</cite>[i]. <cite>from</cite> and <cite>to</cite> may both be NULL, in which case this
 function only returns the number of edges in <cite>numEdges</cite>. Otherwise,
 <cite>numEdges</cite> entries will be filled in. If <cite>numEdges</cite> is higher than the
 actual number of edges, the remaining entries in <cite>from</cite> and <cite>to</cite> will
@@ -34303,8 +34252,8 @@ instantiated</p></li>
 functionally equivalent to empty nodes until they are reenabled.
 Existing node parameters are not affected by disabling/enabling the
 node.</p>
-<p>The node is identified by the corresponding node <cite>hNode</cite> in the non-
-executable graph, from which the executable graph was instantiated.</p>
+<p>The node is identified by the corresponding node <cite>hNode</cite> in the
+non-executable graph, from which the executable graph was instantiated.</p>
 <p><cite>hNode</cite> must not have been removed from the original graph.</p>
 <p>The modifications only affect future launches of <cite>hGraphExec</cite>. Already
 enqueued or running launches of <cite>hGraphExec</cite> are not affected by this
@@ -34340,8 +34289,8 @@ behavior.</p>
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuGraphNodeGetEnabled</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hGraphExec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hNode</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuGraphNodeGetEnabled" title="Link to this definition">#</a></dt>
 <dd><p>Query whether a node in the given graphExec is enabled.</p>
 <p>Sets isEnabled to 1 if <cite>hNode</cite> is enabled, or 0 if <cite>hNode</cite> is disabled.</p>
-<p>The node is identified by the corresponding node <cite>hNode</cite> in the non-
-executable graph, from which the executable graph was instantiated.</p>
+<p>The node is identified by the corresponding node <cite>hNode</cite> in the
+non-executable graph, from which the executable graph was instantiated.</p>
 <p><cite>hNode</cite> must not have been removed from the original graph.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -35096,8 +35045,8 @@ of the final functional descriptor.</p>
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuGraphExecNodeSetParams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">hGraphExec,</span> <span class="pre">hNode,</span> <span class="pre">CUgraphNodeParams</span> <span class="pre">nodeParams:</span> <span class="pre">Optional[CUgraphNodeParams]</span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuGraphExecNodeSetParams" title="Link to this definition">#</a></dt>
 <dd><p>Update a graph node’s parameters in an instantiated graph.</p>
 <p>Sets the parameters of a node in an executable graph <cite>hGraphExec</cite>. The
-node is identified by the corresponding node <cite>hNode</cite> in the non-
-executable graph from which the executable graph was instantiated.
+node is identified by the corresponding node <cite>hNode</cite> in the
+non-executable graph from which the executable graph was instantiated.
 <cite>hNode</cite> must not have been removed from the original graph.</p>
 <p>The modifications only affect future launches of <cite>hGraphExec</cite>. Already
 enqueued or running launches of <cite>hGraphExec</cite> are not affected by this
@@ -35962,27 +35911,27 @@ need to also be met:</p>
 must be 32 byte aligned.</p></li>
 </ul>
 </li>
-</ul>
-<p><cite>globalDim</cite> array, which specifies tensor size of each of the
+<li><p><cite>globalDim</cite> array, which specifies tensor size of each of the
 <cite>tensorRank</cite> dimensions, must be non-zero and less than or equal to
 2^32. Additionally, the following requirements need to be met for the
 packed data types:</p>
-<ul class="simple">
+<ul>
 <li><p>When <cite>tensorDataType</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code></a> or
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0] must
-be a multiple of 128.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0]
+must be a multiple of 128.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code></a>, <a href="#id37"><span class="problematic" id="id38">`</span></a>globalDim`[0] must
-be a multiple of 2.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code></a>, <cite>globalDim</cite>[0]
+must be a multiple of 2.</p></li>
 <li><p>Dimension for the packed data types must reflect the number of
 individual U# values.</p></li>
 </ul>
-<p><cite>globalStrides</cite> array, which specifies tensor stride of each of the
+</li>
+<li><p><cite>globalStrides</cite> array, which specifies tensor stride of each of the
 lower <cite>tensorRank</cite> - 1 dimensions in bytes, must be a multiple of 16
-and less than 2^40. Additionally, the following requirements need to be
-met:</p>
-<ul class="simple">
+and less than 2^40. Additionally, the following requirements need to
+be met:</p>
+<ul>
 <li><p>When <cite>interleave</cite> is <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_32B</span></code></a>, the
 strides must be a multiple of 32.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
@@ -35992,31 +35941,32 @@ be a multiple of 32. Each following dimension specified includes
 previous dimension stride:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
 </ul>
-<p><cite>boxDim</cite> array, which specifies number of elements to be traversed
+</li>
+<li><p><cite>boxDim</cite> array, which specifies number of elements to be traversed
 along each of the <cite>tensorRank</cite> dimensions, must be non-zero and less
-than or equal to 256. Additionally, the following requirements need to
-be met:</p>
-<ul class="simple">
+than or equal to 256. Additionally, the following requirements need
+to be met:</p>
+<ul>
 <li><p>When <cite>interleave</cite> is <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_NONE</span></code></a>, {
-<cite>boxDim`[0] * elementSizeInBytes( `tensorDataType</cite> ) } must be a
+<cite>boxDim</cite>[0] * elementSizeInBytes( <cite>tensorDataType</cite> ) } must be a
 multiple of 16 bytes.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code></a> or
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, boxDim[0] must be
-128.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, boxDim[0] must
+be 128.</p></li>
 </ul>
-<p><cite>elementStrides</cite> array, which specifies the iteration step along each
-of the <cite>tensorRank</cite> dimensions, must be non-zero and less than or equal
-to 8. Note that when <cite>interleave</cite> is
+</li>
+<li><p><cite>elementStrides</cite> array, which specifies the iteration step along each
+of the <cite>tensorRank</cite> dimensions, must be non-zero and less than or
+equal to 8. Note that when <cite>interleave</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_NONE</span></code></a>, the first element of this
 array is ignored since TMA doesn’t support the stride for dimension
 zero. When all elements of <cite>elementStrides</cite> array is one, <cite>boxDim</cite>
 specifies the number of elements to load. However, if the
-<a href="#id39"><span class="problematic" id="id40">`</span></a>elementStrides`[i] is not equal to one, then TMA loads ceil(
-<a href="#id41"><span class="problematic" id="id42">`</span></a>boxDim`[i] / <a href="#id43"><span class="problematic" id="id44">`</span></a>elementStrides`[i]) number of elements along i-th
-dimension. To load N elements along i-th dimension, <a href="#id45"><span class="problematic" id="id46">`</span></a>boxDim`[i] must be
-set to N * <a href="#id47"><span class="problematic" id="id48">`</span></a>elementStrides`[i].</p>
-<ul class="simple">
+<cite>elementStrides</cite>[i] is not equal to one, then TMA loads ceil(
+<cite>boxDim</cite>[i] / <cite>elementStrides</cite>[i]) number of elements along i-th
+dimension. To load N elements along i-th dimension, <cite>boxDim</cite>[i] must
+be set to N * <cite>elementStrides</cite>[i].</p></li>
 <li><p><cite>interleave</cite> specifies the interleaved layout of type
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave" title="cuda.bindings.driver.CUtensorMapInterleave"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUtensorMapInterleave</span></code></a>, which is defined as:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
@@ -36025,9 +35975,9 @@ bytes in memory assuming 2 byte per channel or NC/16HWC16 where C16
 uses 32 bytes. When <cite>interleave</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_NONE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_NONE</span></code></a> and <cite>swizzle</cite> is not
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE" title="cuda.bindings.driver.CUtensorMapSwizzle.CU_TENSOR_MAP_SWIZZLE_NONE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_SWIZZLE_NONE</span></code></a>, the bounding box inner
-dimension (computed as <cite>boxDim`[0] multiplied by element size derived
-from `tensorDataType</cite>) must be less than or equal to the swizzle
-size.</p>
+dimension (computed as <cite>boxDim</cite>[0] multiplied by element size
+derived from <cite>tensorDataType</cite>) must be less than or equal to the
+swizzle size.</p>
 <ul>
 <li><p>CU_TENSOR_MAP_SWIZZLE_32B requires the bounding box inner dimension
 to be &lt;= 32.</p></li>
@@ -36187,7 +36137,7 @@ packed data types:</p>
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0]
 must be a multiple of 128.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code></a>, <a href="#id49"><span class="problematic" id="id50">`</span></a>globalDim`[0]
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code></a>, <cite>globalDim</cite>[0]
 must be a multiple of 2.</p></li>
 <li><p>Dimension for the packed data types must reflect the number of
 individual U# values.</p></li>
@@ -36249,10 +36199,10 @@ equal to 8. Note that when <cite>interleave</cite> is
 array is ignored since TMA doesn’t support the stride for dimension
 zero. When all elements of the <cite>elementStrides</cite> array are one,
 <cite>boxDim</cite> specifies the number of elements to load. However, if
-<cite>elementStrides`[i] is not equal to one for some `i</cite>, then TMA loads
-ceil( <a href="#id51"><span class="problematic" id="id52">`</span></a>boxDim`[i] / <a href="#id53"><span class="problematic" id="id54">`</span></a>elementStrides`[i]) number of elements along
-i-th dimension. To load N elements along i-th dimension, <a href="#id55"><span class="problematic" id="id56">`</span></a>boxDim`[i]
-must be set to N * <a href="#id57"><span class="problematic" id="id58">`</span></a>elementStrides`[i].</p></li>
+<cite>elementStrides</cite>[i] is not equal to one for some <cite>i</cite>, then TMA loads
+ceil( <cite>boxDim</cite>[i] / <cite>elementStrides</cite>[i]) number of elements along
+i-th dimension. To load N elements along i-th dimension, <cite>boxDim</cite>[i]
+must be set to N * <cite>elementStrides</cite>[i].</p></li>
 <li><p><cite>interleave</cite> specifies the interleaved layout of type
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave" title="cuda.bindings.driver.CUtensorMapInterleave"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUtensorMapInterleave</span></code></a>, which is defined as:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
@@ -36396,27 +36346,27 @@ need to also be met:</p>
 must be 32 byte aligned.</p></li>
 </ul>
 </li>
-</ul>
-<p><cite>globalDim</cite> array, which specifies tensor size of each of the
+<li><p><cite>globalDim</cite> array, which specifies tensor size of each of the
 <cite>tensorRank</cite> dimensions, must be non-zero and less than or equal to
 2^32. Additionally, the following requirements need to be met for the
 packed data types:</p>
-<ul class="simple">
+<ul>
 <li><p>When <cite>tensorDataType</cite> is
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B</span></code></a> or
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0] must
-be a multiple of 128.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B</span></code></a>, globalDim[0]
+must be a multiple of 128.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code></a>, <a href="#id59"><span class="problematic" id="id60">`</span></a>globalDim`[0] must
-be a multiple of 2.</p></li>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B" title="cuda.bindings.driver.CUtensorMapDataType.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B</span></code></a>, <cite>globalDim</cite>[0]
+must be a multiple of 2.</p></li>
 <li><p>Dimension for the packed data types must reflect the number of
 individual U# values.</p></li>
 </ul>
-<p><cite>globalStrides</cite> array, which specifies tensor stride of each of the
+</li>
+<li><p><cite>globalStrides</cite> array, which specifies tensor stride of each of the
 lower <cite>tensorRank</cite> - 1 dimensions in bytes, must be a multiple of 16
-and less than 2^40. Additionally, the following requirements need to be
-met:</p>
-<ul class="simple">
+and less than 2^40. Additionally, the following requirements need to
+be met:</p>
+<ul>
 <li><p>When <cite>interleave</cite> is <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B" title="cuda.bindings.driver.CUtensorMapInterleave.CU_TENSOR_MAP_INTERLEAVE_32B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_INTERLEAVE_32B</span></code></a>, the
 strides must be a multiple of 32.</p></li>
 <li><p>When <cite>tensorDataType</cite> is
@@ -36426,10 +36376,10 @@ be a multiple of 32. Each following dimension specified includes
 previous dimension stride:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
 </ul>
-<p><cite>pixelBoxLowerCornerWidth</cite> specifies the coordinate offset W of the
-bounding box from left corner. The offset must be within range [-32768,
-32767].</p>
-<ul class="simple">
+</li>
+<li><p><cite>pixelBoxLowerCornerWidth</cite> specifies the coordinate offset W of the
+bounding box from left corner. The offset must be within range
+[-32768, 32767].</p></li>
 <li><p><cite>pixelBoxUpperCornerWidth</cite> specifies the coordinate offset W of the
 bounding box from right corner. The offset must be within range
 [-32768, 32767].</p></li>
@@ -36455,10 +36405,10 @@ equal to 8. Note that when <cite>interleave</cite> is
 array is ignored since TMA doesn’t support the stride for dimension
 zero. When all elements of the <cite>elementStrides</cite> array are one,
 <cite>boxDim</cite> specifies the number of elements to load. However, if
-<cite>elementStrides`[i] is not equal to one for some `i</cite>, then TMA loads
-ceil( <a href="#id61"><span class="problematic" id="id62">`</span></a>boxDim`[i] / <a href="#id63"><span class="problematic" id="id64">`</span></a>elementStrides`[i]) number of elements along
-i-th dimension. To load N elements along i-th dimension, <a href="#id65"><span class="problematic" id="id66">`</span></a>boxDim`[i]
-must be set to N * <a href="#id67"><span class="problematic" id="id68">`</span></a>elementStrides`[i].</p></li>
+<cite>elementStrides</cite>[i] is not equal to one for some <cite>i</cite>, then TMA loads
+ceil( <cite>boxDim</cite>[i] / <cite>elementStrides</cite>[i]) number of elements along
+i-th dimension. To load N elements along i-th dimension, <cite>boxDim</cite>[i]
+must be set to N * <cite>elementStrides</cite>[i].</p></li>
 <li><p><cite>interleave</cite> specifies the interleaved layout of type
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapInterleave" title="cuda.bindings.driver.CUtensorMapInterleave"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUtensorMapInterleave</span></code></a>, which is defined as:</p></li>
 <li><p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p></li>
@@ -36628,10 +36578,10 @@ operations.</p>
 after the call, which is always
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_SMALL" title="cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_SMALL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_ALLOC_CLASS_SMALL</span></code></a> or
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_LARGE" title="cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_LARGE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_ALLOC_CLASS_LARGE</span></code></a> (never
-<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_AUTO" title="cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_AUTO"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_ALLOC_CLASS_AUTO</span></code></a>). If <cite>outAllocClass</cite> is non-
-NULL, it is initialized to <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_SMALL" title="cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_SMALL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_ALLOC_CLASS_SMALL</span></code></a>
-before validation. On failure, <cite>tensorMap</cite> is not modified and
-<cite>outAllocClass</cite> remains SMALL.</p>
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_AUTO" title="cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_AUTO"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_ALLOC_CLASS_AUTO</span></code></a>). If <cite>outAllocClass</cite> is
+non-NULL, it is initialized to
+<a class="reference internal" href="#cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_SMALL" title="cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_SMALL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_ALLOC_CLASS_SMALL</span></code></a> before validation. On
+failure, <cite>tensorMap</cite> is not modified and <cite>outAllocClass</cite> remains SMALL.</p>
 <p>On architectures where allocation-class selection has no effect, all
 three requests succeed without changing <cite>tensorMap</cite> and report
 <a class="reference internal" href="#cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_SMALL" title="cuda.bindings.driver.CUtensorMapAllocClass.CU_TENSOR_MAP_ALLOC_CLASS_SMALL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_TENSOR_MAP_ALLOC_CLASS_SMALL</span></code></a>.</p>
@@ -37585,8 +37535,8 @@ still be logged.</p></li>
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuCoredumpSetAttribute">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuCoredumpSetAttribute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">attrib</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cuda.bindings.driver.CUcoredumpSettings" title="cuda.bindings.driver.CUcoredumpSettings"><span class="pre">CUcoredumpSettings</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuCoredumpSetAttribute" title="Link to this definition">#</a></dt>
 <dd><p>Allows caller to set a coredump attribute value for the current context.</p>
-<p>This function should be considered an alternate interface to the CUDA-
-GDB environment variables defined in this document:
+<p>This function should be considered an alternate interface to the
+CUDA-GDB environment variables defined in this document:
 <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-gdb/index.html#gpu-coredump">https://docs.nvidia.com/cuda/cuda-gdb/index.html#gpu-coredump</a></p>
 <p>An important design decision to note is that any coredump environment
 variable values set before CUDA initializes will take permanent
@@ -37705,8 +37655,8 @@ still be logged.</p></li>
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuCoredumpSetAttributeGlobal">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuCoredumpSetAttributeGlobal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">attrib</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cuda.bindings.driver.CUcoredumpSettings" title="cuda.bindings.driver.CUcoredumpSettings"><span class="pre">CUcoredumpSettings</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuCoredumpSetAttributeGlobal" title="Link to this definition">#</a></dt>
 <dd><p>Allows caller to set a coredump attribute value globally.</p>
-<p>This function should be considered an alternate interface to the CUDA-
-GDB environment variables defined in this document:
+<p>This function should be considered an alternate interface to the
+CUDA-GDB environment variables defined in this document:
 <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-gdb/index.html#gpu-coredump">https://docs.nvidia.com/cuda/cuda-gdb/index.html#gpu-coredump</a></p>
 <p>An important design decision to note is that any coredump environment
 variable values set before CUDA initializes will take permanent
@@ -38329,7 +38279,7 @@ domains.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cuda.bindings.driver.CUdevSmResourceGroup_flags">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">CUdevSmResourceGroup_flags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.CUdevSmResourceGroup_flags" title="Link to this definition">#</a></dt>
-<dd><p>Flags for a <a class="reference internal" href="#id69" title="cuda.bindings.driver.CUdevSmResource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUdevSmResource</span></code></a> group</p>
+<dd><p>Flags for a <a class="reference internal" href="#cuda.bindings.driver.CUdevSmResource" title="cuda.bindings.driver.CUdevSmResource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUdevSmResource</span></code></a> group</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cuda.bindings.driver.CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_DEFAULT">
 <span class="sig-name descname"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_DEFAULT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_DEFAULT:</span> <span class="pre">0&gt;</span></em><a class="headerlink" href="#cuda.bindings.driver.CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_DEFAULT" title="Link to this definition">#</a></dt>
@@ -38423,121 +38373,6 @@ domains.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cuda.bindings.driver.CUdevResourceDesc.getPtr">
 <span class="sig-name descname"><span class="pre">getPtr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.CUdevResourceDesc.getPtr" title="Link to this definition">#</a></dt>
-<dd><p>Get memory address of class instance</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="id69">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">CUdevSmResource</span></span><a class="headerlink" href="#id69" title="Link to this definition">#</a></dt>
-<dd><dl class="py attribute">
-<dt class="sig sig-object py" id="id70">
-<span class="sig-name descname"><span class="pre">smCount</span></span><a class="headerlink" href="#id70" title="Link to this definition">#</a></dt>
-<dd><p>The amount of streaming multiprocessors available in this resource.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>unsigned int</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="simple">
-<dt>minSmPartitionSize<span class="classifier">unsigned int</span></dt><dd><p>The minimum number of streaming multiprocessors required to
-partition this resource.</p>
-</dd>
-<dt>smCoscheduledAlignment<span class="classifier">unsigned int</span></dt><dd><p>The number of streaming multiprocessors in this resource that are
-guaranteed to be co-scheduled on the same GPU processing cluster.
-smCount will be a multiple of this value, unless the backfill flag
-is set.</p>
-</dd>
-<dt>flags<span class="classifier">unsigned int</span></dt><dd><p>The flags set on this SM resource. For possible values see
-CUdevSmResourceGroup_flags.</p>
-</dd>
-<dt>localityDomainId<span class="classifier">unsigned int</span></dt><dd><p>Locality domain that the SM must be located on. Only valid if
-CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID is set in flags. If the
-backfill flag is set, SMs may be assigned from other locality
-domains.</p>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="id71">
-<span class="sig-name descname"><span class="pre">getPtr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#id71" title="Link to this definition">#</a></dt>
-<dd><p>Get memory address of class instance</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="id72">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">CUdevWorkqueueConfigResource</span></span><a class="headerlink" href="#id72" title="Link to this definition">#</a></dt>
-<dd><dl class="py attribute">
-<dt class="sig sig-object py" id="id73">
-<span class="sig-name descname"><span class="pre">device</span></span><a class="headerlink" href="#id73" title="Link to this definition">#</a></dt>
-<dd><p>The device on which the workqueue resources are available</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#cuda.bindings.driver.CUdevice" title="cuda.bindings.driver.CUdevice">CUdevice</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="simple">
-<dt>wqConcurrencyLimit<span class="classifier">unsigned int</span></dt><dd><p>The expected maximum number of concurrent stream-ordered workloads</p>
-</dd>
-<dt>sharingScope<span class="classifier">CUdevWorkqueueConfigScope</span></dt><dd><p>The sharing scope for the workqueue resources</p>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="id74">
-<span class="sig-name descname"><span class="pre">getPtr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#id74" title="Link to this definition">#</a></dt>
-<dd><p>Get memory address of class instance</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="id75">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">CUdevWorkqueueResource</span></span><a class="headerlink" href="#id75" title="Link to this definition">#</a></dt>
-<dd><dl class="py method">
-<dt class="sig sig-object py" id="id76">
-<span class="sig-name descname"><span class="pre">getPtr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#id76" title="Link to this definition">#</a></dt>
-<dd><p>Get memory address of class instance</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="id77">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></span><a class="headerlink" href="#id77" title="Link to this definition">#</a></dt>
-<dd><dl class="py attribute">
-<dt class="sig sig-object py" id="id78">
-<span class="sig-name descname"><span class="pre">smCount</span></span><a class="headerlink" href="#id78" title="Link to this definition">#</a></dt>
-<dd><p>The amount of SMs available in this resource.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>unsigned int</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="simple">
-<dt>coscheduledSmCount<span class="classifier">unsigned int</span></dt><dd><p>The amount of co-scheduled SMs grouped together for locality
-purposes.</p>
-</dd>
-<dt>preferredCoscheduledSmCount<span class="classifier">unsigned int</span></dt><dd><p>When possible, combine co-scheduled groups together into larger
-groups of this size.</p>
-</dd>
-<dt>flags<span class="classifier">unsigned int</span></dt><dd><p>The flags set on this SM resource group. For possible values see
-CUdevSmResourceGroup_flags.</p>
-</dd>
-<dt>localityDomainId<span class="classifier">unsigned int</span></dt><dd><p>Locality domain that the SM must be located on. Only valid if
-CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID is set in flags</p>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="id79">
-<span class="sig-name descname"><span class="pre">getPtr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#id79" title="Link to this definition">#</a></dt>
 <dd><p>Get memory address of class instance</p>
 </dd></dl>
 
@@ -38862,10 +38697,10 @@ that specifies the <cite>result</cite> has SMs that are co-scheduled together.
 This co-scheduling can be specified via the <cite>coscheduledSmCount</cite> field
 of the <cite>groupParams</cite> structure, while the <cite>smCount</cite> will specify how
 many SMs are required in total for that result. The remainder is always
-“unstructured”, it does not have any set guarantees with respect to co-
-scheduling and those properties will need to either be queried via the
-occupancy set of APIs or further split into structured groups by this
-API.</p>
+“unstructured”, it does not have any set guarantees with respect to
+co-scheduling and those properties will need to either be queried via
+the occupancy set of APIs or further split into structured groups by
+this API.</p>
 <p>The API has a discovery mode for use cases where it is difficult to
 know ahead of time what the SM count should be. Discovery happens when
 the <cite>smCount</cite> field of a given <cite>groupParams</cite> array entry is set to 0 -
@@ -38892,7 +38727,7 @@ context, or device.</p></li>
 <li><p>The <cite>remainder</cite> group may be NULL.</p></li>
 <li><p>There are no API <cite>flags</cite> at this time, so the value passed in should
 be 0.</p></li>
-<li><p>A <a class="reference internal" href="#id77" title="cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></code></a> array of size
+<li><p>A <a class="reference internal" href="#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS" title="cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></code></a> array of size
 <cite>nbGroups</cite>. Each entry must be zero-initialized.</p>
 <ul>
 <li><p><cite>smCount:</cite> must be either 0 or in the range of [2,inputSmCount]
@@ -38915,36 +38750,34 @@ Cluster occupancy will be derived from the resulting SM topology.</p></li>
 <cite>coscheduledSmCount</cite> groups into larger groups, in order to make
 use of <cite>preferredClusterDimensions</cite> on Compute Architecture 10.0+.
 The default value is set to <cite>coscheduledSmCount</cite>.</p></li>
-<li><p><cite>flags:</cite></p></li>
+<li><p><cite>flags:</cite></p>
+<ul>
+<li><p><cite>CU_DEV_SM_RESOURCE_GROUP_BACKFILL:</cite> Treats constraints as a
+hint, ignoring them if necessary to reach the requested
+<cite>smCount</cite>. Lets <cite>smCount</cite> be a non-multiple of
+<cite>coscheduledSmCount</cite>, filling the difference between SM count and
+already assigned co-scheduled groupings with other SMs. This lets
+any resulting group behave similar to the <cite>remainder</cite> group for
+example. When used with
+<cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID</cite>, backfill fills up
+to the requested <cite>smCount</cite> using the target locality domain
+first, then SMs not attributed to any locality domain, then SMs
+from other locality domains. If no SMs can be found in the
+requested locality domain,
+CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION is returned. When used
+with <cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS</cite>,
+backfill follows the same behavior after first consuming all SMs
+from the target locality domain.</p></li>
+<li><p><cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID:</cite> Specifies that the
+SM partition should be localized to the specified
+<cite>localityDomainId</cite>.</p></li>
+<li><p><cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS:</cite>
+Modifier to
+<a class="reference internal" href="#cuda.bindings.driver.CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID" title="cuda.bindings.driver.CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID</span></code></a> which
+allows selection of SMs in the locality domain exceeding the
+<a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT</span></code></a>.</p></li>
 </ul>
 </li>
-<li><p><cite>CU_DEV_SM_RESOURCE_GROUP_BACKFILL:</cite> Treats constraints as a hint,</p></li>
-</ul>
-<p>ignoring them if necessary to reach the requested <cite>smCount</cite>. Lets
-<cite>smCount</cite> be a non-multiple of <cite>coscheduledSmCount</cite>, filling the
-difference between SM count and already assigned co-scheduled groupings
-with other SMs. This lets any resulting group behave similar to the
-<cite>remainder</cite> group for example. When used with
-<cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID</cite>, backfill fills up to the
-requested <cite>smCount</cite> using the target locality domain first, then SMs
-not attributed to any locality domain, then SMs from other locality
-domains. If no SMs can be found in the requested locality domain,
-CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION is returned. When used with
-<cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS</cite>, backfill
-follows the same behavior after first consuming all SMs from the target
-locality domain.</p>
-<ul class="simple">
-<li><p><cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID:</cite> Specifies that the SM</p></li>
-</ul>
-<p>partition should be localized to the specified <cite>localityDomainId</cite>.</p>
-<ul class="simple">
-<li><p><cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS:</cite> Modifier</p></li>
-</ul>
-<p>to <a class="reference internal" href="#cuda.bindings.driver.CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID" title="cuda.bindings.driver.CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID</span></code></a> which allows
-selection of SMs in the locality domain exceeding the
-<a class="reference internal" href="#cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT" title="cuda.bindings.driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT</span></code></a>.</p>
-<blockquote>
-<div><ul class="simple">
 <li><p><cite>localityDomainId:</cite> Specifies the locality domain that the
 partitioned SMs must be located on. Only valid when
 <cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID</cite> is set in flags. The
@@ -38952,7 +38785,8 @@ special value <cite>CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY</cite>
 specifies that the partitioned SMs must be selected from the union
 of all available locality domains in the input SM resource.</p></li>
 </ul>
-</div></blockquote>
+</li>
+</ul>
 <p>Example params and their effect:</p>
 <p>A groupParams array element is defined in the following order:</p>
 <p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p>
@@ -38982,7 +38816,7 @@ call wherever possible.</p>
 <cite>CU_DEV_RESOURCE_TYPE_SM</cite> resource.</p></li>
 <li><p><strong>flags</strong> (<em>unsigned int</em>) – Flags specifying how the API should behave. The value should be 0
 for now.</p></li>
-<li><p><strong>groupParams</strong> (list[<a class="reference internal" href="#id77" title="cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></code></a>]) – Description of how the SMs should be split and assigned to the
+<li><p><strong>groupParams</strong> (list[<a class="reference internal" href="#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS" title="cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></code></a>]) – Description of how the SMs should be split and assigned to the
 corresponding result entry.</p></li>
 </ul>
 </dd>
@@ -39418,45 +39252,41 @@ read. NULL value dumps all logs.</p></li>
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuLogsDumpToMemory">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuLogsDumpToMemory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">CUlogIterator</span> <span class="pre">iterator:</span> <span class="pre">Optional[CUlogIterator],</span> <span class="pre">char</span> <span class="pre">*buffer,</span> <span class="pre">size_t</span> <span class="pre">size,</span> <span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">flags</span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuLogsDumpToMemory" title="Link to this definition">#</a></dt>
 <dd><p>Dump accumulated driver logs into a buffer.</p>
-<blockquote>
-<div><p>Logs generated by the driver are stored in an internal buffer and can
+<p>Logs generated by the driver are stored in an internal buffer and can
 be copied out using this API. This API dumps driver logs from
 <cite>iterator</cite> into <cite>buffer</cite> up to the size specified in <cite>*size</cite>. The
 driver will always null terminate the buffer but there will not be a
-null character between log entries, only a newline</p>
-</div></blockquote>
-<dl>
-<dt>. The driver will</dt><dd><p>then return the actual number of bytes written in <cite>*size</cite>, excluding
-the null terminator. If there are no messages to dump, <cite>*size</cite> will be
-set to 0 and the function will return <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>. If the
-provided <cite>buffer</cite> is not large enough to hold any messages, <cite>*size</cite>
-will be set to 0 and the function will return
-<a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a>.</p>
-<dl>
-<dt>iterator<span class="classifier"><a class="reference internal" href="#cuda.bindings.driver.CUlogIterator" title="cuda.bindings.driver.CUlogIterator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUlogIterator</span></code></a></span></dt><dd><p>Optional auto-advancing iterator specifying the starting log to
-read. NULL value dumps all logs.</p>
+null character between log entries, only a newline <code class="docutils literal notranslate"><span class="pre">\n</span></code>. The driver
+will then return the actual number of bytes written in <cite>*size</cite>,
+excluding the null terminator. If there are no messages to dump,
+<cite>*size</cite> will be set to 0 and the function will return
+<a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>. If the provided <cite>buffer</cite> is not large enough
+to hold any messages, <cite>*size</cite> will be set to 0 and the function will
+return <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iterator</strong> (<a class="reference internal" href="#cuda.bindings.driver.CUlogIterator" title="cuda.bindings.driver.CUlogIterator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUlogIterator</span></code></a>) – Optional auto-advancing iterator specifying the starting log to
+read. NULL value dumps all logs.</p></li>
+<li><p><strong>buffer</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><em>bytes</em></a>) – Pointer to dump logs</p></li>
+<li><p><strong>size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – See description</p></li>
+<li><p><strong>flags</strong> (<em>unsigned int</em>) – Reserved for future use, must be 0</p></li>
+</ul>
 </dd>
-<dt>buffer<span class="classifier">bytes</span></dt><dd><p>Pointer to dump logs</p>
-</dd>
-<dt>size<span class="classifier">int</span></dt><dd><p>See description</p>
-</dd>
-<dt>flags<span class="classifier">unsigned int</span></dt><dd><p>Reserved for future use, must be 0</p>
-</dd>
-</dl>
-<dl>
-<dt>CUresult</dt><dd><p><a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a></p>
-</dd>
-<dt>iterator<span class="classifier"><a class="reference internal" href="#cuda.bindings.driver.CUlogIterator" title="cuda.bindings.driver.CUlogIterator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUlogIterator</span></code></a></span></dt><dd><p>Optional auto-advancing iterator specifying the starting log to
-read. NULL value dumps all logs.</p>
-</dd>
-<dt>size<span class="classifier">int</span></dt><dd><p>See description</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><em>CUresult</em> – <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_SUCCESS" title="cuda.bindings.driver.CUresult.CUDA_SUCCESS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_SUCCESS</span></code></a>, <a class="reference internal" href="#cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE" title="cuda.bindings.driver.CUresult.CUDA_ERROR_INVALID_VALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUDA_ERROR_INVALID_VALUE</span></code></a></p></li>
+<li><p><strong>iterator</strong> (<a class="reference internal" href="#cuda.bindings.driver.CUlogIterator" title="cuda.bindings.driver.CUlogIterator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUlogIterator</span></code></a>) – Optional auto-advancing iterator specifying the starting log to
+read. NULL value dumps all logs.</p></li>
+<li><p><strong>size</strong> (<em>int</em>) – See description</p></li>
+</ul>
+</p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
 <p><cite>iterator</cite> is auto-advancing. Dumping logs will update the value of <cite>iterator</cite> to receive the next generated log.</p>
 <p>The driver reserves limited memory for storing logs. The maximum size of the buffer is 25600 bytes. The oldest logs may be overwritten and become unrecoverable. An indication will appear in the destination outupt if the logs have been truncated. Call dump after each failed API to mitigate this risk.</p>
 <p>If the provided value in <cite>*size</cite> is not large enough to hold all buffered messages, a message will be added at the head of the buffer indicating this. The driver then computes the number of messages it is able to store in <cite>buffer</cite> and writes it out. The final message in <cite>buffer</cite> will always be the most recent log message as of when the API is called.</p>
-</dd>
-</dl>
 </dd></dl>
 
 </section>
@@ -40095,8 +39925,8 @@ applications.</p>
 <p><strong>View CUDA Toolkit Documentation for a C++ code example</strong></p>
 <p>For <a class="reference internal" href="#cuda.bindings.driver.CUeglFrame" title="cuda.bindings.driver.CUeglFrame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUeglFrame</span></code></a> of type <a class="reference internal" href="#cuda.bindings.driver.CUeglFrameType.CU_EGL_FRAME_TYPE_PITCH" title="cuda.bindings.driver.CUeglFrameType.CU_EGL_FRAME_TYPE_PITCH"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_EGL_FRAME_TYPE_PITCH</span></code></a>,
 the application may present sub-region of a memory allocation. In that
-case, the pitched pointer will specify the start address of the sub-
-region in the allocation and corresponding <a class="reference internal" href="#cuda.bindings.driver.CUeglFrame" title="cuda.bindings.driver.CUeglFrame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUeglFrame</span></code></a>
+case, the pitched pointer will specify the start address of the
+sub-region in the allocation and corresponding <a class="reference internal" href="#cuda.bindings.driver.CUeglFrame" title="cuda.bindings.driver.CUeglFrame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUeglFrame</span></code></a>
 fields will specify the dimensions of the sub-region.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -40194,7 +40024,7 @@ is returned.</p>
 <dt class="sig sig-object py" id="cuda.bindings.driver.cuEventCreateFromEGLSync">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.driver.</span></span><span class="sig-name descname"><span class="pre">cuEventCreateFromEGLSync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eglSync</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">flags</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.driver.cuEventCreateFromEGLSync" title="Link to this definition">#</a></dt>
 <dd><p>Creates an event from EGLSync object.</p>
-<p>Creates an event <a href="#id80"><span class="problematic" id="id81">*</span></a>phEvent from an <code class="xref py py-obj docutils literal notranslate"><span class="pre">EGLSyncKHR</span></code> eglSync with
+<p>Creates an event *phEvent from an <code class="xref py py-obj docutils literal notranslate"><span class="pre">EGLSyncKHR</span></code> eglSync with
 the flags specified via <cite>flags</cite>. Valid flags include:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#cuda.bindings.driver.CUevent_flags.CU_EVENT_DEFAULT" title="cuda.bindings.driver.CUevent_flags.CU_EVENT_DEFAULT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CU_EVENT_DEFAULT</span></code></a>: Default event creation flag.</p></li>
@@ -42700,11 +42530,6 @@ mapping is shown in the table below. <cite>mipLevel</cite> must be 0.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.driver.CUDA_HOST_NODE_PARAMS_v2.getPtr"><code class="docutils literal notranslate"><span class="pre">CUDA_HOST_NODE_PARAMS_v2.getPtr()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id0"><code class="docutils literal notranslate"><span class="pre">CUDA_CONDITIONAL_NODE_PARAMS</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">CUDA_CONDITIONAL_NODE_PARAMS.handle</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">CUDA_CONDITIONAL_NODE_PARAMS.getPtr()</span></code></a></li>
-</ul>
-</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.driver.CUgraphEdgeData"><code class="docutils literal notranslate"><span class="pre">CUgraphEdgeData</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.driver.CUgraphEdgeData.from_port"><code class="docutils literal notranslate"><span class="pre">CUgraphEdgeData.from_port</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.driver.CUgraphEdgeData.getPtr"><code class="docutils literal notranslate"><span class="pre">CUgraphEdgeData.getPtr()</span></code></a></li>
@@ -44099,25 +43924,6 @@ mapping is shown in the table below. <cite>mipLevel</cite> must be 0.</p>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.driver.CUdevResourceDesc"><code class="docutils literal notranslate"><span class="pre">CUdevResourceDesc</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.driver.CUdevResourceDesc.getPtr"><code class="docutils literal notranslate"><span class="pre">CUdevResourceDesc.getPtr()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id69"><code class="docutils literal notranslate"><span class="pre">CUdevSmResource</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id70"><code class="docutils literal notranslate"><span class="pre">CUdevSmResource.smCount</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id71"><code class="docutils literal notranslate"><span class="pre">CUdevSmResource.getPtr()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id72"><code class="docutils literal notranslate"><span class="pre">CUdevWorkqueueConfigResource</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id73"><code class="docutils literal notranslate"><span class="pre">CUdevWorkqueueConfigResource.device</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id74"><code class="docutils literal notranslate"><span class="pre">CUdevWorkqueueConfigResource.getPtr()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id75"><code class="docutils literal notranslate"><span class="pre">CUdevWorkqueueResource</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id76"><code class="docutils literal notranslate"><span class="pre">CUdevWorkqueueResource.getPtr()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id77"><code class="docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id78"><code class="docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS.smCount</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id79"><code class="docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS.getPtr()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.driver.cuGreenCtxCreate"><code class="docutils literal notranslate"><span class="pre">cuGreenCtxCreate()</span></code></a></li>
