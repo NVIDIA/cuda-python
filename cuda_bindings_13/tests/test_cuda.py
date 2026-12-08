@@ -240,6 +240,30 @@ def test_cuda_cuLibraryLoadData_option_length_mismatch():
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuLibraryLoadData_binary_is_preserved_requires_contiguous_code():
+    contiguous = np.frombuffer(_JIT_PTX, dtype=np.uint8).copy()
+    strided = np.zeros(2 * len(contiguous), dtype=np.uint8)
+    strided[::2] = contiguous
+    strided = strided[::2]
+    assert not strided.flags.c_contiguous
+    preserved = [driver.LibraryOption.BINARY_IS_PRESERVED]
+
+    # The library may read the code until it is unloaded, so a temporary copy of it is not allowed.
+    with pytest.raises(ValueError, match="BINARY_IS_PRESERVED"):
+        driver.library_load_data(strided, None, None, preserved, [0])
+
+    # Without the option the library keeps its own copy, so a copy of non-contiguous code is fine,
+    # and so is contiguous code with the option.
+    for code, options in ((strided, None), (contiguous, preserved)):
+        if options is None:
+            values = None
+        else:
+            values = [0]
+        library, _ = driver.library_load_data(code, None, None, options, values)
+        driver.library_unload(library)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_cuda_cuLinkAddData_returns_option_values():
     state = driver.link_create_v2(None, None)
     try:

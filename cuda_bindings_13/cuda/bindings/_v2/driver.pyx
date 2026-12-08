@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=af370b74421c23925ffc6ba3686b68bb55d20ddb5e59d69b729dab2032c6d601
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b0c262dad94f1a275ae7c4a3db95acfa0232c867646396dd1c5257ecdd636f70
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -28734,16 +28734,26 @@ cdef int _acquire_input(obj, Py_buffer* view, const void** ptr) except -1:
     return 1
 
 
-cdef tuple _library_load(bint from_file, const void* data, jit_options, jit_options_values, library_options,
-                         library_option_values):
+cdef tuple _library_load(bint from_file, bint data_copied, const void* data, jit_options, jit_options_values,
+                         library_options, library_option_values):
     """The part of `library_load_data` and `library_load_from_file` that is the same.
 
     ``data`` is the code (for ``from_file`` false) or the NUL-terminated file name (for ``from_file`` true).
+    ``data_copied`` is true if ``data`` points into a temporary copy of the code that is released after the call.
     """
     cdef _OptionArrays jit = _OptionArrays(jit_options, jit_options_values, "jit_options", "jit_options_values")
     cdef _OptionArrays lib = _OptionArrays(
         library_options, library_option_values, "library_options", "library_option_values",
         options_needed_for_values=True)
+    cdef Py_ssize_t i
+    if data_copied and lib._options.get() != NULL:
+        for i in range(<Py_ssize_t>lib._options.get().size()):
+            if lib._options.get()[0][i] == <int>CU_LIBRARY_BINARY_IS_PRESERVED:
+                # The library may read the code until it is unloaded, but the copy is released when this returns
+                raise ValueError(
+                    "The code is not contiguous, so it would be copied, but the library may read it until it is "
+                    "unloaded when BINARY_IS_PRESERVED is given. Pass a contiguous buffer instead."
+                )
     cdef void* jit_options_data = jit.options_data()
     cdef void* jit_values_data = jit.values_data()
     cdef void* lib_options_data = lib.options_data()
@@ -28823,13 +28833,20 @@ cpdef tuple library_load_data(code, jit_options, jit_options_values, library_opt
         option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
         values after the call are returned as the second element of the returned tuple. They are a list of
         integers, or ``None`` if no option values were passed.
+    .. note::
+        ``code`` may be a non-contiguous buffer, which is copied for the call. With ``BINARY_IS_PRESERVED`` the
+        library may read ``code`` until it is unloaded, so then ``code`` must be contiguous (otherwise ``ValueError``
+        is raised), and it must be kept alive until :func:`library_unload`.
     .. seealso:: `cuLibraryLoadData`
     """
     cdef Py_buffer code_view
     cdef const void* code_ptr
     cdef bint acquired = _acquire_input(code, &code_view, &code_ptr)
     try:
-        return _library_load(False, code_ptr, jit_options, jit_options_values, library_options, library_option_values)
+        # A copy of a non-contiguous buffer exports a new object rather than `code`
+        return _library_load(
+            False, acquired and <object>code_view.obj is not code, code_ptr, jit_options, jit_options_values,
+            library_options, library_option_values)
     finally:
         if acquired:
             PyBuffer_Release(&code_view)
@@ -28899,7 +28916,7 @@ cpdef tuple library_load_from_file(file_name, jit_options, jit_options_values, l
         if not isinstance(file_name, bytes):
             raise TypeError("file_name must be bytes or None")
         file_name_ptr = <bytes>file_name
-    return _library_load(True, file_name_ptr, jit_options, jit_options_values, library_options, library_option_values)
+    return _library_load(True, False, file_name_ptr, jit_options, jit_options_values, library_options, library_option_values)
 
 
 cpdef tuple module_load_data_ex(image, options, option_values):
