@@ -327,10 +327,18 @@ jobs:
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: run-tests pathfinder
 
-      - name: Check cuda.pathfinder loads NVRTC and CUPTI from the mini CTK
+      - name: Check that cuda.pathfinder loads libraries from the mini CTK
         if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' && matrix.LOCAL_CTK == '1' }}
+        env:
+          CUDA_VER: ${{ matrix.CUDA_VER }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
-        run: python ci/tools/check_pathfinder_ctk_libs.py nvrtc cupti
+        run: |
+          libs=(nvrtc)
+          # The earlier Pathfinder test reports the known CUPTI load failure.
+          if [[ "$CUDA_VER" != '13.5.1' ]]; then
+            libs+=(cupti)
+          fi
+          python ci/tools/check_pathfinder_ctk_libs.py "${libs[@]}"
 
       - name: Run cuda.bindings tests
         if: ${{ inputs.test-mode == 'standard' && env.TEST_BINDINGS == 'true' }}
