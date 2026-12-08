@@ -445,6 +445,11 @@ struct DeleteIpcPtrBox {
             "cuMemFreeAsync",
             handle_bits(box.resource),
             [&]() noexcept { return DRIVER_CALL(cuMemFreeAsync, box.resource, as_cu(stream.h_stream)); },
+            // MSVC's std::unordered_map allocates in its default constructor, so
+            // constructing the cache here can throw and terminate. It is always
+            // constructed by the import that created this entry, and running out
+            // of memory is fatal either way.
+            // NOLINTNEXTLINE(bugprone-exception-escape)
             [&]() noexcept { ipc_ptr_cache().release(key, &box.resource); }
         );
     }
