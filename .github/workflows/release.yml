@@ -61,6 +61,10 @@ on:
         required: false
         type: string
         default: ""
+      reuse-testpypi:
+        description: "Tagged release recovery: allow duplicate uploads to TestPyPI after matching all wheel digests"
+        type: boolean
+        default: false
 
 concurrency:
   # Keep commit rehearsals out of the tagged-release queue, including invalid
@@ -86,6 +90,7 @@ jobs:
           RELEASE_GIT_TAG: ${{ inputs.git-tag }}
           COMMIT_REF: ${{ inputs.commit-ref }}
           DRY_RUN_DOCS_BRANCH: ${{ inputs.dry-run-docs-branch }}
+          REUSE_TESTPYPI: ${{ inputs.reuse-testpypi }}
         run: |
           if [[ -n "$RELEASE_GIT_TAG" && -n "$COMMIT_REF" ]]; then
             echo "error: git-tag and commit-ref are mutually exclusive" >&2
@@ -105,6 +110,10 @@ jobs:
           fi
           if [[ -n "$DRY_RUN_DOCS_BRANCH" && ! "$DRY_RUN_DOCS_BRANCH" =~ ^gh-pages-[[:alnum:]._/-]+$ ]]; then
             echo "error: dry-run-docs-branch must be a non-production gh-pages-* branch" >&2
+            exit 1
+          fi
+          if [[ "$REUSE_TESTPYPI" == "true" && -z "$RELEASE_GIT_TAG" ]]; then
+            echo "error: reuse-testpypi requires a release git tag" >&2
             exit 1
           fi
 
@@ -483,6 +492,32 @@ jobs:
               --commit-ref "$COMMIT_SHA"
           fi
 
+      - name: Verify existing TestPyPI wheel digests
+        if: ${{ inputs.reuse-testpypi }}
+        env:
+          VERSION: ${{ needs.check-release-notes.outputs.version }}
+        shell: python {0}
+        run: |
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          component = os.environ["RELEASE_COMPONENT"]
+          version = os.environ["VERSION"]
+          url = f"https://test.pypi.org/pypi/{component}/{version}/json"
+          with urlopen(url, timeout=30) as response:
+              published = {file["filename"]: file["digests"]["sha256"] for file in json.load(response)["urls"]}
+
+          staged = {}
+          for wheel in Path("release/wheels").glob("*.whl"):
+              with wheel.open("rb") as stream:
+                  staged[wheel.name] = hashlib.file_digest(stream, "sha256").hexdigest()
+          if not staged or staged != published:
+              raise SystemExit(f"TestPyPI files do not match the staged wheels for {component}=={version}")
+          print(f"Verified {len(staged)} TestPyPI wheel digests for {component}=={version}")
+
       - name: Archive release source
         run: |
           if [[ -n "$COMMIT_SHA" ]]; then
@@ -601,10 +636,14 @@ jobs:
         with:
           packages-dir: release/wheels/
           repository-url: https://test.pypi.org/legacy/
+          skip-existing: ${{ inputs.reuse-testpypi }}
 
   verify-testpypi:
     name: TestPyPI Smoke Check
-    if: ${{ inputs.component != 'cuda-core' && inputs.release-action == 'full-release' }}
+    # Intentional skips upstream must not suppress the check after a successful upload.
+    if: >-
+      ${{ !cancelled() && inputs.component != 'cuda-core' && inputs.release-action == 'full-release' &&
+          needs.check-release-notes.result == 'success' && needs.publish-testpypi.result == 'success' }}
     needs: [check-release-notes, publish-testpypi]
     runs-on: ubuntu-latest
     permissions: {}
@@ -711,7 +750,9 @@ jobs:
 
   verify-pypi:
     name: PyPI Smoke Check
-    if: ${{ inputs.component != 'cuda-core' && inputs.release-action == 'full-release' }}
+    if: >-
+      ${{ !cancelled() && inputs.component != 'cuda-core' && inputs.release-action == 'full-release' &&
+          needs.check-release-notes.result == 'success' && needs.publish-pypi.result == 'success' }}
     needs: [check-release-notes, publish-pypi]
     runs-on: ubuntu-latest
     permissions: {}
@@ -723,7 +764,10 @@ jobs:
 
   populate-paired-release-draft:
     name: Populate the CUDA Python GitHub release draft
-    if: ${{ inputs.component == 'cuda-python' && inputs.release-action == 'full-release' }}
+    if: >-
+      ${{ !cancelled() && inputs.component == 'cuda-python' && inputs.release-action == 'full-release' &&
+          needs.check-release-notes.result == 'success' && needs.doc.result == 'success' &&
+          needs.verify-pypi.result == 'success' && needs.upload-archive.result == 'success' }}
     needs: [check-release-notes, doc, verify-pypi, upload-archive]
     runs-on: ubuntu-latest
     permissions:
@@ -750,7 +794,11 @@ jobs:
 
   finalize-pathfinder:
     name: Publish Pathfinder GitHub release
-    if: ${{ inputs.component == 'cuda-pathfinder' && inputs.release-action == 'full-release' }}
+    if: >-
+      ${{ !cancelled() && inputs.component == 'cuda-pathfinder' && inputs.release-action == 'full-release' &&
+          needs.doc.result == 'success' && needs.check-release-notes.result == 'success' &&
+          needs.ensure-pathfinder-draft.result == 'success' && needs.publish-pypi.result == 'success' &&
+          needs.verify-pypi.result == 'success' && needs.upload-archive.result == 'success' }}
     needs: [doc, check-release-notes, ensure-pathfinder-draft, publish-pypi, verify-pypi, upload-archive]
     runs-on: ubuntu-latest
     permissions:
@@ -786,3 +834,24 @@ jobs:
           docs_url="https://nvidia.github.io/cuda-python/cuda-pathfinder/${VERSION}/"
           echo "$docs_url"
           printf '%s\n' "$docs_url" >> "$GITHUB_STEP_SUMMARY"
+
+  check-full-release:
+    name: Check full release completion
+    if: ${{ !cancelled() && github.repository_owner == 'nvidia' && inputs.release-action == 'full-release' }}
+    needs: [upload-archive, verify-testpypi, publish-pypi, verify-pypi, populate-paired-release-draft, finalize-pathfinder]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require the component's release jobs to succeed
+        env:
+          RELEASE_COMPLETE: >-
+            ${{ needs.upload-archive.result == 'success' && needs.publish-pypi.result == 'success' &&
+                (inputs.component == 'cuda-core' ||
+                 (needs.verify-testpypi.result == 'success' && needs.verify-pypi.result == 'success')) &&
+                (inputs.component != 'cuda-python' || needs.populate-paired-release-draft.result == 'success') &&
+                (inputs.component != 'cuda-pathfinder' || needs.finalize-pathfinder.result == 'success') }}
+        run: |
+          if [[ "$RELEASE_COMPLETE" != "true" ]]; then
+            echo "::error::A required release job did not succeed. Check the publication jobs and smoke checks."
+            exit 1
+          fi
