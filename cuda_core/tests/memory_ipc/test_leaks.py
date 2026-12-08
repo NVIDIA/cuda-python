@@ -13,8 +13,14 @@ except ImportError:
 else:
     HAVE_PSUTIL = True
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses, noop, run_child, warmup_multiprocessing
-from helpers.ipc_leak_children import child_main_bad
+from helpers.child_processes import (
+    child_main_bad,
+    child_timeout_sec,
+    kill_subprocesses,
+    noop,
+    run_child,
+    warmup_multiprocessing,
+)
 
 CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64

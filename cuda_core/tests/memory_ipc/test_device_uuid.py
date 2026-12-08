@@ -18,7 +18,8 @@ import pytest
 from helpers.buffers import fill_device_bytes
 from helpers.child_processes import child_timeout_sec, kill_subprocesses
 from helpers.constants import POOL_SIZE
-from helpers.device_uuid_children import NBYTES, PATTERN, _access_flags, _child_main
+from helpers.ipc_children import NBYTES, PATTERN, device_uuid_child_main
+from helpers.memory import buffer_access_flags
 
 from cuda.core import (
     DeviceMemoryResource,
@@ -52,7 +53,7 @@ def _visible_devices(*devices):
 def _send_to_child(obj, visible):
     """Send ``obj`` to a child that sees only ``visible``, and return the child's report."""
     inbox, outbox = mp.Queue(), mp.Queue()
-    process = mp.Process(target=_child_main, args=(inbox, outbox))
+    process = mp.Process(target=device_uuid_child_main, args=(inbox, outbox))
     with _visible_devices(*visible):
         process.start()
     inbox.put(obj)
@@ -171,8 +172,8 @@ def test_virtual_memory_resource_peers_from_generator(vmm_ipc_device_x2):
     buf = mr.allocate(NBYTES)
     try:
         _fill(dev0, buf)
-        assert _access_flags(first, dev1.device_id) == 3
-        assert _access_flags(buf, dev1.device_id) == 3
+        assert buffer_access_flags(first, dev1.device_id) == 3
+        assert buffer_access_flags(buf, dev1.device_id) == 3
         report = _send_to_child(buf, visible=(dev1, dev0))
         _check_report(report, dev0)
         assert report["peer_uuids"] == [dev1.uuid]

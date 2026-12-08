@@ -124,6 +124,15 @@ def noop(*args):
     """A picklable child target that accepts and discards any arguments."""
 
 
+def child_main_bad():
+    """A picklable child target that fails when passed arguments."""
+
+
+def close_argument(buffer):
+    """A picklable child target that closes the (unpickled) buffer it was given."""
+    buffer.close()
+
+
 @functools.cache
 def warmup_multiprocessing():
     """Start spawn's persistent resource-tracker pipe before counting open FDs.

@@ -12,7 +12,7 @@ from contextlib import ExitStack, closing
 import pytest
 from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import child_timeout_sec, kill_subprocesses, warmup_multiprocessing
-from helpers.vmm_fabric_children import _check_import_error, _child_exchange, _child_stale_queue, _exchange
+from helpers.ipc_children import check_import_error, child_exchange, child_stale_queue, exchange
 
 from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
 from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
@@ -31,7 +31,7 @@ def _resource(device, **options):
 def _round_trip(mode, owner_uuid, payload):
     if mode == "pool":
         with mp.Pool(1) as pool:
-            return pool.apply_async(_exchange, (owner_uuid, payload)).get(timeout=CHILD_TIMEOUT_SEC)
+            return pool.apply_async(exchange, (owner_uuid, payload)).get(timeout=CHILD_TIMEOUT_SEC)
     with ExitStack() as stack:
         receive, send = mp.Pipe(duplex=False)
         stack.enter_context(receive)
@@ -48,7 +48,7 @@ def _round_trip(mode, owner_uuid, payload):
         else:
             child_input = payload
         process = stack.enter_context(
-            closing(mp.Process(target=_child_exchange, args=(owner_uuid, mode, child_input, send)))
+            closing(mp.Process(target=child_exchange, args=(owner_uuid, mode, child_input, send)))
         )
         try:
             process.start()
@@ -201,7 +201,7 @@ def test_garbage(vmm_fabric_device, handle):
         desc = VirtualMemoryFabricBufferDescriptor.from_handles([handle], [buf.size])
         with pytest.raises(CUDAError) as info:
             Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
-        _check_import_error(info.value)
+        check_import_error(info.value)
 
 
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
@@ -212,7 +212,7 @@ def test_stale_descriptor(vmm_fabric_device):
         desc = buf.ipc_descriptor
     with pytest.raises(CUDAError) as info:
         Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
-    _check_import_error(info.value)
+    check_import_error(info.value)
 
 
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
@@ -260,7 +260,7 @@ def test_queued_buffer_does_not_pin(vmm_fabric_device):
         receive, send = mp.Pipe(duplex=False)
         stack.enter_context(receive)
         stack.enter_context(send)
-        process = stack.enter_context(closing(mp.Process(target=_child_stale_queue, args=(queue, ready, send))))
+        process = stack.enter_context(closing(mp.Process(target=child_stale_queue, args=(queue, ready, send))))
         try:
             process.start()
             send.close()

@@ -139,6 +139,14 @@ def pool_access_flags(mr, device):
     return handle_return(driver.cuMemPoolGetAccess(driver.CUmemoryPool(int(mr.handle)), location))
 
 
+def buffer_access_flags(buf, device_id):
+    """The access a device has to ``buf``: 0 for none, 3 for read-write."""
+    location = driver.CUmemLocation()
+    location.type = driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE
+    location.id = device_id
+    return int(handle_return(driver.cuMemGetAccess(location, int(buf.handle))))
+
+
 def skip_if_pinned_memory_unsupported(device):
     try:
         if not device.properties.host_memory_pools_supported:
