@@ -55,6 +55,36 @@ handle could outlive its context, and a lookup for a new green context that
 the driver created at the same address would then return it and drop the
 green context's only owner (#3533).
 
+### Process-wide state
+
+Every registry above that is not owned by a `GraphBox`, and the driver function
+table's fill mutex (`py_driver_fns.cpp`), lives in a function-local static that
+is never destroyed: a registry is allocated with `new` and never deleted, and
+the mutex is built in static storage, because its callers are `noexcept`. A
+namespace-scope global would be destroyed when the process exits, after the
+interpreter has shut down. At that point a thread can still be running native
+code: a daemon thread is not joined, and a thread inside a CUDA call has
+released the GIL. Such a thread, or a handle deleter running late, would lock a
+destroyed mutex or search a destroyed map, which is undefined behavior and can
+crash the process on exit. A registry holds only weak references and a mutex, so
+never destroying it leaks no CUDA resource and only keeps a little host memory
+until the process ends. The pointer stays reachable, so leak checkers do not
+report it. The primary-context cache and the default-stream handles of
+`get_legacy_stream` and `get_per_thread_stream` follow the same rule.
+
+A registry is created on first use, and creating it can fail. A function that
+creates a resource and registers it therefore gets the registry before it
+creates the resource: a failure there leaves nothing to clean up. Otherwise the
+resource's deleter could be the registry's first use, retrying the allocation
+in a destructor, and some resources cannot be fully rolled back (an imported
+IPC pool keeps its driver reference while buffers imported from it are alive).
+
+These statics are process-wide because all of `_cpp/rt/` is compiled into one
+extension, `_rt`. Each loaded `_rt` binary owns one set of registries, and the
+other `cuda.core` extensions reach them through the Cython C API of `_rt`. A
+static in a source compiled into a second extension would be per-module, not
+process-wide.
+
 ### Imports that wait for an in-flight release
 
 IPC imports use `ReleasingHandleRegistry`, a variant whose entry outlives its
