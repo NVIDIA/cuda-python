@@ -129,6 +129,7 @@ class TestObjectSerializationWithMR:
             # that buffers can be handled automatically.
             parent, child = (stack.enter_context(conn) for conn in mp.Pipe())
             process = mp.Process(target=self.child_main, args=(child, mr))
+            children.callback(process.close)
             children.callback(kill_subprocesses, process)
             process.start()
             child.close()

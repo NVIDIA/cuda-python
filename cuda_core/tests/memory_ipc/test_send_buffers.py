@@ -7,7 +7,7 @@ from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import child_timeout_sec, ipc_send_scope, kill_subprocesses, receive_with_timeout
 from helpers.memory import drain_on_exit
 
 from cuda.core import Device
@@ -110,15 +110,19 @@ class TestIpcReexport:
             stream.sync()
 
             # Set up communication.
-            q_bc = mp.Queue()
+            recv_bc, send_bc = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             event_b, event_c = [mp.Event() for _ in range(2)]
 
             # Spawn B and C.
-            proc_b = mp.Process(target=self.process_b_main, args=(buffer, q_bc, event_b))
-            proc_c = mp.Process(target=self.process_c_main, args=(q_bc, event_c))
+            proc_b = mp.Process(target=self.process_b_main, args=(buffer, send_bc, event_b))
+            proc_c = mp.Process(target=self.process_c_main, args=(recv_bc, event_c))
+            children.callback(proc_b.close)
+            children.callback(proc_c.close)
             children.callback(kill_subprocesses, proc_b, proc_c)
             proc_b.start()
             proc_c.start()
+            send_bc.close()
+            recv_bc.close()
 
             # Wait for C to signal completion, then let B finish and join both.
             # Gather all state (event result + joins + survivor kills) before
@@ -136,33 +140,31 @@ class TestIpcReexport:
             # Verify that C’s operations are visible.
             pgen.verify_buffer(buffer, seed=1)
 
-    def process_b_main(self, buffer, q_bc, event_b):
+    def process_b_main(self, buffer, connection, event_b):
         # Process B: receive buffer from A then forward it to C.
         device = Device()
         device.set_current()
         stream = device.default_stream
+        with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc:
+            drain_on_exit(stack, stream)
+            stack.enter_context(buffer)
+            stack.enter_context(connection)
+            send_ipc(connection, buffer)
 
-        # Forward the buffer to C.
-        q_bc.put(buffer)
+            # Keep the exporter alive during the bounded wait for C.
+            event_b.wait(timeout=CHILD_TIMEOUT_SEC)
 
-        # Queue serialization runs in a feeder thread. Keep the buffer open
-        # until C has received it and the parent releases this process.
-        event_b.wait(timeout=CHILD_TIMEOUT_SEC)
-        buffer.close()
-        stream.sync()
-
-    def process_c_main(self, q_bc, event_c):
+    def process_c_main(self, connection, event_c):
         # Process C: receive buffer from B then fill it.
         device = Device()
         device.set_current()
-
-        # Get the buffer and fill it.
-        buffer = q_bc.get(timeout=CHILD_TIMEOUT_SEC)
         stream = device.default_stream
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=1)
-        buffer.close()
-        stream.sync()
+        with contextlib.ExitStack() as stack:
+            drain_on_exit(stack, stream)
+            stack.enter_context(connection)
+            buffer = stack.enter_context(receive_with_timeout(connection))
+            pgen = PatternGen(device, NBYTES, stream=stream)
+            pgen.fill_buffer(buffer, seed=1)
 
         # Signal A that the work is complete.
         event_c.set()

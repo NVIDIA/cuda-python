@@ -66,6 +66,7 @@ class TestIpcMempool:
             # Start the child process.
             recv, send = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             process = mp.Process(target=self.child_main, args=(device, mr, recv))
+            children.callback(process.close)
             children.callback(kill_subprocesses, process)
             process.start()
             recv.close()
@@ -126,6 +127,8 @@ class TestIPCMempoolMultiple:
             # Start the child processes.
             p1 = mp.Process(target=self.child_main, args=(device, mr, 1, recv1))
             p2 = mp.Process(target=self.child_main, args=(device, mr, 2, recv2))
+            children.callback(p1.close)
+            children.callback(p2.close)
             children.callback(kill_subprocesses, p1, p2)
             p1.start()
             p2.start()
@@ -252,6 +255,8 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
             recv2, send2 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             p1 = mp.Process(target=self.child_main, args=(device, token, False, recv1))
             p2 = mp.Process(target=self.child_main, args=(device, token, True, recv2))
+            children.callback(p1.close)
+            children.callback(p2.close)
             children.callback(kill_subprocesses, p1, p2)
             p1.start()
             p2.start()
