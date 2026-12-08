@@ -3,11 +3,16 @@
 # SPDX-License-Identifier: Apache-2.0
 
 name: "CI: Release"
+run-name: >-
+  CI: Release - ${{ startsWith(inputs['git-tag'], format('{0}-v', inputs.component)) && inputs['git-tag']
+  || format('{0} {1}', inputs.component, inputs['git-tag'] || inputs['commit-ref']) }}
+  (${{ inputs['release-action'] }})
 
 # Manually-triggered release workflow. Creates a release draft if one doesn't exist
 # for the given tag, or uses an existing draft, then publishes the selected wheels
 # to TestPyPI followed by PyPI. The dry-run mode validates the release path
 # without publishing to external release surfaces.
+# The metapackage run prepares the shared GitHub release body for manual publication.
 # Pathfinder additionally prepares metadata, verifies both indexes, and publishes its draft.
 #
 # Maintenance note: validate non-trivial changes with dry-run workflow_dispatch
@@ -261,6 +266,7 @@ jobs:
     needs: resolve-bindings-package
     outputs:
       version: ${{ steps.release-notes.outputs.version }}
+      release-body: ${{ steps.release-body.outputs.body }}
     steps:
       - name: Checkout release control plane
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -303,15 +309,38 @@ jobs:
             --repo-root release-source \
             --bindings-package "$BINDINGS_PACKAGE"
 
-      - name: Require Pathfinder version output
-        if: ${{ inputs.component == 'cuda-pathfinder' && inputs.commit-ref == '' }}
+      - name: Render GitHub release body
+        if: ${{ inputs.git-tag != '' && (inputs.component == 'cuda-python' || inputs.component == 'cuda-pathfinder') }}
+        id: release-body
         env:
+          BINDINGS_PACKAGE: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
+          RELEASE_ACTION: ${{ inputs.release-action }}
+          RELEASE_COMPONENT: ${{ inputs.component }}
+          RELEASE_TAG: ${{ inputs.git-tag }}
           VERSION: ${{ steps.release-notes.outputs.version }}
         run: |
-          [[ -n "$VERSION" ]] || {
-            echo "::error::The Pathfinder release-note checker must emit a non-empty version output"
-            exit 1
-          }
+          if [[ "$RELEASE_COMPONENT" == "cuda-pathfinder" ]]; then
+            [[ -n "$VERSION" ]] || { echo "::error::Missing Pathfinder version output"; exit 1; }
+            docs_url="https://nvidia.github.io/cuda-python/cuda-pathfinder/${VERSION%%.post*}/"
+            body=$(cat <<BODY
+          ## cuda-pathfinder
+
+          - [Release notes](${docs_url}release/${VERSION}-notes.html)
+          - [Documentation](${docs_url})
+          - [PyPI](https://pypi.org/project/cuda-pathfinder/${VERSION}/)
+          - [Conda](https://anaconda.org/channels/conda-forge/packages/cuda-pathfinder/files?versions=${VERSION})
+            - \`conda install conda-forge::cuda-pathfinder==${VERSION}\`
+          BODY
+            )
+          else
+            body=$(python -m ci.tools.render_paired_release_body \
+              --git-tag "$RELEASE_TAG" --repo-root release-source --bindings-package "$BINDINGS_PACKAGE")
+          fi
+          if [[ "$RELEASE_ACTION" == "dry-run" ]]; then
+            printf '## GitHub release body preview\n\n%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf 'body<<RELEASE_BODY\n%s\nRELEASE_BODY\n' "$body" >> "$GITHUB_OUTPUT"
+          fi
 
   ensure-pathfinder-draft:
     name: Prepare Pathfinder release draft
@@ -323,11 +352,12 @@ jobs:
     env:
       TAG: ${{ inputs.git-tag }}
       VERSION: ${{ needs.check-release-notes.outputs.version }}
+      RELEASE_BODY: ${{ needs.check-release-notes.outputs.release-body }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Set metadata for a Pathfinder draft
         run: |
-          [[ -n "$VERSION" ]] || { echo "::error::Empty version output"; exit 1; }
+          [[ -n "$VERSION" && -n "$RELEASE_BODY" ]] || { echo "::error::Missing Pathfinder draft metadata"; exit 1; }
           # Recognize the shared placeholder across retries without overwriting curated drafts.
           is_placeholder=$(gh release view "$TAG" --repo "${{ github.repository }}" --json isDraft,name,body \
             | jq -r --arg placeholder "Release ${TAG}" '
@@ -338,28 +368,11 @@ jobs:
             echo "Reusing draft release ${TAG}"
             exit 0
           fi
-          cat > "${RUNNER_TEMP}/release-body.md" <<BODY
-          ## Release notes
-
-          - https://nvidia.github.io/cuda-python/cuda-pathfinder/latest/release/${VERSION}-notes.html
-
-          ## Documentation
-
-          - https://nvidia.github.io/cuda-python/cuda-pathfinder/${VERSION}/
-
-          ## PyPI
-
-          - https://pypi.org/project/cuda-pathfinder/${VERSION}/
-
-          ## Conda
-
-          - https://anaconda.org/conda-forge/cuda-pathfinder/files?version=${VERSION}
-          - \`conda install conda-forge::cuda-pathfinder=${VERSION}\`
-          BODY
-          gh release edit "$TAG" --repo "${{ github.repository }}" \
-            --latest=false \
-            --title "cuda-pathfinder v${VERSION}" \
-            --notes-file "${RUNNER_TEMP}/release-body.md"
+          printf '%s\n' "$RELEASE_BODY" \
+            | gh release edit "$TAG" --repo "${{ github.repository }}" \
+                --latest=false \
+                --title "cuda-pathfinder v${VERSION}" \
+                --notes-file -
 
   doc:
     name: Build release docs
@@ -676,6 +689,33 @@ jobs:
       EXTRA_INDEX_URL: ""
       INDEX_NAME: PyPI
     steps: *verify-pathfinder-steps
+
+  populate-paired-release-draft:
+    name: Populate the CUDA Python GitHub release draft
+    if: ${{ inputs.component == 'cuda-python' && inputs.release-action == 'full-release' }}
+    needs: [check-release-notes, doc, publish-pypi, upload-archive]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Set shared release body on the workflow-created draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.git-tag }}
+          RELEASE_BODY: ${{ needs.check-release-notes.outputs.release-body }}
+        run: |
+          [[ -n "$RELEASE_BODY" ]] || { echo "::error::Missing shared release body"; exit 1; }
+          is_placeholder=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,name,body \
+            | jq -r --arg placeholder "Release ${RELEASE_TAG}" '
+                if .isDraft != true then error("Release is not a draft")
+                else .name == $placeholder and .body == $placeholder end
+              ')
+          if [[ "$is_placeholder" != "true" ]]; then
+            echo "Preserving the existing draft for $RELEASE_TAG"
+            exit 0
+          fi
+          printf '%s\n' "$RELEASE_BODY" \
+            | gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file -
 
   finalize-pathfinder:
     name: Publish Pathfinder GitHub release
