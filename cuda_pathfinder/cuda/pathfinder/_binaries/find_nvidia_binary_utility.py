@@ -6,6 +6,7 @@ import os
 from collections.abc import Iterable
 
 from cuda.pathfinder._binaries import supported_nvidia_binaries, windows_nsight
+from cuda.pathfinder._dynamic_libs.canary_probe import resolve_ctk_root_via_canary
 from cuda.pathfinder._utils.ctk_root_canary import CTK_ROOT_CANARY_ANCHOR_LIBNAMES
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
@@ -57,7 +58,7 @@ def _resolve_candidate_paths(candidates: Iterable[str]) -> str | None:
             continue
         seen.add(candidate)
         if _is_executable_candidate(candidate):
-            return str(resolve_path(candidate))
+            return resolve_path(candidate)
     return None
 
 
@@ -71,24 +72,8 @@ def _find_windows_compute_sanitizer(ctk_root: str) -> str | None:
 
 
 def _resolve_ctk_root_via_canary() -> str | None:
-    from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import resolve_ctk_root_via_canary
-
     ctk_root: str | None = resolve_ctk_root_via_canary(CTK_ROOT_CANARY_ANCHOR_LIBNAMES[0])
     return ctk_root
-
-
-def _resolve_in_trusted_dirs(normalized_name: str, dirs: list[str]) -> str | None:
-    """Resolve ``normalized_name`` against ``dirs`` in order."""
-    seen: set[str] = set()
-    for directory in dirs:
-        if directory in seen:
-            continue
-        assert directory
-        seen.add(directory)
-        candidate = os.path.join(directory, normalized_name)
-        if _is_executable_candidate(candidate):
-            return str(resolve_path(candidate))
-    return None
 
 
 def _resolve_names_in_trusted_dirs(candidate_names: tuple[str, ...], dirs: list[str]) -> str | None:
@@ -175,9 +160,10 @@ def find_nvidia_binary_utility(utility_name: str) -> str | None:
         Results are cached using ``@functools.cache`` for performance. The cache
         persists for the lifetime of the process.
 
-        On Windows, executables are identified by their file extensions
-        (``.exe``, ``.bat``, ``.cmd``). On Unix-like systems, executables
-        are identified by the ``X_OK`` (execute) permission bit.
+        On Windows, the search looks for ``<utility_name>.exe``. For
+        ``compute-sanitizer`` and ``ncu`` it tries ``<utility_name>.bat``
+        first. On Unix-like systems, a file counts only if it has the
+        ``X_OK`` (execute) permission bit.
 
         Lookup is restricted to the trusted directories and the canary-derived
         CTK root listed above.
@@ -210,7 +196,7 @@ def find_nvidia_binary_utility(utility_name: str) -> str | None:
         candidate_names = (f"{utility_name}.bat", normalized_name)
         found = _resolve_names_in_trusted_dirs(candidate_names, dirs)
     else:
-        found = _resolve_in_trusted_dirs(normalized_name, dirs)
+        found = _resolve_names_in_trusted_dirs((normalized_name,), dirs)
     if found is not None:
         return found
 
@@ -226,7 +212,7 @@ def find_nvidia_binary_utility(utility_name: str) -> str | None:
         if IS_WINDOWS and utility_name == "compute-sanitizer":
             found = _find_windows_compute_sanitizer(cuda_path)
         else:
-            found = _resolve_in_trusted_dirs(normalized_name, _ctk_bin_subdirs(cuda_path))
+            found = _resolve_names_in_trusted_dirs((normalized_name,), _ctk_bin_subdirs(cuda_path))
         if found is not None:
             return found
 
@@ -235,5 +221,5 @@ def find_nvidia_binary_utility(utility_name: str) -> str | None:
     if ctk_root is not None:
         if IS_WINDOWS and utility_name == "compute-sanitizer":
             return _find_windows_compute_sanitizer(ctk_root)
-        return _resolve_in_trusted_dirs(normalized_name, _ctk_bin_subdirs(ctk_root))
+        return _resolve_names_in_trusted_dirs((normalized_name,), _ctk_bin_subdirs(ctk_root))
     return None

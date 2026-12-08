@@ -17,14 +17,15 @@ from cuda.pathfinder._dynamic_libs.descriptor_catalog import WindowsSearchDirs
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS, LibDescriptor
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._dynamic_libs.search_platform import (
-    LinuxSearchPlatform,
-    WindowsSearchPlatform,
     _find_descriptor_dll_under_dir,
+    linux_search_context,
+    windows_search_context,
 )
 from cuda.pathfinder._dynamic_libs.search_steps import (
     EARLY_FIND_STEPS,
     LATE_FIND_STEPS,
     FindResult,
+    NotFound,
     SearchContext,
     find_in_conda,
     find_in_cuda_path,
@@ -60,10 +61,11 @@ def _make_desc(name: str = "cudart", **overrides) -> LibDescriptor:
     return LibDescriptor(**defaults)
 
 
-def _ctx(desc: LibDescriptor | None = None, *, platform=None) -> SearchContext:
-    if platform is None:
-        platform = LinuxSearchPlatform()
-    return SearchContext(desc or _make_desc(), platform=platform)
+def _ctx(desc: LibDescriptor | None = None, *, windows_arch: str | None = None) -> SearchContext:
+    desc = desc or _make_desc()
+    if windows_arch is None:
+        return linux_search_context(desc)
+    return windows_search_context(desc, windows_arch)
 
 
 def _patch_site_packages_search(mocker, root):
@@ -90,24 +92,23 @@ def _write_pe(path, machine):
 
 class TestSearchContext:
     def test_lib_searched_for_linux(self):
-        ctx = SearchContext(LIB_DESCRIPTORS["cublas"], platform=LinuxSearchPlatform())
+        ctx = linux_search_context(LIB_DESCRIPTORS["cublas"])
         assert ctx.lib_searched_for == "libcublas.so.13 or libcublas.so.12"
 
     def test_lib_searched_for_windows(self):
-        ctx = SearchContext(_make_desc(name="cublas"), platform=WindowsSearchPlatform(target_arch="x64"))
+        ctx = windows_search_context(_make_desc(name="cublas"), "x64")
         assert ctx.lib_searched_for == "known cublas DLL"
 
     def test_raise_not_found_includes_messages(self):
         ctx = _ctx()
-        ctx.error_messages.append("No such file: libcudart.so")
-        ctx.attachments.append('  listdir("/some/dir"):')
+        missed = NotFound(("No such file: libcudart.so",), ('  listdir("/some/dir"):',))
         with pytest.raises(DynamicLibNotFoundError, match="No such file"):
-            ctx.raise_not_found()
+            ctx.raise_not_found(missed)
 
     def test_raise_not_found_empty_messages(self):
         ctx = _ctx()
         with pytest.raises(DynamicLibNotFoundError):
-            ctx.raise_not_found()
+            ctx.raise_not_found(NotFound())
 
 
 # ---------------------------------------------------------------------------
@@ -121,9 +122,9 @@ class TestWindowsPythonArch:
         mocker.patch.object(search_platform_mod, "IS_WINDOWS", False)
         get_windows_arch = mocker.patch.object(search_platform_mod, "windows_python_arch")
 
-        platform = search_platform_mod._platform_for_current_system()
+        ctx = search_platform_mod.search_context(_make_desc())
 
-        assert isinstance(platform, LinuxSearchPlatform)
+        assert ctx.windows_arch is None
         get_windows_arch.assert_not_called()
 
     @pytest.mark.agent_authored(model="gpt-5")
@@ -260,10 +261,10 @@ def test_windows_pe_matches_arch_rejects_malformed_file(tmp_path):
 
 
 class TestFindInSitePackages:
-    def test_returns_none_when_no_rel_dirs(self):
+    def test_misses_when_no_rel_dirs(self):
         desc = _make_desc(site_packages_linux=(), site_packages_windows=WindowsSearchDirs())
         result = find_in_site_packages(_ctx(desc))
-        assert result is None
+        assert not result.found
 
     def test_found_linux(self, mocker, tmp_path):
         lib_dir = tmp_path / "nvidia" / "cuda_runtime" / "lib"
@@ -279,8 +280,8 @@ class TestFindInSitePackages:
         desc = _make_desc(
             site_packages_linux=(os.path.join("nvidia", "cuda_runtime", "lib"),),
         )
-        result = find_in_site_packages(_ctx(desc, platform=LinuxSearchPlatform()))
-        assert result is not None
+        result = find_in_site_packages(_ctx(desc))
+        assert result.found
         assert result.abs_path == str(so_file)
         assert result.found_via == "site-packages"
 
@@ -296,9 +297,9 @@ class TestFindInSitePackages:
             return_value=[str(lib_dir)],
         )
 
-        result = find_in_site_packages(_ctx(LIB_DESCRIPTORS["nvvm"], platform=LinuxSearchPlatform()))
+        result = find_in_site_packages(_ctx(LIB_DESCRIPTORS["nvvm"]))
 
-        assert result is not None
+        assert result.found
         assert result.abs_path == str(so_file)
         assert result.found_via == "site-packages"
 
@@ -312,7 +313,6 @@ class TestFindInSitePackages:
             f"{_PLAT_MOD}.find_sub_dirs_all_sitepackages",
             return_value=[str(bin_dir)],
         )
-        mocker.patch(f"{_PLAT_MOD}.is_suppressed_dll_file", return_value=False)
 
         desc = _make_desc(
             name="cudart",
@@ -321,8 +321,8 @@ class TestFindInSitePackages:
                 arm64=(os.path.join("nvidia", "cuda_runtime", "bin"),),
             ),
         )
-        result = find_in_site_packages(_ctx(desc, platform=WindowsSearchPlatform(target_arch="x64")))
-        assert result is not None
+        result = find_in_site_packages(_ctx(desc, windows_arch="x64"))
+        assert result.found
         assert result.abs_path == str(dll)
         assert result.found_via == "site-packages"
 
@@ -337,11 +337,9 @@ class TestFindInSitePackages:
             return_value=[str(bin_dir)],
         )
 
-        result = find_in_site_packages(
-            _ctx(LIB_DESCRIPTORS["cudnn"], platform=WindowsSearchPlatform(target_arch="x64"))
-        )
+        result = find_in_site_packages(_ctx(LIB_DESCRIPTORS["cudnn"], windows_arch="x64"))
 
-        assert result is None
+        assert not result.found
 
     @pytest.mark.agent_authored(model="gpt-5.6-sol")
     def test_windows_matching_rejects_unlisted_cupti_name(self, mocker, tmp_path):
@@ -354,11 +352,9 @@ class TestFindInSitePackages:
             return_value=[str(bin_dir)],
         )
 
-        result = find_in_site_packages(
-            _ctx(LIB_DESCRIPTORS["cupti"], platform=WindowsSearchPlatform(target_arch="x64"))
-        )
+        result = find_in_site_packages(_ctx(LIB_DESCRIPTORS["cupti"], windows_arch="x64"))
 
-        assert result is None
+        assert not result.found
 
     @pytest.mark.agent_authored(model="gpt-5.6-sol")
     def test_windows_known_cupti_names_follow_declared_preference_order(self, tmp_path):
@@ -403,11 +399,10 @@ class TestFindInSitePackages:
         arm64_dll.touch()
 
         _patch_site_packages_search(mocker, tmp_path)
-        mocker.patch(f"{_PLAT_MOD}.is_suppressed_dll_file", return_value=False)
 
         desc = LIB_DESCRIPTORS["cudart"]
-        result = find_in_site_packages(_ctx(desc, platform=WindowsSearchPlatform(target_arch="arm64")))
-        assert result is not None
+        result = find_in_site_packages(_ctx(desc, windows_arch="arm64"))
+        assert result.found
         assert result.abs_path == str(arm64_dll)
         assert result.found_via == "site-packages"
 
@@ -425,11 +420,10 @@ class TestFindInSitePackages:
         (cuda12_dir / "cudart64_12.dll").touch()
 
         _patch_site_packages_search(mocker, tmp_path)
-        mocker.patch(f"{_PLAT_MOD}.is_suppressed_dll_file", return_value=False)
 
         desc = LIB_DESCRIPTORS["cudart"]
-        result = find_in_site_packages(_ctx(desc, platform=WindowsSearchPlatform(target_arch="x64")))
-        assert result is not None
+        result = find_in_site_packages(_ctx(desc, windows_arch="x64"))
+        assert result.found
         assert result.abs_path == str(x86_64_dll)
         assert result.found_via == "site-packages"
 
@@ -441,11 +435,10 @@ class TestFindInSitePackages:
         cuda12_dll.touch()
 
         _patch_site_packages_search(mocker, tmp_path)
-        mocker.patch(f"{_PLAT_MOD}.is_suppressed_dll_file", return_value=False)
 
         desc = LIB_DESCRIPTORS["cudart"]
-        result = find_in_site_packages(_ctx(desc, platform=WindowsSearchPlatform(target_arch="x64")))
-        assert result is not None
+        result = find_in_site_packages(_ctx(desc, windows_arch="x64"))
+        assert result.found
         assert result.abs_path == str(cuda12_dll)
         assert result.found_via == "site-packages"
 
@@ -456,15 +449,14 @@ class TestFindInSitePackages:
         (cuda12_dir / "cudart64_12.dll").touch()
 
         _patch_site_packages_search(mocker, tmp_path)
-        mocker.patch(f"{_PLAT_MOD}.is_suppressed_dll_file", return_value=False)
 
         desc = LIB_DESCRIPTORS["cudart"]
-        platform = WindowsSearchPlatform(target_arch="arm64")
-        assert platform.site_packages_rel_dirs(desc) == ("nvidia/cu13/bin/arm64",)
+        ctx = _ctx(desc, windows_arch="arm64")
+        assert ctx.site_packages_rel_dirs == ("nvidia/cu13/bin/arm64",)
 
-        result = find_in_site_packages(_ctx(desc, platform=platform))
+        result = find_in_site_packages(ctx)
 
-        assert result is None
+        assert not result.found
 
     @pytest.mark.parametrize(
         ("target_arch", "wheel_arch", "expected_source"),
@@ -490,11 +482,10 @@ class TestFindInSitePackages:
         mocker.patch.dict(os.environ, {"CUDNN_PATH": str(archive_root)})
 
         _patch_site_packages_search(mocker, tmp_path)
-        mocker.patch(f"{_PLAT_MOD}.is_suppressed_dll_file", return_value=False)
 
         desc = LIB_DESCRIPTORS["cudnn"]
         result = run_find_steps(
-            _ctx(desc, platform=WindowsSearchPlatform(target_arch=target_arch)),
+            _ctx(desc, windows_arch=target_arch),
             (find_in_site_packages, find_in_install_root_env_vars),
         )
 
@@ -510,10 +501,10 @@ class TestFindInSitePackages:
             return_value=[str(empty_dir)],
         )
 
-        ctx = _ctx(platform=LinuxSearchPlatform())
+        ctx = _ctx()
         result = find_in_site_packages(ctx)
-        assert result is None
-        assert any("No such file" in m for m in ctx.error_messages)
+        assert not result.found
+        assert any("No such file" in m for m in result.error_messages)
 
     @pytest.mark.agent_authored(model="gpt-5.6-sol")
     def test_linux_declared_versioned_soname_does_not_need_unversioned_link(self, mocker, tmp_path):
@@ -528,8 +519,8 @@ class TestFindInSitePackages:
         )
 
         desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
-        result = find_in_site_packages(_ctx(desc, platform=LinuxSearchPlatform()))
-        assert result is not None
+        result = find_in_site_packages(_ctx(desc))
+        assert result.found
         assert result.abs_path == str(versioned)
         assert result.found_via == "site-packages"
 
@@ -548,8 +539,8 @@ class TestFindInSitePackages:
         )
 
         desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
-        result = find_in_site_packages(_ctx(desc, platform=LinuxSearchPlatform()))
-        assert result is not None
+        result = find_in_site_packages(_ctx(desc))
+        assert result.found
         assert result.abs_path == str(preferred)
         assert result.found_via == "site-packages"
 
@@ -569,11 +560,11 @@ class TestFindInSitePackages:
         )
 
         desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
-        ctx = _ctx(desc, platform=LinuxSearchPlatform())
+        ctx = _ctx(desc)
         result = find_in_site_packages(ctx)
-        assert result is None
-        assert ctx.error_messages
-        assert all("*" not in message for message in ctx.error_messages)
+        assert not result.found
+        assert result.error_messages
+        assert all("*" not in message for message in result.error_messages)
 
 
 # ---------------------------------------------------------------------------
@@ -582,13 +573,13 @@ class TestFindInSitePackages:
 
 
 class TestFindInConda:
-    def test_returns_none_without_conda_prefix(self, mocker):
+    def test_misses_without_conda_prefix(self, mocker):
         mocker.patch.dict(os.environ, {}, clear=True)
-        assert find_in_conda(_ctx()) is None
+        assert not find_in_conda(_ctx()).found
 
-    def test_returns_none_with_empty_conda_prefix(self, mocker):
+    def test_misses_with_empty_conda_prefix(self, mocker):
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": ""})
-        assert find_in_conda(_ctx()) is None
+        assert not find_in_conda(_ctx()).found
 
     def test_found_linux(self, mocker, tmp_path):
         lib_dir = tmp_path / "lib"
@@ -598,8 +589,8 @@ class TestFindInConda:
 
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path)})
 
-        result = find_in_conda(_ctx(platform=LinuxSearchPlatform()))
-        assert result is not None
+        result = find_in_conda(_ctx())
+        assert result.found
         assert result.abs_path == str(so_file)
         assert result.found_via == "conda"
 
@@ -611,8 +602,8 @@ class TestFindInConda:
 
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path)})
 
-        result = find_in_conda(_ctx(platform=WindowsSearchPlatform(target_arch="x64")))
-        assert result is not None
+        result = find_in_conda(_ctx(windows_arch="x64"))
+        assert result.found
         assert result.abs_path == str(dll)
         assert result.found_via == "conda"
 
@@ -628,8 +619,8 @@ class TestFindInConda:
 
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path)})
 
-        result = find_in_conda(_ctx(platform=WindowsSearchPlatform(target_arch="arm64")))
-        assert result is not None
+        result = find_in_conda(_ctx(windows_arch="arm64"))
+        assert result.found
         assert result.abs_path == str(arm64_dll)
         assert result.found_via == "conda"
 
@@ -643,8 +634,8 @@ class TestFindInConda:
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path)})
 
         desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
-        result = find_in_conda(_ctx(desc, platform=LinuxSearchPlatform()))
-        assert result is not None
+        result = find_in_conda(_ctx(desc))
+        assert result.found
         assert result.abs_path == str(versioned)
         assert result.found_via == "conda"
 
@@ -661,11 +652,11 @@ class TestFindInConda:
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path)})
 
         desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
-        ctx = _ctx(desc, platform=LinuxSearchPlatform())
+        ctx = _ctx(desc)
         result = find_in_conda(ctx)
-        assert result is None
-        assert ctx.error_messages
-        assert all("*" not in message for message in ctx.error_messages)
+        assert not result.found
+        assert result.error_messages
+        assert all("*" not in message for message in result.error_messages)
 
 
 # ---------------------------------------------------------------------------
@@ -674,9 +665,9 @@ class TestFindInConda:
 
 
 class TestFindInCudaHome:
-    def test_returns_none_without_env_var(self, mocker):
+    def test_misses_without_env_var(self, mocker):
         mocker.patch(f"{_STEPS_MOD}.get_cuda_path_or_home", return_value=None)
-        assert find_in_cuda_path(_ctx(platform=LinuxSearchPlatform())) is None
+        assert not find_in_cuda_path(_ctx()).found
 
     def test_found_linux(self, mocker, tmp_path):
         lib_dir = tmp_path / "lib64"
@@ -686,8 +677,8 @@ class TestFindInCudaHome:
 
         mocker.patch(f"{_STEPS_MOD}.get_cuda_path_or_home", return_value=str(tmp_path))
 
-        result = find_in_cuda_path(_ctx(platform=LinuxSearchPlatform()))
-        assert result is not None
+        result = find_in_cuda_path(_ctx())
+        assert result.found
         assert result.abs_path == str(so_file)
         assert result.found_via == "CUDA_PATH"
 
@@ -708,9 +699,9 @@ class TestFindInCudaHome:
         (wrong_lib_dir / "libcudart.so").touch()
         mocker.patch(f"{_STEPS_MOD}.get_cuda_path_or_home", return_value=str(alias / ".."))
 
-        result = find_in_cuda_path(_ctx(platform=LinuxSearchPlatform()))
+        result = find_in_cuda_path(_ctx())
 
-        assert result is not None
+        assert result.found
         assert result.found_via == "CUDA_PATH"
         assert os.path.samefile(result.abs_path, selected_library)
 
@@ -722,8 +713,8 @@ class TestFindInCudaHome:
 
         mocker.patch(f"{_STEPS_MOD}.get_cuda_path_or_home", return_value=str(tmp_path))
 
-        result = find_in_cuda_path(_ctx(platform=WindowsSearchPlatform(target_arch="x64")))
-        assert result is not None
+        result = find_in_cuda_path(_ctx(windows_arch="x64"))
+        assert result.found
         assert result.abs_path == str(dll)
         assert result.found_via == "CUDA_PATH"
 
@@ -739,8 +730,8 @@ class TestFindInCudaHome:
 
         mocker.patch(f"{_STEPS_MOD}.get_cuda_path_or_home", return_value=str(tmp_path))
 
-        result = find_in_cuda_path(_ctx(platform=WindowsSearchPlatform(target_arch="arm64")))
-        assert result is not None
+        result = find_in_cuda_path(_ctx(windows_arch="arm64"))
+        assert result.found
         assert result.abs_path == str(arm64_dll)
         assert result.found_via == "CUDA_PATH"
 
@@ -762,16 +753,15 @@ class TestFindInCudaHome:
 
         mocker.patch(f"{_STEPS_MOD}.get_cuda_path_or_home", return_value=str(tmp_path))
 
-        ctx = _ctx(LIB_DESCRIPTORS["nvvm"], platform=WindowsSearchPlatform(target_arch=target_arch))
+        ctx = _ctx(LIB_DESCRIPTORS["nvvm"], windows_arch=target_arch)
         result = find_in_cuda_path(ctx)
 
-        assert (result is not None) is expected_found
+        assert result.found is expected_found
         if expected_found:
-            assert result is not None
             assert result.abs_path == str(dll)
             assert result.found_via == "CUDA_PATH"
         else:
-            assert any(f"No {target_arch}-compatible PE file" in message for message in ctx.error_messages)
+            assert any(f"No {target_arch}-compatible PE file" in message for message in result.error_messages)
 
 
 # ---------------------------------------------------------------------------
@@ -801,7 +791,7 @@ class TestLinuxInstallRoots:
         env[env_var] = str(root)
         mocker.patch.dict(os.environ, env)
 
-        result = find_in_install_root_env_vars(_ctx(LIB_DESCRIPTORS[libname], platform=LinuxSearchPlatform()))
+        result = find_in_install_root_env_vars(_ctx(LIB_DESCRIPTORS[libname]))
 
         assert result == FindResult(str(library), env_var)
 
@@ -816,7 +806,7 @@ class TestLinuxInstallRoots:
             libraries.append(library)
         mocker.patch.dict(os.environ, {"CUDNN_PATH": "", "NCCL_HOME": str(tmp_path)})
 
-        result = find_in_install_root_env_vars(_ctx(LIB_DESCRIPTORS["nccl"], platform=LinuxSearchPlatform()))
+        result = find_in_install_root_env_vars(_ctx(LIB_DESCRIPTORS["nccl"]))
 
         assert result == FindResult(str(libraries[0]), "NCCL_HOME")
 
@@ -843,9 +833,7 @@ class TestWindowsInstallRoots:
         _write_pe(dll, windows_arch_mod.WINDOWS_PE_MACHINE_BY_ARCH[target_arch])
         mocker.patch.dict(os.environ, {"CUDNN_PATH": str(tmp_path)})
 
-        result = find_in_install_root_env_vars(
-            _ctx(LIB_DESCRIPTORS["cudnn"], platform=WindowsSearchPlatform(target_arch=target_arch))
-        )
+        result = find_in_install_root_env_vars(_ctx(LIB_DESCRIPTORS["cudnn"], windows_arch=target_arch))
 
         assert result == FindResult(str(dll), "CUDNN_PATH")
 
@@ -864,11 +852,9 @@ class TestWindowsInstallRoots:
         _write_pe(bin_dir / "cudnn64_9.dll", windows_arch_mod.WINDOWS_PE_MACHINE_BY_ARCH[target_arch])
         mocker.patch.dict(os.environ, {"CUDNN_PATH": str(tmp_path)})
 
-        result = find_in_install_root_env_vars(
-            _ctx(LIB_DESCRIPTORS["cudnn"], platform=WindowsSearchPlatform(target_arch=target_arch))
-        )
+        result = find_in_install_root_env_vars(_ctx(LIB_DESCRIPTORS["cudnn"], windows_arch=target_arch))
 
-        assert result is None
+        assert not result.found
 
     @pytest.mark.agent_authored(model="gpt-5")
     def test_program_files_finds_versioned_cudnn_install(self, mocker, tmp_path):
@@ -880,9 +866,7 @@ class TestWindowsInstallRoots:
         _write_pe(dll, windows_arch_mod.WINDOWS_PE_MACHINE_BY_ARCH["x64"])
         mocker.patch.dict(os.environ, {"PROGRAMFILES": str(tmp_path), "PROGRAMW6432": ""})
 
-        result = find_in_program_files_roots(
-            _ctx(LIB_DESCRIPTORS["cudnn"], platform=WindowsSearchPlatform(target_arch="x64"))
-        )
+        result = find_in_program_files_roots(_ctx(LIB_DESCRIPTORS["cudnn"], windows_arch="x64"))
 
         assert result == FindResult(str(dll), "ProgramFiles")
 
@@ -897,9 +881,7 @@ class TestWindowsInstallRoots:
         _write_pe(newer_dll, windows_arch_mod.WINDOWS_PE_MACHINE_BY_ARCH["x64"])
         mocker.patch.dict(os.environ, {"PROGRAMFILES": str(tmp_path), "PROGRAMW6432": ""})
 
-        result = find_in_program_files_roots(
-            _ctx(LIB_DESCRIPTORS["cudnn"], platform=WindowsSearchPlatform(target_arch="x64"))
-        )
+        result = find_in_program_files_roots(_ctx(LIB_DESCRIPTORS["cudnn"], windows_arch="x64"))
 
         assert result == FindResult(str(newer_dll), "ProgramFiles")
 
@@ -924,12 +906,12 @@ class TestWindowsInstallRoots:
             },
         )
         mocker.patch(f"{_STEPS_MOD}.get_cuda_path_or_home", return_value=str(cuda_root))
-        ctx = _ctx(LIB_DESCRIPTORS["cudnn"], platform=WindowsSearchPlatform(target_arch="arm64"))
+        ctx = _ctx(LIB_DESCRIPTORS["cudnn"], windows_arch="arm64")
 
-        assert find_in_conda(ctx) is None
-        assert find_in_cuda_path(ctx) is None
-        assert find_in_program_files_roots(ctx) is None
-        assert ctx.platform.site_packages_rel_dirs(ctx.desc) == ("nvidia/cudnn/bin",)
+        assert not find_in_conda(ctx).found
+        assert not find_in_cuda_path(ctx).found
+        assert not find_in_program_files_roots(ctx).found
+        assert ctx.site_packages_rel_dirs == ("nvidia/cudnn/bin",)
 
 
 # ---------------------------------------------------------------------------
@@ -950,16 +932,30 @@ class TestRunFindSteps:
         result = run_find_steps(_ctx(), (step_a, step_b))
         assert result is hit
 
-    def test_returns_none_when_all_miss(self):
-        result = run_find_steps(_ctx(), (lambda _: None, lambda _: None))
-        assert result is None
+    def test_returns_not_found_when_all_miss(self):
+        result = run_find_steps(_ctx(), (lambda _: NotFound(), lambda _: NotFound()))
+        assert result == NotFound()
+
+    @pytest.mark.agent_authored(model="claude-fable-5-2")
+    def test_combines_misses_in_step_order(self):
+        step_a_miss = NotFound(("a1", "a2"), ("listing a",))
+        step_b_miss = NotFound(("b1",), ("listing b",))
+
+        result = run_find_steps(_ctx(), (lambda _: step_a_miss, lambda _: NotFound(), lambda _: step_b_miss))
+
+        assert result == NotFound(("a1", "a2", "b1"), ("listing a", "listing b"))
 
     def test_empty_steps(self):
-        assert run_find_steps(_ctx(), ()) is None
+        assert run_find_steps(_ctx(), ()) == NotFound()
 
-    def test_skips_nones_returns_later_hit(self):
+    @pytest.mark.agent_authored(model="claude-fable-5-2")
+    def test_both_result_types_say_whether_they_found_something(self):
+        assert FindResult("/lib/libfoo.so", "conda").found is True
+        assert NotFound(("No such file: libfoo.so",)).found is False
+
+    def test_skips_misses_returns_later_hit(self):
         hit = FindResult("/later/lib.so", "step-c")
-        result = run_find_steps(_ctx(), (lambda _: None, lambda _: hit))
+        result = run_find_steps(_ctx(), (lambda _: NotFound(), lambda _: hit))
         assert result is hit
 
 
@@ -1044,7 +1040,7 @@ class TestAnchorRelDirs:
                 arm64=("bin/arm64", "bin"),
             )
         )
-        assert WindowsSearchPlatform(target_arch="arm64").anchor_rel_dirs(desc) == ("bin/arm64", "bin")
+        assert windows_search_context(desc, "arm64").anchor_rel_dirs == ("bin/arm64", "bin")
 
     @pytest.mark.agent_authored(model="gpt-5")
     def test_windows_anchor_dirs_select_x64(self):
@@ -1054,7 +1050,7 @@ class TestAnchorRelDirs:
                 arm64=("bin/arm64", "bin"),
             )
         )
-        assert WindowsSearchPlatform(target_arch="x64").anchor_rel_dirs(desc) == ("bin/x64", "bin")
+        assert windows_search_context(desc, "x64").anchor_rel_dirs == ("bin/x64", "bin")
 
     def test_nvvm_cuda_home_linux(self, mocker, tmp_path):
         """End-to-end: find_in_cuda_path resolves nvvm under its custom subdir."""
@@ -1070,7 +1066,50 @@ class TestAnchorRelDirs:
             linux_sonames=("libnvvm.so",),
             anchor_rel_dirs_linux=("nvvm/lib64",),
         )
-        result = find_in_cuda_path(_ctx(desc, platform=LinuxSearchPlatform()))
-        assert result is not None
+        result = find_in_cuda_path(_ctx(desc))
+        assert result.found
         assert result.abs_path == str(so_file)
         assert result.found_via == "CUDA_PATH"
+
+
+# ---------------------------------------------------------------------------
+# What a miss reports
+# ---------------------------------------------------------------------------
+
+
+class TestMissReports:
+    @pytest.mark.agent_authored(model="claude-fable-5-2")
+    def test_product_root_miss_reports_each_directory_searched(self, mocker, tmp_path):
+        desc = LIB_DESCRIPTORS["nccl"]
+        lib_dirs = []
+        for rel_dir in desc.install_root_env_rel_dirs_linux[:2]:
+            lib_dir = tmp_path / rel_dir
+            lib_dir.mkdir(parents=True)
+            (lib_dir / "unrelated.txt").touch()
+            lib_dirs.append(lib_dir)
+        mocker.patch.dict(os.environ, {"NCCL_HOME": str(tmp_path)})
+
+        result = find_in_install_root_env_vars(_ctx(desc))
+
+        searched = " or ".join(desc.linux_sonames)
+        assert result == NotFound(
+            (f"No such file: {searched}",) * 2,
+            tuple(line for lib_dir in lib_dirs for line in (f'  listdir("{lib_dir.resolve()}"):', "    unrelated.txt")),
+        )
+
+    @pytest.mark.agent_authored(model="claude-fable-5-2")
+    def test_program_files_miss_reports_each_root_searched(self, mocker, tmp_path):
+        bin_dirs = []
+        for version in ("v9.10", "v9.9"):  # newest first: the order the roots are searched in
+            bin_dir = tmp_path / "NVIDIA" / "CUDNN" / version / "bin"
+            bin_dir.mkdir(parents=True)
+            (bin_dir / "unrelated.txt").touch()
+            bin_dirs.append(bin_dir)
+        mocker.patch.dict(os.environ, {"PROGRAMFILES": str(tmp_path), "PROGRAMW6432": ""})
+
+        result = find_in_program_files_roots(_ctx(LIB_DESCRIPTORS["cudnn"], windows_arch="x64"))
+
+        assert result == NotFound(
+            ("No x64-compatible PE file: known cudnn DLL",) * 2,
+            tuple(line for bin_dir in bin_dirs for line in (f'  listdir("{bin_dir.resolve()}"):', "    unrelated.txt")),
+        )

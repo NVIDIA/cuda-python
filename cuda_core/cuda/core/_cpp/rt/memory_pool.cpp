@@ -134,7 +134,7 @@ get_device_mempool(int device_id)
 // the pool, not to an import, so revoking them on behalf of one import
 // (nvbug 5698116) would remove access that another import relies on (#3510).
 // All imports of a pool therefore share one owner, found through
-// ipc_pool_registry. It counts the imports and, when its last reference is
+// ipc_pool_registry(). It counts the imports and, when its last reference is
 // released, revokes access once and then destroys every import. An import that
 // finds the owner's release in flight waits for it, even when the last
 // reference was dropped by a buffer and not by a resource the importer could
@@ -204,7 +204,14 @@ report_failed_destroys(CUmemoryPool pool, const DestroyedImports &result) noexce
 }
 
 // See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle)
-ReleasingHandleRegistry<CUmemoryPool, MemoryPoolHandle> ipc_pool_registry;
+// Never destroyed: a thread still in nogil code, or a handle deleter, can reach
+// it during static destruction. See "Process-wide state" in REGISTRY_DESIGN.md.
+ReleasingHandleRegistry<CUmemoryPool, MemoryPoolHandle> &
+ipc_pool_registry()
+{
+    static auto *registry = new ReleasingHandleRegistry<CUmemoryPool, MemoryPoolHandle>;
+    return *registry;
+}
 
 // The last reference to the pool's owner is gone. The order matters: revoke
 // access once, destroy every import, let waiting importers proceed, and only
@@ -218,7 +225,7 @@ release_owned_ipc_pool(const IpcMemoryPoolBox &box)
     g_live_owned_mempools.fetch_sub(1, std::memory_order_relaxed);
     // Wake waiting importers before reporting: a report can run user code,
     // which could import this pool again.
-    ipc_pool_registry.release(box.resource, &box.resource);
+    ipc_pool_registry().release(box.resource, &box.resource);
     report_failed_destroys(box.resource, destroyed);
 }
 
@@ -236,6 +243,9 @@ delete_ipc_pool_box(const IpcMemoryPoolBox *box)
 MemoryPoolHandle
 create_mempool_handle_ipc(int fd, CUmemAllocationHandleType handle_type)
 {
+    // Create the registry before importing: the rollback below cannot always
+    // drop the import's driver reference (see above).
+    auto &registry = ipc_pool_registry();
     // Released before the registry can wait: the owner's deleter may need it.
     GILReleaseGuard gil;
     // Allocate before importing: a failed allocation then has nothing to undo.
@@ -249,7 +259,7 @@ create_mempool_handle_ipc(int fd, CUmemAllocationHandleType handle_type)
     MemoryPoolHandle h(box, &box->resource);
     MemoryPoolHandle owner;
     try {
-        owner = ipc_pool_registry.get_or_create(box->resource, [&]() noexcept {
+        owner = registry.get_or_create(box->resource, [&]() noexcept {
             box->imports.store(1, std::memory_order_relaxed);
             return h;
         });
