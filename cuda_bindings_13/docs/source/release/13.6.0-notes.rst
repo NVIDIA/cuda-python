@@ -29,3 +29,18 @@ Changes
 
 - ``nvml.device_clear_field_values`` has some bugfixes: It returns ``None`` for
   an empty ``values``. Before, it returned the ``FieldValue`` that it built.
+
+- :func:`cuda.bindings.utils.get_cuda_native_handle` now accepts a plain ``int``
+  and returns it unchanged, since the ``_v2`` bindings represent handles as
+  integers.
+
+Prerelease feature
+------------------
+
+A new version of the ``runtime`` API is available as
+``cuda.bindings._v2.runtime``.  Like the ``nvrtc`` and ``driver`` ``_v2`` APIs,
+it raises exceptions rather than returning error codes, uses PEP8-compliant
+naming, and is more performant.  This API is still experimental and subject to
+change.
+
+See the :ref:`v2 migration guide <v2-migration>` for details on migrating to new API.

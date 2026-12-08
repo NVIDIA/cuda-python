@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6f4a88034a52575e440423a5ef64748e0870bfd61dabe66199c25893bf9d0767
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c98c3a8d5a7a56cacffbdeec581ac04d9fe8270ad608ed86496e76892e3c4e7b
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -38,8 +38,8 @@ cdef class _cyb_BufferGuard:
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
             adj = ""
             if not readonly:
@@ -47,7 +47,7 @@ cdef class _cyb_BufferGuard:
             if wrap_errors:
                 size_msg = ""
                 if check_size:
-                    size_msg = f", of size {size}"
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"

@@ -1,51 +1,46 @@
 # SPDX-FileCopyrightText: Copyright (c) 2021-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import contextlib
 import ctypes
+import gc
 import math
+import threading
+import weakref
 
 import numpy as np
 import pytest
 from cuda_python_test_helpers.memory import POOL_SIZE, supports_memory_pools
 
-import cuda.bindings.driver as cuda
-import cuda.bindings.runtime as cudart
 from cuda import pathfinder
-from cuda.bindings import runtime
+from cuda.bindings._v2 import driver, runtime
 from cuda_python_test_helpers import driver_version_less_than
 
-
-def isSuccess(err):
-    return err == cudart.cudaError_t.cudaSuccess
-
-
-def assertSuccess(err):
-    assert isSuccess(err)
+# NULL dependency array: the node has no dependencies.
+NO_DEPS = 0
 
 
 def supportsSparseTexturesDeviceFilter():
-    err, isSupported = cudart.cudaDeviceGetAttribute(cudart.cudaDeviceAttr.cudaDevAttrSparseCudaArraySupported, 0)
-    return isSuccess(err) and isSupported
+    return bool(runtime.device_get_attribute(runtime.DeviceAttr.SPARSE_CUDA_ARRAY_SUPPORTED, 0))
 
 
 def supportsCudaAPI(name):
-    return name in dir(cuda) or name in dir(cudart)
+    return name in dir(driver) or name in dir(runtime)
 
 
 @pytest.mark.agent_authored(model="claude-opus-5")
 def test_supportsCudaAPI():
-    # Guards the operator precedence: `name in dir(cuda) or dir(cudart)` parses
-    # as `(name in dir(cuda)) or dir(cudart)`, which is truthy for every name.
-    assert supportsCudaAPI("cudaMalloc") is True  # runtime module
-    assert supportsCudaAPI("cuInit") is True  # driver module
+    # Guards the operator precedence: `name in dir(driver) or dir(runtime)` parses
+    # as `(name in dir(driver)) or dir(runtime)`, which is truthy for every name.
+    assert supportsCudaAPI("malloc") is True  # runtime module
+    assert supportsCudaAPI("init") is True  # driver module
     assert supportsCudaAPI("this_is_not_a_cuda_api") is False
 
 
 def test_cudart_memcpy():
     # Allocate dev memory
     size = 1024 * np.uint8().itemsize
-    err, dptr = cudart.cudaMalloc(size)
-    assertSuccess(err)
+    dptr = runtime.malloc(size)
 
     # Set h1 and h2 memory to be different
     h1 = np.full(size, 1).astype(np.uint8)
@@ -53,41 +48,36 @@ def test_cudart_memcpy():
     assert np.array_equal(h1, h2) is False
 
     # h1 to D
-    (err,) = cudart.cudaMemcpy(dptr, h1, size, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy(dptr, h1, size, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # D to h2
-    (err,) = cudart.cudaMemcpy(h2, dptr, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy(h2, dptr, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # Validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # Cleanup
-    (err,) = cudart.cudaFree(dptr)
-    assertSuccess(err)
+    runtime.free(dptr)
 
 
 def test_cudart_hostRegister():
-    # Use hostRegister API to check for correct enum return values
+    # Use hostRegister API to check for correct error reporting
     page_size = 80
     addr_host = np.full(page_size * 3, 1).astype(np.uint8)
     addr = addr_host.ctypes.data
 
-    size_0 = (16 * page_size) / 8
+    size_0 = (16 * page_size) // 8
     addr_0 = addr + int((0 * page_size) / 8)
-    size_1 = (16 * page_size) / 8
+    size_1 = (16 * page_size) // 8
     addr_1 = addr + int((8 * page_size) / 8)
 
-    (err,) = cudart.cudaHostRegister(addr_0, size_0, 3)
-    assertSuccess(err)
-    (err,) = cudart.cudaHostRegister(addr_1, size_1, 3)
-    assert err == cudart.cudaError_t.cudaErrorHostMemoryAlreadyRegistered
+    runtime.host_register(addr_0, size_0, 3)
+    with pytest.raises(runtime.HostMemoryAlreadyRegisteredError):
+        runtime.host_register(addr_1, size_1, 3)
 
-    (err,) = cudart.cudaHostUnregister(addr_1)
-    assert err == cudart.cudaError_t.cudaErrorInvalidValue
-    (err,) = cudart.cudaHostUnregister(addr_0)
-    assertSuccess(err)
+    with pytest.raises(runtime.InvalidValueError):
+        runtime.host_unregister(addr_1)
+    runtime.host_unregister(addr_0)
 
 
 def test_cudart_class_reference():
@@ -98,9 +88,9 @@ def test_cudart_class_reference():
     flags = 0
     numMipLevels = 1
 
-    extent = cudart.cudaExtent()
-    formatDesc = cudart.cudaChannelFormatDesc()
-    externalMemoryMipmappedArrayDesc = cudart.cudaExternalMemoryMipmappedArrayDesc()
+    extent = runtime.Extent()
+    formatDesc = runtime.ChannelFormatDesc()
+    externalMemoryMipmappedArrayDesc = runtime.ExternalMemoryMipmappedArrayDesc()
 
     # Get/set class attributes
     extent.width = width
@@ -111,13 +101,13 @@ def test_cudart_class_reference():
     formatDesc.y = 0
     formatDesc.z = 0
     formatDesc.w = 0
-    formatDesc.f = cudart.cudaChannelFormatKind.cudaChannelFormatKindSigned
+    formatDesc.f = runtime.ChannelFormatKind.SIGNED
 
     externalMemoryMipmappedArrayDesc.offset = offset
-    externalMemoryMipmappedArrayDesc.formatDesc = formatDesc
+    externalMemoryMipmappedArrayDesc.format_desc = formatDesc
     externalMemoryMipmappedArrayDesc.extent = extent
-    externalMemoryMipmappedArrayDesc.flags = flags
-    externalMemoryMipmappedArrayDesc.numLevels = numMipLevels
+    externalMemoryMipmappedArrayDesc.flags_ = flags
+    externalMemoryMipmappedArrayDesc.num_levels = numMipLevels
 
     # Can manipulate child structure values directly
     externalMemoryMipmappedArrayDesc.extent.width = width + 1
@@ -127,16 +117,16 @@ def test_cudart_class_reference():
     assert externalMemoryMipmappedArrayDesc.extent.height == height + 1
     assert externalMemoryMipmappedArrayDesc.extent.depth == depth + 1
 
-    externalMemoryMipmappedArrayDesc.formatDesc.x = 20
-    externalMemoryMipmappedArrayDesc.formatDesc.y = 21
-    externalMemoryMipmappedArrayDesc.formatDesc.z = 22
-    externalMemoryMipmappedArrayDesc.formatDesc.w = 23
-    externalMemoryMipmappedArrayDesc.formatDesc.f = cudart.cudaChannelFormatKind.cudaChannelFormatKindFloat
-    assert externalMemoryMipmappedArrayDesc.formatDesc.x == 20
-    assert externalMemoryMipmappedArrayDesc.formatDesc.y == 21
-    assert externalMemoryMipmappedArrayDesc.formatDesc.z == 22
-    assert externalMemoryMipmappedArrayDesc.formatDesc.w == 23
-    assert externalMemoryMipmappedArrayDesc.formatDesc.f == cudart.cudaChannelFormatKind.cudaChannelFormatKindFloat
+    externalMemoryMipmappedArrayDesc.format_desc.x = 20
+    externalMemoryMipmappedArrayDesc.format_desc.y = 21
+    externalMemoryMipmappedArrayDesc.format_desc.z = 22
+    externalMemoryMipmappedArrayDesc.format_desc.w = 23
+    externalMemoryMipmappedArrayDesc.format_desc.f = runtime.ChannelFormatKind.FLOAT
+    assert externalMemoryMipmappedArrayDesc.format_desc.x == 20
+    assert externalMemoryMipmappedArrayDesc.format_desc.y == 21
+    assert externalMemoryMipmappedArrayDesc.format_desc.z == 22
+    assert externalMemoryMipmappedArrayDesc.format_desc.w == 23
+    assert externalMemoryMipmappedArrayDesc.format_desc.f == runtime.ChannelFormatKind.FLOAT
 
     # Can copy classes over
     externalMemoryMipmappedArrayDesc.extent = extent
@@ -144,116 +134,110 @@ def test_cudart_class_reference():
     assert externalMemoryMipmappedArrayDesc.extent.height == height
     assert externalMemoryMipmappedArrayDesc.extent.depth == depth
 
-    externalMemoryMipmappedArrayDesc.formatDesc = formatDesc
-    assert externalMemoryMipmappedArrayDesc.formatDesc.x == 8
-    assert externalMemoryMipmappedArrayDesc.formatDesc.y == 0
-    assert externalMemoryMipmappedArrayDesc.formatDesc.z == 0
-    assert externalMemoryMipmappedArrayDesc.formatDesc.w == 0
-    assert externalMemoryMipmappedArrayDesc.formatDesc.f == cudart.cudaChannelFormatKind.cudaChannelFormatKindSigned
+    externalMemoryMipmappedArrayDesc.format_desc = formatDesc
+    assert externalMemoryMipmappedArrayDesc.format_desc.x == 8
+    assert externalMemoryMipmappedArrayDesc.format_desc.y == 0
+    assert externalMemoryMipmappedArrayDesc.format_desc.z == 0
+    assert externalMemoryMipmappedArrayDesc.format_desc.w == 0
+    assert externalMemoryMipmappedArrayDesc.format_desc.f == runtime.ChannelFormatKind.SIGNED
 
 
 @pytest.mark.skipif(not supportsSparseTexturesDeviceFilter(), reason="Sparse Texture Device Filter")
 def test_cudart_class_inline():
-    extent = cudart.cudaExtent()
+    extent = runtime.Extent()
     extent.width = 1000
     extent.height = 500
     extent.depth = 0
 
-    desc = cudart.cudaChannelFormatDesc()
+    desc = runtime.ChannelFormatDesc()
     desc.x = 32
     desc.y = 32
     desc.z = 32
     desc.w = 32
-    desc.f = cudart.cudaChannelFormatKind.cudaChannelFormatKindFloat
+    desc.f = runtime.ChannelFormatKind.FLOAT
 
     numChannels = 4
     numBytesPerChannel = desc.x / 8
     numBytesPerTexel = numChannels * numBytesPerChannel
 
-    flags = cudart.cudaArraySparse
+    flags = runtime.ArrayFlags.SPARSE
     maxDim = max(extent.width, extent.height)
     numLevels = int(1.0 + math.log(maxDim, 2))
 
-    err, mipmap = cudart.cudaMallocMipmappedArray(desc, extent, numLevels, flags)
-    assertSuccess(err)
+    mipmap = runtime.malloc_mipmapped_array(desc, extent, numLevels, flags)
 
-    err, sparseProp = cudart.cudaMipmappedArrayGetSparseProperties(mipmap)
-    assertSuccess(err)
+    sparseProp = runtime.mipmapped_array_get_sparse_properties(mipmap)
 
     # tileExtent
     # TODO: Will these values always be this same? Maybe need a more stable test?
     # TODO: Are these values even correct? Need to research the function some more.. Maybe need an easier API test
-    assert sparseProp.tileExtent.width == 64
-    assert sparseProp.tileExtent.height == 64
-    assert sparseProp.tileExtent.depth == 1
+    assert sparseProp.tile_extent.width == 64
+    assert sparseProp.tile_extent.height == 64
+    assert sparseProp.tile_extent.depth == 1
 
-    sparsePropNew = cudart.cudaArraySparseProperties()
-    sparsePropNew.tileExtent.width = 15
-    sparsePropNew.tileExtent.height = 16
-    sparsePropNew.tileExtent.depth = 17
+    sparsePropNew = runtime.ArraySparseProperties()
+    sparsePropNew.tile_extent.width = 15
+    sparsePropNew.tile_extent.height = 16
+    sparsePropNew.tile_extent.depth = 17
 
     # Check that we can copy inner structs
-    sparseProp.tileExtent = sparsePropNew.tileExtent
-    assert sparseProp.tileExtent.width == 15
-    assert sparseProp.tileExtent.height == 16
-    assert sparseProp.tileExtent.depth == 17
+    sparseProp.tile_extent = sparsePropNew.tile_extent
+    assert sparseProp.tile_extent.width == 15
+    assert sparseProp.tile_extent.height == 16
+    assert sparseProp.tile_extent.depth == 17
 
-    assert sparseProp.miptailFirstLevel == 3
-    assert sparseProp.miptailSize == 196608
-    assert sparseProp.flags == 0
+    assert sparseProp.miptail_first_level == 3
+    assert sparseProp.miptail_size == 196608
+    assert sparseProp.flags_ == 0
 
-    (err,) = cudart.cudaFreeMipmappedArray(mipmap)
-    assertSuccess(err)
+    runtime.free_mipmapped_array(mipmap)
 
+    _exercise_external_semaphore_signal_params()
+
+
+def _exercise_external_semaphore_signal_params():
     # TODO
-    example = cudart.cudaExternalSemaphoreSignalNodeParams()
-    example.extSemArray = [
-        cudart.cudaExternalSemaphore_t(0),
-        cudart.cudaExternalSemaphore_t(123),
-        cudart.cudaExternalSemaphore_t(999),
-    ]
-    a1 = cudart.cudaExternalSemaphoreSignalParams()
+    example = runtime.ExternalSemaphoreSignalNodeParams()
+    # The array members take the address of the underlying C array
+    ext_sems = (ctypes.c_void_p * 3)(0, 123, 999)
+    example.ext_sem_array = ctypes.addressof(ext_sems)
+    a1 = runtime.ExternalSemaphoreSignalParams()
     a1.params.fence.value = 7
-    a1.params.nvSciSync.fence = 999
-    a1.params.keyedMutex.key = 9
-    a1.flags = 1
-    a2 = cudart.cudaExternalSemaphoreSignalParams()
+    a1.params.nv_sci_sync.fence = 999
+    a1.params.keyed_mutex.key = 9
+    a1.flags_ = 1
+    a2 = runtime.ExternalSemaphoreSignalParams()
     a2.params.fence.value = 7
-    a2.params.nvSciSync.fence = 999
-    a2.params.keyedMutex.key = 9
-    a2.flags = 2
-    a3 = cudart.cudaExternalSemaphoreSignalParams()
+    a2.params.nv_sci_sync.fence = 999
+    a2.params.keyed_mutex.key = 9
+    a2.flags_ = 2
+    a3 = runtime.ExternalSemaphoreSignalParams()
     a3.params.fence.value = 7
-    a3.params.nvSciSync.fence = 999
-    a3.params.keyedMutex.key = 9
-    a3.flags = 3
-    example.paramsArray = [a1]
+    a3.params.nv_sci_sync.fence = 999
+    a3.params.keyed_mutex.key = 9
+    a3.flags_ = 3
+    example.params_array = a1.ptr
     # Note: Setting is a pass by value. Changing the object does not reflect internal value
     a3.params.fence.value = 4
-    a3.params.nvSciSync.fence = 4
-    a3.params.keyedMutex.key = 4
-    a3.flags = 4
-    example.numExtSems = 3
+    a3.params.nv_sci_sync.fence = 4
+    a3.params.keyed_mutex.key = 4
+    a3.flags_ = 4
+    example.num_ext_sems = 3
 
 
 def test_cudart_graphs():
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
-    err, pGraphNode0 = cudart.cudaGraphAddEmptyNode(graph, None, 0)
-    assertSuccess(err)
-    err, pGraphNode1 = cudart.cudaGraphAddEmptyNode(graph, [pGraphNode0], 1)
-    assertSuccess(err)
-    err, pGraphNode2 = cudart.cudaGraphAddEmptyNode(graph, [pGraphNode0, pGraphNode1], 2)
-    assertSuccess(err)
+    pGraphNode0 = runtime.graph_add_empty_node(graph, None)
+    pGraphNode1 = runtime.graph_add_empty_node(graph, [pGraphNode0])
+    pGraphNode2 = runtime.graph_add_empty_node(graph, [pGraphNode0, pGraphNode1])
 
-    err, nodes, numNodes = cudart.cudaGraphGetNodes(graph)
-    err, nodes, numNodes = cudart.cudaGraphGetNodes(graph, numNodes)
+    nodes = runtime.graph_get_nodes(graph)
+    assert len(nodes) == 3
 
-    stream_legacy = cudart.cudaStream_t(cudart.cudaStreamLegacy)
-    stream_per_thread = cudart.cudaStream_t(cudart.cudaStreamPerThread)
-    err, stream_with_flags = cudart.cudaStreamCreateWithFlags(cudart.cudaStreamNonBlocking)
-    assertSuccess(err)
+    stream_with_flags = runtime.stream_create_with_flags(runtime.StreamFlags.NON_BLOCKING)
+    runtime.stream_destroy(stream_with_flags)
+    runtime.graph_destroy(graph)
 
 
 def test_cudart_cudaGraphGetEdges_edgeData_outlives_call():
@@ -262,28 +246,20 @@ def test_cudart_cudaGraphGetEdges_edgeData_outlives_call():
     # by a scratch buffer that was freed before the call returned, leaving
     # the wrappers pointing at freed memory. Ensure the returned objects
     # remain readable after the call and after subsequent allocations.
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
     try:
-        err, n0 = cudart.cudaGraphAddEmptyNode(graph, None, 0)
-        assertSuccess(err)
-        err, n1 = cudart.cudaGraphAddEmptyNode(graph, [n0], 1)
-        assertSuccess(err)
-        err, n2 = cudart.cudaGraphAddEmptyNode(graph, [n0, n1], 2)
-        assertSuccess(err)
+        n0 = runtime.graph_add_empty_node(graph, None)
+        n1 = runtime.graph_add_empty_node(graph, [n0])
+        n2 = runtime.graph_add_empty_node(graph, [n0, n1])
 
-        err, _, _, _, num_edges = cudart.cudaGraphGetEdges(graph)
-        assertSuccess(err)
-        assert num_edges == 3
-        err, from_nodes, to_nodes, edge_data, num_edges = cudart.cudaGraphGetEdges(graph, num_edges)
-        assertSuccess(err)
-        assert len(edge_data) == num_edges == 3
+        from_nodes, to_nodes, edge_data = runtime.graph_get_edges(graph)
+        num_edges = len(edge_data)
+        assert len(from_nodes) == len(to_nodes) == num_edges == 3
 
         # Stir the heap to make a use-after-free more likely to surface
         # by reallocating the same-sized scratch buffer many times.
         for _ in range(64):
-            err, _, _, _, _ = cudart.cudaGraphGetEdges(graph, num_edges)
-            assertSuccess(err)
+            runtime.graph_get_edges(graph)
 
         # Each wrapper must still own its data. Default-edge values are zero;
         # if the wrapper were holding a dangling pointer, attribute access
@@ -294,62 +270,49 @@ def test_cudart_cudaGraphGetEdges_edgeData_outlives_call():
             assert ed.to_port == 0
             assert int(ed.type) == 0
             # cudaGraphEdgeData_st layout: from_port(1), to_port(1), type(1), reserved[5]
-            raw = (ctypes.c_uint8 * 8).from_address(ed.getPtr())
+            raw = (ctypes.c_uint8 * 8).from_address(ed.ptr)
             assert bytes(raw[3:]) == b"\x00" * 5
     finally:
-        (err,) = cudart.cudaGraphDestroy(graph)
-        assertSuccess(err)
+        runtime.graph_destroy(graph)
 
 
 def test_cudart_cudaGraphNodeGetDependencies_edgeData_outlives_call():
     # Companion regression test for #1804 covering the dependency-query path.
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
     try:
-        err, n0 = cudart.cudaGraphAddEmptyNode(graph, None, 0)
-        assertSuccess(err)
-        err, n1 = cudart.cudaGraphAddEmptyNode(graph, [n0], 1)
-        assertSuccess(err)
+        n0 = runtime.graph_add_empty_node(graph, None)
+        n1 = runtime.graph_add_empty_node(graph, [n0])
 
-        err, _, _, num_deps = cudart.cudaGraphNodeGetDependencies(n1)
-        assertSuccess(err)
-        assert num_deps == 1
-        err, deps, edge_data, num_deps = cudart.cudaGraphNodeGetDependencies(n1, num_deps)
-        assertSuccess(err)
+        deps, edge_data = runtime.graph_node_get_dependencies(n1)
+        num_deps = len(deps)
         assert len(edge_data) == num_deps == 1
 
-        err, _, _, num_dependents = cudart.cudaGraphNodeGetDependentNodes(n0)
-        assertSuccess(err)
-        assert num_dependents == 1
-        err, dependents, dep_edge_data, num_dependents = cudart.cudaGraphNodeGetDependentNodes(n0, num_dependents)
-        assertSuccess(err)
+        dependents, dep_edge_data = runtime.graph_node_get_dependent_nodes(n0)
+        num_dependents = len(dependents)
         assert len(dep_edge_data) == num_dependents == 1
 
         for _ in range(64):
-            err, _, _, _ = cudart.cudaGraphNodeGetDependencies(n1, num_deps)
-            assertSuccess(err)
-            err, _, _, _ = cudart.cudaGraphNodeGetDependentNodes(n0, num_dependents)
-            assertSuccess(err)
+            runtime.graph_node_get_dependencies(n1)
+            runtime.graph_node_get_dependent_nodes(n0)
 
-        for ed in edge_data + dep_edge_data:
+        for ed in list(edge_data) + list(dep_edge_data):
             assert ed.from_port == 0
             assert ed.to_port == 0
             assert int(ed.type) == 0
             # cudaGraphEdgeData_st layout: from_port(1), to_port(1), type(1), reserved[5]
-            raw = (ctypes.c_uint8 * 8).from_address(ed.getPtr())
+            raw = (ctypes.c_uint8 * 8).from_address(ed.ptr)
             assert bytes(raw[3:]) == b"\x00" * 5
     finally:
-        (err,) = cudart.cudaGraphDestroy(graph)
-        assertSuccess(err)
+        runtime.graph_destroy(graph)
 
 
 def test_cudart_list_access():
-    err, prop = cudart.cudaGetDeviceProperties(0)
-    prop.name = prop.name + b" " * (256 - len(prop.name))
+    prop = runtime.get_device_properties(0)
+    prop.name = prop.name + " " * (255 - len(prop.name))
 
 
 def test_cudart_class_setters():
-    dim = cudart.dim3()
+    dim = runtime.Dim3()
 
     dim.x = 1
     dim.y = 2
@@ -361,242 +324,197 @@ def test_cudart_class_setters():
 
 
 def test_cudart_both_type():
-    err, mode = cudart.cudaThreadExchangeStreamCaptureMode(cudart.cudaStreamCaptureMode.cudaStreamCaptureModeGlobal)
-    assertSuccess(err)
-    err, mode = cudart.cudaThreadExchangeStreamCaptureMode(cudart.cudaStreamCaptureMode.cudaStreamCaptureModeRelaxed)
-    assertSuccess(err)
-    assert mode == cudart.cudaStreamCaptureMode.cudaStreamCaptureModeGlobal
-    err, mode = cudart.cudaThreadExchangeStreamCaptureMode(
-        cudart.cudaStreamCaptureMode.cudaStreamCaptureModeThreadLocal
-    )
-    assertSuccess(err)
-    assert mode == cudart.cudaStreamCaptureMode.cudaStreamCaptureModeRelaxed
-    err, mode = cudart.cudaThreadExchangeStreamCaptureMode(cudart.cudaStreamCaptureMode.cudaStreamCaptureModeGlobal)
-    assertSuccess(err)
-    assert mode == cudart.cudaStreamCaptureMode.cudaStreamCaptureModeThreadLocal
+    mode = runtime.thread_exchange_stream_capture_mode(runtime.StreamCaptureMode.GLOBAL)
+    mode = runtime.thread_exchange_stream_capture_mode(runtime.StreamCaptureMode.RELAXED)
+    assert mode == runtime.StreamCaptureMode.GLOBAL
+    mode = runtime.thread_exchange_stream_capture_mode(runtime.StreamCaptureMode.THREAD_LOCAL)
+    assert mode == runtime.StreamCaptureMode.RELAXED
+    mode = runtime.thread_exchange_stream_capture_mode(runtime.StreamCaptureMode.GLOBAL)
+    assert mode == runtime.StreamCaptureMode.THREAD_LOCAL
 
 
 def test_cudart_cudaGetDeviceProperties():
-    err, prop = cudart.cudaGetDeviceProperties(0)
-    assertSuccess(err)
+    prop = runtime.get_device_properties(0)
     attrs = [
         "name",
         "uuid",
         "luid",
-        "luidDeviceNodeMask",
-        "totalGlobalMem",
-        "sharedMemPerBlock",
-        "regsPerBlock",
-        "warpSize",
-        "memPitch",
-        "maxThreadsPerBlock",
-        "maxThreadsDim",
-        "maxGridSize",
-        "totalConstMem",
+        "luid_device_node_mask",
+        "total_global_mem",
+        "shared_mem_per_block",
+        "regs_per_block",
+        "warp_size",
+        "mem_pitch",
+        "max_threads_per_block",
+        "max_threads_dim",
+        "max_grid_size",
+        "total_const_mem",
         "major",
         "minor",
-        "textureAlignment",
-        "texturePitchAlignment",
-        "multiProcessorCount",
+        "texture_alignment",
+        "texture_pitch_alignment",
+        "multi_processor_count",
         "integrated",
-        "canMapHostMemory",
-        "maxTexture1D",
-        "maxTexture1DMipmap",
-        "maxTexture2D",
-        "maxTexture2DMipmap",
-        "maxTexture2DLinear",
-        "maxTexture2DGather",
-        "maxTexture3D",
-        "maxTexture3DAlt",
-        "maxTextureCubemap",
-        "maxTexture1DLayered",
-        "maxTexture2DLayered",
-        "maxTextureCubemapLayered",
-        "maxSurface1D",
-        "maxSurface2D",
-        "maxSurface3D",
-        "maxSurface1DLayered",
-        "maxSurface2DLayered",
-        "maxSurfaceCubemap",
-        "maxSurfaceCubemapLayered",
-        "surfaceAlignment",
-        "concurrentKernels",
-        "ECCEnabled",
-        "pciBusID",
-        "pciDeviceID",
-        "pciDomainID",
-        "tccDriver",
-        "asyncEngineCount",
-        "unifiedAddressing",
-        "memoryBusWidth",
-        "l2CacheSize",
-        "persistingL2CacheMaxSize",
-        "maxThreadsPerMultiProcessor",
-        "streamPrioritiesSupported",
-        "globalL1CacheSupported",
-        "localL1CacheSupported",
-        "sharedMemPerMultiprocessor",
-        "regsPerMultiprocessor",
-        "managedMemory",
-        "isMultiGpuBoard",
-        "multiGpuBoardGroupID",
-        "hostNativeAtomicSupported",
-        "pageableMemoryAccess",
-        "concurrentManagedAccess",
-        "computePreemptionSupported",
-        "canUseHostPointerForRegisteredMem",
-        "cooperativeLaunch",
-        "sharedMemPerBlockOptin",
-        "pageableMemoryAccessUsesHostPageTables",
-        "directManagedMemAccessFromHost",
-        "maxBlocksPerMultiProcessor",
-        "accessPolicyMaxWindowSize",
-        "reservedSharedMemPerBlock",
-        "hostRegisterSupported",
-        "sparseCudaArraySupported",
-        "hostRegisterReadOnlySupported",
-        "timelineSemaphoreInteropSupported",
-        "memoryPoolsSupported",
-        "gpuDirectRDMASupported",
-        "gpuDirectRDMAFlushWritesOptions",
-        "gpuDirectRDMAWritesOrdering",
-        "memoryPoolSupportedHandleTypes",
-        "deferredMappingCudaArraySupported",
-        "ipcEventSupported",
-        "clusterLaunch",
-        "unifiedFunctionPointers",
-        "deviceNumaConfig",
-        "deviceNumaId",
-        "mpsEnabled",
-        "hostNumaId",
-        "gpuPciDeviceID",
-        "gpuPciSubsystemID",
-        "hostNumaMultinodeIpcSupported",
+        "can_map_host_memory",
+        "max_texture1d",
+        "max_texture1d_mipmap",
+        "max_texture2d",
+        "max_texture2d_mipmap",
+        "max_texture2d_linear",
+        "max_texture2d_gather",
+        "max_texture3d",
+        "max_texture3d_alt",
+        "max_texture_cubemap",
+        "max_texture1d_layered",
+        "max_texture2d_layered",
+        "max_texture_cubemap_layered",
+        "max_surface1d",
+        "max_surface2d",
+        "max_surface3d",
+        "max_surface1d_layered",
+        "max_surface2d_layered",
+        "max_surface_cubemap",
+        "max_surface_cubemap_layered",
+        "surface_alignment",
+        "concurrent_kernels",
+        "ecc_enabled",
+        "pci_bus_id",
+        "pci_device_id",
+        "pci_domain_id",
+        "tcc_driver",
+        "async_engine_count",
+        "unified_addressing",
+        "memory_bus_width",
+        "l2cache_size",
+        "persisting_l2cache_max_size",
+        "max_threads_per_multi_processor",
+        "stream_priorities_supported",
+        "global_l1cache_supported",
+        "local_l1cache_supported",
+        "shared_mem_per_multiprocessor",
+        "regs_per_multiprocessor",
+        "managed_memory",
+        "is_multi_gpu_board",
+        "multi_gpu_board_group_id",
+        "host_native_atomic_supported",
+        "pageable_memory_access",
+        "concurrent_managed_access",
+        "compute_preemption_supported",
+        "can_use_host_pointer_for_registered_mem",
+        "cooperative_launch",
+        "shared_mem_per_block_optin",
+        "pageable_memory_access_uses_host_page_tables",
+        "direct_managed_mem_access_from_host",
+        "max_blocks_per_multi_processor",
+        "access_policy_max_window_size",
+        "reserved_shared_mem_per_block",
+        "host_register_supported",
+        "sparse_cuda_array_supported",
+        "host_register_read_only_supported",
+        "timeline_semaphore_interop_supported",
+        "memory_pools_supported",
+        "gpu_direct_rdma_supported",
+        "gpu_direct_rdma_flush_writes_options",
+        "gpu_direct_rdma_writes_ordering",
+        "memory_pool_supported_handle_types",
+        "deferred_mapping_cuda_array_supported",
+        "ipc_event_supported",
+        "cluster_launch",
+        "unified_function_pointers",
+        "device_numa_config",
+        "device_numa_id",
+        "mps_enabled",
+        "host_numa_id",
+        "gpu_pci_device_id",
+        "gpu_pci_subsystem_id",
+        "host_numa_multinode_ipc_supported",
     ]
     for attr in attrs:
         assert hasattr(prop, attr)
-    assert len(prop.name.decode("utf-8")) != 0
-    assert len(prop.uuid.bytes.hex()) != 0
+    assert len(prop.name) != 0
+    assert len(bytes(prop.uuid).hex()) != 0
 
-    example = cudart.cudaExternalSemaphoreSignalNodeParams()
-    example.extSemArray = [
-        cudart.cudaExternalSemaphore_t(0),
-        cudart.cudaExternalSemaphore_t(123),
-        cudart.cudaExternalSemaphore_t(999),
-    ]
-    a1 = cudart.cudaExternalSemaphoreSignalParams()
-    a1.params.fence.value = 7
-    a1.params.nvSciSync.fence = 999
-    a1.params.keyedMutex.key = 9
-    a1.flags = 1
-    a2 = cudart.cudaExternalSemaphoreSignalParams()
-    a2.params.fence.value = 7
-    a2.params.nvSciSync.fence = 999
-    a2.params.keyedMutex.key = 9
-    a2.flags = 2
-    a3 = cudart.cudaExternalSemaphoreSignalParams()
-    a3.params.fence.value = 7
-    a3.params.nvSciSync.fence = 999
-    a3.params.keyedMutex.key = 9
-    a3.flags = 3
-    example.paramsArray = [a1]
-    # Note: Setting is a pass by value. Changing the object does not reflect internal value
-    a3.params.fence.value = 4
-    a3.params.nvSciSync.fence = 4
-    a3.params.keyedMutex.key = 4
-    a3.flags = 4
-    example.numExtSems = 3
+    _exercise_external_semaphore_signal_params()
 
 
 @pytest.mark.skipif(
     driver_version_less_than(11030) or not supports_memory_pools(), reason="When new attributes were introduced"
 )
 def test_cudart_MemPool_attr():
-    poolProps = cudart.cudaMemPoolProps()
-    poolProps.allocType = cudart.cudaMemAllocationType.cudaMemAllocationTypePinned
+    poolProps = runtime.MemPoolProps()
+    poolProps.alloc_type = runtime.MemAllocationType.PINNED
     poolProps.location.id = 0
-    poolProps.location.type = cudart.cudaMemLocationType.cudaMemLocationTypeDevice
-    poolProps.maxSize = POOL_SIZE
+    poolProps.location.type = runtime.MemLocationType.DEVICE
+    poolProps.max_size = POOL_SIZE
 
     attr_list = [None] * 8
-    err, pool = cudart.cudaMemPoolCreate(poolProps)
-    assertSuccess(err)
+    pool = runtime.mem_pool_create(poolProps)
 
     for idx, attr in enumerate(
         [
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseFollowEventDependencies,
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseAllowOpportunistic,
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseAllowInternalDependencies,
-            cudart.cudaMemPoolAttr.cudaMemPoolAttrReleaseThreshold,
-            cudart.cudaMemPoolAttr.cudaMemPoolAttrReservedMemCurrent,
-            cudart.cudaMemPoolAttr.cudaMemPoolAttrReservedMemHigh,
-            cudart.cudaMemPoolAttr.cudaMemPoolAttrUsedMemCurrent,
-            cudart.cudaMemPoolAttr.cudaMemPoolAttrUsedMemHigh,
+            runtime.MemPoolAttr.REUSE_FOLLOW_EVENT_DEPENDENCIES,
+            runtime.MemPoolAttr.REUSE_ALLOW_OPPORTUNISTIC,
+            runtime.MemPoolAttr.REUSE_ALLOW_INTERNAL_DEPENDENCIES,
+            runtime.MemPoolAttr.RELEASE_THRESHOLD,
+            runtime.MemPoolAttr.RESERVED_MEM_CURRENT,
+            runtime.MemPoolAttr.RESERVED_MEM_HIGH,
+            runtime.MemPoolAttr.USED_MEM_CURRENT,
+            runtime.MemPoolAttr.USED_MEM_HIGH,
         ]
     ):
-        err, attr_tmp = cudart.cudaMemPoolGetAttribute(pool, attr)
-        assertSuccess(err)
-        attr_list[idx] = attr_tmp
+        attr_list[idx] = runtime.mem_pool_get_attribute(pool, attr)
 
     for idxA, attr in enumerate(
         [
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseFollowEventDependencies,
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseAllowOpportunistic,
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseAllowInternalDependencies,
+            runtime.MemPoolAttr.REUSE_FOLLOW_EVENT_DEPENDENCIES,
+            runtime.MemPoolAttr.REUSE_ALLOW_OPPORTUNISTIC,
+            runtime.MemPoolAttr.REUSE_ALLOW_INTERNAL_DEPENDENCIES,
         ]
     ):
-        (err,) = cudart.cudaMemPoolSetAttribute(pool, attr, 0)
-        assertSuccess(err)
-    for idx, attr in enumerate([cudart.cudaMemPoolAttr.cudaMemPoolAttrReleaseThreshold]):
-        (err,) = cudart.cudaMemPoolSetAttribute(pool, attr, cuda.cuuint64_t(9))
-        assertSuccess(err)
+        runtime.mem_pool_set_attribute(pool, attr, 0)
+    for idx, attr in enumerate([runtime.MemPoolAttr.RELEASE_THRESHOLD]):
+        runtime.mem_pool_set_attribute(pool, attr, 9)
 
     for idx, attr in enumerate(
         [
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseFollowEventDependencies,
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseAllowOpportunistic,
-            cudart.cudaMemPoolAttr.cudaMemPoolReuseAllowInternalDependencies,
-            cudart.cudaMemPoolAttr.cudaMemPoolAttrReleaseThreshold,
+            runtime.MemPoolAttr.REUSE_FOLLOW_EVENT_DEPENDENCIES,
+            runtime.MemPoolAttr.REUSE_ALLOW_OPPORTUNISTIC,
+            runtime.MemPoolAttr.REUSE_ALLOW_INTERNAL_DEPENDENCIES,
+            runtime.MemPoolAttr.RELEASE_THRESHOLD,
         ]
     ):
-        err, attr_tmp = cudart.cudaMemPoolGetAttribute(pool, attr)
-        assertSuccess(err)
-        attr_list[idx] = attr_tmp
+        attr_list[idx] = runtime.mem_pool_get_attribute(pool, attr)
     assert attr_list[0] == 0
     assert attr_list[1] == 0
     assert attr_list[2] == 0
     assert int(attr_list[3]) == 9
 
-    (err,) = cudart.cudaMemPoolDestroy(pool)
-    assertSuccess(err)
+    runtime.mem_pool_destroy(pool)
 
 
 def test_cudart_make_api():
-    err, channelDesc = cudart.cudaCreateChannelDesc(
-        32, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindFloat
-    )
-    assertSuccess(err)
+    channelDesc = runtime.create_channel_desc(32, 0, 0, 0, runtime.ChannelFormatKind.FLOAT)
     assert channelDesc.x == 32
     assert channelDesc.y == 0
     assert channelDesc.z == 0
     assert channelDesc.w == 0
-    assert channelDesc.f == cudart.cudaChannelFormatKind.cudaChannelFormatKindFloat
+    assert channelDesc.f == runtime.ChannelFormatKind.FLOAT
 
     # make_cudaPitchedPtr
-    cudaPitchedPtr = cudart.make_cudaPitchedPtr(1, 2, 3, 4)
-    assert cudaPitchedPtr.ptr == 1
+    cudaPitchedPtr = runtime.make_pitched_ptr(1, 2, 3, 4)
+    assert cudaPitchedPtr.ptr_ == 1
     assert cudaPitchedPtr.pitch == 2
     assert cudaPitchedPtr.xsize == 3
     assert cudaPitchedPtr.ysize == 4
 
     # make_cudaPos
-    cudaPos = cudart.make_cudaPos(1, 2, 3)
+    cudaPos = runtime.make_pos(1, 2, 3)
     assert cudaPos.x == 1
     assert cudaPos.y == 2
     assert cudaPos.z == 3
 
     # make_cudaExtent
-    cudaExtent = cudart.make_cudaExtent(1, 2, 3)
+    cudaExtent = runtime.make_extent(1, 2, 3)
     assert cudaExtent.width == 1
     assert cudaExtent.height == 2
     assert cudaExtent.depth == 3
@@ -604,48 +522,43 @@ def test_cudart_make_api():
 
 def test_cudart_cudaStreamGetCaptureInfo():
     # create stream
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    stream = runtime.stream_create()
+    try:
+        # validate that stream is not capturing
+        status, *info = runtime.stream_get_capture_info(stream)
+        assert status == runtime.StreamCaptureStatus.NONE
 
-    # validate that stream is not capturing
-    err, status, *info = cudart.cudaStreamGetCaptureInfo(stream)
-    assertSuccess(err)
-    assert status == cudart.cudaStreamCaptureStatus.cudaStreamCaptureStatusNone
-
-    # start capture
-    # Thread-local mode: pytest-run-parallel runs this test in several threads
-    # at once, and in global mode a call such as cudaGraphInstantiate in one
-    # thread fails while another thread is capturing.
-    (err,) = cudart.cudaStreamBeginCapture(stream, cudart.cudaStreamCaptureMode.cudaStreamCaptureModeThreadLocal)
-    assertSuccess(err)
-
-    # validate that stream is capturing now
-    err, status, *info = cudart.cudaStreamGetCaptureInfo(stream)
-    assertSuccess(err)
-    assert status == cudart.cudaStreamCaptureStatus.cudaStreamCaptureStatusActive
-
-    # clean up
-    err, pgraph = cudart.cudaStreamEndCapture(stream)
-    assertSuccess(err)
+        # start capture
+        # Thread-local mode: pytest-run-parallel runs this test in several threads
+        # at once, and in global mode a call such as cudaGraphInstantiate in one
+        # thread fails while another thread is capturing.
+        runtime.stream_begin_capture(stream, runtime.StreamCaptureMode.THREAD_LOCAL)
+        try:
+            # validate that stream is capturing now
+            status, *info = runtime.stream_get_capture_info(stream)
+            assert status == runtime.StreamCaptureStatus.ACTIVE
+        finally:
+            # end the capture and release the graph it produced
+            pgraph = runtime.stream_end_capture(stream)
+        runtime.graph_destroy(pgraph)
+    finally:
+        runtime.stream_destroy(stream)
 
 
 def test_cudart_cudaArrayGetInfo():
     # create channel descriptor
     x, y, z, w = 8, 0, 0, 0
-    f = cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned
-    err, desc = cudart.cudaCreateChannelDesc(x, y, z, w, f)
-    assertSuccess(err)
+    f = runtime.ChannelFormatKind.UNSIGNED
+    desc = runtime.create_channel_desc(x, y, z, w, f)
 
     # allocate device array
     width = 10
     height = 0
     inFlags = 0
-    err, arr = cudart.cudaMallocArray(desc, width, height, inFlags)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, width, height, inFlags)
 
     # get device array info
-    err, desc, extent, outFlags = cudart.cudaArrayGetInfo(arr)
-    assertSuccess(err)
+    desc, extent, outFlags = runtime.array_get_info(arr)
 
     # validate descriptor, extent, flags
     assert desc.x == x
@@ -658,8 +571,7 @@ def test_cudart_cudaArrayGetInfo():
     assert inFlags == outFlags
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
+    runtime.free_array(arr)
 
 
 def test_cudart_cudaMemcpy2DToArray():
@@ -670,36 +582,29 @@ def test_cudart_cudaMemcpy2DToArray():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device array
-    err, arr = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, size, 0, 0)
 
     # h1 to arr
-    (err,) = cudart.cudaMemcpy2DToArray(arr, 0, 0, h1, size, size, 1, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy_2d_to_array(arr, 0, 0, h1, size, size, 1, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # arr to h2
-    (err,) = cudart.cudaMemcpy2DFromArray(h2, size, arr, 0, 0, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy_2d_from_array(h2, size, arr, 0, 0, size, 1, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
+    runtime.free_array(arr)
 
 
 def test_cudart_cudaMemcpy2DToArray_DtoD():
     # allocate device memory
     size = 1024 * np.uint8().itemsize
-    err, d1 = cudart.cudaMalloc(size)
-    assertSuccess(err)
-    err, d2 = cudart.cudaMalloc(size)
-    assertSuccess(err)
+    d1 = runtime.malloc(size)
+    d2 = runtime.malloc(size)
 
     # create host arrays
     h1 = np.full(size, 1).astype(np.uint8)
@@ -707,39 +612,30 @@ def test_cudart_cudaMemcpy2DToArray_DtoD():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device array
-    err, arr = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, size, 0, 0)
 
     # h1 to d1
-    (err,) = cudart.cudaMemcpy(d1, h1, size, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy(d1, h1, size, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # d1 to arr
-    (err,) = cudart.cudaMemcpy2DToArray(arr, 0, 0, d1, size, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToDevice)
-    assertSuccess(err)
+    runtime.memcpy_2d_to_array(arr, 0, 0, d1, size, size, 1, runtime.MemCpyKind.DEVICE_TO_DEVICE)
 
     # arr to d2
-    (err,) = cudart.cudaMemcpy2DFromArray(d2, size, arr, 0, 0, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToDevice)
-    assertSuccess(err)
+    runtime.memcpy_2d_from_array(d2, size, arr, 0, 0, size, 1, runtime.MemCpyKind.DEVICE_TO_DEVICE)
 
     # d2 to h2
-    (err,) = cudart.cudaMemcpy(h2, d2, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy(h2, d2, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
-    (err,) = cudart.cudaFree(d2)
-    assertSuccess(err)
-    (err,) = cudart.cudaFree(d1)
-    assertSuccess(err)
+    runtime.free_array(arr)
+    runtime.free(d2)
+    runtime.free(d1)
 
 
 def test_cudart_cudaMemcpy2DArrayToArray():
@@ -750,37 +646,27 @@ def test_cudart_cudaMemcpy2DArrayToArray():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device arrays
-    err, a1 = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
-    err, a2 = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    a1 = runtime.malloc_array(desc, size, 0, 0)
+    a2 = runtime.malloc_array(desc, size, 0, 0)
 
     # h1 to a1
-    (err,) = cudart.cudaMemcpy2DToArray(a1, 0, 0, h1, size, size, 1, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy_2d_to_array(a1, 0, 0, h1, size, size, 1, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # a1 to a2
-    (err,) = cudart.cudaMemcpy2DArrayToArray(
-        a2, 0, 0, a1, 0, 0, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToDevice
-    )
-    assertSuccess(err)
+    runtime.memcpy_2d_array_to_array(a2, 0, 0, a1, 0, 0, size, 1, runtime.MemCpyKind.DEVICE_TO_DEVICE)
 
     # a2 to h2
-    (err,) = cudart.cudaMemcpy2DFromArray(h2, size, a2, 0, 0, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy_2d_from_array(h2, size, a2, 0, 0, size, 1, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(a2)
-    assertSuccess(err)
-    (err,) = cudart.cudaFreeArray(a1)
-    assertSuccess(err)
+    runtime.free_array(a2)
+    runtime.free_array(a1)
 
 
 def test_cudart_cudaMemcpyArrayToArray():
@@ -791,54 +677,43 @@ def test_cudart_cudaMemcpyArrayToArray():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device arrays
-    err, a1 = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
-    err, a2 = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    a1 = runtime.malloc_array(desc, size, 0, 0)
+    a2 = runtime.malloc_array(desc, size, 0, 0)
 
     # h1 to a1
-    (err,) = cudart.cudaMemcpy2DToArray(a1, 0, 0, h1, size, size, 1, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy_2d_to_array(a1, 0, 0, h1, size, size, 1, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # a1 to a2
-    (err,) = cudart.cudaMemcpyArrayToArray(a2, 0, 0, a1, 0, 0, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToDevice)
-    assertSuccess(err)
+    runtime.memcpy_array_to_array(a2, 0, 0, a1, 0, 0, size, runtime.MemCpyKind.DEVICE_TO_DEVICE)
 
     # a2 to h2
-    (err,) = cudart.cudaMemcpy2DFromArray(h2, size, a2, 0, 0, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy_2d_from_array(h2, size, a2, 0, 0, size, 1, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(a2)
-    assertSuccess(err)
-    (err,) = cudart.cudaFreeArray(a1)
-    assertSuccess(err)
+    runtime.free_array(a2)
+    runtime.free_array(a1)
 
 
 def test_cudart_cudaGetChannelDesc():
     # create channel descriptor
     x, y, z, w = 8, 0, 0, 0
-    f = cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned
-    err, desc = cudart.cudaCreateChannelDesc(x, y, z, w, f)
-    assertSuccess(err)
+    f = runtime.ChannelFormatKind.UNSIGNED
+    desc = runtime.create_channel_desc(x, y, z, w, f)
 
     # allocate device array
     width = 10
     height = 0
     flags = 0
-    err, arr = cudart.cudaMallocArray(desc, width, height, flags)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, width, height, flags)
 
     # get channel descriptor from array
-    err, desc = cudart.cudaGetChannelDesc(arr)
-    assertSuccess(err)
+    desc = runtime.get_channel_desc(arr)
 
     # validate array channel descriptor
     assert desc.x == x
@@ -848,44 +723,36 @@ def test_cudart_cudaGetChannelDesc():
     assert desc.f == f
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
+    runtime.free_array(arr)
 
 
 def test_cudart_cudaGetTextureObjectTextureDesc():
     # create channel descriptor
-    err, channelDesc = cudart.cudaCreateChannelDesc(
-        8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned
-    )
-    assertSuccess(err)
+    channelDesc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device arrays
-    err, arr = cudart.cudaMallocArray(channelDesc, 1024, 0, 0)
-    assertSuccess(err)
+    arr = runtime.malloc_array(channelDesc, 1024, 0, 0)
 
     # create descriptors for texture object
-    resDesc = cudart.cudaResourceDesc()
+    resDesc = runtime.ResourceDesc()
     resDesc.res.array.array = arr
-    inTexDesc = cudart.cudaTextureDesc()
+    inTexDesc = runtime.TextureDesc()
 
     # create texture object
-    err, texObject = cudart.cudaCreateTextureObject(resDesc, inTexDesc, None)
-    assertSuccess(err)
+    texObject = runtime.create_texture_object(resDesc, inTexDesc, None)
 
     # get texture descriptor
-    err, outTexDesc = cudart.cudaGetTextureObjectTextureDesc(texObject)
-    assertSuccess(err)
+    outTexDesc = runtime.get_texture_object_texture_desc(texObject)
 
     # validate texture descriptor
     for attr in dir(outTexDesc):
-        if attr in ["borderColor", "getPtr"]:
+        if attr in ["border_color", "ptr", "from_ptr", "from_data", "from_buffer"]:
             continue
         if not attr.startswith("_"):
-            assert getattr(outTexDesc, attr) == getattr(inTexDesc, attr)
+            assert np.array_equal(getattr(outTexDesc, attr), getattr(inTexDesc, attr))
 
     # clean up
-    (err,) = cudart.cudaDestroyTextureObject(texObject)
-    assertSuccess(err)
+    runtime.destroy_texture_object(texObject)
 
 
 def test_cudart_cudaMemset3D():
@@ -896,24 +763,21 @@ def test_cudart_cudaMemset3D():
     assert np.array_equal(h1, h2) is False
 
     # allocate device memory
-    devExtent = cudart.make_cudaExtent(32, 32, 1)
-    err, devPitchedPtr = cudart.cudaMalloc3D(devExtent)
-    assertSuccess(err)
+    devExtent = runtime.make_extent(32, 32, 1)
+    devPitchedPtr = runtime.malloc_3d(devExtent)
 
     # set memory
-    memExtent = cudart.make_cudaExtent(devPitchedPtr.pitch, devPitchedPtr.ysize, 1)
-    (err,) = cudart.cudaMemset3D(devPitchedPtr, 1, memExtent)
-    assertSuccess(err)
+    memExtent = runtime.make_extent(devPitchedPtr.pitch, devPitchedPtr.ysize, 1)
+    runtime.memset_3d(devPitchedPtr, 1, memExtent)
 
     # D to h2
-    (err,) = cudart.cudaMemcpy(h2, devPitchedPtr.ptr, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
+    runtime.memcpy(h2, devPitchedPtr.ptr_, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFree(devPitchedPtr.ptr)
-    assertSuccess(err)
+    runtime.free(devPitchedPtr.ptr_)
 
 
 def test_cudart_cudaMemset3D_2D():
@@ -924,24 +788,21 @@ def test_cudart_cudaMemset3D_2D():
     assert np.array_equal(h1, h2) is False
 
     # allocate device memory
-    devExtent = cudart.make_cudaExtent(1024, 1, 1)
-    err, devPitchedPtr = cudart.cudaMalloc3D(devExtent)
-    assertSuccess(err)
+    devExtent = runtime.make_extent(1024, 1, 1)
+    devPitchedPtr = runtime.malloc_3d(devExtent)
 
     # set memory
-    memExtent = cudart.make_cudaExtent(size, devPitchedPtr.ysize, 1)
-    (err,) = cudart.cudaMemset3D(devPitchedPtr, 1, memExtent)
-    assertSuccess(err)
+    memExtent = runtime.make_extent(size, devPitchedPtr.ysize, 1)
+    runtime.memset_3d(devPitchedPtr, 1, memExtent)
 
     # D to h2
-    (err,) = cudart.cudaMemcpy(h2, devPitchedPtr.ptr, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
+    runtime.memcpy(h2, devPitchedPtr.ptr_, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFree(devPitchedPtr.ptr)
-    assertSuccess(err)
+    runtime.free(devPitchedPtr.ptr_)
 
 
 def test_cudart_cudaMemcpyToArray():
@@ -952,36 +813,29 @@ def test_cudart_cudaMemcpyToArray():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device array
-    err, arr = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, size, 0, 0)
 
     # h1 to arr
-    (err,) = cudart.cudaMemcpyToArray(arr, 0, 0, h1, size, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy_to_array(arr, 0, 0, h1, size, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # arr to h2
-    (err,) = cudart.cudaMemcpyFromArray(h2, arr, 0, 0, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy_from_array(h2, arr, 0, 0, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
+    runtime.free_array(arr)
 
 
 def test_cudart_cudaMemcpyToArray_DtoD():
     # allocate device memory
     size = int(1024 * np.uint8().itemsize)
-    err, d1 = cudart.cudaMalloc(size)
-    assertSuccess(err)
-    err, d2 = cudart.cudaMalloc(size)
-    assertSuccess(err)
+    d1 = runtime.malloc(size)
+    d2 = runtime.malloc(size)
 
     # create host arrays
     h1 = np.full(size, 1).astype(np.uint8)
@@ -989,39 +843,30 @@ def test_cudart_cudaMemcpyToArray_DtoD():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device array
-    err, arr = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, size, 0, 0)
 
     # h1 to d1
-    (err,) = cudart.cudaMemcpy(d1, h1, size, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy(d1, h1, size, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # d1 to arr
-    (err,) = cudart.cudaMemcpyToArray(arr, 0, 0, d1, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToDevice)
-    assertSuccess(err)
+    runtime.memcpy_to_array(arr, 0, 0, d1, size, runtime.MemCpyKind.DEVICE_TO_DEVICE)
 
     # arr to d2
-    (err,) = cudart.cudaMemcpyFromArray(d2, arr, 0, 0, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToDevice)
-    assertSuccess(err)
+    runtime.memcpy_from_array(d2, arr, 0, 0, size, runtime.MemCpyKind.DEVICE_TO_DEVICE)
 
     # d2 to h2
-    (err,) = cudart.cudaMemcpy(h2, d2, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy(h2, d2, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
-    (err,) = cudart.cudaFree(d2)
-    assertSuccess(err)
-    (err,) = cudart.cudaFree(d1)
-    assertSuccess(err)
+    runtime.free_array(arr)
+    runtime.free(d2)
+    runtime.free(d1)
 
 
 def test_cudart_cudaMemcpy3DAsync():
@@ -1032,49 +877,41 @@ def test_cudart_cudaMemcpy3DAsync():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device array
-    err, arr = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, size, 0, 0)
 
     # create stream
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    stream = runtime.stream_create()
 
     # create memcpy params
-    params = cudart.cudaMemcpy3DParms()
-    params.srcPtr = cudart.make_cudaPitchedPtr(h1, size, 1, 1)
-    params.dstArray = arr
-    params.extent = cudart.make_cudaExtent(size, 1, 1)
-    params.kind = cudart.cudaMemcpyKind.cudaMemcpyHostToDevice
+    params = runtime.MemCpy3dParms()
+    params.src_ptr = runtime.make_pitched_ptr(h1.ctypes.data, size, 1, 1)
+    params.dst_array = arr
+    params.extent = runtime.make_extent(size, 1, 1)
+    params.kind = runtime.MemCpyKind.HOST_TO_DEVICE
 
     # h1 to arr
-    (err,) = cudart.cudaMemcpy3DAsync(params, stream)
-    assertSuccess(err)
+    runtime.memcpy_3d_async(params, stream)
 
     # await results
-    (err,) = cudart.cudaStreamSynchronize(stream)
-    assertSuccess(err)
+    runtime.stream_synchronize(stream)
 
     # arr to h2
-    (err,) = cudart.cudaMemcpy2DFromArray(h2, size, arr, 0, 0, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy_2d_from_array(h2, size, arr, 0, 0, size, 1, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
+    runtime.free_array(arr)
 
 
 def test_cudart_cudaGraphAddMemcpyNode1D():
     # allocate device memory
     size = 1024 * np.uint8().itemsize
-    err, dptr = cudart.cudaMalloc(size)
-    assertSuccess(err)
+    dptr = runtime.malloc(size)
 
     # create host arrays
     h1 = np.full(size, 1).astype(np.uint8)
@@ -1082,45 +919,33 @@ def test_cudart_cudaGraphAddMemcpyNode1D():
     assert np.array_equal(h1, h2) is False
 
     # build graph
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
     # add nodes
-    err, hToDNode = cudart.cudaGraphAddMemcpyNode1D(
-        graph, [], 0, dptr, h1, size, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice
-    )
-    assertSuccess(err)
-    err, dToHNode = cudart.cudaGraphAddMemcpyNode1D(
-        graph, [hToDNode], 1, h2, dptr, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost
-    )
-    assertSuccess(err)
+    hToDNode = runtime.graph_add_memcpy_node_1d(graph, None, dptr, h1, size, runtime.MemCpyKind.HOST_TO_DEVICE)
+    dToHNode = runtime.graph_add_memcpy_node_1d(graph, [hToDNode], h2, dptr, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # create stream
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    stream = runtime.stream_create()
 
     # execute graph
-    err, execGraph = cudart.cudaGraphInstantiate(graph, 0)
-    assertSuccess(err)
-    (err,) = cudart.cudaGraphLaunch(execGraph, stream)
+    execGraph = runtime.graph_instantiate(graph, 0)
+    runtime.graph_launch(execGraph, stream)
 
     # await results
-    (err,) = cudart.cudaStreamSynchronize(stream)
-    assertSuccess(err)
+    runtime.stream_synchronize(stream)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFree(dptr)
-    assertSuccess(err)
+    runtime.free(dptr)
 
 
 def test_cudart_cudaGraphAddMemsetNode():
     # allocate device memory
     size = 1024 * np.uint8().itemsize
-    err, dptr = cudart.cudaMalloc(size)
-    assertSuccess(err)
+    dptr = runtime.malloc(size)
 
     # create host arrays
     h1 = np.full(size, 1).astype(np.uint8)
@@ -1128,53 +953,42 @@ def test_cudart_cudaGraphAddMemsetNode():
     assert np.array_equal(h1, h2) is False
 
     # build graph
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
     # set memset params
-    params = cudart.cudaMemsetParams()
+    params = runtime.MemsetParams()
     params.dst = dptr
     params.pitch = size
     params.value = 1
-    params.elementSize = 1
+    params.element_size = 1
     params.width = size
     params.height = 1
 
     # add nodes
-    err, setNode = cudart.cudaGraphAddMemsetNode(graph, [], 0, params)
-    assertSuccess(err)
-    err, cpyNode = cudart.cudaGraphAddMemcpyNode1D(
-        graph, [setNode], 1, h2, dptr, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost
-    )
-    assertSuccess(err)
+    setNode = runtime.graph_add_memset_node(graph, None, params)
+    cpyNode = runtime.graph_add_memcpy_node_1d(graph, [setNode], h2, dptr, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # create stream
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    stream = runtime.stream_create()
 
     # execute graph
-    err, execGraph = cudart.cudaGraphInstantiate(graph, 0)
-    assertSuccess(err)
-    (err,) = cudart.cudaGraphLaunch(execGraph, stream)
-    assertSuccess(err)
+    execGraph = runtime.graph_instantiate(graph, 0)
+    runtime.graph_launch(execGraph, stream)
 
     # await results
-    (err,) = cudart.cudaStreamSynchronize(stream)
-    assertSuccess(err)
+    runtime.stream_synchronize(stream)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFree(dptr)
-    assertSuccess(err)
+    runtime.free(dptr)
 
 
 def test_cudart_cudaMemcpy3DPeer():
     # allocate device memory
     size = int(1024 * np.uint8().itemsize)
-    err, dptr = cudart.cudaMalloc(size)
-    assertSuccess(err)
+    dptr = runtime.malloc(size)
 
     # create host arrays
     h1 = np.full(size, 1).astype(np.uint8)
@@ -1182,46 +996,38 @@ def test_cudart_cudaMemcpy3DPeer():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device array
-    err, arr = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, size, 0, 0)
 
     # create memcpy params
-    params = cudart.cudaMemcpy3DPeerParms()
-    params.srcPtr = cudart.make_cudaPitchedPtr(dptr, size, 1, 1)
-    params.dstArray = arr
-    params.extent = cudart.make_cudaExtent(size, 1, 1)
+    params = runtime.MemCpy3dPeerParms()
+    params.src_ptr = runtime.make_pitched_ptr(dptr, size, 1, 1)
+    params.dst_array = arr
+    params.extent = runtime.make_extent(size, 1, 1)
 
     # h1 to D
-    (err,) = cudart.cudaMemcpy(dptr, h1, size, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy(dptr, h1, size, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # D to arr
-    (err,) = cudart.cudaMemcpy3DPeer(params)
-    assertSuccess(err)
+    runtime.memcpy_3d_peer(params)
 
     # arr to h2
-    (err,) = cudart.cudaMemcpy2DFromArray(h2, size, arr, 0, 0, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy_2d_from_array(h2, size, arr, 0, 0, size, 1, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
-    (err,) = cudart.cudaFree(dptr)
-    assertSuccess(err)
+    runtime.free_array(arr)
+    runtime.free(dptr)
 
 
 def test_cudart_cudaMemcpy3DPeerAsync():
     # allocate device memory
     size = 1024 * np.uint8().itemsize
-    err, dptr = cudart.cudaMalloc(size)
-    assertSuccess(err)
+    dptr = runtime.malloc(size)
 
     # create host arrays
     h1 = np.full(size, 1).astype(np.uint8)
@@ -1229,170 +1035,107 @@ def test_cudart_cudaMemcpy3DPeerAsync():
     assert np.array_equal(h1, h2) is False
 
     # create channel descriptor
-    err, desc = cudart.cudaCreateChannelDesc(8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned)
-    assertSuccess(err)
+    desc = runtime.create_channel_desc(8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED)
 
     # allocate device array
-    err, arr = cudart.cudaMallocArray(desc, size, 0, 0)
-    assertSuccess(err)
+    arr = runtime.malloc_array(desc, size, 0, 0)
 
     # create stream
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    stream = runtime.stream_create()
 
     # create memcpy params
-    params = cudart.cudaMemcpy3DPeerParms()
-    params.srcPtr = cudart.make_cudaPitchedPtr(dptr, size, 1, 1)
-    params.dstArray = arr
-    params.extent = cudart.make_cudaExtent(size, 1, 1)
+    params = runtime.MemCpy3dPeerParms()
+    params.src_ptr = runtime.make_pitched_ptr(dptr, size, 1, 1)
+    params.dst_array = arr
+    params.extent = runtime.make_extent(size, 1, 1)
 
     # h1 to D
-    (err,) = cudart.cudaMemcpy(dptr, h1, size, cudart.cudaMemcpyKind.cudaMemcpyHostToDevice)
-    assertSuccess(err)
+    runtime.memcpy(dptr, h1, size, runtime.MemCpyKind.HOST_TO_DEVICE)
 
     # ensure the DMA to device memory has completed
-    (err,) = cudart.cudaStreamSynchronize(0)
-    assertSuccess(err)
+    runtime.stream_synchronize(0)
 
     # D to arr
-    (err,) = cudart.cudaMemcpy3DPeerAsync(params, stream)
-    assertSuccess(err)
+    runtime.memcpy_3d_peer_async(params, stream)
 
     # await results
-    (err,) = cudart.cudaStreamSynchronize(stream)
-    assertSuccess(err)
+    runtime.stream_synchronize(stream)
 
     # arr to h2
-    (err,) = cudart.cudaMemcpy2DFromArray(h2, size, arr, 0, 0, size, 1, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assertSuccess(err)
+    runtime.memcpy_2d_from_array(h2, size, arr, 0, 0, size, 1, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # validate h1 == h2
     assert np.array_equal(h1, h2)
 
     # clean up
-    (err,) = cudart.cudaFreeArray(arr)
-    assertSuccess(err)
-    (err,) = cudart.cudaFree(dptr)
-    assertSuccess(err)
+    runtime.free_array(arr)
+    runtime.free(dptr)
 
 
 def test_profiler():
-    (err,) = cudart.cudaProfilerStart()
-    assertSuccess(err)
-    (err,) = cudart.cudaProfilerStop()
-    assertSuccess(err)
+    runtime.profiler_start()
+    runtime.profiler_stop()
 
 
 def test_cudart_eglFrame():
-    frame = cudart.cudaEglFrame()
-    # [<cudaArray_t 0x0>, <cudaArray_t 0x0>, <cudaArray_t 0x0>]
-    assert int(frame.frame.pArray[0]) == 0
-    assert int(frame.frame.pArray[1]) == 0
-    assert int(frame.frame.pArray[2]) == 0
-    frame.frame.pArray = [1, 2, 3]
-    # [<cudaArray_t 0x1>, <cudaArray_t 0x2>, <cudaArray_t 0x3>]
-    assert int(frame.frame.pArray[0]) == 1
-    assert int(frame.frame.pArray[1]) == 2
-    assert int(frame.frame.pArray[2]) == 3
-    frame.frame.pArray = [1, 2, cudart.cudaArray_t(4)]
-    # [<cudaArray_t 0x1>, <cudaArray_t 0x2>, <cudaArray_t 0x4>]
-    assert int(frame.frame.pArray[0]) == 1
-    assert int(frame.frame.pArray[1]) == 2
-    assert int(frame.frame.pArray[2]) == 4
-    # frame.frame.pPitch
-    # [ptr : 0x1
-    # pitch : 2
-    # xsize : 4
-    # ysize : 0, ptr : 0x0
-    # pitch : 0
-    # xsize : 0
-    # ysize : 0, ptr : 0x0
-    # pitch : 0
-    # xsize : 0
-    # ysize : 0]
-    assert int(frame.frame.pPitch[0].ptr) == 1
-    assert int(frame.frame.pPitch[0].pitch) == 2
-    assert int(frame.frame.pPitch[0].xsize) == 4
-    assert int(frame.frame.pPitch[0].ysize) == 0
-    assert int(frame.frame.pPitch[1].ptr) == 0
-    assert int(frame.frame.pPitch[1].pitch) == 0
-    assert int(frame.frame.pPitch[1].xsize) == 0
-    assert int(frame.frame.pPitch[1].ysize) == 0
-    assert int(frame.frame.pPitch[2].ptr) == 0
-    assert int(frame.frame.pPitch[2].pitch) == 0
-    assert int(frame.frame.pPitch[2].xsize) == 0
-    assert int(frame.frame.pPitch[2].ysize) == 0
-    frame.frame.pPitch = [cudart.cudaPitchedPtr(), cudart.cudaPitchedPtr(), cudart.cudaPitchedPtr()]
-    # [ptr : 0x0
-    # pitch : 0
-    # xsize : 0
-    # ysize : 0, ptr : 0x0
-    # pitch : 0
-    # xsize : 0
-    # ysize : 0, ptr : 0x0
-    # pitch : 0
-    # xsize : 0
-    # ysize : 0]
-    assert int(frame.frame.pPitch[0].ptr) == 0
-    assert int(frame.frame.pPitch[0].pitch) == 0
-    assert int(frame.frame.pPitch[0].xsize) == 0
-    assert int(frame.frame.pPitch[0].ysize) == 0
-    assert int(frame.frame.pPitch[1].ptr) == 0
-    assert int(frame.frame.pPitch[1].pitch) == 0
-    assert int(frame.frame.pPitch[1].xsize) == 0
-    assert int(frame.frame.pPitch[1].ysize) == 0
-    assert int(frame.frame.pPitch[2].ptr) == 0
-    assert int(frame.frame.pPitch[2].pitch) == 0
-    assert int(frame.frame.pPitch[2].xsize) == 0
-    assert int(frame.frame.pPitch[2].ysize) == 0
-    x = frame.frame.pPitch[0]
-    x.pitch = 123
-    frame.frame.pPitch = [x, x, x]
-    # [ptr : 0x0
-    # pitch : 123
-    # xsize : 0
-    # ysize : 0, ptr : 0x0
-    # pitch : 123
-    # xsize : 0
-    # ysize : 0, ptr : 0x0
-    # pitch : 123
-    # xsize : 0
-    # ysize : 0]
-    assert int(frame.frame.pPitch[0].ptr) == 0
-    assert int(frame.frame.pPitch[0].pitch) == 123
-    assert int(frame.frame.pPitch[0].xsize) == 0
-    assert int(frame.frame.pPitch[0].ysize) == 0
-    assert int(frame.frame.pPitch[1].ptr) == 0
-    assert int(frame.frame.pPitch[1].pitch) == 123
-    assert int(frame.frame.pPitch[1].xsize) == 0
-    assert int(frame.frame.pPitch[1].ysize) == 0
-    assert int(frame.frame.pPitch[2].ptr) == 0
-    assert int(frame.frame.pPitch[2].pitch) == 123
-    assert int(frame.frame.pPitch[2].xsize) == 0
-    assert int(frame.frame.pPitch[2].ysize) == 0
+    frame = runtime.EglFrame()
+    # [0, 0, 0]
+    assert int(frame.frame.p_array[0]) == 0
+    assert int(frame.frame.p_array[1]) == 0
+    assert int(frame.frame.p_array[2]) == 0
+    frame.frame.p_array = [1, 2, 3]
+    # [1, 2, 3]
+    assert int(frame.frame.p_array[0]) == 1
+    assert int(frame.frame.p_array[1]) == 2
+    assert int(frame.frame.p_array[2]) == 3
+    frame.frame.p_array[2] = 4
+    # [1, 2, 4]
+    assert int(frame.frame.p_array[0]) == 1
+    assert int(frame.frame.p_array[1]) == 2
+    assert int(frame.frame.p_array[2]) == 4
+
+    # frame.frame.p_pitch
+    pitch = frame.frame.p_pitch
+    assert len(pitch) == 3
+    pitch[0].ptr_ = 1
+    pitch[0].pitch = 2
+    pitch[0].xsize = 4
+    assert int(pitch[0].ptr_) == 1
+    assert int(pitch[0].pitch) == 2
+    assert int(pitch[0].xsize) == 4
+    assert int(pitch[0].ysize) == 0
+    for i in (1, 2):
+        assert int(pitch[i].ptr_) == 0
+        assert int(pitch[i].pitch) == 0
+        assert int(pitch[i].xsize) == 0
+        assert int(pitch[i].ysize) == 0
+    with pytest.raises(IndexError):
+        pitch[3]
+
+    # Elements alias the frame's memory, so writing through one is visible
+    # through a fresh view of the array.
+    for i in range(3):
+        pitch[i].ptr_ = 0
+        pitch[i].pitch = 123
+        pitch[i].xsize = 0
+        pitch[i].ysize = 0
+    for i in range(3):
+        assert int(frame.frame.p_pitch[i].ptr_) == 0
+        assert int(frame.frame.p_pitch[i].pitch) == 123
+        assert int(frame.frame.p_pitch[i].xsize) == 0
+        assert int(frame.frame.p_pitch[i].ysize) == 0
+
+    # A standalone struct is a separate copy
+    x = runtime.PitchedPtr()
     x.pitch = 1234
-    # [ptr : 0x0
-    # pitch : 123
-    # xsize : 0
-    # ysize : 0, ptr : 0x0
-    # pitch : 123
-    # xsize : 0
-    # ysize : 0, ptr : 0x0
-    # pitch : 123
-    # xsize : 0
-    # ysize : 0]
-    assert int(frame.frame.pPitch[0].ptr) == 0
-    assert int(frame.frame.pPitch[0].pitch) == 123
-    assert int(frame.frame.pPitch[0].xsize) == 0
-    assert int(frame.frame.pPitch[0].ysize) == 0
-    assert int(frame.frame.pPitch[1].ptr) == 0
-    assert int(frame.frame.pPitch[1].pitch) == 123
-    assert int(frame.frame.pPitch[1].xsize) == 0
-    assert int(frame.frame.pPitch[1].ysize) == 0
-    assert int(frame.frame.pPitch[2].ptr) == 0
-    assert int(frame.frame.pPitch[2].pitch) == 123
-    assert int(frame.frame.pPitch[2].xsize) == 0
-    assert int(frame.frame.pPitch[2].ysize) == 0
+    for i in range(3):
+        assert int(frame.frame.p_pitch[i].pitch) == 123
+
+    # The array can be copied wholesale from another frame's array
+    other = runtime.EglFrame()
+    other.frame.p_pitch[1].pitch = 7
+    frame.frame.p_pitch = other.frame.p_pitch
+    assert [int(frame.frame.p_pitch[i].pitch) for i in range(3)] == [0, 7, 0]
 
 
 @pytest.mark.parametrize("use_host_api", [False, True], ids=["stream_callback", "host_function"])
@@ -1428,30 +1171,23 @@ def test_cudart_func_callback(use_host_api):
     c_data = testStruct(1, 2, 3)
 
     # ctypes is managing the pointer value for us
-    if use_host_api:
-        callback = cudart.cudaHostFn_t(_ptr=ctypes.addressof(c_callback))
-    else:
-        callback = cudart.cudaStreamCallback_t(_ptr=ctypes.addressof(c_callback))
+    callback = ctypes.cast(c_callback, ctypes.c_void_p).value
 
     # Run
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    stream = runtime.stream_create()
     try:
         if use_host_api:
-            (err,) = cudart.cudaLaunchHostFunc(stream, callback, ctypes.addressof(c_data))
+            runtime.launch_host_func(stream, callback, ctypes.addressof(c_data))
         else:
-            (err,) = cudart.cudaStreamAddCallback(stream, callback, ctypes.addressof(c_data), 0)
-        assertSuccess(err)
-        (err,) = cudart.cudaStreamSynchronize(stream)
-        assertSuccess(err)
+            runtime.stream_add_callback(stream, callback, ctypes.addressof(c_data), 0)
+        runtime.stream_synchronize(stream)
 
         # ctypes swallows callback exceptions, so assert on the test thread.
         assert calls == [(ctypes.addressof(c_data), 1, 2, 3)]
         if not use_host_api:
-            assert stream_results == [(int(stream), int(cudart.cudaError_t.cudaSuccess))]
+            assert stream_results == [(stream, int(runtime.Error.SUCCESS))]
     finally:
-        (err,) = cudart.cudaStreamDestroy(stream)
-        assertSuccess(err)
+        runtime.stream_destroy(stream)
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -1465,311 +1201,229 @@ def test_cudart_host_func_graph_replay():
     def host_fn(userData):
         ctypes.c_int.from_address(userData).value += 1
 
-    callback = cudart.cudaHostFn_t(_ptr=ctypes.addressof(host_fn))
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    callback = ctypes.cast(host_fn, ctypes.c_void_p).value
+    stream = runtime.stream_create()
     try:
         # Thread-local mode: pytest-run-parallel runs this test in several threads
         # at once, and in global mode a call such as cudaGraphInstantiate in one
         # thread fails while another thread is capturing.
-        (err,) = cudart.cudaStreamBeginCapture(stream, cudart.cudaStreamCaptureMode.cudaStreamCaptureModeThreadLocal)
-        assertSuccess(err)
-        (err,) = cudart.cudaLaunchHostFunc(stream, callback, ctypes.addressof(counter))
-        assertSuccess(err)
-        err, graph = cudart.cudaStreamEndCapture(stream)
-        assertSuccess(err)
+        runtime.stream_begin_capture(stream, runtime.StreamCaptureMode.THREAD_LOCAL)
+        runtime.launch_host_func(stream, callback, ctypes.addressof(counter))
+        graph = runtime.stream_end_capture(stream)
         try:
-            err, graphExec = cudart.cudaGraphInstantiate(graph, 0)
-            assertSuccess(err)
+            graphExec = runtime.graph_instantiate(graph, 0)
             try:
                 for launch in range(1, 6):
-                    (err,) = cudart.cudaGraphLaunch(graphExec, stream)
-                    assertSuccess(err)
-                    (err,) = cudart.cudaStreamSynchronize(stream)
-                    assertSuccess(err)
+                    runtime.graph_launch(graphExec, stream)
+                    runtime.stream_synchronize(stream)
                     assert counter.value == launch
             finally:
-                (err,) = cudart.cudaGraphExecDestroy(graphExec)
-                assertSuccess(err)
+                runtime.graph_exec_destroy(graphExec)
         finally:
-            (err,) = cudart.cudaGraphDestroy(graph)
-            assertSuccess(err)
+            runtime.graph_destroy(graph)
     finally:
-        (err,) = cudart.cudaStreamDestroy(stream)
-        assertSuccess(err)
+        runtime.stream_destroy(stream)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(12030) or not supportsCudaAPI("cudaGraphConditionalHandleCreate"),
+    driver_version_less_than(12030) or not supportsCudaAPI("graph_conditional_handle_create"),
     reason="Conditional graph APIs required",
 )
 def test_cudart_conditional():
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
-    err, handle = cudart.cudaGraphConditionalHandleCreate(graph, 0, 0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
+    handle = runtime.graph_conditional_handle_create(graph, 0, 0)
 
-    params = cudart.cudaGraphNodeParams()
-    params.type = cudart.cudaGraphNodeType.cudaGraphNodeTypeConditional
+    params = runtime.GraphNodeParams()
+    params.type = runtime.GraphNodeType.CONDITIONAL
     params.conditional.handle = handle
-    params.conditional.type = cudart.cudaGraphConditionalNodeType.cudaGraphCondTypeIf
-    params.conditional.size = 1
+    params.conditional.type = runtime.GraphConditionalNodeType.IF_
+    params.conditional.size_ = 1
 
-    assert len(params.conditional.phGraph_out) == 1
-    assert int(params.conditional.phGraph_out[0]) == 0
-    err, node = cudart.cudaGraphAddNode(graph, None, None, 0, params)
-    assertSuccess(err)
+    # ph_graph_out is the address of a CUDA-owned array of child graphs
+    assert params.conditional.ph_graph_out == 0
+    node = runtime.graph_add_node(graph, None, None, params)
 
-    assert len(params.conditional.phGraph_out) == 1
-    assert int(params.conditional.phGraph_out[0]) != 0
-
-
-@pytest.mark.parametrize(
-    "target",
-    (
-        runtime.cudaStream_t,
-        runtime.cudaEvent_t,
-        runtime.cudaGraph_t,
-        runtime.cudaGraphNode_t,
-        runtime.cudaGraphExec_t,
-        runtime.cudaMemPool_t,
-    ),
-)
-def test_struct_pointer_comparison(target):
-    a = target(123)
-    b = target(123)
-    assert a == b
-    assert hash(a) == hash(b)
-    c = target(456)
-    assert a != c
-    assert hash(a) != hash(c)
+    assert params.conditional.ph_graph_out != 0
+    assert ctypes.c_void_p.from_address(params.conditional.ph_graph_out).value != 0
 
 
 def test_getLocalRuntimeVersion():
     # verify that successive calls do not segfault the interpreter
     for _ in range(10):
         try:
-            err, version = cudart.getLocalRuntimeVersion()
+            version = runtime.get_local_runtime_version()
         except pathfinder.DynamicLibNotFoundError:
             pytest.skip("cudart dynamic lib not available")
         else:
-            assertSuccess(err)
             assert version >= 12000  # CUDA 12.0
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaGraphGetId"),
+    driver_version_less_than(13010) or not supportsCudaAPI("graph_get_id"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaGraphGetId():
     """Test cudaGraphGetId - get graph ID."""
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
-    err, graph_id = cudart.cudaGraphGetId(graph)
-    assertSuccess(err)
+    graph_id = runtime.graph_get_id(graph)
     assert isinstance(graph_id, int)
     assert graph_id > 0
 
     # Create another graph and verify it has a different ID
-    err, graph2 = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
-    err, graph_id2 = cudart.cudaGraphGetId(graph2)
-    assertSuccess(err)
+    graph2 = runtime.graph_create(0)
+    graph_id2 = runtime.graph_get_id(graph2)
     assert graph_id2 != graph_id
 
-    (err,) = cudart.cudaGraphDestroy(graph)
-    assertSuccess(err)
-    (err,) = cudart.cudaGraphDestroy(graph2)
-    assertSuccess(err)
+    runtime.graph_destroy(graph)
+    runtime.graph_destroy(graph2)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaGraphExecGetId"),
+    driver_version_less_than(13010) or not supportsCudaAPI("graph_exec_get_id"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaGraphExecGetId():
     """Test cudaGraphExecGetId - get graph exec ID."""
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    stream = runtime.stream_create()
 
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
     # Add an empty node to make the graph valid
-    err, node = cudart.cudaGraphAddEmptyNode(graph, None, 0)
-    assertSuccess(err)
+    node = runtime.graph_add_empty_node(graph, None)
 
-    err, graphExec = cudart.cudaGraphInstantiate(graph, 0)
-    assertSuccess(err)
+    graphExec = runtime.graph_instantiate(graph, 0)
 
-    err, graph_exec_id = cudart.cudaGraphExecGetId(graphExec)
-    assertSuccess(err)
+    graph_exec_id = runtime.graph_exec_get_id(graphExec)
     assert isinstance(graph_exec_id, int)
     assert graph_exec_id > 0
 
     # Create another graph exec and verify it has a different ID
-    err, graph2 = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
-    err, node2 = cudart.cudaGraphAddEmptyNode(graph2, None, 0)
-    assertSuccess(err)
-    err, graphExec2 = cudart.cudaGraphInstantiate(graph2, 0)
-    assertSuccess(err)
-    err, graph_exec_id2 = cudart.cudaGraphExecGetId(graphExec2)
-    assertSuccess(err)
+    graph2 = runtime.graph_create(0)
+    node2 = runtime.graph_add_empty_node(graph2, None)
+    graphExec2 = runtime.graph_instantiate(graph2, 0)
+    graph_exec_id2 = runtime.graph_exec_get_id(graphExec2)
     assert graph_exec_id2 != graph_exec_id
 
-    (err,) = cudart.cudaGraphExecDestroy(graphExec)
-    assertSuccess(err)
-    (err,) = cudart.cudaGraphExecDestroy(graphExec2)
-    assertSuccess(err)
-    (err,) = cudart.cudaGraphDestroy(graph)
-    assertSuccess(err)
-    (err,) = cudart.cudaGraphDestroy(graph2)
-    assertSuccess(err)
-    (err,) = cudart.cudaStreamDestroy(stream)
-    assertSuccess(err)
+    runtime.graph_exec_destroy(graphExec)
+    runtime.graph_exec_destroy(graphExec2)
+    runtime.graph_destroy(graph)
+    runtime.graph_destroy(graph2)
+    runtime.stream_destroy(stream)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaGraphNodeGetLocalId"),
+    driver_version_less_than(13010) or not supportsCudaAPI("graph_node_get_local_id"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaGraphNodeGetLocalId():
     """Test cudaGraphNodeGetLocalId - get node local ID."""
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
     # Add multiple nodes
-    err, node1 = cudart.cudaGraphAddEmptyNode(graph, None, 0)
-    assertSuccess(err)
+    node1 = runtime.graph_add_empty_node(graph, None)
 
-    err, node2 = cudart.cudaGraphAddEmptyNode(graph, [node1], 1)
-    assertSuccess(err)
+    node2 = runtime.graph_add_empty_node(graph, [node1])
 
-    err, node3 = cudart.cudaGraphAddEmptyNode(graph, [node1, node2], 2)
-    assertSuccess(err)
+    node3 = runtime.graph_add_empty_node(graph, [node1, node2])
 
     # Get local IDs for each node
-    err, node_id1 = cudart.cudaGraphNodeGetLocalId(node1)
-    assertSuccess(err)
+    node_id1 = runtime.graph_node_get_local_id(node1)
     assert isinstance(node_id1, int)
     assert node_id1 >= 0
 
-    err, node_id2 = cudart.cudaGraphNodeGetLocalId(node2)
-    assertSuccess(err)
+    node_id2 = runtime.graph_node_get_local_id(node2)
     assert isinstance(node_id2, int)
     assert node_id2 >= 0
     assert node_id2 != node_id1
 
-    err, node_id3 = cudart.cudaGraphNodeGetLocalId(node3)
-    assertSuccess(err)
+    node_id3 = runtime.graph_node_get_local_id(node3)
     assert isinstance(node_id3, int)
     assert node_id3 >= 0
     assert node_id3 != node_id1
     assert node_id3 != node_id2
 
-    (err,) = cudart.cudaGraphDestroy(graph)
-    assertSuccess(err)
+    runtime.graph_destroy(graph)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaGraphNodeGetToolsId"),
+    driver_version_less_than(13010) or not supportsCudaAPI("graph_node_get_tools_id"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaGraphNodeGetToolsId():
     """Test cudaGraphNodeGetToolsId - get node tools ID."""
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
-    err, node = cudart.cudaGraphAddEmptyNode(graph, None, 0)
-    assertSuccess(err)
+    node = runtime.graph_add_empty_node(graph, None)
 
-    err, tools_node_id = cudart.cudaGraphNodeGetToolsId(node)
-    assertSuccess(err)
+    tools_node_id = runtime.graph_node_get_tools_id(node)
     assert isinstance(tools_node_id, int)
     # toolsNodeId is unsigned long long, so it can be any non-negative value
     assert tools_node_id >= 0
 
     # Add another node and verify it has a different tools ID
-    err, node2 = cudart.cudaGraphAddEmptyNode(graph, [node], 1)
-    assertSuccess(err)
-    err, tools_node_id2 = cudart.cudaGraphNodeGetToolsId(node2)
-    assertSuccess(err)
+    node2 = runtime.graph_add_empty_node(graph, [node])
+    tools_node_id2 = runtime.graph_node_get_tools_id(node2)
     assert tools_node_id2 != tools_node_id
 
-    (err,) = cudart.cudaGraphDestroy(graph)
-    assertSuccess(err)
+    runtime.graph_destroy(graph)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaGraphNodeGetContainingGraph"),
+    driver_version_less_than(13010) or not supportsCudaAPI("graph_node_get_containing_graph"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaGraphNodeGetContainingGraph():
     """Test cudaGraphNodeGetContainingGraph - get graph containing a node."""
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
-    err, node = cudart.cudaGraphAddEmptyNode(graph, None, 0)
-    assertSuccess(err)
+    node = runtime.graph_add_empty_node(graph, None)
 
     # Get the containing graph
-    err, containing_graph = cudart.cudaGraphNodeGetContainingGraph(node)
-    assertSuccess(err)
+    containing_graph = runtime.graph_node_get_containing_graph(node)
     # Verify it's the same graph
-    assert int(containing_graph) == int(graph)
+    assert containing_graph == graph
 
-    # Test with a child graph node (if supported)
     # Create a child graph
-    err, child_graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
-    err, child_node = cudart.cudaGraphAddEmptyNode(child_graph, None, 0)
-    assertSuccess(err)
+    child_graph = runtime.graph_create(0)
+    child_node = runtime.graph_add_empty_node(child_graph, None)
 
     # Add child graph node to parent graph
-    childGraphNodeParams = cudart.cudaGraphNodeParams()
-    childGraphNodeParams.type = cudart.cudaGraphNodeType.cudaGraphNodeTypeGraph
+    childGraphNodeParams = runtime.GraphNodeParams()
+    childGraphNodeParams.type = runtime.GraphNodeType.GRAPH
     childGraphNodeParams.graph.graph = child_graph
-    err, child_graph_node = cudart.cudaGraphAddNode(graph, None, None, 0, childGraphNodeParams)
-    if isSuccess(err):
-        # Get containing graph for the child graph node
-        err, containing_graph_for_child = cudart.cudaGraphNodeGetContainingGraph(child_graph_node)
-        assertSuccess(err)
-        assert int(containing_graph_for_child) == int(graph)
+    child_graph_node = runtime.graph_add_node(graph, None, None, childGraphNodeParams)
 
-        # Get containing graph for node inside child graph
-        err, containing_graph_for_nested = cudart.cudaGraphNodeGetContainingGraph(child_node)
-        assertSuccess(err)
-        assert int(containing_graph_for_nested) == int(child_graph)
+    # Get containing graph for the child graph node
+    containing_graph_for_child = runtime.graph_node_get_containing_graph(child_graph_node)
+    assert containing_graph_for_child == graph
 
-    (err,) = cudart.cudaGraphDestroy(graph)
-    assertSuccess(err)
-    (err,) = cudart.cudaGraphDestroy(child_graph)
-    assertSuccess(err)
+    # Get containing graph for node inside child graph
+    containing_graph_for_nested = runtime.graph_node_get_containing_graph(child_node)
+    assert containing_graph_for_nested == child_graph
+
+    runtime.graph_destroy(graph)
+    runtime.graph_destroy(child_graph)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaStreamGetDevResource"),
+    driver_version_less_than(13010) or not supportsCudaAPI("stream_get_dev_resource"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaStreamGetDevResource():
     """Test cudaStreamGetDevResource - get device resource from stream."""
-    err, stream = cudart.cudaStreamCreate()
-    assertSuccess(err)
+    stream = runtime.stream_create()
 
     # Get SM resource from stream
-    err, resource = cudart.cudaStreamGetDevResource(stream, cudart.cudaDevResourceType.cudaDevResourceTypeSm)
-    assertSuccess(err)
+    resource = runtime.stream_get_dev_resource(stream, runtime.DevResourceType.SM)
     # Verify resource is valid (non-None)
     assert resource is not None
 
-    (err,) = cudart.cudaStreamDestroy(stream)
-    assertSuccess(err)
+    runtime.stream_destroy(stream)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaDeviceGetDevResource"),
+    driver_version_less_than(13010) or not supportsCudaAPI("device_get_dev_resource"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaDeviceGetDevResource():
@@ -1777,32 +1431,29 @@ def test_cudaDeviceGetDevResource():
     device = 0
 
     # Get SM resource from device
-    err, resource = cudart.cudaDeviceGetDevResource(device, cudart.cudaDevResourceType.cudaDevResourceTypeSm)
-    assertSuccess(err)
+    resource = runtime.device_get_dev_resource(device, runtime.DevResourceType.SM)
     # Verify resource is valid (non-None)
     assert resource is not None
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaDeviceGetExecutionCtx"),
+    driver_version_less_than(13010) or not supportsCudaAPI("device_get_execution_ctx"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaExecutionCtxGetDevResource():
     """Test cudaExecutionCtxGetDevResource - get device resource from execution context."""
     # Get execution context for device 0 (primary context)
-    err, exec_ctx = cudart.cudaDeviceGetExecutionCtx(0)
-    assertSuccess(err)
+    exec_ctx = runtime.device_get_execution_ctx(0)
     assert exec_ctx is not None
 
     # Get SM resource from execution context
-    err, resource = cudart.cudaExecutionCtxGetDevResource(exec_ctx, cudart.cudaDevResourceType.cudaDevResourceTypeSm)
-    assertSuccess(err)
+    resource = runtime.execution_ctx_get_dev_resource(exec_ctx, runtime.DevResourceType.SM)
     # Verify resource is valid (non-None)
     assert resource is not None
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaDeviceGetExecutionCtx"),
+    driver_version_less_than(13010) or not supportsCudaAPI("device_get_execution_ctx"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaExecutionCtxGetDevice():
@@ -1810,156 +1461,128 @@ def test_cudaExecutionCtxGetDevice():
     device = 0
 
     # Get execution context for device
-    err, exec_ctx = cudart.cudaDeviceGetExecutionCtx(device)
-    assertSuccess(err)
+    exec_ctx = runtime.device_get_execution_ctx(device)
     assert exec_ctx is not None
 
     # Get device from execution context
-    err, device_from_ctx = cudart.cudaExecutionCtxGetDevice(exec_ctx)
-    assertSuccess(err)
+    device_from_ctx = runtime.execution_ctx_get_device(exec_ctx)
     # Verify it returns the same device
     assert device_from_ctx == device
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaDeviceGetExecutionCtx"),
+    driver_version_less_than(13010) or not supportsCudaAPI("device_get_execution_ctx"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaExecutionCtxGetId():
     """Test cudaExecutionCtxGetId - get unique ID from execution context."""
     # Get execution context for device 0 (primary context)
-    err, exec_ctx = cudart.cudaDeviceGetExecutionCtx(0)
-    assertSuccess(err)
+    exec_ctx = runtime.device_get_execution_ctx(0)
     assert exec_ctx is not None
 
     # Get unique ID from execution context
-    err, ctx_id = cudart.cudaExecutionCtxGetId(exec_ctx)
-    assertSuccess(err)
+    ctx_id = runtime.execution_ctx_get_id(exec_ctx)
     assert isinstance(ctx_id, int)
     assert ctx_id > 0
 
     # Get another execution context and verify it has a different ID
-    err, exec_ctx2 = cudart.cudaDeviceGetExecutionCtx(0)
-    assertSuccess(err)
+    exec_ctx2 = runtime.device_get_execution_ctx(0)
     # Should return the same context for the same device
-    assert int(exec_ctx2) == int(exec_ctx)
-    err, ctx_id2 = cudart.cudaExecutionCtxGetId(exec_ctx2)
-    assertSuccess(err)
+    assert exec_ctx2 == exec_ctx
+    ctx_id2 = runtime.execution_ctx_get_id(exec_ctx2)
     # Should have the same ID since it's the same context
     assert ctx_id2 == ctx_id
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaDevSmResourceSplit"),
+    driver_version_less_than(13010) or not supportsCudaAPI("dev_sm_resource_split"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaDevSmResourceSplit():
     """Test cudaDevSmResourceSplit - split SM resource into structured groups."""
     device = 0
-    err, resource_in = cudart.cudaDeviceGetDevResource(device, cudart.cudaDevResourceType.cudaDevResourceTypeSm)
-    assertSuccess(err)
+    resource_in = runtime.device_get_dev_resource(device, runtime.DevResourceType.SM)
 
     # Test case 1: Split into 1 group
     nb_groups = 1
-    group_params = [cudart.cudaDevSmResourceGroupParams()]
+    group_params = runtime.DevSmResourceGroupParams(nb_groups)
     # Set up group: request 4 SMs with coscheduled count of 2
-    group_params[0].smCount = 4
-    group_params[0].coscheduledSmCount = 2
+    group_params[0].sm_count = 4
+    group_params[0].coscheduled_sm_count = 2
 
-    err, res, rem = cudart.cudaDevSmResourceSplit(nb_groups, resource_in, 0, group_params)
-    assertSuccess(err)
+    res, rem = runtime.dev_sm_resource_split(resource_in, 0, group_params)
     assert len(res) == nb_groups
     assert rem is not None or len(res) > 0
 
     # Test case 2: Split into 2 groups (if device has enough SMs)
     # First, get the device resource again for a fresh split
-    err, resource_in = cudart.cudaDeviceGetDevResource(device, cudart.cudaDevResourceType.cudaDevResourceTypeSm)
-    assertSuccess(err)
+    resource_in = runtime.device_get_dev_resource(device, runtime.DevResourceType.SM)
 
     nb_groups = 2
-    group_params = [
-        cudart.cudaDevSmResourceGroupParams(),
-        cudart.cudaDevSmResourceGroupParams(),
-    ]
+    group_params = runtime.DevSmResourceGroupParams(nb_groups)
     # First group: request 4 SMs with coscheduled count of 2
-    group_params[0].smCount = 4
-    group_params[0].coscheduledSmCount = 2
+    group_params[0].sm_count = 4
+    group_params[0].coscheduled_sm_count = 2
     # Second group: request 4 SMs with coscheduled count of 2
-    group_params[1].smCount = 4
-    group_params[1].coscheduledSmCount = 2
+    group_params[1].sm_count = 4
+    group_params[1].coscheduled_sm_count = 2
 
-    err, res, rem = cudart.cudaDevSmResourceSplit(nb_groups, resource_in, 0, group_params)
     # This may succeed or fail depending on device SM count, but should handle gracefully
-    if err == cudart.cudaError_t.cudaSuccess:
+    try:
+        res, rem = runtime.dev_sm_resource_split(resource_in, 0, group_params)
+    except (runtime.InvalidResourceConfigurationError, runtime.InvalidValueError):
+        # If it fails, it should be due to insufficient resources, not a binding error
+        pass
+    else:
         assert len(res) == nb_groups
         assert rem is not None or len(res) > 0
-    else:
-        # If it fails, it should be due to insufficient resources, not a binding error
-        assert err in (
-            cudart.cudaError_t.cudaErrorInvalidResourceConfiguration,
-            cudart.cudaError_t.cudaErrorInvalidValue,
-        )
 
     # Test case 3: Empty list (0 groups) - should handle gracefully
     # Note: According to CUDA docs, nbGroups specifies number of groups, so 0 might not be valid
     # But we test that the binding accepts an empty list without crashing
     nb_groups = 0
-    group_params = []
+    group_params = runtime.DevSmResourceGroupParams(nb_groups)
 
-    err, res, rem = cudart.cudaDevSmResourceSplit(nb_groups, resource_in, 0, group_params)
-    # With 0 groups, result should be empty
-    if err == cudart.cudaError_t.cudaSuccess:
-        assert len(res) == 0
+    # If it fails, it should be a valid CUDA error, not a Python binding error
+    try:
+        res, rem = runtime.dev_sm_resource_split(resource_in, 0, group_params)
+    except (runtime.InvalidValueError, runtime.InvalidResourceConfigurationError):
+        pass
     else:
-        # If it fails, it should be a valid CUDA error, not a Python binding error
-        assert err in (
-            cudart.cudaError_t.cudaErrorInvalidValue,
-            cudart.cudaError_t.cudaErrorInvalidResourceConfiguration,
-        )
+        # With 0 groups, result should be empty
+        assert len(res) == 0
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaDevSmResourceSplitByCount"),
+    driver_version_less_than(13010) or not supportsCudaAPI("dev_sm_resource_split_by_count"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaDevSmResourceSplitByCount():
     """Test cudaDevSmResourceSplitByCount - split SM resource by count."""
     device = 0
-    err, resource_in = cudart.cudaDeviceGetDevResource(device, cudart.cudaDevResourceType.cudaDevResourceTypeSm)
-    assertSuccess(err)
+    resource_in = runtime.device_get_dev_resource(device, runtime.DevResourceType.SM)
 
-    # First call: discovery mode (nbGroups = 0) to get count
-    err, res, count, rem = cudart.cudaDevSmResourceSplitByCount(0, resource_in, 0, 2)
-    assertSuccess(err)
-    assert count > 0
-    assert len(res) == 0  # No results in discovery mode
-
-    # Second call: actual split with the discovered count
-    err, res, count_same, rem = cudart.cudaDevSmResourceSplitByCount(count, resource_in, 0, 2)
-    assertSuccess(err)
-    assert count == count_same
-    assert len(res) == count
+    # The binding discovers the number of groups itself and returns them all
+    res, rem = runtime.dev_sm_resource_split_by_count(resource_in, 0, 2)
+    assert len(res) > 0
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaDevResourceGenerateDesc"),
+    driver_version_less_than(13010) or not supportsCudaAPI("dev_resource_generate_desc"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaDevResourceGenerateDesc():
     """Test cudaDevResourceGenerateDesc - generate resource descriptor."""
     device = 0
-    err, resource = cudart.cudaDeviceGetDevResource(device, cudart.cudaDevResourceType.cudaDevResourceTypeSm)
-    assertSuccess(err)
+    resource = runtime.device_get_dev_resource(device, runtime.DevResourceType.SM)
 
     # Generate descriptor from a single resource
-    resources = [resource]
-    err, desc = cudart.cudaDevResourceGenerateDesc(resources, len(resources))
-    assertSuccess(err)
+    desc = runtime.dev_resource_generate_desc(resource)
     assert desc is not None
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaGreenCtxCreate"),
+    driver_version_less_than(13010) or not supportsCudaAPI("green_ctx_create"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaGreenCtxCreate():
@@ -1967,69 +1590,56 @@ def test_cudaGreenCtxCreate():
     device = 0
 
     # Set device to ensure primary context is ready
-    (err,) = cudart.cudaSetDevice(device)
-    assertSuccess(err)
+    runtime.set_device(device)
 
     # Get device resource
-    err, resource = cudart.cudaDeviceGetDevResource(device, cudart.cudaDevResourceType.cudaDevResourceTypeSm)
-    assertSuccess(err)
+    resource = runtime.device_get_dev_resource(device, runtime.DevResourceType.SM)
 
     # Generate descriptor
-    resources = [resource]
-    err, desc = cudart.cudaDevResourceGenerateDesc(resources, len(resources))
-    assertSuccess(err)
+    desc = runtime.dev_resource_generate_desc(resource)
 
     # Create green context
-    err, green_ctx = cudart.cudaGreenCtxCreate(desc, device, 0)
-    assertSuccess(err)
+    green_ctx = runtime.green_ctx_create(desc, device, 0)
     assert green_ctx is not None
 
     # Cleanup: destroy the green context
-    (err,) = cudart.cudaExecutionCtxDestroy(green_ctx)
-    assertSuccess(err)
+    runtime.execution_ctx_destroy(green_ctx)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaExecutionCtxStreamCreate"),
+    driver_version_less_than(13010) or not supportsCudaAPI("execution_ctx_stream_create"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaExecutionCtxStreamCreate():
     """Test cudaExecutionCtxStreamCreate - create stream for execution context."""
     # Get execution context for device 0 (primary context)
-    err, exec_ctx = cudart.cudaDeviceGetExecutionCtx(0)
-    assertSuccess(err)
+    exec_ctx = runtime.device_get_execution_ctx(0)
     assert exec_ctx is not None
 
     # Create stream for the execution context
-    err, stream = cudart.cudaExecutionCtxStreamCreate(exec_ctx, 0, 0)
-    assertSuccess(err)
+    stream = runtime.execution_ctx_stream_create(exec_ctx, 0, 0)
     assert stream is not None
 
     # Cleanup: destroy the stream
-    (err,) = cudart.cudaStreamDestroy(stream)
-    assertSuccess(err)
+    runtime.stream_destroy(stream)
 
 
 @pytest.mark.skipif(
-    driver_version_less_than(13010) or not supportsCudaAPI("cudaGraphConditionalHandleCreate_v2"),
+    driver_version_less_than(13010) or not supportsCudaAPI("graph_conditional_handle_create_v2"),
     reason="Requires CUDA 13.1+",
 )
 def test_cudaGraphConditionalHandleCreate_v2():
     """Test cudaGraphConditionalHandleCreate_v2 - create conditional handle with execution context."""
-    err, graph = cudart.cudaGraphCreate(0)
-    assertSuccess(err)
+    graph = runtime.graph_create(0)
 
     # Get execution context (can be None for v2)
-    err, exec_ctx = cudart.cudaDeviceGetExecutionCtx(0)
-    assertSuccess(err)
+    exec_ctx = runtime.device_get_execution_ctx(0)
 
     # Create conditional handle with execution context
-    err, handle = cudart.cudaGraphConditionalHandleCreate_v2(graph, exec_ctx, 0, 0)
-    assertSuccess(err)
+    handle = runtime.graph_conditional_handle_create_v2(graph, exec_ctx, 0, 0)
     assert handle is not None
 
-    (err,) = cudart.cudaGraphDestroy(graph)
-    assertSuccess(err)
+    runtime.graph_destroy(graph)
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-4-6")
@@ -2039,21 +1649,21 @@ def test_ffi_phase2_normalized_channel_kinds_round_trip():
     Verify they no longer error at the binding layer (CUDA may still reject
     the format on a given device, which is fine)."""
     pairs = [
-        (8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X1),
-        (8, 8, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X2),
-        (8, 8, 8, 8, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized8X4),
-        (8, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X1),
-        (8, 8, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X2),
-        (8, 8, 8, 8, cudart.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized8X4),
-        (16, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X1),
-        (16, 16, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X2),
-        (16, 16, 16, 16, cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsignedNormalized16X4),
-        (16, 0, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X1),
-        (16, 16, 0, 0, cudart.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X2),
-        (16, 16, 16, 16, cudart.cudaChannelFormatKind.cudaChannelFormatKindSignedNormalized16X4),
+        (8, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED_NORMALIZED8X1),
+        (8, 8, 0, 0, runtime.ChannelFormatKind.UNSIGNED_NORMALIZED8X2),
+        (8, 8, 8, 8, runtime.ChannelFormatKind.UNSIGNED_NORMALIZED8X4),
+        (8, 0, 0, 0, runtime.ChannelFormatKind.SIGNED_NORMALIZED8X1),
+        (8, 8, 0, 0, runtime.ChannelFormatKind.SIGNED_NORMALIZED8X2),
+        (8, 8, 8, 8, runtime.ChannelFormatKind.SIGNED_NORMALIZED8X4),
+        (16, 0, 0, 0, runtime.ChannelFormatKind.UNSIGNED_NORMALIZED16X1),
+        (16, 16, 0, 0, runtime.ChannelFormatKind.UNSIGNED_NORMALIZED16X2),
+        (16, 16, 16, 16, runtime.ChannelFormatKind.UNSIGNED_NORMALIZED16X4),
+        (16, 0, 0, 0, runtime.ChannelFormatKind.SIGNED_NORMALIZED16X1),
+        (16, 16, 0, 0, runtime.ChannelFormatKind.SIGNED_NORMALIZED16X2),
+        (16, 16, 16, 16, runtime.ChannelFormatKind.SIGNED_NORMALIZED16X4),
     ]
     for x, y, z, w, kind in pairs:
-        desc = cudart.cudaChannelFormatDesc()
+        desc = runtime.ChannelFormatDesc()
         desc.x, desc.y, desc.z, desc.w, desc.f = x, y, z, w, kind
         assert desc.f == kind
         assert desc.x == x
@@ -2067,52 +1677,352 @@ def test_ffi_phase2_new_yuv_channel_kinds_descriptor_construction():
     is hardware-dependent and is not asserted here — getDescInfo is only called
     from the EGL frame conversion path, not from cudaMallocArray."""
     three_ch_8 = [
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar420,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar422,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned8SemiPlanar444,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Planar420,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Planar422,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Planar444,
+        runtime.ChannelFormatKind.UNSIGNED8_SEMI_PLANAR420,
+        runtime.ChannelFormatKind.UNSIGNED8_SEMI_PLANAR422,
+        runtime.ChannelFormatKind.UNSIGNED8_SEMI_PLANAR444,
+        runtime.ChannelFormatKind.UNSIGNED8_PLANAR420,
+        runtime.ChannelFormatKind.UNSIGNED8_PLANAR422,
+        runtime.ChannelFormatKind.UNSIGNED8_PLANAR444,
     ]
     three_ch_16 = [
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar420,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar422,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned16SemiPlanar444,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar420,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar422,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned16Planar444,
+        runtime.ChannelFormatKind.UNSIGNED16_SEMI_PLANAR420,
+        runtime.ChannelFormatKind.UNSIGNED16_SEMI_PLANAR422,
+        runtime.ChannelFormatKind.UNSIGNED16_SEMI_PLANAR444,
+        runtime.ChannelFormatKind.UNSIGNED16_PLANAR420,
+        runtime.ChannelFormatKind.UNSIGNED16_PLANAR422,
+        runtime.ChannelFormatKind.UNSIGNED16_PLANAR444,
     ]
     four_ch_8 = [
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed422,
-        cudart.cudaChannelFormatKind.cudaChannelFormatKindUnsigned8Packed444,
+        runtime.ChannelFormatKind.UNSIGNED8_PACKED422,
+        runtime.ChannelFormatKind.UNSIGNED8_PACKED444,
     ]
     for bits, w_bit, kinds in ((8, 0, three_ch_8), (16, 0, three_ch_16), (8, 8, four_ch_8)):
         for kind in kinds:
-            desc = cudart.cudaChannelFormatDesc()
+            desc = runtime.ChannelFormatDesc()
             desc.x, desc.y, desc.z, desc.w, desc.f = bits, bits, bits, w_bit, kind
             assert desc.f == kind
             assert desc.x == bits
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-@pytest.mark.parametrize(
-    ("module", "class_name", "constant_name"),
-    [
-        (cuda, "CU_DEV_SM_RESOURCE_GROUP_PARAMS", "CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY"),
-        (cudart, "cudaDevSmResourceGroupParams", "cudaDevSmResourceGroupLocalityDomainIdAny"),
-    ],
-)
-def test_locality_domain_id_any_sentinel(module, class_name, constant_name):
-    # The names only exist in bindings generated from a CUDA release that has them.
-    if not hasattr(module, class_name) or not hasattr(module, constant_name):
-        pytest.skip(f"{module.__name__} has no {class_name} / {constant_name}")
-    sentinel = getattr(module, constant_name)
+@pytest.mark.skipif(runtime.CUDART_VERSION < 13050, reason="The locality domain sentinel requires CUDA 13.5 headers")
+def test_locality_domain_id_any_sentinel():
+    sentinel = runtime.DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY
     assert int(sentinel) == 0xFFFFFFFF
 
     # The field must accept the constant that the bindings export for it, and
     # the unsigned maximum itself.
-    params = getattr(module, class_name)()
-    params.localityDomainId = sentinel
-    assert params.localityDomainId == 0xFFFFFFFF
-    params.localityDomainId = 0xFFFFFFFF
-    assert params.localityDomainId == 0xFFFFFFFF
+    params = runtime.DevSmResourceGroupParams()
+    params.locality_domain_id = sentinel
+    assert params.locality_domain_id == 0xFFFFFFFF
+    params.locality_domain_id = 0xFFFFFFFF
+    assert params.locality_domain_id == 0xFFFFFFFF
+
+
+@contextlib.contextmanager
+def _stream_blocked_until_released(stream):
+    """Queue a host function on ``stream`` that blocks until the context exits, so the stream has pending work."""
+    release = threading.Event()
+
+    @ctypes.CFUNCTYPE(None, ctypes.c_void_p)
+    def host_fn(user_data):
+        assert release.wait(timeout=30)
+
+    runtime.launch_host_func(stream, ctypes.cast(host_fn, ctypes.c_void_p).value, 0)
+    try:
+        yield
+    finally:
+        release.set()
+        runtime.stream_synchronize(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_stream_query_pending_and_idle():
+    stream = runtime.stream_create()
+    try:
+        assert runtime.stream_query(stream) is None
+        assert runtime.stream_query_no_raise(stream) == 0
+        with _stream_blocked_until_released(stream):
+            with pytest.raises(runtime.NotReadyError):
+                runtime.stream_query(stream)
+            assert runtime.stream_query_no_raise(stream) == runtime.Error.ERROR_NOT_READY
+        assert runtime.stream_query(stream) is None
+        assert runtime.stream_query_no_raise(stream) == 0
+    finally:
+        runtime.stream_destroy(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_event_query_pending_and_complete():
+    stream = runtime.stream_create()
+    event = runtime.event_create()
+    try:
+        with _stream_blocked_until_released(stream):
+            runtime.event_record(event, stream)
+            with pytest.raises(runtime.NotReadyError):
+                runtime.event_query(event)
+            assert runtime.event_query_no_raise(event) == runtime.Error.ERROR_NOT_READY
+        runtime.event_synchronize(event)
+        assert runtime.event_query(event) is None
+        assert runtime.event_query_no_raise(event) == 0
+    finally:
+        runtime.event_destroy(event)
+        runtime.stream_destroy(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_get_last_error_and_peek_return_int_status():
+    runtime.get_last_error()  # clear any earlier error of this thread
+    assert runtime.peek_at_last_error() == 0
+
+    with pytest.raises(runtime.HostMemoryNotRegisteredError):
+        runtime.host_unregister(0x1000)
+
+    # peek leaves the error in place, get returns it and resets it
+    assert runtime.peek_at_last_error() == runtime.Error.ERROR_HOST_MEMORY_NOT_REGISTERED
+    assert runtime.peek_at_last_error() == runtime.Error.ERROR_HOST_MEMORY_NOT_REGISTERED
+    assert runtime.get_last_error() == runtime.Error.ERROR_HOST_MEMORY_NOT_REGISTERED
+    assert runtime.get_last_error() == 0
+    assert runtime.peek_at_last_error() == 0
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_get_error_string_and_name():
+    assert isinstance(runtime.get_error_string(runtime.Error.ERROR_NOT_READY), str)
+    assert runtime.get_error_name(runtime.Error.ERROR_NOT_READY) == "cudaErrorNotReady"
+    # Unlike the driver, the runtime does not raise for a code it does not know.
+    assert runtime.get_error_string(0x7FFF0000) == "unrecognized error code"
+    assert runtime.get_error_name(0x7FFF0000) == "unrecognized error code"
+
+
+def _exec_for_single_empty_node_graph():
+    graph = runtime.graph_create(0)
+    runtime.graph_add_empty_node(graph, None)
+    return graph, runtime.graph_instantiate(graph, 0)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_graph_exec_update_success():
+    graph, graph_exec = _exec_for_single_empty_node_graph()
+    new_graph = runtime.graph_create(0)
+    try:
+        runtime.graph_add_empty_node(new_graph, None)
+        info = runtime.graph_exec_update(graph_exec, new_graph)
+        assert info.result == runtime.GraphExecUpdateResult.SUCCESS
+    finally:
+        runtime.graph_destroy(new_graph)
+        runtime.graph_exec_destroy(graph_exec)
+        runtime.graph_destroy(graph)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_graph_exec_update_constraint_violation_returns_info_without_raising():
+    graph, graph_exec = _exec_for_single_empty_node_graph()
+    new_graph = runtime.graph_create(0)
+    try:
+        first = runtime.graph_add_empty_node(new_graph, None)
+        runtime.graph_add_empty_node(new_graph, [first])
+        # The topology differs from the one that was instantiated: not an exception, the info says why.
+        info = runtime.graph_exec_update(graph_exec, new_graph)
+        assert info.result == runtime.GraphExecUpdateResult.ERROR_TOPOLOGY_CHANGED
+    finally:
+        runtime.graph_destroy(new_graph)
+        runtime.graph_exec_destroy(graph_exec)
+        runtime.graph_destroy(graph)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_graph_exec_update_other_errors_raise():
+    graph, graph_exec = _exec_for_single_empty_node_graph()
+    try:
+        with pytest.raises(runtime.CudaError):
+            runtime.graph_exec_update(graph_exec, 0)
+    finally:
+        runtime.graph_exec_destroy(graph_exec)
+        runtime.graph_destroy(graph)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_library_load_data_returns_option_values():
+    ptx = b".version 7.5\n.target sm_75\n.address_size 64\n.visible .entry k()\n{\n    ret;\n}\n\0"
+    info_log = ctypes.create_string_buffer(1024)
+    keys = [runtime.JitOption.INFO_LOG_BUFFER, runtime.JitOption.INFO_LOG_BUFFER_SIZE_BYTES]
+    values = [ctypes.addressof(info_log), len(info_log)]
+    original = list(values)
+    library, returned = runtime.library_load_data(ptx, keys, values, None, None)
+    try:
+        assert values == original
+        assert returned[0] == original[0]
+        assert returned[1] != original[1]
+    finally:
+        runtime.library_unload(library)
+    library, returned = runtime.library_load_data(ptx, None, None, None, None)
+    try:
+        assert returned is None
+    finally:
+        runtime.library_unload(library)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_library_load_data_binary_is_preserved_requires_contiguous_code():
+    contiguous = np.frombuffer(
+        b".version 7.5\n.target sm_75\n.address_size 64\n.visible .entry k()\n{\n    ret;\n}\n\0", dtype=np.uint8
+    ).copy()
+    strided = np.zeros(2 * len(contiguous), dtype=np.uint8)
+    strided[::2] = contiguous
+    strided = strided[::2]
+    assert not strided.flags.c_contiguous
+    preserved = [runtime.LibraryOption.BINARY_IS_PRESERVED]
+
+    # The library may read the code until it is unloaded, so a temporary copy of it is not allowed.
+    with pytest.raises(ValueError, match="BINARY_IS_PRESERVED"):
+        runtime.library_load_data(strided, None, None, preserved, [0])
+
+    # Without the option the library keeps its own copy, so a copy of non-contiguous code is fine,
+    # and so is contiguous code with the option.
+    for code, options in ((strided, None), (contiguous, preserved)):
+        if options is None:
+            values = None
+        else:
+            values = [0]
+        library, _ = runtime.library_load_data(code, None, None, options, values)
+        runtime.library_unload(library)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_memcpy_batch_async():
+    stream = runtime.stream_create()
+    src = runtime.malloc(16)
+    dst = runtime.malloc(16)
+    try:
+        runtime.memcpy(src, np.arange(16, dtype=np.uint8), 16, runtime.MemCpyKind.HOST_TO_DEVICE)
+        attrs = runtime.MemCpyAttributes()
+        attrs.src_access_order = runtime.MemCpySrcAccessOrder.STREAM
+
+        # Lists are accepted, as for every other sequence argument.
+        runtime.memcpy_batch_async([dst], [src], [16], attrs, [0], stream)
+        runtime.stream_synchronize(stream)
+
+        result = np.zeros(16, dtype=np.uint8)
+        runtime.memcpy(result, dst, 16, runtime.MemCpyKind.DEVICE_TO_HOST)
+        assert np.array_equal(result, np.arange(16, dtype=np.uint8))
+
+        with pytest.raises(ValueError, match="dsts, srcs, sizes"):
+            runtime.memcpy_batch_async([dst, dst], [src], [16], attrs, [0], stream)
+        # CUDA needs an attribute set for every copy of a non-empty batch
+        with pytest.raises(runtime.InvalidValueError):
+            runtime.memcpy_batch_async([dst], [src], [16], None, None, stream)
+    finally:
+        runtime.free(src)
+        runtime.free(dst)
+        runtime.stream_destroy(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_texture_desc_address_mode_is_three_enums():
+    desc = runtime.TextureDesc()
+    desc.filter_mode = runtime.TextureFilterMode.LINEAR
+    desc.read_mode = runtime.TextureReadMode.NORMALIZED_FLOAT
+    desc.s_rgb = 1
+
+    # `addressMode` is three 4-byte enums: neighboring members must neither be read nor overwritten
+    desc.address_mode = [
+        runtime.TextureAddressMode.WRAP,
+        runtime.TextureAddressMode.CLAMP,
+        runtime.TextureAddressMode.MIRROR,
+    ]
+    values = desc.address_mode
+    assert values.dtype.itemsize == 4
+    assert list(values) == [
+        runtime.TextureAddressMode.WRAP,
+        runtime.TextureAddressMode.CLAMP,
+        runtime.TextureAddressMode.MIRROR,
+    ]
+    assert desc.filter_mode == runtime.TextureFilterMode.LINEAR
+    assert desc.read_mode == runtime.TextureReadMode.NORMALIZED_FLOAT
+    assert desc.s_rgb == 1
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_texture_desc_address_mode_view_keeps_owner_alive():
+    modes = [
+        runtime.TextureAddressMode.WRAP,
+        runtime.TextureAddressMode.CLAMP,
+        runtime.TextureAddressMode.MIRROR,
+    ]
+    backing = np.zeros(512, dtype=np.uint8)  # larger than a cudaTextureDesc
+    owner_ref = weakref.ref(backing)
+
+    desc = runtime.TextureDesc.from_ptr(backing.ctypes.data, owner=backing)
+    desc.address_mode = modes
+    view = desc.address_mode
+    del desc, backing
+    gc.collect()
+
+    # The view must keep the memory it points into (and so the owner of that memory) alive.
+    assert owner_ref() is not None
+    assert list(view) == modes
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_texture_desc_address_mode_view_is_read_only_for_read_only_desc():
+    desc = runtime.TextureDesc()
+    desc.address_mode = [
+        runtime.TextureAddressMode.WRAP,
+        runtime.TextureAddressMode.CLAMP,
+        runtime.TextureAddressMode.MIRROR,
+    ]
+    read_only = runtime.TextureDesc.from_ptr(desc.ptr, readonly=True, owner=desc)
+
+    view = read_only.address_mode
+    assert not view.flags.writeable
+    with pytest.raises(ValueError):
+        view[0] = runtime.TextureAddressMode.BORDER
+    # A writable descriptor still hands out a writable view.
+    assert desc.address_mode.flags.writeable
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_memcpy_rejects_buffers_smaller_than_count():
+    dptr = runtime.malloc(16)
+    try:
+        # A buffer that holds fewer than `count` bytes would be read or written out of bounds
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            runtime.memcpy(bytearray(4), dptr, 16, runtime.MemCpyKind.DEVICE_TO_HOST)
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            runtime.memcpy(dptr, b"\0" * 4, 16, runtime.MemCpyKind.HOST_TO_DEVICE)
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            runtime.memcpy_async(bytearray(4), dptr, 16, runtime.MemCpyKind.DEVICE_TO_HOST, 0)
+
+        # A larger buffer is fine, and so is an address (whose size is not known)
+        host = bytearray(32)
+        runtime.memcpy(host, dptr, 16, runtime.MemCpyKind.DEVICE_TO_HOST)
+        runtime.memcpy(dptr, host, 16, runtime.MemCpyKind.HOST_TO_DEVICE)
+    finally:
+        runtime.free(dptr)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_stream_get_capture_info_arrays_are_copies():
+    stream = runtime.stream_create()
+    dptr = runtime.malloc(16)
+    try:
+        runtime.stream_begin_capture(stream, runtime.StreamCaptureMode.THREAD_LOCAL)
+        try:
+            runtime.memset_async(dptr, 0, 16, stream)
+            status, _id, _graph, dependencies, edge_data = runtime.stream_get_capture_info(stream)
+            assert status == runtime.StreamCaptureStatus.ACTIVE
+            assert len(dependencies) == 1
+            node = int(dependencies[0])
+            # The driver owns the arrays that it returns and only keeps them until the next call on the stream, so
+            # they must be copies that the caller can keep
+            assert dependencies.flags.owndata
+            assert edge_data.flags.owndata
+        finally:
+            graph = runtime.stream_end_capture(stream)
+        # Reading them after the capture has ended is safe
+        assert int(dependencies[0]) == node
+        runtime.graph_destroy(graph)
+    finally:
+        runtime.free(dptr)
+        runtime.stream_destroy(stream)

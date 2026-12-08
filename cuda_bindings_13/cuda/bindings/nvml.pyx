@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ce86614bb227aa985418b262bf3bcedb2dff35ecf27fa302bf645ceabd5942cc
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=56a15d19dbe4740ee9bf3bdb3b594c558851d6e932051820e2518d8539708209
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -27,6 +27,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
@@ -3329,7 +3330,8 @@ cdef class PciInfoExt_v1:
         if len(buf) >= 32:
             raise ValueError("String too long for field bus_id, max length is 31")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].busId), <void *>ptr, 32)
+        _cyb_memset(<void *>(self._ptr[0].busId), 0, 32)
+        _cyb_memcpy(<void *>(self._ptr[0].busId), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -3477,7 +3479,8 @@ cdef class PciInfo:
         if len(buf) >= 16:
             raise ValueError("String too long for field bus_id_legacy, max length is 15")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].busIdLegacy), <void *>ptr, 16)
+        _cyb_memset(<void *>(self._ptr[0].busIdLegacy), 0, 16)
+        _cyb_memcpy(<void *>(self._ptr[0].busIdLegacy), <void *>ptr, len(buf))
 
     @property
     def domain(self):
@@ -3547,7 +3550,8 @@ cdef class PciInfo:
         if len(buf) >= 32:
             raise ValueError("String too long for field bus_id, max length is 31")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].busId), <void *>ptr, 32)
+        _cyb_memset(<void *>(self._ptr[0].busId), 0, 32)
+        _cyb_memcpy(<void *>(self._ptr[0].busId), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -7155,9 +7159,13 @@ cdef class PlatformInfo_v1:
     @property
     def ib_guid(self):
         """~_numpy.uint8: (array of length 16).Infiniband GUID reported by platform (for Blackwell, ibGuid is 8 bytes so indices 8-15 are zero)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].ibGuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].ibGuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @ib_guid.setter
     def ib_guid(self, val):
@@ -7172,9 +7180,13 @@ cdef class PlatformInfo_v1:
     @property
     def rack_guid(self):
         """~_numpy.uint8: (array of length 16).GUID of the rack containing this GPU (for Blackwell rackGuid is 13 bytes so indices 13-15 are zero)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].rackGuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].rackGuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @rack_guid.setter
     def rack_guid(self, val):
@@ -7381,9 +7393,13 @@ cdef class PlatformInfo_v2:
     @property
     def ib_guid(self):
         """~_numpy.uint8: (array of length 16).Infiniband GUID reported by platform (for Blackwell, ibGuid is 8 bytes so indices 8-15 are zero)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].ibGuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].ibGuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @ib_guid.setter
     def ib_guid(self, val):
@@ -7398,9 +7414,13 @@ cdef class PlatformInfo_v2:
     @property
     def chassis_serial_number(self):
         """~_numpy.uint8: (array of length 16).Serial number of the chassis containing this GPU (for Blackwell it is 13 bytes so indices 13-15 are zero)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].chassisSerialNumber))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].chassisSerialNumber)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @chassis_serial_number.setter
     def chassis_serial_number(self, val):
@@ -7774,6 +7794,7 @@ cdef class VgpuPlacementList_v2:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuPlacementList_v2 instance is read-only")
@@ -7787,6 +7808,10 @@ cdef class VgpuPlacementList_v2:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, VgpuPlacementList_v2) and (<VgpuPlacementList_v2>val)._refs is not None:
+                    self._refs.update((<VgpuPlacementList_v2>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7818,10 +7843,14 @@ cdef class VgpuPlacementList_v2:
     def placement_ids(self):
         """int: IN/OUT: Placement IDs for the vGPU type."""
         if self._ptr[0].placementIds == NULL:
-            return []
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].count,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].placementIds)
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].placementIds),
+            sizeof(unsigned int) * self._ptr[0].count,
+            self._readonly,
+            (self, self._refs.get("placement_ids")),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @placement_ids.setter
     def placement_ids(self, val):
@@ -7878,7 +7907,12 @@ cdef class VgpuPlacementList_v2:
             obj._ptr = <nvmlVgpuPlacementList_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuPlacementList_v2) and <intptr_t>(<VgpuPlacementList_v2>owner)._ptr == ptr:
+            if (<VgpuPlacementList_v2>owner)._refs is None:
+                (<VgpuPlacementList_v2>owner)._refs = {}
+            obj._refs = (<VgpuPlacementList_v2>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -9472,9 +9506,13 @@ cdef class VgpuSchedulerCapabilities:
     @property
     def supported_schedulers(self):
         """~_numpy.uint32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].supportedSchedulers))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].supportedSchedulers)),
+            sizeof(unsigned int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @supported_schedulers.setter
     def supported_schedulers(self, val):
@@ -10096,6 +10134,7 @@ cdef class VgpuTypeIdInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuTypeIdInfo_v1 instance is read-only")
@@ -10109,6 +10148,10 @@ cdef class VgpuTypeIdInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, VgpuTypeIdInfo_v1) and (<VgpuTypeIdInfo_v1>val)._refs is not None:
+                    self._refs.update((<VgpuTypeIdInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10129,10 +10172,14 @@ cdef class VgpuTypeIdInfo_v1:
     def vgpu_type_ids(self):
         """int: OUT: List of vGPU type IDs."""
         if self._ptr[0].vgpuTypeIds == NULL:
-            return []
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].vgpuCount,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].vgpuTypeIds)
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].vgpuTypeIds),
+            sizeof(unsigned int) * self._ptr[0].vgpuCount,
+            self._readonly,
+            (self, self._refs.get("vgpu_type_ids")),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @vgpu_type_ids.setter
     def vgpu_type_ids(self, val):
@@ -10178,7 +10225,12 @@ cdef class VgpuTypeIdInfo_v1:
             obj._ptr = <nvmlVgpuTypeIdInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuTypeIdInfo_v1) and <intptr_t>(<VgpuTypeIdInfo_v1>owner)._ptr == ptr:
+            if (<VgpuTypeIdInfo_v1>owner)._refs is None:
+                (<VgpuTypeIdInfo_v1>owner)._refs = {}
+            obj._refs = (<VgpuTypeIdInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -10250,6 +10302,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This ActiveVgpuInstanceInfo_v1 instance is read-only")
@@ -10263,6 +10316,10 @@ cdef class ActiveVgpuInstanceInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, ActiveVgpuInstanceInfo_v1) and (<ActiveVgpuInstanceInfo_v1>val)._refs is not None:
+                    self._refs.update((<ActiveVgpuInstanceInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10283,10 +10340,14 @@ cdef class ActiveVgpuInstanceInfo_v1:
     def vgpu_instances(self):
         """int: IN/OUT: list of active vGPU instances."""
         if self._ptr[0].vgpuInstances == NULL:
-            return []
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].vgpuCount,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].vgpuInstances)
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].vgpuInstances),
+            sizeof(unsigned int) * self._ptr[0].vgpuCount,
+            self._readonly,
+            (self, self._refs.get("vgpu_instances")),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @vgpu_instances.setter
     def vgpu_instances(self, val):
@@ -10332,7 +10393,12 @@ cdef class ActiveVgpuInstanceInfo_v1:
             obj._ptr = <nvmlActiveVgpuInstanceInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, ActiveVgpuInstanceInfo_v1) and <intptr_t>(<ActiveVgpuInstanceInfo_v1>owner)._ptr == ptr:
+            if (<ActiveVgpuInstanceInfo_v1>owner)._refs is None:
+                (<ActiveVgpuInstanceInfo_v1>owner)._refs = {}
+            obj._refs = (<ActiveVgpuInstanceInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -10406,6 +10472,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuCreatablePlacementInfo_v1 instance is read-only")
@@ -10419,6 +10486,10 @@ cdef class VgpuCreatablePlacementInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, VgpuCreatablePlacementInfo_v1) and (<VgpuCreatablePlacementInfo_v1>val)._refs is not None:
+                    self._refs.update((<VgpuCreatablePlacementInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10461,10 +10532,14 @@ cdef class VgpuCreatablePlacementInfo_v1:
     def placement_ids(self):
         """int: IN/OUT: Placement IDs for the vGPU type."""
         if self._ptr[0].placementIds == NULL:
-            return []
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].placementSize,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(self._ptr[0].placementIds)
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(self._ptr[0].placementIds),
+            sizeof(unsigned int) * self._ptr[0].placementSize,
+            self._readonly,
+            (self, self._refs.get("placement_ids")),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @placement_ids.setter
     def placement_ids(self, val):
@@ -10510,7 +10585,12 @@ cdef class VgpuCreatablePlacementInfo_v1:
             obj._ptr = <nvmlVgpuCreatablePlacementInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuCreatablePlacementInfo_v1) and <intptr_t>(<VgpuCreatablePlacementInfo_v1>owner)._ptr == ptr:
+            if (<VgpuCreatablePlacementInfo_v1>owner)._refs is None:
+                (<VgpuCreatablePlacementInfo_v1>owner)._refs = {}
+            obj._refs = (<VgpuCreatablePlacementInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -10780,7 +10860,8 @@ cdef class LedState:
         if len(buf) >= 256:
             raise ValueError("String too long for field cause, max length is 255")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].cause), <void *>ptr, 256)
+        _cyb_memset(<void *>(self._ptr[0].cause), 0, 256)
+        _cyb_memcpy(<void *>(self._ptr[0].cause), <void *>ptr, len(buf))
 
     @property
     def color(self):
@@ -10928,7 +11009,8 @@ cdef class UnitInfo:
         if len(buf) >= 96:
             raise ValueError("String too long for field name, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @property
     def id(self):
@@ -10943,7 +11025,8 @@ cdef class UnitInfo:
         if len(buf) >= 96:
             raise ValueError("String too long for field id, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].id), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].id), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].id), <void *>ptr, len(buf))
 
     @property
     def serial(self):
@@ -10958,7 +11041,8 @@ cdef class UnitInfo:
         if len(buf) >= 96:
             raise ValueError("String too long for field serial, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].serial), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].serial), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].serial), <void *>ptr, len(buf))
 
     @property
     def firmware_version(self):
@@ -10973,7 +11057,8 @@ cdef class UnitInfo:
         if len(buf) >= 96:
             raise ValueError("String too long for field firmware_version, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].firmwareVersion), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].firmwareVersion), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].firmwareVersion), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -11110,7 +11195,8 @@ cdef class PSUInfo:
         if len(buf) >= 256:
             raise ValueError("String too long for field state, max length is 255")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].state), <void *>ptr, 256)
+        _cyb_memset(<void *>(self._ptr[0].state), 0, 256)
+        _cyb_memcpy(<void *>(self._ptr[0].state), <void *>ptr, len(buf))
 
     @property
     def current(self):
@@ -13322,10 +13408,14 @@ cdef class ConfComputeGpuCertificate:
     def cert_chain(self):
         """~_numpy.uint8: (array of length 4096)."""
         if self._ptr[0].certChainSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].certChainSize,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].certChain))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].certChain)),
+            sizeof(unsigned char) * self._ptr[0].certChainSize,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cert_chain.setter
     def cert_chain(self, val):
@@ -13344,10 +13434,14 @@ cdef class ConfComputeGpuCertificate:
     def attestation_cert_chain(self):
         """~_numpy.uint8: (array of length 5120)."""
         if self._ptr[0].attestationCertChainSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].attestationCertChainSize,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].attestationCertChain))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].attestationCertChain)),
+            sizeof(unsigned char) * self._ptr[0].attestationCertChainSize,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @attestation_cert_chain.setter
     def attestation_cert_chain(self, val):
@@ -13500,9 +13594,13 @@ cdef class ConfComputeGpuAttestationReport:
     @property
     def nonce(self):
         """~_numpy.uint8: (array of length 32)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].nonce))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].nonce)),
+            sizeof(unsigned char) * 32,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @nonce.setter
     def nonce(self, val):
@@ -13518,10 +13616,14 @@ cdef class ConfComputeGpuAttestationReport:
     def attestation_report(self):
         """~_numpy.uint8: (array of length 8192)."""
         if self._ptr[0].attestationReportSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].attestationReportSize,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].attestationReport))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].attestationReport)),
+            sizeof(unsigned char) * self._ptr[0].attestationReportSize,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @attestation_report.setter
     def attestation_report(self, val):
@@ -13540,10 +13642,14 @@ cdef class ConfComputeGpuAttestationReport:
     def cec_attestation_report(self):
         """~_numpy.uint8: (array of length 4096)."""
         if self._ptr[0].cecAttestationReportSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].cecAttestationReportSize,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].cecAttestationReport))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].cecAttestationReport)),
+            sizeof(unsigned char) * self._ptr[0].cecAttestationReportSize,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cec_attestation_report.setter
     def cec_attestation_report(self, val):
@@ -13696,9 +13802,13 @@ cdef class GpuFabricInfo_v2:
     @property
     def cluster_uuid(self):
         """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].clusterUuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].clusterUuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cluster_uuid.setter
     def cluster_uuid(self, val):
@@ -13890,10 +14000,14 @@ cdef class NvlinkSupportedBwModes_v1:
     def bw_modes(self):
         """~_numpy.uint8: (array of length 23)."""
         if self._ptr[0].totalBwModes == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].totalBwModes,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].bwModes))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].bwModes)),
+            sizeof(unsigned char) * self._ptr[0].totalBwModes,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @bw_modes.setter
     def bw_modes(self, val):
@@ -14544,7 +14658,8 @@ cdef class VgpuMetadata:
         if len(buf) >= 80:
             raise ValueError("String too long for field guest_driver_version, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].guestDriverVersion), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].guestDriverVersion), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].guestDriverVersion), <void *>ptr, len(buf))
 
     @property
     def host_driver_version(self):
@@ -14559,7 +14674,8 @@ cdef class VgpuMetadata:
         if len(buf) >= 80:
             raise ValueError("String too long for field host_driver_version, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].hostDriverVersion), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].hostDriverVersion), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].hostDriverVersion), <void *>ptr, len(buf))
 
     @property
     def vgpu_virtualization_caps(self):
@@ -14607,7 +14723,8 @@ cdef class VgpuMetadata:
         if len(buf) >= 4:
             raise ValueError("String too long for field opaque_data, max length is 3")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].opaqueData), <void *>ptr, 4)
+        _cyb_memset(<void *>(self._ptr[0].opaqueData), 0, 4)
+        _cyb_memcpy(<void *>(self._ptr[0].opaqueData), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -15188,7 +15305,8 @@ cdef class GpuInstanceProfileInfo_v3:
         if len(buf) >= 96:
             raise ValueError("String too long for field name, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @property
     def capabilities(self):
@@ -15625,7 +15743,8 @@ cdef class ComputeInstanceProfileInfo_v2:
         if len(buf) >= 96:
             raise ValueError("String too long for field name, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -15880,7 +15999,8 @@ cdef class ComputeInstanceProfileInfo_v3:
         if len(buf) >= 96:
             raise ValueError("String too long for field name, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @property
     def capabilities(self):
@@ -16724,9 +16844,13 @@ cdef class GpuFabricInfo_v3:
     @property
     def cluster_uuid(self):
         """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].clusterUuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].clusterUuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cluster_uuid.setter
     def cluster_uuid(self, val):
@@ -18562,7 +18686,8 @@ cdef class CPERCursor_v1:
         if len(buf) >= 80:
             raise ValueError("String too long for field uuid, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].uuid), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, len(buf))
 
     @property
     def handle(self):
@@ -18684,6 +18809,7 @@ cdef class SetMemoryLimits_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This SetMemoryLimits_v1 instance is read-only")
@@ -18697,6 +18823,10 @@ cdef class SetMemoryLimits_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, SetMemoryLimits_v1) and (<SetMemoryLimits_v1>val)._refs is not None:
+                    self._refs.update((<SetMemoryLimits_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18775,7 +18905,12 @@ cdef class SetMemoryLimits_v1:
             obj._ptr = <nvmlSetMemoryLimits_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, SetMemoryLimits_v1) and <intptr_t>(<SetMemoryLimits_v1>owner)._ptr == ptr:
+            if (<SetMemoryLimits_v1>owner)._refs is None:
+                (<SetMemoryLimits_v1>owner)._refs = {}
+            obj._refs = (<SetMemoryLimits_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -18848,6 +18983,7 @@ cdef class GetMemoryLimits_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This GetMemoryLimits_v1 instance is read-only")
@@ -18861,6 +18997,10 @@ cdef class GetMemoryLimits_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, GetMemoryLimits_v1) and (<GetMemoryLimits_v1>val)._refs is not None:
+                    self._refs.update((<GetMemoryLimits_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18950,7 +19090,12 @@ cdef class GetMemoryLimits_v1:
             obj._ptr = <nvmlGetMemoryLimits_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, GetMemoryLimits_v1) and <intptr_t>(<GetMemoryLimits_v1>owner)._ptr == ptr:
+            if (<GetMemoryLimits_v1>owner)._refs is None:
+                (<GetMemoryLimits_v1>owner)._refs = {}
+            obj._refs = (<GetMemoryLimits_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -20663,7 +20808,8 @@ cdef class GpuOperationalEventConfig_v1:
         if len(buf) >= 96:
             raise ValueError("String too long for field uuid, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].uuid), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, len(buf))
 
     @property
     def min_log_level(self):
@@ -20865,7 +21011,8 @@ cdef class EventSetWait_v3:
         if len(buf) >= 96:
             raise ValueError("String too long for field uuid, max length is 95")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, 96)
+        _cyb_memset(<void *>(self._ptr[0].uuid), 0, 96)
+        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, len(buf))
 
     @property
     def source_module(self):
@@ -20880,7 +21027,8 @@ cdef class EventSetWait_v3:
         if len(buf) >= 16:
             raise ValueError("String too long for field source_module, max length is 15")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].sourceModule), <void *>ptr, 16)
+        _cyb_memset(<void *>(self._ptr[0].sourceModule), 0, 16)
+        _cyb_memcpy(<void *>(self._ptr[0].sourceModule), <void *>ptr, len(buf))
 
     @property
     def event_type(self):
@@ -22092,10 +22240,14 @@ cdef class NvlinkGetRemapTableInfo_v1:
     def fla_remap_tab_addr(self):
         """~_numpy.uint32: (array of length 4096).FLA remap table addrs for all the remap table entries."""
         if self._ptr[0].remapTabSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].remapTabSize,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].flaRemapTabAddr))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].flaRemapTabAddr)),
+            sizeof(unsigned int) * self._ptr[0].remapTabSize,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @fla_remap_tab_addr.setter
     def fla_remap_tab_addr(self, val):
@@ -22114,10 +22266,14 @@ cdef class NvlinkGetRemapTableInfo_v1:
     def gpa_remap_tab_addr(self):
         """~_numpy.uint32: (array of length 4096).SPA/GPA remap table addrs for all the remap table entries."""
         if self._ptr[0].remapTabSize == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].remapTabSize,), itemsize=sizeof(unsigned int), format="I", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].gpaRemapTabAddr))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint32)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].gpaRemapTabAddr)),
+            sizeof(unsigned int) * self._ptr[0].remapTabSize,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
     @gpa_remap_tab_addr.setter
     def gpa_remap_tab_addr(self, val):
@@ -22536,10 +22692,14 @@ cdef class NvlinkNvlePrivateInfo_v1:
     def data_(self):
         """~_numpy.uint8: (array of length 256).Buffer that receives the opaque private info blob."""
         if self._ptr[0].size == 0:
-            return _numpy.array([])
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].size,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].data))
-        return _numpy.asarray(arr)
+            return _numpy.empty(0, dtype=_numpy.uint8)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].data)),
+            sizeof(unsigned char) * self._ptr[0].size,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @data_.setter
     def data_(self, val):
@@ -22684,7 +22844,7 @@ cdef class ExcludedDeviceInfo:
         return PciInfo.from_ptr(
             <intptr_t>&(self._ptr[0].pciInfo),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pci_info.setter
@@ -22707,7 +22867,8 @@ cdef class ExcludedDeviceInfo:
         if len(buf) >= 80:
             raise ValueError("String too long for field uuid, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].uuid), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].uuid), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -22815,6 +22976,7 @@ cdef class ProcessDetailList_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This ProcessDetailList_v1 instance is read-only")
@@ -22828,6 +22990,10 @@ cdef class ProcessDetailList_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, ProcessDetailList_v1) and (<ProcessDetailList_v1>val)._refs is not None:
+                    self._refs.update((<ProcessDetailList_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22859,11 +23025,11 @@ cdef class ProcessDetailList_v1:
     def proc_array(self):
         """int: Process array."""
         if self._ptr[0].procArray == NULL or self._ptr[0].numProcArrayEntries == 0:
-            return []
+            return ProcessDetail_v1(0)
         return ProcessDetail_v1.from_ptr(
             <intptr_t>(self._ptr[0].procArray),
             self._ptr[0].numProcArrayEntries,
-            owner=self,
+            owner=(self, self._refs.get("proc_array")),
             readonly=self._readonly
         )
 
@@ -22910,7 +23076,12 @@ cdef class ProcessDetailList_v1:
             obj._ptr = <nvmlProcessDetailList_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, ProcessDetailList_v1) and <intptr_t>(<ProcessDetailList_v1>owner)._ptr == ptr:
+            if (<ProcessDetailList_v1>owner)._refs is None:
+                (<ProcessDetailList_v1>owner)._refs = {}
+            obj._refs = (<ProcessDetailList_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -23004,7 +23175,7 @@ cdef class BridgeChipHierarchy:
             <intptr_t>&(self._ptr[0].bridgeChipInfo),
             self._ptr[0].bridgeCount,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @bridge_chip_info.setter
@@ -24028,7 +24199,7 @@ cdef class PRMCounterValue_v1:
         return Value.from_ptr(
             <intptr_t>&(self._ptr[0].outputValue),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @output_value.setter
@@ -24191,7 +24362,7 @@ cdef class GpuThermalSettings:
             <intptr_t>&(self._ptr[0].sensor),
             3,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @sensor.setter
@@ -24342,7 +24513,7 @@ cdef class ClkMonStatus:
             <intptr_t>&(self._ptr[0].clkMonList),
             self._ptr[0].clkMonListSize,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @clk_mon_list.setter
@@ -24474,6 +24645,7 @@ cdef class ProcessesUtilizationInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This ProcessesUtilizationInfo_v1 instance is read-only")
@@ -24487,6 +24659,10 @@ cdef class ProcessesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, ProcessesUtilizationInfo_v1) and (<ProcessesUtilizationInfo_v1>val)._refs is not None:
+                    self._refs.update((<ProcessesUtilizationInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24518,11 +24694,11 @@ cdef class ProcessesUtilizationInfo_v1:
     def proc_util_array(self):
         """int: The array (allocated by caller) of the utilization of GPU SM, framebuffer, video encoder, video decoder, JPEG, and OFA."""
         if self._ptr[0].procUtilArray == NULL or self._ptr[0].processSamplesCount == 0:
-            return []
+            return ProcessUtilizationInfo_v1(0)
         return ProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].procUtilArray),
             self._ptr[0].processSamplesCount,
-            owner=self,
+            owner=(self, self._refs.get("proc_util_array")),
             readonly=self._readonly
         )
 
@@ -24569,7 +24745,12 @@ cdef class ProcessesUtilizationInfo_v1:
             obj._ptr = <nvmlProcessesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, ProcessesUtilizationInfo_v1) and <intptr_t>(<ProcessesUtilizationInfo_v1>owner)._ptr == ptr:
+            if (<ProcessesUtilizationInfo_v1>owner)._refs is None:
+                (<ProcessesUtilizationInfo_v1>owner)._refs = {}
+            obj._refs = (<ProcessesUtilizationInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -24663,7 +24844,7 @@ cdef class GpuDynamicPstatesInfo:
             <intptr_t>&(self._ptr[0].utilization),
             8,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @utilization.setter
@@ -24792,6 +24973,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuProcessesUtilizationInfo_v1 instance is read-only")
@@ -24805,6 +24987,10 @@ cdef class VgpuProcessesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, VgpuProcessesUtilizationInfo_v1) and (<VgpuProcessesUtilizationInfo_v1>val)._refs is not None:
+                    self._refs.update((<VgpuProcessesUtilizationInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24836,11 +25022,11 @@ cdef class VgpuProcessesUtilizationInfo_v1:
     def vgpu_proc_util_array(self):
         """int: The array (allocated by caller) in which utilization of processes running on vGPU instances are returned."""
         if self._ptr[0].vgpuProcUtilArray == NULL or self._ptr[0].vgpuProcessCount == 0:
-            return []
+            return VgpuProcessUtilizationInfo_v1(0)
         return VgpuProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuProcUtilArray),
             self._ptr[0].vgpuProcessCount,
-            owner=self,
+            owner=(self, self._refs.get("vgpu_proc_util_array")),
             readonly=self._readonly
         )
 
@@ -24887,7 +25073,12 @@ cdef class VgpuProcessesUtilizationInfo_v1:
             obj._ptr = <nvmlVgpuProcessesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuProcessesUtilizationInfo_v1) and <intptr_t>(<VgpuProcessesUtilizationInfo_v1>owner)._ptr == ptr:
+            if (<VgpuProcessesUtilizationInfo_v1>owner)._refs is None:
+                (<VgpuProcessesUtilizationInfo_v1>owner)._refs = {}
+            obj._refs = (<VgpuProcessesUtilizationInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -24988,7 +25179,7 @@ cdef class VgpuSchedulerParams:
         return _py_anon_pod2.from_ptr(
             <intptr_t>&(self._ptr[0].vgpuSchedDataWithARR),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @vgpu_sched_data_with_arr.setter
@@ -25004,7 +25195,7 @@ cdef class VgpuSchedulerParams:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].vgpuSchedData),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @vgpu_sched_data.setter
@@ -25152,7 +25343,7 @@ cdef class VgpuSchedulerSetParams:
         return _py_anon_pod4.from_ptr(
             <intptr_t>&(self._ptr[0].vgpuSchedDataWithARR),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @vgpu_sched_data_with_arr.setter
@@ -25168,7 +25359,7 @@ cdef class VgpuSchedulerSetParams:
         return _py_anon_pod5.from_ptr(
             <intptr_t>&(self._ptr[0].vgpuSchedData),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @vgpu_sched_data.setter
@@ -25309,7 +25500,7 @@ cdef class VgpuLicenseInfo:
         return VgpuLicenseExpiry.from_ptr(
             <intptr_t>&(self._ptr[0].licenseExpiry),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @license_expiry.setter
@@ -25690,7 +25881,7 @@ cdef class UnitFanSpeeds:
             <intptr_t>&(self._ptr[0].fans),
             24,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fans.setter
@@ -25845,7 +26036,7 @@ cdef class VgpuPgpuMetadata:
         return VgpuVersion.from_ptr(
             <intptr_t>&(self._ptr[0].hostSupportedVgpuRange),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @host_supported_vgpu_range.setter
@@ -25890,7 +26081,8 @@ cdef class VgpuPgpuMetadata:
         if len(buf) >= 80:
             raise ValueError("String too long for field host_driver_version, max length is 79")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].hostDriverVersion), <void *>ptr, 80)
+        _cyb_memset(<void *>(self._ptr[0].hostDriverVersion), 0, 80)
+        _cyb_memcpy(<void *>(self._ptr[0].hostDriverVersion), <void *>ptr, len(buf))
 
     @property
     def pgpu_virtualization_caps(self):
@@ -25927,7 +26119,8 @@ cdef class VgpuPgpuMetadata:
         if len(buf) >= 4:
             raise ValueError("String too long for field opaque_data, max length is 3")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].opaqueData), <void *>ptr, 4)
+        _cyb_memset(<void *>(self._ptr[0].opaqueData), 0, 4)
+        _cyb_memcpy(<void *>(self._ptr[0].opaqueData), <void *>ptr, len(buf))
 
     @staticmethod
     def from_buffer(buffer):
@@ -26058,7 +26251,7 @@ cdef class GpuInstanceInfo:
             <intptr_t>&(self._ptr[0].placement),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @placement.setter
@@ -26231,7 +26424,7 @@ cdef class ComputeInstanceInfo:
             <intptr_t>&(self._ptr[0].placement),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @placement.setter
@@ -26390,6 +26583,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This EccSramUniqueUncorrectedErrorCounts_v1 instance is read-only")
@@ -26403,6 +26597,10 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, EccSramUniqueUncorrectedErrorCounts_v1) and (<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs is not None:
+                    self._refs.update((<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26423,11 +26621,11 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
     def entries(self):
         """int: pointer to caller-supplied buffer to return the SRAM unique uncorrected ECC error count entries"""
         if self._ptr[0].entries == NULL or self._ptr[0].entryCount == 0:
-            return []
+            return EccSramUniqueUncorrectedErrorEntry_v1(0)
         return EccSramUniqueUncorrectedErrorEntry_v1.from_ptr(
             <intptr_t>(self._ptr[0].entries),
             self._ptr[0].entryCount,
-            owner=self,
+            owner=(self, self._refs.get("entries")),
             readonly=self._readonly
         )
 
@@ -26474,7 +26672,12 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
             obj._ptr = <nvmlEccSramUniqueUncorrectedErrorCounts_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, EccSramUniqueUncorrectedErrorCounts_v1) and <intptr_t>(<EccSramUniqueUncorrectedErrorCounts_v1>owner)._ptr == ptr:
+            if (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._refs is None:
+                (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._refs = {}
+            obj._refs = (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -26576,7 +26779,7 @@ cdef class NvlinkFirmwareInfo:
             <intptr_t>&(self._ptr[0].firmwareVersion),
             self._ptr[0].numValidEntries,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @firmware_version.setter
@@ -26726,7 +26929,7 @@ cdef class VgpuSchedulerLogInfo_v2:
             <intptr_t>&(self._ptr[0].logEntries),
             200,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @log_entries.setter
@@ -26920,7 +27123,7 @@ cdef class GetCPER_v1:
         return CPERCursor_v1.from_ptr(
             <intptr_t>&(self._ptr[0].cursor),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @cursor.setter
@@ -27458,7 +27661,7 @@ cdef class GpuFabricInfo_v4:
         return GpuFabricClique_v1.from_ptr(
             <intptr_t>&(self._ptr[0].cliques),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @cliques.setter
@@ -27473,9 +27676,13 @@ cdef class GpuFabricInfo_v4:
     @property
     def cluster_uuid(self):
         """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].clusterUuid))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].clusterUuid)),
+            sizeof(unsigned char) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @cluster_uuid.setter
     def cluster_uuid(self, val):
@@ -27646,6 +27853,7 @@ cdef class NvlinkTelemetrySamples_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This NvlinkTelemetrySamples_v1 instance is read-only")
@@ -27659,6 +27867,10 @@ cdef class NvlinkTelemetrySamples_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, NvlinkTelemetrySamples_v1) and (<NvlinkTelemetrySamples_v1>val)._refs is not None:
+                    self._refs.update((<NvlinkTelemetrySamples_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -27668,11 +27880,11 @@ cdef class NvlinkTelemetrySamples_v1:
     def telemetry_samples(self):
         """int: [in,out] Caller-allocated array of `telemetryCount` request slots"""
         if self._ptr[0].telemetrySamples == NULL or self._ptr[0].telemetryCount == 0:
-            return []
+            return NvlinkTelemetrySample_v1(0)
         return NvlinkTelemetrySample_v1.from_ptr(
             <intptr_t>(self._ptr[0].telemetrySamples),
             self._ptr[0].telemetryCount,
-            owner=self,
+            owner=(self, self._refs.get("telemetry_samples")),
             readonly=self._readonly
         )
 
@@ -27719,7 +27931,12 @@ cdef class NvlinkTelemetrySamples_v1:
             obj._ptr = <nvmlNvlinkTelemetrySamples_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, NvlinkTelemetrySamples_v1) and <intptr_t>(<NvlinkTelemetrySamples_v1>owner)._ptr == ptr:
+            if (<NvlinkTelemetrySamples_v1>owner)._refs is None:
+                (<NvlinkTelemetrySamples_v1>owner)._refs = {}
+            obj._refs = (<NvlinkTelemetrySamples_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -27814,7 +28031,7 @@ cdef class EccBankRemapperStatus_v1:
         return EccBankRemapperHistogram_v1.from_ptr(
             <intptr_t>&(self._ptr[0].histogram),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @histogram.setter
@@ -27986,7 +28203,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
         return NvlinkNvlePrivateInfo_v1.from_ptr(
             <intptr_t>&(self._ptr[0].localGpuNvlePrivateInfo),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @local_gpu_nvle_private_info.setter
@@ -28002,7 +28219,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
         return NvlinkNvlePrivateInfo_v1.from_ptr(
             <intptr_t>&(self._ptr[0].remoteGpuNvlePrivateInfo),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @remote_gpu_nvle_private_info.setter
@@ -28015,9 +28232,13 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
     @property
     def nvle_key(self):
         """~_numpy.uint8: (array of length 32).Key secret from which keyMgr will derive the key."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].nvleKey))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].nvleKey)),
+            sizeof(unsigned char) * 32,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @nvle_key.setter
     def nvle_key(self, val):
@@ -28158,6 +28379,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     def __setitem__(self, key, val):
         cdef _cyb_Py_buffer view
+        cdef bint detaching = self._ptr != &self._data
         if key == 0:
             if self._readonly:
                 raise ValueError("This VgpuInstancesUtilizationInfo_v1 instance is read-only")
@@ -28171,6 +28393,10 @@ cdef class VgpuInstancesUtilizationInfo_v1:
                 self._ptr = &self._data
                 self._owner = None
                 self._readonly = view.readonly != 0
+                if detaching:
+                    self._refs = dict(self._refs)
+                if isinstance(val, VgpuInstancesUtilizationInfo_v1) and (<VgpuInstancesUtilizationInfo_v1>val)._refs is not None:
+                    self._refs.update((<VgpuInstancesUtilizationInfo_v1>val)._refs)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28213,11 +28439,11 @@ cdef class VgpuInstancesUtilizationInfo_v1:
     def vgpu_util_array(self):
         """int: The array (allocated by caller) in which vGPU utilization are returned."""
         if self._ptr[0].vgpuUtilArray == NULL or self._ptr[0].vgpuInstanceCount == 0:
-            return []
+            return VgpuInstanceUtilizationInfo_v1(0)
         return VgpuInstanceUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuUtilArray),
             self._ptr[0].vgpuInstanceCount,
-            owner=self,
+            owner=(self, self._refs.get("vgpu_util_array")),
             readonly=self._readonly
         )
 
@@ -28264,7 +28490,12 @@ cdef class VgpuInstancesUtilizationInfo_v1:
             obj._ptr = <nvmlVgpuInstancesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
-        obj._refs = {}
+        if isinstance(owner, VgpuInstancesUtilizationInfo_v1) and <intptr_t>(<VgpuInstancesUtilizationInfo_v1>owner)._ptr == ptr:
+            if (<VgpuInstancesUtilizationInfo_v1>owner)._refs is None:
+                (<VgpuInstancesUtilizationInfo_v1>owner)._refs = {}
+            obj._refs = (<VgpuInstancesUtilizationInfo_v1>owner)._refs
+        else:
+            obj._refs = {}
         return obj
 
 
@@ -28543,7 +28774,7 @@ cdef class VgpuSchedulerLog:
         return VgpuSchedulerParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @scheduler_params.setter
@@ -28560,7 +28791,7 @@ cdef class VgpuSchedulerLog:
             <intptr_t>&(self._ptr[0].logEntries),
             200,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @log_entries.setter
@@ -28743,7 +28974,7 @@ cdef class VgpuSchedulerGetState:
         return VgpuSchedulerParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @scheduler_params.setter
@@ -28904,7 +29135,7 @@ cdef class VgpuSchedulerStateInfo_v1:
         return VgpuSchedulerParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @scheduler_params.setter
@@ -29089,7 +29320,7 @@ cdef class VgpuSchedulerLogInfo_v1:
         return VgpuSchedulerParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @scheduler_params.setter
@@ -29106,7 +29337,7 @@ cdef class VgpuSchedulerLogInfo_v1:
             <intptr_t>&(self._ptr[0].logEntries),
             200,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @log_entries.setter
@@ -29302,7 +29533,7 @@ cdef class VgpuSchedulerState_v1:
         return VgpuSchedulerSetParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @scheduler_params.setter
@@ -29484,7 +29715,7 @@ cdef class GridLicensableFeatures:
             <intptr_t>&(self._ptr[0].gridLicensableFeatures),
             self._ptr[0].licensableFeaturesCount,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @grid_licensable_features.setter
@@ -29637,7 +29868,7 @@ cdef class NvLinkInfo_v2:
         return NvlinkFirmwareInfo.from_ptr(
             <intptr_t>&(self._ptr[0].firmwareInfo),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @firmware_info.setter
@@ -29796,7 +30027,7 @@ cdef class NvLinkInfo_v3:
         return NvlinkFirmwareInfo.from_ptr(
             <intptr_t>&(self._ptr[0].firmwareInfo),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @firmware_info.setter
@@ -30866,7 +31097,7 @@ cdef class _py_anon_pod8:
             <intptr_t>&(self._ptr[0].dlppc2x),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @dlppc2x.setter
@@ -30883,7 +31114,7 @@ cdef class _py_anon_pod8:
             <intptr_t>&(self._ptr[0].pfpp1x),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pfpp1x.setter
@@ -31361,7 +31592,7 @@ cdef class PerfMetricsSamples_v1:
             <intptr_t>&(self._ptr[0].samples),
             self._ptr[0].numSamples,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @samples.setter
