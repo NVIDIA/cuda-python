@@ -99,11 +99,11 @@ def _allocate_pinned_buffer_or_xfail(mr, size, *, device):
         return mr.allocate(size, stream=device.default_stream)
     except CUDAError as exc:
         if "CUDA_ERROR_OUT_OF_MEMORY" in str(exc):
-            pytest.xfail("TODO(#9999): Resolve CUDA_ERROR_OUT_OF_MEMORY")
+            pytest.xfail("TODO(#3472): Resolve CUDA_ERROR_OUT_OF_MEMORY")
         raise
     except RuntimeError as exc:
         if "Failed to allocate memory from pool" in str(exc):
-            pytest.xfail("TODO(#9999): Resolve Failed to allocate memory from pool")
+            pytest.xfail("TODO(#3472): Resolve Failed to allocate memory from pool")
         raise
 
 
