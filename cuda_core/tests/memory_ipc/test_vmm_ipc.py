@@ -26,6 +26,7 @@ import pytest
 from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import child_timeout_sec, kill_subprocesses, noop, run_child, warmup_multiprocessing
 from helpers.contexts import assert_no_cuda_warning
+from helpers.vmm_ipc_children import _close_argument
 
 from cuda.bindings import driver
 from cuda.core import Buffer, Device, MemoryResource, VirtualMemoryResource, VirtualMemoryResourceOptions
@@ -137,10 +138,6 @@ class _SharedStub(MemoryResource):
 
 class _CustomResource(VirtualMemoryResource):
     """A subclass, to check that pickling preserves the type."""
-
-
-def _close_argument(buffer):
-    buffer.close()
 
 
 _REEXPORT_MESSAGE = "imported from another process"

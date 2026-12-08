@@ -17,58 +17,18 @@ which the parent's join timeout catches.
 """
 
 import contextlib
-import functools
 import multiprocessing as mp
-import threading
-import time
 
 import pytest
 from helpers.child_processes import child_timeout_sec, kill_subprocesses
-from helpers.misc import run_in_threads
-
-from cuda.core import Buffer, Device
+from helpers.ipc_race_children import ipc_import_race_child
 
 CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 4096
-THREADS = 4
-DURATION_SEC = 1.0
 
 # these tests spawn new processes and files which fails for very many threads;
 # child processes and IPC fixtures are shared across workers (#2784); cap at two threads
 pytestmark = pytest.mark.parallel_threads_limit(2)
-
-
-def child_main(queue):
-    device = Device()
-    device.set_current()
-    mr = queue.get()
-    descriptor = queue.get()
-    # A VirtualMemoryResource rounds the allocation up to its granularity.
-    nbytes = queue.get()
-
-    barrier = threading.Barrier(THREADS)
-    iterations = [0] * THREADS
-
-    def worker(index):
-        Device().set_current()
-        stream = Device().create_stream()
-        local = Device().memory_resource.allocate(nbytes, stream=stream)
-        try:
-            barrier.wait()
-            deadline = time.monotonic() + DURATION_SEC
-            # A failing worker aborts the barrier, which stops the others early.
-            while time.monotonic() < deadline and not barrier.broken:
-                with Buffer.from_ipc_descriptor(mr, descriptor, stream=stream) as buffer:
-                    local.copy_from(buffer, stream=stream)
-                    stream.sync()
-                iterations[index] += 1
-        finally:
-            local.close(stream)
-            stream.sync()
-
-    run_in_threads([functools.partial(worker, i) for i in range(THREADS)], barrier=barrier)
-    assert all(iterations), iterations
-    device.sync()
 
 
 class TestIpcImportReleaseRace:
@@ -91,7 +51,7 @@ class TestIpcImportReleaseRace:
 
         try:
             queue = mp.Queue()
-            process = mp.Process(target=child_main, args=(queue,))
+            process = mp.Process(target=ipc_import_race_child, args=(queue,))
             process.start()
             queue.put(mr)
             queue.put(buffer.ipc_descriptor)

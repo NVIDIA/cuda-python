@@ -12,9 +12,9 @@ from contextlib import ExitStack, closing
 import pytest
 from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import child_timeout_sec, kill_subprocesses, warmup_multiprocessing
+from helpers.vmm_fabric_children import _check_import_error, _child_exchange, _child_stale_queue, _exchange
 
 from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
-from cuda.core._device import _device_from_uuid
 from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
@@ -26,39 +26,6 @@ pytestmark = pytest.mark.parallel_threads_limit(4)
 def _resource(device, **options):
     options.setdefault("handle_type", "fabric")
     return VirtualMemoryResource(device, VirtualMemoryResourceOptions(**options))
-
-
-def _check_import_error(exc):
-    # The driver's status for a bad handle varies with the IMEX setup; the note is cuda.core's and does not.
-    notes = " ".join(exc.__notes__)
-    for detail in ("stale", "exporting buffer was closed", "forged", "different IMEX channel"):
-        assert detail in notes
-
-
-def _exchange(owner_uuid, payload):
-    device = _device_from_uuid(owner_uuid)
-    device.set_current()
-    buf = (
-        Buffer.from_ipc_descriptor(_resource(device), payload, stream=device.default_stream)
-        if isinstance(payload, VirtualMemoryFabricBufferDescriptor)
-        else payload
-    )
-    with buf:
-        seen = read_device_bytes(buf, size=16)
-        fill_device_bytes(buf, 0x62)
-    return seen
-
-
-def _child_exchange(owner_uuid, mode, incoming, outgoing):
-    if mode == "queue":
-        payload = incoming.get(timeout=CHILD_TIMEOUT_SEC)
-    elif mode == "pipe":
-        assert incoming.poll(CHILD_TIMEOUT_SEC), "no payload from parent"
-        payload = incoming.recv()
-    else:
-        payload = incoming
-    outgoing.send(_exchange(owner_uuid, payload))
-    outgoing.close()
 
 
 def _round_trip(mode, owner_uuid, payload):
@@ -276,20 +243,6 @@ def test_buffer_pickle(vmm_fabric_device):
             assert read_device_bytes(alias, size=16) == b"\x55" * 16
             fill_device_bytes(alias, 0x56)
         assert read_device_bytes(buf, size=16) == b"\x56" * 16
-
-
-def _child_stale_queue(queue, ready, outgoing):
-    assert ready.wait(CHILD_TIMEOUT_SEC), "parent did not release the export"
-    try:
-        buf = queue.get(timeout=CHILD_TIMEOUT_SEC)
-    except CUDAError as exc:
-        _check_import_error(exc)
-        outgoing.send("stale")
-    else:
-        buf.close()
-        raise AssertionError("queued fabric buffer pinned the allocation")
-    assert queue.get(timeout=CHILD_TIMEOUT_SEC) == "next item"
-    outgoing.close()
 
 
 @pytest.mark.agent_authored(model="gpt-6.1-sol")

@@ -14,6 +14,7 @@ else:
     HAVE_PSUTIL = True
 import pytest
 from helpers.child_processes import child_timeout_sec, kill_subprocesses, noop, run_child, warmup_multiprocessing
+from helpers.ipc_leak_children import child_main_bad
 
 CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
@@ -53,10 +54,6 @@ def exec_launch_failure(obj, number=1):
         survivors = kill_subprocesses(process)
         assert not survivors, "child did not exit within timeout"
         assert process.exitcode != 0
-
-
-def child_main_bad():
-    """Fails when passed arguments."""
 
 
 def exec_reduce_failure(obj, number=1):
