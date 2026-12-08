@@ -470,13 +470,15 @@ def drop_empty_venv_include_dir(include_dirs):
     return [d for d in include_dirs if d != venv_include]
 
 
-def configure_msvc_for_sccache(compiler, plat_name=None):
+def configure_msvc_for_sccache(compiler, extensions, plat_name=None):
     """Adjust setuptools' MSVC compiler so that sccache can cache its compiles.
 
-    - Drop ``/GL`` and ``/LTCG``. setuptools hardcodes both, which moves
-      optimization and code generation from ``cl.exe`` into ``link.exe``, where
-      sccache cannot reuse it. Each Cython module is a single translation unit,
-      so whole-program optimization gains little. Overriding with ``/GL-``
+    - Build single-source extensions without ``/GL`` and ``/LTCG``. setuptools
+      hardcodes both, which moves optimization and code generation from
+      ``cl.exe`` into ``link.exe``, where sccache cannot reuse it. With one
+      translation unit, whole-program optimization gains little. Extensions
+      built from several C/C++ sources keep both; their compiles are still
+      cached, their link-time code generation is not. Overriding with ``/GL-``
       instead triggers the unsilenceable command-line warning D9025.
     - Pass sources without ``/Tp``/``/Tc``. rapidsai/sccache keeps the flag and
       also appends the source, so ``cl.exe`` sees it twice and fails with D8036
@@ -491,6 +493,12 @@ def configure_msvc_for_sccache(compiler, plat_name=None):
     for flags, flag in ((compiler.compile_options, "/GL"), (compiler.ldflags_shared, "/LTCG")):
         while flag in flags:
             flags.remove(flag)
+    for ext in extensions:
+        # One object file per C/C++ (or Cython) source; .cu sources go to nvcc.
+        if sum(os.path.splitext(s)[1] in (".c", ".cc", ".cpp", ".cxx", ".pyx") for s in ext.sources) > 1:
+            # New lists: extensions may share one list object.
+            ext.extra_compile_args = [*(ext.extra_compile_args or []), "/GL"]
+            ext.extra_link_args = [*(ext.extra_link_args or []), "/LTCG"]
 
     cl_exe = compiler.cc
 

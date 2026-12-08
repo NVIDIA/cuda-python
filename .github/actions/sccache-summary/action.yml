@@ -35,9 +35,7 @@ runs:
           exit 0
         fi
 
-        # Windows venvs have no python3.exe.
-        py="$(command -v python || command -v python3)"
-        "${py}" - <<'PYEOF'
+        python - <<'PYEOF'
         import json, os, urllib.parse
 
         json_file = os.environ["SCCACHE_JSON"]
