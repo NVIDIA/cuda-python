@@ -33,6 +33,7 @@ from helpers.constants import CHILD_THREADS
 from helpers.contexts import assert_no_cuda_warning
 from helpers.latch import LatchKernel
 from helpers.memory import (
+    child_device_keeping_pool_count,
     drain_on_exit,
     enter_imported_pool,
     import_pool_resource,
@@ -51,16 +52,6 @@ REENTRY_ITERATIONS = 100
 LOOKUP_RACE_SECONDS = 0.5
 
 
-@contextlib.contextmanager
-def _child_device():
-    """Set the child's current device, and assert the owned-pool count returns to its baseline."""
-    device = Device()
-    device.set_current()
-    baseline = _live_owned_mempool_count()
-    yield device, baseline
-    assert _live_owned_mempool_count() == baseline
-
-
 def _import_twice(stack, mr_type, device, alloc_handle):
     # A raw file descriptor carries no UUID, so the registry cannot dedupe.
     first = enter_imported_pool(stack, mr_type, device, int(alloc_handle))
@@ -73,7 +64,7 @@ def _import_twice(stack, mr_type, device, alloc_handle):
 def child_close_one_import(mr_type, alloc_handle, descriptor):
     # The stack closes the buffer, then both resources; the first is closed
     # early on purpose, and closing it again is a no-op.
-    with _child_device() as (device, baseline), contextlib.ExitStack() as stack:
+    with child_device_keeping_pool_count() as (device, baseline), contextlib.ExitStack() as stack:
         stream = device.default_stream
         drain_on_exit(stack, stream)
         first, second = _import_twice(stack, mr_type, device, alloc_handle)
@@ -90,7 +81,11 @@ def child_close_one_import(mr_type, alloc_handle, descriptor):
 def child_close_both_imports_with_outstanding_buffer(mr_type, alloc_handle, descriptor):
     # The closes below are the sequence under test; the stack repeats them as
     # no-ops, and releases whatever a failed assertion leaves open.
-    with _child_device() as (device, baseline), assert_no_cuda_warning(), contextlib.ExitStack() as stack:
+    with (
+        child_device_keeping_pool_count() as (device, baseline),
+        assert_no_cuda_warning(),
+        contextlib.ExitStack() as stack,
+    ):
         stream = device.default_stream
         drain_on_exit(stack, stream)
         first, second = _import_twice(stack, mr_type, device, alloc_handle)
@@ -185,13 +180,13 @@ def _race_reimport_with_last_release(mr_type, device, alloc_handle, descriptor):
 def child_reimport_races_last_release(mr_type, alloc_handle, descriptor):
     # A spawned child does not run conftest.py, which installs the wrappers.
     install_driver_fn_wrappers()
-    with _child_device() as (device, _baseline), assert_no_cuda_warning():
+    with child_device_keeping_pool_count() as (device, _baseline), assert_no_cuda_warning():
         _race_reimport_with_last_release(mr_type, device, alloc_handle, descriptor)
 
 
 def child_register_reentered_by_gc(mr_type, alloc_handle):
     # The stack closes the imports, then the nested resource.
-    with _child_device() as (device, _baseline), contextlib.ExitStack() as stack:
+    with child_device_keeping_pool_count() as (device, _baseline), contextlib.ExitStack() as stack:
         nested = enter_imported_pool(stack, mr_type, device, int(alloc_handle))
         nested_uuid = uuid.uuid4()
         nested.register(nested_uuid)
@@ -253,7 +248,7 @@ def _register_one_uuid_during_collections(stack, mr_type, device, alloc_handle):
 
 def child_gc_during_registration_allows_registry_lookup(mr_type, alloc_handle):
     with (
-        _child_device() as (device, _baseline),
+        child_device_keeping_pool_count() as (device, _baseline),
         contextlib.ExitStack() as stack,
         ThreadPoolExecutor(max_workers=1) as worker,
     ):
@@ -402,7 +397,7 @@ def _run_interrupted_registration(mr_type, device, alloc_handle, case, shared_ha
 
 
 def child_register_interrupted_at_every_key_use(mr_type, alloc_handle, case, shared_handle):
-    with _child_device() as (device, _baseline):
+    with child_device_keeping_pool_count() as (device, _baseline):
         index = 1
         while _run_interrupted_registration(mr_type, device, alloc_handle, case, shared_handle, index):
             index += 1
@@ -411,7 +406,7 @@ def child_register_interrupted_at_every_key_use(mr_type, alloc_handle, case, sha
 
 
 def child_dead_registry_entry_is_removed(mr_type, alloc_handle):
-    with _child_device() as (device, _baseline), contextlib.ExitStack() as stack:
+    with child_device_keeping_pool_count() as (device, _baseline), contextlib.ExitStack() as stack:
         key = uuid.uuid4()
         dead = import_pool_resource(mr_type, device, int(alloc_handle))
         assert dead.register(key) is dead
@@ -427,7 +422,7 @@ def child_dead_registry_entry_is_removed(mr_type, alloc_handle):
 
 
 def child_shared_handle_keeps_its_uuid_object(mr_type, alloc_handle):
-    with _child_device() as (device, _baseline), contextlib.ExitStack() as stack:
+    with child_device_keeping_pool_count() as (device, _baseline), contextlib.ExitStack() as stack:
         first = import_pool_resource(mr_type, device, int(alloc_handle))
         # Built from the first import's handle while it carries no UUID, so the
         # two imports share that handle.
@@ -457,7 +452,7 @@ def child_lookups_race_registrations(mr_type, alloc_handle):
     # that the lookups succeed. The test runs for a fixed time rather than a
     # fixed number of registrations: with the GIL, the lookups leave the
     # registering thread little time to run.
-    with _child_device() as (device, _baseline):
+    with child_device_keeping_pool_count() as (device, _baseline):
         key = uuid.uuid4()
         fd = int(alloc_handle)
         barrier = threading.Barrier(CHILD_THREADS + 1)
@@ -520,7 +515,7 @@ def _import_concurrently(mr_type, device, alloc_handle):
 
 
 def child_concurrent_uuid_imports(mr_type, alloc_handle):
-    with _child_device() as (device, baseline):
+    with child_device_keeping_pool_count() as (device, baseline):
         assert alloc_handle.uuid is not None
         for _ in range(ITERATIONS):
             with contextlib.ExitStack() as stack:
@@ -588,7 +583,11 @@ def _reimport_and_check_grant(import_path, mr_type, device, alloc_handle, descri
 
 def child_reimport_after_release_with_pending_free(mr_type, alloc_handle, descriptor, import_path):
     # A failed grant is also reported as a warning by the cleanup that follows it.
-    with _child_device() as (device, _baseline), assert_no_cuda_warning(), contextlib.ExitStack() as stack:
+    with (
+        child_device_keeping_pool_count() as (device, _baseline),
+        assert_no_cuda_warning(),
+        contextlib.ExitStack() as stack,
+    ):
         stream = stack.enter_context(contextlib.closing(device.create_stream()))
         # The timeout outlasts run_child's, so a stuck child is ended before the
         # latch can release itself and let the free retire unobserved.

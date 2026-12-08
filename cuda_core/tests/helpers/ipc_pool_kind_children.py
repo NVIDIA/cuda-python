@@ -21,7 +21,13 @@ from cuda.core._memory._buffer import _live_owned_mempool_count
 from cuda.core._memory._pinned_memory_resource import _deep_reduce_pinned_memory_resource
 from helpers.constants import CHILD_THREADS
 from helpers.contexts import assert_no_cuda_warning
-from helpers.memory import drain_on_exit, enter_imported_pool, import_pool_resource, pool_access_flags
+from helpers.memory import (
+    child_device_keeping_pool_count,
+    drain_on_exit,
+    enter_imported_pool,
+    import_pool_resource,
+    pool_access_flags,
+)
 from helpers.misc import run_in_threads
 
 
@@ -41,24 +47,21 @@ def _access_by_device(mr):
 
 
 def child_mismatched_import_raises(mr_type, alloc_handle, descriptor):
-    device = Device()
-    device.set_current()
-    stream = device.default_stream
-    baseline = _live_owned_mempool_count()
+    with child_device_keeping_pool_count() as (device, baseline):
+        stream = device.default_stream
 
-    # Neither handle has a registered resource in this process: a raw file
-    # descriptor carries no UUID, and nothing has imported the UUID yet.
-    _assert_import_raises(mr_type, device, int(alloc_handle))
-    _assert_import_raises(mr_type, device, alloc_handle)
-    assert _live_owned_mempool_count() == baseline
+        # Neither handle has a registered resource in this process: a raw file
+        # descriptor carries no UUID, and nothing has imported the UUID yet.
+        _assert_import_raises(mr_type, device, int(alloc_handle))
+        _assert_import_raises(mr_type, device, alloc_handle)
+        assert _live_owned_mempool_count() == baseline
 
-    # The rejected imports did not register the UUID, so the matching class imports it.
-    with contextlib.ExitStack() as stack:
-        drain_on_exit(stack, stream)
-        mr = enter_imported_pool(stack, mr_type, device, alloc_handle)
-        buffer = stack.enter_context(Buffer.from_ipc_descriptor(mr, descriptor, stream=stream))
-        buffer.fill(7, stream=stream)
-    assert _live_owned_mempool_count() == baseline
+        # The rejected imports did not register the UUID, so the matching class imports it.
+        with contextlib.ExitStack() as stack:
+            drain_on_exit(stack, stream)
+            mr = enter_imported_pool(stack, mr_type, device, alloc_handle)
+            buffer = stack.enter_context(Buffer.from_ipc_descriptor(mr, descriptor, stream=stream))
+            buffer.fill(7, stream=stream)
 
 
 def child_rejected_import_keeps_existing_import(mr_type, alloc_handle, descriptor):
@@ -153,11 +156,7 @@ def child_pickle_numa_id(conn, alloc_handle, numa_id):
 
 def child_registered_import_applies_numa_id(alloc_handle):
     _without_location_query()
-    device = Device()
-    device.set_current()
-    baseline = _live_owned_mempool_count()
-
-    with contextlib.ExitStack() as stack:
+    with child_device_keeping_pool_count() as (device, _baseline), contextlib.ExitStack() as stack:
         mr = enter_imported_pool(stack, PinnedMemoryResource, device, alloc_handle)
         with pytest.raises(RuntimeError):
             _ = mr.numa_id
@@ -170,16 +169,11 @@ def child_registered_import_applies_numa_id(alloc_handle):
             PinnedMemoryResource.from_allocation_handle(alloc_handle, numa_id=CLAIMED_NUMA_ID + 1)
         assert PinnedMemoryResource.from_allocation_handle(alloc_handle) is mr
         assert mr.numa_id == CLAIMED_NUMA_ID
-    assert _live_owned_mempool_count() == baseline
 
 
 def child_concurrent_numa_ids_agree(alloc_handle):
     _without_location_query()
-    device = Device()
-    device.set_current()
-    baseline = _live_owned_mempool_count()
-
-    with contextlib.ExitStack() as stack:
+    with child_device_keeping_pool_count() as (device, _baseline), contextlib.ExitStack() as stack:
         mr = enter_imported_pool(stack, PinnedMemoryResource, device, alloc_handle)
         barrier = threading.Barrier(CHILD_THREADS)
         adopted = []
@@ -200,29 +194,24 @@ def child_concurrent_numa_ids_agree(alloc_handle):
         )
         # Exactly one node wins, and no import that named another node succeeds.
         assert adopted == [mr.numa_id]
-    assert _live_owned_mempool_count() == baseline
 
 
 def child_numa_id_is_checked_against_driver(alloc_handle):
-    device = Device()
-    device.set_current()
-    baseline = _live_owned_mempool_count()
+    with child_device_keeping_pool_count() as (device, _baseline):
+        first = import_pool_resource(PinnedMemoryResource, device, int(alloc_handle))
+        node = first.numa_id
+        # Imports of one pool share a native owner that releases the driver's
+        # references only when the last import closes. Close the first so that the
+        # rejected import below is the last one and its release happens in the capture.
+        first.close()
+        # Releasing the rejected import cannot raise; a failed cuMemPoolDestroy
+        # surfaces only as a CUDAWarning.
+        with assert_no_cuda_warning(), pytest.raises(ValueError):
+            PinnedMemoryResource.from_allocation_handle(int(alloc_handle), numa_id=node + 1)
 
-    first = import_pool_resource(PinnedMemoryResource, device, int(alloc_handle))
-    node = first.numa_id
-    # Imports of one pool share a native owner that releases the driver's
-    # references only when the last import closes. Close the first so that the
-    # rejected import below is the last one and its release happens in the capture.
-    first.close()
-    # Releasing the rejected import cannot raise; a failed cuMemPoolDestroy
-    # surfaces only as a CUDAWarning.
-    with assert_no_cuda_warning(), pytest.raises(ValueError):
-        PinnedMemoryResource.from_allocation_handle(int(alloc_handle), numa_id=node + 1)
-
-    with contextlib.ExitStack() as stack:
-        matching = enter_imported_pool(stack, PinnedMemoryResource, device, int(alloc_handle), node)
-        assert matching.numa_id == node
-    assert _live_owned_mempool_count() == baseline
+        with contextlib.ExitStack() as stack:
+            matching = enter_imported_pool(stack, PinnedMemoryResource, device, int(alloc_handle), node)
+            assert matching.numa_id == node
 
 
 def child_matching_import(mr_type, alloc_handle, descriptor):
