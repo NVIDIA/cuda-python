@@ -101,3 +101,14 @@ Fixes and enhancements
   alive until that thread switches away from it, instead of leaving the thread
   with a destroyed current context.
   (`#3534 <https://github.com/NVIDIA/cuda-python/issues/3534>`__)
+
+- :meth:`Context.close` no longer raises ``RuntimeError`` when the context is
+  current on the calling thread. It now behaves the same on every thread: it
+  releases the wrapper's reference, and a context that
+  :meth:`Device.set_current` made current stays alive until that thread
+  switches away from it. A context made current by other means, such as
+  ``cuCtxSetCurrent`` or another library, is not kept alive by ``cuda.core``
+  on any thread. Make it non-current everywhere before releasing its last
+  reference. The check used to catch this mistake only on the calling thread.
+  Code that expected the ``RuntimeError`` must be updated.
+  (`#3721 <https://github.com/NVIDIA/cuda-python/pull/3721>`__)

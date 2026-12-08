@@ -278,27 +278,6 @@ def test_close_on_other_thread_keeps_current_green_context_alive(init_cuda, sm_r
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
-@pytest.mark.xfail(
-    strict=True,
-    raises=CUDAError,
-    reason="close() on another thread destroys a green context made current outside Device.set_current()",
-)
-def test_close_on_other_thread_keeps_raw_current_green_context_alive(init_cuda, sm_resource):
-    """close() on another thread does not destroy a green context that cuCtxSetCurrent made current here."""
-    dev = init_cuda
-    primary = dev.context
-    groups, _ = sm_resource.split(SMResourceOptions(count=None))
-    ctx = dev.create_context(ContextOptions(resources=[groups[0]]))
-    handle_return(driver.cuCtxSetCurrent(ctx.handle))
-    try:
-        run_in_threads([ctx.close], timeout=60)
-        assert ctx.is_closed
-        handle_return(driver.cuCtxSynchronize())
-    finally:
-        handle_return(driver.cuCtxSetCurrent(primary.handle))
-
-
-@pytest.mark.agent_authored(model="claude-opus-5-5")
 def test_create_context_at_reused_address_is_green(init_cuda, sm_resource):
     """create_context() returns a live green context when the driver reuses the
     address of a destroyed context that cuda.core saw only as a plain Context (#3533)."""
@@ -724,11 +703,15 @@ class TestGreenContextLifecycle:
         ):
             init_cuda.create_texture_object(resource=ResourceDescriptor.from_opaque_array(array))
 
-    def test_close_while_current_raises(self, init_cuda, green_ctx):
-        """close() on a current context raises — test via set_current."""
+    @pytest.mark.agent_authored(model="claude-opus-5-5")
+    def test_close_while_current_keeps_context_alive(self, init_cuda, green_ctx):
+        """close() on the thread where set_current made the context current keeps it usable there."""
         dev = init_cuda
-        with use_context(dev, green_ctx), pytest.raises(RuntimeError, match="while it is current"):
+        with use_context(dev, green_ctx):
             green_ctx.close()
+            assert green_ctx.is_closed
+            assert dev.context.is_green
+            dev.create_stream().sync()
 
     def test_set_current_swap_regression(self, init_cuda, green_ctx):
         """set_current still works (backward compat) and round-trips the context."""
