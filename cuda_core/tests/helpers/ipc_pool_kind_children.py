@@ -19,11 +19,10 @@ from cuda.core import Buffer, Device, DeviceMemoryResource, PinnedMemoryResource
 from cuda.core._memory import _memory_pool
 from cuda.core._memory._buffer import _live_owned_mempool_count
 from cuda.core._memory._pinned_memory_resource import _deep_reduce_pinned_memory_resource
+from helpers.constants import CHILD_THREADS
 from helpers.contexts import assert_no_cuda_warning
 from helpers.memory import drain_on_exit, enter_imported_pool, import_pool_resource, pool_access_flags
 from helpers.misc import run_in_threads
-
-THREADS = 4
 
 
 def _other_class(mr_type):
@@ -182,7 +181,7 @@ def child_concurrent_numa_ids_agree(alloc_handle):
 
     with contextlib.ExitStack() as stack:
         mr = enter_imported_pool(stack, PinnedMemoryResource, device, alloc_handle)
-        barrier = threading.Barrier(THREADS)
+        barrier = threading.Barrier(CHILD_THREADS)
         adopted = []
 
         def importer(numa_id):
@@ -195,7 +194,7 @@ def child_concurrent_numa_ids_agree(alloc_handle):
 
         # Each thread names a different node for a resource whose node is unknown.
         run_in_threads(
-            [functools.partial(importer, CLAIMED_NUMA_ID + i) for i in range(THREADS)],
+            [functools.partial(importer, CLAIMED_NUMA_ID + i) for i in range(CHILD_THREADS)],
             barrier=barrier,
             timeout=60,
         )

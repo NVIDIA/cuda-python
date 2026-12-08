@@ -19,11 +19,11 @@ from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError
 from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import child_timeout_sec
+from helpers.constants import CHILD_THREADS
 from helpers.logging import TimestampedLogger
 from helpers.memory import buffer_access_flags, drain_on_exit
 from helpers.misc import run_in_threads
 
-THREADS = 4
 DURATION_SEC = 1.0
 NBYTES = 64
 PATTERN = 0x5A
@@ -38,7 +38,7 @@ def ipc_concurrent_import_child(queue):
     # One descriptor for every thread is enough: the mutex is taken before the
     # pointer cache is consulted, so a thread that would have been a cache hit
     # still blocks on the lock while holding the GIL.
-    barrier = threading.Barrier(THREADS)
+    barrier = threading.Barrier(CHILD_THREADS)
 
     def importer():
         # A current context, so the import succeeds and nothing is reported.
@@ -47,7 +47,7 @@ def ipc_concurrent_import_child(queue):
         Buffer.from_ipc_descriptor(mr, descriptor, stream=device.default_stream).close()
 
     try:
-        run_in_threads([importer] * THREADS, barrier=barrier)
+        run_in_threads([importer] * CHILD_THREADS, barrier=barrier)
     finally:
         # Drain the imported frees before the exporter frees its allocation.
         device.sync()
@@ -61,8 +61,8 @@ def ipc_import_race_child(queue):
     # A VirtualMemoryResource rounds the allocation up to its granularity.
     nbytes = queue.get()
 
-    barrier = threading.Barrier(THREADS)
-    iterations = [0] * THREADS
+    barrier = threading.Barrier(CHILD_THREADS)
+    iterations = [0] * CHILD_THREADS
 
     def worker(index):
         Device().set_current()
@@ -81,7 +81,7 @@ def ipc_import_race_child(queue):
             local.close(stream)
             stream.sync()
 
-    run_in_threads([functools.partial(worker, i) for i in range(THREADS)], barrier=barrier)
+    run_in_threads([functools.partial(worker, i) for i in range(CHILD_THREADS)], barrier=barrier)
     assert all(iterations), iterations
     device.sync()
 

@@ -29,6 +29,7 @@ from cuda.core._utils._testing import (
     wait_pool_release_gate_entered,
 )
 from helpers.child_processes import child_timeout_sec
+from helpers.constants import CHILD_THREADS
 from helpers.contexts import assert_no_cuda_warning
 from helpers.latch import LatchKernel
 from helpers.memory import (
@@ -40,7 +41,6 @@ from helpers.memory import (
 )
 from helpers.misc import run_in_threads
 
-THREADS = 4
 ITERATIONS = 20
 # How long the race test holds the release after the re-import's driver call.
 # A correct registry makes the re-import wait for the release, so the hold
@@ -460,7 +460,7 @@ def child_lookups_race_registrations(mr_type, alloc_handle):
     with _child_device() as (device, _baseline):
         key = uuid.uuid4()
         fd = int(alloc_handle)
-        barrier = threading.Barrier(THREADS + 1)
+        barrier = threading.Barrier(CHILD_THREADS + 1)
         # Set when the registrations end or any thread fails, to stop the others.
         done = threading.Event()
 
@@ -496,12 +496,12 @@ def child_lookups_race_registrations(mr_type, alloc_handle):
             finally:
                 done.set()
 
-        run_in_threads([register] + [look_up] * THREADS, barrier=barrier)
+        run_in_threads([register] + [look_up] * CHILD_THREADS, barrier=barrier)
 
 
 def _import_concurrently(mr_type, device, alloc_handle):
-    barrier = threading.Barrier(THREADS)
-    results = [None] * THREADS
+    barrier = threading.Barrier(CHILD_THREADS)
+    results = [None] * CHILD_THREADS
 
     def importer(index):
         Device().set_current()
@@ -509,7 +509,7 @@ def _import_concurrently(mr_type, device, alloc_handle):
         results[index] = import_pool_resource(mr_type, device, alloc_handle)
 
     try:
-        run_in_threads([functools.partial(importer, i) for i in range(THREADS)], barrier=barrier)
+        run_in_threads([functools.partial(importer, i) for i in range(CHILD_THREADS)], barrier=barrier)
     except BaseException:
         # The imports that succeeded would otherwise stay open.
         for mr in results:
@@ -545,7 +545,7 @@ def _import_by_path(stack, import_path, mr_type, device, alloc_handle):
         return [enter_imported_pool(stack, mr_type, device, alloc_handle)]
     if import_path == "raw_handle":
         # A raw file descriptor carries no UUID, so each import is a real import.
-        return [enter_imported_pool(stack, mr_type, device, int(alloc_handle)) for _ in range(THREADS)]
+        return [enter_imported_pool(stack, mr_type, device, int(alloc_handle)) for _ in range(CHILD_THREADS)]
     assert import_path == "concurrent_uuid", import_path
     return [stack.enter_context(contextlib.closing(mr)) for mr in _import_concurrently(mr_type, device, alloc_handle)]
 
