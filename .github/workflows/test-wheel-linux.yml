@@ -36,8 +36,8 @@ on:
       test-mode:
         description: >
           Test mode: 'standard' (default), 'nightly-pytorch',
-          'nightly-numba-cuda', 'nightly-numba-cuda-mlir', or
-          'nightly-cuda-core'.
+          'nightly-numba-cuda', 'nightly-numba-cuda-mlir',
+          'nightly-cuda-core', or 'nightly-samples'.
         type: string
         default: 'standard'
       sha:
@@ -475,12 +475,26 @@ jobs:
           LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
         run: run-tests nightly-cuda-core
 
+      - name: Install cuda-python wheels + cuda.core sample deps
+        if: ${{ inputs.test-mode == 'nightly-samples' }}
+        env:
+          CUDA_VER: ${{ matrix.CUDA_VER }}
+          LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
+        run: run-tests nightly-samples
+
       # ── Nightly: run tests ──
       - name: Run PyTorch interop tests
         if: ${{ inputs.test-mode == 'nightly-pytorch' }}
         run: |
           pushd cuda_core
           pytest -rsxXfE -v --exclude-warning-annotations --junitxml "${GITHUB_WORKSPACE}/test-results/junit-pytorch-interop.xml" -m "torch or samples" tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
+          popd
+
+      - name: Run cuda.core sample tests
+        if: ${{ inputs.test-mode == 'nightly-samples' }}
+        run: |
+          pushd cuda_core
+          pytest -rsxXfE -v --exclude-warning-annotations --junitxml "${GITHUB_WORKSPACE}/test-results/junit-samples.xml" -m samples tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
           popd
 
       - name: Checkout numba-cuda tests at matching tag

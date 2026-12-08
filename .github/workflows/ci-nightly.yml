@@ -188,6 +188,44 @@ jobs:
       test-mode: nightly-pytorch
       matrix_filter: 'map(select(.ENV.MODE == "nightly-pytorch"))'
 
+  # ── cuda.core samples with all third-party deps (no torch) ──
+
+  test-samples-linux-64:
+    name: "Nightly cuda.core samples (linux-64)"
+    if: ${{ github.repository_owner == 'nvidia' }}
+    needs: find-wheels
+    permissions:
+      contents: read
+      actions: read
+    secrets: inherit
+    uses: ./.github/workflows/test-wheel-linux.yml
+    with:
+      build-type: nightly
+      host-platform: linux-64
+      bindings-config: ${{ needs.find-wheels.outputs.BINDINGS_CONFIG }}
+      run-id: ${{ needs.find-wheels.outputs.RUN_ID }}
+      sha: ${{ needs.find-wheels.outputs.HEAD_SHA }}
+      test-mode: nightly-samples
+      matrix_filter: 'map(select(.ENV.MODE == "nightly-samples"))'
+
+  test-samples-windows:
+    name: "Nightly cuda.core samples (win-64)"
+    if: ${{ github.repository_owner == 'nvidia' }}
+    needs: find-wheels
+    permissions:
+      contents: read
+      actions: read
+    secrets: inherit
+    uses: ./.github/workflows/test-wheel-windows.yml
+    with:
+      build-type: nightly
+      host-platform: win-64
+      bindings-config: ${{ needs.find-wheels.outputs.BINDINGS_CONFIG }}
+      run-id: ${{ needs.find-wheels.outputs.RUN_ID }}
+      sha: ${{ needs.find-wheels.outputs.HEAD_SHA }}
+      test-mode: nightly-samples
+      matrix_filter: 'map(select(.ENV.MODE == "nightly-samples"))'
+
   # ── numba-cuda tests ──
 
   test-numba-cuda-linux-64:
