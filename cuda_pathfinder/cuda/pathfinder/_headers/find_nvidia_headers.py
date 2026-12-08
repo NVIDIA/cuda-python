@@ -10,10 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import (
-    _resolve_system_loaded_abs_path_in_subprocess,
-)
-from cuda.pathfinder._dynamic_libs.search_steps import derive_ctk_root
+from cuda.pathfinder._dynamic_libs.canary_probe import resolve_ctk_root_via_canary
 from cuda.pathfinder._headers.header_descriptor import (
     HEADER_DESCRIPTORS,
     platform_include_subdirs,
@@ -21,8 +18,15 @@ from cuda.pathfinder._headers.header_descriptor import (
     system_install_dir_patterns,
 )
 from cuda.pathfinder._utils.ctk_root_canary import CTK_ROOT_CANARY_ANCHOR_LIBNAMES
-from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
+from cuda.pathfinder._utils.env_vars import get_conda_prefix, get_cuda_path_or_home
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
+from cuda.pathfinder._utils.found_via import (
+    FOUND_VIA_CONDA,
+    FOUND_VIA_CUDA_PATH,
+    FOUND_VIA_SITE_PACKAGES,
+    FOUND_VIA_SUPPORTED_INSTALL_DIR,
+    FOUND_VIA_SYSTEM_CTK_ROOT,
+)
 from cuda.pathfinder._utils.path_sort import numeric_aware_path_sort_key
 
 from .._utils.resolve_path import resolve_path
@@ -54,7 +58,7 @@ HeaderFindStep = Callable[["HeaderDescriptor"], LocatedHeaderDir | None]
 
 def _abs_norm(path: str | None) -> str | None:
     if path:
-        return str(resolve_path(path))
+        return resolve_path(path)
     return None
 
 
@@ -87,21 +91,21 @@ def find_in_site_packages(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
         hdr_dir: str  # help mypy
         for hdr_dir in find_sub_dirs_all_sitepackages(tuple(sub_dir.split("/"))):
             if _joined_isfile(hdr_dir, desc.header_basename):
-                return LocatedHeaderDir(abs_path=hdr_dir, found_via="site-packages")
+                return LocatedHeaderDir(abs_path=hdr_dir, found_via=FOUND_VIA_SITE_PACKAGES)
     return None
 
 
 def find_in_conda(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
     """Search ``$CONDA_PREFIX``."""
-    conda_prefix = os.environ.get("CONDA_PREFIX")
-    if not conda_prefix:
+    conda_prefix = get_conda_prefix()
+    if conda_prefix is None:
         return None
     anchor_point = resolve_conda_anchor(desc, conda_prefix)
     if anchor_point is None:
         return None
     found_header_path = _locate_in_anchor_layout(desc, anchor_point)
     if found_header_path:
-        return LocatedHeaderDir(abs_path=found_header_path, found_via="conda")
+        return LocatedHeaderDir(abs_path=found_header_path, found_via=FOUND_VIA_CONDA)
     return None
 
 
@@ -124,29 +128,26 @@ def find_in_cuda_path(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
         return None
     result = _locate_in_anchor_layout(desc, cuda_home)
     if result is not None:
-        return LocatedHeaderDir(abs_path=result, found_via="CUDA_PATH")
+        return LocatedHeaderDir(abs_path=result, found_via=FOUND_VIA_CUDA_PATH)
     return None
 
 
 def find_via_ctk_root_canary(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
     """Try CTK header lookup via CTK-root canary probing.
 
-    Skips immediately if the descriptor does not opt in (``use_ctk_root_canary``).
+    Skips immediately unless the header ships with the CUDA Toolkit (``use_ctk_root_canary``).
     Otherwise, system-loads ``cudart`` in a fully isolated Python subprocess, derives
     CTK root from the resolved library path, and searches the expected include
     layout under that root.
     """
     if not desc.use_ctk_root_canary:
         return None
-    canary_abs_path = _resolve_system_loaded_abs_path_in_subprocess(CTK_ROOT_CANARY_ANCHOR_LIBNAMES[0])
-    if canary_abs_path is None:
-        return None
-    ctk_root = derive_ctk_root(canary_abs_path)
+    ctk_root = resolve_ctk_root_via_canary(CTK_ROOT_CANARY_ANCHOR_LIBNAMES[0])
     if ctk_root is None:
         return None
     result = _locate_in_anchor_layout(desc, ctk_root)
     if result is not None:
-        return LocatedHeaderDir(abs_path=result, found_via="system-ctk-root")
+        return LocatedHeaderDir(abs_path=result, found_via=FOUND_VIA_SYSTEM_CTK_ROOT)
     return None
 
 
@@ -155,7 +156,7 @@ def find_in_system_install_dirs(desc: HeaderDescriptor) -> LocatedHeaderDir | No
     for pattern in system_install_dir_patterns(desc):
         for hdr_dir in sorted(glob.glob(pattern), key=numeric_aware_path_sort_key, reverse=True):
             if _joined_isfile(hdr_dir, desc.header_basename):
-                return LocatedHeaderDir(abs_path=hdr_dir, found_via="supported_install_dir")
+                return LocatedHeaderDir(abs_path=hdr_dir, found_via=FOUND_VIA_SUPPORTED_INSTALL_DIR)
     return None
 
 
@@ -209,8 +210,8 @@ def locate_nvidia_header_directory(libname: str) -> LocatedHeaderDir | None:
         2. **Conda environments** — platform-specific conda include layouts.
         3. **Product environment variables** — for example, ``CUDNN_PATH``.
         4. **CUDA Toolkit environment variables** — ``CUDA_PATH`` / ``CUDA_HOME``.
-        5. **CTK root canary probe** — subprocess canary (descriptors with
-           ``use_ctk_root_canary=True`` only).
+        5. **CTK root canary probe** — subprocess canary (CUDA Toolkit
+           headers only).
         6. **System install directories** — glob patterns from the descriptor.
     """
     desc = HEADER_DESCRIPTORS.get(libname)
@@ -238,8 +239,8 @@ def find_nvidia_header_directory(libname: str) -> str | None:
         2. **Conda environments** — platform-specific conda include layouts.
         3. **Product environment variables** — for example, ``CUDNN_PATH``.
         4. **CUDA Toolkit environment variables** — ``CUDA_PATH`` / ``CUDA_HOME``.
-        5. **CTK root canary probe** — subprocess canary (descriptors with
-           ``use_ctk_root_canary=True`` only).
+        5. **CTK root canary probe** — subprocess canary (CUDA Toolkit
+           headers only).
         6. **System install directories** — glob patterns from the descriptor.
     """
     found = locate_nvidia_header_directory(libname)

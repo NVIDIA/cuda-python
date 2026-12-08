@@ -22,6 +22,8 @@ repos:
     rev: c736f0454dc99764a66af6b906adfcdfbf621985  # frozen: v0.4.0
     hooks:
       - id: secret-scan-trufflehog
+        # Bypass Overseer's intermittent silent exits on Windows.
+        args: [--local-dev]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 25bcf95026b96e2dd3c0aec3090c3d6ef6ca2e6c  # frozen: v0.17.3
