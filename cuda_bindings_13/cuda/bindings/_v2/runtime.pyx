@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e26290bf6788e07bdc1618e79be9c271c427ddc4edaed9aa684166ed10202042
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=7e01f5f688452869bd8d986e813a481f764983215d6ce5f0f33bbd80c93066dd
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -10668,9 +10668,13 @@ cdef class TextureDesc:
     @property
     def address_mode(self):
         """~_numpy.int32: (array of length 3).Texture address mode for up to 3 dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].addressMode))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].addressMode)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @address_mode.setter
     def address_mode(self, val):
@@ -10718,9 +10722,13 @@ cdef class TextureDesc:
     @property
     def border_color(self):
         """~_numpy.float32: (array of length 4).Texture Border Color"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(4,), itemsize=sizeof(float), format="f", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].borderColor))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].borderColor)),
+            sizeof(float) * 4,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.float32)
 
     @border_color.setter
     def border_color(self, val):
@@ -11794,7 +11802,7 @@ cdef class KernelNodeParams:
         return Dim3.from_ptr(
             <intptr_t>&(self._ptr[0].gridDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @grid_dim.setter
@@ -11810,7 +11818,7 @@ cdef class KernelNodeParams:
         return Dim3.from_ptr(
             <intptr_t>&(self._ptr[0].blockDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @block_dim.setter
@@ -11999,7 +12007,7 @@ cdef class _py_anon_pod4:
         return ChannelFormatDesc.from_ptr(
             <intptr_t>&(self._ptr[0].desc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @desc.setter
@@ -12172,7 +12180,7 @@ cdef class _py_anon_pod5:
         return ChannelFormatDesc.from_ptr(
             <intptr_t>&(self._ptr[0].desc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @desc.setter
@@ -12586,7 +12594,7 @@ cdef class ArraySparseProperties:
         return _py_anon_pod0.from_ptr(
             <intptr_t>&(self._ptr[0].tileExtent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @tile_extent.setter
@@ -12764,7 +12772,7 @@ cdef class _py_anon_pod36:
             <intptr_t>&(self._ptr[0].pPitch),
             3,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @p_pitch.setter
@@ -12779,9 +12787,13 @@ cdef class _py_anon_pod36:
     @property
     def p_array(self):
         """~_numpy.intp: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].pArray))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].pArray)),
+            sizeof(intptr_t) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.intp)
 
     @p_array.setter
     def p_array(self, val):
@@ -12927,7 +12939,7 @@ cdef class ExternalMemoryMipmappedArrayDesc:
         return ChannelFormatDesc.from_ptr(
             <intptr_t>&(self._ptr[0].formatDesc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @format_desc.setter
@@ -12943,7 +12955,7 @@ cdef class ExternalMemoryMipmappedArrayDesc:
         return Extent.from_ptr(
             <intptr_t>&(self._ptr[0].extent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @extent.setter
@@ -13126,7 +13138,7 @@ cdef class MemCpy3dParms:
         return Pos.from_ptr(
             <intptr_t>&(self._ptr[0].srcPos),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @src_pos.setter
@@ -13143,7 +13155,7 @@ cdef class MemCpy3dParms:
             <intptr_t>&(self._ptr[0].srcPtr),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @src_ptr.setter
@@ -13159,7 +13171,7 @@ cdef class MemCpy3dParms:
         return Pos.from_ptr(
             <intptr_t>&(self._ptr[0].dstPos),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @dst_pos.setter
@@ -13176,7 +13188,7 @@ cdef class MemCpy3dParms:
             <intptr_t>&(self._ptr[0].dstPtr),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @dst_ptr.setter
@@ -13192,7 +13204,7 @@ cdef class MemCpy3dParms:
         return Extent.from_ptr(
             <intptr_t>&(self._ptr[0].extent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @extent.setter
@@ -13372,7 +13384,7 @@ cdef class MemCpy3dPeerParms:
         return Pos.from_ptr(
             <intptr_t>&(self._ptr[0].srcPos),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @src_pos.setter
@@ -13389,7 +13401,7 @@ cdef class MemCpy3dPeerParms:
             <intptr_t>&(self._ptr[0].srcPtr),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @src_ptr.setter
@@ -13405,7 +13417,7 @@ cdef class MemCpy3dPeerParms:
         return Pos.from_ptr(
             <intptr_t>&(self._ptr[0].dstPos),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @dst_pos.setter
@@ -13422,7 +13434,7 @@ cdef class MemCpy3dPeerParms:
             <intptr_t>&(self._ptr[0].dstPtr),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @dst_ptr.setter
@@ -13438,7 +13450,7 @@ cdef class MemCpy3dPeerParms:
         return Extent.from_ptr(
             <intptr_t>&(self._ptr[0].extent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @extent.setter
@@ -13806,7 +13818,7 @@ cdef class _py_anon_pod12:
         return Offset3d.from_ptr(
             <intptr_t>&(self._ptr[0].offset),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @offset.setter
@@ -14048,7 +14060,7 @@ cdef class DeviceProp:
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].uuid),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @uuid.setter
@@ -14171,9 +14183,13 @@ cdef class DeviceProp:
     @property
     def max_threads_dim(self):
         """~_numpy.int32: (array of length 3).Maximum size of each dimension of a block"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxThreadsDim))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxThreadsDim)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_threads_dim.setter
     def max_threads_dim(self, val):
@@ -14188,9 +14204,13 @@ cdef class DeviceProp:
     @property
     def max_grid_size(self):
         """~_numpy.int32: (array of length 3).Maximum size of each dimension of a grid"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxGridSize))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxGridSize)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_grid_size.setter
     def max_grid_size(self, val):
@@ -14315,9 +14335,13 @@ cdef class DeviceProp:
     @property
     def max_texture2d(self):
         """~_numpy.int32: (array of length 2).Maximum 2D texture dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(2,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTexture2D))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTexture2D)),
+            sizeof(int) * 2,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture2d.setter
     def max_texture2d(self, val):
@@ -14332,9 +14356,13 @@ cdef class DeviceProp:
     @property
     def max_texture2d_mipmap(self):
         """~_numpy.int32: (array of length 2).Maximum 2D mipmapped texture dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(2,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTexture2DMipmap))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTexture2DMipmap)),
+            sizeof(int) * 2,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture2d_mipmap.setter
     def max_texture2d_mipmap(self, val):
@@ -14349,9 +14377,13 @@ cdef class DeviceProp:
     @property
     def max_texture2d_linear(self):
         """~_numpy.int32: (array of length 3).Maximum dimensions (width, height, pitch) for 2D textures bound to pitched memory"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTexture2DLinear))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTexture2DLinear)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture2d_linear.setter
     def max_texture2d_linear(self, val):
@@ -14366,9 +14398,13 @@ cdef class DeviceProp:
     @property
     def max_texture2d_gather(self):
         """~_numpy.int32: (array of length 2).Maximum 2D texture dimensions if texture gather operations have to be performed"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(2,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTexture2DGather))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTexture2DGather)),
+            sizeof(int) * 2,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture2d_gather.setter
     def max_texture2d_gather(self, val):
@@ -14383,9 +14419,13 @@ cdef class DeviceProp:
     @property
     def max_texture3d(self):
         """~_numpy.int32: (array of length 3).Maximum 3D texture dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTexture3D))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTexture3D)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture3d.setter
     def max_texture3d(self, val):
@@ -14400,9 +14440,13 @@ cdef class DeviceProp:
     @property
     def max_texture3d_alt(self):
         """~_numpy.int32: (array of length 3).Maximum alternate 3D texture dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTexture3DAlt))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTexture3DAlt)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture3d_alt.setter
     def max_texture3d_alt(self, val):
@@ -14428,9 +14472,13 @@ cdef class DeviceProp:
     @property
     def max_texture1d_layered(self):
         """~_numpy.int32: (array of length 2).Maximum 1D layered texture dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(2,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTexture1DLayered))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTexture1DLayered)),
+            sizeof(int) * 2,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture1d_layered.setter
     def max_texture1d_layered(self, val):
@@ -14445,9 +14493,13 @@ cdef class DeviceProp:
     @property
     def max_texture2d_layered(self):
         """~_numpy.int32: (array of length 3).Maximum 2D layered texture dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTexture2DLayered))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTexture2DLayered)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture2d_layered.setter
     def max_texture2d_layered(self, val):
@@ -14462,9 +14514,13 @@ cdef class DeviceProp:
     @property
     def max_texture_cubemap_layered(self):
         """~_numpy.int32: (array of length 2).Maximum Cubemap layered texture dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(2,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxTextureCubemapLayered))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxTextureCubemapLayered)),
+            sizeof(int) * 2,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_texture_cubemap_layered.setter
     def max_texture_cubemap_layered(self, val):
@@ -14490,9 +14546,13 @@ cdef class DeviceProp:
     @property
     def max_surface2d(self):
         """~_numpy.int32: (array of length 2).Maximum 2D surface dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(2,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxSurface2D))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxSurface2D)),
+            sizeof(int) * 2,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_surface2d.setter
     def max_surface2d(self, val):
@@ -14507,9 +14567,13 @@ cdef class DeviceProp:
     @property
     def max_surface3d(self):
         """~_numpy.int32: (array of length 3).Maximum 3D surface dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxSurface3D))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxSurface3D)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_surface3d.setter
     def max_surface3d(self, val):
@@ -14524,9 +14588,13 @@ cdef class DeviceProp:
     @property
     def max_surface1d_layered(self):
         """~_numpy.int32: (array of length 2).Maximum 1D layered surface dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(2,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxSurface1DLayered))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxSurface1DLayered)),
+            sizeof(int) * 2,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_surface1d_layered.setter
     def max_surface1d_layered(self, val):
@@ -14541,9 +14609,13 @@ cdef class DeviceProp:
     @property
     def max_surface2d_layered(self):
         """~_numpy.int32: (array of length 3).Maximum 2D layered surface dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxSurface2DLayered))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxSurface2DLayered)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_surface2d_layered.setter
     def max_surface2d_layered(self, val):
@@ -14569,9 +14641,13 @@ cdef class DeviceProp:
     @property
     def max_surface_cubemap_layered(self):
         """~_numpy.int32: (array of length 2).Maximum Cubemap layered surface dimensions"""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(2,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxSurfaceCubemapLayered))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxSurfaceCubemapLayered)),
+            sizeof(int) * 2,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_surface_cubemap_layered.setter
     def max_surface_cubemap_layered(self, val):
@@ -15301,7 +15377,7 @@ cdef class _py_anon_pod13:
         return _py_anon_pod14.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @win32.setter
@@ -15472,7 +15548,7 @@ cdef class _py_anon_pod15:
         return _py_anon_pod16.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @win32.setter
@@ -15644,7 +15720,7 @@ cdef class _py_anon_pod17:
         return _py_anon_pod18.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fence.setter
@@ -15660,7 +15736,7 @@ cdef class _py_anon_pod17:
         return _py_anon_pod19.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @nv_sci_sync.setter
@@ -15676,7 +15752,7 @@ cdef class _py_anon_pod17:
         return _py_anon_pod20.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @keyed_mutex.setter
@@ -15826,7 +15902,7 @@ cdef class _py_anon_pod21:
         return _py_anon_pod22.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fence.setter
@@ -15842,7 +15918,7 @@ cdef class _py_anon_pod21:
         return _py_anon_pod23.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @nv_sci_sync.setter
@@ -15858,7 +15934,7 @@ cdef class _py_anon_pod21:
         return _py_anon_pod24.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @keyed_mutex.setter
@@ -16014,7 +16090,7 @@ cdef class KernelNodeParamsV2:
         return Dim3.from_ptr(
             <intptr_t>&(self._ptr[0].gridDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @grid_dim.setter
@@ -16030,7 +16106,7 @@ cdef class KernelNodeParamsV2:
         return Dim3.from_ptr(
             <intptr_t>&(self._ptr[0].blockDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @block_dim.setter
@@ -16267,7 +16343,7 @@ cdef class _py_anon_pod27:
         return Dim3.from_ptr(
             <intptr_t>&(self._ptr[0].gridDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @grid_dim.setter
@@ -16283,7 +16359,7 @@ cdef class _py_anon_pod27:
         return _py_anon_pod28.from_ptr(
             <intptr_t>&(self._ptr[0].param),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @param.setter
@@ -16458,7 +16534,7 @@ cdef class LaunchAttributeValue:
         return AccessPolicyWindow.from_ptr(
             <intptr_t>&(self._ptr[0].accessPolicyWindow),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @access_policy_window.setter
@@ -16474,7 +16550,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod29.from_ptr(
             <intptr_t>&(self._ptr[0].clusterDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @cluster_dim.setter
@@ -16490,7 +16566,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod30.from_ptr(
             <intptr_t>&(self._ptr[0].programmaticEvent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @programmatic_event.setter
@@ -16506,7 +16582,7 @@ cdef class LaunchAttributeValue:
         return LaunchMemSyncDomainMap.from_ptr(
             <intptr_t>&(self._ptr[0].memSyncDomainMap),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mem_sync_domain_map.setter
@@ -16522,7 +16598,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod31.from_ptr(
             <intptr_t>&(self._ptr[0].preferredClusterDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @preferred_cluster_dim.setter
@@ -16538,7 +16614,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod32.from_ptr(
             <intptr_t>&(self._ptr[0].launchCompletionEvent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @launch_completion_event.setter
@@ -16554,7 +16630,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod33.from_ptr(
             <intptr_t>&(self._ptr[0].deviceUpdatableKernelNode),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @device_updatable_kernel_node.setter
@@ -16811,7 +16887,7 @@ cdef class _py_anon_pod34:
         return _py_anon_pod35.from_ptr(
             <intptr_t>&(self._ptr[0].overBudget),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @over_budget.setter
@@ -16962,7 +17038,7 @@ cdef class _py_anon_pod1:
         return _py_anon_pod2.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array.setter
@@ -16978,7 +17054,7 @@ cdef class _py_anon_pod1:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].mipmap),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mipmap.setter
@@ -16994,7 +17070,7 @@ cdef class _py_anon_pod1:
         return _py_anon_pod4.from_ptr(
             <intptr_t>&(self._ptr[0].linear),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @linear.setter
@@ -17010,7 +17086,7 @@ cdef class _py_anon_pod1:
         return _py_anon_pod5.from_ptr(
             <intptr_t>&(self._ptr[0].pitch2D),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pitch2d.setter
@@ -17153,7 +17229,7 @@ cdef class EglFrame:
         return _py_anon_pod36.from_ptr(
             <intptr_t>&(self._ptr[0].frame),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @frame.setter
@@ -17170,7 +17246,7 @@ cdef class EglFrame:
             <intptr_t>&(self._ptr[0].planeDesc),
             3,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @plane_desc.setter
@@ -17351,7 +17427,7 @@ cdef class MemCpyNodeParams:
         return MemCpy3dParms.from_ptr(
             <intptr_t>&(self._ptr[0].copyParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @copy_params.setter
@@ -17700,7 +17776,7 @@ cdef class ExternalMemoryHandleDesc:
         return _py_anon_pod13.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @handle.setter
@@ -17871,7 +17947,7 @@ cdef class ExternalSemaphoreHandleDesc:
         return _py_anon_pod15.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @handle.setter
@@ -18380,7 +18456,7 @@ cdef class GraphKernelNodeUpdate:
         return _py_anon_pod27.from_ptr(
             <intptr_t>&(self._ptr[0].updateData),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @update_data.setter
@@ -18542,7 +18618,7 @@ cdef class LaunchAttribute:
         return LaunchAttributeValue.from_ptr(
             <intptr_t>&(self._ptr[0].val),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @val.setter
@@ -18689,7 +18765,7 @@ cdef class AsyncNotificationInfo:
         return _py_anon_pod34.from_ptr(
             <intptr_t>&(self._ptr[0].info),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @info.setter
@@ -19123,7 +19199,7 @@ cdef class ResourceDesc:
         return _py_anon_pod1.from_ptr(
             <intptr_t>&(self._ptr[0].res),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @res.setter
@@ -19484,7 +19560,7 @@ cdef class MemPoolProps:
             <intptr_t>&(self._ptr[0].location),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @location.setter
@@ -19922,7 +19998,7 @@ cdef class _py_anon_pod11:
             <intptr_t>&(self._ptr[0].locHint),
             1,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @loc_hint.setter
@@ -20762,7 +20838,7 @@ cdef class MemAllocNodeParams:
         return MemPoolProps.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pool_props.setter
@@ -20953,7 +21029,7 @@ cdef class MemAllocNodeParamsV2:
         return MemPoolProps.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pool_props.setter
@@ -21371,7 +21447,7 @@ cdef class _py_anon_pod10:
         return _py_anon_pod11.from_ptr(
             <intptr_t>&(self._ptr[0].ptr),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ptr_.setter
@@ -21387,7 +21463,7 @@ cdef class _py_anon_pod10:
         return _py_anon_pod12.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array.setter
@@ -21535,7 +21611,7 @@ cdef class MemCpy3dOperand:
         return _py_anon_pod10.from_ptr(
             <intptr_t>&(self._ptr[0].op),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @op.setter
@@ -21709,7 +21785,7 @@ cdef class GraphNodeParams:
         return KernelNodeParamsV2.from_ptr(
             <intptr_t>&(self._ptr[0].kernel),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @kernel.setter
@@ -21725,7 +21801,7 @@ cdef class GraphNodeParams:
         return MemCpyNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].memcpy),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memcpy.setter
@@ -21741,7 +21817,7 @@ cdef class GraphNodeParams:
         return MemsetParamsV2.from_ptr(
             <intptr_t>&(self._ptr[0].memset),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memset.setter
@@ -21757,7 +21833,7 @@ cdef class GraphNodeParams:
         return HostNodeParamsV2.from_ptr(
             <intptr_t>&(self._ptr[0].host),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @host.setter
@@ -21773,7 +21849,7 @@ cdef class GraphNodeParams:
         return ChildGraphNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].graph),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @graph.setter
@@ -21789,7 +21865,7 @@ cdef class GraphNodeParams:
         return EventWaitNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventWait),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @event_wait.setter
@@ -21805,7 +21881,7 @@ cdef class GraphNodeParams:
         return EventRecordNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventRecord),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @event_record.setter
@@ -21821,7 +21897,7 @@ cdef class GraphNodeParams:
         return ExternalSemaphoreSignalNodeParamsV2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemSignal),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ext_sem_signal.setter
@@ -21837,7 +21913,7 @@ cdef class GraphNodeParams:
         return ExternalSemaphoreWaitNodeParamsV2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemWait),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ext_sem_wait.setter
@@ -21853,7 +21929,7 @@ cdef class GraphNodeParams:
         return MemAllocNodeParamsV2.from_ptr(
             <intptr_t>&(self._ptr[0].alloc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @alloc.setter
@@ -21869,7 +21945,7 @@ cdef class GraphNodeParams:
         return MemFreeNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].free),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @free.setter
@@ -21885,7 +21961,7 @@ cdef class GraphNodeParams:
         return ConditionalNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].conditional),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @conditional.setter
@@ -21901,7 +21977,7 @@ cdef class GraphNodeParams:
         return MemCpyBatchNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].memcpyBatch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memcpy_batch.setter

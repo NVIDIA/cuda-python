@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated with version 12.9.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a6ac363eef15de89fb4b47360db55110d2a2495adfb38dbdb2d11b2f86210870
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6c8fb730d20789d68a77971f97e2875bcb6be8c06806ca1f1c6c89283cd15a37
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -741,7 +741,7 @@ cdef class _py_anon_pod2:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].batch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch.setter
