@@ -321,6 +321,7 @@ jobs:
         if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
         env:
           CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS: see_what_works
+          CUDA_PATHFINDER_TEST_LOCAL_CTK_VERSION: ${{ matrix.LOCAL_CTK == '1' && matrix.CUDA_VER || '' }}
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS: see_what_works
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_BITCODE_LIB_STRICTNESS: see_what_works
         shell: bash --noprofile --norc -xeuo pipefail {0}
