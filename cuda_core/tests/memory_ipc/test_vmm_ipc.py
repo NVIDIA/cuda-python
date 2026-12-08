@@ -206,11 +206,17 @@ class _UnpicklableAfterBuffer:
 
 @pytest.mark.agent_authored(model="gpt-6")
 @pytest.mark.thread_unsafe(reason="counts process-global file descriptors")
-@pytest.mark.parametrize("failure", ("closed", "unread", "serialization"))
+@pytest.mark.parametrize(
+    "failure",
+    ("closed", "unread", "serialization", "descriptor-closed", "descriptor-unread", "descriptor-serialization"),
+)
 def test_ipc_send_failure_releases_fds(vmm_ipc_device, failure):
-    """Failed or unread IPC sends release their duplicated allocation FDs."""
+    """Failed or unread IPC sends release their allocation FDs with tracebacks retained."""
     from helpers.child_processes import ipc_send_scope, receive_with_timeout
+    from helpers.memory import close_ipc_descriptor_on_exit
 
+    use_descriptor = failure.startswith("descriptor-")
+    failure = failure.removeprefix("descriptor-")
     device = vmm_ipc_device
     stream = device.default_stream
     mr = _resource(device)
@@ -225,17 +231,23 @@ def test_ipc_send_failure_releases_fds(vmm_ipc_device, failure):
         stream.sync()
         before = _settled_open_fds()
 
-        with ipc_send_scope() as send_ipc, ExitStack() as connections:
+        retained_error = None
+        with ExitStack() as exports, ipc_send_scope() as send_ipc, ExitStack() as connections:
             recv, send = (connections.enter_context(conn) for conn in mp.Pipe(duplex=False))
+            payload = close_ipc_descriptor_on_exit(exports, buffer.ipc_descriptor) if use_descriptor else buffer
             if failure == "closed":
                 recv.close()
-                with pytest.raises(BrokenPipeError):
-                    send_ipc(send, buffer)
+                with pytest.raises(BrokenPipeError) as retained_error:
+                    send_ipc(send, payload)
             elif failure == "serialization":
-                with pytest.raises(ValueError, match="injected serialization failure"):
-                    send_ipc(send, (buffer, _UnpicklableAfterBuffer()))
+                with pytest.raises(ValueError, match="injected serialization failure") as retained_error:
+                    send_ipc(send, (payload, _UnpicklableAfterBuffer()))
             else:
-                send_ipc(send, buffer)
+                send_ipc(send, payload)
+        if retained_error is not None:
+            assert retained_error.value.__traceback__ is not None
+        if use_descriptor:
+            assert all(handle.is_closed for handle in payload.handles)
         assert _open_fds() == before
 
 

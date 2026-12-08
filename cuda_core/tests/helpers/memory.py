@@ -16,6 +16,7 @@ from cuda.core import (
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
 )
+from cuda.core._memory._ipc import VirtualMemoryFdBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda_python_test_helpers import IS_WINDOWS
@@ -108,6 +109,14 @@ def pool_supported_devices(mr_type, device):
         return [d for d in Device.get_all_devices() if d.properties.host_numa_memory_pools_supported]
     assert mr_type is DeviceMemoryResource, mr_type
     return [device]
+
+
+def close_ipc_descriptor_on_exit(stack, descriptor):
+    """Close a POSIX-FD descriptor's handles when the exit stack unwinds."""
+    if isinstance(descriptor, VirtualMemoryFdBufferDescriptor):
+        for handle in descriptor.handles:
+            stack.callback(handle.close)
+    return descriptor
 
 
 def drain_on_exit(stack, synchronizable):

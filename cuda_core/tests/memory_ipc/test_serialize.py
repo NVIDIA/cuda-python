@@ -20,7 +20,7 @@ from helpers.child_processes import (
 )
 from helpers.constants import POOL_SIZE
 from helpers.contexts import current_context_handle, no_current_context
-from helpers.memory import drain_on_exit, import_pool_resource, is_pool_resource
+from helpers.memory import close_ipc_descriptor_on_exit, drain_on_exit, import_pool_resource, is_pool_resource
 
 from cuda.core import (
     Buffer,
@@ -197,7 +197,7 @@ class TestObjectPassing:
         with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
             drain_on_exit(stack, stream)
             buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
-            buffer_desc = buffer.ipc_descriptor
+            buffer_desc = close_ipc_descriptor_on_exit(stack, buffer.ipc_descriptor)
 
             pgen = PatternGen(device, NBYTES, stream=stream)
             pgen.fill_buffer(buffer, seed=False)
@@ -205,6 +205,7 @@ class TestObjectPassing:
 
             # Start the child process.
             process = mp.Process(target=self.child_main, args=(alloc_handle, mr, buffer_desc, buffer))
+            children.callback(process.close)
             children.callback(kill_subprocesses, process)
             process.start()
             process.join(timeout=CHILD_TIMEOUT_SEC)

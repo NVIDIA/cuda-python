@@ -9,6 +9,7 @@ from helpers.buffers import PatternGen, prefix_view
 from helpers.child_processes import child_timeout_sec, ipc_send_scope, kill_subprocesses, receive_with_timeout
 from helpers.constants import POOL_SIZE
 from helpers.memory import (
+    close_ipc_descriptor_on_exit,
     drain_on_exit,
     import_pool_resource,
     is_pool_resource,
@@ -186,6 +187,8 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
             recv2, send2 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             p1 = mp.Process(target=self.child_main, args=(device, token, False, recv1))
             p2 = mp.Process(target=self.child_main, args=(device, token, True, recv2))
+            children.callback(p1.close)
+            children.callback(p2.close)
             children.callback(kill_subprocesses, p1, p2)
             p1.start()
             p2.start()
@@ -196,8 +199,10 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
             buffer1 = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             buffer2 = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             stream.sync()
-            send_ipc(send1, buffer1.ipc_descriptor)
-            send_ipc(send2, buffer2.ipc_descriptor)
+            descriptor1 = close_ipc_descriptor_on_exit(stack, buffer1.ipc_descriptor)
+            send_ipc(send1, descriptor1)
+            descriptor2 = close_ipc_descriptor_on_exit(stack, buffer2.ipc_descriptor)
+            send_ipc(send2, descriptor2)
 
             # Wait for children.
             p1.join(timeout=CHILD_TIMEOUT_SEC)
