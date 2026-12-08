@@ -11,7 +11,7 @@ from contextlib import ExitStack, closing
 
 import pytest
 from helpers.buffers import fill_device_bytes, read_device_bytes
-from helpers.child_processes import child_timeout_sec, kill_subprocesses, warmup_multiprocessing
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses, warmup_multiprocessing
 from helpers.ipc_children import check_import_error, child_exchange, child_stale_queue, exchange
 
 from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
@@ -19,7 +19,6 @@ from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 pytestmark = pytest.mark.parallel_threads_limit(4)
 
 

@@ -25,7 +25,7 @@ from contextlib import ExitStack
 import pytest
 from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import (
-    child_timeout_sec,
+    CHILD_TIMEOUT_SEC,
     close_argument,
     kill_subprocesses,
     noop,
@@ -47,8 +47,6 @@ from cuda.core._memory._ipc import (
 from cuda.core._memory._virtual_memory_resource import VirtualMemoryBuffer
 from cuda.core._utils.cuda_utils import CUDAError, handle_return
 from cuda.core.utils import StridedMemoryView
-
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 
 # These tests spawn processes and pass file descriptors, which fails for very many threads.
 pytestmark = pytest.mark.parallel_threads_limit(4)

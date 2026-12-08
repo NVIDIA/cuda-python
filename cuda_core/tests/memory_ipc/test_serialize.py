@@ -11,8 +11,8 @@ from contextlib import closing
 import pytest
 from helpers.buffers import PatternGen, read_device_bytes
 from helpers.child_processes import (
+    CHILD_TIMEOUT_SEC,
     child_exporter,
-    child_timeout_sec,
     child_with_process,
     kill_subprocesses,
     receive_with_timeout,
@@ -30,7 +30,6 @@ from cuda.core import (
     VirtualMemoryResource,
 )
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 
 # these tests spawn new processes and files which fails for very many threads;

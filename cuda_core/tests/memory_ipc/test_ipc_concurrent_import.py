@@ -19,10 +19,9 @@ import contextlib
 import multiprocessing as mp
 
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.ipc_children import ipc_concurrent_import_child
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 
 # these tests spawn new processes and files which fails for very many threads;

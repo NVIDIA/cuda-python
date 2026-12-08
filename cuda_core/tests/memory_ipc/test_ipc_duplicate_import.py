@@ -13,11 +13,10 @@ import contextlib
 import multiprocessing as mp
 
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.ipc_children import ipc_duplicate_import_child
 from helpers.logging import TimestampedLogger
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 
 ENABLE_LOGGING = False  # Set True for test debugging and development

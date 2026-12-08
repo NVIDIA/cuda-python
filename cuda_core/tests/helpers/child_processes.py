@@ -31,6 +31,10 @@ def child_timeout_sec() -> int:
     return CHILD_TIMEOUT_SEC_SANITIZER if under_compute_sanitizer() else CHILD_TIMEOUT_SEC_DEFAULT
 
 
+# Evaluated at import; call child_timeout_sec() where a test monkeypatches it.
+CHILD_TIMEOUT_SEC = child_timeout_sec()
+
+
 def kill_subprocesses(*processes):
     """Kill any of the given Process objects that are still alive.
 

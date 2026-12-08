@@ -35,7 +35,7 @@ from helpers.buffers import (
     read_device_bytes,
     thread_unsafe_on_windows,
 )
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.contexts import assert_no_cuda_warning, current_context_handle, no_current_context
 from helpers.host_memory_children import _host_only_child_main
@@ -91,8 +91,6 @@ from cuda.core.typing import (
 )
 from cuda.core.utils import StridedMemoryView
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
-
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 
 
 def _allocate_pinned_buffer_or_xfail(mr, size, *, device):

@@ -16,7 +16,7 @@ import os
 
 import pytest
 from helpers.buffers import fill_device_bytes
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.ipc_children import NBYTES, PATTERN, device_uuid_child_main
 from helpers.memory import buffer_access_flags
@@ -27,8 +27,6 @@ from cuda.core import (
     VirtualMemoryResource,
     VirtualMemoryResourceOptions,
 )
-
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 
 
 @contextlib.contextmanager
