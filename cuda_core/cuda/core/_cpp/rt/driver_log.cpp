@@ -34,6 +34,9 @@ std::atomic<CUlogsCallbackHandle> g_handle{nullptr};
 // per line.
 thread_local std::vector<std::string> t_msgs;
 
+// Guards only error_note_register() and error_note_unregister(), so that two
+// threads never call cuLogsRegisterCallback/cuLogsUnregisterCallback at the
+// same time. The log callback does not take it.
 // Never destroyed. See "Process-wide state" in REGISTRY_DESIGN.md.
 std::mutex &
 reg_mutex() noexcept
