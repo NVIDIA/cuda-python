@@ -12,8 +12,10 @@ leading to deadlock and wedging the test runner for hours.
 
 import contextlib
 import functools
+import gc
 import multiprocessing as mp
 import multiprocessing.process
+import os
 import weakref
 
 from cuda_python_test_helpers import under_compute_sanitizer
@@ -29,6 +31,10 @@ def child_timeout_sec() -> int:
     teardown, so we use a larger budget when it is active.
     """
     return CHILD_TIMEOUT_SEC_SANITIZER if under_compute_sanitizer() else CHILD_TIMEOUT_SEC_DEFAULT
+
+
+# Evaluated at import; call child_timeout_sec() where a test monkeypatches it.
+CHILD_TIMEOUT_SEC = child_timeout_sec()
 
 
 def kill_subprocesses(*processes):
@@ -124,6 +130,15 @@ def noop(*args):
     """A picklable child target that accepts and discards any arguments."""
 
 
+def child_main_bad():
+    """A picklable child target that fails when passed arguments."""
+
+
+def close_argument(buffer):
+    """A picklable child target that closes the (unpickled) buffer it was given."""
+    buffer.close()
+
+
 @functools.cache
 def warmup_multiprocessing():
     """Start spawn's persistent resource-tracker pipe before counting open FDs.
@@ -171,3 +186,19 @@ def track_child_processes():
                 if proc.is_alive():
                     proc.kill()
                     proc.join()
+
+
+def open_fds():
+    return len(os.listdir("/proc/self/fd"))
+
+
+def settled_open_fds():
+    """The open file descriptor count after a garbage collection.
+
+    Objects left by earlier tests may still hold file descriptors (child
+    pipes, queues, descriptors), and ``init_cuda`` no longer collects at
+    every teardown. Collecting here keeps a baseline stable against a
+    collection that the test itself triggers later.
+    """
+    gc.collect()
+    return open_fds()
