@@ -28,8 +28,8 @@ is_default_stream(CUstream stream) noexcept
 
 namespace detail {
 // Return the context a deallocation-stream token must run under. Real streams
-// resolve their own context; default-stream tokens use the context bound at
-// allocation time. Warn when PTDS deallocation crosses host threads.
+// resolve their own context; default-stream tokens use their embedded context.
+// Warn when PTDS deallocation crosses host threads.
 ContextHandle
 deallocation_context(const DeallocationStream &stream) noexcept
 {

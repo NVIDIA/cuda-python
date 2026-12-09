@@ -255,7 +255,7 @@ sync_would_disturb_capture(CUstream stream) noexcept
     return result == CUDA_SUCCESS && status == CU_STREAM_CAPTURE_STATUS_ACTIVE;
 }
 
-// Synchronize a recorded deallocation stream with its bound context current,
+// Synchronize a recorded deallocation stream with the stream's context current,
 // then restore the caller's context. Modeled on cleanup_in_context, with a
 // skip message that fits this use: when the sync cannot run, nothing leaks,
 // because the range is unmapped regardless. Sets `capture_skipped` instead of

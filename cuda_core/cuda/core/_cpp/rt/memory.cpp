@@ -30,7 +30,7 @@ struct DevicePtrBox {
     CUdeviceptr resource;
     // Mutable so set_deallocation_stream() can update free ordering through a
     // const DevicePtrHandle. Built with make_deallocation_stream so default-
-    // stream tokens carry a bound context.
+    // stream tokens carry an embedded context.
     mutable DeallocationStream deallocation;
 };
 
