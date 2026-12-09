@@ -33,20 +33,25 @@ class _StaticLibInfo(TypedDict):
     site_packages_dirs: tuple[str, ...]
 
 
-_CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
-    LINUX: {
+def _key(platform: Platform) -> tuple[str, str | None]:
+    """Identify *platform* by OS and architecture, whatever its other fields hold."""
+    return (platform.os, platform.windows_arch)
+
+
+_CUDADEVRT_INFO: dict[tuple[str, str | None], _StaticLibInfo] = {
+    _key(LINUX): {
         "filename": "libcudadevrt.a",
         "ctk_rel_paths": ("lib64", "lib"),
         "conda_rel_paths": ("lib",),
         "site_packages_dirs": ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib"),
     },
-    WINDOWS_X64: {
+    _key(WINDOWS_X64): {
         "filename": "cudadevrt.lib",
         "ctk_rel_paths": (str(Path("lib", "x64")),),
         "conda_rel_paths": (str(Path("lib", "x64")), "lib"),
         "site_packages_dirs": ("nvidia/cu13/lib/x64", "nvidia/cuda_runtime/lib/x64"),
     },
-    WINDOWS_ARM64: {
+    _key(WINDOWS_ARM64): {
         "filename": "cudadevrt.lib",
         "ctk_rel_paths": (str(Path("lib", "arm64")),),
         "conda_rel_paths": (str(Path("lib", "arm64")),),
@@ -54,7 +59,7 @@ _CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
     },
 }
 
-_STATIC_LIBS_INFO: dict[str, dict[Platform, _StaticLibInfo]] = {
+_STATIC_LIBS_INFO: dict[str, dict[tuple[str, str | None], _StaticLibInfo]] = {
     "cudadevrt": _CUDADEVRT_INFO,
 }
 
@@ -75,7 +80,7 @@ def _locate_static_lib(name: str, platform: Platform) -> LocatedStaticLib:
     """Search for *name* as :func:`locate_static_lib` documents, targeting *platform*."""
     if name not in _STATIC_LIBS_INFO:
         raise ValueError(f"Unknown static library: '{name}'. Supported: {', '.join(SUPPORTED_STATIC_LIBS)}")
-    info = _STATIC_LIBS_INFO[name][platform]
+    info = _STATIC_LIBS_INFO[name][_key(platform)]
     filename = info["filename"]
 
     abs_path, found_via = locate_file(
