@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 # All libnames recognized by load_nvidia_dynamic_lib, across all categories
 # (CTK, third-party, driver).
 _ALL_KNOWN_LIBNAMES: frozenset[str] = frozenset(LIB_DESCRIPTORS)
-_PLATFORM_NAME = "Windows" if current_platform().is_windows else "Linux"
+_PLATFORM_NAME = current_platform().display_name
 
 
 def _load_driver_lib_no_cache(desc: LibDescriptor) -> LoadedDL:
