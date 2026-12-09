@@ -10,16 +10,25 @@ cannot import them; the targets live here, on the ``helpers`` import path.
 
 import contextlib
 import functools
+import pickle
 import threading
 import time
+from contextlib import closing
 
-from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
+from cuda.core import (
+    Buffer,
+    Device,
+    DeviceMemoryResource,
+    DeviceMemoryResourceOptions,
+    VirtualMemoryResource,
+    VirtualMemoryResourceOptions,
+)
 from cuda.core._device import _device_from_uuid
 from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError
 from helpers.buffers import fill_device_bytes, read_device_bytes
-from helpers.child_processes import child_timeout_sec
-from helpers.constants import CHILD_THREADS
+from helpers.child_processes import child_timeout_sec, receive_with_timeout
+from helpers.constants import CHILD_THREADS, POOL_SIZE
 from helpers.memory import buffer_access_flags, drain_on_exit
 from helpers.misc import run_in_threads
 
@@ -195,3 +204,23 @@ def device_uuid_child_main(inbox, outbox):
     except Exception as exc:  # report every failure to the parent, which asserts on it
         report = {"error": type(exc).__name__, "message": str(exc)}
     outbox.put(report)
+
+
+def export_buffer(connection, device_id):
+    device = Device(device_id)
+    device.set_current()
+    options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
+    with (
+        connection,
+        closing(DeviceMemoryResource(device, options)) as mr,
+        mr.allocate(NBYTES, stream=device.default_stream) as buffer,
+    ):
+        buffer.fill(0x35, stream=device.default_stream)
+        device.default_stream.sync()
+        # Transfer the MR first so ordinary Buffer pickle can find its UUID.
+        connection.send(mr)
+        connection.send_bytes(pickle.dumps(buffer))
+        assert receive_with_timeout(connection) == "buffer-updated"
+        assert read_device_bytes(buffer, size=NBYTES) == b"\x6b" * NBYTES
+        connection.send("update-verified")
+        assert receive_with_timeout(connection) == "resource-closed"
