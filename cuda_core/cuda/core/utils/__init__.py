@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from cuda.core._driver_log import DriverLog
 from cuda.core._memory._copy_enums import (
     CopyOptions,
     MemcpyOverlapMode,
@@ -26,6 +27,7 @@ from cuda.core.utils._program_cache import (
 
 __all__ = [
     "CopyOptions",
+    "DriverLog",
     "FileStreamProgramCache",
     "InMemoryProgramCache",
     "MemcpyOverlapMode",
