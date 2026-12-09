@@ -63,8 +63,9 @@ Windows.
 - **Search code takes a `Platform`**: code that decides where to look gets a
   `Platform` (`cuda/pathfinder/_utils/platform_aware.py`) as an argument and
   does not read `sys.platform` or `IS_WINDOWS`. Public functions pass
-  `current_platform()`. Tests pass `LINUX`, `WINDOWS_X64` or `WINDOWS_ARM64`
-  instead of patching a flag. Code that calls the operating system (the
+  `current_platform()`. Tests of search rules pass `LINUX`, `WINDOWS_X64` or
+  `WINDOWS_ARM64` instead of patching a flag. A rule that differs between
+  platforms is a field on `Platform`, not an `if` in the search. Code that calls the operating system (the
   `load_dl_*` loaders, `windows_nsight.py`) follows the running machine.
 
 ## Testing expectations
