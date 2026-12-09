@@ -16,6 +16,7 @@ from cuda.core import (
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
 )
+from cuda.core._memory._buffer import _live_owned_mempool_count
 from cuda.core._memory._ipc import VirtualMemoryFdBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
@@ -140,12 +141,30 @@ def enter_imported_pool(stack, cls, device, alloc_handle, numa_id=None):
     return stack.enter_context(contextlib.closing(import_pool_resource(cls, device, alloc_handle, numa_id)))
 
 
+@contextlib.contextmanager
+def child_device_keeping_pool_count():
+    """Set the child's current device, and assert the owned-pool count returns to its baseline."""
+    device = Device()
+    device.set_current()
+    baseline = _live_owned_mempool_count()
+    yield device, baseline
+    assert _live_owned_mempool_count() == baseline
+
+
 def pool_access_flags(mr, device):
     """The ``CUmemAccess_flags`` that ``device`` has on the memory pool of ``mr`` in this process."""
     location = driver.CUmemLocation()
     location.type = driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE
     location.id = device.device_id
     return handle_return(driver.cuMemPoolGetAccess(driver.CUmemoryPool(int(mr.handle)), location))
+
+
+def buffer_access_flags(buf, device_id):
+    """The access a device has to ``buf``: 0 for none, 3 for read-write."""
+    location = driver.CUmemLocation()
+    location.type = driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE
+    location.id = device_id
+    return int(handle_return(driver.cuMemGetAccess(location, int(buf.handle))))
 
 
 def skip_if_pinned_memory_unsupported(device):

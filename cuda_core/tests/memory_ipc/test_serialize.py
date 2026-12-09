@@ -11,27 +11,25 @@ from contextlib import closing
 import pytest
 from helpers.buffers import PatternGen, read_device_bytes
 from helpers.child_processes import (
+    CHILD_TIMEOUT_SEC,
     child_exporter,
-    child_timeout_sec,
     child_with_process,
     ipc_send_scope,
     kill_subprocesses,
     receive_with_timeout,
 )
-from helpers.constants import POOL_SIZE
 from helpers.contexts import current_context_handle, no_current_context
+from helpers.ipc_children import export_buffer
 from helpers.memory import close_ipc_descriptor_on_exit, drain_on_exit, import_pool_resource, is_pool_resource
 
 from cuda.core import (
     Buffer,
     Device,
     DeviceMemoryResource,
-    DeviceMemoryResourceOptions,
     PinnedMemoryResource,
     VirtualMemoryResource,
 )
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 
 # these tests spawn new processes and files which fails for very many threads;
@@ -255,31 +253,11 @@ class TestObjectPassing:
             pgen.verify_buffer(buffer2, seed=True)
 
 
-def _export_buffer(connection, device_id):
-    device = Device(device_id)
-    device.set_current()
-    options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
-    with (
-        connection,
-        closing(DeviceMemoryResource(device, options)) as mr,
-        mr.allocate(NBYTES, stream=device.default_stream) as buffer,
-    ):
-        buffer.fill(0x35, stream=device.default_stream)
-        device.default_stream.sync()
-        # Transfer the MR first so ordinary Buffer pickle can find its UUID.
-        connection.send(mr)
-        connection.send_bytes(pickle.dumps(buffer))
-        assert receive_with_timeout(connection) == "buffer-updated"
-        assert read_device_bytes(buffer, size=NBYTES) == b"\x6b" * NBYTES
-        connection.send("update-verified")
-        assert receive_with_timeout(connection) == "resource-closed"
-
-
 @pytest.mark.thread_unsafe(reason="spawns an IPC exporter and changes the receiving CUDA context")
 @pytest.mark.agent_authored(model="gpt-6-sol")
 def test_buffer_unpickle_initializes_missing_current_context(ipc_device):
     """Unpickling without a current context initializes it and preserves shared buffer contents."""
-    with child_exporter(_export_buffer, ipc_device.device_id) as connection:
+    with child_exporter(export_buffer, ipc_device.device_id) as connection:
         with closing(receive_with_timeout(connection)) as mapped_mr:
             payload = receive_with_timeout(connection, raw=True)
             original_context = current_context_handle()

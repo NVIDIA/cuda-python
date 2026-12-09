@@ -13,9 +13,15 @@ except ImportError:
 else:
     HAVE_PSUTIL = True
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses, noop, run_child, warmup_multiprocessing
+from helpers.child_processes import (
+    CHILD_TIMEOUT_SEC,
+    child_main_bad,
+    kill_subprocesses,
+    noop,
+    run_child,
+    warmup_multiprocessing,
+)
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 
 USING_FDS = platform.system() == "Linux"
@@ -53,10 +59,6 @@ def exec_launch_failure(obj, number=1):
         survivors = kill_subprocesses(process)
         assert not survivors, "child did not exit within timeout"
         assert process.exitcode != 0
-
-
-def child_main_bad():
-    """Fails when passed arguments."""
 
 
 def exec_reduce_failure(obj, number=1):

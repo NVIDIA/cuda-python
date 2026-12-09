@@ -9,7 +9,7 @@ import re
 import uuid
 
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, child_timeout_sec, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.memory import is_pool_resource
 
@@ -24,7 +24,6 @@ from cuda.core import (
 from cuda.core._memory._ipc import IPCAllocationHandle, IPCBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 
 
