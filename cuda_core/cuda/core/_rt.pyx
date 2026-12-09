@@ -105,7 +105,7 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
         const StreamHandle& h) noexcept nogil
     StreamHandle get_legacy_stream "cuda_core::rt::get_legacy_stream" () except+ nogil
     StreamHandle get_per_thread_stream "cuda_core::rt::get_per_thread_stream" () except+ nogil
-    StreamHandle create_context_bound_legacy_stream "cuda_core::rt::create_context_bound_legacy_stream" (
+    StreamHandle create_legacy_stream_for_context "cuda_core::rt::create_legacy_stream_for_context" (
         const ContextHandle& h_context) except+ nogil
 
     # Event handles (note: _create_event_handle* are internal due to C++ overloading)

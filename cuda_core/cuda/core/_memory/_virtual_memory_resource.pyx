@@ -32,7 +32,7 @@ from cuda.core._rt cimport (
     VaReservationHandle,
     VmmRangeHandle,
     as_cu,
-    create_context_bound_legacy_stream,
+    create_legacy_stream_for_context,
     create_mem_allocation_handle,
     create_va_mapping_handle,
     create_va_reservation_handle,
@@ -650,17 +650,17 @@ cdef class VirtualMemoryResource(MemoryResource):
             h = s._h_stream
         elif self.device is None:
             # Host-located memory needs no context to free, and a default-stream
-            # token has no context to bind to: record nothing.
+            # token has no context to be assigned: record nothing.
             return 0
         else:
-            # Bind the legacy default-stream token to the device's primary
-            # context so the free is ordered correctly no matter what is current
+            # Assign the device's primary context to the legacy default-stream
+            # token so the free is ordered correctly no matter what is current
             # then, and so allocate() never depends on a current context.
             # get_primary_context keeps its own cache; nothing is cached here.
             h_ctx = get_primary_context(self.device.device_id)
             if not h_ctx:
                 _raise_last_error()
-            h = create_context_bound_legacy_stream(h_ctx)
+            h = create_legacy_stream_for_context(h_ctx)
             if not h:
                 _raise_last_error()
         HANDLE_RETURN(set_deallocation_stream(h_ptr, h))
@@ -969,7 +969,7 @@ cdef class VirtualMemoryResource(MemoryResource):
         if stream is not None:
             s = Stream_accept(stream)
             # A host-located resource records no stream, so Buffer teardown
-            # passes an unbound default-stream token, which has no context to
+            # passes a default-stream token with no assigned context to
             # synchronize in. There is nothing queued on it to wait for.
             if self.device is not None or not Stream_is_default_token(s):
                 s.sync()

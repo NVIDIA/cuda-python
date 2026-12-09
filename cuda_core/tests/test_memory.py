@@ -3431,7 +3431,7 @@ def test_synchronous_memory_resource_default_stream_deallocates_in_own_context(d
     current_dev.set_current()
     current_context = current_context_handle()
 
-    buf = mr.allocate(64)  # no explicit stream: records a context-bound default token
+    buf = mr.allocate(64)  # no explicit stream: records a default token with an assigned context
     assert current_context_handle() == current_context
 
     with assert_no_cuda_warning():

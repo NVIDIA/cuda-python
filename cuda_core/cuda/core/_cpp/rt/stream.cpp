@@ -200,7 +200,7 @@ get_per_thread_stream()
 }
 
 StreamHandle
-create_context_bound_legacy_stream(const ContextHandle &h_context)
+create_legacy_stream_for_context(const ContextHandle &h_context)
 {
     if (!h_context) {
         return {};
@@ -227,10 +227,10 @@ create_context_bound_legacy_stream(const ContextHandle &h_context)
 
 namespace detail {
 // Real streams are copied unchanged. Default-stream tokens without an assigned
-// context are bound to the current context. Returns false (and sets err) when a
-// default-stream token cannot be bound because no context is current. Binding
-// a default-stream token allocates (the bound StreamBox and the current-context
-// handle), so this may throw std::bad_alloc and must not be noexcept.
+// context are assigned the current context. Returns false (and sets err) when
+// no context is current to assign. Assigning a context to a default-stream
+// token allocates (the new StreamBox and the current-context handle), so this
+// may throw std::bad_alloc and must not be noexcept.
 bool
 make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
 {
@@ -245,7 +245,7 @@ make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
         return true;
     }
 
-    StreamHandle h_bound = h;
+    StreamHandle h_assigned = h;
     if (!get_stream_context(h)) {
         ContextHandle h_ctx = get_current_context();
         if (!h_ctx) {
@@ -257,14 +257,14 @@ make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
         // Do not register in stream_registry: the token value alone is not
         // a unique stream identity (context is part of the meaning).
         auto box = std::make_shared<const StreamBox>(StreamBox{stream, h_ctx});
-        h_bound = StreamHandle(box, &box->resource);
+        h_assigned = StreamHandle(box, &box->resource);
     }
 
     std::thread::id ptds_tid{};
     if (stream == CU_STREAM_PER_THREAD) {
         ptds_tid = std::this_thread::get_id();
     }
-    out = DeallocationStream{std::move(h_bound), ptds_tid};
+    out = DeallocationStream{std::move(h_assigned), ptds_tid};
     return true;
 }
 }  // namespace detail

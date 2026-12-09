@@ -104,13 +104,13 @@ StreamHandle get_legacy_stream();
 // Note: Per-thread stream has no specific context dependency.
 StreamHandle get_per_thread_stream();
 
-// Wrap CU_STREAM_LEGACY with an explicit context, bypassing the "bind to
+// Wrap CU_STREAM_LEGACY with an assigned context, bypassing the "assign
 // whatever is current" resolution that a bare default-stream token uses (see
 // make_deallocation_stream). Lets a resource that always operates in one
 // known context (e.g. a synchronous, non-pooled allocator) record a correct
 // deallocation context without requiring that context to be current when the
 // token is created. Returns an empty handle for an empty h_context.
-StreamHandle create_context_bound_legacy_stream(const ContextHandle &h_context);
+StreamHandle create_legacy_stream_for_context(const ContextHandle &h_context);
 
 // ============================================================================
 // Host function launch
@@ -250,7 +250,7 @@ StreamHandle deallocation_stream(const DevicePtrHandle &h) noexcept;
 
 // Set the deallocation stream for a device pointer handle.
 // Returns CUDA_ERROR_INVALID_CONTEXT when a default-stream token cannot be
-// bound because no CUDA context is current.
+// assigned a context because no CUDA context is current.
 // May throw std::bad_alloc.
 CUresult set_deallocation_stream(const DevicePtrHandle &h, const StreamHandle &h_stream);
 
