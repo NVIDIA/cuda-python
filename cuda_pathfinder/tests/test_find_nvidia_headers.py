@@ -31,7 +31,7 @@ from cuda.pathfinder._dynamic_libs.canary_probe import _resolve_system_loaded_ab
 from cuda.pathfinder._headers.header_descriptor import HEADER_DESCRIPTORS, system_install_dir_patterns
 from cuda.pathfinder._headers.supported_nvidia_headers import SUPPORTED_HEADERS_CTK
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, LINUX, WINDOWS_X64, current_platform
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_X64, current_platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -42,7 +42,7 @@ _NON_CTK_DESCRIPTORS = tuple(desc for desc in HEADER_DESCRIPTORS.values() if des
 SUPPORTED_HEADERS_NON_CTK = {
     desc.name: desc.header_basename
     for desc in _NON_CTK_DESCRIPTORS
-    if (desc.available_on_windows if IS_WINDOWS else desc.available_on_linux)
+    if (desc.available_on_windows if current_platform().is_windows else desc.available_on_linux)
 }
 
 NON_CTK_IMPORTLIB_METADATA_DISTRIBUTIONS_NAMES = {
@@ -185,7 +185,7 @@ def _create_ctk_header(ctk_root: Path, libname: str) -> str:
 
 
 def _fake_cudart_canary_abs_path(ctk_root: Path) -> str:
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         return str(ctk_root / "bin" / "x64" / "cudart64_13.dll")
     return str(ctk_root / "lib64" / "libcudart.so.13")
 

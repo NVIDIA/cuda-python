@@ -92,7 +92,3 @@ _CURRENT_PLATFORM = _detect_current_platform()
 def current_platform() -> Platform:
     """Return the platform this process runs on."""
     return _CURRENT_PLATFORM
-
-
-# For tests. Search code takes a Platform; code that calls the operating system reads sys.platform.
-IS_WINDOWS = _CURRENT_PLATFORM.is_windows

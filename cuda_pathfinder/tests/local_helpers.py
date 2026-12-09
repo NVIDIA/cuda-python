@@ -7,7 +7,7 @@ import re
 
 from packaging.version import Version
 
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import current_platform
 
 
 @functools.cache
@@ -23,7 +23,7 @@ def have_distribution(name_pattern: str, *, minimum_version: str | None = None) 
 
 
 def quote_for_shell(s: str) -> str:
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         from subprocess import list2cmdline
 
         return list2cmdline([s])

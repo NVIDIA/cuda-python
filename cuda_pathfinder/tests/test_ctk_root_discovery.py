@@ -41,7 +41,7 @@ from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     DYNAMIC_LIB_SUBPROCESS_MODULE,
     MODE_CANARY,
 )
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, current_platform
+from cuda.pathfinder._utils.platform_aware import current_platform
 from cuda.pathfinder._utils.windows_arch import windows_python_arch
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
@@ -68,7 +68,7 @@ def _clear_canary_subprocess_probe_cache():
 
 def _create_nvvm_in_ctk(ctk_root):
     """Create a fake nvvm lib in the platform-appropriate CTK subdirectory."""
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         nvvm_dir = ctk_root / "nvvm" / "bin"
         nvvm_dir.mkdir(parents=True)
         nvvm_lib = nvvm_dir / "nvvm64.dll"
@@ -89,7 +89,7 @@ def _create_nvvm_in_ctk(ctk_root):
 
 def _create_cudart_in_ctk(ctk_root):
     """Create a fake cudart lib in the platform-appropriate CTK subdirectory."""
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         # Native ARM64 uses bin/arm64 only.
         if windows_python_arch() == "arm64":
             lib_dir = ctk_root / "bin" / "arm64"
@@ -107,7 +107,7 @@ def _create_cudart_in_ctk(ctk_root):
 
 def _fake_canary_path(ctk_root):
     """Return the path a system-loaded canary lib would resolve to."""
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         return str(ctk_root / "bin" / "cudart64_13.dll")
     return str(ctk_root / "lib64" / "libcudart.so.13")
 

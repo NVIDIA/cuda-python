@@ -21,13 +21,6 @@ def test_current_platform_matches_the_running_interpreter():
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_module_flag_describes_the_current_platform():
-    platform = current_platform()
-
-    assert platform.is_windows == platform_aware.IS_WINDOWS
-
-
-@pytest.mark.agent_authored(model="claude-fable-5-2")
 @pytest.mark.parametrize(
     ("platform", "is_windows", "windows_arch"),
     [(LINUX, False, None), (WINDOWS_X64, True, "x64"), (WINDOWS_ARM64, True, "arm64")],

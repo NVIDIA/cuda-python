@@ -18,7 +18,7 @@ from cuda.pathfinder._dynamic_libs.search_platform import (
     windows_search_context,
 )
 from cuda.pathfinder._dynamic_libs.search_steps import EARLY_FIND_STEPS, NotFound
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, current_platform
+from cuda.pathfinder._utils.platform_aware import current_platform
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
 _PROBE_MODULE = "cuda.pathfinder._dynamic_libs.canary_probe"
@@ -38,7 +38,7 @@ def _make_loaded_dl(path, found_via):
 
 def _create_cupti_in_ctk(ctk_root):
     """Create a fake cupti lib in extras/CUPTI/lib64."""
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         cupti_dir = ctk_root / "extras" / "CUPTI" / "lib64"
         cupti_dir.mkdir(parents=True, exist_ok=True)
         cupti_lib = cupti_dir / "cupti64_2025.4.1.dll"
@@ -103,7 +103,7 @@ def test_cudnn_arm64_archive_layout_reaches_loader(tmp_path, mocker, monkeypatch
 
 def test_cupti_found_in_conda(tmp_path, mocker, monkeypatch):
     """Test finding cupti in conda environment."""
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         pytest.skip("Windows support for cupti not yet implemented")
 
     # Create conda structure
@@ -150,7 +150,7 @@ def test_cupti_found_in_conda(tmp_path, mocker, monkeypatch):
 
 def test_cupti_not_found_raises_error(mocker):
     """Test that DynamicLibNotFoundError is raised when cupti is not found."""
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         pytest.skip("Windows support for cupti not yet implemented")
 
     # Make every search step miss
@@ -181,7 +181,7 @@ def test_cupti_not_found_raises_error(mocker):
 def test_cuda_path_is_a_fallback_to_environment_and_native_search(tmp_path, mocker, monkeypatch, preferred_source):
     desc = load_mod.LIB_DESCRIPTORS["cublas"]
     search_inputs = search_context(desc, current_platform())
-    filename = desc.windows_dlls[0] if IS_WINDOWS else desc.linux_sonames[0]
+    filename = desc.windows_dlls[0] if current_platform().is_windows else desc.linux_sonames[0]
 
     def create_library(root, relative_dir):
         path = root / relative_dir / filename
@@ -242,7 +242,7 @@ def test_cupti_search_order_conda_before_cuda_home(tmp_path, mocker, monkeypatch
     This test is important because Conda is not covered by real CI tests,
     so we need to verify the search order between Conda and CTK.
     """
-    if IS_WINDOWS:
+    if current_platform().is_windows:
         pytest.skip("Windows support for cupti not yet implemented")
 
     # Create both conda and CUDA_HOME structures
@@ -303,7 +303,7 @@ def test_already_loaded_library_skips_the_disk_search_but_loads_dependencies(moc
 @pytest.mark.agent_authored(model="gpt-6")
 def test_library_loaded_during_early_search_reuses_existing_handle(tmp_path, mocker, find_succeeds):
     desc = load_mod.LIB_DESCRIPTORS["cublas"]
-    filename = desc.windows_dlls[0] if IS_WINDOWS else desc.linux_sonames[0]
+    filename = desc.windows_dlls[0] if current_platform().is_windows else desc.linux_sonames[0]
     already_loaded = LoadedDL(str(tmp_path / "external" / filename), True, 0xBEEF, "was-already-loaded-from-elsewhere")
     probe = mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=None)
     load_dependencies = mocker.patch(f"{_MODULE}.load_dependencies")

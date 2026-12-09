@@ -4,7 +4,7 @@
 """Platform-specific rules for filesystem search steps.
 
 The goal is to keep :mod:`search_steps` platform-agnostic: it should not branch
-on OS flags like ``IS_WINDOWS``. Instead, it works on a :class:`SearchContext`
+on the OS. Instead, it works on a :class:`SearchContext`
 that this module resolves for the target platform.
 """
 
