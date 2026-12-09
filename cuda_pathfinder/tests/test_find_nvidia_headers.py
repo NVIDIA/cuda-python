@@ -40,9 +40,7 @@ _CTK_DESCRIPTORS = tuple(desc for desc in HEADER_DESCRIPTORS.values() if desc.pa
 _NON_CTK_DESCRIPTORS = tuple(desc for desc in HEADER_DESCRIPTORS.values() if desc.packaged_with == "other")
 # Header basenames of the non-CTK libraries available on the current platform.
 SUPPORTED_HEADERS_NON_CTK = {
-    desc.name: desc.header_basename
-    for desc in _NON_CTK_DESCRIPTORS
-    if (desc.available_on_windows if current_platform().is_windows else desc.available_on_linux)
+    desc.name: desc.header_basename for desc in _NON_CTK_DESCRIPTORS if desc.on(current_platform()) is not None
 }
 
 NON_CTK_IMPORTLIB_METADATA_DISTRIBUTIONS_NAMES = {
@@ -84,7 +82,7 @@ def _located_hdr_dir_asserts(located_hdr_dir):
 def test_non_ctk_importlib_metadata_distributions_names():
     # Ensure the dict keys above stay in sync with the header descriptor catalog
     assert sorted(NON_CTK_IMPORTLIB_METADATA_DISTRIBUTIONS_NAMES) == sorted(
-        desc.name for desc in _NON_CTK_DESCRIPTORS if desc.available_on_linux or desc.available_on_windows
+        desc.name for desc in _NON_CTK_DESCRIPTORS if desc.linux is not None or desc.windows is not None
     )
 
 
@@ -94,25 +92,23 @@ def test_cudnn_and_nccl_header_metadata_matches_wheel_layouts():
     assert cudnn.header_basename == "cudnn.h"
     assert cudnn.site_packages_dirs == ("nvidia/cudnn/include",)
     assert cudnn.product_root_env_vars == ("CUDNN_PATH",)
-    assert cudnn.system_install_dirs == (
+    assert cudnn.linux.system_install_dirs == (
         "/usr/include",
         "/usr/local/include",
     )
-    assert cudnn.system_install_dirs_windows == ("${ProgramFiles}/NVIDIA/CUDNN/v9.*/include",)
-    assert cudnn.use_linux_multiarch_include_dir
-    assert cudnn.available_on_linux
-    assert cudnn.available_on_windows
+    assert cudnn.windows.system_install_dirs == ("${ProgramFiles}/NVIDIA/CUDNN/v9.*/include",)
+    assert cudnn.linux.use_multiarch_include_dir
+    assert not cudnn.windows.use_multiarch_include_dir
     assert not cudnn.conda_targets_layout
     assert not cudnn.use_ctk_root_canary
 
     nccl = HEADER_DESCRIPTORS["nccl"]
     assert nccl.header_basename == "nccl.h"
     assert nccl.site_packages_dirs == ("nvidia/nccl/include",)
-    assert nccl.available_on_linux
-    assert not nccl.available_on_windows
+    assert nccl.windows is None
     assert nccl.anchor_include_rel_dirs == ("include", "build/include")
     assert nccl.product_root_env_vars == ("NCCL_HOME",)
-    assert nccl.system_install_dirs == ("/usr/include", "/usr/local/include")
+    assert nccl.linux.system_install_dirs == ("/usr/include", "/usr/local/include")
     assert not nccl.conda_targets_layout
     assert not nccl.use_ctk_root_canary
 
@@ -357,7 +353,7 @@ def test_locate_non_ctk_headers(info_summary_append, libname):
 @pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_supported_headers_site_packages_ctk_consistency():
     available_somewhere = sorted(
-        desc.name for desc in _CTK_DESCRIPTORS if desc.available_on_linux or desc.available_on_windows
+        desc.name for desc in _CTK_DESCRIPTORS if desc.linux is not None or desc.windows is not None
     )
     assert available_somewhere == sorted(desc.name for desc in _CTK_DESCRIPTORS if desc.site_packages_dirs)
 
@@ -466,12 +462,12 @@ def test_locate_ctk_headers_canary_probe_errors_are_not_masked(monkeypatch, mock
 @pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_windows_include_subdirs_come_first_and_only_on_windows():
     desc = HEADER_DESCRIPTORS["cccl"]
-    assert desc.include_subdirs_windows
 
-    assert header_descriptor_module.platform_include_subdirs(desc, LINUX) == desc.include_subdirs
-    assert (
-        header_descriptor_module.platform_include_subdirs(desc, WINDOWS_X64)
-        == desc.include_subdirs_windows + desc.include_subdirs
+    assert header_descriptor_module.platform_include_subdirs(desc, LINUX) == ("cccl",)
+    assert header_descriptor_module.platform_include_subdirs(desc, WINDOWS_X64) == (
+        "targets/x64/cccl",
+        "targets/x64",
+        "cccl",
     )
 
 

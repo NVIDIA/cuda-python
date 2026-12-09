@@ -8,7 +8,21 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from cuda.pathfinder._utils.platform_aware import Platform
+
 HeaderPackagedWith = Literal["ctk", "other"]
+
+
+@dataclass(frozen=True, slots=True)
+class HeaderPlatformRules:
+    """Where one platform keeps a header, beyond the layout that all platforms share."""
+
+    # Subdirectories within the include dir to check before the include dir itself.
+    include_subdirs: tuple[str, ...] = ()
+    # System install directories (glob patterns; environment variables are expanded).
+    system_install_dirs: tuple[str, ...] = ()
+    # Whether to search /usr/include/<sysconfig MULTIARCH> before system_install_dirs.
+    use_multiarch_include_dir: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,26 +33,21 @@ class HeaderDescriptorSpec:
     packaged_with: HeaderPackagedWith
     header_basename: str
     site_packages_dirs: tuple[str, ...] = ()
-    available_on_linux: bool = True
-    available_on_windows: bool = True
+    # The rules for each OS. ``None`` means the header does not ship for that OS.
+    linux: HeaderPlatformRules | None = HeaderPlatformRules()
+    windows: HeaderPlatformRules | None = HeaderPlatformRules()
     # Relative path(s) from anchor point to the include directory.
     anchor_include_rel_dirs: tuple[str, ...] = ("include",)
     # Product-specific environment variables whose values are anchor points.
     product_root_env_vars: tuple[str, ...] = ()
-    # Subdirectories within the include dir to check before the include dir itself.
-    include_subdirs: tuple[str, ...] = ()
-    # Windows-only additional subdirectories within the include dir.
-    include_subdirs_windows: tuple[str, ...] = ()
-    # Linux system install directories (glob patterns; environment variables are expanded).
-    system_install_dirs: tuple[str, ...] = ()
-    # Windows system install directories (glob patterns; environment variables are expanded).
-    system_install_dirs_windows: tuple[str, ...] = ()
-    # Whether to search /usr/include/<sysconfig MULTIARCH> before system_install_dirs.
-    use_linux_multiarch_include_dir: bool = False
+
+    def on(self, platform: Platform) -> HeaderPlatformRules | None:
+        """Return the rules for *platform*, or ``None`` if the header does not ship for it."""
+        return {"linux": self.linux, "windows": self.windows}[platform.os]
 
     @property
     def conda_targets_layout(self) -> bool:
-        """Whether to use targets/<arch>/include layout for conda on Linux: CTK headers only."""
+        """Whether conda keeps the header under targets/<arch>/include where the platform has that layout: CTK headers only."""
         return self.packaged_with == "ctk"
 
     @property
@@ -59,8 +68,8 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
             "nvidia/cu13/include/cccl",  # cuda-toolkit[cccl]==13.*
             "nvidia/cuda_cccl/include",  # cuda-toolkit[cccl]==12.*
         ),
-        include_subdirs=("cccl",),
-        include_subdirs_windows=("targets/x64/cccl", "targets/x64"),
+        linux=HeaderPlatformRules(include_subdirs=("cccl",)),
+        windows=HeaderPlatformRules(include_subdirs=("targets/x64/cccl", "targets/x64", "cccl")),
     ),
     HeaderDescriptorSpec(
         name="cublas",
@@ -85,7 +94,7 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
         packaged_with="ctk",
         header_basename="cufile.h",
         site_packages_dirs=("nvidia/cu13/include", "nvidia/cufile/include"),
-        available_on_windows=False,
+        windows=None,
     ),
     HeaderDescriptorSpec(
         name="curand",
@@ -159,7 +168,7 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
         packaged_with="ctk",
         header_basename="cudla.h",
         site_packages_dirs=("nvidia/cu13/include",),
-        available_on_windows=False,
+        windows=None,
     ),
     # -----------------------------------------------------------------------
     # Third-party / separately packaged headers
@@ -170,19 +179,18 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
         header_basename="cudnn.h",
         site_packages_dirs=("nvidia/cudnn/include",),
         product_root_env_vars=("CUDNN_PATH",),
-        system_install_dirs=(
-            "/usr/include",
-            "/usr/local/include",
+        linux=HeaderPlatformRules(
+            system_install_dirs=("/usr/include", "/usr/local/include"),
+            use_multiarch_include_dir=True,
         ),
-        system_install_dirs_windows=("${ProgramFiles}/NVIDIA/CUDNN/v9.*/include",),
-        use_linux_multiarch_include_dir=True,
+        windows=HeaderPlatformRules(system_install_dirs=("${ProgramFiles}/NVIDIA/CUDNN/v9.*/include",)),
     ),
     HeaderDescriptorSpec(
         name="cusolverMp",
         packaged_with="other",
         header_basename="cusolverMp.h",
         site_packages_dirs=("nvidia/cu13/include", "nvidia/cu12/include"),
-        available_on_windows=False,
+        windows=None,
     ),
     HeaderDescriptorSpec(
         name="cusparseLt",
@@ -207,35 +215,35 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
         packaged_with="other",
         header_basename="cudensitymat.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
+        windows=None,
     ),
     HeaderDescriptorSpec(
         name="cupauliprop",
         packaged_with="other",
         header_basename="cupauliprop.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
+        windows=None,
     ),
     HeaderDescriptorSpec(
         name="cutensornet",
         packaged_with="other",
         header_basename="cutensornet.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
+        windows=None,
     ),
     HeaderDescriptorSpec(
         name="custabilizer",
         packaged_with="other",
         header_basename="custabilizer.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
+        windows=None,
     ),
     HeaderDescriptorSpec(
         name="custatevec",
         packaged_with="other",
         header_basename="custatevec.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
+        windows=None,
     ),
     HeaderDescriptorSpec(
         name="cutlass",
@@ -254,17 +262,17 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
         packaged_with="other",
         header_basename="nccl.h",
         site_packages_dirs=("nvidia/nccl/include",),
-        available_on_windows=False,
+        linux=HeaderPlatformRules(system_install_dirs=("/usr/include", "/usr/local/include")),
+        windows=None,
         anchor_include_rel_dirs=("include", "build/include"),
         product_root_env_vars=("NCCL_HOME",),
-        system_install_dirs=("/usr/include", "/usr/local/include"),
     ),
     HeaderDescriptorSpec(
         name="nvshmem",
         packaged_with="other",
         header_basename="nvshmem.h",
         site_packages_dirs=("nvidia/nvshmem/include",),
-        available_on_windows=False,
-        system_install_dirs=("/usr/include/nvshmem_*",),
+        linux=HeaderPlatformRules(system_install_dirs=("/usr/include/nvshmem_*",)),
+        windows=None,
     ),
 )

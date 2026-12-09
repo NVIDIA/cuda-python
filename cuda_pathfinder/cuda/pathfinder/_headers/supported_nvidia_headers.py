@@ -17,19 +17,13 @@ from cuda.pathfinder._utils.platform_aware import current_platform
 _CTK_DESCRIPTORS = tuple(desc for desc in HEADER_DESCRIPTOR_CATALOG if desc.packaged_with == "ctk")
 
 SUPPORTED_HEADERS_CTK_COMMON: Final[dict[str, str]] = {
-    desc.name: desc.header_basename
-    for desc in _CTK_DESCRIPTORS
-    if desc.available_on_linux and desc.available_on_windows
+    desc.name: desc.header_basename for desc in _CTK_DESCRIPTORS if desc.linux is not None and desc.windows is not None
 }
 SUPPORTED_HEADERS_CTK_LINUX_ONLY: Final[dict[str, str]] = {
-    desc.name: desc.header_basename
-    for desc in _CTK_DESCRIPTORS
-    if desc.available_on_linux and not desc.available_on_windows
+    desc.name: desc.header_basename for desc in _CTK_DESCRIPTORS if desc.linux is not None and desc.windows is None
 }
 SUPPORTED_HEADERS_CTK_WINDOWS_ONLY: Final[dict[str, str]] = {
-    desc.name: desc.header_basename
-    for desc in _CTK_DESCRIPTORS
-    if desc.available_on_windows and not desc.available_on_linux
+    desc.name: desc.header_basename for desc in _CTK_DESCRIPTORS if desc.windows is not None and desc.linux is None
 }
 
 SUPPORTED_HEADERS_CTK_LINUX = SUPPORTED_HEADERS_CTK_COMMON | SUPPORTED_HEADERS_CTK_LINUX_ONLY
