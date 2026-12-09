@@ -54,11 +54,11 @@ _CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
     },
 }
 
-_SUPPORTED_STATIC_LIBS_INFO: dict[str, _StaticLibInfo] = {
-    "cudadevrt": _CUDADEVRT_INFO[current_platform()],
+_STATIC_LIBS_INFO: dict[str, dict[Platform, _StaticLibInfo]] = {
+    "cudadevrt": _CUDADEVRT_INFO,
 }
 
-SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_SUPPORTED_STATIC_LIBS_INFO.keys()))
+SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_STATIC_LIBS_INFO.keys()))
 
 
 def locate_static_lib(name: str) -> LocatedStaticLib:
@@ -68,9 +68,14 @@ def locate_static_lib(name: str) -> LocatedStaticLib:
         ValueError: If ``name`` is not a supported static library.
         StaticLibNotFoundError: If the static library cannot be found.
     """
-    if name not in _SUPPORTED_STATIC_LIBS_INFO:
+    return _locate_static_lib(name, current_platform())
+
+
+def _locate_static_lib(name: str, platform: Platform) -> LocatedStaticLib:
+    """Search for *name* as :func:`locate_static_lib` documents, targeting *platform*."""
+    if name not in _STATIC_LIBS_INFO:
         raise ValueError(f"Unknown static library: '{name}'. Supported: {', '.join(SUPPORTED_STATIC_LIBS)}")
-    info = _SUPPORTED_STATIC_LIBS_INFO[name]
+    info = _STATIC_LIBS_INFO[name][platform]
     filename = info["filename"]
 
     abs_path, found_via = locate_file(
@@ -78,7 +83,7 @@ def locate_static_lib(name: str) -> LocatedStaticLib:
         site_packages_dirs=info["site_packages_dirs"],
         conda_rel_paths=info["conda_rel_paths"],
         ctk_rel_paths=info["ctk_rel_paths"],
-        platform=current_platform(),
+        platform=platform,
         not_found_error=StaticLibNotFoundError,
     )
     return LocatedStaticLib(name=name, abs_path=abs_path, filename=filename, found_via=found_via)
