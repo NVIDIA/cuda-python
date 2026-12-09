@@ -286,7 +286,7 @@ def test_locate_cudart_static_in_site_packages(monkeypatch, tmp_path):
     expected_path = _make_static_lib_file(lib_dir, info["filename"])
 
     monkeypatch.setattr(
-        find_static_lib_module,
+        locate_file_module,
         "find_sub_dirs_all_sitepackages",
         lambda _sub_dir: [str(lib_dir)],
     )
