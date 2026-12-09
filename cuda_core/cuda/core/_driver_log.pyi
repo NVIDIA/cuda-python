@@ -11,6 +11,10 @@ class DriverLog:
     ``cuda.core`` driver call. They may include other libraries' driver calls
     on the same thread. A successful call does nothing.
 
+    The notes are best-effort: they assume the driver calls its log callback
+    on the failing call's thread before the call returns, which CUDA does not
+    guarantee. If the callback thread differs, notes are missing.
+
     ``DriverLog`` has no state of its own: every instance controls the same
     process-wide settings, which cover every thread. Error notes are off by
     default and require CUDA driver 12.9 or newer.
