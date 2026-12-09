@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import dataclasses
 import os
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, LINUX, WINDOWS_ARM
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_STATIC_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
 
-CUDADEVRT_INFO = find_static_lib_module._STATIC_LIBS_INFO["cudadevrt"][current_platform()]
+CUDADEVRT_INFO = find_static_lib_module._STATIC_LIBS_INFO["cudadevrt"][find_static_lib_module._key(current_platform())]
 
 
 @pytest.fixture
@@ -73,7 +74,12 @@ def test_locate_static_lib(info_summary_append, libname):
     _located_static_lib_asserts(located_lib)
     assert Path(lib_path).is_file()
     assert lib_path == located_lib.abs_path
-    assert located_lib.filename == find_static_lib_module._STATIC_LIBS_INFO[libname][current_platform()]["filename"]
+    assert (
+        located_lib.filename
+        == find_static_lib_module._STATIC_LIBS_INFO[libname][find_static_lib_module._key(current_platform())][
+            "filename"
+        ]
+    )
 
 
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
@@ -250,11 +256,25 @@ def test_cudadevrt_table_lists_the_windows_paths_of_each_arch(
     expected_conda_dirs,
     expected_site_packages_dirs,
 ):
-    info = find_static_lib_module._CUDADEVRT_INFO[platform]
+    info = find_static_lib_module._CUDADEVRT_INFO[find_static_lib_module._key(platform)]
 
     assert info["ctk_rel_paths"] == expected_ctk_dirs
     assert info["conda_rel_paths"] == expected_conda_dirs
     assert info["site_packages_dirs"] == expected_site_packages_dirs
+
+
+@pytest.mark.usefixtures("clear_find_static_lib_cache")
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_locate_static_lib_accepts_a_platform_with_a_changed_field(monkeypatch, tmp_path):
+    platform = dataclasses.replace(WINDOWS_X64, display_name="Windows variant")
+    conda_prefix = tmp_path / "conda-prefix"
+    conda_path = _make_static_lib_file(conda_prefix / "Library" / "lib" / "x64", "cudadevrt.lib")
+    monkeypatch.setattr(locate_file_module, "find_sub_dirs_all_sitepackages", lambda _sub_dir: [])
+    monkeypatch.setenv("CONDA_PREFIX", str(conda_prefix))
+    monkeypatch.delenv("CUDA_HOME", raising=False)
+    monkeypatch.delenv("CUDA_PATH", raising=False)
+
+    assert find_static_lib_module._locate_static_lib("cudadevrt", platform).abs_path == conda_path
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
