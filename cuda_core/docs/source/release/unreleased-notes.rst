@@ -28,6 +28,18 @@ Deprecations
   is deprecated. Wrap it once with :meth:`Device.create_stream` and pass the
   resulting :class:`Stream` to ``wait()``.
 
+New features
+------------
+
+- :class:`utils.DriverLog` attaches the CUDA driver's log messages to the
+  :class:`CUDAError` of a failed driver call, as notes (``__notes__``) under
+  the title ``CUDA driver log``. For example, a launch with too many threads
+  per block now names the offending dimension and its limit. Call
+  :meth:`utils.DriverLog.enable_error_note` to turn it on for every thread;
+  it is off by default and requires CUDA driver 12.9 or newer. A successful
+  call pays nothing.
+  (`#671 <https://github.com/NVIDIA/cuda-python/issues/671>`__)
+
 Fixes and enhancements
 ----------------------
 
