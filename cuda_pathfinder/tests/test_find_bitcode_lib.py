@@ -15,7 +15,7 @@ from cuda.pathfinder._static_libs.find_bitcode_lib import (
     locate_bitcode_lib,
 )
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, LINUX, WINDOWS_X64
+from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, LINUX, WINDOWS_ARM64, WINDOWS_X64, current_platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_BITCODE_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -295,3 +295,34 @@ def test_bitcode_lib_names_only_known_operating_systems(libname):
 
     assert available_on
     assert set(available_on) <= {LINUX.os, WINDOWS_X64.os}
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_locate_bitcode_lib_targets_the_current_platform(mocker):
+    located = object()
+    locate = mocker.patch.object(find_bitcode_lib_module, "_locate_bitcode_lib", return_value=located)
+
+    assert locate_bitcode_lib("device") is located
+    locate.assert_called_once_with("device", current_platform())
+
+
+@pytest.mark.parametrize(
+    ("platform", "conda_root"),
+    [(LINUX, Path()), (WINDOWS_X64, Path("Library")), (WINDOWS_ARM64, Path("Library"))],
+)
+@pytest.mark.usefixtures("clear_find_bitcode_lib_cache")
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_locate_bitcode_lib_searches_the_conda_layout_of_the_platform_it_is_given(
+    monkeypatch, tmp_path, platform, conda_root
+):
+    conda_prefix = tmp_path / "conda-prefix"
+    conda_path = _make_bitcode_lib_file(_bitcode_lib_dir_under(conda_prefix / conda_root, "device"), "device")
+    monkeypatch.setattr(locate_file_module, "find_sub_dirs_all_sitepackages", lambda _sub_dir: [])
+    monkeypatch.setenv("CONDA_PREFIX", str(conda_prefix))
+    monkeypatch.delenv("CUDA_HOME", raising=False)
+    monkeypatch.delenv("CUDA_PATH", raising=False)
+
+    located_lib = find_bitcode_lib_module._locate_bitcode_lib("device", platform)
+
+    assert located_lib.abs_path == conda_path
+    assert located_lib.found_via == "conda"
