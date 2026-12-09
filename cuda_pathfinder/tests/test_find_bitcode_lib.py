@@ -15,7 +15,7 @@ from cuda.pathfinder._static_libs.find_bitcode_lib import (
     locate_bitcode_lib,
 )
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, LINUX, WINDOWS_X64
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_BITCODE_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -286,3 +286,12 @@ def test_not_found_error_describes_the_root_that_was_searched(monkeypatch, tmp_p
 
     assert str(searched_root) in str(exc_info.value)
     assert str(other_root) not in str(exc_info.value)
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+@pytest.mark.parametrize("libname", sorted(find_bitcode_lib_module._SUPPORTED_BITCODE_LIBS_INFO))
+def test_bitcode_lib_names_only_known_operating_systems(libname):
+    available_on = find_bitcode_lib_module._SUPPORTED_BITCODE_LIBS_INFO[libname]["available_on"]
+
+    assert available_on
+    assert set(available_on) <= {LINUX.os, WINDOWS_X64.os}
