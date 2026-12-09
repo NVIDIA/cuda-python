@@ -23,7 +23,9 @@ namespace cuda_core::rt {
 
 namespace {
 
-std::atomic<int> g_buffer_size{10};
+constexpr int kDefaultBufferSize = 10;
+
+std::atomic<int> g_buffer_size{kDefaultBufferSize};
 
 // The switch: non-null iff registered. Guarded by reg_mutex() for writes, so
 // register/unregister never run concurrently and two callbacks are never
@@ -57,6 +59,7 @@ on_driver_log(void * /*data*/, CUlogLevel /*level*/, char *message, std::size_t 
         }
         t_msgs.emplace_back(message, length);
     }
+    // NOLINTNEXTLINE(bugprone-empty-catch): the callback must not throw.
     catch (...) {
         // Out of memory: drop this line. The callback must not throw.
     }
@@ -72,7 +75,7 @@ error_note_register() noexcept
         report_unavailable_fn(FnTable::driver, "cuLogsRegisterCallback");
         return CUDA_ERROR_NOT_INITIALIZED;
     }
-    std::lock_guard<std::mutex> lock(reg_mutex());
+    std::scoped_lock lock(reg_mutex());
     if (g_handle.load() != nullptr) {
         return CUDA_SUCCESS;
     }
@@ -91,7 +94,7 @@ error_note_unregister() noexcept
         report_unavailable_fn(FnTable::driver, "cuLogsUnregisterCallback");
         return CUDA_ERROR_NOT_INITIALIZED;
     }
-    std::lock_guard<std::mutex> lock(reg_mutex());
+    std::scoped_lock lock(reg_mutex());
     CUlogsCallbackHandle handle = g_handle.load();
     if (handle == nullptr) {
         return CUDA_SUCCESS;
