@@ -60,6 +60,7 @@ try:
     import cupy as cp
     import numpy as np
 
+    from cuda.cccl import get_include_paths
     from cuda.core import (
         Device,
         EventOptions,
@@ -68,7 +69,6 @@ try:
         ProgramOptions,
         launch,
     )
-    from cuda.pathfinder import find_nvidia_header_directory
 except ImportError as e:
     print(f"Error: Required package not found: {e}")
     print("Please install dependencies:")
@@ -200,14 +200,12 @@ def get_max_cooperative_blocks(device, _kernel, threads_per_block, _shared_mem_b
 
 
 def _find_include_paths():
-    """Locate the cudart (cooperative_groups.h) and CCCL headers with cuda.pathfinder."""
-    include_paths = []
-    for libname in ("cudart", "cccl"):
-        header_dir = find_nvidia_header_directory(libname)
-        if header_dir is None:
-            raise RuntimeError(f"Could not find the {libname} headers; pass --cuda-include-dir")
-        include_paths.append(header_dir)
-    return include_paths
+    """Locate the CCCL and cudart (cooperative_groups.h) headers.
+
+    cuda-cccl ships the CCCL headers and finds cudart's with cuda.pathfinder.
+    """
+    paths = get_include_paths()
+    return [str(paths.libcudacxx), str(paths.cuda)]
 
 
 def run(
@@ -437,7 +435,7 @@ def main():
             "CUDA include directory for NVRTC. "
             "Use os.pathsep to separate multiple paths "
             "(':' on POSIX, ';' on Windows). "
-            "Default: the cudart and CCCL headers found by cuda.pathfinder."
+            "Default: the CCCL headers from cuda-cccl and the cudart headers found by cuda.pathfinder."
         ),
     )
 

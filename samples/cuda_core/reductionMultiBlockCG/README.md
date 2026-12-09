@@ -33,9 +33,10 @@ Pick a CuPy wheel that matches your CUDA major version (e.g. `cupy-cuda13x` in `
 
 ## How to run
 
-By default the sample finds the CUDA runtime (`cooperative_groups.h`) and CCCL
-headers with `cuda.pathfinder`, which searches pip-installed CUDA packages, conda
-environments, and system CUDA installs:
+By default the sample uses the CCCL headers shipped in the `cuda-cccl` package and
+finds the CUDA runtime headers (`cooperative_groups.h`) with `cuda.pathfinder`,
+which searches pip-installed CUDA packages, conda environments, and system CUDA
+installs:
 
 ```bash
 python reductionMultiBlockCG.py
