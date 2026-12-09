@@ -14,7 +14,7 @@ Current device/context
 ----------------------
 
 The :meth:`Device.set_current` method ensures that the calling host thread has
-an active CUDA context set to current. This CUDA context can be seen and accessed
+a current CUDA context. This CUDA context can be seen and accessed
 by other GPU libraries without any code change. For libraries built on top of
 the `CUDA runtime <https://docs.nvidia.com/cuda/cuda-runtime-api/index.html>`_,
 this is as if ``cudaSetDevice`` is called.
@@ -26,9 +26,14 @@ Conversely, if any GPU library already sets a device (or context) to current, th
 method ensures that the same device/context is picked up by and shared with
 ``cuda.core``.
 
-Other :class:`Device` methods do not change the current context. For example,
-``dev1.sync()`` synchronizes device 1 and leaves the current context unchanged,
-even when another device is current.
+The context that :meth:`Device.set_current` makes current also becomes that
+device's *bound context*, returned by :attr:`Device.context`. Other
+:class:`Device` methods do not change the current context. Methods that create
+resources or synchronize act on the device's bound context, even when a
+different context is current. For example, ``dev1.sync()`` synchronizes device
+1's bound context and leaves the current context unchanged, even when another
+device is current. It does not wait for work in other contexts on device 1,
+such as a green context.
 
 
 ``__cuda_stream__`` protocol

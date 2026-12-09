@@ -472,9 +472,10 @@ class Device:
     and use the same GPU device.
 
     While acting as the entry point, many other CUDA resources can be
-    allocated such as streams and buffers. Any :obj:`~_context.Context` dependent
-    resource created through this device, will continue to refer to
-    this device's context.
+    allocated such as streams and buffers. Context-dependent resources
+    created through this device, such as streams and events, are created in
+    the device's bound context (see :attr:`context`), not in whichever
+    context is current on the calling thread.
 
     Newly returned :obj:`~_device.Device` objects are thread-local singletons
     for a specified device.
@@ -574,7 +575,15 @@ class Device:
         """Return compute capability as a string (e.g., '75' for CC 7.5)."""
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this device.
+        """Return this device's bound :obj:`~_context.Context`.
+
+        The bound context is the context that :meth:`set_current` most
+        recently made current for this device on the calling thread: the
+        primary context, or the ``ctx`` passed to it, such as a green context.
+        Device methods that create resources or synchronize use the bound
+        context even when a different context is current, and do not change
+        which context is current. Changes to the current context made other
+        than through :meth:`set_current` do not change the bound context.
 
         Note
         ----
@@ -609,11 +618,12 @@ class Device:
     def set_current(self, ctx: Context | None=None) -> Context | None:
         """Set device to be used for GPU executions.
 
-        Initializes CUDA and sets the calling thread to a valid CUDA
-        context. By default the primary context is used, but optional `ctx`
-        parameter can be used to explicitly supply a :obj:`~_context.Context` object.
-
-        Providing a `ctx` causes the previous set context to be popped and returned.
+        Initializes CUDA and makes a context of this device current on the
+        calling thread, replacing the top of the thread's context stack. By
+        default the primary context is used, but optional `ctx` parameter can
+        be used to explicitly supply a :obj:`~_context.Context` object, such as
+        a green context. The context made current also becomes this device's
+        bound context (see :attr:`context`).
 
         If `ctx` was created on a different device than this receiver, the call
         is delegated to that device's own :meth:`set_current`. This keeps the
@@ -624,14 +634,15 @@ class Device:
         Parameters
         ----------
         ctx : :obj:`~_context.Context`, optional
-            Optional context to push onto this device's current thread stack.
+            Optional context to make current and bind to this device.
 
         Returns
         -------
         :obj:`~_context.Context`, optional
-            The previous context, or ``None`` if no context was current. When
-            returned, its ``device_id`` identifies the device that was
-            previously current.
+            When `ctx` is given, the previously current context, or ``None`` if
+            no context was current. When returned, its ``device_id`` identifies
+            the device that was previously current. ``None`` when `ctx` is
+            omitted.
 
         Examples
         --------
