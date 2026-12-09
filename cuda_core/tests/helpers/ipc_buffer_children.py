@@ -100,16 +100,18 @@ def export_buffer(connection, device_id):
 
 
 def fill_imported_buffer(device, open_buffer, seed):
-    """Make ``device`` current and fill the buffer that ``open_buffer(stream)`` returns with the ``seed`` pattern.
+    """Fill the buffer returned by ``open_buffer(stream)`` with the ``seed`` pattern.
 
+    The caller must make ``device`` current before calling this helper.
     The buffer is closed and its free drained on exit, also if the import or the fill fails.
     """
-    device.set_current()
     stream = device.default_stream
     with ExitStack() as stack:
         drain_on_exit(stack, stream)
         buffer = stack.enter_context(open_buffer(stream))
-        PatternGen(device, NBYTES, stream=stream).fill_buffer(buffer, seed=seed)
+        # Keep the copy's source alive through buffer close and stream sync.
+        pgen = PatternGen(device, NBYTES, stream=stream)
+        pgen.fill_buffer(buffer, seed=seed)
 
 
 def mempool_child(device, mr, queue):
@@ -360,7 +362,9 @@ def object_passing_child(alloc_handle, mr1, buffer_desc, buffer):
 
 
 def pool_process_buffer(buffer):
-    fill_imported_buffer(Device(buffer.memory_resource.device_id), lambda _stream: buffer, True)
+    device = Device(buffer.memory_resource.device_id)
+    device.set_current()
+    fill_imported_buffer(device, lambda _stream: buffer, True)
 
 
 def descriptor_pool_init_worker(mrs):
@@ -371,9 +375,9 @@ def descriptor_pool_init_worker(mrs):
 
 def descriptor_pool_process_buffer(mr_idx, buffer_desc):
     mr = _descriptor_pool_mrs[mr_idx]
-    fill_imported_buffer(
-        Device(mr.device_id), lambda stream: Buffer.from_ipc_descriptor(mr, buffer_desc, stream=stream), True
-    )
+    device = Device(mr.device_id)
+    device.set_current()
+    fill_imported_buffer(device, lambda stream: Buffer.from_ipc_descriptor(mr, buffer_desc, stream=stream), True)
 
 
 def registry_pool_init_worker(mrs):
@@ -382,6 +386,7 @@ def registry_pool_init_worker(mrs):
 
 
 def registry_pool_process_buffer(device, buffer_s):
+    device.set_current()
     fill_imported_buffer(device, lambda _stream: pickle.loads(buffer_s), True)  # noqa: S301
 
 
