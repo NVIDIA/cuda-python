@@ -6,7 +6,7 @@ from contextlib import ExitStack
 
 import pytest
 from helpers.buffers import PatternGen, prefix_view
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.memory import (
     drain_on_exit,
@@ -24,7 +24,6 @@ from cuda.core import (
     VirtualMemoryResource,
 )
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 NWORKERS = 2
 NTASKS = 2

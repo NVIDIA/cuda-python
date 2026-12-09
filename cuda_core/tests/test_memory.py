@@ -35,9 +35,10 @@ from helpers.buffers import (
     read_device_bytes,
     thread_unsafe_on_windows,
 )
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.contexts import assert_no_cuda_warning, current_context_handle, no_current_context
+from helpers.host_memory_children import _host_only_child_main
 from helpers.memory import (
     MEMPOOL_RESOURCE_CLASSES,
     VMM_HANDLE_TYPE,
@@ -91,19 +92,17 @@ from cuda.core.typing import (
 from cuda.core.utils import StridedMemoryView
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
-
 
 def _allocate_pinned_buffer_or_xfail(mr, size, *, device):
     try:
         return mr.allocate(size, stream=device.default_stream)
     except CUDAError as exc:
         if "CUDA_ERROR_OUT_OF_MEMORY" in str(exc):
-            pytest.xfail("TODO(#9999): Resolve CUDA_ERROR_OUT_OF_MEMORY")
+            pytest.xfail("TODO(#3472): Resolve CUDA_ERROR_OUT_OF_MEMORY")
         raise
     except RuntimeError as exc:
         if "Failed to allocate memory from pool" in str(exc):
-            pytest.xfail("TODO(#9999): Resolve Failed to allocate memory from pool")
+            pytest.xfail("TODO(#3472): Resolve Failed to allocate memory from pool")
         raise
 
 
@@ -860,18 +859,6 @@ def test_from_handle_host_only_mr_without_current_context(mr_cls):
             assert buf.is_host_accessible
             buf.close()
         assert current_context_handle() == 0
-
-
-def _host_only_child_main(mr_cls):
-    """Allocate and free host-only memory in a process that never initialized CUDA."""
-    # Warnings do not cross processes: check for a CUDAWarning here, where a
-    # failed assertion becomes a non-zero exit code for the parent to see.
-    with assert_no_cuda_warning():
-        buf = mr_cls().allocate(64)
-        assert buf.is_host_accessible
-        buf.close()
-    err, _ = driver.cuCtxGetCurrent()
-    assert err == driver.CUresult.CUDA_ERROR_NOT_INITIALIZED, err
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")

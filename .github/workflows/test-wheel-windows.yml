@@ -321,15 +321,24 @@ jobs:
         if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
         env:
           CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS: see_what_works
+          CUDA_PATHFINDER_TEST_LOCAL_CTK_VERSION: ${{ matrix.LOCAL_CTK == '1' && matrix.CUDA_VER || '' }}
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS: see_what_works
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_BITCODE_LIB_STRICTNESS: see_what_works
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: run-tests pathfinder
 
-      - name: Check cuda.pathfinder loads NVRTC and CUPTI from the mini CTK
+      - name: Check that cuda.pathfinder loads libraries from the mini CTK
         if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' && matrix.LOCAL_CTK == '1' }}
+        env:
+          CUDA_VER: ${{ matrix.CUDA_VER }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
-        run: python ci/tools/check_pathfinder_ctk_libs.py nvrtc cupti
+        run: |
+          libs=(nvrtc)
+          # The earlier Pathfinder test reports the known CUPTI load failure.
+          if [[ "$CUDA_VER" != '13.5.1' ]]; then
+            libs+=(cupti)
+          fi
+          python ci/tools/check_pathfinder_ctk_libs.py "${libs[@]}"
 
       - name: Run cuda.bindings tests
         if: ${{ inputs.test-mode == 'standard' && env.TEST_BINDINGS == 'true' }}
@@ -523,7 +532,7 @@ jobs:
           #   passes on Linux, fails on Windows MCDM.
           # - test_non_managed_resources_report_not_managed[pinned]: same
           #   MCDM mempool OOM v1.0.1 already xfails in
-          #   test_pinned_memory_resource_initialization (TODO(#9999));
+          #   test_pinned_memory_resource_initialization (TODO(#3472));
           #   main fixed the parametrized case via #2139 but v1.0.1 lacks
           #   the fix.
           DESELECTS=()

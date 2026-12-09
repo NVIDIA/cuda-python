@@ -8,43 +8,22 @@ import gc
 import multiprocessing as mp
 import os
 import pathlib
-import threading
 
 import pytest
 from helpers import child_processes
+from helpers.child_process_targets import (
+    _echo_once,
+    _exit_failure,
+    _exit_failure_with_connection,
+    _exit_without_sending,
+    _wait_forever,
+    _wait_forever_with_connection,
+    _write_arguments,
+)
 
 pytestmark = pytest.mark.thread_unsafe(
     reason="changes multiprocessing globals and counts process-wide file descriptors"
 )
-
-
-def _write_arguments(path, *args):
-    path.write_text(repr(args))
-
-
-def _exit_failure():
-    raise SystemExit(7)
-
-
-def _wait_forever(ready):
-    ready.set()
-    threading.Event().wait()
-
-
-def _echo_once(connection):
-    connection.send(connection.recv())
-
-
-def _exit_failure_with_connection(connection):
-    raise SystemExit(7)
-
-
-def _exit_without_sending(connection):
-    pass
-
-
-def _wait_forever_with_connection(connection, ready):
-    _wait_forever(ready)
 
 
 @pytest.fixture(autouse=True)

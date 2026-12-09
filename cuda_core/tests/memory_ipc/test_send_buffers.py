@@ -7,12 +7,11 @@ from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.memory import drain_on_exit
 
 from cuda.core import Device
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 NMRS = 3
 NTASKS = 7

@@ -24,8 +24,16 @@ from contextlib import ExitStack
 
 import pytest
 from helpers.buffers import fill_device_bytes, read_device_bytes
-from helpers.child_processes import child_timeout_sec, kill_subprocesses, noop, run_child, warmup_multiprocessing
+from helpers.child_processes import (
+    CHILD_TIMEOUT_SEC,
+    close_argument,
+    kill_subprocesses,
+    noop,
+    run_child,
+    warmup_multiprocessing,
+)
 from helpers.contexts import assert_no_cuda_warning
+from helpers.memory import buffer_access_flags
 
 from cuda.bindings import driver
 from cuda.core import Buffer, Device, MemoryResource, VirtualMemoryResource, VirtualMemoryResourceOptions
@@ -39,8 +47,6 @@ from cuda.core._memory._ipc import (
 from cuda.core._memory._virtual_memory_resource import VirtualMemoryBuffer
 from cuda.core._utils.cuda_utils import CUDAError, handle_return
 from cuda.core.utils import StridedMemoryView
-
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 
 # These tests spawn processes and pass file descriptors, which fails for very many threads.
 pytestmark = pytest.mark.parallel_threads_limit(4)
@@ -58,14 +64,6 @@ def _is_mapped(ptr):
         handle_return(driver.cuMemRelease(handle))
         return True
     return False
-
-
-def _access_flags(buf, device_id):
-    """The access a device has to ``buf``: 0 for none, 3 for read-write."""
-    location = driver.CUmemLocation()
-    location.type = driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE
-    location.id = device_id
-    return int(handle_return(driver.cuMemGetAccess(location, int(buf.handle))))
 
 
 def _reserve_at(addr, size):
@@ -137,10 +135,6 @@ class _SharedStub(MemoryResource):
 
 class _CustomResource(VirtualMemoryResource):
     """A subclass, to check that pickling preserves the type."""
-
-
-def _close_argument(buffer):
-    buffer.close()
 
 
 _REEXPORT_MESSAGE = "imported from another process"
@@ -324,14 +318,14 @@ class TestImportOnSecondDevice:
         # The owning device, without peers: only that device can reach the memory.
         imported = Buffer.from_ipc_descriptor(_resource(dev1), desc, stream=dev1.default_stream)
         result["device_id"] = imported.device_id
-        result["access_without_peers"] = (_access_flags(imported, id1), _access_flags(imported, id0))
+        result["access_without_peers"] = (buffer_access_flags(imported, id1), buffer_access_flags(imported, id0))
         result["data"] = read_device_bytes(imported, offset=0, size=16)
         imported.close()
 
         # With the other device as a peer, it can read the import directly.
         if peers_possible:
             imported = Buffer.from_ipc_descriptor(_resource(dev1, peers=[id0]), desc, stream=dev1.default_stream)
-            result["access_with_peers"] = (_access_flags(imported, id1), _access_flags(imported, id0))
+            result["access_with_peers"] = (buffer_access_flags(imported, id1), buffer_access_flags(imported, id0))
             dev0.set_current()
             result["peer_read"] = read_device_bytes(imported, offset=0, size=16)
             dev1.set_current()
@@ -578,7 +572,7 @@ class TestFileDescriptorLifetime:
         mr = _resource(device)
         with mr.allocate(1) as buf:
             fds0 = _settled_open_fds()
-            process = mp.Process(target=_close_argument, args=(buf,))
+            process = mp.Process(target=close_argument, args=(buf,))
             process.start()
             process.join(timeout=CHILD_TIMEOUT_SEC)
             survivors = kill_subprocesses(process)
