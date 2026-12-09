@@ -110,7 +110,7 @@ cdef class SMResourceOptions:
     backfill: bool | SequenceABC[bool] = False
 
 
-@dataclass
+@dataclass(init=False)
 cdef class WorkqueueResourceOptions:
     """Customizable :obj:`WorkqueueResource.configure` options.
 
@@ -131,13 +131,19 @@ cdef class WorkqueueResourceOptions:
     sharing_scope: WorkqueueSharingScopeType | str | None = None
     concurrency_limit: int | None = None
 
-    def __post_init__(self):
+    def __init__(
+        self,
+        sharing_scope: WorkqueueSharingScopeType | str | None = None,
+        concurrency_limit: int | None = None,
+    ):
         from cuda.core.typing import WorkqueueSharingScopeType
-        check_str_enum(self.sharing_scope, WorkqueueSharingScopeType, allow_none=True)
-        if self.concurrency_limit is not None and self.concurrency_limit < 1:
+        check_str_enum(sharing_scope, WorkqueueSharingScopeType, allow_none=True)
+        if concurrency_limit is not None and concurrency_limit < 1:
             raise ValueError(
-                f"concurrency_limit must be >= 1, got {self.concurrency_limit}"
+                f"concurrency_limit must be >= 1, got {concurrency_limit}"
             )
+        self.sharing_scope = sharing_scope
+        self.concurrency_limit = concurrency_limit
 
 
 cdef inline int _validate_split_field_length(
@@ -214,7 +220,7 @@ cdef int _structured_split_checked = 0
 cdef inline bint _can_use_structured_sm_split():
     """Whether the driver provides cuDevSmResourceSplit, a 13.1 driver API. Cached.
 
-    Every cuda-bindings at or above the 13.4 floor exports it. Only the driver can lack it."""
+    Every cuda-bindings at or above the CUDA 13 floor exports it. Only the driver can lack it."""
     global _structured_split_checked
     if _structured_split_checked != 0:
         return _structured_split_checked == 1

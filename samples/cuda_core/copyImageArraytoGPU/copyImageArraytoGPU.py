@@ -25,7 +25,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # /// script
-# dependencies = ["numpy>=2.3.2", "cuda-python>=13.0.0", "cuda-core>=1.0.0", "cupy-cuda13x>=14.0.0"]
+# dependencies = ["numpy>=2.3.2", "cuda-core[cu13]>=1.0.0", "cupy-cuda13x>=14.0.0"]
 # ///
 
 """
@@ -196,8 +196,8 @@ def main():
     dev = Device()  # Get default CUDA device (GPU 0)
     dev.set_current()  # Make this device the active one
 
-    if not dev.properties.memory_pools_supported:
-        print("PinnedMemoryResource requires CUDA memory pools, which are not supported on this device. Waiving.")
+    if not (dev.properties.memory_pools_supported and dev.properties.host_memory_pools_supported):
+        print("PinnedMemoryResource requires device and host memory pools; waiving this sample.")
         sys.exit(EXIT_WAIVED)
 
     stream = dev.create_stream()  # Create stream for async operations

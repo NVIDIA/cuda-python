@@ -5,7 +5,8 @@
 Test that a warning is emitted when ManagedMemoryResource is created on a
 platform without concurrent managed memory access.
 
-These tests only run on affected platforms (concurrent_managed_access is False).
+No CI platform supports managed memory pools without concurrent managed access,
+so the warning tests make Device.properties report no concurrent managed access.
 """
 
 import sys
@@ -50,6 +51,44 @@ def device_without_concurrent_managed_access(init_cuda):
     return device
 
 
+class _PropertiesWithoutConcurrentManagedAccess:
+    """Device properties that report no concurrent managed access and delegate everything else."""
+
+    concurrent_managed_access = False
+
+    def __init__(self, properties):
+        self._properties = properties
+
+    def __getattr__(self, name):
+        return getattr(self._properties, name)
+
+
+@pytest.fixture
+def faked_no_concurrent_managed_access(init_cuda, monkeypatch):
+    """Make the warning check see no concurrent managed access, on any device with memory pools.
+
+    Only the property value is faked: creating the resource, the warning and
+    its once-per-process lock run for real.
+    """
+    device = Device()
+    device.set_current()
+
+    if not device.properties.memory_pools_supported:
+        pytest.skip("Device does not support memory pools")
+
+    properties = Device.properties
+    monkeypatch.setattr(
+        Device,
+        "properties",
+        property(lambda self: _PropertiesWithoutConcurrentManagedAccess(properties.__get__(self))),
+    )
+    reset_concurrent_access_warning()
+    try:
+        yield device
+    finally:
+        reset_concurrent_access_warning()
+
+
 @requires_cuda_13
 def test_default_pool_error_without_concurrent_access(device_without_concurrent_managed_access):
     """ManagedMemoryResource() raises RuntimeError when the default pool doesn't support managed."""
@@ -66,10 +105,10 @@ def test_default_pool_error_without_concurrent_access(device_without_concurrent_
 
 
 @requires_cuda_13
-def test_warning_emitted(device_without_concurrent_managed_access):
+@pytest.mark.thread_unsafe(reason="the patched Device.properties and the warning flag are process-wide")
+def test_warning_emitted(faked_no_concurrent_managed_access):
     """ManagedMemoryResource emits a warning when concurrent managed access is unsupported."""
-    dev_id = device_without_concurrent_managed_access.device_id
-    reset_concurrent_access_warning()
+    dev_id = faked_no_concurrent_managed_access.device_id
 
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
@@ -86,10 +125,10 @@ def test_warning_emitted(device_without_concurrent_managed_access):
 
 
 @requires_cuda_13
-def test_warning_emitted_only_once(device_without_concurrent_managed_access):
+@pytest.mark.thread_unsafe(reason="the patched Device.properties and the warning flag are process-wide")
+def test_warning_emitted_only_once(faked_no_concurrent_managed_access):
     """Warning fires only once even when multiple ManagedMemoryResources are created."""
-    dev_id = device_without_concurrent_managed_access.device_id
-    reset_concurrent_access_warning()
+    dev_id = faked_no_concurrent_managed_access.device_id
 
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")

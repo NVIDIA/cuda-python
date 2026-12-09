@@ -17,46 +17,16 @@ the final backstop.
 
 import contextlib
 import multiprocessing as mp
-import threading
 
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
+from helpers.ipc_pool_children import ipc_concurrent_import_child
 
-from cuda.core import Buffer, Device
-
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
-THREADS = 4
 
 # these tests spawn new processes and files which fails for very many threads;
 # child processes and IPC fixtures are shared across workers (#2784); cap at two threads
 pytestmark = pytest.mark.parallel_threads_limit(2)
-
-
-def child_main(queue):
-    device = Device()
-    device.set_current()
-    mr = queue.get()
-    descriptor = queue.get()
-
-    # One descriptor for every thread is enough: the mutex is taken before the
-    # pointer cache is consulted, so a thread that would have been a cache hit
-    # still blocks on the lock while holding the GIL.
-    barrier = threading.Barrier(THREADS)
-
-    def importer():
-        # A current context, so the import succeeds and nothing is reported.
-        Device().set_current()
-        barrier.wait()
-        Buffer.from_ipc_descriptor(mr, descriptor, stream=device.default_stream).close()
-
-    threads = [threading.Thread(target=importer) for _ in range(THREADS)]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
-
-    device.sync()
 
 
 class TestIpcConcurrentImport:
@@ -77,7 +47,7 @@ class TestIpcConcurrentImport:
         stream.sync()
 
         queue = mp.Queue()
-        process = mp.Process(target=child_main, args=(queue,))
+        process = mp.Process(target=ipc_concurrent_import_child, args=(queue,))
         process.start()
         queue.put(mr)
         queue.put(buffer.ipc_descriptor)

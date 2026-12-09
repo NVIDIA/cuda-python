@@ -2,6 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import pytest
+from helpers.child_processes import run_child
+from helpers.primary_context_children import (
+    _concurrent_primary_retains_child,
+    _lookup_default_stream_event,
+    _lookup_foreign_stream_context,
+    _primary_context_across_threads_child,
+    _use_context,
+    _use_event,
+)
 
 import cuda.core
 from cuda.core import Device
@@ -89,3 +98,40 @@ def test_context_dict_key(init_cuda):
 
     ctx_cache = {context: "context_data"}
     assert ctx_cache[context] == "context_data"
+
+
+# ============================================================================
+# Primary-context lifetime across threads (#3533)
+# ============================================================================
+
+# Thread A retains the primary context, then thread B retains it too and exits.
+# Thread A then resolves a Context through the current-context path, and the
+# main thread uses that object once both threads are gone. Each test runs in a
+# fresh child process, so nothing else holds a retain of the primary context:
+# the pytest process does, through fixtures, which would hide the bug.
+#
+# Thread.join() can return before a thread's C++ thread_local destructors run,
+# so the child waits a fixed second after each join.
+#
+# The child functions live in helpers/primary_context_children.py so that
+# multiprocessing.spawn can import them regardless of the working directory
+# (see the module docstring there for the full explanation).
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+@pytest.mark.parametrize(
+    ("lookup", "use"),
+    [
+        pytest.param(_lookup_foreign_stream_context, _use_context, id="foreign-stream-context"),
+        pytest.param(_lookup_default_stream_event, _use_event, id="default-stream-event"),
+    ],
+)
+def test_primary_context_survives_thread_exit(init_cuda, lookup, use):
+    """A Context resolved through the current-context path keeps the primary context alive after other threads exit."""
+    run_child(_primary_context_across_threads_child, init_cuda.device_id, lookup, use)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_concurrent_set_current_keeps_primary_active_after_threads_exit(init_cuda):
+    """After concurrent Device.set_current() calls, a held Context keeps the primary context active."""
+    run_child(_concurrent_primary_retains_child, init_cuda.device_id)

@@ -34,11 +34,13 @@ except ImportError as e:
 pytest_plugins = ["cuda_python_test_helpers._pytest_plugin"]
 # END SYNCED PYTEST PLUGIN BOOTSTRAP
 
+from helpers import sticky_oom
 from helpers.constants import POOL_SIZE
 from helpers.memory import (
+    MEMPOOL_RESOURCE_CLASSES,
     BaselineMemoryResourceReleasedWarning,
     UnreleasedMemoryResourceWarning,
-    skip_if_pinned_memory_unsupported,
+    skip_if_host_numa_pinned_memory_unsupported,
 )
 
 import cuda.core
@@ -47,8 +49,6 @@ from cuda.core import (
     Device,
     DeviceMemoryResource,
     DeviceMemoryResourceOptions,
-    ManagedMemoryResource,
-    ManagedMemoryResourceOptions,
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
     VirtualMemoryResource,
@@ -56,7 +56,11 @@ from cuda.core import (
     _device,
 )
 from cuda.core._memory._buffer import _live_owned_mempool_count, _live_va_reservation_count
+from cuda.core._utils._testing import install_driver_fn_wrappers
 from cuda.core._utils.cuda_utils import handle_return
+
+# Before any test makes a driver call through cuda.core; see cuda.core._utils._testing.
+install_driver_fn_wrappers()
 
 
 def pytest_collection_finish(session):
@@ -83,6 +87,8 @@ def pytest_runtest_makereport(item, call):
     from helpers import oom_diagnostics
 
     oom_diagnostics.record_if_oom(item, call, report)
+    if report.when in ("setup", "call") and sticky_oom.is_oom_failure(report, call):
+        _stop_if_driver_is_stuck_in_oom(item)
     return report
 
 
@@ -90,6 +96,65 @@ def pytest_terminal_summary(terminalreporter):
     from helpers import oom_diagnostics
 
     oom_diagnostics.report_terminal_summary(terminalreporter)
+    if _sticky_oom_nodeid is not None:
+        terminalreporter.write_line("")
+        terminalreporter.write_line(
+            f"Driver stuck in CUDA_ERROR_OUT_OF_MEMORY after {_sticky_oom_nodeid} (NVBugs 7092346, "
+            f"#3472); stopped with exit code {sticky_oom.STICKY_OOM_EXIT_CODE} so CI can resume "
+            "in a fresh process."
+        )
+
+
+# NVBugs 7092346: on Windows a host pinned pool can leave the process stuck in
+# OOM. Stop the run at the first failing test that shows it and exit with a
+# dedicated code; ci/tools/run-tests restarts and skips the finished tests.
+# See helpers/sticky_oom.py.
+_sticky_oom_nodeid = None
+_unfinished_nodeids = set()
+
+
+def _stop_if_driver_is_stuck_in_oom(item):
+    global _sticky_oom_nodeid
+    if _sticky_oom_nodeid is not None or not sticky_oom.is_affected_platform():
+        return
+    if sticky_oom.process_is_stuck_in_oom():
+        _sticky_oom_nodeid = item.nodeid
+        item.session.shouldstop = f"driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346) at {item.nodeid}"
+
+
+def pytest_runtest_logstart(nodeid, location):
+    # pytest-rerunfailures calls logstart and logfinish once per attempt.
+    _unfinished_nodeids.discard(nodeid)
+
+
+def pytest_runtest_logreport(report):
+    # Logged outcomes, not makereport's: pytest-rerunfailures relabels a failed
+    # attempt that it will rerun as "rerun" in between.
+    if report.failed or report.outcome == "rerun":
+        _unfinished_nodeids.add(report.nodeid)
+
+
+def pytest_runtest_logfinish(nodeid, location):
+    # The stuck driver may cause non-OOM failures before detection. Leave all
+    # failures for the fresh process, where deterministic failures recur.
+    # The trigger must also rerun even if an in-process rerun passed.
+    if nodeid != _sticky_oom_nodeid and nodeid not in _unfinished_nodeids:
+        sticky_oom.record_finished(nodeid)
+
+
+def pytest_collection_modifyitems(config, items):
+    finished = sticky_oom.finished_nodeids()
+    if not finished:
+        return
+    kept = [item for item in items if item.nodeid not in finished]
+    config.hook.pytest_deselected(items=[item for item in items if item.nodeid in finished])
+    items[:] = kept
+
+
+def pytest_sessionfinish(session, exitstatus):
+    # Only a stop for this reason: an internal or usage error must not be retried.
+    if _sticky_oom_nodeid is not None and exitstatus in (pytest.ExitCode.TESTS_FAILED, pytest.ExitCode.INTERRUPTED):
+        session.exitstatus = sticky_oom.STICKY_OOM_EXIT_CODE
 
 
 def _wrap_worker_cuda_test(func):
@@ -244,6 +309,7 @@ def init_cuda(request):
     # live_at_setup stays None until the setup snapshot is recorded.
     device.set_current()
     live_at_setup = None
+    primary_error = None
     try:
         # Set option to avoid spin-waiting on synchronization.
         if int(os.environ.get("CUDA_CORE_TEST_BLOCKING_SYNC", 0)) != 0:
@@ -275,6 +341,9 @@ def init_cuda(request):
         # not counted, so no cached-default bookkeeping is needed.
         live_at_setup = _live_resource_counts()
         yield device
+    except BaseException as exc:
+        primary_error = exc
+        raise
     finally:
         # pytest holds fixture values in item.funcargs (a pytest-internal dict)
         # until all teardown has run; we deliberately drop them so already
@@ -298,8 +367,23 @@ def init_cuda(request):
         # With pytest-run-parallel this runs after worker join. This also runs
         # when setup raises, so an escalated leftover warning cannot leave the
         # context current.
-        driver.cuCtxSynchronize()
-        _ = _device_unset_current()
+        # The test wrapper may already have popped the calling thread's
+        # context; synchronize the fixture device's bound context explicitly.
+        # Keep the first failure primary; cleanup still runs for interrupts.
+        try:
+            device.sync()
+        except BaseException as exc:
+            if primary_error is None:
+                primary_error = exc
+                raise
+            primary_error.add_note(f"CUDA fixture synchronization failed: {type(exc).__name__}: {exc}")
+        finally:
+            try:
+                _ = _device_unset_current()
+            except BaseException as exc:
+                if primary_error is None:
+                    raise
+                primary_error.add_note(f"CUDA fixture context pop failed: {type(exc).__name__}: {exc}")
         # After the cleanup, so an escalated warning cannot skip it.
         if live_after is not None and any(now < snap for now, snap in zip(live_after, live_at_setup)):
             released = tuple(s - n for s, n in zip(live_at_setup, live_after))
@@ -388,6 +472,22 @@ def ipc_device(init_cuda):
     device = _require_ipc_mempool_devices((device,))[0]
     with track_child_processes():
         yield device
+
+
+@pytest.fixture
+def ipc_event_device(init_cuda):
+    """Obtains a device that supports IPC events, or skips.
+
+    Unlike ``ipc_device``, this does not require IPC-capable memory pools, so
+    it suits tests that exchange only events. It tracks spawned child processes
+    and kills any survivors at teardown, as ``ipc_device`` does.
+    """
+    from helpers.child_processes import track_child_processes
+
+    if not init_cuda.properties.ipc_event_supported:
+        pytest.skip("Device does not support IPC events")
+    with track_child_processes():
+        yield init_cuda
 
 
 def _require_vmm_ipc_device(device):
@@ -495,7 +595,7 @@ def _make_ipc_memory_resource(kind, device):
         options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
         return DeviceMemoryResource(device, options=options)
     if kind == "pinned":
-        skip_if_pinned_memory_unsupported(device)
+        skip_if_host_numa_pinned_memory_unsupported(device)
         options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
         return PinnedMemoryResource(options=options)
     assert kind == "vmm", kind
@@ -510,13 +610,36 @@ def _close_memory_resource(mr):
         close()
 
 
-@pytest.fixture(
-    params=[
-        pytest.param("device", id="DeviceMR"),
-        pytest.param("pinned", id="PinnedMR"),
-        pytest.param("vmm", id="VirtualMR"),
-    ]
-)
+_DEVICE_MR = pytest.param("device", id="DeviceMR")
+_PINNED_MR = pytest.param("pinned", id="PinnedMR")
+_VIRTUAL_MR = pytest.param("vmm", id="VirtualMR")
+
+
+def _ipc_memory_resource(kind, device):
+    mr = _make_ipc_memory_resource(kind, device)
+    assert mr.is_ipc_enabled
+    yield mr
+    _close_memory_resource(mr)
+    # TODO(seberg): Make sure the `mr` and it's buffers are fully torn down.
+    # May be unnecessary as `mr.close()` is not parallel with other work.
+    device.sync()
+
+
+def _ipc_memory_resource_factory(kind, device):
+    created = []
+
+    def make():
+        mr = _make_ipc_memory_resource(kind, device)
+        created.append(mr)
+        return mr
+
+    yield make
+    for mr in created:
+        _close_memory_resource(mr)
+    device.sync()
+
+
+@pytest.fixture(params=[_DEVICE_MR, _PINNED_MR, _VIRTUAL_MR])
 def ipc_memory_resource(request, ipc_device):
     """Provides an IPC-enabled memory resource: a device pool, a pinned pool, or a VirtualMemoryResource.
 
@@ -524,36 +647,33 @@ def ipc_memory_resource(request, ipc_device):
     top of what :func:`ipc_device` requires; it skips otherwise. Tests that
     use the pool-only half of the IPC protocol (``allocation_handle``,
     ``from_allocation_handle``, the registry, ``uuid``, ``is_mapped`` on the
-    resource) guard or skip for it.
+    resource) use :func:`ipc_pool_memory_resource` instead.
     """
-    mr = _make_ipc_memory_resource(request.param, ipc_device)
-    assert mr.is_ipc_enabled
-    yield mr
-    _close_memory_resource(mr)
-    # TODO(seberg): Make sure the `mr` and it's buffers are fully torn down.
-    # May be unnecessary as `mr.close()` is not parallel with other work.
-    ipc_device.sync()
+    yield from _ipc_memory_resource(request.param, ipc_device)
 
 
-@pytest.fixture(
-    params=[
-        pytest.param("device", id="DeviceMR"),
-        pytest.param("vmm", id="VirtualMR"),
-    ]
-)
+@pytest.fixture(params=[_DEVICE_MR, _PINNED_MR])
+def ipc_pool_memory_resource(request, ipc_device):
+    """Provides an IPC-enabled memory pool: a device pool or a pinned pool."""
+    yield from _ipc_memory_resource(request.param, ipc_device)
+
+
+@pytest.fixture
+def ipc_pinned_memory_resource(ipc_device):
+    """Provides an IPC-enabled pinned memory pool, or skips."""
+    yield from _ipc_memory_resource("pinned", ipc_device)
+
+
+@pytest.fixture(params=[_DEVICE_MR, _VIRTUAL_MR])
 def ipc_memory_resource_factory(request, ipc_device):
     """Provides a callable that creates fresh IPC-enabled resources of one kind; all are closed at teardown."""
-    created = []
+    yield from _ipc_memory_resource_factory(request.param, ipc_device)
 
-    def make():
-        mr = _make_ipc_memory_resource(request.param, ipc_device)
-        created.append(mr)
-        return mr
 
-    yield make
-    for mr in created:
-        _close_memory_resource(mr)
-    ipc_device.sync()
+@pytest.fixture(params=[_DEVICE_MR])
+def ipc_pool_memory_resource_factory(request, ipc_device):
+    """Like :func:`ipc_memory_resource_factory`, for tests that use the pool-only half of the IPC protocol."""
+    yield from _ipc_memory_resource_factory(request.param, ipc_device)
 
 
 @pytest.fixture
@@ -611,13 +731,7 @@ def ipc_mempool_device_x2(mempool_device_x2):
         yield devices
 
 
-@pytest.fixture(
-    params=[
-        pytest.param((DeviceMemoryResource, DeviceMemoryResourceOptions), id="DeviceMR"),
-        pytest.param((PinnedMemoryResource, PinnedMemoryResourceOptions), id="PinnedMR"),
-        pytest.param((ManagedMemoryResource, ManagedMemoryResourceOptions), id="ManagedMR"),
-    ]
-)
+@pytest.fixture(params=[pytest.param((mr, mr_ops), id=name) for name, mr, mr_ops in MEMPOOL_RESOURCE_CLASSES])
 def memory_resource_factory(request, init_cuda):
     """Parametrized fixture providing memory resource types.
 

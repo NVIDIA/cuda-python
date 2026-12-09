@@ -71,9 +71,17 @@ def assert_device_operations_use_bound_context(device):
         # Live check: query the driver directly, rather than comparing cached
         # metadata, to confirm the stream was actually created in the bound
         # context rather than whatever was ambient.
-        driver_stream_ctx = handle_return(driver.cuStreamGetCtx(stream.handle))
+        if bound_context.is_green:
+            # The legacy query rejects green streams on CUDA 12.9. In v2,
+            # pCtx is the primary context; pGreenCtx identifies the green context.
+            _, driver_green_ctx = handle_return(driver.cuStreamGetCtx_v2(stream.handle))
+            assert int(driver_green_ctx) != 0, "The stream must be associated with a green context."
+            driver_stream_ctx = handle_return(driver.cuCtxFromGreenCtx(driver_green_ctx))
+        else:
+            # Keep the legacy query for regular contexts on older drivers.
+            driver_stream_ctx = handle_return(driver.cuStreamGetCtx(stream.handle))
         assert int(driver_stream_ctx) == int(bound_context.handle), (
-            "cuStreamGetCtx reports a context other than the one the stream was created in."
+            "The driver reports a context other than the one the stream was created in."
         )
 
         event = device.create_event()
@@ -117,16 +125,23 @@ def assert_device_operations_use_bound_context(device):
 
 @contextmanager
 def no_current_context():
-    """Temporarily remove the calling thread's sole current CUDA context."""
+    """Temporarily remove the calling thread's sole current CUDA context.
+
+    On exit, any context made current inside the block is popped, so the
+    original context is restored as the only stacked context.
+    """
     if current_context_handle() == 0:
         raise RuntimeError("no_current_context requires a current CUDA context")
 
     previous = handle_return(driver.cuCtxPopCurrent())
+    if current_context_handle() != 0:
+        handle_return(driver.cuCtxPushCurrent(previous))
+        raise RuntimeError("no_current_context requires exactly one stacked CUDA context")
     try:
-        if current_context_handle() != 0:
-            raise RuntimeError("no_current_context requires exactly one stacked CUDA context")
         yield
     finally:
+        while current_context_handle() != 0:
+            handle_return(driver.cuCtxPopCurrent())
         handle_return(driver.cuCtxPushCurrent(previous))
 
 

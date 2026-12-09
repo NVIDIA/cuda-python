@@ -2,47 +2,68 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# This code was automatically generated across versions from 12.0.1 to 13.4.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=92a06aa55bccfabc1d5bb1216489bb147dfb71d6e628480128fee207b8f3794f
+# This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6f4a88034a52575e440423a5ef64748e0870bfd61dabe66199c25893bf9d0767
 
 
 # <<<< PREAMBLE CONTENT >>>>
 
 cimport cpython as _cyb_cpython
+from cuda.bindings._internal.utils cimport (
+    get_nested_resource_ptr as _cyb_get_nested_resource_ptr,
+    nested_resource as _cyb_nested_resource,
+)
 from libc.stdint cimport intptr_t
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
-cdef intptr_t _cyb_get_buffer_pointer(buf, Py_ssize_t size, readonly=True) except?-1:
-    cdef intptr_t ptr
-    cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
-    if not readonly:
-        flags |= _cyb_cpython.PyBUF_WRITABLE
-    cdef int status = -1
-    cdef _cyb_cpython.Py_buffer view
-    if buf is None:
-        ptr = 0
-    elif isinstance(buf, int):
-        ptr = <intptr_t>buf
-    else:
+cdef class _cyb_BufferGuard:
+    cdef _cyb_cpython.Py_buffer _view
+    cdef bint _held
+    cdef void* ptr
+    cdef Py_ssize_t nbytes
+
+    def __cinit__(self, buf, size_t size, bint check_size, bint readonly, bint wrap_errors):
+        cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
+        self._held = False
+        self.ptr = NULL
+        self.nbytes = 0
+        if buf is None:
+            return
+        if isinstance(buf, int):
+            self.ptr = <void*><intptr_t>buf
+            return
+        if not readonly:
+            flags |= _cyb_cpython.PyBUF_WRITABLE
         try:
-            status = _cyb_cpython.PyObject_GetBuffer(buf, &view, flags)
-            if size != -1:
-                assert view.len == size
-            assert view.ndim == 1
+            _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
+            self._held = True
+            if check_size and <size_t>self._view.len != size:
+                raise ValueError("buffer size does not match the expected size")
         except Exception as e:
-            adj = "writable " if not readonly else ""
+            adj = ""
+            if not readonly:
+                adj = "writable "
+            if wrap_errors:
+                size_msg = ""
+                if check_size:
+                    size_msg = f", of size {size}"
+                raise ValueError(
+                    "buf must be None, a Python int representing the pointer "
+                    f"address to a valid buffer, or a contiguous {adj}"
+                    f"buffer (a ctypes object, NumPy array, bytes, ...){size_msg}"
+                ) from e
+            if not isinstance(e, BufferError):
+                raise
             raise ValueError(
-                "buf must be None, a Python int representing the pointer "
-                f"address to a valid buffer, or a 1D contiguous {adj}"
-                f"buffer, of size {size}"
+                f"buf must be a contiguous {adj}buffer (a ctypes object, NumPy array, bytes, ...)"
             ) from e
-        else:
-            ptr = <intptr_t>view.buf
-        finally:
-            if status == 0:
-                _cyb_cpython.PyBuffer_Release(&view)
-    return ptr
+        self.ptr = self._view.buf
+        self.nbytes = self._view.len
+
+    def __dealloc__(self):
+        if self._held:
+            _cyb_cpython.PyBuffer_Release(&self._view)
 
 
 # <<<< END OF PREAMBLE CONTENT >>>>
@@ -211,7 +232,8 @@ cpdef add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
     .. seealso:: `nvvmAddModuleToProgram`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, size, readonly=True)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, size, True, True, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     if not isinstance(name, str):
         raise TypeError("name must be a Python str")
     cdef bytes _temp_name_ = (<str>name).encode()
@@ -243,7 +265,8 @@ cpdef lazy_add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
     .. seealso:: `nvvmLazyAddModuleToProgram`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, size, readonly=True)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, size, True, True, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     if not isinstance(name, str):
         raise TypeError("name must be a Python str")
     cdef bytes _temp_name_ = (<str>name).encode()
@@ -300,13 +323,13 @@ cpdef compile_program(intptr_t prog, int num_options, options):
     - -prec-sqrt=.
     - 0 (use a faster approximation for single-precision floating-point square
       root).
-    - 1 (default, use IEEE round-to-nearest mode for single-precision floating-
-      point square root).
+    - 1 (default, use IEEE round-to-nearest mode for single-precision
+      floating-point square root).
     - -prec-div=.
     - 0 (use a faster approximation for single-precision floating-point division
       and reciprocals).
-    - 1 (default, use IEEE round-to-nearest mode for single-precision floating-
-      point division and reciprocals).
+    - 1 (default, use IEEE round-to-nearest mode for single-precision
+      floating-point division and reciprocals).
     - -fma=.
     - 0 (disable FMA contraction).
     - 1 (default, enable FMA contraction).
@@ -320,6 +343,9 @@ cpdef compile_program(intptr_t prog, int num_options, options):
       architectures (compute capability compute_100 or greater). Using this option
       implies that the operations in incoming ``prog`` are compliant with targeted
       PTX version. If not set, highest available PTX version is used.
+    - -nvvm-latest Use the most recent LLVM-based NVVM release. Previews this newer
+      NVVM on all GPU architectures. No-op for Blackwell and later where it is
+      already the default.
 
     Args:
         prog (intptr_t): NVVM program.
@@ -333,8 +359,8 @@ cpdef compile_program(intptr_t prog, int num_options, options):
 
     .. seealso:: `nvvmCompileProgram`
     """
-    cdef nested_resource[ char ] _options_
-    get_nested_resource_ptr[char](_options_, options, <char*>NULL)
+    cdef _cyb_nested_resource[ char ] _options_
+    _cyb_get_nested_resource_ptr[char](_options_, options, <char*>NULL)
     with nogil:
         __status__ = nvvmCompileProgram(<Program>prog, num_options, <const char**>(_options_.ptrs.data()))
     check_status(__status__)
@@ -358,8 +384,8 @@ cpdef verify_program(intptr_t prog, int num_options, options):
 
     .. seealso:: `nvvmVerifyProgram`
     """
-    cdef nested_resource[ char ] _options_
-    get_nested_resource_ptr[char](_options_, options, <char*>NULL)
+    cdef _cyb_nested_resource[ char ] _options_
+    _cyb_get_nested_resource_ptr[char](_options_, options, <char*>NULL)
     with nogil:
         __status__ = nvvmVerifyProgram(<Program>prog, num_options, <const char**>(_options_.ptrs.data()))
     check_status(__status__)
@@ -395,7 +421,8 @@ cpdef get_compiled_result(intptr_t prog, buffer):
 
     .. seealso:: `nvvmGetCompiledResult`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, -1, readonly=False)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, 0, False, False, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     with nogil:
         __status__ = nvvmGetCompiledResult(<Program>prog, <char*>_buffer_)
     check_status(__status__)
@@ -435,7 +462,8 @@ cpdef get_program_log(intptr_t prog, buffer):
 
     .. seealso:: `nvvmGetProgramLog`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, -1, readonly=False)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, 0, False, False, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     with nogil:
         __status__ = nvvmGetProgramLog(<Program>prog, <char*>_buffer_)
     check_status(__status__)
@@ -450,7 +478,7 @@ cpdef int llvm_version(arch) except? 0:
         arch (str): Architecture string.
 
     Returns:
-        int: IR version number.
+        int: LLVM IR version number.
 
     .. seealso:: `nvvmLLVMVersion`
     """

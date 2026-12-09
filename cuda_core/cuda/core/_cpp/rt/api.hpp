@@ -35,7 +35,9 @@ GreenCtxHandle create_green_ctx_handle(
 // Create a non-owning green context handle.
 GreenCtxHandle create_green_ctx_handle_ref(CUgreenCtx ctx);
 
-// Get handle to the primary context for a device (with thread-local caching)
+// Get handle to the primary context for a device. The context is retained on
+// first use and cached process-wide: every thread gets the same owning handle,
+// which holds its retain until process exit.
 // Returns empty handle on error (caller must check)
 ContextHandle get_primary_context(int device_id);
 
@@ -184,7 +186,10 @@ MemoryPoolHandle get_device_mempool(int device_id);
 
 // Create an owning memory pool handle from an IPC import.
 // The file descriptor is NOT owned by this handle (caller manages FD separately).
-// When the last reference is released, cuMemPoolDestroy is called automatically.
+// Repeat imports of one pool share one handle, because access settings belong to
+// the pool rather than to an import (#3510). When the last reference is released,
+// access is revoked and cuMemPoolDestroy is called once for every import. An
+// import that races that release waits until it is done.
 // Returns empty handle on error (caller must check).
 MemoryPoolHandle create_mempool_handle_ipc(int fd, CUmemAllocationHandleType handle_type);
 
@@ -229,7 +234,9 @@ DevicePtrHandle deviceptr_create_mapped_graphics(
 
 // Import a device pointer from IPC via cuMemPoolImportPointer.
 // When the last reference is released, cuMemFreeAsync is called on the stored stream.
-// Note: Does not yet implement reference counting for nvbug 5570902.
+// Repeat imports of one descriptor share one handle, because the driver's first
+// free of an imported pointer unmaps every import of it (nvbug 5570902). An
+// import that races the release of the last handle waits until the free is done.
 // On error, returns empty handle and sets thread-local error (use get_last_error()).
 DevicePtrHandle deviceptr_import_ipc(
     const MemoryPoolHandle &h_pool, const void *export_data, const StreamHandle &h_stream

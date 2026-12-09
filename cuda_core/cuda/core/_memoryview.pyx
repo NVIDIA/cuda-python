@@ -47,6 +47,7 @@ cdef object _tensor_bridge = None
 # Cache: type(obj) -> True/False for the torch tensor check.
 # Once a type is seen, we never re-check.
 cdef dict _torch_type_cache = {}
+cdef object _torch_tensor_type = None
 # Tri-state: None = not checked, True/False = result of version check
 cdef object _torch_version_ok = None
 
@@ -82,14 +83,41 @@ cdef inline bint _torch_version_check():
     return <bint>_torch_version_ok
 
 
+cdef object _get_torch_tensor_type():
+    global _torch_tensor_type
+    cdef object tensor_type
+    with cython.critical_section(_torch_type_cache):
+        tensor_type = _torch_tensor_type
+    if tensor_type is None:
+        torch = sys.modules.get("torch")
+        tensor_type = getattr(torch, "Tensor", None)
+        if tensor_type is None:
+            # Torch may be imported after an earlier protocol-only call.
+            return None
+        # The critical section only protects the check-and-set of the
+        # cached global; the Python-level lookups above run outside it.
+        with cython.critical_section(_torch_type_cache):
+            if _torch_tensor_type is None:
+                _torch_tensor_type = tensor_type
+            else:
+                tensor_type = _torch_tensor_type
+    if not _torch_version_check():
+        return None
+    return tensor_type
+
+
 cdef inline bint _is_torch_tensor(object obj):
     cdef type tp = type(obj)
     cdef object cached = _torch_type_cache.get(tp)
     if cached is not None:
         return <bint>cached
     cdef str mod = tp.__module__ or ""
-    cdef bint result = mod.startswith("torch") and hasattr(obj, "data_ptr") \
-        and _torch_version_check()
+    cdef object tensor_type
+    cdef bint result = mod.startswith("torch") and hasattr(obj, "data_ptr")
+    if result:
+        tensor_type = _get_torch_tensor_type()
+        # The bridge requires a real Tensor, not just Tensor-like attributes.
+        result = tensor_type is not None and issubclass(tp, tensor_type)
     _torch_type_cache[tp] = result  # setdefault not needed for bools
     return result
 
@@ -565,7 +593,6 @@ cdef class StridedMemoryView:
                 self._layout = layout
         return self._layout
 
-    @cython.critical_section
     cdef inline object get_buffer(self):
         """
         Returns Buffer instance with the underlying data.
@@ -574,7 +601,9 @@ cdef class StridedMemoryView:
         Otherwise, it will create a new instance with owner set to the exporting object.
         """
         cdef object buffer
-        if self._buffer is None:
+        with cython.critical_section(self):
+            buffer = self._buffer
+        if buffer is None:
             if isinstance(self.exporting_obj, Buffer):
                 buffer = self.exporting_obj
             elif self.dl_tensor != NULL:
@@ -584,15 +613,18 @@ cdef class StridedMemoryView:
                 return Buffer.from_handle(self.ptr, 0, owner=self)
             else:
                 buffer = Buffer.from_handle(self.ptr, 0, owner=self.exporting_obj)
-            if self._buffer is None:
-                self._buffer = buffer
-        return self._buffer
+            with cython.critical_section(self):
+                if self._buffer is None:
+                    self._buffer = buffer
+                else:
+                    buffer = self._buffer
+        return buffer
 
-    @cython.critical_section
     cdef inline object get_dtype(self):
         cdef object dtype
-        if self._dtype is None:
-            dtype = None
+        with cython.critical_section(self):
+            dtype = self._dtype
+        if dtype is None:
             if self.dl_tensor != NULL:
                 dtype = dtype_dlpack_to_numpy(&self.dl_tensor.dtype)
             elif isinstance(self.metadata, int):
@@ -601,9 +633,12 @@ cdef class StridedMemoryView:
                     self.metadata)
             elif self.metadata is not None:
                 dtype = _typestr2dtype(self.metadata["typestr"])
-            if self._dtype is None:
-                self._dtype = dtype
-        return self._dtype
+            with cython.critical_section(self):
+                if self._dtype is None:
+                    self._dtype = dtype
+                else:
+                    dtype = self._dtype
+        return dtype
 
 
 cdef void _smv_pycapsule_deleter(object capsule) noexcept:
@@ -695,6 +730,10 @@ cdef inline int _smv_dtype_numpy_to_dlpack(object dtype_obj, DLDataType* out_dty
         if bits not in (64, 128):
             raise BufferError(f"Unsupported complex dtype: {np_dtype}")
         code = <uint8_t>kDLComplex
+    elif np_dtype.type is bfloat16:
+        # ml_dtypes bfloat16 has kind "V", so the kind chain cannot reach it;
+        # the byte-order check above has already run for it.
+        code = <uint8_t>kDLBfloat
     else:
         raise BufferError(f"Unsupported dtype for DLPack export: {np_dtype}")
 

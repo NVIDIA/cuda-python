@@ -25,7 +25,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # /// script
-# dependencies = ["numpy>=2.3.2", "cuda-python>=13.0.0", "cuda-core>=1.0.0"]
+# dependencies = ["numpy>=2.3.2", "cuda-core[cu13]>=1.0.0"]
 # ///
 
 import argparse
@@ -151,6 +151,18 @@ def run(num_elements=1024 * 1024 * 16):
     dev1 = devices[gpuid[1]]
 
     print(f"\nUsing GPU{gpuid[0]} ({dev0.name}) and GPU{gpuid[1]} ({dev1.name})")
+
+    # The buffers below are allocated from the device and host memory pools, so
+    # that peer access can be granted with cuMemPoolSetAccess. Configurations
+    # without memory pools (for example devices in TCC mode) cannot run this
+    # sample, so waive instead of failing while allocating.
+    for device, label in ((dev0, f"GPU{gpuid[0]}"), (dev1, f"GPU{gpuid[1]}")):
+        if not device.properties.memory_pools_supported:
+            print(f"\nDeviceMemoryResource requires CUDA memory pools, which are not supported on {label}. Waiving.")
+            return EXIT_WAIVED
+        if not device.properties.host_memory_pools_supported:
+            print(f"\nPinnedMemoryResource requires host memory pools, which are not supported on {label}. Waiving.")
+            return EXIT_WAIVED
 
     # Allocate buffers with P2P access
     buf_size = num_elements * np.dtype(np.float32).itemsize

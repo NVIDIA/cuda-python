@@ -12,6 +12,7 @@ import warnings
 from typing import TYPE_CHECKING
 
 from cuda.pathfinder._dynamic_libs.load_dl_common import LoadedDL
+from cuda.pathfinder._utils.found_via import FOUND_VIA_SYSTEM_SEARCH, FOUND_VIA_WAS_ALREADY_LOADED_FROM_ELSEWHERE
 
 if TYPE_CHECKING:
     from cuda.pathfinder._dynamic_libs.lib_descriptor import LibDescriptor
@@ -129,18 +130,21 @@ def check_if_already_loaded_from_elsewhere(desc: LibDescriptor) -> LoadedDL | No
                 # Match load_with_abs_path(): lazy component DLLs need the directory
                 # of the module that is actually loaded, regardless of how it arrived.
                 add_dll_directory(abs_path)
-            return LoadedDL(abs_path, True, ctypes_handle_to_unsigned_int(handle), "was-already-loaded-from-elsewhere")
+            return LoadedDL(
+                abs_path, True, ctypes_handle_to_unsigned_int(handle), FOUND_VIA_WAS_ALREADY_LOADED_FROM_ELSEWHERE
+            )
     return None
 
 
 def load_with_system_search(desc: LibDescriptor) -> LoadedDL | None:
     """Try to load a DLL using the native Windows process DLL search path.
 
-    This calls ``LoadLibraryExW(dll_name, NULL, 0)`` directly. Under Python
-    3.8+, CPython configures the process with
-    ``SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS)``, so this
-    search does **not** include the system ``PATH``. Directories added via
-    ``AddDllDirectory()`` still participate.
+    This calls ``LoadLibraryExW(dll_name, NULL, 0)`` directly. For an ordinary
+    unpackaged process, native DLL search includes ``PATH`` unless a different
+    process DLL search policy has been configured. The restricted defaults
+    used by Python's own loading mechanisms do not override this native call.
+    Directories added via ``AddDllDirectory()`` participate only if the process
+    defaults include ``LOAD_LIBRARY_SEARCH_USER_DIRS``.
 
     Args:
         desc: Descriptor for the library to load
@@ -152,12 +156,12 @@ def load_with_system_search(desc: LibDescriptor) -> LoadedDL | None:
         handle = kernel32.LoadLibraryExW(dll_name, None, 0)
         if handle:
             abs_path = abs_path_for_dynamic_library(desc.name, handle)
-            return LoadedDL(abs_path, False, ctypes_handle_to_unsigned_int(handle), "system-search")
+            return LoadedDL(abs_path, False, ctypes_handle_to_unsigned_int(handle), FOUND_VIA_SYSTEM_SEARCH)
 
     return None
 
 
-def load_with_abs_path(desc: LibDescriptor, found_path: str, found_via: str | None = None) -> LoadedDL:
+def load_with_abs_path(desc: LibDescriptor, found_path: str, found_via: str) -> LoadedDL:
     """Load a dynamic library from the given path.
 
     Args:

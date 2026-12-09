@@ -74,10 +74,14 @@ class PinnedMemoryResource(_MemPool):
     :class:`LegacyPinnedMemoryResource`.
 
     The driver makes a host memory pool accessible only from the host by
-    default, so the resource grants the device that is current when it is
-    created read and write access to the pool. Kernels on other devices cannot
-    access its buffers. Without options, the grant applies to the driver's
-    current pool, which the whole process shares.
+    default, so the resource grants read and write access to the pool to every
+    device that supports this kind of host memory pool (host NUMA memory pools
+    if the pool is placed on a NUMA node), as ``cudaMallocHost`` does. Access
+    is per process, so a resource imported with :meth:`from_allocation_handle`,
+    including by unpickling, makes the same grant in the importing process.
+    Without options, the grant applies to the driver's current pool, which the
+    whole process shares. Construction without options does not affect a CUDA
+    graph capture in progress on any thread.
 
     To create an IPC-Enabled memory resource (MR) that is capable of sharing
     allocations between processes, specify ``ipc_enabled=True`` in the initializer
@@ -141,11 +145,13 @@ class PinnedMemoryResource(_MemPool):
             If the memory resource already has a different UUID.
         """
     @classmethod
-    def from_allocation_handle(cls, alloc_handle: int | IPCAllocationHandle) -> PinnedMemoryResource:
+    def from_allocation_handle(cls, alloc_handle: int | IPCAllocationHandle, numa_id: int | None=None) -> PinnedMemoryResource:
         """Create a host-pinned memory resource from an allocation handle.
 
         Construct a new `PinnedMemoryResource` instance that imports a memory
-        pool from a shareable handle. The memory pool is marked as owned.
+        pool from a shareable handle. The memory pool is marked as owned. Every
+        device in this process that supports pools at the pool's host location
+        is granted read and write access to the imported pool.
 
         Parameters
         ----------
@@ -153,10 +159,36 @@ class PinnedMemoryResource(_MemPool):
             The shareable handle of the host-pinned memory resource to import. If an
             integer is supplied, it must represent a valid platform-specific
             handle. It is the caller's responsibility to close that handle.
+        numa_id : int | None, optional
+            The host NUMA node the exporting process placed the pool on, that
+            is, the exporting resource's :attr:`numa_id`. Node IDs are the same
+            in every process on the host. The pool's node is read from the
+            driver when possible (a CUDA 13 build of ``cuda.core`` and a 13.2
+            or later driver); otherwise this value is the imported resource's
+            :attr:`numa_id`. Unpickling a resource passes the exporter's node
+            automatically if it was known. If the handle's resource is already
+            registered in this process with an unknown node, this value becomes
+            its node. If the node comes from neither the driver nor this
+            argument, the import succeeds but :attr:`numa_id` raises
+            ``RuntimeError``. Must be >= 0 if given.
 
         Returns
         -------
             A new host-pinned memory resource instance with the imported handle.
+
+        Raises
+        ------
+        TypeError
+            If the handle refers to a device memory pool, which must be
+            imported with :meth:`DeviceMemoryResource.from_allocation_handle`.
+            The pool's kind is checked with a CUDA 13 build of ``cuda.core``
+            and a 13.2 or later driver. Otherwise it is checked only when the
+            handle's memory resource is already registered in this process.
+            Also raised if ``numa_id`` is not an integer.
+        ValueError
+            If ``numa_id`` is negative or too large for a C ``int``, or
+            differs from the node of the pool, as reported by the driver or by
+            the resource already registered in this process for the handle.
         """
     @property
     def allocation_handle(self) -> IPCAllocationHandle:
@@ -170,10 +202,23 @@ class PinnedMemoryResource(_MemPool):
         """Return -1. Pinned memory is host memory and is not associated with a specific device."""
     @property
     def numa_id(self) -> int:
-        """The host NUMA node ID used for pool placement, or -1 for OS-managed placement."""
+        """The host NUMA node ID used for pool placement, or -1 for OS-managed placement.
+
+        For a resource imported with :meth:`from_allocation_handle`, the node
+        comes from the driver if the pool's location can be queried (a CUDA 13
+        build of ``cuda.core`` and a 13.2 or later driver), otherwise from the
+        ``numa_id`` argument of :meth:`from_allocation_handle`, which unpickling
+        passes automatically if the exporter's node was known.
+
+        Raises
+        ------
+        RuntimeError
+            If the resource was imported and none of these sources gave the
+            pool's node.
+        """
     @property
     def is_device_accessible(self) -> bool:
-        """Return True. The device that is current when the resource is created can read and write its buffers."""
+        """Return True. Every device that supports this kind of host memory pool can read and write its buffers."""
     @property
     def is_host_accessible(self) -> bool:
         """Return True. This memory resource provides host-accessible buffers."""

@@ -8,9 +8,10 @@ cannot be raised are reported as CUDAWarning; a failure to restore the caller's
 context is raised (or reported) with an explanation rather than swallowed or
 turned into a process abort; and a secondary failure that occurs while an
 exception is being raised is attached to that exception as a note. Restoration
-failures are injected with the handle layer's test hook, which leaves the target
-context current exactly as a real ``cuCtxSetCurrent`` failure would, so every
-test here restores the context stack itself.
+failures are injected through a test wrapper around the C++ layer's
+``cuCtxSetCurrent`` (see ``cuda.core._utils._testing``), which leaves the target
+context current exactly as a real failure would, so every test here restores the
+context stack itself.
 """
 
 import ctypes
@@ -19,7 +20,7 @@ from contextlib import contextmanager
 
 import pytest
 from helpers.constants import POOL_SIZE
-from helpers.contexts import assert_no_cuda_warning, current_context_handle
+from helpers.contexts import assert_no_cuda_warning, current_context_handle, no_current_context
 
 import cuda.core
 from cuda.core import (
@@ -29,11 +30,8 @@ from cuda.core import (
     LegacyPinnedMemoryResource,
 )
 from cuda.core._memory._synchronous_memory_resource import _SynchronousMemoryResource
-from cuda.core._rt import (
-    _attach_rollback_failure_for_testing,
-    _set_context_restore_fault_for_testing,
-)
 from cuda.core._stream import default_stream
+from cuda.core._utils._testing import attach_rollback_failure_for_testing, set_context_restore_fault
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda.core.graph import GraphDefinition
@@ -57,18 +55,15 @@ def error_text(exc):
 def no_context_with_restore_fault(status=INVALID_CONTEXT):
     """Pop the current context and make the next restoration fail with ``status``.
 
-    On exit, drop whatever the failed restoration left current, clear an unused
-    fault, and push the popped context back.
+    On exit, clear an unused fault; ``no_current_context`` then drops whatever
+    the failed restoration left current and pushes the popped context back.
     """
-    previous = handle_return(driver.cuCtxPopCurrent())
-    assert current_context_handle() == 0
-    _set_context_restore_fault_for_testing(status)
-    try:
-        yield
-    finally:
-        _set_context_restore_fault_for_testing(0)
-        handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
-        handle_return(driver.cuCtxPushCurrent(previous))
+    with no_current_context():
+        set_context_restore_fault(status)
+        try:
+            yield
+        finally:
+            set_context_restore_fault(0)
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -140,14 +135,14 @@ def test_failed_call_raises_its_own_error_with_the_restore_failure_attached(init
 @thread_unsafe_context_fault
 @pytest.mark.agent_authored(model="claude-fable-5-1")
 def test_unused_restore_fault_does_not_fire_without_a_context_switch(init_cuda):
-    """The hook only affects restorations; a call in the current context never restores."""
+    """The fault only affects restorations; a call in the current context never restores."""
     dev = init_cuda
-    _set_context_restore_fault_for_testing(INVALID_CONTEXT)
+    set_context_restore_fault(INVALID_CONTEXT)
     try:
         stream = dev.create_stream()
         stream.close()
     finally:
-        _set_context_restore_fault_for_testing(0)
+        set_context_restore_fault(0)
 
 
 @thread_unsafe_context_fault
@@ -179,20 +174,14 @@ def test_independent_cleanup_failures_are_reported_separately(mempool_device):
     mr = DeviceMemoryResource(dev, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
     buffers = [mr.allocate(256, stream=default_stream()) for _ in range(2)]
     handles = [int(buf.handle) for buf in buffers]
-    previous = handle_return(driver.cuCtxPopCurrent())
-    try:
-        with warnings.catch_warnings(record=True) as records:
-            warnings.simplefilter("default", CUDAWarning)
-            for buf in buffers:
-                _set_context_restore_fault_for_testing(INVALID_CONTEXT)
-                buf.close()
-                # The failed restoration left the device's context current; clear it
-                # so the next release also has to switch and fail the same way.
-                handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
-    finally:
-        _set_context_restore_fault_for_testing(0)
-        handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
-        handle_return(driver.cuCtxPushCurrent(previous))
+    with no_context_with_restore_fault(), warnings.catch_warnings(record=True) as records:
+        warnings.simplefilter("default", CUDAWarning)
+        for buf in buffers:
+            set_context_restore_fault(INVALID_CONTEXT)
+            buf.close()
+            # The failed restoration left the device's context current; clear it
+            # so the next release also has to switch and fail the same way.
+            handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
     messages = [str(record.message) for record in records if issubclass(record.category, CUDAWarning)]
     assert len(messages) == 2, messages
     assert all(f"{handle:#x}" in message for handle, message in zip(handles, messages)), messages
@@ -239,15 +228,9 @@ def test_set_current_with_context_works_without_a_current_context(init_cuda):
     """set_current(ctx) binds in one driver call; no previous context means None."""
     dev = init_cuda
     ctx = dev.context
-    previous = handle_return(driver.cuCtxPopCurrent())
-    try:
-        assert current_context_handle() == 0
+    with no_current_context():
         assert dev.set_current(ctx) is None
         assert current_context_handle() == int(ctx.handle)
-    finally:
-        # Leave exactly one context on the stack, as the fixture expects.
-        handle_return(driver.cuCtxSetCurrent(driver.CUcontext(0)))
-        handle_return(driver.cuCtxPushCurrent(previous))
 
 
 @thread_unsafe_context_fault
@@ -268,13 +251,13 @@ def test_memset_update_keeps_new_owners_alive_when_context_cannot_be_restored(de
     # Updating from another device's context switches to the node's context and
     # must switch back; make that restoration fail.
     other_dev.set_current()
-    _set_context_restore_fault_for_testing(INVALID_CONTEXT)
+    set_context_restore_fault(INVALID_CONTEXT)
     try:
         with pytest.raises(CUDAError) as excinfo:
             node.update(dst=replacement, value=0x22)
         assert "could not be restored" in error_text(excinfo.value)
     finally:
-        _set_context_restore_fault_for_testing(0)
+        set_context_restore_fault(0)
         node_dev.set_current()
 
     def as_bytes(buffer):
@@ -304,9 +287,9 @@ def test_rollback_failure_is_attached_to_the_propagating_exception():
             raise RuntimeError("primary failure")
         except RuntimeError:
             with assert_no_cuda_warning():
-                _attach_rollback_failure_for_testing(INVALID_VALUE)
+                attach_rollback_failure_for_testing(INVALID_VALUE)
             with assert_no_cuda_warning():
-                _attach_rollback_failure_for_testing(DEINITIALIZED)
+                attach_rollback_failure_for_testing(DEINITIALIZED)
             raise
     exc = excinfo.value
     assert str(exc) == "primary failure"
@@ -314,4 +297,4 @@ def test_rollback_failure_is_attached_to_the_propagating_exception():
     assert "cuTestOperation failed while testing: CUDA_ERROR_INVALID_VALUE" in exc.__notes__[0]
     # With no exception being handled there is nothing to attach to.
     with pytest.warns(CUDAWarning, match="cuTestOperation failed while testing"):
-        _attach_rollback_failure_for_testing(INVALID_VALUE)
+        attach_rollback_failure_for_testing(INVALID_VALUE)
