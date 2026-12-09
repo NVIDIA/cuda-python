@@ -35,12 +35,16 @@ class Matches(str):
     def __eq__(self, other):
         return isinstance(other, str) and self._regex.fullmatch(other) is not None
 
+    def __ne__(self, other):
+        return not self == other
+
     __hash__ = str.__hash__
 
 
 # Some drivers misspell "corresponding" in this message ("correspsonding"), so match only the prefix and suffix.
 R1025 = Matches(r"One or more of block dimensions of \(1025,1,1\) exceeds .* maximum value of \(1024,1024,64\)")
-RET = "Returning 1 (CUDA_ERROR_INVALID_VALUE) from cuLaunchKernelEx"
+# Some drivers log the per-thread-default-stream variant of the entry point ("cuLaunchKernelEx_ptsz").
+RET = Matches(r"Returning 1 \(CUDA_ERROR_INVALID_VALUE\) from cuLaunchKernelEx(_ptsz)?")
 M0 = "Requested 0 byte allocation"
 MRET = "Returning 1 (CUDA_ERROR_INVALID_VALUE) from cuMemAlloc_v2"
 BAD = LaunchConfig(grid=1, block=1025)
