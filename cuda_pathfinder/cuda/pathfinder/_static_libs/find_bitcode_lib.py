@@ -29,7 +29,7 @@ class _BitcodeLibInfo(TypedDict):
     filename: str
     rel_path: str
     site_packages_dirs: tuple[str, ...]
-    available_on_windows: bool
+    available_on: tuple[str, ...]  # Platform.os values
 
 
 _SUPPORTED_BITCODE_LIBS_INFO: dict[str, _BitcodeLibInfo] = {
@@ -40,29 +40,25 @@ _SUPPORTED_BITCODE_LIBS_INFO: dict[str, _BitcodeLibInfo] = {
             "nvidia/cu13/nvvm/libdevice",
             "nvidia/cuda_nvcc/nvvm/libdevice",
         ),
-        "available_on_windows": True,
+        "available_on": ("linux", "windows"),
     },
     "nccl_device": {
         "filename": "libnccl_device.bc",
         "rel_path": "lib",
         "site_packages_dirs": ("nvidia/nccl/lib",),
-        "available_on_windows": False,
+        "available_on": ("linux",),
     },
     "nvshmem_device": {
         "filename": "libnvshmem_device.bc",
         "rel_path": "lib",
         "site_packages_dirs": ("nvidia/nvshmem/lib",),
-        "available_on_windows": False,
+        "available_on": ("linux",),
     },
 }
 
 # Public API: just the supported library names
 SUPPORTED_BITCODE_LIBS: tuple[str, ...] = tuple(
-    sorted(
-        name
-        for name, info in _SUPPORTED_BITCODE_LIBS_INFO.items()
-        if not current_platform().is_windows or info["available_on_windows"]
-    )
+    sorted(name for name, info in _SUPPORTED_BITCODE_LIBS_INFO.items() if current_platform().os in info["available_on"])
 )
 
 
