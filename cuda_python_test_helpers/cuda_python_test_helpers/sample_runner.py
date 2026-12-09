@@ -511,7 +511,13 @@ def run_sample(plan: RunPlan) -> RunResult:
     sample = plan.sample
     name = plan.sample_key or sample.parent.name
 
-    if forbidden := forbidden_imports(sample):
+    try:
+        forbidden = forbidden_imports(sample)
+    except (SyntaxError, UnicodeDecodeError) as exc:
+        reason = f"cannot inspect imports: {exc}"
+        _safe_print(f"  [ERROR] {name}: {reason}")
+        return RunResult(sample, "ERROR", -1, reason, plan.sample_key)
+    if forbidden:
         reason = f"imports {_FORBIDDEN_SAMPLE_IMPORT}, which users cannot install: {', '.join(forbidden)}"
         _safe_print(f"  [FAIL ] {name}: {reason}")
         return RunResult(sample, "FAIL", -1, reason, plan.sample_key)

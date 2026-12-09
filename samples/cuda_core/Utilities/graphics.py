@@ -74,8 +74,8 @@ def use_headless_gl_if_no_display(cuda_device_ordinal):
     CI runner, for example) it cannot create a GL context. When EGL is
     available, this sets ``pyglet.options["headless"]`` and selects the EGL
     device behind *cuda_device_ordinal*; pyglet's windows then render to an
-    offscreen surface. Without EGL it changes nothing, and opening a window
-    fails as before.
+    offscreen surface. Without EGL, or when libEGL fails to load, it changes
+    nothing, and opening a window fails as before.
 
     Must be called before importing ``pyglet.gl`` or ``pyglet.window``.
     Returns True if headless mode was enabled.
@@ -84,6 +84,15 @@ def use_headless_gl_if_no_display(cuda_device_ordinal):
         return False
 
     import pyglet
+
+    # libEGL can be present but fail to load (a missing native dependency, for
+    # example); pyglet then raises ImportError. Stay out of headless mode so
+    # that opening the window fails and the sample waives, as without EGL.
+    try:
+        import pyglet.libs.egl.egl
+    except ImportError as exc:
+        print(f"Could not load EGL ({exc}); not switching to headless GL.", file=sys.stderr)
+        return False
 
     pyglet.options["headless"] = True
     egl_device = _select_egl_device_for_cuda(cuda_device_ordinal)
