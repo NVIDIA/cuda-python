@@ -8,7 +8,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from cuda.bindings cimport cydriver
 from cuda.core._device_resources cimport DeviceResources, SMResource, WorkqueueResource
 from cuda.core._device_resources import SMResource, WorkqueueResource
 from cuda.core._rt cimport (
@@ -127,19 +126,18 @@ cdef class Context:
     cpdef close(self):
         """Release this context wrapper's underlying CUDA handles.
 
-        Raises if the context is current on the calling thread. A context that
-        is current on another thread stays alive until that thread switches
-        away from it.
+        The context may be current on any thread, including the calling one. A
+        context that :meth:`Device.set_current` made current stays alive until
+        that thread switches away from it. Streams and events created in the
+        context also keep it alive.
+
+        .. warning::
+            A context made current by other means, such as
+            ``cuCtxSetCurrent`` or another library, is not kept alive. Make it
+            non-current on every thread before its last reference is
+            released, or later calls on those threads fail with
+            ``CUDA_ERROR_CONTEXT_IS_DESTROYED``.
         """
-        cdef cydriver.CUcontext current_ctx
-        if self._h_context and as_cu(self._h_context) != NULL:
-            with nogil:
-                HANDLE_RETURN(cydriver.cuCtxGetCurrent(&current_ctx))
-            if current_ctx == as_cu(self._h_context):
-                raise RuntimeError(
-                    "Cannot close a CUDA context while it is current. "
-                    "Restore a previous context before closing this context."
-                )
         self._h_context.reset()
 
     def __eq__(self, other: object) -> bool:
