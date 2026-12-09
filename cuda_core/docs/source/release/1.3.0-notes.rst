@@ -264,7 +264,7 @@ Fixes and enhancements
   touches other contexts on device 1 (such as a green context). When
   :meth:`Device.set_current` is called with an explicit context and a previous
   context exists, the returned :class:`Context` now has the correct device ID.
-  Calling without an explicit context returns ``None``. Passing a context
+  Calling without an explicit context still returns ``None``. Passing a context
   created on a different device than the receiver now delegates to that
   device's own :meth:`~Device.set_current` instead of raising, so a returned
   context can be restored through any :class:`Device` object.

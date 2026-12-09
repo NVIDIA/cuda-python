@@ -330,9 +330,9 @@ operate directly on CuPy or PyTorch arrays.
 **Current device/context.** ``Device()`` selects the device from the calling
 thread's current CUDA context without changing that context.
 ``dev.set_current()`` then makes the selected device's primary context
-current. If CuPy or PyTorch has already made that primary context current,
-``cuda.core`` shares it. A different context on the same device is replaced,
-not adopted.
+current. CuPy or PyTorch can share that primary context with ``cuda.core``
+regardless of which library made it current first. If a different context is
+already current, even on the same device, ``dev.set_current()`` replaces it.
 
 **Passing array data to a kernel.** Both CuPy and PyTorch expose their device
 pointer, which you pass to :func:`launch` like any other buffer pointer. We reuse
