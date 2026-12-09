@@ -357,7 +357,7 @@ cdef inline _PMR_init(PinnedMemoryResource self, options):
                 raise RuntimeError(
                     "Cannot determine host NUMA ID for IPC-enabled pinned "
                     "memory pool. The system may not support NUMA, or no "
-                    "CUDA context is active. Set numa_id explicitly or "
+                    "CUDA context is current. Set numa_id explicitly or "
                     "call Device.set_current() first.")
 
     if numa_id >= 0:

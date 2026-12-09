@@ -1275,8 +1275,8 @@ class Device:
         If `ctx` was created on a different device than this receiver, the call
         is delegated to that device's own :meth:`set_current`. This keeps the
         owning device's bookkeeping consistent and lets a context this method
-        handed out for a foreign device be pushed back through any ``Device``
-        object, matching the CUDA context stack's own thread-wide semantics.
+        handed out for a foreign device be made current again through any
+        ``Device`` object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters
         ----------

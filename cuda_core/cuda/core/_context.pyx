@@ -100,7 +100,7 @@ cdef class Context:
         return DeviceResources._init_from_ctx(self._h_context, self._device_id)
 
     def create_stream(self, options: StreamOptions | None = None) -> Stream:
-        """Create a new stream bound to this green context.
+        """Create a new stream in this green context.
 
         This method is only available on green contexts. For primary
         contexts, use :meth:`Device.create_stream` instead.

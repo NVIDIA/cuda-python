@@ -217,7 +217,7 @@ create_legacy_stream_for_context(const ContextHandle &h_context)
 // A DeallocationStream is a StreamHandle used for ordering frees. It differs
 // from an ordinary StreamHandle only for default-stream tokens, for which it
 // stores the (de)allocation context. Ordinarily, the LEGACY and PER_THREAD
-// default streams resolve to whichever context is active at the time they are
+// default streams resolve to whichever context is current at the time they are
 // used, but for storing deallocation recipes we need to pin the context. With
 // the PER_THREAD token, it is not possible to restore the original stream when
 // deallocation runs on a different thread. Therefore, in that case the
