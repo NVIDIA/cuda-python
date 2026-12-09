@@ -10,15 +10,14 @@ only the projections that the package itself reads.
 from __future__ import annotations
 
 from cuda.pathfinder._dynamic_libs.descriptor_catalog import DESCRIPTOR_CATALOG, DescriptorSpec
+from cuda.pathfinder._dynamic_libs.search_platform import search_context
 from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, Platform, current_platform
 
 _CTK_DESCRIPTORS = tuple(desc for desc in DESCRIPTOR_CATALOG if desc.packaged_with == "ctk")
 
 
 def _is_available(desc: DescriptorSpec, platform: Platform) -> bool:
-    if platform.windows_arch is None:
-        return bool(desc.linux_sonames)
-    return platform.windows_arch in desc.supported_windows_arch
+    return search_context(desc, platform).is_available
 
 
 def available_libnames(platform: Platform) -> frozenset[str]:

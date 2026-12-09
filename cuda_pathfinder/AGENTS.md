@@ -65,12 +65,11 @@ Windows.
   does not read `sys.platform`. Public functions pass
   `current_platform()`. Tests of search rules pass `LINUX`, `WINDOWS_X64` or
   `WINDOWS_ARM64` instead of patching a flag. A rule that differs between
-  platforms is a field on `Platform`, not an `if` in the search. A few `if`s
-  remain where a catalog entry is resolved for a platform, because the
-  library catalog names its Windows values in separate fields:
-  `search_context` and `_find_lib_file` in `search_platform.py`,
-  `_is_available`, and `dynamic_lib_subprocess.py`. Do not add more. The
-  header catalog already holds its rules per OS (`HeaderDescriptorSpec.on`). Code that calls the
+  platforms is a field on `Platform`, not an `if` in the search. One `if`
+  remains: `search_context` in `search_platform.py` picks the Linux or the
+  Windows fields of a library catalog entry. Everything else reads the
+  resolved `SearchContext`. Do not add more. The header catalog holds its
+  rules per OS (`HeaderDescriptorSpec.on`). Code that calls the
   operating system (the `load_dl_*` loaders, `windows_nsight.py`) follows the
   running machine. So does `system_install_dir_patterns` for headers: it
   reads the machine's multiarch setting and expands environment variables.

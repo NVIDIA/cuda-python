@@ -57,6 +57,10 @@ class SearchContext:
     desc: LibDescriptor
     #: ``None`` on Linux; ``"x64"`` or ``"arm64"`` on Windows.
     windows_arch: str | None
+    #: Whether the library ships for the target platform.
+    is_available: bool
+    #: File names of the library on the target platform, most preferred first.
+    lib_filenames: tuple[str, ...]
     #: Wording that names the library in error messages.
     lib_searched_for: str
     site_packages_rel_dirs: tuple[str, ...]
@@ -89,6 +93,8 @@ def linux_search_context(desc: LibDescriptor) -> SearchContext:
     return SearchContext(
         desc=desc,
         windows_arch=None,
+        is_available=bool(desc.linux_sonames),
+        lib_filenames=desc.linux_sonames,
         lib_searched_for=" or ".join(desc.linux_sonames),
         site_packages_rel_dirs=desc.site_packages_linux,
         conda_anchor_parts=LINUX.conda_root_parts,
@@ -105,6 +111,8 @@ def windows_search_context(desc: LibDescriptor, target_arch: str) -> SearchConte
     return SearchContext(
         desc=desc,
         windows_arch=target_arch,
+        is_available=arch_is_supported,
+        lib_filenames=desc.windows_dlls,
         lib_searched_for=f"known {desc.name} DLL",
         site_packages_rel_dirs=desc.site_packages_windows.for_arch(target_arch),
         conda_anchor_parts=WINDOWS_PLATFORM_BY_ARCH[target_arch].conda_root_parts,
@@ -142,36 +150,15 @@ def _no_such_file_in_sub_dirs(sub_dirs: Sequence[str], file_description: str) ->
     return NotFound((f"No such file: {file_description}",), attachments)
 
 
-def _find_descriptor_so_under_dir(dirpath: str, desc: LibDescriptor) -> str | None:
-    for soname in desc.linux_sonames:
-        path = os.path.join(dirpath, soname)
-        if os.path.isfile(path):
-            return path
-    return None
-
-
-def _find_descriptor_dll_under_dir(
-    dirpath: str,
-    desc: LibDescriptor,
-    target_arch: str | None = None,
-) -> str | None:
-    def candidate_is_usable(path: str) -> bool:
-        if not os.path.isfile(path):
-            return False
-        return target_arch is None or windows_pe_matches_arch(path, target_arch)
-
-    for dll_basename in desc.windows_dlls:
-        path = os.path.join(dirpath, dll_basename)
-        if candidate_is_usable(path):
-            return path
-    return None
-
-
 def _find_lib_file(ctx: SearchContext, dirpath: str) -> str | None:
     """Return the first library file under *dirpath* that the target platform accepts."""
-    if ctx.windows_arch is None:
-        return _find_descriptor_so_under_dir(dirpath, ctx.desc)
-    return _find_descriptor_dll_under_dir(dirpath, ctx.desc, ctx.pe_arch_to_check)
+    for filename in ctx.lib_filenames:
+        path = os.path.join(dirpath, filename)
+        if os.path.isfile(path) and (
+            ctx.pe_arch_to_check is None or windows_pe_matches_arch(path, ctx.pe_arch_to_check)
+        ):
+            return path
+    return None
 
 
 def find_lib_in_site_packages(ctx: SearchContext) -> FindResult | NotFound:

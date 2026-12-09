@@ -17,7 +17,7 @@ from cuda.pathfinder._dynamic_libs.descriptor_catalog import WindowsSearchDirs
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS, LibDescriptor
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._dynamic_libs.search_platform import (
-    _find_descriptor_dll_under_dir,
+    _find_lib_file,
     linux_search_context,
     windows_search_context,
 )
@@ -364,7 +364,7 @@ class TestFindInSitePackages:
         preferred_dll.touch()
         fallback_dll.touch()
 
-        result = _find_descriptor_dll_under_dir(str(tmp_path), LIB_DESCRIPTORS["cupti"])
+        result = _find_lib_file(_ctx(LIB_DESCRIPTORS["cupti"], windows_arch="x64"), str(tmp_path))
 
         assert result == str(preferred_dll)
 
@@ -382,7 +382,7 @@ class TestFindInSitePackages:
     def test_windows_matching_rejects_sibling_library(self, tmp_path, libname, sibling_dll):
         (tmp_path / sibling_dll).touch()
 
-        result = _find_descriptor_dll_under_dir(str(tmp_path), LIB_DESCRIPTORS[libname])
+        result = _find_lib_file(_ctx(LIB_DESCRIPTORS[libname], windows_arch="x64"), str(tmp_path))
 
         assert result is None
 
