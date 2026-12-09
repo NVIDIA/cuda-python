@@ -20,7 +20,6 @@ from cuda.core._utils.cuda_utils import CUDAError
 from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import child_timeout_sec
 from helpers.constants import CHILD_THREADS
-from helpers.logging import TimestampedLogger
 from helpers.memory import buffer_access_flags, drain_on_exit
 from helpers.misc import run_in_threads
 
@@ -86,8 +85,8 @@ def ipc_import_race_child(queue):
     device.sync()
 
 
-def ipc_duplicate_import_child(log_enabled, queue):
-    log = TimestampedLogger(prefix=" child: ", enabled=log_enabled)
+def ipc_duplicate_import_child(log, queue):
+    log.prefix = " child: "
     log("ready")
     device = Device()
     device.set_current()

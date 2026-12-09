@@ -49,7 +49,7 @@ class TestIpcDuplicateImport:
         # Start the child process.
         log("starting child")
         queue = mp.Queue()
-        process = mp.Process(target=ipc_duplicate_import_child, args=(ENABLE_LOGGING, queue))
+        process = mp.Process(target=ipc_duplicate_import_child, args=(log, queue))
         process.start()
 
         # Send the memory resource and buffer descriptor twice.
