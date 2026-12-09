@@ -7,7 +7,7 @@
 requires = [
     "setuptools>=80",
     "setuptools-scm[simple]>=8,!=10.1",
-    "Cython>=3.2.5,<3.3",
+    "Cython>=3.3.1,<3.4",
     "cuda-pathfinder>=1.5",
     "clang-tidy==22.1.8; sys_platform != 'win32' or platform_machine != 'ARM64'",
 ]
@@ -60,7 +60,7 @@ dependencies = [
 # include them, so that pip and uv see the floor whichever extra a dependent
 # requests. build_hooks.py, the import-time check, the docs and CI read each
 # floor through the cu<major> extra (see cuda/core/_bindings_floor.py and the
-# "Bumping the cuda-bindings floor" checklist in AGENTS.md).
+# "Bumping the cuda-bindings floor" checklist in docs/agents/bindings-floor.md).
 [project.optional-dependencies]
 minimal-sysctk12 = ["cuda-bindings>=12.9.8,<13"]
 minimal-sysctk13 = ["cuda-bindings>=13.5.0,<14"]
@@ -72,12 +72,12 @@ cu13 = ["cuda-core[minimal-sysctk13]", "cuda-bindings[all]", "cuda-toolkit==13.*
 build = [
     "setuptools>=80",
     "setuptools-scm[simple]>=8,!=10.1",
-    "Cython>=3.2.5,<3.3",
+    "Cython>=3.3.1,<3.4",
     "clang-tidy==22.1.8; sys_platform != 'win32' or platform_machine != 'ARM64'",
 ]
 test = [
     "cuda-pathfinder>=1.5",
-    "cython>=3.2.5,<3.3",
+    "cython>=3.3.1,<3.4",
     "setuptools>=80",
     "pytest==9.1.0",
     "pytest-benchmark==5.2.3",

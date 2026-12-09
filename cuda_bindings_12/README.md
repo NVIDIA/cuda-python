@@ -40,7 +40,7 @@ Free-threaded Python also needs the `test-ft` dependency group.
 Versions follow reachable `v12.*` tags through standard `setuptools-scm`.
 Source builds need the matching tag and the history connecting it to the
 checkout. See the repository's
-[version lifecycle](../AGENTS.md#git-derived-version-lifecycle).
+[version lifecycle](../.agents/docs/version-lifecycle.md).
 
 
 ## Testing
