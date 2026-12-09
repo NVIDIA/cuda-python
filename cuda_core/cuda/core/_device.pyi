@@ -475,7 +475,8 @@ class Device:
     allocated such as streams and buffers. Context-dependent resources
     created through this device, such as streams and events, are created in
     the device's bound context (see :attr:`context`), not in whichever
-    context is current on the calling thread.
+    context is current on the calling thread. The exception is
+    :meth:`allocate`, which delegates to :attr:`memory_resource`.
 
     Newly returned :obj:`~_device.Device` objects are thread-local singletons
     for a specified device.
@@ -582,8 +583,11 @@ class Device:
         primary context, or the ``ctx`` passed to it, such as a green context.
         Device methods that create resources or synchronize use the bound
         context even when a different context is current, and do not change
-        which context is current. Changes to the current context made other
-        than through :meth:`set_current` do not change the bound context.
+        which context is current. The exception is :meth:`allocate`, which
+        delegates to :attr:`memory_resource`; the memory resource and the
+        stream passed to it determine where memory is allocated. Changes to
+        the current context made other than through :meth:`set_current` do
+        not change the bound context.
 
         Note
         ----
