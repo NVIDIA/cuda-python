@@ -19,31 +19,37 @@ release procedure and the [tag lifecycle](version-lifecycle.md) for tag handling
    selected bindings root and Toolkit pin in `ci/versions.yml`, the scope
    against the previous release on that line, and the required versioned
    notes for both packages. Confirm that the candidate CI evidence covers the
-   intended source and that the landed tree matches the tested candidate.
+   intended source. After landing, compare its tree with the tested candidate
+   using `git diff --exit-code "$tested_candidate" "$landed_source"`. If the
+   trees differ, verify CI for the landed tree before approving the tag.
 2. After tagging, resolve `vX.Y.Z` to its commit and confirm it matches the
    approved source. Find successful CI for that exact tag and check that it
    built and tested the intended Toolkit and wheel matrix. Separately record
    the release workflow ref and SHA. The dispatch supplies the workflow, and
    the tag supplies the source, release notes, and release CI artifacts.
 3. For each release run, verify the component, mode, tag, attempt, and selected
-   artifact CI run in Actions and its job logs. Check artifact preparation
-   and the docs build. For `cuda-python`, also check the default and `[all]`
-   dependency jobs across the configured matrix. Check the conditions in the
-   selected workflow before interpreting skipped jobs.
-4. Run the tagged `cuda-bindings` dry run and validate its docs preview before
-   the approved full release. Verify the bindings deployment and that the
-   matching bindings wheel is available on production PyPI. Then run the
-   tagged `cuda-python` dry run, validate its preview, and proceed with its
-   full release after approval.
+   artifact CI run in Actions and its job logs. Check that **Prepare and
+   validate release artifacts** selected the intended wheel set and staged
+   the source archive and checksum. For `cuda-python`, check the default and
+   `[all]` dependency jobs for all supported Python versions from the tag's
+   registry on the configured OS matrix. Confirm the resolved versions in
+   the logs and that `pip check` passed.
+4. For each tagged dry run, check the docs build and **Check rendered release
+   notes** step. In the metapackage run's Summary, review the **GitHub release
+   body preview** for both packages' release notes, versioned docs, package
+   index links, and install commands. Apply the release notes exemption for
+   `.postN` releases as described in the release guide. Save the preview for
+   comparison with the draft.
 
 ## Validate a dry-run docs branch
 
 1. Find the destination in the **Deploy docs** job of the requested run
    attempt. With `dry-run-docs-branch=gh-pages-dry-run`, it is
    `gh-pages-dry-run-<run-id>-<attempt>`. Confirm that the docs build and
-   preview deploy succeeded and the upload jobs for GitHub Release, TestPyPI,
-   and PyPI were skipped. A blank prefix means the run built a docs artifact
-   without deploying a preview branch.
+   preview deploy succeeded. Verify that the GitHub asset upload, both index
+   uploads and smoke checks, and the shared draft update were skipped. A blank
+   prefix means the run built a docs artifact without deploying a preview
+   branch. Use a new dry-run dispatch with the prefix if you need the branch.
 2. Resolve that branch to its commit and inspect the files at that SHA. If the
    deploy log reports a commit, confirm that it matches. The public Pages
    site serves production `gh-pages`. Read preview HTML from the branch or
@@ -94,25 +100,62 @@ release procedure and the [tag lifecycle](version-lifecycle.md) for tag handling
 ## Verify the full release and public docs
 
 - Check that the full run used the approved tag and workflow revision.
-  Confirm that the docs deploy, GitHub asset upload, and TestPyPI and PyPI
-  publication succeeded. Inspect any index smoke jobs supplied by the
-  selected workflow. Confirm the published versions from the package indexes.
+  In the current workflow, require **Check full release completion** to
+  succeed for each component.
+  Verify **Deploy docs**, **Upload GitHub release artifacts**, both index
+  publication jobs, and the **TestPyPI Smoke Check** and **PyPI Smoke Check**.
+  For `cuda-python`, also verify **Populate the CUDA Python GitHub release
+  draft**. For a compatible historical workflow, check that revision's
+  required jobs. Investigate an unexpected skip even if the run is green.
+- Compare the prepared wheel filenames and SHA-256 digests with the
+  exact-version entries in TestPyPI, PyPI, and the shared draft. The smoke
+  jobs verify installation of a compatible wheel. The digest comparison
+  verifies the full wheel set. Before rehearsing the metapackage, confirm the
+  bindings release passed these checks and its versioned docs are live.
 - Repeat the landing page, release index, notes, and key navigation checks on
   the **live versioned URLs**. Start with the versioned directory from the
   release deploy job. Follow redirects, inspect the final URL and page
   content, and check that they belong to the intended version. If the
   deployment succeeded but Pages still serves old content, record the
   check as pending and recheck once the site has caught up.
-- Verify the shared bindings release index and the live `nv-versions.json`
-  selectors at both component roots when their separate update from
-  `main` deploys. The new version can be absent from the selectors during
-  the component release. Follow both links once the entries appear.
-- Before publishing the shared GitHub draft, verify the tag, release body,
-  versioned links, wheels, source archive, and checksum. Verify the archive
-  against its `.sha256sum` sidecar and compare wheel filenames and SHA-256
-  digests with the release artifacts and indexes. After publication, check
-  the public release. Track conda-forge and post-release QA in the
+- Before publishing the shared GitHub draft, compare its body with the
+  approved preview and review any intentional edits. The workflow populates
+  the body when both title and body match its placeholder. Verify the draft
+  tag, both wheel sets, and the SHA-256 of the downloaded source archive
+  against its `.sha256sum` sidecar. Then verify the public GitHub Release
+  after the release owner publishes it.
+- After the shared documentation update from `main` deploys, check the
+  release indexes affected by the notes update and both live
+  `nv-versions.json` selectors. Follow both entries to the verified versioned
+  docs. Track conda-forge and post-release QA in the
   [release checklist](../../.github/ISSUE_TEMPLATE/release_checklist.yml).
+
+## Recover a partial release
+
+1. Find the first failed or unexpectedly skipped job and inspect which
+   side effects completed. Check the GitHub draft and assets, versioned
+   Pages, and the exact component version on TestPyPI and PyPI. Compare
+   any published wheel filenames and SHA-256 digests with the prepared
+   artifact. Record the state before choosing a retry. If production already
+   has the complete matching wheel set, coordinate completion of the
+   outstanding steps with the release owner.
+2. For a transient job failure, use **Re-run failed jobs** on the same run
+   if the workflow and inputs are still correct, required artifacts are
+   available, and the failed jobs can be replayed safely. For example,
+   verify that a failed production publication left no wheels for that
+   version before retrying its upload. Keep the normal publication checks
+   and attestations enabled. Review the new attempt and any successful jobs
+   carried forward. If only the docs deploy failed, **Re-run all jobs**
+   recreates its build payload. Assess publication side effects before
+   replaying a full release.
+3. For corrected workflow code or changed inputs, dispatch a new run. Use
+   the same immutable tag and pass the verified tag CI ID as `run-id` to
+   select the same artifacts. If the complete wheel set is already on
+   TestPyPI, `reuse-testpypi=true` allows reusing it after the workflow checks
+   the filename and SHA-256 match. If production has partially published
+   files or any digest differs, hold and coordinate recovery with the
+   release owner. Verify the required jobs and actual outputs again before
+   proceeding.
 
 ## Report the result
 
