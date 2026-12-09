@@ -40,6 +40,7 @@ from helpers.memory import (
     MEMPOOL_RESOURCE_CLASSES,
     BaselineMemoryResourceReleasedWarning,
     UnreleasedMemoryResourceWarning,
+    make_pinned_allocator,
     skip_if_host_numa_pinned_memory_unsupported,
 )
 
@@ -49,6 +50,7 @@ from cuda.core import (
     Device,
     DeviceMemoryResource,
     DeviceMemoryResourceOptions,
+    LegacyPinnedMemoryResource,
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
     VirtualMemoryResource,
@@ -685,6 +687,15 @@ def mempool_device(init_cuda):
         pytest.skip("Device does not support mempool operations")
 
     return device
+
+
+@pytest.fixture(
+    params=(LegacyPinnedMemoryResource, PinnedMemoryResource),
+    ids=lambda resource_type: resource_type.__name__,
+)
+def pinned_alloc(request, init_cuda):
+    """Allocate host-ready buffers from either pinned memory resource."""
+    return make_pinned_allocator(request.param)
 
 
 def _mempool_device_impl(num):
