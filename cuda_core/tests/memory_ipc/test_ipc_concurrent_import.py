@@ -20,7 +20,7 @@ import multiprocessing as mp
 
 import pytest
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
-from helpers.ipc_children import ipc_concurrent_import_child
+from helpers.ipc_pool_children import ipc_concurrent_import_child
 
 NBYTES = 64
 

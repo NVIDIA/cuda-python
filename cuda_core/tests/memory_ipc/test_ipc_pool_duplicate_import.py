@@ -19,7 +19,7 @@ import sys
 import helpers
 import pytest
 from helpers.child_processes import run_child
-from helpers.ipc_pool_duplicate_children import (
+from helpers.ipc_pool_ownership_children import (
     child_close_both_imports_with_outstanding_buffer,
     child_close_one_import,
     child_concurrent_uuid_imports,

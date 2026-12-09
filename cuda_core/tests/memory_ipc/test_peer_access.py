@@ -7,9 +7,9 @@ import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
+from helpers.ipc_buffer_children import buffer_peer_access_child, peer_access_not_preserved_child
 
 from cuda.core import Device, DeviceMemoryResource, DeviceMemoryResourceOptions
-from cuda.core._utils.cuda_utils import CUDAError
 
 NBYTES = 64
 
@@ -36,7 +36,7 @@ class TestPeerAccessNotPreservedOnImport:
         assert mr.peer_accessible_by == {dev0}
 
         # Spawn child process
-        process = mp.Process(target=self.child_main, args=(mr,))
+        process = mp.Process(target=peer_access_not_preserved_child, args=(mr,))
         process.start()
         process.join(timeout=CHILD_TIMEOUT_SEC)
         survivors = kill_subprocesses(process)
@@ -45,17 +45,6 @@ class TestPeerAccessNotPreservedOnImport:
 
         # Verify parent's MR still has peer access set (independent state)
         assert mr.peer_accessible_by == {dev0}
-        mr.close()
-
-    def child_main(self, mr):
-        Device(1).set_current()
-        assert mr.is_mapped is True
-        assert mr.device_id == 1
-        assert mr.peer_accessible_by == set()
-        mr.peer_accessible_by = [0]
-        assert mr.peer_accessible_by == {Device(0)}
-        mr.peer_accessible_by = []
-        assert mr.peer_accessible_by == set()
         mr.close()
 
 
@@ -87,7 +76,7 @@ class TestBufferPeerAccessAfterImport:
         stream.sync()
 
         # Spawn child process
-        process = mp.Process(target=self.child_main, args=(mr, buffer))
+        process = mp.Process(target=buffer_peer_access_child, args=(mr, buffer))
         process.start()
         process.join(timeout=CHILD_TIMEOUT_SEC)
         survivors = kill_subprocesses(process)
@@ -102,47 +91,3 @@ class TestBufferPeerAccessAfterImport:
         dev1.sync()
         assert Device().device_id == dev0.device_id
         mr.close()
-
-    def child_main(self, mr, buffer):
-        dev1 = Device(1)
-        try:
-            # Verify MR and buffer are mapped
-            dev1.set_current()
-            assert mr.is_mapped is True
-            assert buffer.is_mapped is True
-            assert mr.device_id == 1
-            assert buffer.device_id == 1
-
-            # Test 1: Buffer accessible from resident device (dev1) - should always work
-            stream1 = dev1.default_stream
-            PatternGen(dev1, NBYTES, stream=stream1).verify_buffer(buffer, seed=False)
-
-            # Test 2: Buffer NOT accessible from dev0 initially (peer access not preserved)
-            dev0 = Device(0)
-            dev0.set_current()
-            stream0 = dev0.default_stream
-            with pytest.raises(CUDAError, match="CUDA_ERROR_INVALID_VALUE"):
-                PatternGen(dev0, NBYTES, stream=stream0).verify_buffer(buffer, seed=False)
-
-            # Test 3: Set peer access and verify buffer becomes accessible
-            dev1.set_current()
-            mr.peer_accessible_by = [0]
-            assert mr.peer_accessible_by == {dev0}
-            dev0.set_current()
-            PatternGen(dev0, NBYTES, stream=stream0).verify_buffer(buffer, seed=False)
-
-            # Test 4: Revoke peer access and verify buffer becomes inaccessible
-            dev1.set_current()
-            mr.peer_accessible_by = []
-            assert mr.peer_accessible_by == set()
-            dev0.set_current()
-            with pytest.raises(CUDAError, match="CUDA_ERROR_INVALID_VALUE"):
-                PatternGen(dev0, NBYTES, stream=stream0).verify_buffer(buffer, seed=False)
-        finally:
-            # Also when a check failed: unpickling bound the buffer's free to
-            # dev1, so close and drain it there before the exporter frees it.
-            dev1.set_current()
-            buffer.close()
-            # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
-            dev1.sync()
-            mr.close()

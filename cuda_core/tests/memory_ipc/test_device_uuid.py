@@ -18,7 +18,7 @@ import pytest
 from helpers.buffers import fill_device_bytes
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
-from helpers.ipc_children import NBYTES, PATTERN, device_uuid_child_main
+from helpers.ipc_buffer_children import NBYTES, PATTERN, device_uuid_child_main
 from helpers.memory import buffer_access_flags
 
 from cuda.core import (

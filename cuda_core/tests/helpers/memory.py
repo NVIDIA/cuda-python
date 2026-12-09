@@ -15,6 +15,8 @@ from cuda.core import (
     ManagedMemoryResourceOptions,
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
+    VirtualMemoryResource,
+    VirtualMemoryResourceOptions,
 )
 from cuda.core._memory._buffer import _live_owned_mempool_count
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
@@ -150,6 +152,11 @@ def pool_access_flags(mr, device):
     return handle_return(driver.cuMemPoolGetAccess(driver.CUmemoryPool(int(mr.handle)), location))
 
 
+def pool_access_by_device(mr):
+    """Map each device ID to the ``CUmemAccess_flags`` it has on the memory pool of ``mr`` in this process."""
+    return {device.device_id: pool_access_flags(mr, device) for device in Device.get_all_devices()}
+
+
 def buffer_access_flags(buf, device_id):
     """The access a device has to ``buf``: 0 for none, 3 for read-write."""
     location = driver.CUmemLocation()
@@ -215,3 +222,30 @@ def create_managed_memory_resource_or_skip(*args, xfail_device=None, **kwargs):
 
 def create_pinned_memory_resource_or_xfail(*args, xfail_device=None, **kwargs):
     return PinnedMemoryResource(*args, **kwargs)
+
+
+def share_token(mr):
+    """What a child needs to rebuild ``mr``: a pool's class and allocation handle, or the VMM resource itself."""
+    return (type(mr), mr.allocation_handle) if is_pool_resource(mr) else mr
+
+
+def import_token(device, token):
+    """Rebuild a memory resource in a child from :func:`share_token`'s result."""
+    if isinstance(token, VirtualMemoryResource):
+        return token
+    cls, alloc_handle = token
+    return import_pool_resource(cls, device, alloc_handle)
+
+
+def vmm_resource(device, **options):
+    options.setdefault("handle_type", "posix_fd")
+    return VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(**options))
+
+
+def is_mapped(ptr):
+    """Whether the driver still has a mapping at ``ptr``."""
+    status, handle = driver.cuMemRetainAllocationHandle(ptr)
+    if status == driver.CUresult.CUDA_SUCCESS:
+        handle_return(driver.cuMemRelease(handle))
+        return True
+    return False
