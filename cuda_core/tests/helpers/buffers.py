@@ -20,9 +20,11 @@ __all__ = [
     "StubMemoryResource",
     "compare_buffer_to_constant",
     "compare_equal_buffers",
+    "fill_device_bytes",
     "make_instrumented_memory_resource",
     "make_scratch_buffer",
     "prefix_view",
+    "read_device_bytes",
     "thread_unsafe_on_windows",
 ]
 
@@ -34,6 +36,21 @@ def thread_unsafe_on_windows(func):
     if IS_WINDOWS or IS_WSL:
         return pytest.mark.thread_unsafe(reason="windows host-access unsafe while GPU is working")(func)
     return func
+
+
+def fill_device_bytes(buf, value, *, offset=0, size=None):
+    """Write byte ``value`` to ``size`` bytes of ``buf`` at ``offset`` and wait for the write."""
+    size = buf.size - offset if size is None else size
+    handle_return(driver.cuMemsetD8(int(buf.handle) + offset, value, size))
+    handle_return(driver.cuCtxSynchronize())
+
+
+def read_device_bytes(buf, *, offset=0, size=None):
+    """Copy ``size`` bytes of ``buf`` at ``offset`` to the host."""
+    size = buf.size - offset if size is None else size
+    host = (ctypes.c_ubyte * size)()
+    handle_return(driver.cuMemcpyDtoH(ctypes.addressof(host), int(buf.handle) + offset, size))
+    return bytes(host)
 
 
 class StubMemoryResource(MemoryResource):

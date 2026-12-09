@@ -14,7 +14,8 @@ from unittest.mock import Mock
 
 import pytest
 from helpers.buffers import PatternGen, compare_equal_buffers, make_scratch_buffer, thread_unsafe_on_windows
-from helpers.latch import LatchKernel
+from helpers.contexts import current_context_handle, no_current_context
+from helpers.latch import LatchKernel, hold_stream
 from helpers.logging import TimestampedLogger
 from helpers.memory import create_managed_memory_resource_or_skip
 from helpers.misc import run_in_threads
@@ -32,9 +33,7 @@ from helpers.oom_diagnostics import (
 from helpers.oom_diagnostics import _round_up as oom_round_up  # white-box test of the alignment guard
 from helpers.oom_diagnostics import artifact_path as oom_artifact_path
 
-from cuda.bindings import driver
 from cuda.core import Device
-from cuda.core._utils.cuda_utils import handle_return
 from cuda_python_test_helpers import under_compute_sanitizer
 
 ENABLE_LOGGING = False  # Set True for test debugging and development
@@ -48,26 +47,24 @@ def test_latchkernel(init_cuda):
     log = TimestampedLogger(enabled=ENABLE_LOGGING)
     log("begin")
     device = init_cuda
-    stream = device.create_stream()
     target = make_scratch_buffer(device, 0, NBYTES)
     zeros = make_scratch_buffer(device, 0, NBYTES)
     ones = make_scratch_buffer(device, 1, NBYTES)
-    latch = LatchKernel(device)
-    log("launching latch kernel")
-    latch.launch(stream)
-    log("launching copy (0->1) kernel")
-    target.copy_from(ones, stream=stream)
-    log("going to sleep")
-    time.sleep(1)
-    if device.properties.concurrent_managed_access:
-        # Host access to managed memory while a kernel is active is unsafe on
-        # devices without concurrent managed access.
-        log("checking target == 0")
-        assert compare_equal_buffers(target, zeros)
-    log("releasing latch and syncing")
-    latch.release()
-    stream.sync()
-    assert not latch.timed_out
+    # The timeout outlasts the 1 s sleep below, yet fails a stalled host call fast.
+    with closing(device.create_stream()) as stream, closing(LatchKernel(device, timeout_sec=10)) as latch:
+        log("launching latch kernel")
+        with hold_stream(latch, stream):
+            log("launching copy (0->1) kernel")
+            target.copy_from(ones, stream=stream)
+            # The sleep gives a broken latch time to let the copy through.
+            log("going to sleep")
+            time.sleep(1)
+            if device.properties.concurrent_managed_access:
+                # Host access to managed memory while a kernel is active is unsafe on
+                # devices without concurrent managed access.
+                log("checking target == 0")
+                assert compare_equal_buffers(target, zeros)
+            log("releasing latch and syncing")
     log("checking target == 1")
     assert compare_equal_buffers(target, ones)
     log("done")
@@ -517,12 +514,9 @@ def test_oom_diagnostics_probe_basics_is_live_and_cheap(init_cuda):
 def test_oom_diagnostics_probe_without_context_stops_and_leaves_none_current(init_cuda):
     # Without a context the probe must stop at its first check: everything
     # after it needs one, and the diagnostics never make one current.
-    popped = handle_return(driver.cuCtxPopCurrent())
-    try:
+    with no_current_context():
         snapshot = run_probe()
-        assert int(handle_return(driver.cuCtxGetCurrent())) == 0
-    finally:
-        handle_return(driver.cuCtxPushCurrent(popped))
+        assert current_context_handle() == 0
 
     assert not snapshot.has_context
     assert snapshot.context_error is None

@@ -43,10 +43,9 @@ introduced in cuda-core 1.1.
 
 ### Software
 
-- CUDA Toolkit 13.0 or newer (matches ``cuda-python`` 13.x)
+- CUDA Toolkit 13.0 or newer
 - Python 3.11 or newer
-- `cuda-python` (>=13.0.0)
-- `cuda-core` (>=1.0.0)
+- `cuda-core[cu13]` (>=1.1.0)
 - `numpy` (>=1.24)
 - `pyglet` (>=2.0)
 
@@ -76,4 +75,4 @@ python glInteropFluid.py --frames 3  # Render three frames, then exit
 - [`samples/cuda_core/glInteropPlasma/`](../glInteropPlasma/) — simpler OpenGL interop example
 - [`samples/cuda_core/glInteropMipmapLod/`](../glInteropMipmapLod/) — mipmap / LOD texture demo
 - [`samples/cuda_core/textureSample/`](../textureSample/) — minimal texture sampling
-- [Jos Stam, *Stable Fluids* (SIGGRAPH '99)](https://www.dgp.toronto.edu/people/stam/reality/Research/pdf/ns.pdf)
+- [Jos Stam, *Stable Fluids* (SIGGRAPH '99)](https://graphics.stanford.edu/courses/cs448-01-spring/papers/stam.pdf)

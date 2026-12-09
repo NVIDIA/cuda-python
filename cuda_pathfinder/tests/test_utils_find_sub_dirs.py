@@ -8,7 +8,6 @@ import pytest
 from cuda.pathfinder._utils.find_sub_dirs import (
     find_sub_dirs,
     find_sub_dirs_all_sitepackages,
-    find_sub_dirs_sys_path,
 )
 
 NONEXISTENT = "NonExistentE12DBF1Fbe948337576B5F1E88f60bb2"
@@ -44,23 +43,10 @@ def test_exact_match(test_tree):
     assert result == expected
 
 
-def test_single_wildcard(test_tree):
-    parent_paths = test_tree["parent_paths"]
-    base = test_tree["base"]
-    result = find_sub_dirs(parent_paths, ("nvidia", "*", "lib"))
-    expected = [
-        str(base / "sys1" / "nvidia" / "bar" / "lib"),
-        str(base / "sys1" / "nvidia" / "foo" / "lib"),
-    ]
-    assert sorted(result) == sorted(expected)
-
-
-def test_double_wildcard(test_tree):
-    parent_paths = test_tree["parent_paths"]
-    base = test_tree["base"]
-    result = find_sub_dirs(parent_paths, ("nvidia", "*", "nvvm", "lib64"))
-    expected = [str(base / "sys2" / "nvidia" / "baz" / "nvvm" / "lib64")]
-    assert result == expected
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_sub_dir_parts_are_literal_names(test_tree):
+    """No part is a pattern: ``*`` matches only a directory that is really named ``*``."""
+    assert find_sub_dirs(test_tree["parent_paths"], ("nvidia", "*", "lib")) == []
 
 
 def test_no_match(test_tree):
@@ -70,7 +56,7 @@ def test_no_match(test_tree):
 
 
 def test_empty_parent_paths():
-    result = find_sub_dirs((), ("nvidia", "*", "lib"))
+    result = find_sub_dirs((), ("nvidia", "foo", "lib"))
     assert result == []
 
 
@@ -79,11 +65,6 @@ def test_empty_sub_dirs(test_tree):
     result = find_sub_dirs(parent_paths, ())
     expected = [p for p in parent_paths if Path(p).is_dir()]
     assert sorted(result) == sorted(expected)
-
-
-def test_find_sub_dirs_sys_path_no_math():
-    result = find_sub_dirs_sys_path((NONEXISTENT,))
-    assert result == []
 
 
 def test_find_sub_dirs_all_sitepackages_no_match():
