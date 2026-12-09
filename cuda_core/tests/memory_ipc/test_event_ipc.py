@@ -6,6 +6,7 @@ from contextlib import ExitStack
 import pytest
 from helpers.buffers import compare_equal_buffers, make_scratch_buffer, prefix_view
 from helpers.child_processes import CHILD_TIMEOUT_SEC, child_exporter, receive_with_timeout
+from helpers.ipc_memory_children import event_ipc_child, event_properties_child
 from helpers.latch import LatchKernel
 from helpers.logging import TimestampedLogger
 
@@ -43,7 +44,7 @@ class TestEventIpc:
             buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream1))
 
             # The child must be gone before the buffer closes; it may still write to the allocation.
-            with child_exporter(self.child_main, log) as conn:
+            with child_exporter(event_ipc_child, log) as conn:
                 log("sending buffer")
                 conn.send(buffer)
 
@@ -79,30 +80,6 @@ class TestEventIpc:
             stream1.sync()
             assert compare_equal_buffers(target, twos)
             assert not latch.timed_out, "the latch timed out instead of being released after the child replied"
-
-    def child_main(self, conn, log):
-        log.prefix = " child: "
-        device = Device()
-        device.set_current()
-        stream2 = device.create_stream()
-        twos = make_scratch_buffer(device, 2, NBYTES)
-        buffer = receive_with_timeout(conn)
-        log("got buffer")
-        log("ready")
-        conn.send("ready")
-        e = receive_with_timeout(conn)
-        log(f"got event ({hex(e.handle)})")
-        stream2.wait(e)
-        log("enqueuing copy on stream2")
-        prefix_view(buffer, NBYTES).copy_from(twos, stream=stream2)
-        log("signaling parent")
-        conn.send(None)
-        # Free the imported buffer after the copy; the sync drains both before
-        # the exporter frees its allocation.
-        buffer.close(stream2)
-        log("waiting")
-        stream2.sync()
-        log("done")
 
 
 @pytest.mark.flaky(reruns=2)
@@ -155,7 +132,7 @@ class TestIpcEventProperties:
             else {"ipc_enabled": True, "blocking_sync": blocking_sync}
         )
         e = stream.record(options=options) if use_option_kw else stream.record(None, options)
-        with child_exporter(self.child_main) as conn:
+        with child_exporter(event_properties_child) as conn:
             conn.send(e)
 
             # Check its properties.
@@ -172,24 +149,3 @@ class TestIpcEventProperties:
         # Verify that an IPC-enabled event can gate a stream in this process.
         stream.wait(e)
         stream.sync()
-
-    def child_main(self, conn):
-        device = Device()
-        device.set_current()
-
-        # Get the event. The parent keeps the original alive until the child exits.
-        e = receive_with_timeout(conn)
-        e.sync()
-
-        # Send its properties.
-        conn.send(
-            {
-                "ipc_descriptor": e.ipc_descriptor,
-                "is_ipc_enabled": e.is_ipc_enabled,
-                "is_timing_enabled": e.is_timing_enabled,
-                "is_blocking_sync": e.is_blocking_sync,
-                "device": e.device,
-                "context": e.context,
-                "is_done": e.is_done,
-            }
-        )

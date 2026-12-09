@@ -1,16 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-import contextlib
 import multiprocessing as mp
 from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
-from helpers.memory import drain_on_exit
-
-from cuda.core import Device
+from helpers.ipc_memory_children import reexport_process_b, reexport_process_c, send_buffers_child
 
 NBYTES = 64
 NMRS = 3
@@ -41,7 +38,7 @@ class TestIpcSendBuffers:
             stream.sync()
 
             # Start the child process.
-            process = mp.Process(target=self.child_main, args=(device, buffers))
+            process = mp.Process(target=send_buffers_child, args=(device, buffers))
             process.start()
 
             # Wait for the child process, then kill any survivor so subsequent
@@ -60,18 +57,6 @@ class TestIpcSendBuffers:
             for buffer in buffers:
                 buffer.close()
             stream.sync()
-
-    def child_main(self, device, buffers):
-        device.set_current()
-        stream = device.default_stream
-        with contextlib.ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            for buffer in buffers:
-                stack.enter_context(buffer)
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            for buffer in buffers:
-                pgen.verify_buffer(buffer, seed=False)
-                pgen.fill_buffer(buffer, seed=True)
 
 
 class TestIpcReexport:
@@ -110,8 +95,8 @@ class TestIpcReexport:
         event_b, event_c = [mp.Event() for _ in range(2)]
 
         # Spawn B and C.
-        proc_b = mp.Process(target=self.process_b_main, args=(buffer, q_bc, event_b))
-        proc_c = mp.Process(target=self.process_c_main, args=(q_bc, event_c))
+        proc_b = mp.Process(target=reexport_process_b, args=(buffer, q_bc, event_b))
+        proc_c = mp.Process(target=reexport_process_c, args=(q_bc, event_c))
         proc_b.start()
         proc_c.start()
 
@@ -132,34 +117,3 @@ class TestIpcReexport:
         pgen.verify_buffer(buffer, seed=1)
         buffer.close()
         stream.sync()
-
-    def process_b_main(self, buffer, q_bc, event_b):
-        # Process B: receive buffer from A then forward it to C.
-        device = Device()
-        device.set_current()
-        stream = device.default_stream
-
-        # Forward the buffer to C.
-        q_bc.put(buffer)
-
-        # Queue serialization runs in a feeder thread. Keep the buffer open
-        # until C has received it and the parent releases this process.
-        event_b.wait(timeout=CHILD_TIMEOUT_SEC)
-        buffer.close()
-        stream.sync()
-
-    def process_c_main(self, q_bc, event_c):
-        # Process C: receive buffer from B then fill it.
-        device = Device()
-        device.set_current()
-
-        # Get the buffer and fill it.
-        buffer = q_bc.get(timeout=CHILD_TIMEOUT_SEC)
-        stream = device.default_stream
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=1)
-        buffer.close()
-        stream.sync()
-
-        # Signal A that the work is complete.
-        event_c.set()
