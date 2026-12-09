@@ -111,13 +111,6 @@ class TestSearchContext:
         with pytest.raises(DynamicLibNotFoundError):
             ctx.raise_not_found(NotFound())
 
-
-# ---------------------------------------------------------------------------
-# Windows Python architecture detection
-# ---------------------------------------------------------------------------
-
-
-class TestWindowsPythonArch:
     @pytest.mark.agent_authored(model="claude-fable-5-2")
     @pytest.mark.parametrize(
         "platform", [LINUX, WINDOWS_X64, WINDOWS_ARM64], ids=["linux", "windows-x64", "windows-arm64"]
@@ -128,6 +121,13 @@ class TestWindowsPythonArch:
         assert ctx.windows_arch == platform.windows_arch
         assert ctx.conda_anchor_parts == platform.conda_root_parts
 
+
+# ---------------------------------------------------------------------------
+# Windows Python architecture detection
+# ---------------------------------------------------------------------------
+
+
+class TestWindowsPythonArch:
     @pytest.mark.agent_authored(model="gpt-5")
     def test_detects_sysconfig_x64(self, mocker):
         mocker.patch.object(windows_arch_mod.sysconfig, "get_platform", return_value="win-amd64")
