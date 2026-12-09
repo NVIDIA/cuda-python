@@ -711,3 +711,10 @@ def test_resolve_names_in_trusted_dirs_returns_absolute_path(tmp_path, monkeypat
 
     assert os.path.isabs(result)
     assert result == str((tmp_path / candidate).resolve())
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+@pytest.mark.parametrize(("os_name", "utility_name"), sorted(binary_finder_module._UTILITY_RULES))
+def test_utility_rules_name_a_known_os_and_utility(os_name, utility_name):
+    assert os_name in {LINUX.os, WINDOWS_X64.os}
+    assert utility_name in binary_finder_module.supported_nvidia_binaries.SUPPORTED_BINARIES
