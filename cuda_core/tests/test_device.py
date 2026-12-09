@@ -8,6 +8,7 @@ import pickle
 import subprocess
 import sys
 import textwrap
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -17,6 +18,7 @@ from helpers.contexts import (
     current_context_handle,
     no_current_context,
 )
+from helpers.misc import run_in_threads
 from helpers.nanosleep_kernel import NanosleepKernel
 
 import cuda.core
@@ -727,3 +729,37 @@ def test_device_set_membership(init_cuda):
     # Same device_id should not add duplicate
     device_set.add(dev0_b)
     assert len(device_set) == 1, "Should not add duplicate device"
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_primary_context_shared_across_threads(init_cuda):
+    """Threads racing to fill the process-wide primary-context cache all see the same Context."""
+    num_threads = 8
+    barrier = threading.Barrier(num_threads)
+    contexts = []
+
+    def worker():
+        dev = Device(init_cuda.device_id)
+        barrier.wait()
+        dev.set_current()
+        contexts.append(dev.context)
+
+    run_in_threads([worker] * num_threads, barrier=barrier, timeout=60)
+    assert len(contexts) == num_threads
+    assert all(ctx == init_cuda.context for ctx in contexts)
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_current_context_path_resolves_primary_context(init_cuda):
+    """A Context built from the current context equals the primary Context, also on a worker thread."""
+    primary = init_cuda.context
+    stream_ctx = cuda.core.Stream.from_handle(int(driver.CU_STREAM_LEGACY)).context
+    assert stream_ctx == primary
+
+    def on_worker():
+        dev = Device(init_cuda.device_id)
+        dev.set_current()
+        return cuda.core.Stream.from_handle(int(driver.CU_STREAM_LEGACY)).context
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        assert pool.submit(on_worker).result() == primary

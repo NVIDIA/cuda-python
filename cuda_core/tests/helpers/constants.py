@@ -7,4 +7,7 @@
 # for why it matters (issue #2381) and AGENTS.md in the tests directory.
 from cuda_python_test_helpers.memory import POOL_SIZE
 
-__all__ = ["POOL_SIZE"]
+# Threads a spawned IPC child starts to race imports, registrations or releases.
+CHILD_THREADS = 4
+
+__all__ = ["CHILD_THREADS", "POOL_SIZE"]

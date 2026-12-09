@@ -28,7 +28,7 @@ from cuda.core._tensor_map import (
     _coerce_tensor_map_descriptor_options,
 )
 from cuda.core._utils.cuda_utils import CUDAError
-from cuda.core._utils.version import driver_version
+from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda.core.utils import StridedMemoryView
 
 
@@ -667,18 +667,22 @@ class TestTensorMapIm2col:
                 data_type=TensorMapDataType.FLOAT32,
             )
 
-    def test_from_im2col_corner_rank_mismatch(self, dev, skip_if_no_tma):
-        buf = dev.allocate(1 * 32 * 64 * 4, stream=dev.default_stream)
-        tensor = _DeviceArray(buf, (1, 32, 64))  # 3D: n_spatial = 1
-        with pytest.raises(ValueError, match="pixel_box_lower_corner must have 1 elements"):
-            TensorMapDescriptor._from_im2col(
-                _as_view(tensor),
-                pixel_box_lower_corner=(0, 0),
-                pixel_box_upper_corner=(4,),
-                channels_per_pixel=64,
-                pixels_per_column=4,
-                data_type=TensorMapDataType.FLOAT32,
-            )
+    @pytest.mark.agent_authored(model="gpt-6-sol")
+    @pytest.mark.parametrize("corner", ["lower", "upper"])
+    def test_from_im2col_corner_rank_mismatch(self, dev, corner):
+        """Im2col validates each corner's spatial rank before encoding a descriptor."""
+        with dev.allocate(32 * 64 * 4, stream=dev.default_stream) as buf:
+            tensor = _DeviceArray(buf, (1, 32, 64))
+            corners = {"pixel_box_lower_corner": (0,), "pixel_box_upper_corner": (4,)}
+            corners[f"pixel_box_{corner}_corner"] = (0, 0)
+            with pytest.raises(ValueError, match=f"pixel_box_{corner}_corner must have 1 elements"):
+                TensorMapDescriptor._from_im2col(
+                    _as_view(tensor),
+                    **corners,
+                    channels_per_pixel=64,
+                    pixels_per_column=4,
+                    data_type=TensorMapDataType.FLOAT32,
+                )
 
     def test_from_im2col_4d(self, dev, skip_if_no_tma):
         # NHWC layout: N=1, H=8, W=8, C=64 — 2 spatial dims
@@ -713,6 +717,11 @@ class TestTensorMapIm2col:
         assert desc is not None
 
 
+# With no interleave, channels_per_pixel * element size must fit the swizzle span:
+# 32 FLOAT32 channels fill the 128 bytes of the default SWIZZLE_128B.
+_IM2COL_WIDE_CHANNELS = 32
+
+
 class TestTensorMapIm2colWide:
     """Test im2col-wide TMA descriptor creation (compute capability 10.0+)."""
 
@@ -722,32 +731,9 @@ class TestTensorMapIm2colWide:
         if cc.major < 10:
             pytest.skip("Device does not support im2col-wide (requires compute capability 10.0+)")
 
-        # Some environments in CI exercise this test module with a cuda.core
-        # build that does not include im2col-wide symbols (CUDA < 13 build),
-        # or with driver/GPU combinations that reject im2col-wide descriptor
-        # encoding for otherwise valid inputs. Probe once per test invocation
-        # and skip only for those known unsupported cases.
-        buf = dev.allocate(1 * 32 * 64 * 4, stream=dev.default_stream)
-        tensor = _DeviceArray(buf, (1, 32, 64))
-        try:
-            TensorMapDescriptor._from_im2col_wide(
-                _as_view(tensor),
-                pixel_box_lower_corner_width=0,
-                pixel_box_upper_corner_width=4,
-                channels_per_pixel=64,
-                pixels_per_column=4,
-                data_type=TensorMapDataType.FLOAT32,
-            )
-        except RuntimeError as e:
-            if "requires a CUDA 13+ build" in str(e):
-                pytest.skip("Im2col-wide requires cuda.core built with CUDA 13+")
-            raise
-        except Exception as e:
-            if "CUDA_ERROR_INVALID_VALUE" in str(e):
-                pytest.skip("Im2col-wide unsupported on this driver/GPU combination")
-            raise
+        if BUILD_CUDA_MAJOR < 13:
+            pytest.skip("Im2col-wide requires cuda.core built with CUDA 13+")
 
-    # This test is not currently run in any CI job
     def test_from_im2col_wide_3d(self, dev, skip_if_no_im2col_wide):
         # 3D tensor: batch=1, width=32, channels=64
         buf = dev.allocate(1 * 32 * 64 * 4, stream=dev.default_stream)
@@ -756,13 +742,12 @@ class TestTensorMapIm2colWide:
             _as_view(tensor),
             pixel_box_lower_corner_width=0,
             pixel_box_upper_corner_width=4,
-            channels_per_pixel=64,
+            channels_per_pixel=_IM2COL_WIDE_CHANNELS,
             pixels_per_column=4,
             data_type=TensorMapDataType.FLOAT32,
         )
         assert desc is not None
 
-    # This test is not currently run in any CI job
     def test_from_im2col_wide_4d(self, dev, skip_if_no_im2col_wide):
         # NHWC layout: N=1, H=8, W=8, C=64
         # Wide mode only uses scalar W corners, even with higher rank
@@ -773,12 +758,11 @@ class TestTensorMapIm2colWide:
             _as_view(tensor),
             pixel_box_lower_corner_width=0,
             pixel_box_upper_corner_width=4,
-            channels_per_pixel=64,
+            channels_per_pixel=_IM2COL_WIDE_CHANNELS,
             pixels_per_column=16,
         )
         assert desc is not None
 
-    # This test is not currently run in any CI job
     def test_from_im2col_wide_5d(self, dev, skip_if_no_im2col_wide):
         # NDHWC layout: N=1, D=4, H=8, W=8, C=64
         # Max rank boundary — verifies all 5 dim/stride slots are filled
@@ -789,23 +773,29 @@ class TestTensorMapIm2colWide:
             _as_view(tensor),
             pixel_box_lower_corner_width=0,
             pixel_box_upper_corner_width=4,
-            channels_per_pixel=64,
+            channels_per_pixel=_IM2COL_WIDE_CHANNELS,
             pixels_per_column=32,
         )
         assert desc is not None
 
-    # This test is not currently run in any CI job
-    def test_from_im2col_wide_rank_validation(self, dev, skip_if_no_im2col_wide):
-        buf = dev.allocate(1024 * 4, stream=dev.default_stream)
-        with pytest.raises(ValueError, match="Im2col-wide tensor rank must be between 3 and 5"):
-            TensorMapDescriptor._from_im2col_wide(
-                _as_view(buf),
-                pixel_box_lower_corner_width=0,
-                pixel_box_upper_corner_width=4,
-                channels_per_pixel=64,
-                pixels_per_column=4,
-                data_type=TensorMapDataType.FLOAT32,
-            )
+    @pytest.mark.agent_authored(model="gpt-6-sol")
+    @pytest.mark.parametrize("rank", [2, 6])
+    def test_from_im2col_wide_rank_validation(self, dev, rank):
+        """Im2col-wide rejects ranks just outside its bounds before descriptor encoding."""
+        if BUILD_CUDA_MAJOR < 13:
+            pytest.skip("Im2col-wide requires a CUDA 13+ build")
+        # Rank validation precedes encoding, so no im2col-wide hardware probe is needed.
+        with dev.allocate(_IM2COL_WIDE_CHANNELS * 4, stream=dev.default_stream) as buf:
+            tensor = _DeviceArray(buf, (1,) * (rank - 1) + (_IM2COL_WIDE_CHANNELS,))
+            with pytest.raises(ValueError, match="Im2col-wide tensor rank must be between 3 and 5"):
+                TensorMapDescriptor._from_im2col_wide(
+                    _as_view(tensor),
+                    pixel_box_lower_corner_width=0,
+                    pixel_box_upper_corner_width=4,
+                    channels_per_pixel=_IM2COL_WIDE_CHANNELS,
+                    pixels_per_column=4,
+                    data_type=TensorMapDataType.FLOAT32,
+                )
 
 
 @pytest.mark.agent_authored(model="claude-opus-4.8")

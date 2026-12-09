@@ -10,6 +10,7 @@
 # -- Path setup --------------------------------------------------------------
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -161,6 +162,10 @@ intersphinx_mapping = {
 def rewrite_source(app, docname, source):
     if docname.startswith("release/"):
         source[0] = source[0].replace(".. module:: cuda.bindings\n\n", "", 1)
+    if not app.config.autosummary_generate:
+        # Preview tables omit detail pages, so they must not request a toctree
+        # of missing stubs. Full builds retain every generated detail page.
+        source[0] = re.sub(r"(?m)^[ \t]+:toctree:[^\n]*(?:\n|$)", "", source[0])
 
 
 suppress_warnings = [

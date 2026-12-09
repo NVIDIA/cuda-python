@@ -18,6 +18,7 @@ COMPUTE_MODES = [
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Test not supported on Windows")
+@pytest.mark.thread_unsafe(reason="Changes the device-wide compute mode")
 def test_compute_mode_supported_nonroot(all_devices, subtests):
     for device in all_devices:
         device_index = nvml.device_get_index(device)
