@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from cuda.pathfinder._static_libs.locate_file import locate_file
-from cuda.pathfinder._utils.platform_aware import Platform, current_platform
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, Platform, current_platform
 
 
 class StaticLibNotFoundError(RuntimeError):
@@ -33,28 +33,29 @@ class _StaticLibInfo(TypedDict):
     site_packages_dirs: tuple[str, ...]
 
 
-def _cudadevrt_info(platform: Platform) -> _StaticLibInfo:
-    arch_dir = platform.windows_arch
-    if arch_dir is None:
-        return {
-            "filename": "libcudadevrt.a",
-            "ctk_rel_paths": ("lib64", "lib"),
-            "conda_rel_paths": ("lib",),
-            "site_packages_dirs": ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib"),
-        }
-
-    component_wheel_dirs = ("nvidia/cuda_runtime/lib/x64",) if arch_dir == "x64" else ()
-    conda_fallback_dirs = ("lib",) if arch_dir == "x64" else ()
-    return {
+_CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
+    LINUX: {
+        "filename": "libcudadevrt.a",
+        "ctk_rel_paths": ("lib64", "lib"),
+        "conda_rel_paths": ("lib",),
+        "site_packages_dirs": ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib"),
+    },
+    WINDOWS_X64: {
         "filename": "cudadevrt.lib",
-        "ctk_rel_paths": (str(Path("lib", arch_dir)),),
-        "conda_rel_paths": (str(Path("lib", arch_dir)), *conda_fallback_dirs),
-        "site_packages_dirs": (f"nvidia/cu13/lib/{arch_dir}", *component_wheel_dirs),
-    }
-
+        "ctk_rel_paths": (str(Path("lib", "x64")),),
+        "conda_rel_paths": (str(Path("lib", "x64")), "lib"),
+        "site_packages_dirs": ("nvidia/cu13/lib/x64", "nvidia/cuda_runtime/lib/x64"),
+    },
+    WINDOWS_ARM64: {
+        "filename": "cudadevrt.lib",
+        "ctk_rel_paths": (str(Path("lib", "arm64")),),
+        "conda_rel_paths": (str(Path("lib", "arm64")),),
+        "site_packages_dirs": ("nvidia/cu13/lib/arm64",),
+    },
+}
 
 _SUPPORTED_STATIC_LIBS_INFO: dict[str, _StaticLibInfo] = {
-    "cudadevrt": _cudadevrt_info(current_platform()),
+    "cudadevrt": _CUDADEVRT_INFO[current_platform()],
 }
 
 SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_SUPPORTED_STATIC_LIBS_INFO.keys()))
