@@ -20,7 +20,7 @@ from cuda.pathfinder._dynamic_libs.lib_descriptor import LibDescriptor
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.found_via import FOUND_VIA_SITE_PACKAGES
-from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_X64, Platform
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_PLATFORM_BY_ARCH, Platform
 from cuda.pathfinder._utils.windows_arch import windows_pe_matches_arch
 
 
@@ -107,7 +107,7 @@ def windows_search_context(desc: LibDescriptor, target_arch: str) -> SearchConte
         windows_arch=target_arch,
         lib_searched_for=f"known {desc.name} DLL",
         site_packages_rel_dirs=desc.site_packages_windows.for_arch(target_arch),
-        conda_anchor_parts=WINDOWS_X64.conda_root_parts,  # the same for both Windows architectures
+        conda_anchor_parts=WINDOWS_PLATFORM_BY_ARCH[target_arch].conda_root_parts,
         anchor_rel_dirs=desc.anchor_rel_dirs_windows.for_arch(target_arch),
         install_root_env_vars=desc.install_root_env_vars_windows if arch_is_supported else (),
         install_root_env_rel_dirs=(

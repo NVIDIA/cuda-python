@@ -73,7 +73,8 @@ WINDOWS_X64 = Platform(
 )
 WINDOWS_ARM64 = dataclasses.replace(WINDOWS_X64, windows_arch="arm64")
 
-_WINDOWS_PLATFORMS = {"x64": WINDOWS_X64, "arm64": WINDOWS_ARM64}
+#: The Windows platform for each Python process architecture.
+WINDOWS_PLATFORM_BY_ARCH = {"x64": WINDOWS_X64, "arm64": WINDOWS_ARM64}
 
 
 def _detect_current_platform() -> Platform:
@@ -81,7 +82,7 @@ def _detect_current_platform() -> Platform:
         return LINUX
     from cuda.pathfinder._utils.windows_arch import windows_python_arch
 
-    return _WINDOWS_PLATFORMS[windows_python_arch()]
+    return WINDOWS_PLATFORM_BY_ARCH[windows_python_arch()]
 
 
 # Detected at import, so an unsupported Windows Python fails when the package loads.
