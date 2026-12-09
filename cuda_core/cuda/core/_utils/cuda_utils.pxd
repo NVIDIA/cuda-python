@@ -49,8 +49,8 @@ cdef inline int HANDLE_RETURN_NVJITLINK(
         _raise_nvjitlink_error(handle, err)
 
 
-# Helper for retrieving the current CUDA device. Raises if no active context
-# is bound to the calling thread.
+# Helper for retrieving the current CUDA device. Raises if no context
+# is current on the calling thread.
 cdef int _get_current_device_id() except? -1
 
 

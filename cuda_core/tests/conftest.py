@@ -404,7 +404,7 @@ def _device_unset_current() -> bool:
     """
     ctx = handle_return(driver.cuCtxGetCurrent())
     if int(ctx) == 0:
-        # no active context, do nothing
+        # no current context, do nothing
         return False
     handle_return(driver.cuCtxPopCurrent())
     if hasattr(_device._tls, "devices"):
@@ -445,7 +445,7 @@ def deinit_all_contexts_function():
             if _device_unset_current():
                 # context was popped, continue until stack is empty
                 continue
-            # no active context, we are ready
+            # no current context, we are ready
             break
         else:
             raise RuntimeError(f"Number of iterations popping current CUDA contexts, exceded {max_iters}")
