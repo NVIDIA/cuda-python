@@ -54,7 +54,7 @@ cdef class Context:
 
     @staticmethod
     cdef Context _from_green_ctx(type cls, GreenCtxHandle h_green_ctx, int device_id):
-        """Create Context from an owning green context handle."""
+        """Create Context from an owning handle to a green context."""
         cdef ContextHandle h_context = create_context_handle_from_green_ctx(h_green_ctx)
         if not h_context:
             HANDLE_RETURN(get_last_error())

@@ -140,7 +140,7 @@ class Event:
         """
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this event."""
+        """Return this event's owning :obj:`~_context.Context`, the context it was created in."""
 
 class IPCEventDescriptor:
     """Serializable object describing an event that can be shared between processes."""

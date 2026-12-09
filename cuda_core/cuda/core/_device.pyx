@@ -1355,7 +1355,7 @@ class Device:
             with nogil:
                 HANDLE_RETURN(cydriver.cuCtxSetCurrent(as_cu(h_context)))
             self._has_inited = True
-            self._context = Context._from_handle(Context, h_context, self._device_id)  # Store owning context
+            self._context = Context._from_handle(Context, h_context, self._device_id)  # Store an owning handle
 
     def create_context(self, options: ContextOptions | None = None) -> Context:
         """Create a new :obj:`~_context.Context` object.

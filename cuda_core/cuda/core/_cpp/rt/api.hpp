@@ -16,7 +16,7 @@ namespace cuda_core::rt {
 // Context handle functions
 // ============================================================================
 
-// Function to create a non-owning context handle (references existing context).
+// Function to create a non-owning handle to an existing context.
 ContextHandle create_context_handle_ref(CUcontext ctx);
 
 // Create a context handle for the CUcontext view of the provided green context.
@@ -27,12 +27,13 @@ ContextHandle create_context_handle_from_green_ctx(const GreenCtxHandle &h_green
 // Return the green context dependency associated with a ContextHandle, if any.
 GreenCtxHandle get_context_green_ctx(const ContextHandle &h) noexcept;
 
-// Create an owning green context handle from a list of device resources.
+// Create a green context from a list of device resources and return an owning
+// handle to it.
 GreenCtxHandle create_green_ctx_handle(
     CUdevResource *resources, unsigned int nbResources, CUdevice dev, unsigned int flags
 );
 
-// Create a non-owning green context handle.
+// Create a non-owning handle to an existing green context.
 GreenCtxHandle create_green_ctx_handle_ref(CUgreenCtx ctx);
 
 // Get handle to the primary context for a device. The context is retained on

@@ -335,7 +335,7 @@ cdef class Event:
 
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this event."""
+        """Return this event's owning :obj:`~_context.Context`, the context it was created in."""
         Event_check_open(self)
         cdef ContextHandle h_ctx = get_event_context(self._h_event)
         cdef int dev_id = get_event_device_id(self._h_event)

@@ -424,7 +424,7 @@ cdef class VirtualMemoryBuffer(Buffer):
             # Empty when no stream was recorded (host-located memory).
             h = deallocation_stream(self._h_ptr)
         # Default-stream tokens are checked by the range deleter under their
-        # embedded context; a real stream can be checked here and refused.
+        # assigned context; a real stream can be checked here and refused.
         if h and not Stream_handle_is_default_token(as_cu(h)) and _stream_is_capturing(as_cu(h)):
             raise RuntimeError(
                 "cannot close a VirtualMemoryResource buffer on a capturing stream: "

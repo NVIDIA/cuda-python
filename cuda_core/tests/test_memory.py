@@ -791,7 +791,7 @@ def test_from_handle_stream_requires_mr(buffer_type):
 def test_close_with_default_stream_requires_context(init_cuda):
     """Buffer.close(stream=default_stream()) raises when no context is current.
 
-    ``default_stream()`` has no bound context, so the close path must find
+    ``default_stream()`` has no owning context, so the close path must find
     a current context to anchor the free.  Without one it should raise rather
     than silently record an unusable stream handle.
     """

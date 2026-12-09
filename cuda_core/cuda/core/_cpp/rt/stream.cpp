@@ -28,7 +28,8 @@ is_default_stream(CUstream stream) noexcept
 
 namespace detail {
 // Return the context a deallocation-stream token must run under. Real streams
-// resolve their own context; default-stream tokens use their embedded context.
+// resolve their owning context; default-stream tokens use the context assigned
+// to them.
 // Warn when PTDS deallocation crosses host threads.
 ContextHandle
 deallocation_context(const DeallocationStream &stream) noexcept
@@ -225,7 +226,7 @@ create_context_bound_legacy_stream(const ContextHandle &h_context)
 // ============================================================================
 
 namespace detail {
-// Real streams are copied unchanged. Default-stream tokens without an embedded
+// Real streams are copied unchanged. Default-stream tokens without an assigned
 // context are bound to the current context. Returns false (and sets err) when a
 // default-stream token cannot be bound because no context is current. Binding
 // a default-stream token allocates (the bound StreamBox and the current-context
