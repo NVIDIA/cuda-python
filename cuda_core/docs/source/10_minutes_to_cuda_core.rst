@@ -327,10 +327,12 @@ Working with CuPy and PyTorch
 ecosystem, so in real workflows you often skip manual host buffers entirely and
 operate directly on CuPy or PyTorch arrays.
 
-**Current device/context.** Because :meth:`Device.set_current` sets a normal
-CUDA context (the standard primary context), other CUDA-runtime libraries pick
-it up automatically: if CuPy or PyTorch has already selected a device,
-``Device()`` shares it, and vice versa.
+**Current device/context.** ``Device()`` selects the device from the calling
+thread's current CUDA context without changing that context.
+``dev.set_current()`` then makes the selected device's primary context
+current. If CuPy or PyTorch has already made that primary context current,
+``cuda.core`` shares it. A different context on the same device is replaced,
+not adopted.
 
 **Passing array data to a kernel.** Both CuPy and PyTorch expose their device
 pointer, which you pass to :func:`launch` like any other buffer pointer. We reuse

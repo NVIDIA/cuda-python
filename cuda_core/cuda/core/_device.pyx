@@ -1254,31 +1254,32 @@ class Device:
         return _device_from_uuid, (self.uuid,)
 
     def set_current(self, Context ctx: Context | None = None) -> Context | None:
-        """Set device to be used for GPU executions.
+        """Make a CUDA context current on the calling host thread.
 
-        Initializes CUDA and sets the calling thread to a valid CUDA
-        context. By default the primary context is used, but optional `ctx`
-        parameter can be used to explicitly supply a :obj:`~_context.Context` object.
+        If ``ctx`` is omitted or ``None``, this method makes the device's
+        primary context current, even if a different context on the same
+        device is already current. Otherwise, it makes the supplied context
+        current. In either case, it replaces the top of the calling thread's
+        context stack if the stack is not empty.
 
-        Providing a `ctx` causes the previous set context to be popped and returned.
-
-        If `ctx` was created on a different device than this receiver, the call
+        If ``ctx`` was created on a different device than this receiver, the call
         is delegated to that device's own :meth:`set_current`. This keeps the
         owning device's bookkeeping consistent and lets a context this method
-        handed out for a foreign device be pushed back through any ``Device``
+        handed out for a different device be restored through any ``Device``
         object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters
         ----------
         ctx : :obj:`~_context.Context`, optional
-            Optional context to push onto this device's current thread stack.
+            Context to make current instead of the primary context.
 
         Returns
         -------
         :obj:`~_context.Context`, optional
-            The previous context, or ``None`` if no context was current. When
-            returned, its ``device_id`` identifies the device that was
-            previously current.
+            When a context is supplied, the previously current context, if
+            any. Its ``device_id`` identifies the previously current device.
+            Returns ``None`` if ``ctx`` is omitted or ``None``, or if no
+            context was previously current.
 
         Examples
         --------
