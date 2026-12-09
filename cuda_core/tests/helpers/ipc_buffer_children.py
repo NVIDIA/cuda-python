@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Child-process targets for the IPC memory tests in ``memory_ipc/``.
+"""Child-process targets for sharing buffers across processes with any IPC-enabled memory resource.
 
 ``multiprocessing`` spawn pickles each target by module name. Test modules are
 named relative to the rootdir under ``--import-mode=importlib``, so a child
@@ -13,7 +13,7 @@ import multiprocessing as mp
 import multiprocessing.reduction
 import os
 import pickle
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 
 import pytest
 
@@ -21,42 +21,95 @@ from cuda.core import (
     Buffer,
     Device,
     DeviceMemoryResource,
+    DeviceMemoryResourceOptions,
     PinnedMemoryResource,
     VirtualMemoryResource,
 )
 from cuda.core._utils.cuda_utils import CUDAError
-from helpers.buffers import PatternGen, make_scratch_buffer, prefix_view
-from helpers.child_processes import CHILD_TIMEOUT_SEC, receive_with_timeout
+from helpers.buffers import PatternGen, prefix_view, read_device_bytes
+from helpers.child_processes import (
+    CHILD_TIMEOUT_SEC,
+    child_timeout_sec,
+    receive_with_timeout,
+)
+from helpers.constants import POOL_SIZE
 from helpers.memory import (
+    buffer_access_flags,
     drain_on_exit,
     import_pool_resource,
+    import_token,
     is_pool_resource,
-    pool_access_flags,
+    pool_access_by_device,
 )
 
 NBYTES = 64
+PATTERN = 0x5A
 FILL_VALUE = 7
 
 # Set in each pool worker by descriptor_pool_init_worker.
 _descriptor_pool_mrs = None
 
 
-def share_token(mr):
-    """What a child needs to rebuild ``mr``: a pool's class and allocation handle, or the VMM resource itself."""
-    return (type(mr), mr.allocation_handle) if is_pool_resource(mr) else mr
+def _receive(obj):
+    """Describe the received object in terms of device UUIDs, which do not depend on the ordinals."""
+    if isinstance(obj, Device):
+        return {"device_id": obj.device_id, "device_uuid": obj.uuid}
+    if not isinstance(obj, Buffer):
+        return {"received": type(obj).__name__}
+    try:
+        mr = obj.memory_resource
+        report = {"device_id": obj.device_id, "device_uuid": Device(obj.device_id).uuid}
+        report["data"] = read_device_bytes(obj, size=NBYTES)
+        if isinstance(mr, VirtualMemoryResource):
+            report["peer_uuids"] = [Device(peer).uuid for peer in mr.config.peers]
+            report["peer_access"] = [buffer_access_flags(obj, peer) for peer in mr.config.peers]
+        return report
+    finally:
+        obj.close()
+        # Unpickling bound the free to the default stream of the device it made
+        # current; drain it before the exporter frees its allocation.
+        Device().sync()
 
 
-def import_token(device, token):
-    """Rebuild a memory resource in a child from :func:`share_token`'s result."""
-    if isinstance(token, VirtualMemoryResource):
-        return token
-    cls, alloc_handle = token
-    return import_pool_resource(cls, device, alloc_handle)
+def device_uuid_child_main(inbox, outbox):
+    try:
+        report = _receive(inbox.get(timeout=child_timeout_sec()))
+    except Exception as exc:  # report every failure to the parent, which asserts on it
+        report = {"error": type(exc).__name__, "message": str(exc)}
+    outbox.put(report)
 
 
-def pinned_pool_access(mr):
-    """Map each device ID to the name of its access flags on the pinned pool of ``mr``."""
-    return {device.device_id: pool_access_flags(mr, device).name for device in Device.get_all_devices()}
+def export_buffer(connection, device_id):
+    device = Device(device_id)
+    device.set_current()
+    options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
+    with (
+        connection,
+        closing(DeviceMemoryResource(device, options)) as mr,
+        mr.allocate(NBYTES, stream=device.default_stream) as buffer,
+    ):
+        buffer.fill(0x35, stream=device.default_stream)
+        device.default_stream.sync()
+        # Transfer the MR first so ordinary Buffer pickle can find its UUID.
+        connection.send(mr)
+        connection.send_bytes(pickle.dumps(buffer))
+        assert receive_with_timeout(connection) == "buffer-updated"
+        assert read_device_bytes(buffer, size=NBYTES) == b"\x6b" * NBYTES
+        connection.send("update-verified")
+        assert receive_with_timeout(connection) == "resource-closed"
+
+
+def fill_imported_buffer(device, open_buffer, seed):
+    """Make ``device`` current and fill the buffer that ``open_buffer(stream)`` returns with the ``seed`` pattern.
+
+    The buffer is closed and its free drained on exit, also if the import or the fill fails.
+    """
+    device.set_current()
+    stream = device.default_stream
+    with ExitStack() as stack:
+        drain_on_exit(stack, stream)
+        buffer = stack.enter_context(open_buffer(stream))
+        PatternGen(device, NBYTES, stream=stream).fill_buffer(buffer, seed=seed)
 
 
 def mempool_child(device, mr, queue):
@@ -90,35 +143,24 @@ def mempool_multiple_child(device, mr, seed, queue):
 
 
 def shared_handle_descriptor_child(device, token, seed, queue):
-    """Fills a shared memory buffer."""
+    """Fills a shared memory buffer imported by descriptor."""
     # In this case, the device needs to be set up (passing the mr does it
     # implicitly in other tests).
     device.set_current()
     mr = import_token(device, token)
     buffer_descriptor = queue.get(timeout=CHILD_TIMEOUT_SEC)
-    stream = device.default_stream
-    with ExitStack() as stack:
-        drain_on_exit(stack, stream)
-        buffer = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_descriptor, stream=stream))
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=seed)
+    fill_imported_buffer(device, lambda stream: Buffer.from_ipc_descriptor(mr, buffer_descriptor, stream=stream), seed)
 
 
 def shared_handle_buffer_child(device, token, seed, queue):
-    """Fills a shared memory buffer."""
+    """Fills a shared memory buffer received as an object."""
     device.set_current()
 
     # Register the memory resource (a pool); a VirtualMemoryResource needs
     # no registration because a buffer carries it.
     import_token(device, token)
 
-    # Now get buffers.
-    stream = device.default_stream
-    with ExitStack() as stack:
-        drain_on_exit(stack, stream)
-        buffer = stack.enter_context(queue.get(timeout=CHILD_TIMEOUT_SEC))
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=seed)
+    fill_imported_buffer(device, lambda _stream: queue.get(timeout=CHILD_TIMEOUT_SEC), seed)
 
 
 def imported_buffer_access_child(device, mr, queue):
@@ -135,7 +177,7 @@ def pinned_pool_access_child(source, queue):
         mr = source
     else:
         mr = PinnedMemoryResource.from_allocation_handle(int(source))
-    queue.put(pinned_pool_access(mr))
+    queue.put(pool_access_by_device(mr))
     mr.close()
 
 
@@ -318,15 +360,7 @@ def object_passing_child(alloc_handle, mr1, buffer_desc, buffer):
 
 
 def pool_process_buffer(buffer):
-    device = Device(buffer.memory_resource.device_id)
-    device.set_current()
-    stream = device.default_stream
-    # Drain the import's free after the buffer closes, also if the fill fails.
-    with contextlib.ExitStack() as stack:
-        drain_on_exit(stack, stream)
-        stack.enter_context(buffer)
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=True)
+    fill_imported_buffer(Device(buffer.memory_resource.device_id), lambda _stream: buffer, True)
 
 
 def descriptor_pool_init_worker(mrs):
@@ -337,14 +371,9 @@ def descriptor_pool_init_worker(mrs):
 
 def descriptor_pool_process_buffer(mr_idx, buffer_desc):
     mr = _descriptor_pool_mrs[mr_idx]
-    device = Device(mr.device_id)
-    device.set_current()
-    stream = device.default_stream
-    with contextlib.ExitStack() as stack:
-        drain_on_exit(stack, stream)
-        buffer = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_desc, stream=stream))
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=True)
+    fill_imported_buffer(
+        Device(mr.device_id), lambda stream: Buffer.from_ipc_descriptor(mr, buffer_desc, stream=stream), True
+    )
 
 
 def registry_pool_init_worker(mrs):
@@ -353,60 +382,7 @@ def registry_pool_init_worker(mrs):
 
 
 def registry_pool_process_buffer(device, buffer_s):
-    device.set_current()
-    stream = device.default_stream
-    with contextlib.ExitStack() as stack:
-        drain_on_exit(stack, stream)
-        buffer = stack.enter_context(pickle.loads(buffer_s))  # noqa: S301
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=True)
-
-
-def event_ipc_child(conn, log):
-    log.prefix = " child: "
-    device = Device()
-    device.set_current()
-    stream2 = device.create_stream()
-    twos = make_scratch_buffer(device, 2, NBYTES)
-    buffer = receive_with_timeout(conn)
-    log("got buffer")
-    log("ready")
-    conn.send("ready")
-    e = receive_with_timeout(conn)
-    log(f"got event ({hex(e.handle)})")
-    stream2.wait(e)
-    log("enqueuing copy on stream2")
-    prefix_view(buffer, NBYTES).copy_from(twos, stream=stream2)
-    log("signaling parent")
-    conn.send(None)
-    # Free the imported buffer after the copy; the sync drains both before
-    # the exporter frees its allocation.
-    buffer.close(stream2)
-    log("waiting")
-    stream2.sync()
-    log("done")
-
-
-def event_properties_child(conn):
-    device = Device()
-    device.set_current()
-
-    # Get the event. The parent keeps the original alive until the child exits.
-    e = receive_with_timeout(conn)
-    e.sync()
-
-    # Send its properties.
-    conn.send(
-        {
-            "ipc_descriptor": e.ipc_descriptor,
-            "is_ipc_enabled": e.is_ipc_enabled,
-            "is_timing_enabled": e.is_timing_enabled,
-            "is_blocking_sync": e.is_blocking_sync,
-            "device": e.device,
-            "context": e.context,
-            "is_done": e.is_done,
-        }
-    )
+    fill_imported_buffer(device, lambda _stream: pickle.loads(buffer_s), True)  # noqa: S301
 
 
 def serialization_direct_child(conn):

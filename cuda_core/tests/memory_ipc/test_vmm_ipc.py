@@ -29,23 +29,22 @@ from helpers.child_processes import (
     close_argument,
     kill_subprocesses,
     noop,
+    open_fds,
     run_child,
+    settled_open_fds,
     warmup_multiprocessing,
 )
-from helpers.ipc_children import (
+from helpers.ipc_vmm_children import (
     dlpack_consumer_child,
     empty_buffer_child,
     fd_lifetime_child,
     forkserver_child,
     forkserver_queue_child,
-    is_mapped,
     many_chunk_child,
-    open_fds,
     raw_fd_transport_child,
     second_device_import_child,
-    settled_open_fds,
-    vmm_resource,
 )
+from helpers.memory import is_mapped, vmm_resource
 
 from cuda.bindings import driver
 from cuda.core import Buffer, MemoryResource, VirtualMemoryResource, VirtualMemoryResourceOptions

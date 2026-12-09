@@ -7,7 +7,7 @@ from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
-from helpers.ipc_memory_children import (
+from helpers.ipc_buffer_children import (
     descriptor_pool_init_worker,
     descriptor_pool_process_buffer,
     pool_process_buffer,

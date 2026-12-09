@@ -17,8 +17,12 @@ from helpers.child_processes import (
     receive_with_timeout,
 )
 from helpers.contexts import current_context_handle, no_current_context
-from helpers.ipc_children import export_buffer
-from helpers.ipc_memory_children import object_passing_child, serialization_direct_child, serialization_with_mr_child
+from helpers.ipc_buffer_children import (
+    export_buffer,
+    object_passing_child,
+    serialization_direct_child,
+    serialization_with_mr_child,
+)
 from helpers.memory import is_pool_resource
 
 NBYTES = 64

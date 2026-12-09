@@ -8,23 +8,24 @@ import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
-from helpers.ipc_memory_children import (
+from helpers.ipc_buffer_children import (
     FILL_VALUE,
     imported_buffer_access_child,
     mempool_child,
     mempool_multiple_child,
     pinned_buffer_second_device_child,
-    pinned_pool_access,
     pinned_pool_access_child,
-    share_token,
     shared_handle_buffer_child,
     shared_handle_descriptor_child,
 )
 from helpers.memory import (
     is_pool_resource,
+    pool_access_by_device,
+    share_token,
     skip_if_host_numa_pinned_memory_unsupported,
 )
 
+from cuda.bindings import driver
 from cuda.core import (
     Device,
     PinnedMemoryResource,
@@ -248,9 +249,9 @@ def _expected_pinned_pool_access():
     """The access that an IPC-enabled pinned pool, which is always NUMA-placed, grants each device."""
     return {
         device.device_id: (
-            "CU_MEM_ACCESS_FLAGS_PROT_READWRITE"
+            driver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
             if device.properties.host_numa_memory_pools_supported
-            else "CU_MEM_ACCESS_FLAGS_PROT_NONE"
+            else driver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_NONE
         )
         for device in Device.get_all_devices()
     }
@@ -273,7 +274,7 @@ class TestIpcPinnedPoolAccess:
         with ExitStack() as stack:
             mr = PinnedMemoryResource(PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True))
             stack.callback(mr.close)
-            assert pinned_pool_access(mr) == expected
+            assert pool_access_by_device(mr) == expected
 
             queue = mp.Queue()
             stack.callback(queue.join_thread)

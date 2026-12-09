@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Child-process targets for ``memory_ipc/test_ipc_pool_duplicate_import.py``.
+"""Child-process targets for shared ownership of memory pool imports: duplicate imports, releases and the registry.
 
 ``multiprocessing`` spawn pickles each target by module name. Test modules are
 named relative to the rootdir under ``--import-mode=importlib``, so a child
@@ -19,7 +19,11 @@ from concurrent.futures import ThreadPoolExecutor, wait
 import pytest
 
 from cuda.bindings import driver
-from cuda.core import Buffer, Device, DeviceMemoryResource
+from cuda.core import (
+    Buffer,
+    Device,
+    DeviceMemoryResource,
+)
 from cuda.core._memory._buffer import _live_owned_mempool_count
 from cuda.core._utils._testing import (
     arm_pool_release_gate,
@@ -28,7 +32,9 @@ from cuda.core._utils._testing import (
     open_pool_release_gate,
     wait_pool_release_gate_entered,
 )
-from helpers.child_processes import child_timeout_sec
+from helpers.child_processes import (
+    child_timeout_sec,
+)
 from helpers.constants import CHILD_THREADS
 from helpers.contexts import assert_no_cuda_warning
 from helpers.latch import LatchKernel
@@ -42,13 +48,85 @@ from helpers.memory import (
 )
 from helpers.misc import run_in_threads
 
+DURATION_SEC = 1.0
+
+
+def ipc_import_race_child(queue):
+    device = Device()
+    device.set_current()
+    mr = queue.get()
+    descriptor = queue.get()
+    # A VirtualMemoryResource rounds the allocation up to its granularity.
+    nbytes = queue.get()
+
+    barrier = threading.Barrier(CHILD_THREADS)
+    iterations = [0] * CHILD_THREADS
+
+    def worker(index):
+        Device().set_current()
+        stream = Device().create_stream()
+        local = Device().memory_resource.allocate(nbytes, stream=stream)
+        try:
+            barrier.wait()
+            deadline = time.monotonic() + DURATION_SEC
+            # A failing worker aborts the barrier, which stops the others early.
+            while time.monotonic() < deadline and not barrier.broken:
+                with Buffer.from_ipc_descriptor(mr, descriptor, stream=stream) as buffer:
+                    local.copy_from(buffer, stream=stream)
+                    stream.sync()
+                iterations[index] += 1
+        finally:
+            local.close(stream)
+            stream.sync()
+
+    run_in_threads([functools.partial(worker, i) for i in range(CHILD_THREADS)], barrier=barrier)
+    assert all(iterations), iterations
+    device.sync()
+
+
+def ipc_duplicate_import_child(log, queue):
+    log.prefix = " child: "
+    log("ready")
+    device = Device()
+    device.set_current()
+    mr = queue.get()
+    buffer_desc1 = queue.get()
+    buffer_desc2 = queue.get()
+
+    # The closes below are the sequence under test; the stack repeats them as
+    # no-ops, and releases the first import if the second fails.
+    with contextlib.ExitStack() as stack:
+        drain_on_exit(stack, device)
+        # Import the same buffer twice - should return same handle due to cache
+        buffer1 = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_desc1, stream=device.default_stream))
+        buffer2 = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_desc2, stream=device.default_stream))
+
+        log(f"buffer1.handle = {buffer1.handle}")
+        log(f"buffer2.handle = {buffer2.handle}")
+        log(f"same handle: {buffer1.handle == buffer2.handle}")
+
+        # Close both - should not crash
+        buffer1.close()
+        log("buffer1 closed")
+
+        buffer2.close()
+        log("buffer2 closed")
+    log("done")
+
+
 ITERATIONS = 20
+
+
 # How long the race test holds the release after the re-import's driver call.
 # A correct registry makes the re-import wait for the release, so the hold
 # always runs out; it only bounds how fast a broken registry's re-import must
 # finish to be caught.
 RELEASE_GRACE_SEC = 0.25
+
+
 REENTRY_ITERATIONS = 100
+
+
 LOOKUP_RACE_SECONDS = 0.5
 
 

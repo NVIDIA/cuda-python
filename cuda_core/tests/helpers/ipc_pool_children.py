@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Child-process targets for ``memory_ipc/test_ipc_pool_kind.py``.
+"""Child-process targets for memory pool imports: pool kind, location and NUMA checks, and concurrent imports.
 
 ``multiprocessing`` spawn pickles each target by module name. Test modules are
 named relative to the rootdir under ``--import-mode=importlib``, so a child
@@ -15,7 +15,12 @@ import threading
 import pytest
 
 from cuda.bindings import driver
-from cuda.core import Buffer, Device, DeviceMemoryResource, PinnedMemoryResource
+from cuda.core import (
+    Buffer,
+    Device,
+    DeviceMemoryResource,
+    PinnedMemoryResource,
+)
 from cuda.core._memory import _memory_pool
 from cuda.core._memory._buffer import _live_owned_mempool_count
 from cuda.core._memory._pinned_memory_resource import _deep_reduce_pinned_memory_resource
@@ -26,9 +31,33 @@ from helpers.memory import (
     drain_on_exit,
     enter_imported_pool,
     import_pool_resource,
-    pool_access_flags,
+    pool_access_by_device,
 )
 from helpers.misc import run_in_threads
+
+
+def ipc_concurrent_import_child(queue):
+    device = Device()
+    device.set_current()
+    mr = queue.get()
+    descriptor = queue.get()
+
+    # One descriptor for every thread is enough: the mutex is taken before the
+    # pointer cache is consulted, so a thread that would have been a cache hit
+    # still blocks on the lock while holding the GIL.
+    barrier = threading.Barrier(CHILD_THREADS)
+
+    def importer():
+        # A current context, so the import succeeds and nothing is reported.
+        Device().set_current()
+        barrier.wait()
+        Buffer.from_ipc_descriptor(mr, descriptor, stream=device.default_stream).close()
+
+    try:
+        run_in_threads([importer] * CHILD_THREADS, barrier=barrier)
+    finally:
+        # Drain the imported frees before the exporter frees its allocation.
+        device.sync()
 
 
 def _other_class(mr_type):
@@ -40,10 +69,6 @@ def _assert_import_raises(mr_type, device, alloc_handle):
     # surfaces only as a CUDAWarning.
     with assert_no_cuda_warning(), pytest.raises(TypeError):
         import_pool_resource(_other_class(mr_type), device, alloc_handle)
-
-
-def _access_by_device(mr):
-    return {dev.device_id: pool_access_flags(mr, dev) for dev in Device.get_all_devices()}
 
 
 def child_mismatched_import_raises(mr_type, alloc_handle, descriptor):
@@ -82,11 +107,11 @@ def child_rejected_import_keeps_existing_import(mr_type, alloc_handle, descripto
                 if dev.device_id != device.device_id and dev.can_access_peer(device)
             ]
         buffer = stack.enter_context(Buffer.from_ipc_descriptor(mr, descriptor, stream=stream))
-        access = _access_by_device(mr)
+        access = pool_access_by_device(mr)
         assert access[device.device_id] == driver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
 
         _assert_import_raises(mr_type, device, int(alloc_handle))
-        assert _access_by_device(mr) == access
+        assert pool_access_by_device(mr) == access
 
         buffer.fill(7, stream=stream)
 

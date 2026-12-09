@@ -44,6 +44,7 @@ from helpers.memory import (
     VMM_HANDLE_TYPE,
     create_managed_memory_resource_or_skip,
     create_pinned_memory_resource_or_xfail,
+    is_mapped,
     skip_if_host_numa_pinned_memory_unsupported,
     skip_if_managed_allocation_unsupported,
     skip_if_managed_mempool_unsupported,
@@ -1356,10 +1357,7 @@ def _vmm_assert_released(reservations):
     reference released, the driver frees the physical memory.
     """
     for ptr, size in reservations:
-        status, handle = driver.cuMemRetainAllocationHandle(ptr)
-        if status == driver.CUresult.CUDA_SUCCESS:
-            handle_return(driver.cuMemRelease(handle))
-            pytest.fail(f"address {ptr:#x} is still mapped")
+        assert not is_mapped(ptr), f"address {ptr:#x} is still mapped"
         (status,) = driver.cuMemAddressFree(ptr, size)
         assert status != driver.CUresult.CUDA_SUCCESS, f"range {ptr:#x}+{size:#x} was still reserved"
 

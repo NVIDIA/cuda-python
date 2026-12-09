@@ -1,32 +1,23 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Child-process targets for the ``memory_ipc/`` tests.
+"""Child-process targets for virtual memory (VMM) IPC over file descriptors and fabric handles.
 
 ``multiprocessing`` spawn pickles each target by module name. Test modules are
 named relative to the rootdir under ``--import-mode=importlib``, so a child
 cannot import them; the targets live here, on the ``helpers`` import path.
 """
 
-import contextlib
-import functools
 import gc
 import json
 import os
-import pickle
 import socket
-import threading
-import time
-from contextlib import closing
 
 import pytest
 
-from cuda.bindings import driver
 from cuda.core import (
     Buffer,
     Device,
-    DeviceMemoryResource,
-    DeviceMemoryResourceOptions,
     VirtualMemoryResource,
     VirtualMemoryResourceOptions,
 )
@@ -36,109 +27,17 @@ from cuda.core._memory._ipc import (
     VirtualMemoryFdBufferDescriptor,
 )
 from cuda.core._memory._virtual_memory_resource import VirtualMemoryBuffer
-from cuda.core._utils.cuda_utils import CUDAError, handle_return
+from cuda.core._utils.cuda_utils import CUDAError
 from cuda.core.utils import StridedMemoryView
 from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import (
     CHILD_TIMEOUT_SEC,
     child_timeout_sec,
-    receive_with_timeout,
+    open_fds,
+    settled_open_fds,
 )
-from helpers.constants import CHILD_THREADS, POOL_SIZE
 from helpers.contexts import assert_no_cuda_warning
-from helpers.memory import buffer_access_flags, drain_on_exit
-from helpers.misc import run_in_threads
-
-DURATION_SEC = 1.0
-NBYTES = 64
-PATTERN = 0x5A
-
-
-def ipc_concurrent_import_child(queue):
-    device = Device()
-    device.set_current()
-    mr = queue.get()
-    descriptor = queue.get()
-
-    # One descriptor for every thread is enough: the mutex is taken before the
-    # pointer cache is consulted, so a thread that would have been a cache hit
-    # still blocks on the lock while holding the GIL.
-    barrier = threading.Barrier(CHILD_THREADS)
-
-    def importer():
-        # A current context, so the import succeeds and nothing is reported.
-        Device().set_current()
-        barrier.wait()
-        Buffer.from_ipc_descriptor(mr, descriptor, stream=device.default_stream).close()
-
-    try:
-        run_in_threads([importer] * CHILD_THREADS, barrier=barrier)
-    finally:
-        # Drain the imported frees before the exporter frees its allocation.
-        device.sync()
-
-
-def ipc_import_race_child(queue):
-    device = Device()
-    device.set_current()
-    mr = queue.get()
-    descriptor = queue.get()
-    # A VirtualMemoryResource rounds the allocation up to its granularity.
-    nbytes = queue.get()
-
-    barrier = threading.Barrier(CHILD_THREADS)
-    iterations = [0] * CHILD_THREADS
-
-    def worker(index):
-        Device().set_current()
-        stream = Device().create_stream()
-        local = Device().memory_resource.allocate(nbytes, stream=stream)
-        try:
-            barrier.wait()
-            deadline = time.monotonic() + DURATION_SEC
-            # A failing worker aborts the barrier, which stops the others early.
-            while time.monotonic() < deadline and not barrier.broken:
-                with Buffer.from_ipc_descriptor(mr, descriptor, stream=stream) as buffer:
-                    local.copy_from(buffer, stream=stream)
-                    stream.sync()
-                iterations[index] += 1
-        finally:
-            local.close(stream)
-            stream.sync()
-
-    run_in_threads([functools.partial(worker, i) for i in range(CHILD_THREADS)], barrier=barrier)
-    assert all(iterations), iterations
-    device.sync()
-
-
-def ipc_duplicate_import_child(log, queue):
-    log.prefix = " child: "
-    log("ready")
-    device = Device()
-    device.set_current()
-    mr = queue.get()
-    buffer_desc1 = queue.get()
-    buffer_desc2 = queue.get()
-
-    # The closes below are the sequence under test; the stack repeats them as
-    # no-ops, and releases the first import if the second fails.
-    with contextlib.ExitStack() as stack:
-        drain_on_exit(stack, device)
-        # Import the same buffer twice - should return same handle due to cache
-        buffer1 = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_desc1, stream=device.default_stream))
-        buffer2 = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_desc2, stream=device.default_stream))
-
-        log(f"buffer1.handle = {buffer1.handle}")
-        log(f"buffer2.handle = {buffer2.handle}")
-        log(f"same handle: {buffer1.handle == buffer2.handle}")
-
-        # Close both - should not crash
-        buffer1.close()
-        log("buffer1 closed")
-
-        buffer2.close()
-        log("buffer2 closed")
-    log("done")
+from helpers.memory import buffer_access_flags, is_mapped, vmm_resource
 
 
 def check_import_error(exc):
@@ -192,55 +91,6 @@ def child_stale_queue(queue, ready, outgoing):
         raise AssertionError("queued fabric buffer pinned the allocation")
     assert queue.get(timeout=timeout) == "next item"
     outgoing.close()
-
-
-def _receive(obj):
-    """Describe the received object in terms of device UUIDs, which do not depend on the ordinals."""
-    if isinstance(obj, Device):
-        return {"device_id": obj.device_id, "device_uuid": obj.uuid}
-    if not isinstance(obj, Buffer):
-        return {"received": type(obj).__name__}
-    try:
-        mr = obj.memory_resource
-        report = {"device_id": obj.device_id, "device_uuid": Device(obj.device_id).uuid}
-        report["data"] = read_device_bytes(obj, size=NBYTES)
-        if isinstance(mr, VirtualMemoryResource):
-            report["peer_uuids"] = [Device(peer).uuid for peer in mr.config.peers]
-            report["peer_access"] = [buffer_access_flags(obj, peer) for peer in mr.config.peers]
-        return report
-    finally:
-        obj.close()
-        # Unpickling bound the free to the default stream of the device it made
-        # current; drain it before the exporter frees its allocation.
-        Device().sync()
-
-
-def device_uuid_child_main(inbox, outbox):
-    try:
-        report = _receive(inbox.get(timeout=child_timeout_sec()))
-    except Exception as exc:  # report every failure to the parent, which asserts on it
-        report = {"error": type(exc).__name__, "message": str(exc)}
-    outbox.put(report)
-
-
-def export_buffer(connection, device_id):
-    device = Device(device_id)
-    device.set_current()
-    options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
-    with (
-        connection,
-        closing(DeviceMemoryResource(device, options)) as mr,
-        mr.allocate(NBYTES, stream=device.default_stream) as buffer,
-    ):
-        buffer.fill(0x35, stream=device.default_stream)
-        device.default_stream.sync()
-        # Transfer the MR first so ordinary Buffer pickle can find its UUID.
-        connection.send(mr)
-        connection.send_bytes(pickle.dumps(buffer))
-        assert receive_with_timeout(connection) == "buffer-updated"
-        assert read_device_bytes(buffer, size=NBYTES) == b"\x6b" * NBYTES
-        connection.send("update-verified")
-        assert receive_with_timeout(connection) == "resource-closed"
 
 
 def many_chunk_child(device_id, desc, gran, queue):
@@ -373,33 +223,3 @@ def forkserver_child(device_id, buffer, report):
     report.put(read_device_bytes(buffer, offset=0, size=16))
     fill_device_bytes(buffer, 0x6C)
     buffer.close()
-
-
-def vmm_resource(device, **options):
-    options.setdefault("handle_type", "posix_fd")
-    return VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(**options))
-
-
-def is_mapped(ptr):
-    """Whether the driver still has a mapping at ``ptr``."""
-    status, handle = driver.cuMemRetainAllocationHandle(ptr)
-    if status == driver.CUresult.CUDA_SUCCESS:
-        handle_return(driver.cuMemRelease(handle))
-        return True
-    return False
-
-
-def open_fds():
-    return len(os.listdir("/proc/self/fd"))
-
-
-def settled_open_fds():
-    """The open file descriptor count after a garbage collection.
-
-    Objects left by earlier tests may still hold file descriptors (child
-    pipes, queues, descriptors), and ``init_cuda`` no longer collects at
-    every teardown. Collecting here keeps a baseline stable against a
-    collection that the test itself triggers later.
-    """
-    gc.collect()
-    return open_fds()

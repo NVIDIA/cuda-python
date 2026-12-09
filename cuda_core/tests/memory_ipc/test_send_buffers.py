@@ -7,7 +7,7 @@ from itertools import cycle
 import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
-from helpers.ipc_memory_children import reexport_process_b, reexport_process_c, send_buffers_child
+from helpers.ipc_buffer_children import reexport_process_b, reexport_process_c, send_buffers_child
 
 NBYTES = 64
 NMRS = 3

@@ -5,14 +5,13 @@
 
 import gc
 import multiprocessing as mp
-import os
 import pickle
 from contextlib import ExitStack, closing
 
 import pytest
 from helpers.buffers import fill_device_bytes, read_device_bytes
-from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses, warmup_multiprocessing
-from helpers.ipc_children import check_import_error, child_exchange, child_stale_queue, exchange
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses, open_fds, warmup_multiprocessing
+from helpers.ipc_vmm_children import check_import_error, child_exchange, child_stale_queue, exchange
 
 from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
 from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
@@ -137,13 +136,13 @@ def test_cross_process(vmm_fabric_device, mode, send_buffer):
     with _resource(device).allocate(1) as buf:
         fill_device_bytes(buf, 0x51)
         gc.collect()
-        before = len(os.listdir("/proc/self/fd"))
+        before = open_fds()
         payload = buf if send_buffer else buf.ipc_descriptor
-        assert len(os.listdir("/proc/self/fd")) == before
+        assert open_fds() == before
         assert _round_trip(mode, device.uuid, payload) == b"\x51" * 16
         assert read_device_bytes(buf, size=16) == b"\x62" * 16
         gc.collect()
-        assert len(os.listdir("/proc/self/fd")) == before
+        assert open_fds() == before
 
 
 # This test is not currently run in any CI job

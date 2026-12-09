@@ -7,7 +7,7 @@ import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
-from helpers.ipc_memory_children import buffer_peer_access_child, peer_access_not_preserved_child
+from helpers.ipc_buffer_children import buffer_peer_access_child, peer_access_not_preserved_child
 
 from cuda.core import Device, DeviceMemoryResource, DeviceMemoryResourceOptions
 

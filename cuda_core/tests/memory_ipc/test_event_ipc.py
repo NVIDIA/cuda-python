@@ -6,7 +6,7 @@ from contextlib import ExitStack
 import pytest
 from helpers.buffers import compare_equal_buffers, make_scratch_buffer, prefix_view
 from helpers.child_processes import CHILD_TIMEOUT_SEC, child_exporter, receive_with_timeout
-from helpers.ipc_memory_children import event_ipc_child, event_properties_child
+from helpers.ipc_event_children import event_ipc_child, event_properties_child
 from helpers.latch import LatchKernel
 from helpers.logging import TimestampedLogger
 

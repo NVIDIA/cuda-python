@@ -6,12 +6,11 @@
 import contextlib
 import gc
 import multiprocessing as mp
-import os
 import pathlib
 
 import pytest
 from helpers import child_processes
-from helpers.child_process_targets import (
+from helpers.child_process_children import (
     _echo_once,
     _exit_failure,
     _exit_failure_with_connection,
@@ -189,9 +188,9 @@ def test_warmup_retries_failure_and_caches_success(monkeypatch, processes):
 def test_repeated_warmup_and_run_child_leave_fd_count_stable(processes):
     child_processes.warmup_multiprocessing()
     gc.collect()
-    initial_fds = len(os.listdir("/proc/self/fd"))
+    initial_fds = child_processes.open_fds()
     for _ in range(3):
         child_processes.warmup_multiprocessing()
         child_processes.run_child(child_processes.noop, 42, "discarded", None)
-    assert len(os.listdir("/proc/self/fd")) == initial_fds
+    assert child_processes.open_fds() == initial_fds
     _assert_closed(processes)
