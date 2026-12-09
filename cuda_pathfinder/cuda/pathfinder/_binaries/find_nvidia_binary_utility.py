@@ -62,6 +62,7 @@ class _UtilityRules:
     #: File names tried before the default name in the wheel and conda directories.
     names_tried_first: tuple[str, ...] = ()
     #: Candidate paths of a standalone install. When set, the search ends with them.
+    #: This step reads the running machine (registry, machine architecture), not the Platform.
     standalone_candidates: Callable[[], Iterable[str]] | None = None
     #: Paths under a CUDA Toolkit root. When set, they replace the search of its bin directories.
     ctk_rel_paths: tuple[tuple[str, ...], ...] = ()
@@ -196,7 +197,10 @@ def find_nvidia_binary_utility(utility_name: str) -> str | None:
 
 
 def _find_binary_utility(utility_name: str, platform: Platform) -> str | None:
-    """Search for *utility_name* as :func:`find_nvidia_binary_utility` documents, targeting *platform*."""
+    """Search for *utility_name* as :func:`find_nvidia_binary_utility` documents, targeting *platform*.
+
+    The standalone Nsight step is the exception: it always reads the running machine.
+    """
     if utility_name not in supported_nvidia_binaries.SUPPORTED_BINARIES:
         raise UnsupportedBinaryError(utility_name)
 

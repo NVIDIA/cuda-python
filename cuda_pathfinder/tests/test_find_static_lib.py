@@ -244,7 +244,7 @@ def test_locate_static_lib_conda_rel_path_fallback(monkeypatch, tmp_path):
     ),
 )
 @pytest.mark.agent_authored(model="gpt-5.6")
-def test_cudadevrt_windows_paths_follow_python_arch(
+def test_cudadevrt_table_lists_the_windows_paths_of_each_arch(
     platform,
     expected_ctk_dirs,
     expected_conda_dirs,
@@ -255,6 +255,15 @@ def test_cudadevrt_windows_paths_follow_python_arch(
     assert info["ctk_rel_paths"] == expected_ctk_dirs
     assert info["conda_rel_paths"] == expected_conda_dirs
     assert info["site_packages_dirs"] == expected_site_packages_dirs
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_locate_static_lib_targets_the_current_platform(mocker):
+    located = object()
+    locate = mocker.patch.object(find_static_lib_module, "_locate_static_lib", return_value=located)
+
+    assert locate_static_lib("cudadevrt") is located
+    locate.assert_called_once_with("cudadevrt", current_platform())
 
 
 @pytest.mark.parametrize(
