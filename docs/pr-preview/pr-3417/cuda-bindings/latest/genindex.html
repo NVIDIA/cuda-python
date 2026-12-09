@@ -43,7 +43,7 @@
 
 
 
-    <script src="_static/documentation_options.js?v=26312e0a"></script>
+    <script src="_static/documentation_options.js?v=07d3b5be"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -52,7 +52,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev192';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -530,12 +530,15 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="release/13.6.0-notes.html">13.6.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/13.5.1-notes.html">13.5.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.3-notes.html">13.4.3</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.2-notes.html">13.4.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.1-notes.html">13.4.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.0-notes.html">13.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/13.4.0b1-notes.html">13.4.0b1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.3.1-notes.html">13.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.3.0-notes.html">13.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.2.0-notes.html">13.2.0</a></li>
@@ -545,6 +548,8 @@
 <li class="toctree-l2"><a class="reference internal" href="release/13.0.2-notes.html">13.0.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.0.1-notes.html">13.0.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.0.0-notes.html">13.0.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/12.9.11-notes.html">12.9.11</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/12.9.10-notes.html">12.9.10</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/12.9.9-notes.html">12.9.9</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/12.9.8-notes.html">12.9.8</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/12.9.7-notes.html">12.9.7</a></li>
@@ -706,7 +711,7 @@
       </ul></li>
       <li><a href="module/nvjitlink.html#cuda.bindings.nvjitlink.InputType.ANY">ANY (cuda.bindings.nvjitlink.InputType attribute)</a>
 </li>
-      <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo.available">available (cuda.bindings.nvrtc.nvrtcBundledHeadersInfo attribute)</a>, <a href="module/nvrtc.html#id1">[1]</a>
+      <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo.available">available (cuda.bindings.nvrtc.nvrtcBundledHeadersInfo attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1100,7 +1105,7 @@
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResourceGroup_flags.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS">CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS (cuda.bindings.driver.CUdevSmResourceGroup_flags attribute)</a>
 </li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS">CU_DEV_SM_RESOURCE_GROUP_PARAMS (class in cuda.bindings.driver)</a>, <a href="module/driver.html#id77">[1]</a>
+      <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS">CU_DEV_SM_RESOURCE_GROUP_PARAMS (class in cuda.bindings.driver)</a>
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS_st">CU_DEV_SM_RESOURCE_GROUP_PARAMS_st (class in cuda.bindings.driver)</a>
 </li>
@@ -1983,8 +1988,6 @@
       <li><a href="module/driver.html#cuda.bindings.driver.CUgraphNodeType.CU_GRAPH_NODE_TYPE_MEMCPY_BATCH">CU_GRAPH_NODE_TYPE_MEMCPY_BATCH (cuda.bindings.driver.CUgraphNodeType attribute)</a>
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUgraphNodeType.CU_GRAPH_NODE_TYPE_MEMSET">CU_GRAPH_NODE_TYPE_MEMSET (cuda.bindings.driver.CUgraphNodeType attribute)</a>
-</li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CUgraphNodeType.CU_GRAPH_NODE_TYPE_RESERVED_16">CU_GRAPH_NODE_TYPE_RESERVED_16 (cuda.bindings.driver.CUgraphNodeType attribute)</a>
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUgraphNodeType.CU_GRAPH_NODE_TYPE_WAIT_EVENT">CU_GRAPH_NODE_TYPE_WAIT_EVENT (cuda.bindings.driver.CUgraphNodeType attribute)</a>
 </li>
@@ -3159,7 +3162,7 @@
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUDA_CHILD_GRAPH_NODE_PARAMS_st">CUDA_CHILD_GRAPH_NODE_PARAMS_st (class in cuda.bindings.driver)</a>
 </li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS">CUDA_CONDITIONAL_NODE_PARAMS (class in cuda.bindings.driver)</a>, <a href="module/driver.html#id0">[1]</a>
+      <li><a href="module/driver.html#cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS">CUDA_CONDITIONAL_NODE_PARAMS (class in cuda.bindings.driver)</a>
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUDA_COOPERATIVE_LAUNCH_MULTI_DEVICE_NO_POST_LAUNCH_SYNC">CUDA_COOPERATIVE_LAUNCH_MULTI_DEVICE_NO_POST_LAUNCH_SYNC (cuda.bindings.driver attribute)</a>
 </li>
@@ -3731,8 +3734,6 @@
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaCGScope.cudaCGScopeInvalid">cudaCGScopeInvalid (cuda.bindings.runtime.cudaCGScope attribute)</a>
 </li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaCGScope.cudaCGScopeReserved">cudaCGScopeReserved (cuda.bindings.runtime.cudaCGScope attribute)</a>
-</li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaChannelFormatDesc">cudaChannelFormatDesc (class in cuda.bindings.runtime)</a>
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaChannelFormatKind">cudaChannelFormatKind (class in cuda.bindings.runtime)</a>
@@ -4107,32 +4108,6 @@
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrPciDomainId">cudaDevAttrPciDomainId (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
 </li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved122">cudaDevAttrReserved122 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved123">cudaDevAttrReserved123 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved124">cudaDevAttrReserved124 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved127">cudaDevAttrReserved127 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved128">cudaDevAttrReserved128 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved129">cudaDevAttrReserved129 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved132">cudaDevAttrReserved132 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved141">cudaDevAttrReserved141 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved145">cudaDevAttrReserved145 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved92">cudaDevAttrReserved92 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved93">cudaDevAttrReserved93 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved94">cudaDevAttrReserved94 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved96">cudaDevAttrReserved96 (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
-</li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReservedSharedMemoryPerBlock">cudaDevAttrReservedSharedMemoryPerBlock (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrSingleToDoublePrecisionPerfRatio">cudaDevAttrSingleToDoublePrecisionPerfRatio (cuda.bindings.runtime.cudaDeviceAttr attribute)</a>
@@ -4315,8 +4290,6 @@
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDevWorkqueueConfigScope.cudaDevWorkqueueConfigScopeGreenCtxBalanced">cudaDevWorkqueueConfigScopeGreenCtxBalanced (cuda.bindings.runtime.cudaDevWorkqueueConfigScope attribute)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDevWorkqueueResource">cudaDevWorkqueueResource (class in cuda.bindings.runtime)</a>
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaDriverEntryPointQueryResult">cudaDriverEntryPointQueryResult (class in cuda.bindings.runtime)</a>
@@ -4331,6 +4304,8 @@
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaEglColorFormat">cudaEglColorFormat (class in cuda.bindings.runtime)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaEglColorFormat.cudaEglColorFormatA">cudaEglColorFormatA (cuda.bindings.runtime.cudaEglColorFormat attribute)</a>
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaEglColorFormat.cudaEglColorFormatABGR">cudaEglColorFormatABGR (cuda.bindings.runtime.cudaEglColorFormat attribute)</a>
@@ -5559,8 +5534,6 @@
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaGraphNodeType.cudaGraphNodeTypeMemset">cudaGraphNodeTypeMemset (cuda.bindings.runtime.cudaGraphNodeType attribute)</a>
 </li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaGraphNodeType.cudaGraphNodeTypeReserved16">cudaGraphNodeTypeReserved16 (cuda.bindings.runtime.cudaGraphNodeType attribute)</a>
-</li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaGraphNodeType.cudaGraphNodeTypeWaitEvent">cudaGraphNodeTypeWaitEvent (cuda.bindings.runtime.cudaGraphNodeType attribute)</a>
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaGraphRecaptureCallback_t">cudaGraphRecaptureCallback_t (class in cuda.bindings.runtime)</a>
@@ -5785,7 +5758,7 @@
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttributeID.cudaLaunchAttributeSynchronizationPolicy">cudaLaunchAttributeSynchronizationPolicy (cuda.bindings.runtime.cudaLaunchAttributeID attribute)</a>
 </li>
-      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttributeValue">cudaLaunchAttributeValue (class in cuda.bindings.runtime)</a>, <a href="module/runtime.html#id0">[1]</a>
+      <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttributeValue">cudaLaunchAttributeValue (class in cuda.bindings.runtime)</a>
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchHostFunc">cudaLaunchHostFunc() (in module cuda.bindings.runtime)</a>
 </li>
@@ -6639,7 +6612,7 @@
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUdevResourceType">CUdevResourceType (class in cuda.bindings.driver)</a>
 </li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource">CUdevSmResource (class in cuda.bindings.driver)</a>, <a href="module/driver.html#id69">[1]</a>
+      <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource">CUdevSmResource (class in cuda.bindings.driver)</a>
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource_st">CUdevSmResource_st (class in cuda.bindings.driver)</a>
 </li>
@@ -6651,13 +6624,13 @@
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResourceSplitByCount_flags">CUdevSmResourceSplitByCount_flags (class in cuda.bindings.driver)</a>
 </li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource">CUdevWorkqueueConfigResource (class in cuda.bindings.driver)</a>, <a href="module/driver.html#id72">[1]</a>
+      <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource">CUdevWorkqueueConfigResource (class in cuda.bindings.driver)</a>
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource_st">CUdevWorkqueueConfigResource_st (class in cuda.bindings.driver)</a>
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigScope">CUdevWorkqueueConfigScope (class in cuda.bindings.driver)</a>
 </li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueResource">CUdevWorkqueueResource (class in cuda.bindings.driver)</a>, <a href="module/driver.html#id75">[1]</a>
+      <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueResource">CUdevWorkqueueResource (class in cuda.bindings.driver)</a>
 </li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueResource_st">CUdevWorkqueueResource_st (class in cuda.bindings.driver)</a>
 </li>
@@ -7921,7 +7894,7 @@
 </li>
       <li><a href="module/cudla.html#cuda.bindings.cudla.DevAttributeType">DevAttributeType (class in cuda.bindings.cudla)</a>
 </li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource.device">device (cuda.bindings.driver.CUdevWorkqueueConfigResource attribute)</a>, <a href="module/driver.html#id73">[1]</a>
+      <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource.device">device (cuda.bindings.driver.CUdevWorkqueueConfigResource attribute)</a>
 
       <ul>
         <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource_st.device">(cuda.bindings.driver.CUdevWorkqueueConfigResource_st attribute)</a>
@@ -8283,7 +8256,7 @@
 </li>
       <li><a href="module/runtime.html#cuda.bindings.runtime.getLocalRuntimeVersion">getLocalRuntimeVersion() (in module cuda.bindings.runtime)</a>
 </li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS.getPtr">getPtr() (cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS method)</a>, <a href="module/driver.html#id79">[1]</a>
+      <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS.getPtr">getPtr() (cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS method)</a>
 
       <ul>
         <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS_st.getPtr">(cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS_st method)</a>
@@ -8396,7 +8369,7 @@
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUDA_CHILD_GRAPH_NODE_PARAMS_st.getPtr">(cuda.bindings.driver.CUDA_CHILD_GRAPH_NODE_PARAMS_st method)</a>
 </li>
-        <li><a href="module/driver.html#cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS.getPtr">(cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS method)</a>, <a href="module/driver.html#id2">[1]</a>
+        <li><a href="module/driver.html#cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS.getPtr">(cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS method)</a>
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUDA_EVENT_RECORD_NODE_PARAMS.getPtr">(cuda.bindings.driver.CUDA_EVENT_RECORD_NODE_PARAMS method)</a>
 </li>
@@ -8610,15 +8583,15 @@
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUdevResourceDesc.getPtr">(cuda.bindings.driver.CUdevResourceDesc method)</a>
 </li>
-        <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource.getPtr">(cuda.bindings.driver.CUdevSmResource method)</a>, <a href="module/driver.html#id71">[1]</a>
+        <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource.getPtr">(cuda.bindings.driver.CUdevSmResource method)</a>
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource_st.getPtr">(cuda.bindings.driver.CUdevSmResource_st method)</a>
 </li>
-        <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource.getPtr">(cuda.bindings.driver.CUdevWorkqueueConfigResource method)</a>, <a href="module/driver.html#id74">[1]</a>
+        <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource.getPtr">(cuda.bindings.driver.CUdevWorkqueueConfigResource method)</a>
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigResource_st.getPtr">(cuda.bindings.driver.CUdevWorkqueueConfigResource_st method)</a>
 </li>
-        <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueResource.getPtr">(cuda.bindings.driver.CUdevWorkqueueResource method)</a>, <a href="module/driver.html#id76">[1]</a>
+        <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueResource.getPtr">(cuda.bindings.driver.CUdevWorkqueueResource method)</a>
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueResource_st.getPtr">(cuda.bindings.driver.CUdevWorkqueueResource_st method)</a>
 </li>
@@ -8870,7 +8843,7 @@
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUuuid_st.getPtr">(cuda.bindings.driver.CUuuid_st method)</a>
 </li>
-        <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo.getPtr">(cuda.bindings.nvrtc.nvrtcBundledHeadersInfo method)</a>, <a href="module/nvrtc.html#id2">[1]</a>
+        <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo.getPtr">(cuda.bindings.nvrtc.nvrtcBundledHeadersInfo method)</a>
 </li>
         <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcProgram.getPtr">(cuda.bindings.nvrtc.nvrtcProgram method)</a>
 </li>
@@ -9020,7 +8993,7 @@
 </li>
         <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttribute_st.getPtr">(cuda.bindings.runtime.cudaLaunchAttribute_st method)</a>
 </li>
-        <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttributeValue.getPtr">(cuda.bindings.runtime.cudaLaunchAttributeValue method)</a>, <a href="module/runtime.html#id6">[1]</a>
+        <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttributeValue.getPtr">(cuda.bindings.runtime.cudaLaunchAttributeValue method)</a>
 </li>
         <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchMemSyncDomainMap.getPtr">(cuda.bindings.runtime.cudaLaunchMemSyncDomainMap method)</a>
 </li>
@@ -9142,7 +9115,7 @@
       <ul>
         <li><a href="module/driver.html#cuda.bindings.driver.CUcheckpointCustomStorageInfo_st.handle">(cuda.bindings.driver.CUcheckpointCustomStorageInfo_st attribute)</a>
 </li>
-        <li><a href="module/driver.html#cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS.handle">(cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS attribute)</a>, <a href="module/driver.html#id1">[1]</a>
+        <li><a href="module/driver.html#cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS.handle">(cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS attribute)</a>
 </li>
         <li><a href="module/runtime.html#cuda.bindings.runtime.cudaConditionalNodeParams.handle">(cuda.bindings.runtime.cudaConditionalNodeParams attribute)</a>
 </li>
@@ -9342,7 +9315,7 @@
 </li>
       <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcAddNameExpression">nvrtcAddNameExpression() (in module cuda.bindings.nvrtc)</a>
 </li>
-      <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo">nvrtcBundledHeadersInfo (class in cuda.bindings.nvrtc)</a>, <a href="module/nvrtc.html#id0">[1]</a>
+      <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo">nvrtcBundledHeadersInfo (class in cuda.bindings.nvrtc)</a>
 </li>
       <li><a href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcCompileProgram">nvrtcCompileProgram() (in module cuda.bindings.nvrtc)</a>
 </li>
@@ -9479,7 +9452,7 @@
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUstreamAttrValue_v1.pad">(cuda.bindings.driver.CUstreamAttrValue_v1 attribute)</a>
 </li>
-        <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttributeValue.pad">(cuda.bindings.runtime.cudaLaunchAttributeValue attribute)</a>, <a href="module/runtime.html#id5">[1]</a>
+        <li><a href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttributeValue.pad">(cuda.bindings.runtime.cudaLaunchAttributeValue attribute)</a>
 </li>
       </ul></li>
       <li><a href="module/driver.html#cuda.bindings.driver.CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS.params">params (cuda.bindings.driver.CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS attribute)</a>
@@ -9598,12 +9571,12 @@
       </ul></li>
       <li><a href="module/nvfatbin.html#cuda.bindings.nvfatbin.size">size() (in module cuda.bindings.nvfatbin)</a>
 </li>
-      <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS.smCount">smCount (cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS attribute)</a>, <a href="module/driver.html#id78">[1]</a>
+      <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS.smCount">smCount (cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS attribute)</a>
 
       <ul>
         <li><a href="module/driver.html#cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS_st.smCount">(cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS_st attribute)</a>
 </li>
-        <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource.smCount">(cuda.bindings.driver.CUdevSmResource attribute)</a>, <a href="module/driver.html#id70">[1]</a>
+        <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource.smCount">(cuda.bindings.driver.CUdevSmResource attribute)</a>
 </li>
         <li><a href="module/driver.html#cuda.bindings.driver.CUdevSmResource_st.smCount">(cuda.bindings.driver.CUdevSmResource_st attribute)</a>
 </li>
