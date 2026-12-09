@@ -28,10 +28,13 @@ body:
         - label: Sweep deprecations whose stated removal version has arrived (`grep -rn 'deprecated::' cuda_core/cuda`) and remove any that are due
         - label: "Finalize the doc update, including release notes (\"Note: Touching docstrings/type annotations in code is OK during code freeze, apply your best judgement!\")"
         - label: Update the docs for the new version
+        - label: For paired releases, prepare both version selector entries with the release notes
         - label: "For cuda-core: create the release branch (`release/cuda-core-vX.Y.x`) from `main` for a minor release, or use the existing one for a patch release"
         - label: Record the exact source commit, workflow control revision, and selected package root before creating the approved public release tag (for cuda-core, on the release branch)
         - label: Wait for the exact tag-triggered CI run to pass and complete a release dry run before approving publication
+        - label: For paired releases, verify each component's dry run, full-release jobs, and live outputs before publishing the shared GitHub Release
         - label: Publish the release at https://github.com/NVIDIA/cuda-python/releases
+        - label: For paired releases, verify the versioned Pages URLs before merging the selector entries to main, then verify the live selectors
         - label: Open or find the conda-forge feedstock PR for the release, verify CI, and merge it
         - label: Verify the released package versions install from conda-forge and record the result
         - label: Post-release QA
@@ -41,3 +44,4 @@ body:
         - label: Send out the announcement externally (GitHub Release -> Announcement)
         - label: For a `cuda-bindings` release, confirm which supported release lines are in scope using `ci/versions.yml`, and release the matching `cuda-python` package for each planned line
         - label: For a bindings stabilization or emergency branch, link the PRs returning applicable fixes to `main` and record their applicability to both bindings roots
+        - label: For a bindings stabilization branch, reconcile temporary release-only changes and record any intentional differences
