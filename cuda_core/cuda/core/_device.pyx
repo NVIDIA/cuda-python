@@ -1263,33 +1263,33 @@ class Device:
         return _device_from_uuid, (self.uuid,)
 
     def set_current(self, Context ctx: Context | None = None) -> Context | None:
-        """Set device to be used for GPU executions.
+        """Make a CUDA context current on the calling host thread.
 
-        Initializes CUDA and makes a context of this device current on the
-        calling thread, replacing the top of the thread's context stack. By
-        default the primary context is used, but optional `ctx` parameter can
-        be used to explicitly supply a :obj:`~_context.Context` object, such as
-        a green context. The context made current also becomes this device's
-        bound context (see :attr:`context`).
+        If ``ctx`` is omitted or ``None``, this method makes the device's
+        primary context current, even if a different context on the same
+        device is already current. Otherwise, it makes the supplied context,
+        such as a green context, current. In either case, it replaces the top
+        of the calling thread's context stack if the stack is not empty. The
+        context made current also becomes the device's bound context (see
+        :attr:`context`).
 
-        If `ctx` was created on a different device than this receiver, the call
-        is delegated to that device's own :meth:`set_current`. This keeps the
-        owning device's bookkeeping consistent and lets a context this method
-        handed out for a foreign device be made current again through any
-        ``Device`` object, matching the CUDA context stack's own thread-wide semantics.
+        If ``ctx`` was created on a different device than this receiver, the call
+        is delegated to that device's own :meth:`set_current`. This keeps that
+        device's bookkeeping consistent and lets a context this method handed
+        out for a different device be made current again through any ``Device``
+        object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters
         ----------
         ctx : :obj:`~_context.Context`, optional
-            Optional context to make current and bind to this device.
+            Context to make current instead of the primary context.
 
         Returns
         -------
         :obj:`~_context.Context`, optional
-            When `ctx` is given, the previously current context, or ``None`` if
-            no context was current. When returned, its ``device_id`` identifies
-            the device that was previously current. ``None`` when `ctx` is
-            omitted.
+            If ``ctx`` is a :obj:`~_context.Context` and the calling thread
+            already had a current context, return that previous context.
+            Otherwise, return ``None``.
 
         Examples
         --------
