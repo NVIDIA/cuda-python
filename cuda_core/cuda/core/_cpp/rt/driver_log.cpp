@@ -9,6 +9,11 @@
 // Every thread keeps its own buffer, so the callback and the drain on one
 // thread never race. The switch is process-wide: g_handle is non-null iff the
 // callback is registered.
+//
+// ASSUMPTION: the driver calls the callback on the thread that made the failing
+// call, before it returns. The CUDA docs do not guarantee this. If the callback
+// thread differs from the driver call thread, notes are missing; the error is
+// unaffected.
 
 #include "driver_api.hpp"
 #include "driver_log.hpp"
