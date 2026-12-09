@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import dataclasses
 import os
 import sys
 
 import pytest
 
 from cuda.pathfinder._utils import platform_aware
-from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, Platform, current_platform
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, current_platform
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
@@ -37,10 +38,24 @@ def test_named_platforms(platform, is_windows, windows_arch):
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-@pytest.mark.parametrize(("os", "windows_arch"), [("linux", "x64"), ("windows", None)])
-def test_platform_rejects_an_architecture_that_does_not_fit_the_os(os, windows_arch):
+@pytest.mark.parametrize(("platform", "windows_arch"), [(LINUX, "x64"), (WINDOWS_X64, None)])
+def test_platform_rejects_an_architecture_that_does_not_fit_the_os(platform, windows_arch):
     with pytest.raises(ValueError, match="windows_arch"):
-        Platform(os, windows_arch)
+        dataclasses.replace(platform, windows_arch=windows_arch)
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_the_two_windows_platforms_differ_only_in_architecture():
+    assert dataclasses.replace(WINDOWS_ARM64, windows_arch="x64") == WINDOWS_X64
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_conda_root_is_the_library_directory_on_windows_only():
+    prefix = os.path.join(os.sep, "envs", "demo")
+
+    assert LINUX.conda_root(prefix) == prefix
+    assert WINDOWS_X64.conda_root(prefix) == os.path.join(prefix, "Library")
+    assert WINDOWS_ARM64.conda_root(prefix) == os.path.join(prefix, "Library")
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
@@ -53,12 +68,3 @@ def test_detection_reads_the_interpreter(monkeypatch, sys_platform, python_arch,
     monkeypatch.setattr("cuda.pathfinder._utils.windows_arch.windows_python_arch", lambda: python_arch)
 
     assert platform_aware._detect_current_platform() == expected
-
-
-@pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_conda_root_is_the_library_directory_on_windows_only():
-    prefix = os.path.join(os.sep, "envs", "demo")
-
-    assert LINUX.conda_root(prefix) == prefix
-    assert WINDOWS_X64.conda_root(prefix) == os.path.join(prefix, "Library")
-    assert WINDOWS_ARM64.conda_root(prefix) == os.path.join(prefix, "Library")
