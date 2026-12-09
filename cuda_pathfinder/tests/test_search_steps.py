@@ -126,6 +126,7 @@ class TestWindowsPythonArch:
         ctx = search_platform_mod.search_context(_make_desc(), platform)
 
         assert ctx.windows_arch == platform.windows_arch
+        assert ctx.conda_anchor_parts == platform.conda_root_parts
 
     @pytest.mark.agent_authored(model="gpt-5")
     def test_detects_sysconfig_x64(self, mocker):

@@ -94,5 +94,5 @@ def current_platform() -> Platform:
     return _CURRENT_PLATFORM
 
 
-# For tests and for code that calls the operating system. Search code takes a Platform.
+# For tests. Search code takes a Platform; code that calls the operating system reads sys.platform.
 IS_WINDOWS = _CURRENT_PLATFORM.is_windows

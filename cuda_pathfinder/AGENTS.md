@@ -70,7 +70,8 @@ Windows.
   (`header_descriptor.py`, `search_context`, `_is_available`), because the
   catalogs name their Windows values in separate fields. Code that calls the
   operating system (the `load_dl_*` loaders, `windows_nsight.py`) follows the
-  running machine.
+  running machine. So does `system_install_dir_patterns` for headers: it
+  reads the machine's multiarch setting and expands environment variables.
 
 ## Testing expectations
 
