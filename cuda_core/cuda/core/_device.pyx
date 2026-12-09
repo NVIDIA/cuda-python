@@ -1278,7 +1278,6 @@ class Device:
         :obj:`~_context.Context`, optional
             If ``ctx`` is a :obj:`~_context.Context` and the calling thread
             already had a current context, return that previous context.
-            Its ``device_id`` identifies the previously current device.
             Otherwise, return ``None``.
 
         Examples
