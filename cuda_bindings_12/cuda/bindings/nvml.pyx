@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e6d539d26b11b24ed8812647b67c2f93e908868eda541b0029613ec93d159347
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=96be0bb3ab829959faa89d3ceba7ddd8dac1e495ba218dcf8c4c3743bc3f0732
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -7874,7 +7874,7 @@ cdef class VgpuPlacementList_v2:
             <intptr_t>(self._ptr[0].placementIds),
             sizeof(unsigned int) * self._ptr[0].count,
             self._readonly,
-            (self, self._refs.get("placement_ids")),
+            (self, self._refs.get("placement_ids"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10221,7 +10221,7 @@ cdef class VgpuTypeIdInfo_v1:
             <intptr_t>(self._ptr[0].vgpuTypeIds),
             sizeof(unsigned int) * self._ptr[0].vgpuCount,
             self._readonly,
-            (self, self._refs.get("vgpu_type_ids")),
+            (self, self._refs.get("vgpu_type_ids"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10391,7 +10391,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
             <intptr_t>(self._ptr[0].vgpuInstances),
             sizeof(unsigned int) * self._ptr[0].vgpuCount,
             self._readonly,
-            (self, self._refs.get("vgpu_instances")),
+            (self, self._refs.get("vgpu_instances"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10585,7 +10585,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
             <intptr_t>(self._ptr[0].placementIds),
             sizeof(unsigned int) * self._ptr[0].placementSize,
             self._readonly,
-            (self, self._refs.get("placement_ids")),
+            (self, self._refs.get("placement_ids"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -23166,7 +23166,7 @@ cdef class ProcessDetailList_v1:
         return ProcessDetail_v1.from_ptr(
             <intptr_t>(self._ptr[0].procArray),
             self._ptr[0].numProcArrayEntries,
-            owner=(self, self._refs.get("proc_array")),
+            owner=(self, self._refs.get("proc_array"), self._owner),
             readonly=self._readonly
         )
 
@@ -24845,7 +24845,7 @@ cdef class ProcessesUtilizationInfo_v1:
         return ProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].procUtilArray),
             self._ptr[0].processSamplesCount,
-            owner=(self, self._refs.get("proc_util_array")),
+            owner=(self, self._refs.get("proc_util_array"), self._owner),
             readonly=self._readonly
         )
 
@@ -25177,7 +25177,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
         return VgpuProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuProcUtilArray),
             self._ptr[0].vgpuProcessCount,
-            owner=(self, self._refs.get("vgpu_proc_util_array")),
+            owner=(self, self._refs.get("vgpu_proc_util_array"), self._owner),
             readonly=self._readonly
         )
 
@@ -26790,7 +26790,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
         return EccSramUniqueUncorrectedErrorEntry_v1.from_ptr(
             <intptr_t>(self._ptr[0].entries),
             self._ptr[0].entryCount,
-            owner=(self, self._refs.get("entries")),
+            owner=(self, self._refs.get("entries"), self._owner),
             readonly=self._readonly
         )
 
@@ -28059,7 +28059,7 @@ cdef class NvlinkTelemetrySamples_v1:
         return NvlinkTelemetrySample_v1.from_ptr(
             <intptr_t>(self._ptr[0].telemetrySamples),
             self._ptr[0].telemetryCount,
-            owner=(self, self._refs.get("telemetry_samples")),
+            owner=(self, self._refs.get("telemetry_samples"), self._owner),
             readonly=self._readonly
         )
 
@@ -28624,7 +28624,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
         return VgpuInstanceUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuUtilArray),
             self._ptr[0].vgpuInstanceCount,
-            owner=(self, self._refs.get("vgpu_util_array")),
+            owner=(self, self._refs.get("vgpu_util_array"), self._owner),
             readonly=self._readonly
         )
 

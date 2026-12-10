@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8303ee6f94c8e017d8e204e3370dc36f7775ee07a2dbbb57d968e25e8eb13c9b
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=11a6142f3f799d40538c9be4baa8951e52a8c6bcd91cbd53bd062b30da19ee5b
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1277,7 +1277,7 @@ cdef class WaitEvents:
         return Fence.from_ptr(
             <intptr_t>(self._ptr[0].preFences),
             self._ptr[0].numEvents,
-            owner=(self, self._refs.get("pre_fences")),
+            owner=(self, self._refs.get("pre_fences"), self._owner),
             readonly=self._readonly
         )
 
@@ -1438,7 +1438,7 @@ cdef class SignalEvents:
             <intptr_t>(self._ptr[0].devPtrs),
             sizeof(intptr_t) * self._ptr[0].numEvents,
             self._readonly,
-            (self, self._refs.get("dev_ptrs")),
+            (self, self._refs.get("dev_ptrs"), self._owner),
         )
         return memoryview(buf).cast("q")
 
@@ -1467,7 +1467,7 @@ cdef class SignalEvents:
         return Fence.from_ptr(
             <intptr_t>(self._ptr[0].eofFences),
             self._ptr[0].numEvents,
-            owner=(self, self._refs.get("eof_fences")),
+            owner=(self, self._refs.get("eof_fences"), self._owner),
             readonly=self._readonly
         )
 
@@ -1643,7 +1643,7 @@ cdef class Task:
             <intptr_t>(self._ptr[0].outputTensor),
             sizeof(intptr_t) * self._ptr[0].numOutputTensors,
             self._readonly,
-            (self, self._refs.get("output_tensor")),
+            (self, self._refs.get("output_tensor"), self._owner),
         )
         return memoryview(buf).cast("q")
 
@@ -1676,7 +1676,7 @@ cdef class Task:
             <intptr_t>(self._ptr[0].inputTensor),
             sizeof(intptr_t) * self._ptr[0].numInputTensors,
             self._readonly,
-            (self, self._refs.get("input_tensor")),
+            (self, self._refs.get("input_tensor"), self._owner),
         )
         return memoryview(buf).cast("q")
 
