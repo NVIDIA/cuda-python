@@ -12,14 +12,13 @@ from ctypes import wintypes
 import pytest
 
 from cuda.pathfinder import UnsupportedArchError
-from cuda.pathfinder._dynamic_libs import search_platform as search_platform_mod
-from cuda.pathfinder._dynamic_libs.descriptor_catalog import WindowsSearchDirs
+from cuda.pathfinder._dynamic_libs.descriptor_catalog import LinuxLib, WindowsLib, WindowsSearchDirs
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS, LibDescriptor
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._dynamic_libs.search_platform import (
-    _find_descriptor_dll_under_dir,
-    linux_search_context,
-    windows_search_context,
+    _find_lib_file,
+    find_lib_in_dir,
+    search_context,
 )
 from cuda.pathfinder._dynamic_libs.search_steps import (
     EARLY_FIND_STEPS,
@@ -35,6 +34,12 @@ from cuda.pathfinder._dynamic_libs.search_steps import (
     run_find_steps,
 )
 from cuda.pathfinder._utils import windows_arch as windows_arch_mod
+from cuda.pathfinder._utils.platform_aware import (
+    LINUX,
+    WINDOWS_ARM64,
+    WINDOWS_PLATFORM_BY_ARCH,
+    WINDOWS_X64,
+)
 
 _STEPS_MOD = "cuda.pathfinder._dynamic_libs.search_steps"
 _PLAT_MOD = "cuda.pathfinder._dynamic_libs.search_platform"
@@ -45,27 +50,32 @@ _PLAT_MOD = "cuda.pathfinder._dynamic_libs.search_platform"
 # ---------------------------------------------------------------------------
 
 
-def _make_desc(name: str = "cudart", **overrides) -> LibDescriptor:
-    defaults = {
-        "name": name,
-        "packaged_with": "ctk",
-        "linux_sonames": ("libcudart.so",),
-        "windows_dlls": ("cudart64_12.dll",),
-        "site_packages_linux": (os.path.join("nvidia", "cuda_runtime", "lib"),),
-        "site_packages_windows": WindowsSearchDirs(
+def _make_desc(name: str = "cudart", *, linux: dict | None = None, windows: dict | None = None) -> LibDescriptor:
+    """Build a descriptor; *linux* and *windows* override fields of the per-OS defaults."""
+    linux_defaults = {
+        "sonames": ("libcudart.so",),
+        "site_packages": (os.path.join("nvidia", "cuda_runtime", "lib"),),
+    }
+    windows_defaults = {
+        "dlls": ("cudart64_12.dll",),
+        "site_packages": WindowsSearchDirs(
             x64=(os.path.join("nvidia", "cuda_runtime", "bin"),),
             arm64=(os.path.join("nvidia", "cuda_runtime", "bin"),),
         ),
     }
-    defaults.update(overrides)
-    return LibDescriptor(**defaults)
+    return LibDescriptor(
+        name=name,
+        packaged_with="ctk",
+        linux=LinuxLib(**(linux_defaults | (linux or {}))),
+        windows=WindowsLib(**(windows_defaults | (windows or {}))),
+    )
 
 
 def _ctx(desc: LibDescriptor | None = None, *, windows_arch: str | None = None) -> SearchContext:
     desc = desc or _make_desc()
     if windows_arch is None:
-        return linux_search_context(desc)
-    return windows_search_context(desc, windows_arch)
+        return search_context(desc, LINUX)
+    return search_context(desc, WINDOWS_PLATFORM_BY_ARCH[windows_arch])
 
 
 def _patch_site_packages_search(mocker, root):
@@ -92,11 +102,11 @@ def _write_pe(path, machine):
 
 class TestSearchContext:
     def test_lib_searched_for_linux(self):
-        ctx = linux_search_context(LIB_DESCRIPTORS["cublas"])
+        ctx = search_context(LIB_DESCRIPTORS["cublas"], LINUX)
         assert ctx.lib_searched_for == "libcublas.so.13 or libcublas.so.12"
 
     def test_lib_searched_for_windows(self):
-        ctx = windows_search_context(_make_desc(name="cublas"), "x64")
+        ctx = search_context(_make_desc(name="cublas"), WINDOWS_X64)
         assert ctx.lib_searched_for == "known cublas DLL"
 
     def test_raise_not_found_includes_messages(self):
@@ -117,16 +127,6 @@ class TestSearchContext:
 
 
 class TestWindowsPythonArch:
-    @pytest.mark.agent_authored(model="gpt-5")
-    def test_linux_platform_does_not_detect_windows_arch(self, mocker):
-        mocker.patch.object(search_platform_mod, "IS_WINDOWS", False)
-        get_windows_arch = mocker.patch.object(search_platform_mod, "windows_python_arch")
-
-        ctx = search_platform_mod.search_context(_make_desc())
-
-        assert ctx.windows_arch is None
-        get_windows_arch.assert_not_called()
-
     @pytest.mark.agent_authored(model="gpt-5")
     def test_detects_sysconfig_x64(self, mocker):
         mocker.patch.object(windows_arch_mod.sysconfig, "get_platform", return_value="win-amd64")
@@ -262,7 +262,7 @@ def test_windows_pe_matches_arch_rejects_malformed_file(tmp_path):
 
 class TestFindInSitePackages:
     def test_misses_when_no_rel_dirs(self):
-        desc = _make_desc(site_packages_linux=(), site_packages_windows=WindowsSearchDirs())
+        desc = _make_desc(linux={"site_packages": ()}, windows={"site_packages": WindowsSearchDirs()})
         result = find_in_site_packages(_ctx(desc))
         assert not result.found
 
@@ -277,9 +277,7 @@ class TestFindInSitePackages:
             return_value=[str(lib_dir)],
         )
 
-        desc = _make_desc(
-            site_packages_linux=(os.path.join("nvidia", "cuda_runtime", "lib"),),
-        )
+        desc = _make_desc(linux={"site_packages": (os.path.join("nvidia", "cuda_runtime", "lib"),)})
         result = find_in_site_packages(_ctx(desc))
         assert result.found
         assert result.abs_path == str(so_file)
@@ -316,10 +314,12 @@ class TestFindInSitePackages:
 
         desc = _make_desc(
             name="cudart",
-            site_packages_windows=WindowsSearchDirs(
-                x64=(os.path.join("nvidia", "cuda_runtime", "bin"),),
-                arm64=(os.path.join("nvidia", "cuda_runtime", "bin"),),
-            ),
+            windows={
+                "site_packages": WindowsSearchDirs(
+                    x64=(os.path.join("nvidia", "cuda_runtime", "bin"),),
+                    arm64=(os.path.join("nvidia", "cuda_runtime", "bin"),),
+                )
+            },
         )
         result = find_in_site_packages(_ctx(desc, windows_arch="x64"))
         assert result.found
@@ -363,7 +363,7 @@ class TestFindInSitePackages:
         preferred_dll.touch()
         fallback_dll.touch()
 
-        result = _find_descriptor_dll_under_dir(str(tmp_path), LIB_DESCRIPTORS["cupti"])
+        result = _find_lib_file(_ctx(LIB_DESCRIPTORS["cupti"], windows_arch="x64"), str(tmp_path))
 
         assert result == str(preferred_dll)
 
@@ -381,7 +381,7 @@ class TestFindInSitePackages:
     def test_windows_matching_rejects_sibling_library(self, tmp_path, libname, sibling_dll):
         (tmp_path / sibling_dll).touch()
 
-        result = _find_descriptor_dll_under_dir(str(tmp_path), LIB_DESCRIPTORS[libname])
+        result = _find_lib_file(_ctx(LIB_DESCRIPTORS[libname], windows_arch="x64"), str(tmp_path))
 
         assert result is None
 
@@ -452,7 +452,7 @@ class TestFindInSitePackages:
 
         desc = LIB_DESCRIPTORS["cudart"]
         ctx = _ctx(desc, windows_arch="arm64")
-        assert ctx.site_packages_rel_dirs == ("nvidia/cu13/bin/arm64",)
+        assert ctx.rules.site_packages_rel_dirs == ("nvidia/cu13/bin/arm64",)
 
         result = find_in_site_packages(ctx)
 
@@ -518,7 +518,7 @@ class TestFindInSitePackages:
             return_value=[str(lib_dir)],
         )
 
-        desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
+        desc = _make_desc(linux={"sonames": ("libcudart.so.13", "libcudart.so.12")})
         result = find_in_site_packages(_ctx(desc))
         assert result.found
         assert result.abs_path == str(versioned)
@@ -538,7 +538,7 @@ class TestFindInSitePackages:
             return_value=[str(lib_dir)],
         )
 
-        desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
+        desc = _make_desc(linux={"sonames": ("libcudart.so.13", "libcudart.so.12")})
         result = find_in_site_packages(_ctx(desc))
         assert result.found
         assert result.abs_path == str(preferred)
@@ -559,7 +559,7 @@ class TestFindInSitePackages:
             return_value=[str(lib_dir)],
         )
 
-        desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
+        desc = _make_desc(linux={"sonames": ("libcudart.so.13", "libcudart.so.12")})
         ctx = _ctx(desc)
         result = find_in_site_packages(ctx)
         assert not result.found
@@ -633,7 +633,7 @@ class TestFindInConda:
 
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path)})
 
-        desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
+        desc = _make_desc(linux={"sonames": ("libcudart.so.13", "libcudart.so.12")})
         result = find_in_conda(_ctx(desc))
         assert result.found
         assert result.abs_path == str(versioned)
@@ -651,7 +651,7 @@ class TestFindInConda:
 
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path)})
 
-        desc = _make_desc(linux_sonames=("libcudart.so.13", "libcudart.so.12"))
+        desc = _make_desc(linux={"sonames": ("libcudart.so.13", "libcudart.so.12")})
         ctx = _ctx(desc)
         result = find_in_conda(ctx)
         assert not result.found
@@ -911,7 +911,7 @@ class TestWindowsInstallRoots:
         assert not find_in_conda(ctx).found
         assert not find_in_cuda_path(ctx).found
         assert not find_in_program_files_roots(ctx).found
-        assert ctx.site_packages_rel_dirs == ("nvidia/cudnn/bin",)
+        assert ctx.rules.site_packages_rel_dirs == ("nvidia/cudnn/bin",)
 
 
 # ---------------------------------------------------------------------------
@@ -1001,56 +1001,50 @@ class TestAnchorRelDirs:
 
     def test_nvvm_has_custom_linux_paths(self):
         desc = LIB_DESCRIPTORS["nvvm"]
-        assert desc.anchor_rel_dirs_linux == ("nvvm/lib64",)
+        assert desc.linux.anchor_rel_dirs == ("nvvm/lib64",)
 
     def test_nvvm_has_custom_windows_paths(self):
         desc = LIB_DESCRIPTORS["nvvm"]
-        assert desc.anchor_rel_dirs_windows.for_arch("x64") == ("nvvm/bin/x64", "nvvm/bin")
-        assert desc.anchor_rel_dirs_windows.for_arch("arm64") == ("nvvm/bin",)
+        assert desc.windows.anchor_rel_dirs.for_arch("x64") == ("nvvm/bin/x64", "nvvm/bin")
+        assert desc.windows.anchor_rel_dirs.for_arch("arm64") == ("nvvm/bin",)
 
     @pytest.mark.agent_authored(model="gpt-5")
     def test_cupti_has_custom_windows_paths(self):
         desc = LIB_DESCRIPTORS["cupti"]
-        assert desc.anchor_rel_dirs_windows.for_arch("x64") == (
+        assert desc.windows.anchor_rel_dirs.for_arch("x64") == (
             "extras/CUPTI/lib/x64",
             "extras/CUPTI/lib64",
             "bin",
         )
-        assert desc.anchor_rel_dirs_windows.for_arch("arm64") == ("extras/CUPTI/lib/arm64",)
+        assert desc.windows.anchor_rel_dirs.for_arch("arm64") == ("extras/CUPTI/lib/arm64",)
 
     @pytest.mark.parametrize("libname", ["cudart", "cublas", "nvrtc"])
     def test_regular_ctk_libs_use_defaults(self, libname):
         desc = LIB_DESCRIPTORS[libname]
-        assert desc.anchor_rel_dirs_linux == ("lib64", "lib")
-        assert desc.anchor_rel_dirs_windows.for_arch("x64") == ("bin/x64", "bin")
-        assert desc.anchor_rel_dirs_windows.for_arch("arm64") == ("bin/arm64",)
+        assert desc.linux.anchor_rel_dirs == ("lib64", "lib")
+        assert desc.windows.anchor_rel_dirs.for_arch("x64") == ("bin/x64", "bin")
+        assert desc.windows.anchor_rel_dirs.for_arch("arm64") == ("bin/arm64",)
 
     @pytest.mark.agent_authored(model="gpt-5")
     def test_cudla_uses_arm64_only_windows_anchor(self):
         desc = LIB_DESCRIPTORS["cudla"]
 
-        assert desc.anchor_rel_dirs_windows.for_arch("x64") == ()
-        assert desc.anchor_rel_dirs_windows.for_arch("arm64") == ("bin/arm64",)
+        assert desc.windows.anchor_rel_dirs.for_arch("x64") == ()
+        assert desc.windows.anchor_rel_dirs.for_arch("arm64") == ("bin/arm64",)
 
     @pytest.mark.agent_authored(model="gpt-5")
     def test_windows_anchor_dirs_select_arm64(self):
         desc = _make_desc(
-            anchor_rel_dirs_windows=WindowsSearchDirs(
-                x64=("bin/x64", "bin"),
-                arm64=("bin/arm64", "bin"),
-            )
+            windows={"anchor_rel_dirs": WindowsSearchDirs(x64=("bin/x64", "bin"), arm64=("bin/arm64", "bin"))}
         )
-        assert windows_search_context(desc, "arm64").anchor_rel_dirs == ("bin/arm64", "bin")
+        assert search_context(desc, WINDOWS_ARM64).rules.anchor_rel_dirs == ("bin/arm64", "bin")
 
     @pytest.mark.agent_authored(model="gpt-5")
     def test_windows_anchor_dirs_select_x64(self):
         desc = _make_desc(
-            anchor_rel_dirs_windows=WindowsSearchDirs(
-                x64=("bin/x64", "bin"),
-                arm64=("bin/arm64", "bin"),
-            )
+            windows={"anchor_rel_dirs": WindowsSearchDirs(x64=("bin/x64", "bin"), arm64=("bin/arm64", "bin"))}
         )
-        assert windows_search_context(desc, "x64").anchor_rel_dirs == ("bin/x64", "bin")
+        assert search_context(desc, WINDOWS_X64).rules.anchor_rel_dirs == ("bin/x64", "bin")
 
     def test_nvvm_cuda_home_linux(self, mocker, tmp_path):
         """End-to-end: find_in_cuda_path resolves nvvm under its custom subdir."""
@@ -1063,8 +1057,7 @@ class TestAnchorRelDirs:
 
         desc = _make_desc(
             name="nvvm",
-            linux_sonames=("libnvvm.so",),
-            anchor_rel_dirs_linux=("nvvm/lib64",),
+            linux={"sonames": ("libnvvm.so",), "anchor_rel_dirs": ("nvvm/lib64",)},
         )
         result = find_in_cuda_path(_ctx(desc))
         assert result.found
@@ -1082,7 +1075,7 @@ class TestMissReports:
     def test_product_root_miss_reports_each_directory_searched(self, mocker, tmp_path):
         desc = LIB_DESCRIPTORS["nccl"]
         lib_dirs = []
-        for rel_dir in desc.install_root_env_rel_dirs_linux[:2]:
+        for rel_dir in desc.linux.install_root_env_rel_dirs[:2]:
             lib_dir = tmp_path / rel_dir
             lib_dir.mkdir(parents=True)
             (lib_dir / "unrelated.txt").touch()
@@ -1091,7 +1084,7 @@ class TestMissReports:
 
         result = find_in_install_root_env_vars(_ctx(desc))
 
-        searched = " or ".join(desc.linux_sonames)
+        searched = " or ".join(desc.linux.sonames)
         assert result == NotFound(
             (f"No such file: {searched}",) * 2,
             tuple(line for lib_dir in lib_dirs for line in (f'  listdir("{lib_dir.resolve()}"):', "    unrelated.txt")),
@@ -1113,3 +1106,61 @@ class TestMissReports:
             ("No x64-compatible PE file: known cudnn DLL",) * 2,
             tuple(line for bin_dir in bin_dirs for line in (f'  listdir("{bin_dir.resolve()}"):', "    unrelated.txt")),
         )
+
+
+@pytest.mark.parametrize(
+    ("platform", "filenames", "searched_for"),
+    [
+        (LINUX, ("libcudart.so.13", "libcudart.so.12"), "libcudart.so.13 or libcudart.so.12"),
+        (WINDOWS_X64, ("cudart64_13.dll", "cudart64_12.dll"), "known cudart DLL"),
+        (WINDOWS_ARM64, ("cudart64_13.dll", "cudart64_12.dll"), "known cudart DLL"),
+    ],
+    ids=["linux", "windows-x64", "windows-arm64"],
+)
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_search_context_reads_the_rules_of_the_platform(platform, filenames, searched_for):
+    desc = LIB_DESCRIPTORS["cudart"]
+    ctx = search_context(desc, platform)
+    assert ctx.platform is platform
+    assert ctx.rules == desc.on(platform)
+    assert ctx.rules.filenames == filenames
+    assert ctx.lib_searched_for == searched_for
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_library_rules_say_when_a_library_does_not_ship_for_a_platform():
+    assert not LIB_DESCRIPTORS["cufile"].on(WINDOWS_X64).is_available
+    assert not LIB_DESCRIPTORS["cudla"].on(WINDOWS_X64).is_available
+    assert LIB_DESCRIPTORS["cudla"].on(WINDOWS_ARM64).is_available
+    assert LIB_DESCRIPTORS["cudla"].on(LINUX).is_available
+
+
+@pytest.mark.parametrize(
+    ("libname", "platform", "checked", "miss"),
+    [
+        ("cudart", LINUX, False, "No such file: libcudart.so.13 or libcudart.so.12"),
+        ("cudart", WINDOWS_X64, False, "No such file: known cudart DLL"),
+        ("nvvm", LINUX, False, "No such file: libnvvm.so.4 or libnvvm.so"),
+        ("nvvm", WINDOWS_X64, True, "No x64-compatible PE file: known nvvm DLL"),
+        ("nvvm", WINDOWS_ARM64, True, "No arm64-compatible PE file: known nvvm DLL"),
+    ],
+)
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_only_flagged_libraries_get_the_platform_file_checks(tmp_path, libname, platform, checked, miss):
+    ctx = search_context(LIB_DESCRIPTORS[libname], platform)
+    assert ctx.file_checks == (platform.lib_arch_checks if checked else ())
+    assert find_lib_in_dir(ctx, str(tmp_path), "conda").error_messages == (miss,)
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_file_check_rejects_a_library_file_of_the_wrong_architecture(tmp_path, mocker):
+    ctx = search_context(LIB_DESCRIPTORS["nvvm"], WINDOWS_ARM64)
+    dll = tmp_path / ctx.rules.filenames[0]
+    dll.touch()
+    matches = mocker.patch("cuda.pathfinder._utils.windows_arch.windows_pe_matches_arch", return_value=False)
+
+    assert _find_lib_file(ctx, str(tmp_path)) is None
+    matches.assert_called_once_with(str(dll), "arm64")
+
+    matches.return_value = True
+    assert _find_lib_file(ctx, str(tmp_path)) == str(dll)
