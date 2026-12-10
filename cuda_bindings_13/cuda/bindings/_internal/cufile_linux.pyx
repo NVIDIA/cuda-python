@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5a9cf48798f2417f44a0ed12648c61e0f9ada86e4001ab1430706e9e2c21cc2b
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5ae6ca36947dc073836f84d268fb5db149e44e86397e871e18f07e7bb8f7bd19
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -52,6 +52,7 @@ import threading as _cyb_threading
 
 cdef int _cyb___py_cufile_init = 0
 cdef dict _cyb_func_ptrs = None
+cdef object _cyb_func_ptrs_lock = _cyb_threading.Lock()
 cdef object _cyb_symbol_lock = _cyb_threading.Lock()
 
 # <<<< END OF PREAMBLE CONTENT >>>>
@@ -186,25 +187,26 @@ cdef inline int _check_or_init_cufile() except -1 nogil:
     return _init_cufile()
 
 
-cpdef dict _inspect_function_pointers():
-    global _cyb_func_ptrs
-    if _cyb_func_ptrs is not None:
-        return _cyb_func_ptrs
-
+cdef dict _build_function_pointers():
     _check_or_init_cufile()
     cdef dict data = {}
     cdef Py_ssize_t i
     for i in range(_cyb_cufile_n_functions):
         data['__' + _cyb_cufile_names[i].decode()] = <intptr_t>_cyb_cufile_slots[i][0]
-    _cyb_func_ptrs = data
     return data
 
 
-cpdef _inspect_function_pointer(str name):
+cpdef dict _inspect_function_pointers():
     global _cyb_func_ptrs
     if _cyb_func_ptrs is None:
-        _cyb_func_ptrs = _inspect_function_pointers()
-    return _cyb_func_ptrs[name]
+        with _cyb_func_ptrs_lock:
+            if _cyb_func_ptrs is None:
+                _cyb_func_ptrs = _build_function_pointers()
+    return _cyb_func_ptrs
+
+
+cpdef _inspect_function_pointer(str name):
+    return _inspect_function_pointers()[name]
 
 
 

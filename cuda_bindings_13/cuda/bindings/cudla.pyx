@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=792b62167f798373916a1aed770d160aa74bad6a297a02bcb27bbf5ce58d744d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=47c2bc15d6542825d3fd7966180046f83c140960c9cc8b0d462677a999f40543
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -158,7 +158,7 @@ cdef _get_external_memory_handle_desc_dtype_offsets():
 external_memory_handle_desc_dtype = _get_external_memory_handle_desc_dtype_offsets()
 
 cdef class ExternalMemoryHandleDesc:
-    """Empty-initialize an instance of `cudlaExternalMemoryHandleDesc_t`.
+    r"""Empty-initialize an instance of `cudlaExternalMemoryHandleDesc_t`.
 
 
     .. seealso:: `cudlaExternalMemoryHandleDesc_t`
@@ -179,7 +179,7 @@ cdef class ExternalMemoryHandleDesc:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -223,7 +223,7 @@ cdef class ExternalMemoryHandleDesc:
 
     @property
     def ext_buf_object(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].extBufObject)
 
     @ext_buf_object.setter
@@ -234,7 +234,7 @@ cdef class ExternalMemoryHandleDesc:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -245,12 +245,12 @@ cdef class ExternalMemoryHandleDesc:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExternalMemoryHandleDesc instance with the memory from the given buffer."""
+        r"""Create an ExternalMemoryHandleDesc instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cudlaExternalMemoryHandleDesc_t), ExternalMemoryHandleDesc)
 
     @staticmethod
     def from_data(data):
-        """Create an ExternalMemoryHandleDesc instance wrapping the given NumPy array.
+        r"""Create an ExternalMemoryHandleDesc instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `external_memory_handle_desc_dtype` holding the data.
@@ -259,7 +259,7 @@ cdef class ExternalMemoryHandleDesc:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExternalMemoryHandleDesc instance wrapping the given pointer.
+        r"""Create an ExternalMemoryHandleDesc instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -299,7 +299,7 @@ cdef _get_external_semaphore_handle_desc_dtype_offsets():
 external_semaphore_handle_desc_dtype = _get_external_semaphore_handle_desc_dtype_offsets()
 
 cdef class ExternalSemaphoreHandleDesc:
-    """Empty-initialize an instance of `cudlaExternalSemaphoreHandleDesc_t`.
+    r"""Empty-initialize an instance of `cudlaExternalSemaphoreHandleDesc_t`.
 
 
     .. seealso:: `cudlaExternalSemaphoreHandleDesc_t`
@@ -320,7 +320,7 @@ cdef class ExternalSemaphoreHandleDesc:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -364,7 +364,7 @@ cdef class ExternalSemaphoreHandleDesc:
 
     @property
     def ext_sync_object(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].extSyncObject)
 
     @ext_sync_object.setter
@@ -375,12 +375,12 @@ cdef class ExternalSemaphoreHandleDesc:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExternalSemaphoreHandleDesc instance with the memory from the given buffer."""
+        r"""Create an ExternalSemaphoreHandleDesc instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cudlaExternalSemaphoreHandleDesc_t), ExternalSemaphoreHandleDesc)
 
     @staticmethod
     def from_data(data):
-        """Create an ExternalSemaphoreHandleDesc instance wrapping the given NumPy array.
+        r"""Create an ExternalSemaphoreHandleDesc instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `external_semaphore_handle_desc_dtype` holding the data.
@@ -389,7 +389,7 @@ cdef class ExternalSemaphoreHandleDesc:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExternalSemaphoreHandleDesc instance wrapping the given pointer.
+        r"""Create an ExternalSemaphoreHandleDesc instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -440,7 +440,7 @@ cdef _get_module_tensor_descriptor_dtype_offsets():
 module_tensor_descriptor_dtype = _get_module_tensor_descriptor_dtype_offsets()
 
 cdef class ModuleTensorDescriptor:
-    """Empty-initialize an instance of `cudlaModuleTensorDescriptor`.
+    r"""Empty-initialize an instance of `cudlaModuleTensorDescriptor`.
 
 
     .. seealso:: `cudlaModuleTensorDescriptor`
@@ -461,7 +461,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -505,7 +505,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def name(self):
-        """~_numpy.int8: (array of length 81)."""
+        r"""~_numpy.int8: (array of length 81)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].name)
 
     @name.setter
@@ -520,7 +520,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -531,7 +531,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def n(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].n
 
     @n.setter
@@ -542,7 +542,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def c(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].c
 
     @c.setter
@@ -553,7 +553,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def h(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].h
 
     @h.setter
@@ -564,7 +564,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def w(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].w
 
     @w.setter
@@ -575,7 +575,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def data_format(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dataFormat
 
     @data_format.setter
@@ -586,7 +586,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def data_type(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dataType
 
     @data_type.setter
@@ -597,7 +597,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def data_category(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].dataCategory
 
     @data_category.setter
@@ -608,7 +608,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def pixel_format(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].pixelFormat
 
     @pixel_format.setter
@@ -619,7 +619,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def pixel_mapping(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].pixelMapping
 
     @pixel_mapping.setter
@@ -630,7 +630,7 @@ cdef class ModuleTensorDescriptor:
 
     @property
     def stride(self):
-        """~_numpy.uint32: (array of length 8)."""
+        r"""~_numpy.uint32: (array of length 8)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(8,), itemsize=sizeof(uint32_t), format="I", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].stride))
         return _numpy.asarray(arr)
@@ -647,12 +647,12 @@ cdef class ModuleTensorDescriptor:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ModuleTensorDescriptor instance with the memory from the given buffer."""
+        r"""Create an ModuleTensorDescriptor instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cudlaModuleTensorDescriptor), ModuleTensorDescriptor)
 
     @staticmethod
     def from_data(data):
-        """Create an ModuleTensorDescriptor instance wrapping the given NumPy array.
+        r"""Create an ModuleTensorDescriptor instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `module_tensor_descriptor_dtype` holding the data.
@@ -661,7 +661,7 @@ cdef class ModuleTensorDescriptor:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ModuleTensorDescriptor instance wrapping the given pointer.
+        r"""Create an ModuleTensorDescriptor instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -702,7 +702,7 @@ cdef _get_fence_dtype_offsets():
 fence_dtype = _get_fence_dtype_offsets()
 
 cdef class Fence:
-    """Empty-initialize an instance of `CudlaFence`.
+    r"""Empty-initialize an instance of `CudlaFence`.
 
 
     .. seealso:: `CudlaFence`
@@ -723,7 +723,7 @@ cdef class Fence:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -767,7 +767,7 @@ cdef class Fence:
 
     @property
     def fence(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].fence)
 
     @fence.setter
@@ -778,7 +778,7 @@ cdef class Fence:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -789,12 +789,12 @@ cdef class Fence:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Fence instance with the memory from the given buffer."""
+        r"""Create an Fence instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CudlaFence), Fence)
 
     @staticmethod
     def from_data(data):
-        """Create an Fence instance wrapping the given NumPy array.
+        r"""Create an Fence instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `fence_dtype` holding the data.
@@ -803,7 +803,7 @@ cdef class Fence:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Fence instance wrapping the given pointer.
+        r"""Create an Fence instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -844,7 +844,7 @@ cdef _get_dev_attribute_dtype_offsets():
 dev_attribute_dtype = _get_dev_attribute_dtype_offsets()
 
 cdef class DevAttribute:
-    """Empty-initialize an instance of `cudlaDevAttribute`.
+    r"""Empty-initialize an instance of `cudlaDevAttribute`.
 
 
     .. seealso:: `cudlaDevAttribute`
@@ -865,7 +865,7 @@ cdef class DevAttribute:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -909,7 +909,7 @@ cdef class DevAttribute:
 
     @property
     def unified_addressing_supported(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].unifiedAddressingSupported
 
     @unified_addressing_supported.setter
@@ -920,7 +920,7 @@ cdef class DevAttribute:
 
     @property
     def device_version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].deviceVersion
 
     @device_version.setter
@@ -931,12 +931,12 @@ cdef class DevAttribute:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DevAttribute instance with the memory from the given buffer."""
+        r"""Create an DevAttribute instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cudlaDevAttribute), DevAttribute)
 
     @staticmethod
     def from_data(data):
-        """Create an DevAttribute instance wrapping the given NumPy array.
+        r"""Create an DevAttribute instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `dev_attribute_dtype` holding the data.
@@ -945,7 +945,7 @@ cdef class DevAttribute:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an DevAttribute instance wrapping the given pointer.
+        r"""Create an DevAttribute instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -988,7 +988,7 @@ cdef _get_module_attribute_dtype_offsets():
 module_attribute_dtype = _get_module_attribute_dtype_offsets()
 
 cdef class ModuleAttribute:
-    """Empty-initialize an instance of `cudlaModuleAttribute`.
+    r"""Empty-initialize an instance of `cudlaModuleAttribute`.
 
 
     .. seealso:: `cudlaModuleAttribute`
@@ -1009,7 +1009,7 @@ cdef class ModuleAttribute:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -1053,7 +1053,7 @@ cdef class ModuleAttribute:
 
     @property
     def num_input_tensors(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numInputTensors
 
     @num_input_tensors.setter
@@ -1064,7 +1064,7 @@ cdef class ModuleAttribute:
 
     @property
     def num_output_tensors(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].numOutputTensors
 
     @num_output_tensors.setter
@@ -1075,7 +1075,7 @@ cdef class ModuleAttribute:
 
     @property
     def input_tensor_desc(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].inputTensorDesc)
 
     @input_tensor_desc.setter
@@ -1086,7 +1086,7 @@ cdef class ModuleAttribute:
 
     @property
     def output_tensor_desc(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].outputTensorDesc)
 
     @output_tensor_desc.setter
@@ -1097,12 +1097,12 @@ cdef class ModuleAttribute:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ModuleAttribute instance with the memory from the given buffer."""
+        r"""Create an ModuleAttribute instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cudlaModuleAttribute), ModuleAttribute)
 
     @staticmethod
     def from_data(data):
-        """Create an ModuleAttribute instance wrapping the given NumPy array.
+        r"""Create an ModuleAttribute instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `module_attribute_dtype` holding the data.
@@ -1111,7 +1111,7 @@ cdef class ModuleAttribute:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ModuleAttribute instance wrapping the given pointer.
+        r"""Create an ModuleAttribute instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -1152,7 +1152,7 @@ cdef _get_wait_events_dtype_offsets():
 wait_events_dtype = _get_wait_events_dtype_offsets()
 
 cdef class WaitEvents:
-    """Empty-initialize an instance of `cudlaWaitEvents`.
+    r"""Empty-initialize an instance of `cudlaWaitEvents`.
 
 
     .. seealso:: `cudlaWaitEvents`
@@ -1175,7 +1175,7 @@ cdef class WaitEvents:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -1219,7 +1219,7 @@ cdef class WaitEvents:
 
     @property
     def pre_fences(self):
-        """int: """
+        r"""int: """
         if self._ptr[0].preFences == NULL or self._ptr[0].numEvents == 0:
             return []
         return Fence.from_ptr(
@@ -1240,12 +1240,12 @@ cdef class WaitEvents:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an WaitEvents instance with the memory from the given buffer."""
+        r"""Create an WaitEvents instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cudlaWaitEvents), WaitEvents)
 
     @staticmethod
     def from_data(data):
-        """Create an WaitEvents instance wrapping the given NumPy array.
+        r"""Create an WaitEvents instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `wait_events_dtype` holding the data.
@@ -1254,7 +1254,7 @@ cdef class WaitEvents:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an WaitEvents instance wrapping the given pointer.
+        r"""Create an WaitEvents instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -1297,7 +1297,7 @@ cdef _get_signal_events_dtype_offsets():
 signal_events_dtype = _get_signal_events_dtype_offsets()
 
 cdef class SignalEvents:
-    """Empty-initialize an instance of `cudlaSignalEvents`.
+    r"""Empty-initialize an instance of `cudlaSignalEvents`.
 
 
     .. seealso:: `cudlaSignalEvents`
@@ -1320,7 +1320,7 @@ cdef class SignalEvents:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -1364,7 +1364,7 @@ cdef class SignalEvents:
 
     @property
     def dev_ptrs(self):
-        """int: """
+        r"""int: """
         if self._ptr[0].devPtrs == NULL or self._ptr[0].numEvents == 0:
             return _cyb_view.array(shape=(1,), itemsize=sizeof(intptr_t), format="q", mode="c")[:0]
         cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].numEvents,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
@@ -1390,7 +1390,7 @@ cdef class SignalEvents:
 
     @property
     def eof_fences(self):
-        """int: """
+        r"""int: """
         if self._ptr[0].eofFences == NULL or self._ptr[0].numEvents == 0:
             return []
         return Fence.from_ptr(
@@ -1411,12 +1411,12 @@ cdef class SignalEvents:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an SignalEvents instance with the memory from the given buffer."""
+        r"""Create an SignalEvents instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cudlaSignalEvents), SignalEvents)
 
     @staticmethod
     def from_data(data):
-        """Create an SignalEvents instance wrapping the given NumPy array.
+        r"""Create an SignalEvents instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `signal_events_dtype` holding the data.
@@ -1425,7 +1425,7 @@ cdef class SignalEvents:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an SignalEvents instance wrapping the given pointer.
+        r"""Create an SignalEvents instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -1472,7 +1472,7 @@ cdef _get_task_dtype_offsets():
 task_dtype = _get_task_dtype_offsets()
 
 cdef class Task:
-    """Empty-initialize an instance of `cudlaTask`.
+    r"""Empty-initialize an instance of `cudlaTask`.
 
 
     .. seealso:: `cudlaTask`
@@ -1495,7 +1495,7 @@ cdef class Task:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -1539,7 +1539,7 @@ cdef class Task:
 
     @property
     def module_handle(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].moduleHandle)
 
     @module_handle.setter
@@ -1550,7 +1550,7 @@ cdef class Task:
 
     @property
     def output_tensor(self):
-        """int: """
+        r"""int: """
         if self._ptr[0].outputTensor == NULL or self._ptr[0].numOutputTensors == 0:
             return _cyb_view.array(shape=(1,), itemsize=sizeof(intptr_t), format="q", mode="c")[:0]
         cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].numOutputTensors,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
@@ -1576,7 +1576,7 @@ cdef class Task:
 
     @property
     def input_tensor(self):
-        """int: """
+        r"""int: """
         if self._ptr[0].inputTensor == NULL or self._ptr[0].numInputTensors == 0:
             return _cyb_view.array(shape=(1,), itemsize=sizeof(intptr_t), format="q", mode="c")[:0]
         cdef _cyb_view.array arr = _cyb_view.array(shape=(self._ptr[0].numInputTensors,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
@@ -1602,7 +1602,7 @@ cdef class Task:
 
     @property
     def wait_events(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].waitEvents)
 
     @wait_events.setter
@@ -1613,7 +1613,7 @@ cdef class Task:
 
     @property
     def signal_events(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].signalEvents)
 
     @signal_events.setter
@@ -1624,12 +1624,12 @@ cdef class Task:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Task instance with the memory from the given buffer."""
+        r"""Create an Task instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cudlaTask), Task)
 
     @staticmethod
     def from_data(data):
-        """Create an Task instance wrapping the given NumPy array.
+        r"""Create an Task instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `task_dtype` holding the data.
@@ -1638,7 +1638,7 @@ cdef class Task:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Task instance wrapping the given pointer.
+        r"""Create an Task instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -1665,7 +1665,7 @@ cdef class Task:
 ###############################################################################
 
 class Status(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaStatus`.
     """
     SUCCESS = cudlaSuccess
@@ -1718,14 +1718,14 @@ class Status(_cyb_FastEnum):
     ErrorUnknown = ERROR_UNKNOWN  # backward-compat alias
 
 class Mode(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaMode`.
     """
     CUDA_DLA = CUDLA_CUDA_DLA
     STANDALONE = CUDLA_STANDALONE
 
 class ModuleAttributeType(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaModuleAttributeType`.
     """
     NUM_INPUT_TENSORS = CUDLA_NUM_INPUT_TENSORS
@@ -1736,7 +1736,7 @@ class ModuleAttributeType(_cyb_FastEnum):
     OUTPUT_TASK_STATISTICS_DESCRIPTORS = CUDLA_OUTPUT_TASK_STATISTICS_DESCRIPTORS
 
 class FenceType(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaFenceType`.
     """
     FENCE = CUDLA_NVSCISYNC_FENCE
@@ -1745,7 +1745,7 @@ class FenceType(_cyb_FastEnum):
     NVSCISYNC_FENCE_SOF = FENCE_SOF  # backward-compat alias
 
 class ModuleLoadFlags(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaModuleLoadFlags`.
     """
     DEFAULT = CUDLA_MODULE_DEFAULT
@@ -1754,7 +1754,7 @@ class ModuleLoadFlags(_cyb_FastEnum):
     MODULE_ENABLE_FAULT_DIAGNOSTICS = ENABLE_FAULT_DIAGNOSTICS  # backward-compat alias
 
 class SubmissionFlags(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaSubmissionFlags`.
     """
     NOOP = CUDLA_SUBMIT_NOOP
@@ -1765,7 +1765,7 @@ class SubmissionFlags(_cyb_FastEnum):
     SUBMIT_DIAGNOSTICS_TASK = DIAGNOSTICS_TASK  # backward-compat alias
 
 class AccessPermissionFlags(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaAccessPermissionFlags`.
     """
     READ_WRITE_PERM = CUDLA_READ_WRITE_PERM
@@ -1773,14 +1773,14 @@ class AccessPermissionFlags(_cyb_FastEnum):
     TASK_STATISTICS = CUDLA_TASK_STATISTICS
 
 class DevAttributeType(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaDevAttributeType`.
     """
     UNIFIED_ADDRESSING = CUDLA_UNIFIED_ADDRESSING
     DEVICE_VERSION = CUDLA_DEVICE_VERSION
 
 class ScratchMemoryConfig(_cyb_FastEnum):
-    """
+    r"""
     See `cudlaScratchMemoryConfig`.
     """
     DEFAULT = CUDLA_SCRATCH_MEMORY_DEFAULT
@@ -1909,7 +1909,7 @@ cpdef set_task_timeout_in_ms(intptr_t dev_handle, uint32_t timeout):
 
 
 cpdef module_get_attributes(intptr_t h_module, int attr_type):
-    """Query module attributes, interpreting the cudlaModuleAttribute union
+    r"""Query module attributes, interpreting the cudlaModuleAttribute union
     based on the requested attribute type.
 
     For count attributes (NUM_INPUT_TENSORS, NUM_OUTPUT_TENSORS,
