@@ -15,7 +15,6 @@ Exit-code contract:
 from __future__ import annotations
 
 import argparse
-import ast
 import concurrent.futures
 import importlib.metadata
 import json
@@ -531,34 +530,19 @@ _FORBIDDEN_SAMPLE_IMPORT = "cuda_python_test_helpers"
 
 
 def forbidden_imports(sample: Path) -> list[str]:
-    """Return ``path:line`` for each import of ``cuda_python_test_helpers`` the sample can reach.
+    """Return each Python file the sample can import that mentions ``cuda_python_test_helpers``.
 
-    Checks every Python file in the sample's directory and in the nearest
-    shared ``Utilities`` directory that samples import from.
+    Checks the sample's directory and the shared ``Utilities`` directory that
+    samples import from, which sits next to the sample or next to its category.
     """
-    directories = [sample.parent]
-    for ancestor in sample.parents[1:3]:
-        if (ancestor / "Utilities").is_dir():
-            directories.append(ancestor / "Utilities")
-            break
-
-    found = []
-    for directory in directories:
-        for path in sorted(directory.rglob("*.py")):
-            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Import):
-                    modules = [alias.name for alias in node.names]
-                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                    modules = [node.module]
-                else:
-                    continue
-                if any(
-                    module == _FORBIDDEN_SAMPLE_IMPORT or module.startswith(f"{_FORBIDDEN_SAMPLE_IMPORT}.")
-                    for module in modules
-                ):
-                    found.append(f"{path}:{node.lineno}")
-    return found
+    directories = [sample.parent, sample.parents[1] / "Utilities", sample.parents[2] / "Utilities"]
+    return [
+        str(path)
+        for directory in directories
+        if directory.is_dir()
+        for path in sorted(directory.rglob("*.py"))
+        if _FORBIDDEN_SAMPLE_IMPORT in path.read_text(encoding="utf-8")
+    ]
 
 
 @dataclass
@@ -574,14 +558,8 @@ def run_sample(plan: RunPlan) -> RunResult:
     sample = plan.sample
     name = plan.sample_key or sample.parent.name
 
-    try:
-        forbidden = forbidden_imports(sample)
-    except (SyntaxError, UnicodeDecodeError) as exc:
-        reason = f"cannot inspect imports: {exc}"
-        _safe_print(f"  [ERROR] {name}: {reason}")
-        return RunResult(sample, "ERROR", -1, reason, plan.sample_key)
-    if forbidden:
-        reason = f"imports {_FORBIDDEN_SAMPLE_IMPORT}, which users cannot install: {', '.join(forbidden)}"
+    if forbidden := forbidden_imports(sample):
+        reason = f"uses {_FORBIDDEN_SAMPLE_IMPORT}, which users cannot install: {', '.join(forbidden)}"
         _safe_print(f"  [FAIL ] {name}: {reason}")
         return RunResult(sample, "FAIL", -1, reason, plan.sample_key)
 
