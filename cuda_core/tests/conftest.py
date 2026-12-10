@@ -589,6 +589,26 @@ def vmm_fabric_device_x2(device_x2):
         yield devices
 
 
+# CUDA driver versions (major, minor) on which a process that imports a buffer from a
+# host-pinned IPC pool faults (CUDA_ERROR_ILLEGAL_ADDRESS) on the first device access, although
+# the import and the access grant succeed. Seen on 615.71 (13.4) and 620.70/620.85 (13.5);
+# 610.43 (13.3) and earlier work. Not a cuda.core bug: a driver-API-only reproducer fails the
+# same way (https://github.com/NVIDIA/cuda-python/pull/3691#issuecomment-7361944850). Newer
+# drivers are expected to be fixed: the PinnedMR IPC tests run there and fail if they are not.
+_PINNED_IPC_DEVICE_ACCESS_BROKEN = frozenset({(13, 4), (13, 5)})
+
+
+def _skip_if_pinned_ipc_device_access_broken():
+    from cuda.core._utils.version import driver_version
+
+    version = driver_version()[:2]
+    if version in _PINNED_IPC_DEVICE_ACCESS_BROKEN:
+        pytest.skip(
+            f"CUDA {version[0]}.{version[1]} drivers fault on device access to memory imported from a "
+            "host-pinned IPC pool"
+        )
+
+
 def _make_ipc_memory_resource(kind, device):
     """Create an IPC-enabled memory resource of the given kind, or skip when the device cannot."""
     if kind == "device":
@@ -596,6 +616,7 @@ def _make_ipc_memory_resource(kind, device):
         return DeviceMemoryResource(device, options=options)
     if kind == "pinned":
         skip_if_host_numa_pinned_memory_unsupported(device)
+        _skip_if_pinned_ipc_device_access_broken()
         options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
         return PinnedMemoryResource(options=options)
     assert kind == "vmm", kind

@@ -32,6 +32,15 @@
 #                    "got" value from a job log into this file.
 # - DRIVER: 'earliest' does not work with CUDA 12.9.1
 # - DRIVER: a custom version is not supported with FLAVOR=wsl on Linux.
+# - DRIVER_SOURCE: optional, Linux only. The us.download.nvidia.com directory
+#         that publishes a version-string DRIVER: 'XFree86' (the default) or
+#         'tesla' for data-center releases, which are not under XFree86.
+# - AUTO_UPDATE: true marks a version-string row that should track the newest
+#         driver NVIDIA publishes for its GPU. The "CI: Check newest GPU
+#         drivers" workflow runs `python -m ci.tools.check_newest_drivers
+#         --write` monthly and opens a pull request that updates DRIVER,
+#         DRIVER_SHA256 and DRIVER_SOURCE in these rows. GPUs that NVIDIA's
+#         driver lookup does not list (e.g. gb300) cannot be auto-updated.
 # - ENV: optional map of extra environment variables to inject into the test
 #         job. Every key/value pair is written to GITHUB_ENV after the standard
 #         environment-variable setup step, so the variables are visible to all
@@ -50,113 +59,115 @@ platforms:
 linux:
   pull-request:
     # linux-64
-    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
+    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
     # disabled: compute-sanitizer install broken on CUDA 12.9.1 local CTK (TODO: re-enable once fixed)
     # - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest', ENV: { CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM: '1' } }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'v100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest' }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'v100',       GPU_COUNT: '1', DRIVER: '580.196.11', DRIVER_SHA256: 'ffc99e852d31cc0d01d246a35374c8ff18035b4adb328ead4cd06ef878dac57e', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
     - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '610.43.02', DRIVER_SHA256: '3034a054bb4cdf7752ff8dc272564cb105513804bff53538945901b16ca77463' }
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 't4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 't4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
     - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '610.43.02', DRIVER_SHA256: '3034a054bb4cdf7752ff8dc272564cb105513804bff53538945901b16ca77463' }
-    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.15',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.15',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.15t', CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.15t', CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
+    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.15',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.15',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.15t', CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.15t', CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
     # linux-aarch64
-    - { ARCH: 'arm64', PY_VER: '3.11',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.11',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.11',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
+    - { ARCH: 'arm64', PY_VER: '3.11',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.11',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.11',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
     # disabled: compute-sanitizer install broken on CUDA 12.9.1 local CTK (TODO: re-enable once fixed)
     # - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.13',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.13',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.13',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.14t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.14t', CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.15',  CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.15',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.15t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'arm64', PY_VER: '3.15t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest' }
+    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.13',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.13',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.13',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.14t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.14t', CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.15',  CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.15',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.15t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'arm64', PY_VER: '3.15t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
     # special runners
-    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'h100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'h100',       GPU_COUNT: '1', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '2', DRIVER: 'latest' }
-    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'h100',       GPU_COUNT: '2', DRIVER: 'latest' }
+    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'h100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'h100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '2', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
+    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'h100',       GPU_COUNT: '2', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true }
     - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 't4',         GPU_COUNT: '1', DRIVER: 'latest', FLAVOR: 'wsl' }
     - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtx4090',    GPU_COUNT: '1', DRIVER: 'latest', FLAVOR: 'wsl' }
   nightly:
     # nightly-pytorch
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.2.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.15.0', TORCH_CUDA: 'cu132' } }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.6.3', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu126' } }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu130' } }
-    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.2.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '2', DRIVER: 'latest',     ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.15.0', TORCH_CUDA: 'cu132' } }
-    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '12.6.3', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu126' } }
-    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu130' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.2.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.15.0', TORCH_CUDA: 'cu132' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.6.3', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu126' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu130' } }
+    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.2.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '2', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.15.0', TORCH_CUDA: 'cu132' } }
+    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '12.6.3', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu126' } }
+    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu130' } }
     # nightly-numba-cuda
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-numba-cuda' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-numba-cuda' } }
     - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '580.126.18', DRIVER_SHA256: 'a7781b2e1c2d65c6580914c76e79ed454d02945df84711c033070a092a9ab49d', ENV: { MODE: 'nightly-numba-cuda' } }
-    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-numba-cuda' } }
-    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-numba-cuda' } }
+    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-numba-cuda' } }
+    - { ARCH: 'arm64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-numba-cuda' } }
     # nightly-numba-cuda-mlir (MLIR backend, linux-64 only)
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-numba-cuda-mlir' } }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-numba-cuda-mlir' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-numba-cuda-mlir' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-numba-cuda-mlir' } }
     # nightly-cuda-core (released cuda-core from PyPI against main pathfinder/bindings)
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-cuda-core' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: 'bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-cuda-core' } }
     # nightly-standard (arm64 nightly-only runners — per runner team request)
+    # GH200 stays on DRIVER: 'latest': with 620.70.10 installed, every kernel
+    # launch failed with CUDA_ERROR_LAUNCH_FAILED (nightly run 48137887208).
     - { ARCH: 'arm64', PY_VER: '3.13',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'gh200',      GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-standard' } }
-    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'gb300',      GPU_COUNT: '1', DRIVER: 'latest',     ENV: { MODE: 'nightly-standard' } }
-    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '2', DRIVER: 'latest',     ENV: { MODE: 'nightly-standard' } }
-    - { ARCH: 'arm64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '2', DRIVER: 'latest',     ENV: { MODE: 'nightly-standard' } }
+    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'gb300',      GPU_COUNT: '1', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', ENV: { MODE: 'nightly-standard' } }
+    - { ARCH: 'arm64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '2', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-standard' } }
+    - { ARCH: 'arm64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '2', DRIVER: '620.70.10', DRIVER_SHA256: '69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c', DRIVER_SOURCE: 'tesla', AUTO_UPDATE: true, ENV: { MODE: 'nightly-standard' } }
 
 windows:
   pull-request:
     # win-64
-    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'v100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
-    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'rtx4090',    GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'WDDM' }
-    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtx4090',    GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'WDDM' }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC' }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC' }
-    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC' }
-    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
-    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM', ENV: { CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM: '1' } }
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'v100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC' }
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
-    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC' }
-    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
-    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
-    - { ARCH: 'amd64', PY_VER: '3.15',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'rtx4090',    GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'WDDM' }
-    - { ARCH: 'amd64', PY_VER: '3.15',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
-    - { ARCH: 'amd64', PY_VER: '3.15t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'v100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC' }
-    - { ARCH: 'amd64', PY_VER: '3.15t', CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtx2080',    GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'WDDM' }
+    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'v100',       GPU_COUNT: '1', DRIVER: '582.99', DRIVER_SHA256: 'fb2e707ee445ab31894a958c1fcea7bb7941cbe22b04f95b710ae51814bcf6c5', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'rtx4090',    GPU_COUNT: '1', DRIVER: '621.47', DRIVER_SHA256: '8b85d8d1b3012b98b153fa7709e807656c44fdccf7ea470f68b02399cd8d7cd5', AUTO_UPDATE: true, DRIVER_MODE: 'WDDM' }
+    - { ARCH: 'amd64', PY_VER: '3.11',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtx4090',    GPU_COUNT: '1', DRIVER: '621.47', DRIVER_SHA256: '8b85d8d1b3012b98b153fa7709e807656c44fdccf7ea470f68b02399cd8d7cd5', AUTO_UPDATE: true, DRIVER_MODE: 'WDDM' }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC' }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC' }
+    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC' }
+    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.13',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM', ENV: { CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM: '1' } }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'v100',       GPU_COUNT: '1', DRIVER: '582.99', DRIVER_SHA256: 'fb2e707ee445ab31894a958c1fcea7bb7941cbe22b04f95b710ae51814bcf6c5', AUTO_UPDATE: true, DRIVER_MODE: 'TCC' }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.0.2', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC' }
+    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.14t', CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.15',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'rtx4090',    GPU_COUNT: '1', DRIVER: '621.47', DRIVER_SHA256: '8b85d8d1b3012b98b153fa7709e807656c44fdccf7ea470f68b02399cd8d7cd5', AUTO_UPDATE: true, DRIVER_MODE: 'WDDM' }
+    - { ARCH: 'amd64', PY_VER: '3.15',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.15t', CUDA_VER: '12.9.1', LOCAL_CTK: '1', GPU: 'v100',       GPU_COUNT: '1', DRIVER: '582.99', DRIVER_SHA256: 'fb2e707ee445ab31894a958c1fcea7bb7941cbe22b04f95b710ae51814bcf6c5', AUTO_UPDATE: true, DRIVER_MODE: 'TCC' }
+    - { ARCH: 'amd64', PY_VER: '3.15t', CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtx2080',    GPU_COUNT: '1', DRIVER: '621.47', DRIVER_SHA256: '8b85d8d1b3012b98b153fa7709e807656c44fdccf7ea470f68b02399cd8d7cd5', AUTO_UPDATE: true, DRIVER_MODE: 'WDDM' }
     # special runners
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '2', DRIVER: 'latest',  DRIVER_MODE: 'TCC' }
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'h100',       GPU_COUNT: '2', DRIVER: 'latest',  DRIVER_MODE: 'MCDM' }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 't4',         GPU_COUNT: '2', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC' }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'h100',       GPU_COUNT: '2', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM' }
   nightly:
     # nightly-pytorch
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.2.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.15.0', TORCH_CUDA: 'cu132' } }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.6.3', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu126' } }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu130' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.2.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.15.0', TORCH_CUDA: 'cu132' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.6.3', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu126' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.0.2', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-pytorch', TORCH_VER: '2.9.1',  TORCH_CUDA: 'cu130' } }
     # nightly-numba-cuda
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-numba-cuda' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-numba-cuda' } }
     - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'l4',         GPU_COUNT: '1', DRIVER: '596.36', DRIVER_SHA256: '99182c2fdf3f23c503c74608945d84be99f036b5ec969f2945062069a15acd2e', DRIVER_MODE: 'TCC',  ENV: { MODE: 'nightly-numba-cuda' } }
     # nightly-numba-cuda-mlir (MLIR backend, win-64)
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-numba-cuda-mlir' } }
-    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-numba-cuda-mlir' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '12.9.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-numba-cuda-mlir' } }
+    - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-numba-cuda-mlir' } }
     # nightly-cuda-core (released cuda-core from PyPI against main pathfinder/bindings)
-    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-cuda-core' } }
+    - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: '621.14', DRIVER_SHA256: '542162a84be7f60809c1668d3b229989d5d643194c04d5474356822d1ae7fd2e', AUTO_UPDATE: true, DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-cuda-core' } }

@@ -165,6 +165,7 @@ jobs:
         env:
           DRIVER: ${{ matrix.DRIVER }}
           DRIVER_SHA256: ${{ matrix.DRIVER_SHA256 }}
+          DRIVER_SOURCE: ${{ matrix.DRIVER_SOURCE }}
           GPU_TYPE: ${{ matrix.GPU }}
         run: ./.ci-control/ci/tools/install_gpu_driver.sh
 

@@ -150,6 +150,8 @@ jobs:
           .ci-control/ci/tools/configure_driver_mode.ps1
 
       - name: Ensure GPU is working
+        env:
+          DRIVER: ${{ matrix.DRIVER }}
         run: |
           nvidia-smi
 
@@ -160,6 +162,23 @@ jobs:
             exit 1
           }
           Write-Output "Driver mode verified: ${{ matrix.DRIVER_MODE }}"
+
+          # An installed driver only loads after configure_driver_mode.ps1
+          # cycles the device, so check the running version here.
+          if ($env:DRIVER -ne 'latest' -and $env:DRIVER -ne 'earliest') {
+            $versions = @(nvidia-smi --query-gpu=driver_version --format=csv,noheader)
+            if ($LASTEXITCODE -ne 0 -or $versions.Count -eq 0) {
+              Write-Error "Could not query the loaded driver version."
+              exit 1
+            }
+            foreach ($loaded in $versions) {
+              if ($loaded.Trim() -ne $env:DRIVER) {
+                Write-Error "Loaded driver $($loaded.Trim()) does not match requested driver $($env:DRIVER)."
+                exit 1
+              }
+            }
+            Write-Output "Driver version verified: $($env:DRIVER)"
+          }
 
       - name: Set up Python ${{ matrix.PY_VER }}
         # $/ resolves at the workflow's commit. ./ would resolve against the
