@@ -33,11 +33,10 @@ cdef inline int Stream_check_open(Stream self) except -1:
 
 
 cdef inline bint Stream_handle_is_default_token(cydriver.CUstream s) noexcept nogil:
-    """Return True for the raw CU_STREAM_LEGACY and CU_STREAM_PER_THREAD tokens.
+    """Return True for the NULL stream (handle 0) and the raw CU_STREAM_LEGACY and CU_STREAM_PER_THREAD tokens.
 
     These tokens carry no context of their own; they refer to whatever context
     is current, so nothing resolved from one may be cached on the object.
-    The NULL stream (handle 0) is such a token too.
     """
     cdef uintptr_t h = <uintptr_t>s
     return h == 0 or h == <uintptr_t>cydriver.CU_STREAM_LEGACY or h == <uintptr_t>cydriver.CU_STREAM_PER_THREAD
