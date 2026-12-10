@@ -53,6 +53,8 @@ class Platform:
     display_name: str
     #: Path from a conda prefix to the directory that holds ``bin``, ``lib`` and ``include``.
     conda_root_parts: tuple[str, ...]
+    #: Whether conda keeps CUDA Toolkit headers under ``targets/<arch>/include``.
+    conda_ctk_headers_in_targets: bool
     #: How a not-found message names a dynamic library; takes ``name`` and ``filenames``.
     lib_searched_for_format: str
     #: Tests that a library file is built for this platform's architecture.
@@ -74,6 +76,7 @@ LINUX = Platform(
     os="linux",
     display_name="Linux",
     conda_root_parts=(),
+    conda_ctk_headers_in_targets=True,
     lib_searched_for_format="{filenames}",
 )
 WINDOWS_X64 = Platform(
@@ -81,6 +84,7 @@ WINDOWS_X64 = Platform(
     windows_arch="x64",
     display_name="Windows",
     conda_root_parts=("Library",),
+    conda_ctk_headers_in_targets=False,
     lib_searched_for_format="known {name} DLL",
     # The function is looked up at call time, so a test can replace it.
     lib_arch_checks=(lambda path: windows_arch.windows_pe_matches_arch(path, "x64"),),
