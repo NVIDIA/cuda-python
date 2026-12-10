@@ -9,7 +9,25 @@
 Highlights
 ----------
 
-- Python 3.10 support was dropped (end of life).
+- New APIs from CTK 13.5:
+
+  - ``driver``: ``cuFabricCpyBatchAsync``, ``cuTensorMapSetAllocationClass``, and the new
+    ``CUtensorMapAllocClass`` and ``CUfabricCpyOperandType`` enums, along with the
+    ``CUDA_FABRIC_COPY_BATCH_OP`` and ``CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`` structs. There are
+    new graph node types (``CU_GRAPH_NODE_TYPE_MEMCPY_BATCH``, ``CU_GRAPH_NODE_TYPE_EXTERNAL_ENGINE``
+    and ``CU_GRAPH_NODE_TYPE_FABRIC_CPY_BATCH``), new device attributes
+    (``CU_DEVICE_ATTRIBUTE_VULKAN_CIG_STREAMS_SUPPORTED`` and
+    ``CU_DEVICE_ATTRIBUTE_TENSOR_MAP_LARGE_TENSOR_MIN_SIZE``), and a new
+    ``CU_COREDUMP_SKIP_TENSOR_MEMORY`` coredump flag.
+  - ``runtime``: ``cudaMemcpyBatchNodeParams``.
+  - ``nvml``: ``device_get_gpu_uptime_v1``, ``system_get_conf_compute_settings_v2``,
+    ``device_get_nvlink_info_v3``, ``device_get_nvlink_remap_table_info_v1``,
+    ``device_set_nvlink_nvle_ready_v1``, ``device_lock_nvlink_remap_table_v1``,
+    ``device_setup_nvlink_nvle_encryption_key_v1`` and ``device_get_nvlink_nvle_private_info_v1``.
+  - ``cufile``: ``PANFS_SUPPORTED`` capability flag.
+  - ``nvvm``: the ``-nvvm-latest`` compiler option is documented.
+
+- Python 3.10 support was dropped (end of life). Python 3.15 is now officially supported.
 
 Changes
 -------
@@ -21,6 +39,10 @@ Changes
   will continue to work. The full list of renames, excluding the 447
   similarly-renamed ``nvml.GpmMetricId`` members (which had their
   ``GPM_METRIC_`` prefix stripped the same way), is below.
+  In addition, the members of ``cudla.Status`` are now PEP8-compliant
+  ``SHOUT_CASE`` (e.g. ``ErrorInvalidParam`` is now ``ERROR_INVALID_PARAM``); the old
+  names remain available as backward-compatible aliases. That enum is not
+  included in the table below.
 
 .. csv-table:: Enum member renames (old names remain available as backward-compatible aliases)
    :header: "Module", "Enum class", "New name", "Deprecated alias"
@@ -300,6 +322,10 @@ Enhancements
 - The following functions now accept ``None`` for their buffer-like pointer argument (an integer address or an object supporting the buffer protocol), which is treated as ``NULL``.
 
   - ``cudla.module_load_from_memory`` (``p_module``)
+  - ``cudla.submit_task`` (``ptr_to_tasks``)
+  - ``cufile.handle_register`` (``descr``)
+  - ``cufile.batch_io_submit``, ``cufile.batch_io_get_status`` (``iocbp``)
+  - ``cufile.get_stats_l1``, ``cufile.get_stats_l2``, ``cufile.get_stats_l3`` (``stats``)
   - ``nvfatbin.add_cubin``, ``nvfatbin.add_index``, ``nvfatbin.add_ltoir``, ``nvfatbin.add_ptx``, ``nvfatbin.add_reloc``, ``nvfatbin.add_tile_ir`` (``code``)
   - ``nvfatbin.get`` (``buffer``)
   - ``nvjitlink.add_data`` (``data``)
@@ -307,15 +333,41 @@ Enhancements
   - ``nvjitlink.get_linked_cubin`` (``cubin``)
   - ``nvjitlink.get_linked_ltoir`` (``ltoir``)
   - ``nvjitlink.get_linked_ptx`` (``ptx``)
+  - ``nvml.device_set_clock_offsets`` (``info``)
+  - ``nvml.device_set_nvlink_bw_mode`` (``set_bw_mode``)
+  - ``nvml.device_modify_drain_state``, ``nvml.device_query_drain_state``, ``nvml.device_remove_gpu_v2``, ``nvml.device_discover_gpus`` (``pci_info``)
+  - ``nvml.gpu_instance_set_vgpu_scheduler_state`` (``p_scheduler``)
+  - ``nvml.set_vgpu_version`` (``vgpu_version``)
+  - ``nvml.device_create_gpu_instance_with_placement``, ``nvml.gpu_instance_create_compute_instance_with_placement`` (``placement``)
+  - ``nvml.device_set_power_mizer_mode_v1`` (``power_mizer_mode``)
+  - ``nvml.device_set_vgpu_scheduler_state_v2``, ``nvml.gpu_instance_set_vgpu_scheduler_state_v2`` (``p_scheduler_state``)
+  - ``nvml.device_set_memory_limits_v1`` (``limits``)
+  - ``nvml.event_set_register_gpu_operational_events_v1`` (``config``)
   - ``nvvm.add_module_to_program``, ``nvvm.lazy_add_module_to_program``, ``nvvm.get_compiled_result``, ``nvvm.get_program_log`` (``buffer``)
+- Buffer-like pointer arguments in ``cudla``, ``nvfatbin``, ``nvjitlink`` and ``nvvm`` are no longer required to be 1D. Any contiguous buffer
+  (a ctypes object, NumPy array of any shape, ``bytes``, ...) is accepted, and the error message for an invalid buffer says so.
 - For all ``cuda-bindings`` APIs, functions that accept a struct wrapper will accept the struct wrapper directly, rather than requiring getting the ``.ptr`` property.
 - Creating class instances in ``cuda-bindings`` should now be faster in most cases, because it requires 1 heap allocation rather than 2.
 - Before a source build compiles anything, it now checks that the CUDA Toolkit's ``cuda.h`` has the major.minor the source tree was generated from. A mismatch stops the build with a message that names the header found and the version needed. Previously a mismatch surfaced as a long list of C++ redefinition errors.
+- Wrappers of arrays of CUDA structs are now 5x - 30x faster for most common operations (thanks to a contribution from Yang Gao).  This affects ``cufile``, ``nvml`` and ``_v2.driver``.
 
 Behavior changes
 ----------------
 
 - Passing a ``None`` to ``nvvm.add_module_to_program`` or ``nvvm.lazy_add_module_to_program`` will now raise a ``nvvm.nvvmError`` (``INVALID_INPUT``) rather than a ``ValueError``.
+
+Deprecations
+------------
+
+- Two ``cuda.bindings.nvml`` exception classes were renamed so that they no longer have the same name as a Python builtin
+  exception. Code that did ``from cuda.bindings.nvml import *`` (or ``from cuda.bindings.nvml import TimeoutError``)
+  replaced the builtin ``TimeoutError`` and ``MemoryError`` in its namespace. Update code that refers to the old names:
+
+  - ``nvml.TimeoutError`` is now ``nvml.NvmlTimeoutError``.
+  - ``nvml.MemoryError`` is now ``nvml.NvmlMemoryError``.
+
+  They are still subclasses of ``nvml.NvmlError``, and the error codes they represent
+  (``ERROR_TIMEOUT`` and ``ERROR_MEMORY``) are unchanged, so ``except nvml.NvmlError`` is not affected.
 
 Bugfixes
 --------
@@ -323,17 +375,42 @@ Bugfixes
 - A number of incorrect docstrings have been corrected.
 - Setting a ``cuda_bindings`` class instance to itself (``obj = cuda_bindings.driver.Class(); obj[0] = obj``) will no longer crash or use garbage values.
 - Fix a potential use-after-free error in the destructors of classes in ``driver`` and ``runtime``.
+- ``driver.cuLaunchHostFunc`` and ``runtime.cudaLaunchHostFunc`` now pass the host
+  function and its user data to CUDA unchanged. They used to route the call through
+  an internal trampoline that freed its state after the first invocation, so a host
+  function captured into a CUDA graph crashed on the second launch of that graph.
+  (`Issue #790 <https://github.com/NVIDIA/cuda-python/issues/790>`_)
+  Callers must retain the callback object and user data storage for the lifetime
+  of the graph and its executables, including pending launches; see
+  :ref:`host-function-lifetime`.
+- ``cufile`` and ``nvml`` struct array wrappers (for example ``nvml.ProcessInfo`` and ``cufile.IOParams``) are now zero-initialized when
+  created with a given size. Previously they were allocated with uninitialized memory, so unset fields held garbage values.
+- Assigning to a member of a read-only ``cufile`` or ``nvml`` struct array wrapper now raises ``ValueError`` ("This <Class> instance is
+  read-only"). Previously no such check was made.
+- Fix a crash when registering or unregistering callbacks (``cuLogs*`` and the ``*AsyncNotification`` functions)
+  concurrently from multiple threads under free-threaded Python.
+  (`Issue #3282 <https://github.com/NVIDIA/cuda-python/issues/3282>`_)
+- ``nvml`` field-value queries (e.g. ``nvml.device_get_field_values``) no longer return results from unpopulated queries as if they were valid;
+  per-query error status is now initialized before the call.
+- ``nvml.PwrModelMetricsPfpp1x`` and ``nvml.PwrModelMetricsDlppm1x`` array wrappers now populate their nested ``estimated_metrics`` member
+  with one array per element, sized by ``num_vf_points`` and ``num_estimated_metrics`` respectively.
 
-Prerelease feature
-------------------
+Preview feature
+---------------
 
-A new version of the ``nvrtc`` API is available as ``cuda.bindings._v2.nvrtc``.  The
-primary improvements are: (1) raising exceptions rather than returning error
-codes, (2) uses PEP8-compliant naming, and (3) more performance.  This API is
-still experimental and subject to change.
+A new version of the ``nvrtc`` and ``driver`` APIs is available as
+``cuda.bindings._v2.nvrtc`` and ``cuda.bindings._v2.driver``.  The primary
+improvements are: (1) raising exceptions rather than returning error codes, (2)
+uses PEP8-compliant naming, and (3) more performance.  This API is still
+experimental and subject to change.
+
+See the :ref:`v2 migration guide <v2-migration>` for details on migrating to new API.
 
 Known issues
 ------------
+
+* When using ``cuda-bindings`` with ``cufile`` 13.4.x, ``cuda.bindings.cufile.get_stats_l1`` and ``cuda.bindings.cufile.get_stats_l2`` may segfault.
+  See `issue #2794 <https://github.com/NVIDIA/cuda-python/issues/2794>`_.
 
 * Updating from older versions (v12.6.2.post1 and below) via ``pip install -U cuda-python`` might not work. Please do a clean re-installation by uninstalling ``pip uninstall -y cuda-python`` followed by installing ``pip install cuda-python``.
 * ``nvml.system_get_process_name`` on WSL can return incorrect values.  To work around this, set the locale to "C" before calling ``nvml.device_get_compute_running_processes_v3`` (which sets the process names) and before calling ``nvml.system_get_process_name``. ``cuda_core`` does this automatically, but users of the raw NVML API will need to do this manually.

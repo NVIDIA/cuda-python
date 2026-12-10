@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=c83d130c"></script>
+    <script src="../_static/documentation_options.js?v=b2afffd2"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.2.1.dev208';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev171';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -589,6 +589,8 @@
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.Device.html">cuda.core.Device</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.Host.html">cuda.core.Host</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.launch.html">cuda.core.launch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cuda.core.host_launch.html">cuda.core.host_launch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cuda.core.pack_host_copy_args.html">cuda.core.pack_host_copy_args</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.Stream.html">cuda.core.Stream</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.Event.html">cuda.core.Event</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.Context.html">cuda.core.Context</a></li>
@@ -666,6 +668,7 @@
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.texture.MipmappedArrayOptions.html">cuda.core.texture.MipmappedArrayOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.texture.TextureObjectOptions.html">cuda.core.texture.TextureObjectOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.CUDAError.html">cuda.core.CUDAError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cuda.core.CUDAOutOfMemoryError.html">cuda.core.CUDAOutOfMemoryError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.NVRTCError.html">cuda.core.NVRTCError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.CUDAWarning.html">cuda.core.CUDAWarning</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.checkpoint.Process.html">cuda.core.checkpoint.Process</a></li>
@@ -705,7 +708,10 @@
 </ul>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../release/1.4.0-notes.html">1.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/1.3.1-notes.html">1.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.3.0-notes.html">1.3.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/1.2.2-notes.html">1.2.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.2.1-notes.html">1.2.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.2.0-notes.html">1.2.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.1.1-notes.html">1.1.1</a></li>
@@ -790,7 +796,7 @@
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">allocation_type:</span> <span class="pre">~cuda.core.typing.VirtualMemoryAllocationType</span> <span class="pre">=</span> <span class="pre">VirtualMemoryAllocationType.PINNED</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">location_type:</span> <span class="pre">~cuda.core.typing.VirtualMemoryLocationType</span> <span class="pre">=</span> <span class="pre">VirtualMemoryLocationType.DEVICE</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">handle_type:</span> <span class="pre">~cuda.core.typing.VirtualMemoryHandleType</span> <span class="pre">=</span> <span class="pre">VirtualMemoryHandleType.POSIX_FD</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">handle_type:</span> <span class="pre">~cuda.core.typing.VirtualMemoryHandleType</span> <span class="pre">|</span> <span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">granularity:</span> <span class="pre">~cuda.core.typing.VirtualMemoryGranularityType</span> <span class="pre">=</span> <span class="pre">VirtualMemoryGranularityType.RECOMMENDED</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">gpu_direct_rdma:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">addr_hint:</span> <span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">0</span></span></em>,</dd>
@@ -798,6 +804,7 @@
 <dd><em class="sig-param"><span class="n"><span class="pre">peers:</span> <span class="pre">~typing.Iterable[int]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">self_access:</span> <span class="pre">~cuda.core.typing.VirtualMemoryAccessType</span> <span class="pre">=</span> <span class="pre">VirtualMemoryAccessType.READ_WRITE</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">peer_access:</span> <span class="pre">~cuda.core.typing.VirtualMemoryAccessType</span> <span class="pre">=</span> <span class="pre">VirtualMemoryAccessType.READ_WRITE</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">numa_id:</span> <span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">None</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span><a class="headerlink" href="#cuda.core.VirtualMemoryResourceOptions" title="Link to this definition">#</a></dt>
@@ -808,7 +815,8 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cuda.core.VirtualMemoryResourceOptions.allocation_type">
 <span class="sig-name descname"><span class="pre">allocation_type</span></span><a class="headerlink" href="#cuda.core.VirtualMemoryResourceOptions.allocation_type" title="Link to this definition">#</a></dt>
-<dd><p>Controls the type of allocation.</p>
+<dd><p>Controls the type of allocation. Only <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code> is supported;
+use <a class="reference internal" href="cuda.core.ManagedMemoryResource.html#cuda.core.ManagedMemoryResource" title="cuda.core.ManagedMemoryResource"><code class="xref py py-class docutils literal notranslate"><span class="pre">ManagedMemoryResource</span></code></a> for managed memory.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">VirtualMemoryAllocationType</span></code> | str</p>
@@ -819,7 +827,9 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cuda.core.VirtualMemoryResourceOptions.location_type">
 <span class="sig-name descname"><span class="pre">location_type</span></span><a class="headerlink" href="#cuda.core.VirtualMemoryResourceOptions.location_type" title="Link to this definition">#</a></dt>
-<dd><p>Controls the location of the allocation.</p>
+<dd><p>Controls the location of the allocation. <code class="docutils literal notranslate"><span class="pre">&quot;host_numa&quot;</span></code> requires
+<code class="docutils literal notranslate"><span class="pre">numa_id</span></code>. <code class="docutils literal notranslate"><span class="pre">&quot;host_numa_current&quot;</span></code> is rejected because the driver
+does not accept it for physical allocations.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">VirtualMemoryLocationType</span></code> | str</p>
@@ -830,13 +840,26 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cuda.core.VirtualMemoryResourceOptions.handle_type">
 <span class="sig-name descname"><span class="pre">handle_type</span></span><a class="headerlink" href="#cuda.core.VirtualMemoryResourceOptions.handle_type" title="Link to this definition">#</a></dt>
-<dd><p>Export handle type for the physical allocation. Use <code class="docutils literal notranslate"><span class="pre">&quot;posix_fd&quot;</span></code> on
-Linux if you plan to import/export the allocation. Use <cite>None</cite> if you
-don’t need an exportable handle. <code class="docutils literal notranslate"><span class="pre">location_type=&quot;host&quot;</span></code> requires
-<cite>None</cite>.</p>
+<dd><p>Export handle type for the physical allocation, and the switch for
+sharing buffers with other processes (see
+<a class="reference internal" href="cuda.core.VirtualMemoryResource.html#cuda.core.VirtualMemoryResource.is_ipc_enabled" title="cuda.core.VirtualMemoryResource.is_ipc_enabled"><code class="xref py py-attr docutils literal notranslate"><span class="pre">VirtualMemoryResource.is_ipc_enabled</span></code></a>). Use <code class="docutils literal notranslate"><span class="pre">&quot;posix_fd&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;fabric&quot;</span></code> on Linux if you plan to import/export the allocation.
+Fabric handles work with plain <code class="docutils literal notranslate"><span class="pre">pickle</span></code> and pin nothing: keep the
+exporting buffer alive until every importer has imported it. Sharing
+is supported on one node; multi-node sharing is untested. Fabric needs
+an NVLink fabric and an accessible IMEX channel
+(<code class="docutils literal notranslate"><span class="pre">/dev/nvidia-caps-imex-channels/channel*</span></code>); construction raises
+<code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> if the device reports no fabric handle support. A
+device can report support while the allocation is refused, because
+the attribute does not check for an NVLink fabric and older drivers
+do not check for an IMEX channel; the allocation then fails with a
+driver error that says so.
+Use <cite>None</cite> if you don’t need an exportable handle. The default is
+<cite>None</cite> on Windows and <code class="docutils literal notranslate"><span class="pre">&quot;posix_fd&quot;</span></code> otherwise.
+<code class="docutils literal notranslate"><span class="pre">location_type=&quot;host&quot;</span></code> requires <cite>None</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">VirtualMemoryHandleType</span></code> | str</p>
+<dd class="field-odd"><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">VirtualMemoryHandleType</span></code> | str | None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -888,7 +911,8 @@ don’t need an exportable handle. <code class="docutils literal notranslate"><s
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cuda.core.VirtualMemoryResourceOptions.peers">
 <span class="sig-name descname"><span class="pre">peers</span></span><a class="headerlink" href="#cuda.core.VirtualMemoryResourceOptions.peers" title="Link to this definition">#</a></dt>
-<dd><p>Extra device IDs that should be granted access in addition to <code class="docutils literal notranslate"><span class="pre">device</span></code>.</p>
+<dd><p>Extra device IDs that should be granted access in addition to <code class="docutils literal notranslate"><span class="pre">device</span></code>.
+The options store them as a tuple.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Iterable[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>]</p>
@@ -914,6 +938,21 @@ don’t need an exportable handle. <code class="docutils literal notranslate"><s
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">VirtualMemoryAccessType</span></code> | None | str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cuda.core.VirtualMemoryResourceOptions.numa_id">
+<span class="sig-name descname"><span class="pre">numa_id</span></span><a class="headerlink" href="#cuda.core.VirtualMemoryResourceOptions.numa_id" title="Link to this definition">#</a></dt>
+<dd><p>Host NUMA node of the allocation. Required for
+<code class="docutils literal notranslate"><span class="pre">location_type=&quot;host_numa&quot;</span></code> and rejected for every other location
+type. Must be &gt;= 0; <code class="docutils literal notranslate"><span class="pre">Device.properties.host_numa_id</span></code> is the node
+closest to a device. On a system without NUMA, <code class="docutils literal notranslate"><span class="pre">host_numa_id</span></code> is -1
+and the driver expects <code class="docutils literal notranslate"><span class="pre">numa_id=0</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -982,6 +1021,7 @@ don’t need an exportable handle. <code class="docutils literal notranslate"><s
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.VirtualMemoryResourceOptions.peers"><code class="docutils literal notranslate"><span class="pre">VirtualMemoryResourceOptions.peers</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.VirtualMemoryResourceOptions.self_access"><code class="docutils literal notranslate"><span class="pre">VirtualMemoryResourceOptions.self_access</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.VirtualMemoryResourceOptions.peer_access"><code class="docutils literal notranslate"><span class="pre">VirtualMemoryResourceOptions.peer_access</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.VirtualMemoryResourceOptions.numa_id"><code class="docutils literal notranslate"><span class="pre">VirtualMemoryResourceOptions.numa_id</span></code></a></li>
 </ul>
 </li>
 </ul>
