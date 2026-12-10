@@ -3,14 +3,15 @@
 
 import functools
 import os
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 
 from cuda.pathfinder._binaries import supported_nvidia_binaries, windows_nsight
 from cuda.pathfinder._dynamic_libs.canary_probe import resolve_ctk_root_via_canary
 from cuda.pathfinder._utils.ctk_root_canary import CTK_ROOT_CANARY_ANCHOR_LIBNAMES
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import OsName, Platform, current_platform
 
 from .._utils.resolve_path import resolve_path
 
@@ -25,50 +26,61 @@ class UnsupportedBinaryError(Exception):
         return f"Binary '{self.utility}' is not supported. Supported utilities are: {supported_utilities}"
 
 
-def _normalize_utility_name(utility_name: str) -> str:
-    """Normalize utility name by adding .exe on Windows if needed."""
-    if IS_WINDOWS and not utility_name.lower().endswith((".exe", ".bat", ".cmd")):
-        return f"{utility_name}.exe"
-    return utility_name
-
-
-def _is_executable_candidate(path: str) -> bool:
+def _is_executable_candidate(path: str, platform: Platform) -> bool:
     if not os.path.isfile(path):
         return False
-    if IS_WINDOWS:
-        return True
-    return os.access(path, os.X_OK)
+    return not platform.executables_need_execute_bit or os.access(path, os.X_OK)
 
 
-def _ctk_bin_subdirs(root: str) -> list[str]:
-    if IS_WINDOWS:
-        return [
-            os.path.join(root, "bin", "x64"),
-            os.path.join(root, "bin", "x86_64"),
-            os.path.join(root, "bin"),
-        ]
-    return [os.path.join(root, "bin")]
+def _ctk_bin_subdirs(root: str, platform: Platform) -> list[str]:
+    return [os.path.join(root, *parts) for parts in platform.ctk_bin_subdirs]
 
 
-def _resolve_candidate_paths(candidates: Iterable[str]) -> str | None:
+def _resolve_candidate_paths(candidates: Iterable[str], platform: Platform) -> str | None:
     """Return the first executable candidate, preserving candidate order."""
     seen: set[str] = set()
     for candidate in candidates:
         if candidate in seen:
             continue
         seen.add(candidate)
-        if _is_executable_candidate(candidate):
+        if _is_executable_candidate(candidate, platform):
             return resolve_path(candidate)
     return None
 
 
-def _find_windows_compute_sanitizer(ctk_root: str) -> str | None:
-    return _resolve_candidate_paths(
-        (
-            os.path.join(ctk_root, "bin", "compute-sanitizer.bat"),
-            os.path.join(ctk_root, "compute-sanitizer", "compute-sanitizer.exe"),
-        )
-    )
+@dataclass(frozen=True)
+class _UtilityRules:
+    """How the search for one utility differs from the default on one OS."""
+
+    #: File names tried before the default name in the wheel and conda directories.
+    names_tried_first: tuple[str, ...] = ()
+    #: Candidate paths of a standalone install. When set, the search ends with them.
+    #: This step reads the running machine (registry, machine architecture), not the Platform.
+    standalone_candidates: Callable[[], Iterable[str]] | None = None
+    #: Paths under a CUDA Toolkit root. When set, they replace the search of its bin directories.
+    ctk_rel_paths: tuple[tuple[str, ...], ...] = ()
+
+
+_DEFAULT_RULES = _UtilityRules()
+
+# Keyed by (Platform.os, utility name). The lambdas look the function up at call time.
+_UTILITY_RULES: dict[tuple[OsName, str], _UtilityRules] = {
+    ("windows", "compute-sanitizer"): _UtilityRules(
+        names_tried_first=("compute-sanitizer.bat",),
+        ctk_rel_paths=(("bin", "compute-sanitizer.bat"), ("compute-sanitizer", "compute-sanitizer.exe")),
+    ),
+    ("windows", "ncu"): _UtilityRules(
+        names_tried_first=("ncu.bat",),
+        standalone_candidates=lambda: windows_nsight.ncu_candidate_paths(),
+    ),
+    ("windows", "nsys"): _UtilityRules(standalone_candidates=lambda: windows_nsight.nsys_candidate_paths()),
+}
+
+
+def _find_in_ctk_root(ctk_root: str, normalized_name: str, rules: _UtilityRules, platform: Platform) -> str | None:
+    if rules.ctk_rel_paths:
+        return _resolve_candidate_paths((os.path.join(ctk_root, *parts) for parts in rules.ctk_rel_paths), platform)
+    return _resolve_names_in_trusted_dirs((normalized_name,), _ctk_bin_subdirs(ctk_root, platform), platform)
 
 
 def _resolve_ctk_root_via_canary() -> str | None:
@@ -76,7 +88,7 @@ def _resolve_ctk_root_via_canary() -> str | None:
     return ctk_root
 
 
-def _resolve_names_in_trusted_dirs(candidate_names: tuple[str, ...], dirs: list[str]) -> str | None:
+def _resolve_names_in_trusted_dirs(candidate_names: tuple[str, ...], dirs: list[str], platform: Platform) -> str | None:
     """Resolve ordered candidate names within each trusted directory."""
     seen: set[str] = set()
     for directory in dirs:
@@ -84,7 +96,7 @@ def _resolve_names_in_trusted_dirs(candidate_names: tuple[str, ...], dirs: list[
             continue
         assert directory
         seen.add(directory)
-        found = _resolve_candidate_paths(os.path.join(directory, name) for name in candidate_names)
+        found = _resolve_candidate_paths((os.path.join(directory, name) for name in candidate_names), platform)
         if found is not None:
             return found
     return None
@@ -174,6 +186,17 @@ def find_nvidia_binary_utility(utility_name: str) -> str | None:
         >>> if nvdisasm:
         ...     print(f"Found nvdisasm at: {nvdisasm}")
     """
+    return _find_binary_utility(utility_name, current_platform())
+
+
+def _find_binary_utility(utility_name: str, platform: Platform) -> str | None:
+    """Search for *utility_name* as :func:`find_nvidia_binary_utility` documents, targeting *platform*.
+
+    The file names, the directories and the execute-bit rule follow *platform*.
+    The steps that ask the running machine still do so: site-packages, the
+    standalone Nsight lookup, and the CUDA Toolkit root found by loading a
+    canary library.
+    """
     if utility_name not in supported_nvidia_binaries.SUPPORTED_BINARIES:
         raise UnsupportedBinaryError(utility_name)
 
@@ -186,40 +209,27 @@ def find_nvidia_binary_utility(utility_name: str) -> str | None:
 
     # 2. Search in Conda environment
     if (conda_prefix := os.environ.get("CONDA_PREFIX")) is not None:
-        if IS_WINDOWS:
-            dirs.append(os.path.join(conda_prefix, "Library", "bin"))
-        else:
-            dirs.append(os.path.join(conda_prefix, "bin"))
+        dirs.append(os.path.join(platform.conda_root(conda_prefix), "bin"))
 
-    normalized_name = _normalize_utility_name(utility_name)
-    if IS_WINDOWS and utility_name in ("compute-sanitizer", "ncu"):
-        candidate_names = (f"{utility_name}.bat", normalized_name)
-        found = _resolve_names_in_trusted_dirs(candidate_names, dirs)
-    else:
-        found = _resolve_names_in_trusted_dirs((normalized_name,), dirs)
+    rules = _UTILITY_RULES.get((platform.os, utility_name), _DEFAULT_RULES)
+    normalized_name = utility_name + platform.executable_suffix
+    found = _resolve_names_in_trusted_dirs((*rules.names_tried_first, normalized_name), dirs, platform)
     if found is not None:
         return found
 
     # 3. Search library-specific standalone installations.
     # 3.1. Standalone Nsight CLI lookup is terminal; CTK does not contain nsys/ncu.
-    if IS_WINDOWS and utility_name == "nsys":
-        return _resolve_candidate_paths(windows_nsight.nsys_candidate_paths())
-    if IS_WINDOWS and utility_name == "ncu":
-        return _resolve_candidate_paths(windows_nsight.ncu_candidate_paths())
+    if rules.standalone_candidates is not None:
+        return _resolve_candidate_paths(rules.standalone_candidates(), platform)
 
     # 3.2. Search in CUDA Toolkit (CUDA_PATH/CUDA_HOME).
     if (cuda_path := get_cuda_path_or_home()) is not None:
-        if IS_WINDOWS and utility_name == "compute-sanitizer":
-            found = _find_windows_compute_sanitizer(cuda_path)
-        else:
-            found = _resolve_names_in_trusted_dirs((normalized_name,), _ctk_bin_subdirs(cuda_path))
+        found = _find_in_ctk_root(cuda_path, normalized_name, rules, platform)
         if found is not None:
             return found
 
     # 4. CTK-root canary fallback.
     ctk_root = _resolve_ctk_root_via_canary()
     if ctk_root is not None:
-        if IS_WINDOWS and utility_name == "compute-sanitizer":
-            return _find_windows_compute_sanitizer(ctk_root)
-        return _resolve_names_in_trusted_dirs((normalized_name,), _ctk_bin_subdirs(ctk_root))
+        return _find_in_ctk_root(ctk_root, normalized_name, rules, platform)
     return None
