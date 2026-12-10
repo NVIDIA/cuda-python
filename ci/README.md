@@ -385,9 +385,9 @@ revision with the same requirements; those artifacts must still be available.
 `ci-never-run-tests.yml` runs `ci/tools/find_skipped_tests.py` after each
 successful scheduled nightly. It analyzes the nightly together with the CI run
 whose wheels it tested, so both runs and the source markers come from one
-commit. It finds that CI run in the nightly's `find-wheels` log, where
-`ci/tools/lookup-run-id` prints `Found run ID: <id> (sha <sha>)`. A test is
-never run when some configuration skipped it and none ran it.
+commit. It finds that CI run in the nightly's `find-wheels` log, which prints
+`Found run ID: <id> (sha <sha>)`. A test is never run when some configuration
+skipped it and none ran it.
 
 Mark a test that is deliberately never run with the `never_run_in_ci` pytest
 marker, on the test function or on its class. The script reads the marker from

@@ -48,8 +48,8 @@ from urllib3.util import Retry
 DEFAULT_REPO = "NVIDIA/cuda-python"
 NIGHTLY_WORKFLOW = "ci-nightly.yml"
 CI_WORKFLOW = "ci.yml"
-# ci-nightly.yml's find-wheels job runs lookup-run-id, which logs the ci.yml
-# run whose wheels and commit the nightly tests.
+# ci-nightly.yml's find-wheels job logs the ci.yml run whose wheels and commit
+# the nightly tests.
 NIGHTLY_SOURCE_JOB = "find-wheels"
 NIGHTLY_SOURCE_LINE = re.compile(r"Found run ID: (?P<run_id>\d+) \(sha (?P<sha>[0-9a-f]+)\)")
 
@@ -386,8 +386,7 @@ def find_tested_ci_run(repo: Repository, logs: LogFetcher, nightly_run_id: int) 
     matches = {(int(match["run_id"]), match["sha"]) for match in NIGHTLY_SOURCE_LINE.finditer(log)}
     if len(matches) != 1:
         raise CheckerError(
-            f"The {NIGHTLY_WORKFLOW} `{NIGHTLY_SOURCE_JOB}` log names {len(matches)} {CI_WORKFLOW} runs, not 1. "
-            "A run started with an explicit run-id does not log one."
+            f"The {NIGHTLY_WORKFLOW} `{NIGHTLY_SOURCE_JOB}` log names {len(matches)} {CI_WORKFLOW} runs, not 1."
         )
     return matches.pop()
 
@@ -400,19 +399,11 @@ def latest_nightly_run_id(repo: Repository) -> int:
     return runs[0].id
 
 
-def select_runs(
-    repo: Repository, logs: LogFetcher, nightly_run_id: int | None, ci_run_id: int | None
-) -> tuple[WorkflowRun, WorkflowRun]:
-    """Return a successful nightly run and the successful CI run it tested.
-
-    A nightly started by hand with an explicit run-id (e.g. to test a pull
-    request) does not log its CI run, so that run must be given as ci_run_id.
-    """
+def select_runs(repo: Repository, logs: LogFetcher, nightly_run_id: int | None) -> tuple[WorkflowRun, WorkflowRun]:
+    """Return a successful nightly run and the successful CI run it tested."""
     if nightly_run_id is None:
         nightly_run_id = latest_nightly_run_id(repo)
     nightly = get_run(repo, nightly_run_id, NIGHTLY_WORKFLOW)
-    if ci_run_id is not None:
-        return nightly, get_run(repo, ci_run_id, CI_WORKFLOW)
     ci_run_id, ci_sha = find_tested_ci_run(repo, logs, nightly.run_id)
     ci = get_run(repo, ci_run_id, CI_WORKFLOW)
     if not ci.head_sha.startswith(ci_sha):
@@ -674,11 +665,11 @@ def evaluate(report: Report, results: list[ConfigResult], markers: list[Marker])
     ]
 
 
-def find(repo: Repository, nightly_run_id: int | None, ci_run_id: int | None, fetch_remote: str | None) -> Report:
+def find(repo: Repository, nightly_run_id: int | None, fetch_remote: str | None) -> Report:
     """Analyze a nightly run and the CI run it tested."""
     logs = LogFetcher(repo)
     try:
-        nightly, ci = select_runs(repo, logs, nightly_run_id, ci_run_id)
+        nightly, ci = select_runs(repo, logs, nightly_run_id)
         print(f"Analyzing {NIGHTLY_WORKFLOW} run {nightly.run_id} and {CI_WORKFLOW} run {ci.run_id}", file=sys.stderr)
         print(f"  at commit {ci.head_sha}", file=sys.stderr)
         markers, marker_errors = read_markers(ci.head_sha, fetch_remote)
@@ -885,12 +876,6 @@ def parse_args() -> argparse.Namespace:
             help=f"{NIGHTLY_WORKFLOW} run to analyze (default: the latest successful scheduled run on main)",
         )
         command.add_argument(
-            "--ci-run-id",
-            type=int,
-            help=f"{CI_WORKFLOW} run the nightly tested, for a nightly started with an explicit run-id "
-            "(default: read from the nightly's log)",
-        )
-        command.add_argument(
             "--fetch-remote", help="git remote to fetch the tested commit from if it is not available locally"
         )
     for command in (write_command, run_command):
@@ -925,7 +910,7 @@ def main() -> int:
     match args.command:
         case "find" | "run":
             try:
-                report = find(repo, args.nightly_run_id, args.ci_run_id, args.fetch_remote)
+                report = find(repo, args.nightly_run_id, args.fetch_remote)
             except Exception as error:
                 if args.command == "find":
                     raise
