@@ -19,6 +19,10 @@ Enhancements
 Bug Fixes
 ---------
 
+* Fixed a crash on free-threaded Python when callbacks are registered or
+  unregistered from multiple threads at the same time. Access to the internal
+  callback registry is now synchronized.
+
 * NumPy arrays returned by the getters of array members of ``nvml`` struct wrappers
   (for example ``nvml.PlatformInfo_v2.ib_guid`` or ``nvml.VgpuPlacementList_v2.placement_ids``) used to alias
   memory without keeping its owner alive, so reading or writing them after the wrapper was garbage-collected or
