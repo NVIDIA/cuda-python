@@ -57,6 +57,8 @@ class Platform:
     display_name: str
     #: Path from a conda prefix to the directory that holds ``bin``, ``lib`` and ``include``.
     conda_root_parts: tuple[str, ...]
+    #: How a not-found message names a dynamic library; takes ``name`` and ``filenames``.
+    lib_searched_for_format: str
     #: Tells whether a library file is built for this platform's architecture.
     #: Applied to the libraries whose catalog entry asks for it.
     lib_arch_check: LibFileCheck
@@ -70,6 +72,7 @@ LINUX = Platform(
     os="linux",
     display_name="Linux",
     conda_root_parts=(),
+    lib_searched_for_format="{filenames}",
     lib_arch_check=ANY_LIB_FILE,
 )
 WINDOWS_X64 = Platform(
@@ -77,6 +80,7 @@ WINDOWS_X64 = Platform(
     windows_arch="x64",
     display_name="Windows",
     conda_root_parts=("Library",),
+    lib_searched_for_format="known {name} DLL",
     lib_arch_check=_windows_arch_check("x64"),
 )
 WINDOWS_ARM64 = dataclasses.replace(WINDOWS_X64, windows_arch="arm64", lib_arch_check=_windows_arch_check("arm64"))

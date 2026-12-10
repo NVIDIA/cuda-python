@@ -549,7 +549,7 @@ def test_non_discoverable_lib_skips_canary_probe(mocker):
 def test_not_found_error_lists_every_miss_in_search_order(tmp_path, mocker):
     """Pin the whole error text: early steps, then late steps, then the canary root."""
     desc = LIB_DESCRIPTORS["nvvm"]
-    searched = " or ".join(desc.linux_sonames)
+    searched = " or ".join(desc.linux.sonames)
 
     def searched_dir(root, rel_dir):
         lib_dir = root.joinpath(*rel_dir.split("/"))
@@ -558,11 +558,11 @@ def test_not_found_error_lists_every_miss_in_search_order(tmp_path, mocker):
         return lib_dir
 
     wheel_root = tmp_path / "site-packages"
-    wheel_dir = searched_dir(wheel_root, desc.site_packages_linux[0])
-    conda_dir = searched_dir(tmp_path / "conda", desc.anchor_rel_dirs_linux[0])
-    cuda_dir = searched_dir(tmp_path / "cuda", desc.anchor_rel_dirs_linux[0])
+    wheel_dir = searched_dir(wheel_root, desc.linux.site_packages[0])
+    conda_dir = searched_dir(tmp_path / "conda", desc.linux.anchor_rel_dirs[0])
+    cuda_dir = searched_dir(tmp_path / "cuda", desc.linux.anchor_rel_dirs[0])
     canary_root = tmp_path / "cuda-system"
-    canary_dir = searched_dir(canary_root, desc.anchor_rel_dirs_linux[0])
+    canary_dir = searched_dir(canary_root, desc.linux.anchor_rel_dirs[0])
 
     def find_wheel_dirs(sub_dirs):
         path = wheel_root.joinpath(*sub_dirs)
@@ -587,7 +587,7 @@ def test_not_found_error_lists_every_miss_in_search_order(tmp_path, mocker):
         _load_lib_no_cache("nvvm")
 
     # One message per site-packages directory tried, then one per directory searched after that.
-    messages = [f"No such file: {searched}"] * (len(desc.site_packages_linux) + 3)
+    messages = [f"No such file: {searched}"] * (len(desc.linux.site_packages) + 3)
     listings = [
         f'  listdir("{searched_in}"):\n    unrelated.txt'
         for searched_in in (wheel_dir, conda_dir.resolve(), cuda_dir.resolve(), canary_dir.resolve())

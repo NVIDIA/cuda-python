@@ -85,46 +85,24 @@ class SearchContext:
         raise DynamicLibNotFoundError(f'Failure finding "{self.lib_searched_for}": {err}\n{att}')
 
 
-def _linux_search_context(desc: LibDescriptor, platform: Platform) -> SearchContext:
-    return SearchContext(
-        desc=desc,
-        is_available=bool(desc.linux_sonames),
-        lib_filenames=desc.linux_sonames,
-        lib_searched_for=" or ".join(desc.linux_sonames),
-        site_packages_rel_dirs=desc.site_packages_linux,
-        conda_anchor_parts=platform.conda_root_parts,
-        anchor_rel_dirs=desc.anchor_rel_dirs_linux,
-        install_root_env_vars=desc.install_root_env_vars_linux,
-        install_root_env_rel_dirs=desc.install_root_env_rel_dirs_linux,
-        program_files_rel_globs=(),
-        file_check=ANY_LIB_FILE,
-    )
-
-
-def _windows_search_context(desc: LibDescriptor, platform: Platform, target_arch: str) -> SearchContext:
-    arch_is_supported = target_arch in desc.supported_windows_arch
-    return SearchContext(
-        desc=desc,
-        is_available=arch_is_supported,
-        lib_filenames=desc.windows_dlls,
-        lib_searched_for=f"known {desc.name} DLL",
-        site_packages_rel_dirs=desc.site_packages_windows.for_arch(target_arch),
-        conda_anchor_parts=platform.conda_root_parts,
-        anchor_rel_dirs=desc.anchor_rel_dirs_windows.for_arch(target_arch),
-        install_root_env_vars=desc.install_root_env_vars_windows if arch_is_supported else (),
-        install_root_env_rel_dirs=(
-            desc.install_root_env_rel_dirs_windows.for_arch(target_arch) if arch_is_supported else ()
-        ),
-        program_files_rel_globs=desc.program_files_root_globs_windows.for_arch(target_arch),
-        file_check=platform.lib_arch_check if desc.requires_windows_binary_arch_check else ANY_LIB_FILE,
-    )
-
-
 def search_context(desc: LibDescriptor, platform: Platform) -> SearchContext:
     """Resolve *desc* for *platform*."""
-    if platform.windows_arch is None:
-        return _linux_search_context(desc, platform)
-    return _windows_search_context(desc, platform, platform.windows_arch)
+    rules = desc.on(platform)
+    return SearchContext(
+        desc=desc,
+        is_available=rules.is_available,
+        lib_filenames=rules.filenames,
+        lib_searched_for=platform.lib_searched_for_format.format(
+            name=desc.name, filenames=" or ".join(rules.filenames)
+        ),
+        site_packages_rel_dirs=rules.site_packages_rel_dirs,
+        conda_anchor_parts=platform.conda_root_parts,
+        anchor_rel_dirs=rules.anchor_rel_dirs,
+        install_root_env_vars=rules.install_root_env_vars,
+        install_root_env_rel_dirs=rules.install_root_env_rel_dirs,
+        program_files_rel_globs=rules.program_files_rel_globs,
+        file_check=platform.lib_arch_check if rules.check_binary_arch else ANY_LIB_FILE,
+    )
 
 
 def _listdir_attachment(dirpath: str) -> tuple[str, ...]:

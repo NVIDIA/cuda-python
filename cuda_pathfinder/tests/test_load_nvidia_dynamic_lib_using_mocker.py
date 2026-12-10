@@ -179,7 +179,7 @@ def test_cupti_not_found_raises_error(mocker):
 def test_cuda_path_is_a_fallback_to_environment_and_native_search(tmp_path, mocker, monkeypatch, preferred_source):
     desc = load_mod.LIB_DESCRIPTORS["cublas"]
     search_inputs = search_context(desc, current_platform())
-    filename = desc.windows_dlls[0] if current_platform().os == "windows" else desc.linux_sonames[0]
+    filename = desc.on(current_platform()).filenames[0]
 
     def create_library(root, relative_dir):
         path = root / relative_dir / filename
@@ -301,7 +301,7 @@ def test_already_loaded_library_skips_the_disk_search_but_loads_dependencies(moc
 @pytest.mark.agent_authored(model="gpt-6")
 def test_library_loaded_during_early_search_reuses_existing_handle(tmp_path, mocker, find_succeeds):
     desc = load_mod.LIB_DESCRIPTORS["cublas"]
-    filename = desc.windows_dlls[0] if current_platform().os == "windows" else desc.linux_sonames[0]
+    filename = desc.on(current_platform()).filenames[0]
     already_loaded = LoadedDL(str(tmp_path / "external" / filename), True, 0xBEEF, "was-already-loaded-from-elsewhere")
     probe = mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=None)
     load_dependencies = mocker.patch(f"{_MODULE}.load_dependencies")

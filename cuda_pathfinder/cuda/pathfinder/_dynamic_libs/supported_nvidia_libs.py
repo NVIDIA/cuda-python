@@ -25,9 +25,9 @@ def available_libnames(platform: Platform) -> frozenset[str]:
     return frozenset(desc.name for desc in DESCRIPTOR_CATALOG if _is_available(desc, platform))
 
 
-SUPPORTED_LIBNAMES_COMMON = tuple(desc.name for desc in _CTK_DESCRIPTORS if desc.linux_sonames and desc.windows_dlls)
+SUPPORTED_LIBNAMES_COMMON = tuple(desc.name for desc in _CTK_DESCRIPTORS if desc.linux.sonames and desc.windows.dlls)
 SUPPORTED_LIBNAMES_LINUX_ONLY = tuple(
-    desc.name for desc in _CTK_DESCRIPTORS if desc.linux_sonames and not desc.windows_dlls
+    desc.name for desc in _CTK_DESCRIPTORS if desc.linux.sonames and not desc.windows.dlls
 )
 SUPPORTED_LIBNAMES_LINUX = SUPPORTED_LIBNAMES_COMMON + SUPPORTED_LIBNAMES_LINUX_ONLY
 SUPPORTED_LIBNAMES_WINDOWS_X64 = tuple(desc.name for desc in _CTK_DESCRIPTORS if _is_available(desc, WINDOWS_X64))
