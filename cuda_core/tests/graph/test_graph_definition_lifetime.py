@@ -2037,23 +2037,16 @@ def test_public_clone_kernel_and_arguments_outlive_source(init_cuda):
     stream = device.create_stream()
     with closing(_device_memory_resource(device)) as mr:
         buffer = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=stream)
-        try:
-            buffer.fill(0, stream=stream)
-            stream.sync()
-            ptr = int(buffer.handle)
-            buffer_weak = weakref.ref(buffer)
-            module = compile_common_kernels()
-            kernel = module.get_kernel("add_one")
-            source = GraphDefinition()
-            source.launch(LaunchConfig(grid=1, block=1), kernel, buffer)
-            clone = source.clone()
-            executable = clone.instantiate()
-        except BaseException as setup_error:
-            try:
-                buffer.close()
-            except Exception as cleanup_error:
-                setup_error.add_note(f"Closing the buffer after setup failed: {cleanup_error}")
-            raise
+        buffer.fill(0, stream=stream)
+        stream.sync()
+        ptr = int(buffer.handle)
+        buffer_weak = weakref.ref(buffer)
+        module = compile_common_kernels()
+        kernel = module.get_kernel("add_one")
+        source = GraphDefinition()
+        source.launch(LaunchConfig(grid=1, block=1), kernel, buffer)
+        clone = source.clone()
+        executable = clone.instantiate()
         try:
             del buffer, module, kernel, source, clone
             gc.collect()
