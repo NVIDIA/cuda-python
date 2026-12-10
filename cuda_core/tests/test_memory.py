@@ -3637,7 +3637,9 @@ def test_dmr_mempool_get_access_peer(mempool_device_x2):
     assert DMR_mempool_get_access(mr, peer.device_id) == ""
 
 
-@pytest.mark.known_to_never_run_in_ci(reason="no CI row has two GPUs with peer access (#3683)")
+@pytest.mark.known_to_never_run_in_ci(
+    reason="on Linux H100 x2, the only CI row with peer access, the driver does not reuse the destroyed pool handle"
+)
 @pytest.mark.thread_unsafe(reason="depends on the driver handing back the pool handle that was just destroyed")
 @pytest.mark.agent_authored(model="claude-fable-5-1")
 def test_closed_pool_peer_access_not_inherited_by_recycled_handle(mempool_device_x2):
