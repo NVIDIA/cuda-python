@@ -185,10 +185,9 @@ class ConfigResult:
     non_skipped: set[str]
     passed: set[str]
     subtests: set[str]
-    has_logs: bool
-    # Jobs whose log shows no pytest session at all, e.g. a job that failed
-    # while installing. Tests that only run in such a job look never-run.
-    jobs_without_pytest: list[str] = dataclasses.field(default_factory=list)
+    # Jobs whose results are missing: the log could not be downloaded, or it
+    # shows no pytest session. Tests that only run in such a job look never-run.
+    incomplete_jobs: list[str] = dataclasses.field(default_factory=list)
 
     @property
     def analyzed(self) -> bool:
@@ -269,10 +268,9 @@ class Report:
     commit: str = ""
     configs: list[ConfigSummary] = dataclasses.field(default_factory=list)
     comparison: Comparison | None = None
-    # Problems that make the report unreliable; the check fails.
+    # Problems that make the report unreliable, including incomplete results;
+    # the check fails, and the tracking issue stays open.
     failures: list[str] = dataclasses.field(default_factory=list)
-    # Problems that make the results incomplete.
-    warnings: list[str] = dataclasses.field(default_factory=list)
 
     @property
     def actionable(self) -> bool:
@@ -314,7 +312,6 @@ class Report:
             configs=[ConfigSummary(**config) for config in data["configs"]],
             comparison=comparison,
             failures=data["failures"],
-            warnings=data["warnings"],
         )
 
 
@@ -513,20 +510,19 @@ def load_configs(repo: Repository, logs: LogFetcher, run: WorkflowRun) -> list[C
         non_skipped: set[str] = set()
         passed: set[str] = set()
         subtests: set[str] = set()
-        jobs_without_pytest: list[str] = []
-        has_logs = False
+        incomplete_jobs: list[str] = []
         for job_id, job_name in jobs:
             text = logs.fetch(job_id)
             if text is None:
+                incomplete_jobs.append(f"`{run.workflow_file} / {job_name}`: its log could not be downloaded")
                 continue
-            has_logs = True
             results = parse_log(text)
             skipped |= results.skipped
             non_skipped |= results.non_skipped
             passed |= results.passed
             subtests |= results.subtests
             if results.pytest_sessions == 0:
-                jobs_without_pytest.append(job_name)
+                incomplete_jobs.append(f"`{run.workflow_file} / {job_name}`: its log shows no pytest session")
         configs.append(
             ConfigResult(
                 workflow_file=run.workflow_file,
@@ -537,8 +533,7 @@ def load_configs(repo: Repository, logs: LogFetcher, run: WorkflowRun) -> list[C
                 non_skipped=non_skipped,
                 passed=passed,
                 subtests=subtests,
-                has_logs=has_logs,
-                jobs_without_pytest=jobs_without_pytest,
+                incomplete_jobs=incomplete_jobs,
             )
         )
     return configs
@@ -646,19 +641,10 @@ def compare_markers(markers: list[Marker], never_run: set[str], ran: set[str]) -
 
 def evaluate(report: Report, results: list[ConfigResult], markers: list[Marker]) -> None:
     """Compare the parsed results with the markers and record any problems."""
-    report.warnings += [
-        f"No logs could be downloaded for configuration `{r.workflow_file} / {r.name}`."
-        for r in results
-        if not r.has_logs
-    ]
-    report.warnings += [
-        f"pytest never ran in job `{r.workflow_file} / {job}` (for example, it failed during setup)."
-        for r in results
-        for job in r.jobs_without_pytest
-    ]
-    report.configs = [
-        ConfigSummary(r.workflow_file, r.name, r.jobs, len(r.skipped), r.analyzed) for r in results if r.has_logs
-    ]
+    # Every job of the analyzed runs finished, so missing results make the
+    # report incomplete: a test that ran only in such a job would look never-run.
+    report.failures += [f"Results are incomplete for job {job}." for r in results for job in r.incomplete_jobs]
+    report.configs = [ConfigSummary(r.workflow_file, r.name, r.jobs, len(r.skipped), r.analyzed) for r in results]
     # Configurations without cuda-python results would make every test look
     # never-run, so only the others count. A narrow configuration (e.g.
     # nightly-pytorch) does not count either way for tests it does not run.
@@ -736,14 +722,6 @@ def render_sections(report: Report, limit: int | None) -> str:
             f"- `{run.workflow_file}`: [run {run.run_id}]({run.run_url}) ({run.created_at})" for run in report.runs
         ]
         lines += [f"- Commit: `{report.commit}`", ""]
-    if report.warnings:
-        lines += [
-            "> [!WARNING]",
-            "> **Results are incomplete.** A test that runs only in these jobs may be listed as never run:",
-            ">",
-            *(f"> - {warning}" for warning in report.warnings),
-            "",
-        ]
     if report.failures:
         lines += ["### Checker failures", "", *bullets(report.failures, limit), ""]
     if report.comparison is not None:

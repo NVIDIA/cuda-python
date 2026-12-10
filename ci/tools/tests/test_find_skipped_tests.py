@@ -113,7 +113,6 @@ def config(skipped, non_skipped, passed=(), subtests=()):
         non_skipped=set(non_skipped),
         passed=set(passed),
         subtests=set(subtests),
-        has_logs=True,
     )
 
 

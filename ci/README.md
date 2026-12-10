@@ -408,8 +408,9 @@ script does not read it there.
 The workflow keeps one issue up to date with never-run tests that have no
 marker and markers on tests that ran. It comments only when the report
 changes and closes the issue when both lists are empty. Checker failures,
-such as a missing canary test or a marker that matches no test, fail the job
-and are reported in the same issue.
+such as a missing canary test, a marker that matches no test, or a job whose
+results are missing, fail the job and are reported in the same issue, which
+then stays open.
 
 The workflow runs all three steps with one call, `find_skipped_tests.py run`.
 Locally, each step can also run on its own: `find` analyzes the runs
