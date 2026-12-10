@@ -339,7 +339,7 @@ def github_token() -> str:
 
 
 def open_repo(name: str) -> Repository:
-    return Github(auth=Auth.Token(github_token()), retry=GITHUB_RETRY).get_repo(name)
+    return Github(auth=Auth.Token(github_token()), retry=GITHUB_RETRY, per_page=100).get_repo(name)
 
 
 class LogFetcher:
@@ -811,7 +811,8 @@ def find_open_issue(repo: Repository) -> Issue | None:
     issues = [
         issue
         for issue in repo.get_issues(state="open")
-        if issue.pull_request is None and ISSUE_MARKER in (issue.body or "")
+        # Reading pull_request fetches the issue again, so check the body first.
+        if ISSUE_MARKER in (issue.body or "") and issue.pull_request is None
     ]
     if len(issues) > 1:
         print(f"warning: {len(issues)} open tracking issues; updating #{issues[-1].number}", file=sys.stderr)
