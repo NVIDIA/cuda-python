@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ceb6f05ba4613c0f590f639ebc65a1cc27f6bdd5fca20fe48f85d9c6daa57dad
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e6d539d26b11b24ed8812647b67c2f93e908868eda541b0029613ec93d159347
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -3365,6 +3365,8 @@ cdef class PciInfoExt_v1:
             obj._ptr = <nvmlPciInfoExt_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PciInfoExt_v1):
+            obj._owner = (owner, (<PciInfoExt_v1>owner)._owner)
         return obj
 
 
@@ -3587,6 +3589,8 @@ cdef class PciInfo:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PciInfo):
+            obj._owner = (owner, (<PciInfo>owner)._owner)
         return obj
 
 
@@ -3729,6 +3733,8 @@ cdef class Utilization:
             obj._ptr = <nvmlUtilization_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Utilization):
+            obj._owner = (owner, (<Utilization>owner)._owner)
         return obj
 
 
@@ -3883,6 +3889,8 @@ cdef class Memory:
             obj._ptr = <nvmlMemory_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Memory):
+            obj._owner = (owner, (<Memory>owner)._owner)
         return obj
 
 
@@ -4061,6 +4069,8 @@ cdef class Memory_v2:
             obj._ptr = <nvmlMemory_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Memory_v2):
+            obj._owner = (owner, (<Memory_v2>owner)._owner)
         return obj
 
 
@@ -4215,6 +4225,8 @@ cdef class BAR1Memory:
             obj._ptr = <nvmlBAR1Memory_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BAR1Memory):
+            obj._owner = (owner, (<BAR1Memory>owner)._owner)
         return obj
 
 
@@ -4855,6 +4867,8 @@ cdef class DeviceAttributes:
             obj._ptr = <nvmlDeviceAttributes_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DeviceAttributes):
+            obj._owner = (owner, (<DeviceAttributes>owner)._owner)
         return obj
 
 
@@ -4985,6 +4999,8 @@ cdef class C2cModeInfo_v1:
             obj._ptr = <nvmlC2cModeInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, C2cModeInfo_v1):
+            obj._owner = (owner, (<C2cModeInfo_v1>owner)._owner)
         return obj
 
 
@@ -5163,6 +5179,8 @@ cdef class RowRemapperHistogramValues:
             obj._ptr = <nvmlRowRemapperHistogramValues_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, RowRemapperHistogramValues):
+            obj._owner = (owner, (<RowRemapperHistogramValues>owner)._owner)
         return obj
 
 
@@ -5549,6 +5567,8 @@ cdef class Value:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Value):
+            obj._owner = (owner, (<Value>owner)._owner)
         return obj
 
 
@@ -5929,6 +5949,8 @@ cdef class CoolerInfo_v1:
             obj._ptr = <nvmlCoolerInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CoolerInfo_v1):
+            obj._owner = (owner, (<CoolerInfo_v1>owner)._owner)
         return obj
 
 
@@ -6291,6 +6313,8 @@ cdef class ClockOffset_v1:
             obj._ptr = <nvmlClockOffset_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ClockOffset_v1):
+            obj._owner = (owner, (<ClockOffset_v1>owner)._owner)
         return obj
 
 
@@ -7049,6 +7073,8 @@ cdef class EccSramErrorStatus_v1:
             obj._ptr = <nvmlEccSramErrorStatus_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EccSramErrorStatus_v1):
+            obj._owner = (owner, (<EccSramErrorStatus_v1>owner)._owner)
         return obj
 
 
@@ -7283,6 +7309,8 @@ cdef class PlatformInfo_v1:
             obj._ptr = <nvmlPlatformInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PlatformInfo_v1):
+            obj._owner = (owner, (<PlatformInfo_v1>owner)._owner)
         return obj
 
 
@@ -7517,6 +7545,8 @@ cdef class PlatformInfo_v2:
             obj._ptr = <nvmlPlatformInfo_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PlatformInfo_v2):
+            obj._owner = (owner, (<PlatformInfo_v2>owner)._owner)
         return obj
 
 
@@ -7903,6 +7933,8 @@ cdef class VgpuPlacementList_v2:
             obj._ptr = <nvmlVgpuPlacementList_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuPlacementList_v2):
+            obj._owner = (owner, (<VgpuPlacementList_v2>owner)._owner)
         if isinstance(owner, VgpuPlacementList_v2) and <intptr_t>(<VgpuPlacementList_v2>owner)._ptr == ptr:
             if (<VgpuPlacementList_v2>owner)._refs is None:
                 (<VgpuPlacementList_v2>owner)._refs = {}
@@ -8051,6 +8083,8 @@ cdef class VgpuTypeBar1Info_v1:
             obj._ptr = <nvmlVgpuTypeBar1Info_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuTypeBar1Info_v1):
+            obj._owner = (owner, (<VgpuTypeBar1Info_v1>owner)._owner)
         return obj
 
 
@@ -8741,6 +8775,8 @@ cdef class _py_anon_pod2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod2):
+            obj._owner = (owner, (<_py_anon_pod2>owner)._owner)
         return obj
 
 
@@ -8883,6 +8919,8 @@ cdef class _py_anon_pod3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod3):
+            obj._owner = (owner, (<_py_anon_pod3>owner)._owner)
         return obj
 
 
@@ -9265,6 +9303,8 @@ cdef class _py_anon_pod4:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod4):
+            obj._owner = (owner, (<_py_anon_pod4>owner)._owner)
         return obj
 
 
@@ -9407,6 +9447,8 @@ cdef class _py_anon_pod5:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod5):
+            obj._owner = (owner, (<_py_anon_pod5>owner)._owner)
         return obj
 
 
@@ -9631,6 +9673,8 @@ cdef class VgpuSchedulerCapabilities:
             obj._ptr = <nvmlVgpuSchedulerCapabilities_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerCapabilities):
+            obj._owner = (owner, (<VgpuSchedulerCapabilities>owner)._owner)
         return obj
 
 
@@ -9845,6 +9889,8 @@ cdef class VgpuLicenseExpiry:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuLicenseExpiry):
+            obj._owner = (owner, (<VgpuLicenseExpiry>owner)._owner)
         return obj
 
 
@@ -10059,6 +10105,8 @@ cdef class GridLicenseExpiry:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GridLicenseExpiry):
+            obj._owner = (owner, (<GridLicenseExpiry>owner)._owner)
         return obj
 
 
@@ -10221,6 +10269,8 @@ cdef class VgpuTypeIdInfo_v1:
             obj._ptr = <nvmlVgpuTypeIdInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuTypeIdInfo_v1):
+            obj._owner = (owner, (<VgpuTypeIdInfo_v1>owner)._owner)
         if isinstance(owner, VgpuTypeIdInfo_v1) and <intptr_t>(<VgpuTypeIdInfo_v1>owner)._ptr == ptr:
             if (<VgpuTypeIdInfo_v1>owner)._refs is None:
                 (<VgpuTypeIdInfo_v1>owner)._refs = {}
@@ -10389,6 +10439,8 @@ cdef class ActiveVgpuInstanceInfo_v1:
             obj._ptr = <nvmlActiveVgpuInstanceInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ActiveVgpuInstanceInfo_v1):
+            obj._owner = (owner, (<ActiveVgpuInstanceInfo_v1>owner)._owner)
         if isinstance(owner, ActiveVgpuInstanceInfo_v1) and <intptr_t>(<ActiveVgpuInstanceInfo_v1>owner)._ptr == ptr:
             if (<ActiveVgpuInstanceInfo_v1>owner)._refs is None:
                 (<ActiveVgpuInstanceInfo_v1>owner)._refs = {}
@@ -10581,6 +10633,8 @@ cdef class VgpuCreatablePlacementInfo_v1:
             obj._ptr = <nvmlVgpuCreatablePlacementInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuCreatablePlacementInfo_v1):
+            obj._owner = (owner, (<VgpuCreatablePlacementInfo_v1>owner)._owner)
         if isinstance(owner, VgpuCreatablePlacementInfo_v1) and <intptr_t>(<VgpuCreatablePlacementInfo_v1>owner)._ptr == ptr:
             if (<VgpuCreatablePlacementInfo_v1>owner)._refs is None:
                 (<VgpuCreatablePlacementInfo_v1>owner)._refs = {}
@@ -10903,6 +10957,8 @@ cdef class LedState:
             obj._ptr = <nvmlLedState_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LedState):
+            obj._owner = (owner, (<LedState>owner)._owner)
         return obj
 
 
@@ -11085,6 +11141,8 @@ cdef class UnitInfo:
             obj._ptr = <nvmlUnitInfo_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, UnitInfo):
+            obj._owner = (owner, (<UnitInfo>owner)._owner)
         return obj
 
 
@@ -11255,6 +11313,8 @@ cdef class PSUInfo:
             obj._ptr = <nvmlPSUInfo_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PSUInfo):
+            obj._owner = (owner, (<PSUInfo>owner)._owner)
         return obj
 
 
@@ -11605,6 +11665,8 @@ cdef class EventData:
             obj._ptr = <nvmlEventData_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventData):
+            obj._owner = (owner, (<EventData>owner)._owner)
         return obj
 
 
@@ -11968,6 +12030,8 @@ cdef class AccountingStats:
             obj._ptr = <nvmlAccountingStats_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AccountingStats):
+            obj._owner = (owner, (<AccountingStats>owner)._owner)
         return obj
 
 
@@ -12378,6 +12442,8 @@ cdef class FBCStats:
             obj._ptr = <nvmlFBCStats_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, FBCStats):
+            obj._owner = (owner, (<FBCStats>owner)._owner)
         return obj
 
 
@@ -12832,6 +12898,8 @@ cdef class ConfComputeSystemCaps:
             obj._ptr = <nvmlConfComputeSystemCaps_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ConfComputeSystemCaps):
+            obj._owner = (owner, (<ConfComputeSystemCaps>owner)._owner)
         return obj
 
 
@@ -12986,6 +13054,8 @@ cdef class ConfComputeSystemState:
             obj._ptr = <nvmlConfComputeSystemState_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ConfComputeSystemState):
+            obj._owner = (owner, (<ConfComputeSystemState>owner)._owner)
         return obj
 
 
@@ -13164,6 +13234,8 @@ cdef class SystemConfComputeSettings_v1:
             obj._ptr = <nvmlSystemConfComputeSettings_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, SystemConfComputeSettings_v1):
+            obj._owner = (owner, (<SystemConfComputeSettings_v1>owner)._owner)
         return obj
 
 
@@ -13306,6 +13378,8 @@ cdef class ConfComputeMemSizeInfo:
             obj._ptr = <nvmlConfComputeMemSizeInfo_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ConfComputeMemSizeInfo):
+            obj._owner = (owner, (<ConfComputeMemSizeInfo>owner)._owner)
         return obj
 
 
@@ -13480,6 +13554,8 @@ cdef class ConfComputeGpuCertificate:
             obj._ptr = <nvmlConfComputeGpuCertificate_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ConfComputeGpuCertificate):
+            obj._owner = (owner, (<ConfComputeGpuCertificate>owner)._owner)
         return obj
 
 
@@ -13688,6 +13764,8 @@ cdef class ConfComputeGpuAttestationReport:
             obj._ptr = <nvmlConfComputeGpuAttestationReport_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ConfComputeGpuAttestationReport):
+            obj._owner = (owner, (<ConfComputeGpuAttestationReport>owner)._owner)
         return obj
 
 
@@ -13888,6 +13966,8 @@ cdef class GpuFabricInfo_v2:
             obj._ptr = <nvmlGpuFabricInfo_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuFabricInfo_v2):
+            obj._owner = (owner, (<GpuFabricInfo_v2>owner)._owner)
         return obj
 
 
@@ -14046,6 +14126,8 @@ cdef class NvlinkSupportedBwModes_v1:
             obj._ptr = <nvmlNvlinkSupportedBwModes_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkSupportedBwModes_v1):
+            obj._owner = (owner, (<NvlinkSupportedBwModes_v1>owner)._owner)
         return obj
 
 
@@ -14200,6 +14282,8 @@ cdef class NvlinkGetBwMode_v1:
             obj._ptr = <nvmlNvlinkGetBwMode_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkGetBwMode_v1):
+            obj._owner = (owner, (<NvlinkGetBwMode_v1>owner)._owner)
         return obj
 
 
@@ -14354,6 +14438,8 @@ cdef class NvlinkSetBwMode_v1:
             obj._ptr = <nvmlNvlinkSetBwMode_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkSetBwMode_v1):
+            obj._owner = (owner, (<NvlinkSetBwMode_v1>owner)._owner)
         return obj
 
 
@@ -14508,6 +14594,8 @@ cdef class VgpuVersion:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuVersion):
+            obj._owner = (owner, (<VgpuVersion>owner)._owner)
         return obj
 
 
@@ -14747,6 +14835,8 @@ cdef class VgpuMetadata:
             obj._ptr = <nvmlVgpuMetadata_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuMetadata):
+            obj._owner = (owner, (<VgpuMetadata>owner)._owner)
         return obj
 
 
@@ -14889,6 +14979,8 @@ cdef class VgpuPgpuCompatibility:
             obj._ptr = <nvmlVgpuPgpuCompatibility_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuPgpuCompatibility):
+            obj._owner = (owner, (<VgpuPgpuCompatibility>owner)._owner)
         return obj
 
 
@@ -15339,6 +15431,8 @@ cdef class GpuInstanceProfileInfo_v3:
             obj._ptr = <nvmlGpuInstanceProfileInfo_v3_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuInstanceProfileInfo_v3):
+            obj._owner = (owner, (<GpuInstanceProfileInfo_v3>owner)._owner)
         return obj
 
 
@@ -15765,6 +15859,8 @@ cdef class ComputeInstanceProfileInfo_v2:
             obj._ptr = <nvmlComputeInstanceProfileInfo_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ComputeInstanceProfileInfo_v2):
+            obj._owner = (owner, (<ComputeInstanceProfileInfo_v2>owner)._owner)
         return obj
 
 
@@ -16031,6 +16127,8 @@ cdef class ComputeInstanceProfileInfo_v3:
             obj._ptr = <nvmlComputeInstanceProfileInfo_v3_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ComputeInstanceProfileInfo_v3):
+            obj._owner = (owner, (<ComputeInstanceProfileInfo_v3>owner)._owner)
         return obj
 
 
@@ -16173,6 +16271,8 @@ cdef class DeviceAddressingMode_v1:
             obj._ptr = <nvmlDeviceAddressingMode_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DeviceAddressingMode_v1):
+            obj._owner = (owner, (<DeviceAddressingMode_v1>owner)._owner)
         return obj
 
 
@@ -16327,6 +16427,8 @@ cdef class RepairStatus_v1:
             obj._ptr = <nvmlRepairStatus_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, RepairStatus_v1):
+            obj._owner = (owner, (<RepairStatus_v1>owner)._owner)
         return obj
 
 
@@ -16481,6 +16583,8 @@ cdef class DevicePowerMizerModes_v1:
             obj._ptr = <nvmlDevicePowerMizerModes_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevicePowerMizerModes_v1):
+            obj._owner = (owner, (<DevicePowerMizerModes_v1>owner)._owner)
         return obj
 
 
@@ -16935,6 +17039,8 @@ cdef class GpuFabricInfo_v3:
             obj._ptr = <nvmlGpuFabricInfo_v3_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuFabricInfo_v3):
+            obj._owner = (owner, (<GpuFabricInfo_v3>owner)._owner)
         return obj
 
 
@@ -17077,6 +17183,8 @@ cdef class NvLinkInfo_v1:
             obj._ptr = <nvmlNvLinkInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvLinkInfo_v1):
+            obj._owner = (owner, (<NvLinkInfo_v1>owner)._owner)
         return obj
 
 
@@ -17419,6 +17527,8 @@ cdef class PRMCounterInput_v1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PRMCounterInput_v1):
+            obj._owner = (owner, (<PRMCounterInput_v1>owner)._owner)
         return obj
 
 
@@ -17585,6 +17695,8 @@ cdef class VgpuSchedulerStateInfo_v2:
             obj._ptr = <nvmlVgpuSchedulerStateInfo_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerStateInfo_v2):
+            obj._owner = (owner, (<VgpuSchedulerStateInfo_v2>owner)._owner)
         return obj
 
 
@@ -17993,6 +18105,8 @@ cdef class VgpuSchedulerState_v2:
             obj._ptr = <nvmlVgpuSchedulerState_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerState_v2):
+            obj._owner = (owner, (<VgpuSchedulerState_v2>owner)._owner)
         return obj
 
 
@@ -18123,6 +18237,8 @@ cdef class BBXTimeData_v1:
             obj._ptr = <nvmlBBXTimeData_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BBXTimeData_v1):
+            obj._owner = (owner, (<BBXTimeData_v1>owner)._owner)
         return obj
 
 
@@ -18313,6 +18429,8 @@ cdef class RemappedRowsInfo_v2:
             obj._ptr = <nvmlRemappedRowsInfo_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, RemappedRowsInfo_v2):
+            obj._owner = (owner, (<RemappedRowsInfo_v2>owner)._owner)
         return obj
 
 
@@ -18551,6 +18669,8 @@ cdef class AccountingStats_v2:
             obj._ptr = <nvmlAccountingStats_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AccountingStats_v2):
+            obj._owner = (owner, (<AccountingStats_v2>owner)._owner)
         return obj
 
 
@@ -18721,6 +18841,8 @@ cdef class CPERCursor_v1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CPERCursor_v1):
+            obj._owner = (owner, (<CPERCursor_v1>owner)._owner)
         return obj
 
 
@@ -18888,6 +19010,8 @@ cdef class SetMemoryLimits_v1:
             obj._ptr = <nvmlSetMemoryLimits_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, SetMemoryLimits_v1):
+            obj._owner = (owner, (<SetMemoryLimits_v1>owner)._owner)
         if isinstance(owner, SetMemoryLimits_v1) and <intptr_t>(<SetMemoryLimits_v1>owner)._ptr == ptr:
             if (<SetMemoryLimits_v1>owner)._refs is None:
                 (<SetMemoryLimits_v1>owner)._refs = {}
@@ -19073,6 +19197,8 @@ cdef class GetMemoryLimits_v1:
             obj._ptr = <nvmlGetMemoryLimits_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GetMemoryLimits_v1):
+            obj._owner = (owner, (<GetMemoryLimits_v1>owner)._owner)
         if isinstance(owner, GetMemoryLimits_v1) and <intptr_t>(<GetMemoryLimits_v1>owner)._ptr == ptr:
             if (<GetMemoryLimits_v1>owner)._refs is None:
                 (<GetMemoryLimits_v1>owner)._refs = {}
@@ -20087,6 +20213,8 @@ cdef class AdaptiveTgpModeInfo_v1:
             obj._ptr = <nvmlAdaptiveTgpModeInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AdaptiveTgpModeInfo_v1):
+            obj._owner = (owner, (<AdaptiveTgpModeInfo_v1>owner)._owner)
         return obj
 
 
@@ -20217,6 +20345,8 @@ cdef class EventSetGetContextCount_v1:
             obj._ptr = <nvmlEventSetGetContextCount_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventSetGetContextCount_v1):
+            obj._owner = (owner, (<EventSetGetContextCount_v1>owner)._owner)
         return obj
 
 
@@ -20395,6 +20525,8 @@ cdef class EventSetGetContextInfo_v1:
             obj._ptr = <nvmlEventSetGetContextInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventSetGetContextInfo_v1):
+            obj._owner = (owner, (<EventSetGetContextInfo_v1>owner)._owner)
         return obj
 
 
@@ -20537,6 +20669,8 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
             obj._ptr = <nvmlEventSetGetGpuOperationalEventContextLegacyXid_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventSetGetGpuOperationalEventContextLegacyXid_v1):
+            obj._owner = (owner, (<EventSetGetGpuOperationalEventContextLegacyXid_v1>owner)._owner)
         return obj
 
 
@@ -20691,6 +20825,8 @@ cdef class GpuFabricClique_v1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuFabricClique_v1):
+            obj._owner = (owner, (<GpuFabricClique_v1>owner)._owner)
         return obj
 
 
@@ -20849,6 +20985,8 @@ cdef class GpuOperationalEventConfig_v1:
             obj._ptr = <nvmlGpuOperationalEventConfig_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuOperationalEventConfig_v1):
+            obj._owner = (owner, (<GpuOperationalEventConfig_v1>owner)._owner)
         return obj
 
 
@@ -21275,6 +21413,8 @@ cdef class EventSetWait_v3:
             obj._ptr = <nvmlEventSetWait_v3_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventSetWait_v3):
+            obj._owner = (owner, (<EventSetWait_v3>owner)._owner)
         return obj
 
 
@@ -21429,6 +21569,8 @@ cdef class NvlinkSetBwModeAsync_v1:
             obj._ptr = <nvmlNvlinkSetBwModeAsync_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkSetBwModeAsync_v1):
+            obj._owner = (owner, (<NvlinkSetBwModeAsync_v1>owner)._owner)
         return obj
 
 
@@ -21797,6 +21939,8 @@ cdef class EccBankRemapperHistogram_v1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EccBankRemapperHistogram_v1):
+            obj._owner = (owner, (<EccBankRemapperHistogram_v1>owner)._owner)
         return obj
 
 
@@ -21927,6 +22071,8 @@ cdef class GpuUptime_v1:
             obj._ptr = <nvmlGpuUptime_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuUptime_v1):
+            obj._owner = (owner, (<GpuUptime_v1>owner)._owner)
         return obj
 
 
@@ -22117,6 +22263,8 @@ cdef class SystemConfComputeSettings_v2:
             obj._ptr = <nvmlSystemConfComputeSettings_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, SystemConfComputeSettings_v2):
+            obj._owner = (owner, (<SystemConfComputeSettings_v2>owner)._owner)
         return obj
 
 
@@ -22302,6 +22450,8 @@ cdef class NvlinkGetRemapTableInfo_v1:
             obj._ptr = <nvmlNvlinkGetRemapTableInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkGetRemapTableInfo_v1):
+            obj._owner = (owner, (<NvlinkGetRemapTableInfo_v1>owner)._owner)
         return obj
 
 
@@ -22432,6 +22582,8 @@ cdef class NvlinkSetNvleReady_v1:
             obj._ptr = <nvmlNvlinkSetNvleReady_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkSetNvleReady_v1):
+            obj._owner = (owner, (<NvlinkSetNvleReady_v1>owner)._owner)
         return obj
 
 
@@ -22574,6 +22726,8 @@ cdef class NvlinkLockRemapTable_v1:
             obj._ptr = <nvmlNvlinkLockRemapTable_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkLockRemapTable_v1):
+            obj._owner = (owner, (<NvlinkLockRemapTable_v1>owner)._owner)
         return obj
 
 
@@ -22732,6 +22886,8 @@ cdef class NvlinkNvlePrivateInfo_v1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkNvlePrivateInfo_v1):
+            obj._owner = (owner, (<NvlinkNvlePrivateInfo_v1>owner)._owner)
         return obj
 
 
@@ -22883,6 +23039,8 @@ cdef class ExcludedDeviceInfo:
             obj._ptr = <nvmlExcludedDeviceInfo_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExcludedDeviceInfo):
+            obj._owner = (owner, (<ExcludedDeviceInfo>owner)._owner)
         return obj
 
 
@@ -23055,6 +23213,8 @@ cdef class ProcessDetailList_v1:
             obj._ptr = <nvmlProcessDetailList_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ProcessDetailList_v1):
+            obj._owner = (owner, (<ProcessDetailList_v1>owner)._owner)
         if isinstance(owner, ProcessDetailList_v1) and <intptr_t>(<ProcessDetailList_v1>owner)._ptr == ptr:
             if (<ProcessDetailList_v1>owner)._refs is None:
                 (<ProcessDetailList_v1>owner)._refs = {}
@@ -23203,6 +23363,8 @@ cdef class BridgeChipHierarchy:
             obj._ptr = <nvmlBridgeChipHierarchy_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BridgeChipHierarchy):
+            obj._owner = (owner, (<BridgeChipHierarchy>owner)._owner)
         return obj
 
 
@@ -24248,6 +24410,8 @@ cdef class PRMCounterValue_v1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PRMCounterValue_v1):
+            obj._owner = (owner, (<PRMCounterValue_v1>owner)._owner)
         return obj
 
 
@@ -24398,6 +24562,8 @@ cdef class GpuThermalSettings:
             obj._ptr = <nvmlGpuThermalSettings_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuThermalSettings):
+            obj._owner = (owner, (<GpuThermalSettings>owner)._owner)
         return obj
 
 
@@ -24552,6 +24718,8 @@ cdef class ClkMonStatus:
             obj._ptr = <nvmlClkMonStatus_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ClkMonStatus):
+            obj._owner = (owner, (<ClkMonStatus>owner)._owner)
         return obj
 
 
@@ -24724,6 +24892,8 @@ cdef class ProcessesUtilizationInfo_v1:
             obj._ptr = <nvmlProcessesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ProcessesUtilizationInfo_v1):
+            obj._owner = (owner, (<ProcessesUtilizationInfo_v1>owner)._owner)
         if isinstance(owner, ProcessesUtilizationInfo_v1) and <intptr_t>(<ProcessesUtilizationInfo_v1>owner)._ptr == ptr:
             if (<ProcessesUtilizationInfo_v1>owner)._refs is None:
                 (<ProcessesUtilizationInfo_v1>owner)._refs = {}
@@ -24880,6 +25050,8 @@ cdef class GpuDynamicPstatesInfo:
             obj._ptr = <nvmlGpuDynamicPstatesInfo_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuDynamicPstatesInfo):
+            obj._owner = (owner, (<GpuDynamicPstatesInfo>owner)._owner)
         return obj
 
 
@@ -25052,6 +25224,8 @@ cdef class VgpuProcessesUtilizationInfo_v1:
             obj._ptr = <nvmlVgpuProcessesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuProcessesUtilizationInfo_v1):
+            obj._owner = (owner, (<VgpuProcessesUtilizationInfo_v1>owner)._owner)
         if isinstance(owner, VgpuProcessesUtilizationInfo_v1) and <intptr_t>(<VgpuProcessesUtilizationInfo_v1>owner)._ptr == ptr:
             if (<VgpuProcessesUtilizationInfo_v1>owner)._refs is None:
                 (<VgpuProcessesUtilizationInfo_v1>owner)._refs = {}
@@ -25222,6 +25396,8 @@ cdef class VgpuSchedulerParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerParams):
+            obj._owner = (owner, (<VgpuSchedulerParams>owner)._owner)
         return obj
 
 
@@ -25386,6 +25562,8 @@ cdef class VgpuSchedulerSetParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerSetParams):
+            obj._owner = (owner, (<VgpuSchedulerSetParams>owner)._owner)
         return obj
 
 
@@ -25545,6 +25723,8 @@ cdef class VgpuLicenseInfo:
             obj._ptr = <nvmlVgpuLicenseInfo_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuLicenseInfo):
+            obj._owner = (owner, (<VgpuLicenseInfo>owner)._owner)
         return obj
 
 
@@ -25917,6 +26097,8 @@ cdef class UnitFanSpeeds:
             obj._ptr = <nvmlUnitFanSpeeds_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, UnitFanSpeeds):
+            obj._owner = (owner, (<UnitFanSpeeds>owner)._owner)
         return obj
 
 
@@ -26133,6 +26315,8 @@ cdef class VgpuPgpuMetadata:
             obj._ptr = <nvmlVgpuPgpuMetadata_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuPgpuMetadata):
+            obj._owner = (owner, (<VgpuPgpuMetadata>owner)._owner)
         return obj
 
 
@@ -26305,6 +26489,8 @@ cdef class GpuInstanceInfo:
             obj._ptr = <nvmlGpuInstanceInfo_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuInstanceInfo):
+            obj._owner = (owner, (<GpuInstanceInfo>owner)._owner)
         return obj
 
 
@@ -26489,6 +26675,8 @@ cdef class ComputeInstanceInfo:
             obj._ptr = <nvmlComputeInstanceInfo_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ComputeInstanceInfo):
+            obj._owner = (owner, (<ComputeInstanceInfo>owner)._owner)
         return obj
 
 
@@ -26649,6 +26837,8 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
             obj._ptr = <nvmlEccSramUniqueUncorrectedErrorCounts_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EccSramUniqueUncorrectedErrorCounts_v1):
+            obj._owner = (owner, (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._owner)
         if isinstance(owner, EccSramUniqueUncorrectedErrorCounts_v1) and <intptr_t>(<EccSramUniqueUncorrectedErrorCounts_v1>owner)._ptr == ptr:
             if (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._refs is None:
                 (<EccSramUniqueUncorrectedErrorCounts_v1>owner)._refs = {}
@@ -26809,6 +26999,8 @@ cdef class NvlinkFirmwareInfo:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkFirmwareInfo):
+            obj._owner = (owner, (<NvlinkFirmwareInfo>owner)._owner)
         return obj
 
 
@@ -27007,6 +27199,8 @@ cdef class VgpuSchedulerLogInfo_v2:
             obj._ptr = <nvmlVgpuSchedulerLogInfo_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerLogInfo_v2):
+            obj._owner = (owner, (<VgpuSchedulerLogInfo_v2>owner)._owner)
         return obj
 
 
@@ -27166,6 +27360,8 @@ cdef class GetCPER_v1:
             obj._ptr = <nvmlGetCPER_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GetCPER_v1):
+            obj._owner = (owner, (<GetCPER_v1>owner)._owner)
         return obj
 
 
@@ -27760,6 +27956,8 @@ cdef class GpuFabricInfo_v4:
             obj._ptr = <nvmlGpuFabricInfo_v4_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GpuFabricInfo_v4):
+            obj._owner = (owner, (<GpuFabricInfo_v4>owner)._owner)
         return obj
 
 
@@ -27908,6 +28106,8 @@ cdef class NvlinkTelemetrySamples_v1:
             obj._ptr = <nvmlNvlinkTelemetrySamples_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkTelemetrySamples_v1):
+            obj._owner = (owner, (<NvlinkTelemetrySamples_v1>owner)._owner)
         if isinstance(owner, NvlinkTelemetrySamples_v1) and <intptr_t>(<NvlinkTelemetrySamples_v1>owner)._ptr == ptr:
             if (<NvlinkTelemetrySamples_v1>owner)._refs is None:
                 (<NvlinkTelemetrySamples_v1>owner)._refs = {}
@@ -28085,6 +28285,8 @@ cdef class EccBankRemapperStatus_v1:
             obj._ptr = <nvmlEccBankRemapperStatus_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EccBankRemapperStatus_v1):
+            obj._owner = (owner, (<EccBankRemapperStatus_v1>owner)._owner)
         return obj
 
 
@@ -28283,6 +28485,8 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
             obj._ptr = <nvmlNvlinkSetupNvleEncryptionKey_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvlinkSetupNvleEncryptionKey_v1):
+            obj._owner = (owner, (<NvlinkSetupNvleEncryptionKey_v1>owner)._owner)
         return obj
 
 
@@ -28467,6 +28671,8 @@ cdef class VgpuInstancesUtilizationInfo_v1:
             obj._ptr = <nvmlVgpuInstancesUtilizationInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuInstancesUtilizationInfo_v1):
+            obj._owner = (owner, (<VgpuInstancesUtilizationInfo_v1>owner)._owner)
         if isinstance(owner, VgpuInstancesUtilizationInfo_v1) and <intptr_t>(<VgpuInstancesUtilizationInfo_v1>owner)._ptr == ptr:
             if (<VgpuInstancesUtilizationInfo_v1>owner)._refs is None:
                 (<VgpuInstancesUtilizationInfo_v1>owner)._refs = {}
@@ -28858,6 +29064,8 @@ cdef class VgpuSchedulerLog:
             obj._ptr = <nvmlVgpuSchedulerLog_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerLog):
+            obj._owner = (owner, (<VgpuSchedulerLog>owner)._owner)
         return obj
 
 
@@ -29017,6 +29225,8 @@ cdef class VgpuSchedulerGetState:
             obj._ptr = <nvmlVgpuSchedulerGetState_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerGetState):
+            obj._owner = (owner, (<VgpuSchedulerGetState>owner)._owner)
         return obj
 
 
@@ -29200,6 +29410,8 @@ cdef class VgpuSchedulerStateInfo_v1:
             obj._ptr = <nvmlVgpuSchedulerStateInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerStateInfo_v1):
+            obj._owner = (owner, (<VgpuSchedulerStateInfo_v1>owner)._owner)
         return obj
 
 
@@ -29415,6 +29627,8 @@ cdef class VgpuSchedulerLogInfo_v1:
             obj._ptr = <nvmlVgpuSchedulerLogInfo_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerLogInfo_v1):
+            obj._owner = (owner, (<VgpuSchedulerLogInfo_v1>owner)._owner)
         return obj
 
 
@@ -29598,6 +29812,8 @@ cdef class VgpuSchedulerState_v1:
             obj._ptr = <nvmlVgpuSchedulerState_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, VgpuSchedulerState_v1):
+            obj._owner = (owner, (<VgpuSchedulerState_v1>owner)._owner)
         return obj
 
 
@@ -29752,6 +29968,8 @@ cdef class GridLicensableFeatures:
             obj._ptr = <nvmlGridLicensableFeatures_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GridLicensableFeatures):
+            obj._owner = (owner, (<GridLicensableFeatures>owner)._owner)
         return obj
 
 
@@ -29911,6 +30129,8 @@ cdef class NvLinkInfo_v2:
             obj._ptr = <nvmlNvLinkInfo_v2_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvLinkInfo_v2):
+            obj._owner = (owner, (<NvLinkInfo_v2>owner)._owner)
         return obj
 
 
@@ -30070,6 +30290,8 @@ cdef class NvLinkInfo_v3:
             obj._ptr = <nvmlNvLinkInfo_v3_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, NvLinkInfo_v3):
+            obj._owner = (owner, (<NvLinkInfo_v3>owner)._owner)
         return obj
 
 
@@ -31139,6 +31361,8 @@ cdef class _py_anon_pod8:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod8):
+            obj._owner = (owner, (<_py_anon_pod8>owner)._owner)
         return obj
 
 
@@ -31618,6 +31842,8 @@ cdef class PerfMetricsSamples_v1:
             obj._ptr = <nvmlPerfMetricsSamples_v1_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PerfMetricsSamples_v1):
+            obj._owner = (owner, (<PerfMetricsSamples_v1>owner)._owner)
         return obj
 
 

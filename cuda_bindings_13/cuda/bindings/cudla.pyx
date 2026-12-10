@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e5cd399600fe94bc9edd7151e9968921158ed5385077879349aef5185e5a0385
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=738cc9cc1ac5544808543bc651e80e0b233c4bd27702d374e1b5ce1d2dd2488f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -308,6 +308,8 @@ cdef class ExternalMemoryHandleDesc:
             obj._ptr = <cudlaExternalMemoryHandleDesc_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryHandleDesc):
+            obj._owner = (owner, (<ExternalMemoryHandleDesc>owner)._owner)
         return obj
 
 
@@ -438,6 +440,8 @@ cdef class ExternalSemaphoreHandleDesc:
             obj._ptr = <cudlaExternalSemaphoreHandleDesc_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalSemaphoreHandleDesc):
+            obj._owner = (owner, (<ExternalSemaphoreHandleDesc>owner)._owner)
         return obj
 
 
@@ -714,6 +718,8 @@ cdef class ModuleTensorDescriptor:
             obj._ptr = <cudlaModuleTensorDescriptor *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ModuleTensorDescriptor):
+            obj._owner = (owner, (<ModuleTensorDescriptor>owner)._owner)
         return obj
 
 
@@ -856,6 +862,8 @@ cdef class Fence:
             obj._ptr = <CudlaFence *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Fence):
+            obj._owner = (owner, (<Fence>owner)._owner)
         return obj
 
 
@@ -998,6 +1006,8 @@ cdef class DevAttribute:
             obj._ptr = <cudlaDevAttribute *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevAttribute):
+            obj._owner = (owner, (<DevAttribute>owner)._owner)
         return obj
 
 
@@ -1164,6 +1174,8 @@ cdef class ModuleAttribute:
             obj._ptr = <cudlaModuleAttribute *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ModuleAttribute):
+            obj._owner = (owner, (<ModuleAttribute>owner)._owner)
         return obj
 
 
@@ -1312,6 +1324,8 @@ cdef class WaitEvents:
             obj._ptr = <cudlaWaitEvents *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, WaitEvents):
+            obj._owner = (owner, (<WaitEvents>owner)._owner)
         if isinstance(owner, WaitEvents) and <intptr_t>(<WaitEvents>owner)._ptr == ptr:
             if (<WaitEvents>owner)._refs is None:
                 (<WaitEvents>owner)._refs = {}
@@ -1499,6 +1513,8 @@ cdef class SignalEvents:
             obj._ptr = <cudlaSignalEvents *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, SignalEvents):
+            obj._owner = (owner, (<SignalEvents>owner)._owner)
         if isinstance(owner, SignalEvents) and <intptr_t>(<SignalEvents>owner)._ptr == ptr:
             if (<SignalEvents>owner)._refs is None:
                 (<SignalEvents>owner)._refs = {}
@@ -1734,6 +1750,8 @@ cdef class Task:
             obj._ptr = <cudlaTask *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Task):
+            obj._owner = (owner, (<Task>owner)._owner)
         if isinstance(owner, Task) and <intptr_t>(<Task>owner)._ptr == ptr:
             if (<Task>owner)._refs is None:
                 (<Task>owner)._refs = {}

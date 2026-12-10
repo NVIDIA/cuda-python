@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e1c00c8cd7266f6fabb5ab7ccce49b93960497969fbc15c2436818150ca1f6d4
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=448bac1a7921c7c46303c7cce505ec3551f338fdb51a0dcf93cad0a903641f44
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -2993,6 +2993,8 @@ cdef class Uuid:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Uuid):
+            obj._owner = (owner, (<Uuid>owner)._owner)
         return obj
 
 
@@ -3133,6 +3135,8 @@ cdef class MemFabricHandle_v1:
             obj._ptr = <CUmemFabricHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemFabricHandle_v1):
+            obj._owner = (owner, (<MemFabricHandle_v1>owner)._owner)
         return obj
 
 
@@ -3252,6 +3256,8 @@ cdef class IpcEventHandle_v1:
             obj._ptr = <CUipcEventHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, IpcEventHandle_v1):
+            obj._owner = (owner, (<IpcEventHandle_v1>owner)._owner)
         return obj
 
 
@@ -3371,6 +3377,8 @@ cdef class IpcMemHandle_v1:
             obj._ptr = <CUipcMemHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, IpcMemHandle_v1):
+            obj._owner = (owner, (<IpcMemHandle_v1>owner)._owner)
         return obj
 
 
@@ -3525,6 +3533,8 @@ cdef class StreamMemOpFlushRemoteWritesParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpFlushRemoteWritesParams):
+            obj._owner = (owner, (<StreamMemOpFlushRemoteWritesParams>owner)._owner)
         return obj
 
 
@@ -3679,6 +3689,8 @@ cdef class StreamMemOpMemoryBarrierParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpMemoryBarrierParams):
+            obj._owner = (owner, (<StreamMemOpMemoryBarrierParams>owner)._owner)
         return obj
 
 
@@ -3893,6 +3905,8 @@ cdef class StreamMemOpAtomicReductionParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpAtomicReductionParams):
+            obj._owner = (owner, (<StreamMemOpAtomicReductionParams>owner)._owner)
         return obj
 
 
@@ -4035,6 +4049,8 @@ cdef class _py_anon_pod3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod3):
+            obj._owner = (owner, (<_py_anon_pod3>owner)._owner)
         return obj
 
 
@@ -4293,6 +4309,8 @@ cdef class DevProp_v1:
             obj._ptr = <CUdevprop_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevProp_v1):
+            obj._owner = (owner, (<DevProp_v1>owner)._owner)
         return obj
 
 
@@ -4471,6 +4489,8 @@ cdef class AccessPolicyWindow_v1:
             obj._ptr = <CUaccessPolicyWindow_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AccessPolicyWindow_v1):
+            obj._owner = (owner, (<AccessPolicyWindow_v1>owner)._owner)
         return obj
 
 
@@ -4733,6 +4753,8 @@ cdef class KernelNodeParams_v2:
             obj._ptr = <CUDA_KERNEL_NODE_PARAMS_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, KernelNodeParams_v2):
+            obj._owner = (owner, (<KernelNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -5007,6 +5029,8 @@ cdef class KernelNodeParams_v3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, KernelNodeParams_v3):
+            obj._owner = (owner, (<KernelNodeParams_v3>owner)._owner)
         return obj
 
 
@@ -5197,6 +5221,8 @@ cdef class MemSetNodeParams_v1:
             obj._ptr = <CUDA_MEMSET_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemSetNodeParams_v1):
+            obj._owner = (owner, (<MemSetNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -5411,6 +5437,8 @@ cdef class MemSetNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemSetNodeParams_v2):
+            obj._owner = (owner, (<MemSetNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -5553,6 +5581,8 @@ cdef class HostNodeParams_v1:
             obj._ptr = <CUDA_HOST_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, HostNodeParams_v1):
+            obj._owner = (owner, (<HostNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -5743,6 +5773,8 @@ cdef class ConditionalNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ConditionalNodeParams):
+            obj._owner = (owner, (<ConditionalNodeParams>owner)._owner)
         return obj
 
 
@@ -6096,6 +6128,8 @@ cdef class GraphInstantiateParams:
             obj._ptr = <CUDA_GRAPH_INSTANTIATE_PARAMS *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphInstantiateParams):
+            obj._owner = (owner, (<GraphInstantiateParams>owner)._owner)
         return obj
 
 
@@ -6250,6 +6284,8 @@ cdef class LaunchMemSyncDomainMap:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchMemSyncDomainMap):
+            obj._owner = (owner, (<LaunchMemSyncDomainMap>owner)._owner)
         return obj
 
 
@@ -6416,6 +6452,8 @@ cdef class _py_anon_pod5:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod5):
+            obj._owner = (owner, (<_py_anon_pod5>owner)._owner)
         return obj
 
 
@@ -6582,6 +6620,8 @@ cdef class _py_anon_pod6:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod6):
+            obj._owner = (owner, (<_py_anon_pod6>owner)._owner)
         return obj
 
 
@@ -6736,6 +6776,8 @@ cdef class _py_anon_pod7:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod7):
+            obj._owner = (owner, (<_py_anon_pod7>owner)._owner)
         return obj
 
 
@@ -6902,6 +6944,8 @@ cdef class _py_anon_pod8:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod8):
+            obj._owner = (owner, (<_py_anon_pod8>owner)._owner)
         return obj
 
 
@@ -7056,6 +7100,8 @@ cdef class _py_anon_pod9:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod9):
+            obj._owner = (owner, (<_py_anon_pod9>owner)._owner)
         return obj
 
 
@@ -7186,6 +7232,8 @@ cdef class ExecAffinitySmCount_v1:
             obj._ptr = <CUexecAffinitySmCount_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExecAffinitySmCount_v1):
+            obj._owner = (owner, (<ExecAffinitySmCount_v1>owner)._owner)
         return obj
 
 
@@ -7328,6 +7376,8 @@ cdef class CtxCigParam:
             obj._ptr = <CUctxCigParam *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CtxCigParam):
+            obj._owner = (owner, (<CtxCigParam>owner)._owner)
         return obj
 
 
@@ -7494,6 +7544,8 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
             obj._ptr = <CUlibraryHostUniversalFunctionAndDataTable *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LibraryHostUniversalFunctionAndDataTable):
+            obj._owner = (owner, (<LibraryHostUniversalFunctionAndDataTable>owner)._owner)
         return obj
 
 
@@ -7804,6 +7856,8 @@ cdef class MemCpy2d_v2:
             obj._ptr = <CUDA_MEMCPY2D_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy2d_v2):
+            obj._owner = (owner, (<MemCpy2d_v2>owner)._owner)
         return obj
 
 
@@ -8200,6 +8254,8 @@ cdef class MemCpy3d_v2:
             obj._ptr = <CUDA_MEMCPY3D_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3d_v2):
+            obj._owner = (owner, (<MemCpy3d_v2>owner)._owner)
         return obj
 
 
@@ -8618,6 +8674,8 @@ cdef class MemCpy3dPeer_v1:
             obj._ptr = <CUDA_MEMCPY3D_PEER_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3dPeer_v1):
+            obj._owner = (owner, (<MemCpy3dPeer_v1>owner)._owner)
         return obj
 
 
@@ -8784,6 +8842,8 @@ cdef class ArrayDescriptor_v2:
             obj._ptr = <CUDA_ARRAY_DESCRIPTOR_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArrayDescriptor_v2):
+            obj._owner = (owner, (<ArrayDescriptor_v2>owner)._owner)
         return obj
 
 
@@ -8974,6 +9034,8 @@ cdef class Array3dDescriptor_v2:
             obj._ptr = <CUDA_ARRAY3D_DESCRIPTOR_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Array3dDescriptor_v2):
+            obj._owner = (owner, (<Array3dDescriptor_v2>owner)._owner)
         return obj
 
 
@@ -9140,6 +9202,8 @@ cdef class _py_anon_pod11:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod11):
+            obj._owner = (owner, (<_py_anon_pod11>owner)._owner)
         return obj
 
 
@@ -9283,6 +9347,8 @@ cdef class ArrayMemoryRequirements_v1:
             obj._ptr = <CUDA_ARRAY_MEMORY_REQUIREMENTS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArrayMemoryRequirements_v1):
+            obj._owner = (owner, (<ArrayMemoryRequirements_v1>owner)._owner)
         return obj
 
 
@@ -9425,6 +9491,8 @@ cdef class _py_anon_pod13:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod13):
+            obj._owner = (owner, (<_py_anon_pod13>owner)._owner)
         return obj
 
 
@@ -9567,6 +9635,8 @@ cdef class _py_anon_pod14:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod14):
+            obj._owner = (owner, (<_py_anon_pod14>owner)._owner)
         return obj
 
 
@@ -9745,6 +9815,8 @@ cdef class _py_anon_pod15:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod15):
+            obj._owner = (owner, (<_py_anon_pod15>owner)._owner)
         return obj
 
 
@@ -9947,6 +10019,8 @@ cdef class _py_anon_pod16:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod16):
+            obj._owner = (owner, (<_py_anon_pod16>owner)._owner)
         return obj
 
 
@@ -10078,6 +10152,8 @@ cdef class _py_anon_pod17:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod17):
+            obj._owner = (owner, (<_py_anon_pod17>owner)._owner)
         return obj
 
 
@@ -10325,6 +10401,8 @@ cdef class TextureDesc_v1:
             obj._ptr = <CUDA_TEXTURE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, TextureDesc_v1):
+            obj._owner = (owner, (<TextureDesc_v1>owner)._owner)
         return obj
 
 
@@ -10540,6 +10618,8 @@ cdef class ResourceViewDesc_v1:
             obj._ptr = <CUDA_RESOURCE_VIEW_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ResourceViewDesc_v1):
+            obj._owner = (owner, (<ResourceViewDesc_v1>owner)._owner)
         return obj
 
 
@@ -10680,6 +10760,8 @@ cdef class TensorMap:
             obj._ptr = <CUtensorMap *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, TensorMap):
+            obj._owner = (owner, (<TensorMap>owner)._owner)
         return obj
 
 
@@ -10822,6 +10904,8 @@ cdef class PointerAttributeP2PTokens_v1:
             obj._ptr = <CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PointerAttributeP2PTokens_v1):
+            obj._owner = (owner, (<PointerAttributeP2PTokens_v1>owner)._owner)
         return obj
 
 
@@ -11260,6 +11344,8 @@ cdef class _py_anon_pod19:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod19):
+            obj._owner = (owner, (<_py_anon_pod19>owner)._owner)
         return obj
 
 
@@ -11415,6 +11501,8 @@ cdef class ExternalMemoryBufferDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryBufferDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryBufferDesc_v1>owner)._owner)
         return obj
 
 
@@ -11569,6 +11657,8 @@ cdef class _py_anon_pod21:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod21):
+            obj._owner = (owner, (<_py_anon_pod21>owner)._owner)
         return obj
 
 
@@ -11711,6 +11801,8 @@ cdef class _py_anon_pod23:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod23):
+            obj._owner = (owner, (<_py_anon_pod23>owner)._owner)
         return obj
 
 
@@ -11854,6 +11946,8 @@ cdef class _py_anon_pod24:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod24):
+            obj._owner = (owner, (<_py_anon_pod24>owner)._owner)
         return obj
 
 
@@ -11996,6 +12090,8 @@ cdef class _py_anon_pod25:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod25):
+            obj._owner = (owner, (<_py_anon_pod25>owner)._owner)
         return obj
 
 
@@ -12138,6 +12234,8 @@ cdef class _py_anon_pod27:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod27):
+            obj._owner = (owner, (<_py_anon_pod27>owner)._owner)
         return obj
 
 
@@ -12281,6 +12379,8 @@ cdef class _py_anon_pod28:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod28):
+            obj._owner = (owner, (<_py_anon_pod28>owner)._owner)
         return obj
 
 
@@ -12435,6 +12535,8 @@ cdef class _py_anon_pod29:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod29):
+            obj._owner = (owner, (<_py_anon_pod29>owner)._owner)
         return obj
 
 
@@ -12589,6 +12691,8 @@ cdef class _py_anon_pod32:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod32):
+            obj._owner = (owner, (<_py_anon_pod32>owner)._owner)
         return obj
 
 
@@ -12815,6 +12919,8 @@ cdef class _py_anon_pod34:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod34):
+            obj._owner = (owner, (<_py_anon_pod34>owner)._owner)
         return obj
 
 
@@ -12981,6 +13087,8 @@ cdef class _py_anon_pod35:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod35):
+            obj._owner = (owner, (<_py_anon_pod35>owner)._owner)
         return obj
 
 
@@ -13123,6 +13231,8 @@ cdef class _py_anon_pod36:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod36):
+            obj._owner = (owner, (<_py_anon_pod36>owner)._owner)
         return obj
 
 
@@ -13277,6 +13387,8 @@ cdef class _py_anon_pod38:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod38):
+            obj._owner = (owner, (<_py_anon_pod38>owner)._owner)
         return obj
 
 
@@ -13444,6 +13556,8 @@ cdef class _py_anon_pod39:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod39):
+            obj._owner = (owner, (<_py_anon_pod39>owner)._owner)
         return obj
 
 
@@ -13610,6 +13724,8 @@ cdef class MulticastObjectProp_v1:
             obj._ptr = <CUmulticastObjectProp_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MulticastObjectProp_v1):
+            obj._owner = (owner, (<MulticastObjectProp_v1>owner)._owner)
         return obj
 
 
@@ -13764,6 +13880,8 @@ cdef class GraphExecUpdateResultInfo_v1:
             obj._ptr = <CUgraphExecUpdateResultInfo_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphExecUpdateResultInfo_v1):
+            obj._owner = (owner, (<GraphExecUpdateResultInfo_v1>owner)._owner)
         return obj
 
 
@@ -13883,6 +14001,8 @@ cdef class MemPoolPtrExportData_v1:
             obj._ptr = <CUmemPoolPtrExportData_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemPoolPtrExportData_v1):
+            obj._owner = (owner, (<MemPoolPtrExportData_v1>owner)._owner)
         return obj
 
 
@@ -14037,6 +14157,8 @@ cdef class Offset3D_v1:
             obj._ptr = <CUoffset3D_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Offset3D_v1):
+            obj._owner = (owner, (<Offset3D_v1>owner)._owner)
         return obj
 
 
@@ -14191,6 +14313,8 @@ cdef class Extent3D_v1:
             obj._ptr = <CUextent3D_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Extent3D_v1):
+            obj._owner = (owner, (<Extent3D_v1>owner)._owner)
         return obj
 
 
@@ -14333,6 +14457,8 @@ cdef class MemFreeNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemFreeNodeParams):
+            obj._owner = (owner, (<MemFreeNodeParams>owner)._owner)
         return obj
 
 
@@ -14487,6 +14613,8 @@ cdef class ChildGraphNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ChildGraphNodeParams):
+            obj._owner = (owner, (<ChildGraphNodeParams>owner)._owner)
         return obj
 
 
@@ -14629,6 +14757,8 @@ cdef class EventWaitNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventWaitNodeParams):
+            obj._owner = (owner, (<EventWaitNodeParams>owner)._owner)
         return obj
 
 
@@ -14761,6 +14891,8 @@ cdef class CheckpointLockArgs:
             obj._ptr = <CUcheckpointLockArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointLockArgs):
+            obj._owner = (owner, (<CheckpointLockArgs>owner)._owner)
         return obj
 
 
@@ -14880,6 +15012,8 @@ cdef class CheckpointUnlockArgs:
             obj._ptr = <CUcheckpointUnlockArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointUnlockArgs):
+            obj._owner = (owner, (<CheckpointUnlockArgs>owner)._owner)
         return obj
 
 
@@ -15299,6 +15433,8 @@ cdef class DevSmResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevSmResource):
+            obj._owner = (owner, (<DevSmResource>owner)._owner)
         return obj
 
 
@@ -15465,6 +15601,8 @@ cdef class DevWorkqueueConfigResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevWorkqueueConfigResource):
+            obj._owner = (owner, (<DevWorkqueueConfigResource>owner)._owner)
         return obj
 
 
@@ -15596,6 +15734,8 @@ cdef class DevWorkqueueResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevWorkqueueResource):
+            obj._owner = (owner, (<DevWorkqueueResource>owner)._owner)
         return obj
 
 
@@ -15953,6 +16093,8 @@ cdef class StreamCigParam:
             obj._ptr = <CUstreamCigParam *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamCigParam):
+            obj._owner = (owner, (<StreamCigParam>owner)._owner)
         return obj
 
 
@@ -16093,6 +16235,8 @@ cdef class LogicalEndpointFabricHandle:
             obj._ptr = <CUlogicalEndpointFabricHandle *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LogicalEndpointFabricHandle):
+            obj._owner = (owner, (<LogicalEndpointFabricHandle>owner)._owner)
         return obj
 
 
@@ -16235,6 +16379,8 @@ cdef class _py_anon_pod47:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod47):
+            obj._owner = (owner, (<_py_anon_pod47>owner)._owner)
         return obj
 
 
@@ -16377,6 +16523,8 @@ cdef class _py_anon_pod48:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod48):
+            obj._owner = (owner, (<_py_anon_pod48>owner)._owner)
         return obj
 
 
@@ -16701,6 +16849,8 @@ cdef class CheckpointGpuPair:
             obj._ptr = <CUcheckpointGpuPair *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointGpuPair):
+            obj._owner = (owner, (<CheckpointGpuPair>owner)._owner)
         return obj
 
 
@@ -16903,6 +17053,8 @@ cdef class StreamMemOpWaitValueParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpWaitValueParams):
+            obj._owner = (owner, (<StreamMemOpWaitValueParams>owner)._owner)
         return obj
 
 
@@ -17105,6 +17257,8 @@ cdef class StreamMemOpWriteValueParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpWriteValueParams):
+            obj._owner = (owner, (<StreamMemOpWriteValueParams>owner)._owner)
         return obj
 
 
@@ -17252,6 +17406,8 @@ cdef class _py_anon_pod2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod2):
+            obj._owner = (owner, (<_py_anon_pod2>owner)._owner)
         return obj
 
 
@@ -17442,6 +17598,8 @@ cdef class HostNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, HostNodeParams_v2):
+            obj._owner = (owner, (<HostNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -17812,6 +17970,8 @@ cdef class LaunchAttributeValue:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchAttributeValue):
+            obj._owner = (owner, (<LaunchAttributeValue>owner)._owner)
         return obj
 
 
@@ -17959,6 +18119,8 @@ cdef class _py_anon_pod10:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod10):
+            obj._owner = (owner, (<_py_anon_pod10>owner)._owner)
         return obj
 
 
@@ -18131,6 +18293,8 @@ cdef class MemCpyNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpyNodeParams):
+            obj._owner = (owner, (<MemCpyNodeParams>owner)._owner)
         return obj
 
 
@@ -18291,6 +18455,8 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryMipmappedArrayDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryMipmappedArrayDesc_v1>owner)._owner)
         return obj
 
 
@@ -18463,6 +18629,8 @@ cdef class ArraySparseProperties_v1:
             obj._ptr = <CUDA_ARRAY_SPARSE_PROPERTIES_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArraySparseProperties_v1):
+            obj._owner = (owner, (<ArraySparseProperties_v1>owner)._owner)
         return obj
 
 
@@ -18662,6 +18830,8 @@ cdef class _py_anon_pod12:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod12):
+            obj._owner = (owner, (<_py_anon_pod12>owner)._owner)
         return obj
 
 
@@ -18833,6 +19003,8 @@ cdef class _py_anon_pod18:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod18):
+            obj._owner = (owner, (<_py_anon_pod18>owner)._owner)
         return obj
 
 
@@ -19004,6 +19176,8 @@ cdef class _py_anon_pod20:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod20):
+            obj._owner = (owner, (<_py_anon_pod20>owner)._owner)
         return obj
 
 
@@ -19186,6 +19360,8 @@ cdef class _py_anon_pod22:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod22):
+            obj._owner = (owner, (<_py_anon_pod22>owner)._owner)
         return obj
 
 
@@ -19368,6 +19544,8 @@ cdef class _py_anon_pod26:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod26):
+            obj._owner = (owner, (<_py_anon_pod26>owner)._owner)
         return obj
 
 
@@ -19532,6 +19710,8 @@ cdef class _py_anon_pod33:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod33):
+            obj._owner = (owner, (<_py_anon_pod33>owner)._owner)
         return obj
 
 
@@ -19691,6 +19871,8 @@ cdef class _py_anon_pod42:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod42):
+            obj._owner = (owner, (<_py_anon_pod42>owner)._owner)
         return obj
 
 
@@ -19857,6 +20039,8 @@ cdef class EventRecordNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventRecordNodeParams):
+            obj._owner = (owner, (<EventRecordNodeParams>owner)._owner)
         return obj
 
 
@@ -20047,6 +20231,8 @@ cdef class FabricCpyBatchNodeParamsV1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, FabricCpyBatchNodeParamsV1):
+            obj._owner = (owner, (<FabricCpyBatchNodeParamsV1>owner)._owner)
         return obj
 
 
@@ -20177,6 +20363,8 @@ cdef class StreamCigCaptureParams:
             obj._ptr = <CUstreamCigCaptureParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamCigCaptureParams):
+            obj._owner = (owner, (<StreamCigCaptureParams>owner)._owner)
         return obj
 
 
@@ -20633,6 +20821,8 @@ cdef class AsyncNotificationInfo:
             obj._ptr = <CUasyncNotificationInfo *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AsyncNotificationInfo):
+            obj._owner = (owner, (<AsyncNotificationInfo>owner)._owner)
         return obj
 
 
@@ -20780,6 +20970,8 @@ cdef class LaunchAttribute:
             obj._ptr = <CUlaunchAttribute *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchAttribute):
+            obj._owner = (owner, (<LaunchAttribute>owner)._owner)
         return obj
 
 
@@ -21127,6 +21319,8 @@ cdef class ResourceDesc_v1:
             obj._ptr = <CUDA_RESOURCE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ResourceDesc_v1):
+            obj._owner = (owner, (<ResourceDesc_v1>owner)._owner)
         return obj
 
 
@@ -21299,6 +21493,8 @@ cdef class ExternalMemoryHandleDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryHandleDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryHandleDesc_v1>owner)._owner)
         return obj
 
 
@@ -21459,6 +21655,8 @@ cdef class ExternalSemaphoreHandleDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalSemaphoreHandleDesc_v1):
+            obj._owner = (owner, (<ExternalSemaphoreHandleDesc_v1>owner)._owner)
         return obj
 
 
@@ -22449,6 +22647,8 @@ cdef class CheckpointCheckpointArgs:
             obj._ptr = <CUcheckpointCheckpointArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointCheckpointArgs):
+            obj._owner = (owner, (<CheckpointCheckpointArgs>owner)._owner)
         return obj
 
 
@@ -22605,6 +22805,8 @@ cdef class CheckpointRestoreArgs:
             obj._ptr = <CUcheckpointRestoreArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointRestoreArgs):
+            obj._owner = (owner, (<CheckpointRestoreArgs>owner)._owner)
         return obj
 
 
@@ -23091,6 +23293,8 @@ cdef class LogicalEndpointProp:
             obj._ptr = <CUlogicalEndpointProp *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LogicalEndpointProp):
+            obj._owner = (owner, (<LogicalEndpointProp>owner)._owner)
         return obj
 
 
@@ -23257,6 +23461,8 @@ cdef class BatchMemOpNodeParams_v1:
             obj._ptr = <CUDA_BATCH_MEM_OP_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BatchMemOpNodeParams_v1):
+            obj._owner = (owner, (<BatchMemOpNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -23435,6 +23641,8 @@ cdef class BatchMemOpNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BatchMemOpNodeParams_v2):
+            obj._owner = (owner, (<BatchMemOpNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -23673,6 +23881,8 @@ cdef class LaunchConfig:
             obj._ptr = <CUlaunchConfig *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchConfig):
+            obj._owner = (owner, (<LaunchConfig>owner)._owner)
         return obj
 
 
@@ -23827,6 +24037,8 @@ cdef class CtxCreateParams:
             obj._ptr = <CUctxCreateParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CtxCreateParams):
+            obj._owner = (owner, (<CtxCreateParams>owner)._owner)
         return obj
 
 
@@ -23981,6 +24193,8 @@ cdef class ExtSemSignalNodeParams_v1:
             obj._ptr = <CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemSignalNodeParams_v1):
+            obj._owner = (owner, (<ExtSemSignalNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -24171,6 +24385,8 @@ cdef class ExtSemSignalNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemSignalNodeParams_v2):
+            obj._owner = (owner, (<ExtSemSignalNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -24325,6 +24541,8 @@ cdef class ExtSemWaitNodeParams_v1:
             obj._ptr = <CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemWaitNodeParams_v1):
+            obj._owner = (owner, (<ExtSemWaitNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -24515,6 +24733,8 @@ cdef class ExtSemWaitNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemWaitNodeParams_v2):
+            obj._owner = (owner, (<ExtSemWaitNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -24703,6 +24923,8 @@ cdef class MemAllocationProp_v1:
             obj._ptr = <CUmemAllocationProp_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocationProp_v1):
+            obj._owner = (owner, (<MemAllocationProp_v1>owner)._owner)
         return obj
 
 
@@ -25099,6 +25321,8 @@ cdef class MemPoolProps_v1:
             obj._ptr = <CUmemPoolProps_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemPoolProps_v1):
+            obj._owner = (owner, (<MemPoolProps_v1>owner)._owner)
         return obj
 
 
@@ -25478,6 +25702,8 @@ cdef class _py_anon_pod41:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod41):
+            obj._owner = (owner, (<_py_anon_pod41>owner)._owner)
         return obj
 
 
@@ -25661,6 +25887,8 @@ cdef class MemAllocNodeParams_v1:
             obj._ptr = <CUDA_MEM_ALLOC_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocNodeParams_v1):
+            obj._owner = (owner, (<MemAllocNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -25856,6 +26084,8 @@ cdef class MemAllocNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocNodeParams_v2):
+            obj._owner = (owner, (<MemAllocNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -26094,6 +26324,8 @@ cdef class MemcpyBatchNodeParamsV1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemcpyBatchNodeParamsV1):
+            obj._owner = (owner, (<MemcpyBatchNodeParamsV1>owner)._owner)
         return obj
 
 
@@ -26258,6 +26490,8 @@ cdef class _py_anon_pod40:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod40):
+            obj._owner = (owner, (<_py_anon_pod40>owner)._owner)
         return obj
 
 
@@ -26405,6 +26639,8 @@ cdef class MemCpy3dOperand_v1:
             obj._ptr = <CUmemcpy3DOperand_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3dOperand_v1):
+            obj._owner = (owner, (<MemCpy3dOperand_v1>owner)._owner)
         return obj
 
 
@@ -26811,6 +27047,8 @@ cdef class GraphNodeParams:
             obj._ptr = <CUgraphNodeParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphNodeParams):
+            obj._owner = (owner, (<GraphNodeParams>owner)._owner)
         return obj
 
 

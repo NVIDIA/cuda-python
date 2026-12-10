@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=2cd606a6e592060294e7f288360caf794458022e4f17a67a3596ae78a3611287
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b13eb94734caa992562ac267149ca55fc61ee53119c29cd43b19bfc290016e79
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -282,6 +282,8 @@ cdef class _py_anon_pod1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod1):
+            obj._owner = (owner, (<_py_anon_pod1>owner)._owner)
         return obj
 
 
@@ -460,6 +462,8 @@ cdef class _py_anon_pod3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod3):
+            obj._owner = (owner, (<_py_anon_pod3>owner)._owner)
         return obj
 
 
@@ -800,6 +804,8 @@ cdef class OpCounter:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, OpCounter):
+            obj._owner = (owner, (<OpCounter>owner)._owner)
         return obj
 
 
@@ -1681,6 +1687,8 @@ cdef class _py_anon_pod2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod2):
+            obj._owner = (owner, (<_py_anon_pod2>owner)._owner)
         return obj
 
 
@@ -2586,6 +2594,8 @@ cdef class StatsLevel1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StatsLevel1):
+            obj._owner = (owner, (<StatsLevel1>owner)._owner)
         return obj
 
 
@@ -3173,6 +3183,8 @@ cdef class StatsLevel2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StatsLevel2):
+            obj._owner = (owner, (<StatsLevel2>owner)._owner)
         return obj
 
 
@@ -3340,6 +3352,8 @@ cdef class StatsLevel3:
             obj._ptr = <CUfileStatsLevel3_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StatsLevel3):
+            obj._owner = (owner, (<StatsLevel3>owner)._owner)
         return obj
 
 
