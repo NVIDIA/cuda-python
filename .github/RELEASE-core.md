@@ -32,7 +32,58 @@ requires successful draft metadata preparation. Existing tags stay immutable.
 The default `dry-run` action validates preparation, builds docs, and
 collects release artifacts without creating a GitHub Release or publishing
 packages. It can be dispatched from a development branch; use
-`dry-run-docs-branch` only when a preview deployment is needed.
+`dry-run-docs-branch` only when a preview deployment is needed. This input is a
+branch **prefix**: `gh-pages-dry-run`, for example, deploys to
+`gh-pages-dry-run-<run-id>-<run-attempt>`. Each rehearsal and retry gets its own
+branch, so files from an earlier preview cannot leak into a later one. This
+applies to both tagged and commit dry-runs and keeps their documentation URL
+layout unchanged. The release operator owns the generated preview branches
+and should retire them when review is complete. Existing preview branches
+from before this convention are not reused or automatically cleaned.
+
+To rehearse an untagged commit, set `release-action=dry-run`, leave `git-tag`
+empty, and set `commit-ref` to the commit SHA or branch. These two source fields
+are mutually exclusive; `commit-ref` cannot be used with `full-release`.
+The workflow resolves the ref once and uses that SHA for source, documentation
+links, the source archive, and CI-run selection. An optional `run-id` must be a
+successful push or manual CI run at that exact SHA; otherwise the latest matching
+successful run is selected automatically. The run must contain the selected
+component's complete wheel matrix. If selective PR CI reused wheels from the
+base commit, dispatch **CI** on a regular branch pointing at the exact candidate
+SHA, wait for success, then supply that run's ID as `run-id` to **CI: Release**.
+Do not use a `pull-request/N` mirror for this fallback: even a manual CI dispatch
+on that ref can reuse bindings and metapackage wheels from the base commit,
+whose versions the exact-commit rehearsal will reject.
+
+Commit rehearsals use a separate concurrency group from tagged dry-runs and
+full releases, so a rehearsal cannot replace a pending tagged release. This
+separation also applies to invalid dispatches containing `commit-ref`; input
+validation rejects them before any release work runs.
+
+Commit rehearsals use the **current** bindings package in the source commit's
+`ci/versions.yml`. Wheels must match that source's normal `setuptools-scm` version,
+including any `.dev` and `+` suffixes; the workflow neither creates a tag nor
+rewrites wheel versions. A `cuda-python` rehearsal tests its unpublished bindings
+dependency using validated wheels from the same CI run, with other dependencies
+from PyPI. A `cuda-python` commit rehearsal requires a local version label such
+as `+gabc1234` so the exact bindings pin resolves to a staged wheel. PyPI cannot
+serve versions with local labels. Use `git-tag` for versions without a local
+label, including RC and postrelease versions: even an exact version pin without
+a local label can select a same-version wheel from PyPI instead of the staged
+wheel.
+Exact-version release notes are checked during the later tagged
+rehearsal, since a commit rehearsal supplies no planned release version.
+Source archives and saved dry-run artifacts use the resolved SHA in their names.
+Commit archives include the selected component's SCM describe metadata; the
+workflow extracts the archive and checks its version against the validated
+wheels. As with tagged archives, building `cuda-python` requires
+`CUDA_PYTHON_BUILD_MAJOR` for the selected bindings line.
+Opt-in docs previews wait for successful artifact validation and applicable
+metapackage dependency tests, so a failed rehearsal cannot update the preview
+branch before those checks pass.
+Tagged dry-runs and full releases still require exact-tag CI and release wheel
+versions without development/local suffixes. Run a tagged rehearsal before
+publication, including the published-dependency checks for `cuda-python`.
 
 Each section below provides detailed guidance for a step in the
 [Release Checklist](ISSUE_TEMPLATE/release_checklist.yml). To start a
@@ -91,7 +142,8 @@ requirements are current.
 
 The `cu12`/`cu13` extras declare the `cuda-bindings` floors. A release
 does not raise a floor to the newest `cuda-bindings`; see "Bumping the
-cuda-bindings floor" in `cuda_core/AGENTS.md`. Check the floors instead:
+cuda-bindings floor" in `cuda_core/docs/agents/bindings-floor.md`. Check
+the floors instead:
 
 - The minor of each floor equals the minor of that major's toolkit pin
   in `ci/versions.yml`. If a floor's minor is lower, the toolkit-bump

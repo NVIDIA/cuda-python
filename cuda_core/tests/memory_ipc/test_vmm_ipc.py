@@ -11,7 +11,6 @@ memory belongs to, the validation of a descriptor from an untrusted peer, and
 the limits of re-export.
 """
 
-import ctypes
 import errno
 import gc
 import json
@@ -24,11 +23,31 @@ import threading
 from contextlib import ExitStack
 
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses, noop, run_child, warmup_multiprocessing
-from helpers.contexts import assert_no_cuda_warning
+from helpers.buffers import fill_device_bytes, read_device_bytes
+from helpers.child_processes import (
+    CHILD_TIMEOUT_SEC,
+    close_argument,
+    kill_subprocesses,
+    noop,
+    open_fds,
+    run_child,
+    settled_open_fds,
+    warmup_multiprocessing,
+)
+from helpers.ipc_vmm_children import (
+    dlpack_consumer_child,
+    empty_buffer_child,
+    fd_lifetime_child,
+    forkserver_child,
+    forkserver_queue_child,
+    many_chunk_child,
+    raw_fd_transport_child,
+    second_device_import_child,
+)
+from helpers.memory import is_mapped, vmm_resource
 
 from cuda.bindings import driver
-from cuda.core import Buffer, Device, MemoryResource, VirtualMemoryResource, VirtualMemoryResourceOptions
+from cuda.core import Buffer, MemoryResource, VirtualMemoryResource, VirtualMemoryResourceOptions
 from cuda.core._dlpack import DLDeviceType
 from cuda.core._memory._ipc import (
     IPCAllocationHandle,
@@ -36,50 +55,10 @@ from cuda.core._memory._ipc import (
     VirtualMemoryFabricBufferDescriptor,
     VirtualMemoryFdBufferDescriptor,
 )
-from cuda.core._memory._virtual_memory_resource import VirtualMemoryBuffer
 from cuda.core._utils.cuda_utils import CUDAError, handle_return
-from cuda.core.utils import StridedMemoryView
-
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 
 # These tests spawn processes and pass file descriptors, which fails for very many threads.
 pytestmark = pytest.mark.parallel_threads_limit(4)
-
-
-def _resource(device, **options):
-    options.setdefault("handle_type", "posix_fd")
-    return VirtualMemoryResource(device, config=VirtualMemoryResourceOptions(**options))
-
-
-def _fill(buf, value, *, offset=0, size=None):
-    """Write ``value`` to ``size`` bytes of ``buf`` at ``offset`` and wait for the write."""
-    size = buf.size - offset if size is None else size
-    handle_return(driver.cuMemsetD8(int(buf.handle) + offset, value, size))
-    handle_return(driver.cuCtxSynchronize())
-
-
-def _read(buf, offset, size):
-    """Copy ``size`` bytes of ``buf`` at ``offset`` to the host."""
-    host = (ctypes.c_ubyte * size)()
-    handle_return(driver.cuMemcpyDtoH(ctypes.addressof(host), int(buf.handle) + offset, size))
-    return bytes(host)
-
-
-def _is_mapped(ptr):
-    """Whether the driver still has a mapping at ``ptr``."""
-    status, handle = driver.cuMemRetainAllocationHandle(ptr)
-    if status == driver.CUresult.CUDA_SUCCESS:
-        handle_return(driver.cuMemRelease(handle))
-        return True
-    return False
-
-
-def _access_flags(buf, device_id):
-    """The access a device has to ``buf``: 0 for none, 3 for read-write."""
-    location = driver.CUmemLocation()
-    location.type = driver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE
-    location.id = device_id
-    return int(handle_return(driver.cuMemGetAccess(location, int(buf.handle))))
 
 
 def _reserve_at(addr, size):
@@ -89,22 +68,6 @@ def _reserve_at(addr, size):
         handle_return(driver.cuMemAddressFree(ptr, size))
         return None
     return ptr
-
-
-def _open_fds():
-    return len(os.listdir("/proc/self/fd"))
-
-
-def _settled_open_fds():
-    """The open file descriptor count after a garbage collection.
-
-    Objects left by earlier tests may still hold file descriptors (child
-    pipes, queues, descriptors), and ``init_cuda`` no longer collects at
-    every teardown. Collecting here keeps a baseline stable against a
-    collection that the test itself triggers later.
-    """
-    gc.collect()
-    return _open_fds()
 
 
 def _has_note(exc, text):
@@ -151,10 +114,6 @@ class _SharedStub(MemoryResource):
 
 class _CustomResource(VirtualMemoryResource):
     """A subclass, to check that pickling preserves the type."""
-
-
-def _close_argument(buffer):
-    buffer.close()
 
 
 _REEXPORT_MESSAGE = "imported from another process"
@@ -224,7 +183,7 @@ class TestManyChunkBuffer:
         down without a warning.
         """
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         queue = mp.Queue()  # before the descriptor count: the queue's pipe is not part of it
         buffers = []
         try:
@@ -249,20 +208,20 @@ class TestManyChunkBuffer:
             assert moved.size == 3 * gran
             values = (0x11, 0x22, 0x33)
             for i, value in enumerate(values):
-                _fill(moved, value, offset=i * gran, size=gran)
+                fill_device_bytes(moved, value, offset=i * gran, size=gran)
 
-            fds_before = _settled_open_fds()
+            fds_before = settled_open_fds()
             desc = moved.ipc_descriptor
             assert desc.size == 3 * gran
             assert desc._chunk_sizes == (gran, gran, gran)
-            assert _open_fds() == fds_before + 3
+            assert open_fds() == fds_before + 3
             fds = [int(handle) for handle in desc._handles]
 
-            run_child(self.child_main, device.device_id, desc, gran, queue)
+            run_child(many_chunk_child, device.device_id, desc, gran, queue)
             result = queue.get(timeout=CHILD_TIMEOUT_SEC)
             assert result["chunks"] == [bytes([value]) * 16 for value in values]
             assert result["released"] is True
-            assert _read(moved, 2 * gran, 16) == b"\x44" * 16
+            assert read_device_bytes(moved, offset=2 * gran, size=16) == b"\x44" * 16
         finally:
             for buffer in buffers:
                 buffer.close()
@@ -273,23 +232,6 @@ class TestManyChunkBuffer:
             with pytest.raises(OSError):
                 os.fstat(fd)
 
-    @staticmethod
-    def child_main(device_id, desc, gran, queue):
-        device = Device(device_id)
-        device.set_current()
-        mr = _resource(device)
-        with assert_no_cuda_warning():
-            imported = Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
-            assert isinstance(imported, VirtualMemoryBuffer)
-            assert imported.is_mapped
-            assert imported.size == 3 * gran
-            chunks = [_read(imported, i * gran, 16) for i in range(3)]
-            _fill(imported, 0x44, offset=2 * gran, size=gran)
-            ptr = int(imported.handle)
-            imported.close()
-            released = not _is_mapped(ptr)
-        queue.put({"chunks": chunks, "released": released})
-
 
 class TestImportOnSecondDevice:
     """The memory belongs to the exporter's device; the importer maps it for that device and may add peers."""
@@ -298,18 +240,18 @@ class TestImportOnSecondDevice:
     def test_main(self, vmm_ipc_device_x2):
         dev0, dev1 = vmm_ipc_device_x2
         dev1.set_current()
-        mr = _resource(dev1)
+        mr = vmm_resource(dev1)
         buf = mr.allocate(1)
-        _fill(buf, 0x5A)
+        fill_device_bytes(buf, 0x5A)
         desc = buf.ipc_descriptor
 
         # In this process: a resource for the other device refuses the memory before mapping anything.
         with pytest.raises(ValueError, match=f"memory on device {dev1.device_id}, but this resource maps memory on"):
-            Buffer.from_ipc_descriptor(_resource(dev0), desc, stream=dev0.default_stream)
+            Buffer.from_ipc_descriptor(vmm_resource(dev0), desc, stream=dev0.default_stream)
 
         peers_possible = dev1.can_access_peer(dev0)
         queue = mp.Queue()
-        run_child(self.child_main, dev0.device_id, dev1.device_id, desc, peers_possible, queue)
+        run_child(second_device_import_child, dev0.device_id, dev1.device_id, desc, peers_possible, queue)
         result = queue.get(timeout=CHILD_TIMEOUT_SEC)
         assert f"device {dev0.device_id}" in result["wrong_device"]
         assert result["device_id"] == dev1.device_id
@@ -324,34 +266,6 @@ class TestImportOnSecondDevice:
         buf.close()
         dev1.sync()
 
-    @staticmethod
-    def child_main(id0, id1, desc, peers_possible, queue):
-        dev0, dev1 = Device(id0), Device(id1)
-        dev1.set_current()
-        result = {}
-
-        # A resource for the wrong device: refused with the device ids named.
-        with pytest.raises(ValueError) as info:
-            Buffer.from_ipc_descriptor(_resource(dev0), desc, stream=dev0.default_stream)
-        result["wrong_device"] = str(info.value)
-
-        # The owning device, without peers: only that device can reach the memory.
-        imported = Buffer.from_ipc_descriptor(_resource(dev1), desc, stream=dev1.default_stream)
-        result["device_id"] = imported.device_id
-        result["access_without_peers"] = (_access_flags(imported, id1), _access_flags(imported, id0))
-        result["data"] = _read(imported, 0, 16)
-        imported.close()
-
-        # With the other device as a peer, it can read the import directly.
-        if peers_possible:
-            imported = Buffer.from_ipc_descriptor(_resource(dev1, peers=[id0]), desc, stream=dev1.default_stream)
-            result["access_with_peers"] = (_access_flags(imported, id1), _access_flags(imported, id0))
-            dev0.set_current()
-            result["peer_read"] = _read(imported, 0, 16)
-            dev1.set_current()
-            imported.close()
-        queue.put(result)
-
 
 class TestDescriptorValidation:
     """A descriptor is data from another process; each malformed field fails before memory is mapped."""
@@ -360,7 +274,7 @@ class TestDescriptorValidation:
     def test_rejected_before_import(self, vmm_ipc_device):
         device = vmm_ipc_device
         stream = device.default_stream
-        mr = _resource(device)
+        mr = vmm_resource(device)
         with mr.allocate(1) as buf:
             gran = buf.size
             desc = buf.ipc_descriptor
@@ -393,9 +307,9 @@ class TestDescriptorValidation:
             assert _has_note(info.value, "handle_type='posix_fd'")
 
             # The buffer is untouched and the genuine descriptor still imports.
-            _fill(buf, 0x66)
+            fill_device_bytes(buf, 0x66)
             alias = Buffer.from_ipc_descriptor(mr, desc, stream=stream)
-            assert _read(alias, 0, 16) == b"\x66" * 16
+            assert read_device_bytes(alias, offset=0, size=16) == b"\x66" * 16
             alias.close()
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -408,7 +322,7 @@ class TestDescriptorValidation:
         """
         device = vmm_ipc_device
         stream = device.default_stream
-        mr = _resource(device)
+        mr = vmm_resource(device)
         first = mr.allocate(1)
         gran = first.size
         buf = mr.modify_allocation(first, 2 * gran)
@@ -418,7 +332,7 @@ class TestDescriptorValidation:
         # An address the importer will use for a three-chunk range.
         probe = int(handle_return(driver.cuMemAddressReserve(3 * gran, 0, 0, 0)))
         handle_return(driver.cuMemAddressFree(probe, 3 * gran))
-        importer = _resource(device, addr_hint=probe)
+        importer = vmm_resource(device, addr_hint=probe)
         alias = Buffer.from_ipc_descriptor(importer, desc, stream=stream)
         honored = int(alias.handle) == probe
         alias.close()
@@ -431,15 +345,15 @@ class TestDescriptorValidation:
         with pytest.raises(CUDAError) as info:
             Buffer.from_ipc_descriptor(importer, forged, stream=stream)
         assert _has_note(info.value, f"while mapping chunk 2 of 2 ({2 * gran} bytes)")
-        assert not _is_mapped(probe)  # chunk 1 was mapped there and has been undone
+        assert not is_mapped(probe)  # chunk 1 was mapped there and has been undone
         reservation = _reserve_at(probe, 3 * gran)
         assert reservation is not None, "the importer's address reservation was not released"
         handle_return(driver.cuMemAddressFree(reservation, 3 * gran))
 
         # The exporter's memory is intact and the genuine descriptor still imports.
-        _fill(buf, 0x77, offset=gran, size=gran)
+        fill_device_bytes(buf, 0x77, offset=gran, size=gran)
         alias = Buffer.from_ipc_descriptor(importer, desc, stream=stream)
-        assert _read(alias, gran, 16) == b"\x77" * 16
+        assert read_device_bytes(alias, offset=gran, size=16) == b"\x77" * 16
         alias.close()
         first.close()
         buf.close()
@@ -472,7 +386,7 @@ class TestReexport:
     def test_export_and_pickling_raise_before_any_driver_call(self, vmm_ipc_device):
         device = vmm_ipc_device
         stream = device.default_stream
-        mr = _resource(device)
+        mr = vmm_resource(device)
         buf = mr.allocate(1)
         gran = buf.size
         desc = buf.ipc_descriptor
@@ -495,9 +409,9 @@ class TestReexport:
             with pytest.raises(RuntimeError, match=_REEXPORT_MESSAGE):
                 mp.Process(target=noop, args=(imported,)).start()
             # The original descriptor still serves new importers, and the data is intact.
-            _fill(buf, 0x3C)
+            fill_device_bytes(buf, 0x3C)
             alias = Buffer.from_ipc_descriptor(mr, desc, stream=stream)
-            assert _read(alias, 0, 16) == b"\x3c" * 16
+            assert read_device_bytes(alias, offset=0, size=16) == b"\x3c" * 16
             alias.close()
         finally:
             for buffer in reversed(list(buffers.values())):
@@ -510,7 +424,7 @@ class TestReexport:
         """A Queue pickles in its feeder thread: the error is reported there, the item is dropped, and the queue works on."""
         device = vmm_ipc_device
         stream = device.default_stream
-        mr = _resource(device)
+        mr = vmm_resource(device)
         buf = mr.allocate(1)
         imported = Buffer.from_ipc_descriptor(mr, buf.ipc_descriptor, stream=stream)
         _FEEDER_ERRORS.clear()
@@ -536,13 +450,13 @@ class TestReexport:
     def test_grow_cannot_change_handle_type(self, vmm_ipc_device):
         """Every chunk of a buffer must be exportable the same way."""
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         with (
             mr.allocate(1) as buf,
             pytest.raises(ValueError, match="handle_type"),
         ):
             mr.modify_allocation(buf, 2 * buf.size, config=VirtualMemoryResourceOptions(handle_type=None))
-        private = _resource(device, handle_type=None)
+        private = vmm_resource(device, handle_type=None)
         with (
             private.allocate(1) as buf,
             pytest.raises(ValueError, match="handle_type"),
@@ -558,25 +472,25 @@ class TestFileDescriptorLifetime:
     def test_exporter_holds_none_without_a_descriptor(self, vmm_ipc_device):
         """Each access exports anew; the file descriptors close with the descriptor, not with the buffer."""
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         first = mr.allocate(1)
         gran = first.size
         buf = mr.modify_allocation(first, 2 * gran)
-        fds0 = _settled_open_fds()
+        fds0 = settled_open_fds()
         desc = buf.ipc_descriptor
         assert desc.sizes == (gran, gran)
-        assert _open_fds() == fds0 + 2
+        assert open_fds() == fds0 + 2
         again = buf.ipc_descriptor
         assert again is not desc
         assert set(again.fds).isdisjoint(desc.fds)
-        assert _open_fds() == fds0 + 4
+        assert open_fds() == fds0 + 4
         del again
         gc.collect()
-        assert _open_fds() == fds0 + 2
+        assert open_fds() == fds0 + 2
         numbers = desc.fds
         del desc
         gc.collect()
-        assert _open_fds() == fds0, "the buffer alone must hold no file descriptors"
+        assert open_fds() == fds0, "the buffer alone must hold no file descriptors"
         for fd in numbers:
             with pytest.raises(OSError):
                 os.fstat(fd)
@@ -589,10 +503,10 @@ class TestFileDescriptorLifetime:
         """A buffer passed to a spawned Process imports there; its descriptor goes when the Process object does."""
         warmup_multiprocessing()
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         with mr.allocate(1) as buf:
-            fds0 = _settled_open_fds()
-            process = mp.Process(target=_close_argument, args=(buf,))
+            fds0 = settled_open_fds()
+            process = mp.Process(target=close_argument, args=(buf,))
             process.start()
             process.join(timeout=CHILD_TIMEOUT_SEC)
             survivors = kill_subprocesses(process)
@@ -600,19 +514,19 @@ class TestFileDescriptorLifetime:
             assert process.exitcode == 0, f"child exited with {process.exitcode}"
             del process
             gc.collect()
-            assert _open_fds() == fds0
+            assert open_fds() == fds0
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_importer_holds_none_after_the_import(self, vmm_ipc_device):
         """The import adds no file descriptors, and releasing the received descriptor closes its own."""
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         first = mr.allocate(1)
         gran = first.size
         buf = mr.modify_allocation(first, 2 * gran)
-        _fill(buf, 0x5B)
+        fill_device_bytes(buf, 0x5B)
         to_child, from_child = mp.Queue(), mp.Queue()
-        process = mp.Process(target=self.child_main, args=(device.device_id, to_child, from_child))
+        process = mp.Process(target=fd_lifetime_child, args=(device.device_id, to_child, from_child))
         process.start()
         to_child.put(buf.ipc_descriptor)  # transient: nothing is kept on this side
         counts = from_child.get(timeout=CHILD_TIMEOUT_SEC)
@@ -627,36 +541,8 @@ class TestFileDescriptorLifetime:
         buf.close()
         first.close()
 
-    @staticmethod
-    def child_main(device_id, to_child, from_child):
-        device = Device(device_id)
-        device.set_current()
-        mr = _resource(device)
-        desc = to_child.get(timeout=CHILD_TIMEOUT_SEC)
-        # A first import lets the driver finish any lazy initialization before counting.
-        Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream).close()
-        counts = {"with_descriptor": _settled_open_fds()}
-        imported = Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
-        counts["after_import"] = _open_fds()
-        del desc
-        gc.collect()
-        counts["after_release"] = _open_fds()
-        counts["data"] = _read(imported, 0, 16)  # the import, not the descriptor, holds the memory now
-        imported.close()
-        counts["after_close"] = _open_fds()
-        from_child.put(counts)
-
 
 _FORKSERVER_UNAVAILABLE = "forkserver" not in mp.get_all_start_methods()
-
-
-def _forkserver_child(device_id, buffer, report):
-    """Read the parent's pattern from the imported buffer, then write a new one."""
-    device = Device(device_id)
-    device.set_current()
-    report.put(_read(buffer, 0, 16))
-    _fill(buffer, 0x6C)
-    buffer.close()
 
 
 @pytest.mark.skipif(_FORKSERVER_UNAVAILABLE, reason="the forkserver start method is not available on this platform")
@@ -667,11 +553,11 @@ class TestForkserver:
     def test_process_argument(self, vmm_ipc_device):
         """A buffer passed as a forkserver Process argument imports in the child, and writes go both ways."""
         device = vmm_ipc_device
-        buf = _resource(device).allocate(1)
-        _fill(buf, 0x5D)
+        buf = vmm_resource(device).allocate(1)
+        fill_device_bytes(buf, 0x5D)
         ctx = mp.get_context("forkserver")
         report = ctx.Queue()
-        process = ctx.Process(target=_forkserver_child, args=(device.device_id, buf, report))
+        process = ctx.Process(target=forkserver_child, args=(device.device_id, buf, report))
         process.start()
         seen = report.get(timeout=CHILD_TIMEOUT_SEC)
         process.join(timeout=CHILD_TIMEOUT_SEC)
@@ -679,18 +565,18 @@ class TestForkserver:
         assert not survivors, "child did not exit within timeout"
         assert process.exitcode == 0, f"child exited with {process.exitcode}"
         assert seen == b"\x5d" * 16
-        assert _read(buf, 0, 16) == b"\x6c" * 16
+        assert read_device_bytes(buf, offset=0, size=16) == b"\x6c" * 16
         buf.close()
 
     @pytest.mark.agent_authored(model="claude-sonnet-5-5")
     def test_queue_round_trip(self, vmm_ipc_device):
         """A buffer sent through a forkserver Queue imports in the child, and writes go both ways."""
         device = vmm_ipc_device
-        buf = _resource(device).allocate(1)
-        _fill(buf, 0x5E)
+        buf = vmm_resource(device).allocate(1)
+        fill_device_bytes(buf, 0x5E)
         ctx = mp.get_context("forkserver")
         to_child, from_child = ctx.Queue(), ctx.Queue()
-        process = ctx.Process(target=self.child_main, args=(device.device_id, to_child, from_child))
+        process = ctx.Process(target=forkserver_queue_child, args=(device.device_id, to_child, from_child))
         process.start()
         to_child.put(buf)
         seen = from_child.get(timeout=CHILD_TIMEOUT_SEC)
@@ -699,17 +585,8 @@ class TestForkserver:
         assert not survivors, "child did not exit within timeout"
         assert process.exitcode == 0, f"child exited with {process.exitcode}"
         assert seen == b"\x5e" * 16
-        assert _read(buf, 0, 16) == b"\x6d" * 16
+        assert read_device_bytes(buf, offset=0, size=16) == b"\x6d" * 16
         buf.close()
-
-    @staticmethod
-    def child_main(device_id, to_child, from_child):
-        device = Device(device_id)
-        device.set_current()
-        buffer = to_child.get(timeout=CHILD_TIMEOUT_SEC)
-        from_child.put(_read(buffer, 0, 16))
-        _fill(buffer, 0x6D)
-        buffer.close()
 
 
 class _OrinIPCExportFDExhaustionError(Exception):
@@ -732,7 +609,7 @@ class TestFileDescriptorLimit:
             )
         orin_export_bug = False
         stream = device.default_stream
-        mr = _resource(device)
+        mr = vmm_resource(device)
         with ExitStack() as buffers:
             first = buffers.enter_context(mr.allocate(1))
             gran = first.size
@@ -740,7 +617,7 @@ class TestFileDescriptorLimit:
             buf = buffers.enter_context(mr.modify_allocation(second, 3 * gran))
             values = (0x61, 0x62, 0x63)
             for i, value in enumerate(values):
-                _fill(buf, value, offset=i * gran, size=gran)
+                fill_device_bytes(buf, value, offset=i * gran, size=gran)
             soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
             fillers = []
             desc = None
@@ -753,7 +630,7 @@ class TestFileDescriptorLimit:
                         os.close(fd)
                         break
                     fillers.append(fd)
-                baseline = _settled_open_fds()
+                baseline = settled_open_fds()
                 # Room for two more descriptors: a three-allocation export cannot complete.
                 resource.setrlimit(resource.RLIMIT_NOFILE, (highest + 1 + 2, hard))
                 export_failed = False
@@ -770,7 +647,7 @@ class TestFileDescriptorLimit:
                         raise
                     orin_export_bug = export_failed = True
                 if export_failed:
-                    assert _open_fds() == baseline, "a failed export must close the descriptors it already took"
+                    assert open_fds() == baseline, "a failed export must close the descriptors it already took"
                 else:
                     # Acceptable only if the driver did not need one descriptor per allocation.
                     assert len(desc.fds) == 3
@@ -781,14 +658,16 @@ class TestFileDescriptorLimit:
                 desc = buf.ipc_descriptor
                 assert len(desc.fds) == 3
                 imported = buffers.enter_context(Buffer.from_ipc_descriptor(mr, desc, stream=stream))
-                assert _open_fds() == baseline + 3, "the import must not take file descriptors of its own"
+                assert open_fds() == baseline + 3, "the import must not take file descriptors of its own"
             finally:
                 resource.setrlimit(resource.RLIMIT_NOFILE, (soft, hard))
                 for fd in fillers:
                     os.close(fd)
                 desc = None
                 gc.collect()
-            assert [_read(imported, i * gran, 16) for i in range(3)] == [bytes([value]) * 16 for value in values]
+            assert [read_device_bytes(imported, offset=i * gran, size=16) for i in range(3)] == [
+                bytes([value]) * 16 for value in values
+            ]
         if orin_export_bug:
             raise _OrinIPCExportFDExhaustionError(xfail_reason)
 
@@ -801,13 +680,13 @@ class TestRawFileDescriptorTransport:
     def test_round_trip_with_os_dup(self, vmm_ipc_device):
         device = vmm_ipc_device
         stream = device.default_stream
-        mr = _resource(device)
+        mr = vmm_resource(device)
         first = mr.allocate(1)
         gran = first.size
         buf = mr.modify_allocation(first, 2 * gran)
-        _fill(buf, 0x71, size=gran)
-        _fill(buf, 0x72, offset=gran, size=gran)
-        fds0 = _settled_open_fds()
+        fill_device_bytes(buf, 0x71, size=gran)
+        fill_device_bytes(buf, 0x72, offset=gran, size=gran)
+        fds0 = settled_open_fds()
         desc = buf.ipc_descriptor
         assert desc.handle_type == "posix_fd"
         assert desc.sizes == (gran, gran)
@@ -821,21 +700,21 @@ class TestRawFileDescriptorTransport:
         }
         del desc
         gc.collect()
-        assert _open_fds() == fds0 + 2
+        assert open_fds() == fds0 + 2
         rebuilt = VirtualMemoryFdBufferDescriptor.from_fds(wire["fds"], wire["sizes"], size=wire["size"])
-        assert _open_fds() == fds0 + 4, "from_fds duplicates the integers it is given"
+        assert open_fds() == fds0 + 4, "from_fds duplicates the integers it is given"
         for fd in wire["fds"]:
             os.close(fd)  # the caller keeps ownership of its own
-        assert _open_fds() == fds0 + 2
+        assert open_fds() == fds0 + 2
         assert rebuilt.handle_type == "posix_fd"
         assert rebuilt.sizes == (gran, gran)
         assert rebuilt.size == 2 * gran
         imported = Buffer.from_ipc_descriptor(mr, rebuilt, stream=stream)
-        assert _read(imported, 0, 16) == b"\x71" * 16
-        assert _read(imported, gran, 16) == b"\x72" * 16
+        assert read_device_bytes(imported, offset=0, size=16) == b"\x71" * 16
+        assert read_device_bytes(imported, offset=gran, size=16) == b"\x72" * 16
         del rebuilt
         gc.collect()
-        assert _open_fds() == fds0
+        assert open_fds() == fds0
         imported.close()
         buf.close()
         first.close()
@@ -844,7 +723,7 @@ class TestRawFileDescriptorTransport:
     def test_from_fds_shares_handle_objects_and_rejects_bad_input(self, vmm_ipc_device):
         device = vmm_ipc_device
         stream = device.default_stream
-        mr = _resource(device)
+        mr = vmm_resource(device)
         buf = mr.allocate(1)
         gran = buf.size
         desc = buf.ipc_descriptor
@@ -874,15 +753,15 @@ class TestRawFileDescriptorTransport:
     def test_round_trip_through_a_unix_socket(self, vmm_ipc_device):
         """A child receives the file descriptors with SCM_RIGHTS and rebuilds the descriptor itself."""
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         first = mr.allocate(1)
         gran = first.size
         buf = mr.modify_allocation(first, 2 * gran)
-        _fill(buf, 0x73, size=gran)
-        _fill(buf, 0x74, offset=gran, size=gran)
+        fill_device_bytes(buf, 0x73, size=gran)
+        fill_device_bytes(buf, 0x74, offset=gran, size=gran)
         parent_sock, child_sock = socket.socketpair()
         queue = mp.Queue()
-        process = mp.Process(target=self.child_main, args=(device.device_id, child_sock, queue))
+        process = mp.Process(target=raw_fd_transport_child, args=(device.device_id, child_sock, queue))
         process.start()
         child_sock.close()
         desc = buf.ipc_descriptor
@@ -897,31 +776,9 @@ class TestRawFileDescriptorTransport:
         assert process.exitcode == 0, f"child exited with {process.exitcode}"
         parent_sock.close()
         assert result == {"low": b"\x73" * 16, "high": b"\x74" * 16, "sizes": [gran, gran], "size": 2 * gran}
-        assert _read(buf, 0, 16) == b"\x75" * 16
+        assert read_device_bytes(buf, offset=0, size=16) == b"\x75" * 16
         buf.close()
         first.close()
-
-    @staticmethod
-    def child_main(device_id, sock, queue):
-        device = Device(device_id)
-        device.set_current()
-        with sock:
-            msg, fds, _flags, _addr = socket.recv_fds(sock, 4096, 16)
-        header = json.loads(msg)
-        desc = VirtualMemoryFdBufferDescriptor.from_fds(fds, header["sizes"], size=header["size"])
-        for fd in fds:
-            os.close(fd)  # from_fds duplicated them; the received ones are ours to close
-        imported = Buffer.from_ipc_descriptor(_resource(device), desc, stream=device.default_stream)
-        gran = header["sizes"][0]
-        result = {
-            "low": _read(imported, 0, 16),
-            "high": _read(imported, gran, 16),
-            "sizes": list(desc.sizes),
-            "size": desc.size,
-        }
-        _fill(imported, 0x75, size=gran)
-        imported.close()
-        queue.put(result)
 
 
 class TestEmptyBuffer:
@@ -929,29 +786,44 @@ class TestEmptyBuffer:
     def test_round_trip(self, vmm_ipc_device):
         """An empty buffer exports no allocations and imports as an empty mapped buffer."""
         device = vmm_ipc_device
-        mr = _resource(device)
-        empty = mr.allocate(0)
-        desc = empty.ipc_descriptor
-        assert desc.size == 0
-        assert desc.sizes == ()
-        assert desc.handles == ()
-        assert desc.fds == ()
-        alias = Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
-        assert alias.size == 0
-        assert alias.is_mapped
-        alias.close()
-        queue = mp.Queue()
-        run_child(self.child_main, device.device_id, desc, queue)
-        assert queue.get(timeout=CHILD_TIMEOUT_SEC) == {"size": 0, "is_mapped": True}
-        empty.close()
+        mr = vmm_resource(device)
+        with ExitStack() as cleanup:
+            empty = mr.allocate(0)
+            cleanup.callback(empty.close)
+            desc = empty.ipc_descriptor
+            assert desc.size == 0
+            assert desc.sizes == ()
+            assert desc.handles == ()
+            assert desc.fds == ()
+            alias = Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
+            cleanup.callback(alias.close)
+            assert alias.size == 0
+            assert alias.is_mapped
+            alias.close()
+            queue = mp.Queue()
+            cleanup.callback(queue.close)
+            run_child(empty_buffer_child, device.device_id, desc, queue)
+            assert queue.get(timeout=CHILD_TIMEOUT_SEC) == {"size": 0, "is_mapped": True}
 
-    @staticmethod
-    def child_main(device_id, desc, queue):
-        device = Device(device_id)
-        device.set_current()
-        imported = Buffer.from_ipc_descriptor(_resource(device), desc, stream=device.default_stream)
-        queue.put({"size": imported.size, "is_mapped": imported.is_mapped})
-        imported.close()
+    @pytest.mark.agent_authored(model="claude-sonnet-5-5")
+    def test_import_records_its_stream(self, vmm_ipc_device):
+        """An empty import on a created stream records it: close() refuses while it captures."""
+        device = vmm_ipc_device
+        mr = vmm_resource(device)
+        with ExitStack() as cleanup:
+            empty = cleanup.enter_context(mr.allocate(0))
+            stream = device.create_stream()
+            cleanup.callback(stream.close)
+            alias = Buffer.from_ipc_descriptor(mr, empty.ipc_descriptor, stream=stream)
+            cleanup.callback(alias.close)
+            builder = stream.create_graph_builder().begin_building()
+            try:
+                with pytest.raises(RuntimeError, match="capturing stream"):
+                    alias.close()
+            finally:
+                builder.end_building()
+                builder.close()
+            assert not alias.is_closed
 
 
 class TestDLPackConsumer:
@@ -959,11 +831,11 @@ class TestDLPackConsumer:
     def test_imported_buffer_feeds_a_consumer(self, vmm_ipc_device):
         """An imported buffer, received as a Process argument, is a complete DLPack producer."""
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         buf = mr.allocate(1)
-        _fill(buf, 0x7E)
+        fill_device_bytes(buf, 0x7E)
         queue = mp.Queue()
-        run_child(self.child_main, device.device_id, buf, queue)
+        run_child(dlpack_consumer_child, device.device_id, buf, queue)
         result = queue.get(timeout=CHILD_TIMEOUT_SEC)
         assert result["dl_device"] == (int(DLDeviceType.kDLCUDA), device.device_id)
         assert result["shape"] == (buf.size,)
@@ -973,24 +845,6 @@ class TestDLPackConsumer:
         assert result["first_bytes"] == b"\x7e" * 16
         buf.close()
 
-    @staticmethod
-    def child_main(device_id, imported, queue):
-        Device(device_id).set_current()
-        assert isinstance(imported, VirtualMemoryBuffer)
-        assert imported.is_mapped
-        view = StridedMemoryView.from_dlpack(imported, stream_ptr=-1)
-        result = {
-            "dl_device": tuple(imported.__dlpack_device__()),
-            "shape": tuple(view.shape),
-            "device_id": view.device_id,
-            "is_device_accessible": view.is_device_accessible,
-            "ptr_matches": view.ptr == int(imported.handle),
-            "first_bytes": _read(imported, 0, 16),
-        }
-        del view
-        imported.close()
-        queue.put(result)
-
 
 class TestSameProcess:
     @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -998,21 +852,21 @@ class TestSameProcess:
     def test_import_in_same_process_aliases_memory(self, vmm_ipc_device):
         """Importing a descriptor where it was exported maps the same memory at a new address."""
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         buf = mr.allocate(1)
         alias = Buffer.from_ipc_descriptor(mr, buf.ipc_descriptor, stream=device.default_stream)
         assert alias.is_mapped
         assert int(alias.handle) != int(buf.handle)
-        _fill(buf, 0x33)
-        assert _read(alias, 0, 16) == b"\x33" * 16
-        _fill(alias, 0x44)
-        assert _read(buf, 0, 16) == b"\x44" * 16
+        fill_device_bytes(buf, 0x33)
+        assert read_device_bytes(alias, offset=0, size=16) == b"\x33" * 16
+        fill_device_bytes(alias, 0x44)
+        assert read_device_bytes(buf, offset=0, size=16) == b"\x44" * 16
         ptr_buf, ptr_alias = int(buf.handle), int(alias.handle)
         buf.close()
-        assert _is_mapped(ptr_alias)  # the import keeps the memory alive
+        assert is_mapped(ptr_alias)  # the import keeps the memory alive
         alias.close()
-        assert not _is_mapped(ptr_alias)
-        assert not _is_mapped(ptr_buf)
+        assert not is_mapped(ptr_alias)
+        assert not is_mapped(ptr_buf)
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     @pytest.mark.thread_unsafe(
@@ -1021,7 +875,7 @@ class TestSameProcess:
     def test_descriptor_owns_its_file_descriptors(self, vmm_ipc_device):
         """The exported file descriptors close when the descriptor is released, and plain pickle refuses them."""
         device = vmm_ipc_device
-        mr = _resource(device)
+        mr = vmm_resource(device)
         buf = mr.allocate(1)
         desc = buf.ipc_descriptor
         fd = desc.fds[0]
@@ -1040,8 +894,8 @@ class TestSameProcess:
     def test_errors(self, vmm_ipc_device):
         device = vmm_ipc_device
         stream = device.default_stream
-        shared = _resource(device)
-        private = _resource(device, handle_type=None)
+        shared = vmm_resource(device)
+        private = vmm_resource(device, handle_type=None)
         assert not private.is_ipc_enabled
         with private.allocate(1) as buf, pytest.raises(RuntimeError, match="not IPC-enabled"):
             _ = buf.ipc_descriptor
