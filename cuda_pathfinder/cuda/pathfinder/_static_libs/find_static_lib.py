@@ -7,8 +7,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from cuda.pathfinder._static_libs.locate_file import locate_file
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
-from cuda.pathfinder._utils.windows_arch import windows_python_arch
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, Platform, current_platform
 
 
 class StaticLibNotFoundError(RuntimeError):
@@ -34,31 +33,32 @@ class _StaticLibInfo(TypedDict):
     site_packages_dirs: tuple[str, ...]
 
 
-def _cudadevrt_info() -> _StaticLibInfo:
-    if not IS_WINDOWS:
-        return {
-            "filename": "libcudadevrt.a",
-            "ctk_rel_paths": ("lib64", "lib"),
-            "conda_rel_paths": ("lib",),
-            "site_packages_dirs": ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib"),
-        }
-
-    arch_dir = windows_python_arch()
-    component_wheel_dirs = ("nvidia/cuda_runtime/lib/x64",) if arch_dir == "x64" else ()
-    conda_fallback_dirs = ("lib",) if arch_dir == "x64" else ()
-    return {
+_CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
+    LINUX: {
+        "filename": "libcudadevrt.a",
+        "ctk_rel_paths": ("lib64", "lib"),
+        "conda_rel_paths": ("lib",),
+        "site_packages_dirs": ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib"),
+    },
+    WINDOWS_X64: {
         "filename": "cudadevrt.lib",
-        "ctk_rel_paths": (str(Path("lib", arch_dir)),),
-        "conda_rel_paths": (str(Path("lib", arch_dir)), *conda_fallback_dirs),
-        "site_packages_dirs": (f"nvidia/cu13/lib/{arch_dir}", *component_wheel_dirs),
-    }
-
-
-_SUPPORTED_STATIC_LIBS_INFO: dict[str, _StaticLibInfo] = {
-    "cudadevrt": _cudadevrt_info(),
+        "ctk_rel_paths": (str(Path("lib", "x64")),),
+        "conda_rel_paths": (str(Path("lib", "x64")), "lib"),
+        "site_packages_dirs": ("nvidia/cu13/lib/x64", "nvidia/cuda_runtime/lib/x64"),
+    },
+    WINDOWS_ARM64: {
+        "filename": "cudadevrt.lib",
+        "ctk_rel_paths": (str(Path("lib", "arm64")),),
+        "conda_rel_paths": (str(Path("lib", "arm64")),),
+        "site_packages_dirs": ("nvidia/cu13/lib/arm64",),
+    },
 }
 
-SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_SUPPORTED_STATIC_LIBS_INFO.keys()))
+_STATIC_LIBS_INFO: dict[str, dict[Platform, _StaticLibInfo]] = {
+    "cudadevrt": _CUDADEVRT_INFO,
+}
+
+SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_STATIC_LIBS_INFO.keys()))
 
 
 def locate_static_lib(name: str) -> LocatedStaticLib:
@@ -68,9 +68,14 @@ def locate_static_lib(name: str) -> LocatedStaticLib:
         ValueError: If ``name`` is not a supported static library.
         StaticLibNotFoundError: If the static library cannot be found.
     """
-    if name not in _SUPPORTED_STATIC_LIBS_INFO:
+    return _locate_static_lib(name, current_platform())
+
+
+def _locate_static_lib(name: str, platform: Platform) -> LocatedStaticLib:
+    """Search for *name* as :func:`locate_static_lib` documents, targeting *platform*."""
+    if name not in _STATIC_LIBS_INFO:
         raise ValueError(f"Unknown static library: '{name}'. Supported: {', '.join(SUPPORTED_STATIC_LIBS)}")
-    info = _SUPPORTED_STATIC_LIBS_INFO[name]
+    info = _STATIC_LIBS_INFO[name][platform]
     filename = info["filename"]
 
     abs_path, found_via = locate_file(
@@ -78,6 +83,7 @@ def locate_static_lib(name: str) -> LocatedStaticLib:
         site_packages_dirs=info["site_packages_dirs"],
         conda_rel_paths=info["conda_rel_paths"],
         ctk_rel_paths=info["ctk_rel_paths"],
+        platform=platform,
         not_found_error=StaticLibNotFoundError,
     )
     return LocatedStaticLib(name=name, abs_path=abs_path, filename=filename, found_via=found_via)

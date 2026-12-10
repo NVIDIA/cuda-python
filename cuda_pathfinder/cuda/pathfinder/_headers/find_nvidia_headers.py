@@ -28,6 +28,7 @@ from cuda.pathfinder._utils.found_via import (
     FOUND_VIA_SYSTEM_CTK_ROOT,
 )
 from cuda.pathfinder._utils.path_sort import numeric_aware_path_sort_key
+from cuda.pathfinder._utils.platform_aware import Platform, current_platform
 
 from .._utils.resolve_path import resolve_path
 
@@ -49,7 +50,7 @@ class LocatedHeaderDir:
 
 
 #: Type alias for a header find step callable.
-HeaderFindStep = Callable[["HeaderDescriptor"], LocatedHeaderDir | None]
+HeaderFindStep = Callable[["HeaderDescriptor", Platform], LocatedHeaderDir | None]
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -66,12 +67,12 @@ def _joined_isfile(dirpath: str, basename: str) -> bool:
     return os.path.isfile(os.path.join(dirpath, basename))
 
 
-def _locate_in_anchor_layout(desc: HeaderDescriptor, anchor_point: str) -> str | None:
+def _locate_in_anchor_layout(desc: HeaderDescriptor, anchor_point: str, platform: Platform) -> str | None:
     """Search for a header under *anchor_point* using the descriptor's layout fields."""
     h_basename = desc.header_basename
     for rel_dir in desc.anchor_include_rel_dirs:
         idir = os.path.join(anchor_point, rel_dir)
-        for subdir in platform_include_subdirs(desc):
+        for subdir in platform_include_subdirs(desc, platform):
             cdir = os.path.join(idir, subdir)
             if _joined_isfile(cdir, h_basename):
                 return cdir
@@ -85,7 +86,7 @@ def _locate_in_anchor_layout(desc: HeaderDescriptor, anchor_point: str) -> str |
 # ---------------------------------------------------------------------------
 
 
-def find_in_site_packages(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
+def find_in_site_packages(desc: HeaderDescriptor, _platform: Platform) -> LocatedHeaderDir | None:
     """Search pip wheel install locations."""
     for sub_dir in desc.site_packages_dirs:
         hdr_dir: str  # help mypy
@@ -95,44 +96,44 @@ def find_in_site_packages(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
     return None
 
 
-def find_in_conda(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
+def find_in_conda(desc: HeaderDescriptor, platform: Platform) -> LocatedHeaderDir | None:
     """Search ``$CONDA_PREFIX``."""
     conda_prefix = get_conda_prefix()
     if conda_prefix is None:
         return None
-    anchor_point = resolve_conda_anchor(desc, conda_prefix)
+    anchor_point = resolve_conda_anchor(desc, conda_prefix, platform)
     if anchor_point is None:
         return None
-    found_header_path = _locate_in_anchor_layout(desc, anchor_point)
+    found_header_path = _locate_in_anchor_layout(desc, anchor_point, platform)
     if found_header_path:
         return LocatedHeaderDir(abs_path=found_header_path, found_via=FOUND_VIA_CONDA)
     return None
 
 
-def find_in_product_roots(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
+def find_in_product_roots(desc: HeaderDescriptor, platform: Platform) -> LocatedHeaderDir | None:
     """Search roots supplied through product-specific environment variables."""
     for env_var in desc.product_root_env_vars:
         root = os.environ.get(env_var)
         if not root:
             continue
-        result = _locate_in_anchor_layout(desc, root)
+        result = _locate_in_anchor_layout(desc, root, platform)
         if result is not None:
             return LocatedHeaderDir(abs_path=result, found_via=env_var)
     return None
 
 
-def find_in_cuda_path(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
+def find_in_cuda_path(desc: HeaderDescriptor, platform: Platform) -> LocatedHeaderDir | None:
     """Search ``$CUDA_PATH`` / ``$CUDA_HOME``."""
     cuda_home = get_cuda_path_or_home()
     if cuda_home is None:
         return None
-    result = _locate_in_anchor_layout(desc, cuda_home)
+    result = _locate_in_anchor_layout(desc, cuda_home, platform)
     if result is not None:
         return LocatedHeaderDir(abs_path=result, found_via=FOUND_VIA_CUDA_PATH)
     return None
 
 
-def find_via_ctk_root_canary(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
+def find_via_ctk_root_canary(desc: HeaderDescriptor, platform: Platform) -> LocatedHeaderDir | None:
     """Try CTK header lookup via CTK-root canary probing.
 
     Skips immediately unless the header ships with the CUDA Toolkit (``use_ctk_root_canary``).
@@ -145,15 +146,15 @@ def find_via_ctk_root_canary(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
     ctk_root = resolve_ctk_root_via_canary(CTK_ROOT_CANARY_ANCHOR_LIBNAMES[0])
     if ctk_root is None:
         return None
-    result = _locate_in_anchor_layout(desc, ctk_root)
+    result = _locate_in_anchor_layout(desc, ctk_root, platform)
     if result is not None:
         return LocatedHeaderDir(abs_path=result, found_via=FOUND_VIA_SYSTEM_CTK_ROOT)
     return None
 
 
-def find_in_system_install_dirs(desc: HeaderDescriptor) -> LocatedHeaderDir | None:
+def find_in_system_install_dirs(desc: HeaderDescriptor, platform: Platform) -> LocatedHeaderDir | None:
     """Search system install directories (glob patterns)."""
-    for pattern in system_install_dir_patterns(desc):
+    for pattern in system_install_dir_patterns(desc, platform):
         for hdr_dir in sorted(glob.glob(pattern), key=numeric_aware_path_sort_key, reverse=True):
             if _joined_isfile(hdr_dir, desc.header_basename):
                 return LocatedHeaderDir(abs_path=hdr_dir, found_via=FOUND_VIA_SUPPORTED_INSTALL_DIR)
@@ -175,10 +176,12 @@ FIND_STEPS: tuple[HeaderFindStep, ...] = (
 )
 
 
-def run_find_steps(desc: HeaderDescriptor, steps: tuple[HeaderFindStep, ...]) -> LocatedHeaderDir | None:
+def run_find_steps(
+    desc: HeaderDescriptor, platform: Platform, steps: tuple[HeaderFindStep, ...]
+) -> LocatedHeaderDir | None:
     """Run find steps in order, returning the first hit."""
     for step in steps:
-        result = step(desc)
+        result = step(desc, platform)
         if result is not None:
             return result
     return None
@@ -217,7 +220,7 @@ def locate_nvidia_header_directory(libname: str) -> LocatedHeaderDir | None:
     desc = HEADER_DESCRIPTORS.get(libname)
     if desc is None:
         raise RuntimeError(f"UNKNOWN {libname=}")
-    return run_find_steps(desc, FIND_STEPS)
+    return run_find_steps(desc, current_platform(), FIND_STEPS)
 
 
 def find_nvidia_header_directory(libname: str) -> str | None:
