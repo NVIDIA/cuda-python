@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=07fbd9ae8415a0d0c01d04f27088bb0b7e3404a554e618651f2a8fd709a7558d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=91ea13a79072682246234431c49840a12cb810bad288c997dc56c326db8c29f5
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -315,8 +315,8 @@ cdef class BundledHeadersInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvrtcBundledHeadersInfo))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:

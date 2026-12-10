@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=33810d23029d4a9f649aa436558d246f16996f2f1dd28c6824e9a46f5b486a8f
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=511dea85955be34401112020e0fa2ba682a88de47c04e9a3160f470e77570b8b
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -3218,8 +3218,8 @@ cdef class PciInfoExt_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPciInfoExt_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3667,8 +3667,8 @@ cdef class Utilization:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlUtilization_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3812,8 +3812,8 @@ cdef class Memory:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlMemory_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3970,8 +3970,8 @@ cdef class Memory_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlMemory_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4148,8 +4148,8 @@ cdef class BAR1Memory:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlBAR1Memory_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4724,8 +4724,8 @@ cdef class DeviceAttributes:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlDeviceAttributes_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4944,8 +4944,8 @@ cdef class C2cModeInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlC2cModeInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5080,8 +5080,8 @@ cdef class RowRemapperHistogramValues:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlRowRemapperHistogramValues_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5861,8 +5861,8 @@ cdef class CoolerInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlCoolerInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -6203,8 +6203,8 @@ cdef class ClockOffset_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlClockOffset_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -6886,8 +6886,8 @@ cdef class EccSramErrorStatus_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEccSramErrorStatus_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7157,8 +7157,8 @@ cdef class PlatformInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPlatformInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7393,8 +7393,8 @@ cdef class PlatformInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPlatformInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7829,7 +7829,6 @@ cdef class VgpuPlacementList_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuPlacementList_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -7842,6 +7841,7 @@ cdef class VgpuPlacementList_v2:
                         self._refs["<source owner>"] = ((<VgpuPlacementList_v2>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8030,8 +8030,8 @@ cdef class VgpuTypeBar1Info_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuTypeBar1Info_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -9544,8 +9544,8 @@ cdef class VgpuSchedulerCapabilities:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerCapabilities_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10200,7 +10200,6 @@ cdef class VgpuTypeIdInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuTypeIdInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -10213,6 +10212,7 @@ cdef class VgpuTypeIdInfo_v1:
                         self._refs["<source owner>"] = ((<VgpuTypeIdInfo_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10383,7 +10383,6 @@ cdef class ActiveVgpuInstanceInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlActiveVgpuInstanceInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -10396,6 +10395,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
                         self._refs["<source owner>"] = ((<ActiveVgpuInstanceInfo_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10568,7 +10568,6 @@ cdef class VgpuCreatablePlacementInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuCreatablePlacementInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -10581,6 +10580,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
                         self._refs["<source owner>"] = ((<VgpuCreatablePlacementInfo_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10939,8 +10939,8 @@ cdef class LedState:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlLedState_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11089,8 +11089,8 @@ cdef class UnitInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlUnitInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11273,8 +11273,8 @@ cdef class PSUInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPSUInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11618,8 +11618,8 @@ cdef class EventData:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventData_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11972,8 +11972,8 @@ cdef class AccountingStats:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlAccountingStats_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -12417,8 +12417,8 @@ cdef class FBCStats:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlFBCStats_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -12884,8 +12884,8 @@ cdef class ConfComputeSystemCaps:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeSystemCaps_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13029,8 +13029,8 @@ cdef class ConfComputeSystemState:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeSystemState_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13187,8 +13187,8 @@ cdef class SystemConfComputeSettings_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlSystemConfComputeSettings_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13364,8 +13364,8 @@ cdef class ConfComputeMemSizeInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeMemSizeInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13510,8 +13510,8 @@ cdef class ConfComputeGpuCertificate:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeGpuCertificate_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13688,8 +13688,8 @@ cdef class ConfComputeGpuAttestationReport:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeGpuAttestationReport_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13898,8 +13898,8 @@ cdef class GpuFabricInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuFabricInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14097,8 +14097,8 @@ cdef class NvlinkSupportedBwModes_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSupportedBwModes_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14257,8 +14257,8 @@ cdef class NvlinkGetBwMode_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkGetBwMode_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14413,8 +14413,8 @@ cdef class NvlinkSetBwMode_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSetBwMode_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14732,8 +14732,8 @@ cdef class VgpuMetadata:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuMetadata_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14965,8 +14965,8 @@ cdef class VgpuPgpuCompatibility:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuPgpuCompatibility_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -15292,8 +15292,8 @@ cdef class GpuInstanceProfileInfo_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuInstanceProfileInfo_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -15742,8 +15742,8 @@ cdef class ComputeInstanceProfileInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlComputeInstanceProfileInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -15999,8 +15999,8 @@ cdef class ComputeInstanceProfileInfo_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlComputeInstanceProfileInfo_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16257,8 +16257,8 @@ cdef class DeviceAddressingMode_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlDeviceAddressingMode_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16402,8 +16402,8 @@ cdef class RepairStatus_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlRepairStatus_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16558,8 +16558,8 @@ cdef class DevicePowerMizerModes_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlDevicePowerMizerModes_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16960,8 +16960,8 @@ cdef class GpuFabricInfo_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuFabricInfo_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -17169,8 +17169,8 @@ cdef class NvLinkInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvLinkInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -17659,8 +17659,8 @@ cdef class VgpuSchedulerStateInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerStateInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18069,8 +18069,8 @@ cdef class VgpuSchedulerState_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerState_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18234,8 +18234,8 @@ cdef class BBXTimeData_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlBBXTimeData_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18371,8 +18371,8 @@ cdef class RemappedRowsInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlRemappedRowsInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18567,8 +18567,8 @@ cdef class AccountingStats_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlAccountingStats_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18975,7 +18975,6 @@ cdef class SetMemoryLimits_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlSetMemoryLimits_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -18988,6 +18987,7 @@ cdef class SetMemoryLimits_v1:
                         self._refs["<source owner>"] = ((<SetMemoryLimits_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -19158,7 +19158,6 @@ cdef class GetMemoryLimits_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGetMemoryLimits_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -19171,6 +19170,7 @@ cdef class GetMemoryLimits_v1:
                         self._refs["<source owner>"] = ((<GetMemoryLimits_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20180,8 +20180,8 @@ cdef class AdaptiveTgpModeInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlAdaptiveTgpModeInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20356,8 +20356,8 @@ cdef class EventSetGetContextCount_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventSetGetContextCount_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20492,8 +20492,8 @@ cdef class EventSetGetContextInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventSetGetContextInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20669,8 +20669,8 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventSetGetGpuOperationalEventContextLegacyXid_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20970,8 +20970,8 @@ cdef class GpuOperationalEventConfig_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuOperationalEventConfig_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21152,8 +21152,8 @@ cdef class EventSetWait_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventSetWait_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21558,8 +21558,8 @@ cdef class NvlinkSetBwModeAsync_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSetBwModeAsync_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22082,8 +22082,8 @@ cdef class GpuUptime_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuUptime_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22219,8 +22219,8 @@ cdef class SystemConfComputeSettings_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlSystemConfComputeSettings_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22409,8 +22409,8 @@ cdef class NvlinkGetRemapTableInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkGetRemapTableInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22593,8 +22593,8 @@ cdef class NvlinkSetNvleReady_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSetNvleReady_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22726,8 +22726,8 @@ cdef class NvlinkLockRemapTable_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkLockRemapTable_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23030,8 +23030,8 @@ cdef class ExcludedDeviceInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlExcludedDeviceInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23188,7 +23188,6 @@ cdef class ProcessDetailList_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlProcessDetailList_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -23201,6 +23200,7 @@ cdef class ProcessDetailList_v1:
                         self._refs["<source owner>"] = ((<ProcessDetailList_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23370,8 +23370,8 @@ cdef class BridgeChipHierarchy:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlBridgeChipHierarchy_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24561,8 +24561,8 @@ cdef class GpuThermalSettings:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuThermalSettings_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24714,8 +24714,8 @@ cdef class ClkMonStatus:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlClkMonStatus_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24874,7 +24874,6 @@ cdef class ProcessesUtilizationInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlProcessesUtilizationInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -24887,6 +24886,7 @@ cdef class ProcessesUtilizationInfo_v1:
                         self._refs["<source owner>"] = ((<ProcessesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25056,8 +25056,8 @@ cdef class GpuDynamicPstatesInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuDynamicPstatesInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25213,7 +25213,6 @@ cdef class VgpuProcessesUtilizationInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuProcessesUtilizationInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -25226,6 +25225,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
                         self._refs["<source owner>"] = ((<VgpuProcessesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25728,8 +25728,8 @@ cdef class VgpuLicenseInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuLicenseInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26110,8 +26110,8 @@ cdef class UnitFanSpeeds:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlUnitFanSpeeds_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26268,8 +26268,8 @@ cdef class VgpuPgpuMetadata:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuPgpuMetadata_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26482,8 +26482,8 @@ cdef class GpuInstanceInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuInstanceInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26657,8 +26657,8 @@ cdef class ComputeInstanceInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlComputeInstanceInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26844,7 +26844,6 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEccSramUniqueUncorrectedErrorCounts_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -26857,6 +26856,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
                         self._refs["<source owner>"] = ((<EccSramUniqueUncorrectedErrorCounts_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -27175,8 +27175,8 @@ cdef class VgpuSchedulerLogInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerLogInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -27372,8 +27372,8 @@ cdef class GetCPER_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGetCPER_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -27912,8 +27912,8 @@ cdef class GpuFabricInfo_v4:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuFabricInfo_v4_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28131,7 +28131,6 @@ cdef class NvlinkTelemetrySamples_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkTelemetrySamples_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -28144,6 +28143,7 @@ cdef class NvlinkTelemetrySamples_v1:
                         self._refs["<source owner>"] = ((<NvlinkTelemetrySamples_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28293,8 +28293,8 @@ cdef class EccBankRemapperStatus_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEccBankRemapperStatus_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28467,8 +28467,8 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSetupNvleEncryptionKey_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28670,7 +28670,6 @@ cdef class VgpuInstancesUtilizationInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuInstancesUtilizationInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -28683,6 +28682,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
                         self._refs["<source owner>"] = ((<VgpuInstancesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29049,8 +29049,8 @@ cdef class VgpuSchedulerLog:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerLog_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29251,8 +29251,8 @@ cdef class VgpuSchedulerGetState:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerGetState_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29414,8 +29414,8 @@ cdef class VgpuSchedulerStateInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerStateInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29601,8 +29601,8 @@ cdef class VgpuSchedulerLogInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerLogInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29816,8 +29816,8 @@ cdef class VgpuSchedulerState_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerState_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29999,8 +29999,8 @@ cdef class GridLicensableFeatures:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGridLicensableFeatures_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -30155,8 +30155,8 @@ cdef class NvLinkInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvLinkInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -30316,8 +30316,8 @@ cdef class NvLinkInfo_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvLinkInfo_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -31884,8 +31884,8 @@ cdef class PerfMetricsSamples_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPerfMetricsSamples_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:

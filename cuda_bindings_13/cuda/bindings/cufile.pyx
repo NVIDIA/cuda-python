@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b7645fefe06fe10241109999c73e2dc4aa5889e823575a0327c26ed92dfe0b9e
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=1bb439e605b456585dff54ef0582f1b0dc0a4e0855e7b75cc0c42add8350b6dd
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -3262,8 +3262,8 @@ cdef class StatsLevel3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUfileStatsLevel3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:

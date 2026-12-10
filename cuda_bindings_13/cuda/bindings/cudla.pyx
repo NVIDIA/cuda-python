@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b43e6919cc668497fabaa4e82be9963e99ae408c1e42967ae3f17ca72a124b10
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=f96c8084cd273c9d0e4894cc1832975d9491ec841923f81065b74c228f2a8cbf
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -242,8 +242,8 @@ cdef class ExternalMemoryHandleDesc:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaExternalMemoryHandleDesc_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -385,8 +385,8 @@ cdef class ExternalSemaphoreHandleDesc:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaExternalSemaphoreHandleDesc_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -528,8 +528,8 @@ cdef class ModuleTensorDescriptor:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaModuleTensorDescriptor))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -796,8 +796,8 @@ cdef class Fence:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CudlaFence))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -940,8 +940,8 @@ cdef class DevAttribute:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaDevAttribute))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1086,8 +1086,8 @@ cdef class ModuleAttribute:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaModuleAttribute))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1255,7 +1255,6 @@ cdef class WaitEvents:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaWaitEvents))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -1268,6 +1267,7 @@ cdef class WaitEvents:
                         self._refs["<source owner>"] = ((<WaitEvents>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1419,7 +1419,6 @@ cdef class SignalEvents:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaSignalEvents))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -1432,6 +1431,7 @@ cdef class SignalEvents:
                         self._refs["<source owner>"] = ((<SignalEvents>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1620,7 +1620,6 @@ cdef class Task:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaTask))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
@@ -1633,6 +1632,7 @@ cdef class Task:
                         self._refs["<source owner>"] = ((<Task>val)._owner, src_refs.get("<source owner>"))
                 else:
                     self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:

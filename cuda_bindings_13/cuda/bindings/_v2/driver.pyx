@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=066f4602b1a3bc604223a7a6584a02291f3e7d5901b38befd7a17eb7b0b7e1fd
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=0d024b8cd218a3b26ed0d17a41cac4d6179f54af8de8833ee8f640dcb4671797
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -3070,8 +3070,8 @@ cdef class MemFabricHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemFabricHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3212,8 +3212,8 @@ cdef class IpcEventHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUipcEventHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3333,8 +3333,8 @@ cdef class IpcMemHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUipcMemHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4135,8 +4135,8 @@ cdef class DevProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUdevprop_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4390,8 +4390,8 @@ cdef class AccessPolicyWindow_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUaccessPolicyWindow_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4577,8 +4577,8 @@ cdef class KernelNodeParams_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_KERNEL_NODE_PARAMS_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5111,8 +5111,8 @@ cdef class MemSetNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMSET_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5515,8 +5515,8 @@ cdef class HostNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_HOST_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -6040,8 +6040,8 @@ cdef class GraphInstantiateParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_GRAPH_INSTANTIATE_PARAMS))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7177,8 +7177,8 @@ cdef class ExecAffinitySmCount_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUexecAffinitySmCount_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7310,8 +7310,8 @@ cdef class CtxCigParam:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUctxCigParam))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7456,8 +7456,8 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlibraryHostUniversalFunctionAndDataTable))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7636,8 +7636,8 @@ cdef class MemCpy2d_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY2D_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7957,8 +7957,8 @@ cdef class MemCpy3d_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY3D_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8355,8 +8355,8 @@ cdef class MemCpy3dPeer_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY3D_PEER_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8754,8 +8754,8 @@ cdef class ArrayDescriptor_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_DESCRIPTOR_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8924,8 +8924,8 @@ cdef class Array3dDescriptor_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY3D_DESCRIPTOR_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -9281,8 +9281,8 @@ cdef class ArrayMemoryRequirements_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_MEMORY_REQUIREMENTS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10238,8 +10238,8 @@ cdef class TextureDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_TEXTURE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10486,8 +10486,8 @@ cdef class ResourceViewDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_RESOURCE_VIEW_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10695,8 +10695,8 @@ cdef class TensorMap:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUtensorMap))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10838,8 +10838,8 @@ cdef class PointerAttributeP2PTokens_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11424,8 +11424,8 @@ cdef class ExternalMemoryBufferDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13636,8 +13636,8 @@ cdef class MulticastObjectProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmulticastObjectProp_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13803,8 +13803,8 @@ cdef class GraphExecUpdateResultInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUgraphExecUpdateResultInfo_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13957,8 +13957,8 @@ cdef class MemPoolPtrExportData_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemPoolPtrExportData_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14080,8 +14080,8 @@ cdef class Offset3D_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUoffset3D_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14236,8 +14236,8 @@ cdef class Extent3D_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUextent3D_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14836,8 +14836,8 @@ cdef class CheckpointLockArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointLockArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14968,8 +14968,8 @@ cdef class CheckpointUnlockArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointUnlockArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16027,8 +16027,8 @@ cdef class StreamCigParam:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUstreamCigParam))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16170,8 +16170,8 @@ cdef class LogicalEndpointFabricHandle:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlogicalEndpointFabricHandle))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16773,8 +16773,8 @@ cdef class CheckpointGpuPair:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointGpuPair))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18373,8 +18373,8 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18536,8 +18536,8 @@ cdef class ArraySparseProperties_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_SPARSE_PROPERTIES_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20308,8 +20308,8 @@ cdef class StreamCigCaptureParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUstreamCigCaptureParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20750,8 +20750,8 @@ cdef class AsyncNotificationInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUasyncNotificationInfo))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20899,8 +20899,8 @@ cdef class LaunchAttribute:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlaunchAttribute))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21237,8 +21237,8 @@ cdef class ResourceDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_RESOURCE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21400,8 +21400,8 @@ cdef class ExternalMemoryHandleDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21573,8 +21573,8 @@ cdef class ExternalSemaphoreHandleDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22592,8 +22592,8 @@ cdef class CheckpointCheckpointArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointCheckpointArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22728,8 +22728,8 @@ cdef class CheckpointRestoreArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointRestoreArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23173,8 +23173,8 @@ cdef class LogicalEndpointProp:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlogicalEndpointProp))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23373,8 +23373,8 @@ cdef class BatchMemOpNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23727,8 +23727,8 @@ cdef class LaunchConfig:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlaunchConfig))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23960,8 +23960,8 @@ cdef class CtxCreateParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUctxCreateParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24116,8 +24116,8 @@ cdef class ExtSemSignalNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24464,8 +24464,8 @@ cdef class ExtSemWaitNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24814,8 +24814,8 @@ cdef class MemAllocationProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemAllocationProp_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25195,8 +25195,8 @@ cdef class MemPoolProps_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemPoolProps_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25783,8 +25783,8 @@ cdef class MemAllocNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26568,8 +26568,8 @@ cdef class MemCpy3dOperand_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemcpy3DOperand_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26735,8 +26735,8 @@ cdef class GraphNodeParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUgraphNodeParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
