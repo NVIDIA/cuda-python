@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=11a6142f3f799d40538c9be4baa8951e52a8c6bcd91cbd53bd062b30da19ee5b
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b43e6919cc668497fabaa4e82be9963e99ae408c1e42967ae3f17ca72a124b10
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -112,9 +112,6 @@ cdef class _cyb_MemoryHolder:
         buffer.shape = &self._size
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
-
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -1262,8 +1259,15 @@ cdef class WaitEvents:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, WaitEvents) and (<WaitEvents>val)._refs is not None:
-                    self._refs.update((<WaitEvents>val)._refs)
+                if isinstance(val, WaitEvents):
+                    src_refs = (<WaitEvents>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<WaitEvents>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<WaitEvents>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1277,7 +1281,7 @@ cdef class WaitEvents:
         return Fence.from_ptr(
             <intptr_t>(self._ptr[0].preFences),
             self._ptr[0].numEvents,
-            owner=(self, self._refs.get("pre_fences"), self._owner),
+            owner=(self, self._refs.get("pre_fences"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -1419,8 +1423,15 @@ cdef class SignalEvents:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, SignalEvents) and (<SignalEvents>val)._refs is not None:
-                    self._refs.update((<SignalEvents>val)._refs)
+                if isinstance(val, SignalEvents):
+                    src_refs = (<SignalEvents>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<SignalEvents>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<SignalEvents>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1438,7 +1449,7 @@ cdef class SignalEvents:
             <intptr_t>(self._ptr[0].devPtrs),
             sizeof(intptr_t) * self._ptr[0].numEvents,
             self._readonly,
-            (self, self._refs.get("dev_ptrs"), self._owner),
+            (self, self._refs.get("dev_ptrs"), self._refs.get("<source owner>"), self._owner),
         )
         return memoryview(buf).cast("q")
 
@@ -1467,7 +1478,7 @@ cdef class SignalEvents:
         return Fence.from_ptr(
             <intptr_t>(self._ptr[0].eofFences),
             self._ptr[0].numEvents,
-            owner=(self, self._refs.get("eof_fences"), self._owner),
+            owner=(self, self._refs.get("eof_fences"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -1613,8 +1624,15 @@ cdef class Task:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, Task) and (<Task>val)._refs is not None:
-                    self._refs.update((<Task>val)._refs)
+                if isinstance(val, Task):
+                    src_refs = (<Task>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<Task>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<Task>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1643,7 +1661,7 @@ cdef class Task:
             <intptr_t>(self._ptr[0].outputTensor),
             sizeof(intptr_t) * self._ptr[0].numOutputTensors,
             self._readonly,
-            (self, self._refs.get("output_tensor"), self._owner),
+            (self, self._refs.get("output_tensor"), self._refs.get("<source owner>"), self._owner),
         )
         return memoryview(buf).cast("q")
 
@@ -1676,7 +1694,7 @@ cdef class Task:
             <intptr_t>(self._ptr[0].inputTensor),
             sizeof(intptr_t) * self._ptr[0].numInputTensors,
             self._readonly,
-            (self, self._refs.get("input_tensor"), self._owner),
+            (self, self._refs.get("input_tensor"), self._refs.get("<source owner>"), self._owner),
         )
         return memoryview(buf).cast("q")
 

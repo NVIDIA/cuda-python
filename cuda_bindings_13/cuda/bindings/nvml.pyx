@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=96be0bb3ab829959faa89d3ceba7ddd8dac1e495ba218dcf8c4c3743bc3f0732
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=33810d23029d4a9f649aa436558d246f16996f2f1dd28c6824e9a46f5b486a8f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -61,9 +61,6 @@ cdef class _cyb_MemoryHolder:
         buffer.shape = &self._size
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
-
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -5363,7 +5360,7 @@ cdef _get_value_dtype_offsets():
     try:
         return _numpy.dtype({
             'names': ['d_val', 'si_val', 'ui_val', 'ul_val', 'ull_val', 'sll_val', 'us_val'],
-            'formats': [_numpy.float64, _numpy.int32, _numpy.uint32, _numpy.uint32, _numpy.uint64, _numpy.int64, _numpy.uint16],
+            'formats': [_numpy.float64, _numpy.int32, _numpy.uint32, _numpy.ulong, _numpy.uint64, _numpy.int64, _numpy.uint16],
             'offsets': [
                 (<intptr_t>&(pod.dVal)) - (<intptr_t>pod),
                 (<intptr_t>&(pod.siVal)) - (<intptr_t>pod),
@@ -7836,8 +7833,15 @@ cdef class VgpuPlacementList_v2:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuPlacementList_v2) and (<VgpuPlacementList_v2>val)._refs is not None:
-                    self._refs.update((<VgpuPlacementList_v2>val)._refs)
+                if isinstance(val, VgpuPlacementList_v2):
+                    src_refs = (<VgpuPlacementList_v2>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuPlacementList_v2>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuPlacementList_v2>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7874,7 +7878,7 @@ cdef class VgpuPlacementList_v2:
             <intptr_t>(self._ptr[0].placementIds),
             sizeof(unsigned int) * self._ptr[0].count,
             self._readonly,
-            (self, self._refs.get("placement_ids"), self._owner),
+            (self, self._refs.get("placement_ids"), self._refs.get("<source owner>"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -7882,10 +7886,16 @@ cdef class VgpuPlacementList_v2:
     def placement_ids(self, val):
         if self._readonly:
             raise ValueError("This VgpuPlacementList_v2 instance is read-only")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(len(val),), itemsize=sizeof(unsigned int), format="I", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.uint32)
-        self._ptr[0].placementIds = <unsigned int*><intptr_t>(arr.data)
-        self._ptr[0].count = len(val)
+        cdef Py_ssize_t _n = len(val)
+        if _n == 0:
+            self._ptr[0].placementIds = NULL
+            self._ptr[0].count = 0
+            self._refs.pop("placement_ids", None)
+            return
+        cdef bytearray arr = bytearray(_n * sizeof(unsigned int))
+        _numpy.frombuffer(arr, dtype=_numpy.uint32)[:] = _numpy.asarray(val, dtype=_numpy.uint32)
+        self._ptr[0].placementIds = <unsigned int*><intptr_t><char*>arr
+        self._ptr[0].count = _n
         self._refs["placement_ids"] = arr
 
     @property
@@ -10194,8 +10204,15 @@ cdef class VgpuTypeIdInfo_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuTypeIdInfo_v1) and (<VgpuTypeIdInfo_v1>val)._refs is not None:
-                    self._refs.update((<VgpuTypeIdInfo_v1>val)._refs)
+                if isinstance(val, VgpuTypeIdInfo_v1):
+                    src_refs = (<VgpuTypeIdInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuTypeIdInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuTypeIdInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10221,7 +10238,7 @@ cdef class VgpuTypeIdInfo_v1:
             <intptr_t>(self._ptr[0].vgpuTypeIds),
             sizeof(unsigned int) * self._ptr[0].vgpuCount,
             self._readonly,
-            (self, self._refs.get("vgpu_type_ids"), self._owner),
+            (self, self._refs.get("vgpu_type_ids"), self._refs.get("<source owner>"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10229,10 +10246,16 @@ cdef class VgpuTypeIdInfo_v1:
     def vgpu_type_ids(self, val):
         if self._readonly:
             raise ValueError("This VgpuTypeIdInfo_v1 instance is read-only")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(len(val),), itemsize=sizeof(unsigned int), format="I", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.uint32)
-        self._ptr[0].vgpuTypeIds = <nvmlVgpuTypeId_t*><intptr_t>(arr.data)
-        self._ptr[0].vgpuCount = len(val)
+        cdef Py_ssize_t _n = len(val)
+        if _n == 0:
+            self._ptr[0].vgpuTypeIds = NULL
+            self._ptr[0].vgpuCount = 0
+            self._refs.pop("vgpu_type_ids", None)
+            return
+        cdef bytearray arr = bytearray(_n * sizeof(unsigned int))
+        _numpy.frombuffer(arr, dtype=_numpy.uint32)[:] = _numpy.asarray(val, dtype=_numpy.uint32)
+        self._ptr[0].vgpuTypeIds = <nvmlVgpuTypeId_t*><intptr_t><char*>arr
+        self._ptr[0].vgpuCount = _n
         self._refs["vgpu_type_ids"] = arr
 
     @staticmethod
@@ -10364,8 +10387,15 @@ cdef class ActiveVgpuInstanceInfo_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, ActiveVgpuInstanceInfo_v1) and (<ActiveVgpuInstanceInfo_v1>val)._refs is not None:
-                    self._refs.update((<ActiveVgpuInstanceInfo_v1>val)._refs)
+                if isinstance(val, ActiveVgpuInstanceInfo_v1):
+                    src_refs = (<ActiveVgpuInstanceInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<ActiveVgpuInstanceInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<ActiveVgpuInstanceInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10391,7 +10421,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
             <intptr_t>(self._ptr[0].vgpuInstances),
             sizeof(unsigned int) * self._ptr[0].vgpuCount,
             self._readonly,
-            (self, self._refs.get("vgpu_instances"), self._owner),
+            (self, self._refs.get("vgpu_instances"), self._refs.get("<source owner>"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10399,10 +10429,16 @@ cdef class ActiveVgpuInstanceInfo_v1:
     def vgpu_instances(self, val):
         if self._readonly:
             raise ValueError("This ActiveVgpuInstanceInfo_v1 instance is read-only")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(len(val),), itemsize=sizeof(unsigned int), format="I", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.uint32)
-        self._ptr[0].vgpuInstances = <nvmlVgpuInstance_t*><intptr_t>(arr.data)
-        self._ptr[0].vgpuCount = len(val)
+        cdef Py_ssize_t _n = len(val)
+        if _n == 0:
+            self._ptr[0].vgpuInstances = NULL
+            self._ptr[0].vgpuCount = 0
+            self._refs.pop("vgpu_instances", None)
+            return
+        cdef bytearray arr = bytearray(_n * sizeof(unsigned int))
+        _numpy.frombuffer(arr, dtype=_numpy.uint32)[:] = _numpy.asarray(val, dtype=_numpy.uint32)
+        self._ptr[0].vgpuInstances = <nvmlVgpuInstance_t*><intptr_t><char*>arr
+        self._ptr[0].vgpuCount = _n
         self._refs["vgpu_instances"] = arr
 
     @staticmethod
@@ -10536,8 +10572,15 @@ cdef class VgpuCreatablePlacementInfo_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuCreatablePlacementInfo_v1) and (<VgpuCreatablePlacementInfo_v1>val)._refs is not None:
-                    self._refs.update((<VgpuCreatablePlacementInfo_v1>val)._refs)
+                if isinstance(val, VgpuCreatablePlacementInfo_v1):
+                    src_refs = (<VgpuCreatablePlacementInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuCreatablePlacementInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuCreatablePlacementInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10585,7 +10628,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
             <intptr_t>(self._ptr[0].placementIds),
             sizeof(unsigned int) * self._ptr[0].placementSize,
             self._readonly,
-            (self, self._refs.get("placement_ids"), self._owner),
+            (self, self._refs.get("placement_ids"), self._refs.get("<source owner>"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10593,10 +10636,16 @@ cdef class VgpuCreatablePlacementInfo_v1:
     def placement_ids(self, val):
         if self._readonly:
             raise ValueError("This VgpuCreatablePlacementInfo_v1 instance is read-only")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(len(val),), itemsize=sizeof(unsigned int), format="I", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.uint32)
-        self._ptr[0].placementIds = <unsigned int*><intptr_t>(arr.data)
-        self._ptr[0].placementSize = len(val)
+        cdef Py_ssize_t _n = len(val)
+        if _n == 0:
+            self._ptr[0].placementIds = NULL
+            self._ptr[0].placementSize = 0
+            self._refs.pop("placement_ids", None)
+            return
+        cdef bytearray arr = bytearray(_n * sizeof(unsigned int))
+        _numpy.frombuffer(arr, dtype=_numpy.uint32)[:] = _numpy.asarray(val, dtype=_numpy.uint32)
+        self._ptr[0].placementIds = <unsigned int*><intptr_t><char*>arr
+        self._ptr[0].placementSize = _n
         self._refs["placement_ids"] = arr
 
     @staticmethod
@@ -18930,8 +18979,15 @@ cdef class SetMemoryLimits_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, SetMemoryLimits_v1) and (<SetMemoryLimits_v1>val)._refs is not None:
-                    self._refs.update((<SetMemoryLimits_v1>val)._refs)
+                if isinstance(val, SetMemoryLimits_v1):
+                    src_refs = (<SetMemoryLimits_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<SetMemoryLimits_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<SetMemoryLimits_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -19106,8 +19162,15 @@ cdef class GetMemoryLimits_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, GetMemoryLimits_v1) and (<GetMemoryLimits_v1>val)._refs is not None:
-                    self._refs.update((<GetMemoryLimits_v1>val)._refs)
+                if isinstance(val, GetMemoryLimits_v1):
+                    src_refs = (<GetMemoryLimits_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<GetMemoryLimits_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<GetMemoryLimits_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23129,8 +23192,15 @@ cdef class ProcessDetailList_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, ProcessDetailList_v1) and (<ProcessDetailList_v1>val)._refs is not None:
-                    self._refs.update((<ProcessDetailList_v1>val)._refs)
+                if isinstance(val, ProcessDetailList_v1):
+                    src_refs = (<ProcessDetailList_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<ProcessDetailList_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<ProcessDetailList_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23166,7 +23236,7 @@ cdef class ProcessDetailList_v1:
         return ProcessDetail_v1.from_ptr(
             <intptr_t>(self._ptr[0].procArray),
             self._ptr[0].numProcArrayEntries,
-            owner=(self, self._refs.get("proc_array"), self._owner),
+            owner=(self, self._refs.get("proc_array"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -24808,8 +24878,15 @@ cdef class ProcessesUtilizationInfo_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, ProcessesUtilizationInfo_v1) and (<ProcessesUtilizationInfo_v1>val)._refs is not None:
-                    self._refs.update((<ProcessesUtilizationInfo_v1>val)._refs)
+                if isinstance(val, ProcessesUtilizationInfo_v1):
+                    src_refs = (<ProcessesUtilizationInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<ProcessesUtilizationInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<ProcessesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24845,7 +24922,7 @@ cdef class ProcessesUtilizationInfo_v1:
         return ProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].procUtilArray),
             self._ptr[0].processSamplesCount,
-            owner=(self, self._refs.get("proc_util_array"), self._owner),
+            owner=(self, self._refs.get("proc_util_array"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -25140,8 +25217,15 @@ cdef class VgpuProcessesUtilizationInfo_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuProcessesUtilizationInfo_v1) and (<VgpuProcessesUtilizationInfo_v1>val)._refs is not None:
-                    self._refs.update((<VgpuProcessesUtilizationInfo_v1>val)._refs)
+                if isinstance(val, VgpuProcessesUtilizationInfo_v1):
+                    src_refs = (<VgpuProcessesUtilizationInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuProcessesUtilizationInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuProcessesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25177,7 +25261,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
         return VgpuProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuProcUtilArray),
             self._ptr[0].vgpuProcessCount,
-            owner=(self, self._refs.get("vgpu_proc_util_array"), self._owner),
+            owner=(self, self._refs.get("vgpu_proc_util_array"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -26764,8 +26848,15 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, EccSramUniqueUncorrectedErrorCounts_v1) and (<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs is not None:
-                    self._refs.update((<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs)
+                if isinstance(val, EccSramUniqueUncorrectedErrorCounts_v1):
+                    src_refs = (<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<EccSramUniqueUncorrectedErrorCounts_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<EccSramUniqueUncorrectedErrorCounts_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26790,7 +26881,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
         return EccSramUniqueUncorrectedErrorEntry_v1.from_ptr(
             <intptr_t>(self._ptr[0].entries),
             self._ptr[0].entryCount,
-            owner=(self, self._refs.get("entries"), self._owner),
+            owner=(self, self._refs.get("entries"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -28044,8 +28135,15 @@ cdef class NvlinkTelemetrySamples_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, NvlinkTelemetrySamples_v1) and (<NvlinkTelemetrySamples_v1>val)._refs is not None:
-                    self._refs.update((<NvlinkTelemetrySamples_v1>val)._refs)
+                if isinstance(val, NvlinkTelemetrySamples_v1):
+                    src_refs = (<NvlinkTelemetrySamples_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<NvlinkTelemetrySamples_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<NvlinkTelemetrySamples_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28059,7 +28157,7 @@ cdef class NvlinkTelemetrySamples_v1:
         return NvlinkTelemetrySample_v1.from_ptr(
             <intptr_t>(self._ptr[0].telemetrySamples),
             self._ptr[0].telemetryCount,
-            owner=(self, self._refs.get("telemetry_samples"), self._owner),
+            owner=(self, self._refs.get("telemetry_samples"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -28576,8 +28674,15 @@ cdef class VgpuInstancesUtilizationInfo_v1:
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuInstancesUtilizationInfo_v1) and (<VgpuInstancesUtilizationInfo_v1>val)._refs is not None:
-                    self._refs.update((<VgpuInstancesUtilizationInfo_v1>val)._refs)
+                if isinstance(val, VgpuInstancesUtilizationInfo_v1):
+                    src_refs = (<VgpuInstancesUtilizationInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuInstancesUtilizationInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuInstancesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28624,7 +28729,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
         return VgpuInstanceUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuUtilArray),
             self._ptr[0].vgpuInstanceCount,
-            owner=(self, self._refs.get("vgpu_util_array"), self._owner),
+            owner=(self, self._refs.get("vgpu_util_array"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6cf2ecc8f849cad8505a07c81c868b95855df2f8dedd70b73b21249d0d4534e3
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=07fbd9ae8415a0d0c01d04f27088bb0b7e3404a554e618651f2a8fd709a7558d
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -422,6 +422,8 @@ cdef class BundledHeadersInfo:
             obj._ptr = <nvrtcBundledHeadersInfo *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BundledHeadersInfo):
+            obj._owner = (owner, (<BundledHeadersInfo>owner)._owner)
         return obj
 
 

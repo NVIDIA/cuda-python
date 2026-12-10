@@ -35,6 +35,25 @@ Bug Fixes
   compared such a value to ``[]`` should test ``len(x) == 0`` instead.
   (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
 
+* Wrappers of the ``nvml`` structs that point into the memory of another wrapper (a nested struct member, or
+  one made with ``from_ptr(..., owner=...)``) now keep alive what backs that wrapper. Before, assigning to the
+  whole parent (``parent[0] = ...``) released that memory while the nested wrapper still pointed into it, which was
+  a use-after-free. Assigning a whole struct from a wrapper of the same type (``obj[0] = other``) now also keeps
+  alive what the pointer members of ``other`` refer to: the buffers that were assigned to them, and the owner of
+  ``other`` (for example, the object that a wrapper made with ``from_ptr(..., owner=...)`` keeps alive). Before,
+  they were freed when ``other`` was, and the arrays and wrappers that read them used freed memory.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+* ``nvml.value_dtype``, and so the ``ul_val`` field of the arrays of ``nvml.Value``, now has the width of the C
+  ``unsigned long`` (8 bytes on Linux, 4 on Windows) that ``nvmlValue_t.ulVal`` has. Before, it was always 32 bits
+  wide, so on Linux a value above 2**32 - 1 was truncated when read.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+* Assigning an empty sequence to an array member of ``nvml`` structs that has a separate size (such as
+  ``VgpuPlacementList_v2.placement_ids``) now sets the member to ``NULL`` with size 0. Before, it raised a
+  ``ValueError``. A value that cannot be converted still raises, and leaves the member as it was.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
 Deprecations
 ------------
 
