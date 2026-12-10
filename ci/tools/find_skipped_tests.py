@@ -392,6 +392,14 @@ def find_tested_ci_run(repo: Repository, logs: LogFetcher, nightly_run_id: int) 
     return matches.pop()
 
 
+def latest_nightly_run_id(repo: Repository) -> int:
+    """Return the latest successful scheduled nightly run on main."""
+    runs = repo.get_workflow(NIGHTLY_WORKFLOW).get_runs(branch="main", event="schedule", status="success")
+    if runs.totalCount == 0:
+        raise CheckerError(f"No successful scheduled {NIGHTLY_WORKFLOW} run on main was found.")
+    return runs[0].id
+
+
 def select_runs(
     repo: Repository, logs: LogFetcher, nightly_run_id: int | None, ci_run_id: int | None
 ) -> tuple[WorkflowRun, WorkflowRun]:
@@ -401,10 +409,7 @@ def select_runs(
     request) does not log its CI run, so that run must be given as ci_run_id.
     """
     if nightly_run_id is None:
-        runs = repo.get_workflow(NIGHTLY_WORKFLOW).get_runs(branch="main", event="schedule", status="success")
-        if runs.totalCount == 0:
-            raise CheckerError(f"No successful scheduled {NIGHTLY_WORKFLOW} run on main was found.")
-        nightly_run_id = runs[0].id
+        nightly_run_id = latest_nightly_run_id(repo)
     nightly = get_run(repo, nightly_run_id, NIGHTLY_WORKFLOW)
     if ci_run_id is not None:
         return nightly, get_run(repo, ci_run_id, CI_WORKFLOW)
@@ -818,6 +823,13 @@ def find_open_issue(repo: Repository) -> Issue | None:
 
 def post(repo: Repository, report: Report, run_url: str | None, dry_run: bool) -> None:
     """Bring the tracking issue up to date with the report."""
+    # A re-run or a dispatch for an older nightly must not replace the report
+    # of a newer one. A report without runs (the checker crashed) still posts.
+    nightly = [run.run_id for run in report.runs if run.workflow_file == NIGHTLY_WORKFLOW]
+    if nightly and nightly[0] != (latest := latest_nightly_run_id(repo)):
+        print(f"Not updating the tracking issue: run {latest} is the latest scheduled nightly.", file=sys.stderr)
+        if not dry_run:
+            return
     issue = find_open_issue(repo)
     open_body = None
     target = "a new issue"
