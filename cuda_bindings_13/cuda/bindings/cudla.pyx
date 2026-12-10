@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=738cc9cc1ac5544808543bc651e80e0b233c4bd27702d374e1b5ce1d2dd2488f
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8303ee6f94c8e017d8e204e3370dc36f7775ee07a2dbbb57d968e25e8eb13c9b
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1447,8 +1447,8 @@ cdef class SignalEvents:
         if self._readonly:
             raise ValueError("This SignalEvents instance is read-only")
         cdef Py_ssize_t _n = len(val)
-        self._ptr[0].numEvents = _n
         if _n == 0:
+            self._ptr[0].numEvents = 0
             return
         cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
         cdef intptr_t* data = <intptr_t*><char*>arr
@@ -1456,6 +1456,7 @@ cdef class SignalEvents:
         for i in range(_n):
             data[i] = val[i]
         self._ptr[0].devPtrs = <uint64_t**>data
+        self._ptr[0].numEvents = _n
         self._refs["dev_ptrs"] = arr
 
     @property
@@ -1651,8 +1652,8 @@ cdef class Task:
         if self._readonly:
             raise ValueError("This Task instance is read-only")
         cdef Py_ssize_t _n = len(val)
-        self._ptr[0].numOutputTensors = _n
         if _n == 0:
+            self._ptr[0].numOutputTensors = 0
             return
         cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
         cdef intptr_t* data = <intptr_t*><char*>arr
@@ -1660,6 +1661,7 @@ cdef class Task:
         for i in range(_n):
             data[i] = val[i]
         self._ptr[0].outputTensor = <uint64_t**>data
+        self._ptr[0].numOutputTensors = _n
         self._refs["output_tensor"] = arr
 
     @property
@@ -1683,8 +1685,8 @@ cdef class Task:
         if self._readonly:
             raise ValueError("This Task instance is read-only")
         cdef Py_ssize_t _n = len(val)
-        self._ptr[0].numInputTensors = _n
         if _n == 0:
+            self._ptr[0].numInputTensors = 0
             return
         cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
         cdef intptr_t* data = <intptr_t*><char*>arr
@@ -1692,6 +1694,7 @@ cdef class Task:
         for i in range(_n):
             data[i] = val[i]
         self._ptr[0].inputTensor = <uint64_t**>data
+        self._ptr[0].numInputTensors = _n
         self._refs["input_tensor"] = arr
 
     @property
