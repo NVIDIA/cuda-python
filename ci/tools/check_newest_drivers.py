@@ -20,6 +20,7 @@ stale (without ``--write``) or a pinned hash does not match, 2 on errors.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -204,11 +205,19 @@ def newer_pins(pins: list[Pin], fetch=fetch_newest_offer) -> dict[Pin, Offer]:
     return stale
 
 
+# Pins of several GPUs share an installer; download each one once.
+@functools.cache
 def sha256_of_url(url: str) -> str:
     digest = hashlib.sha256()
+    size = 0
     with open_https(url, timeout=600) as response:
+        # Chunked reads end quietly on a dropped connection, so check the length.
+        expected = response.headers.get("Content-Length")
         while chunk := response.read(1 << 20):
             digest.update(chunk)
+            size += len(chunk)
+    if expected is not None and size != int(expected):
+        raise OSError(f"incomplete download of {url}: {size} of {expected} bytes")
     return digest.hexdigest()
 
 
@@ -261,7 +270,6 @@ def main() -> int:
     try:
         pins = auto_update_pins(yaml.safe_load(text))
         stale = newer_pins(pins)
-        hashes: dict[str, str] = {}
         updates = {}
         for pin in pins:
             label = f"{pin.platform}/{pin.arch} {pin.gpu}"
@@ -272,10 +280,8 @@ def main() -> int:
                 print(f"STALE   {label}: pinned {pin.version}, NVIDIA offers {offer.version}")
                 if args.write:
                     new = replace(pin, version=offer.version, source=offer.source, sha256="")
-                    if new.url not in hashes:
-                        hashes[new.url] = sha256_of_url(new.url)
-                    updates[pin] = replace(new, sha256=hashes[new.url])
-                    print(f"        {new.url}\n        SHA256 '{hashes[new.url]}'")
+                    updates[pin] = replace(new, sha256=sha256_of_url(new.url))
+                    print(f"        {new.url}\n        SHA256 '{updates[pin].sha256}'")
                 else:
                     status = 1
             if args.verify:

@@ -24,7 +24,8 @@ concurrency:
 jobs:
   update:
     name: Update AUTO_UPDATE driver pins
-    if: github.repository == 'NVIDIA/cuda-python'
+    # Only main's pins are updated; for another branch, run the checker locally.
+    if: github.repository == 'NVIDIA/cuda-python' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # --write downloads each new installer (up to ~1 GB) to hash it.
     timeout-minutes: 60
@@ -59,8 +60,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open or refresh the pull request
-        # Only main's pins are updated; a dispatch on another ref just reports.
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -74,10 +73,6 @@ jobs:
           git commit -m 'ci: update AUTO_UPDATE GPU driver pins' -- ci/test-matrix.yml
           gh auth setup-git
           git push --force origin "$BRANCH"
-          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            echo "Refreshed the open pull request for $BRANCH."
-            exit 0
-          fi
           {
             echo 'NVIDIA has published newer drivers for the GPUs of the `AUTO_UPDATE: true` rows in `ci/test-matrix.yml`.'
             echo
@@ -88,5 +83,12 @@ jobs:
             echo 'The workflow computed these hashes from us.download.nvidia.com. Reviewers: recompute them with'
             echo '`python -m ci.tools.check_newest_drivers --verify` before merging, and check that CI passes on the new drivers.'
           } > "$RUNNER_TEMP/body.md"
-          gh pr create --base main --head "$BRANCH" --label 'CI/CD' \
-            --title 'ci: update AUTO_UPDATE GPU driver pins' --body-file "$RUNNER_TEMP/body.md"
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')
+          if [ -n "$number" ]; then
+            # The force-push replaced the pins, so replace the description too.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" -F "body=@$RUNNER_TEMP/body.md" --silent
+            echo "Refreshed pull request #$number."
+          else
+            gh pr create --base main --head "$BRANCH" --label 'CI/CD' \
+              --title 'ci: update AUTO_UPDATE GPU driver pins' --body-file "$RUNNER_TEMP/body.md"
+          fi
