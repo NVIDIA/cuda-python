@@ -32,6 +32,8 @@ class Platform:
     conda_root_parts: tuple[str, ...]
     #: Whether conda keeps CUDA Toolkit headers under ``targets/<arch>/include``.
     conda_ctk_headers_in_targets: bool
+    #: How a not-found message names a dynamic library; takes ``name`` and ``filenames``.
+    lib_searched_for_format: str
     #: Directories under a CUDA Toolkit root that hold binary utilities, in search order.
     ctk_bin_subdirs: tuple[tuple[str, ...], ...]
     #: A utility name that ends in one of these is used as given.
@@ -59,6 +61,7 @@ LINUX = Platform(
     display_name="Linux",
     conda_root_parts=(),
     conda_ctk_headers_in_targets=True,
+    lib_searched_for_format="{filenames}",
     ctk_bin_subdirs=(("bin",),),
     executable_suffixes=(),
     default_executable_suffix="",
@@ -70,6 +73,7 @@ WINDOWS_X64 = Platform(
     display_name="Windows",
     conda_root_parts=("Library",),
     conda_ctk_headers_in_targets=False,
+    lib_searched_for_format="known {name} DLL",
     ctk_bin_subdirs=(("bin", "x64"), ("bin", "x86_64"), ("bin",)),
     executable_suffixes=(".exe", ".bat", ".cmd"),
     default_executable_suffix=".exe",

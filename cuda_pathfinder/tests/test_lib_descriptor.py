@@ -65,32 +65,32 @@ def test_descriptor_is_frozen():
 def test_linux_sonames_are_authored_in_runtime_preference_order():
     desc = LIB_DESCRIPTORS["cudart"]
 
-    assert desc.linux_sonames == ("libcudart.so.13", "libcudart.so.12")
+    assert desc.linux.sonames == ("libcudart.so.13", "libcudart.so.12")
 
 
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
 def test_linux_sonames_preserve_explicit_unversioned_name():
     desc = LIB_DESCRIPTORS["nvcudla"]
 
-    assert desc.linux_sonames == ("libnvcudla.so",)
+    assert desc.linux.sonames == ("libnvcudla.so",)
 
 
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
 def test_linux_sonames_prefer_versioned_name_over_declared_unversioned_name():
     desc = LIB_DESCRIPTORS["nvvm"]
 
-    assert desc.linux_sonames == ("libnvvm.so.4", "libnvvm.so")
+    assert desc.linux.sonames == ("libnvvm.so.4", "libnvvm.so")
 
 
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
 def test_windows_dlls_are_authored_in_runtime_preference_order():
     desc = LIB_DESCRIPTORS["nvvm"]
 
-    assert desc.windows_dlls == ("nvvm70.dll", "nvvm64_40_0.dll", "nvvm64.dll")
+    assert desc.windows.dlls == ("nvvm70.dll", "nvvm64_40_0.dll", "nvvm64.dll")
 
 
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
 def test_cufft_mp_sonames_preserve_abi_preference():
     desc = LIB_DESCRIPTORS["cufftMp"]
 
-    assert desc.linux_sonames == ("libcufftMp.so.12", "libcufftMp.so.11")
+    assert desc.linux.sonames == ("libcufftMp.so.12", "libcufftMp.so.11")
