@@ -252,18 +252,18 @@ class TestIpcImportedBufferDeviceAccess:
         device = ipc_device
         mr = ipc_memory_resource
         stream = device.default_stream
-        with ExitStack() as stack:
+        with ExitStack() as stack, ipc_send_scope() as send_ipc, ExitStack() as children:
+            drain_on_exit(stack, stream)
             buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             stream.sync()
 
-            queue = mp.Queue()
-            stack.callback(queue.join_thread)
-            stack.callback(queue.close)
-            process = mp.Process(target=imported_buffer_access_child, args=(device, mr, queue))
+            recv, send = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
+            process = mp.Process(target=imported_buffer_access_child, args=(device, mr, recv))
+            children.callback(process.close)
+            children.callback(kill_subprocesses, process)
             process.start()
-            # The child must be gone before the buffer closes; it may still write to the allocation.
-            stack.callback(kill_subprocesses, process)
-            queue.put(buffer)
+            recv.close()
+            send_ipc(send, buffer)
             process.join(timeout=CHILD_TIMEOUT_SEC)
             survivors = kill_subprocesses(process)
             assert not survivors, "child did not exit within timeout"
@@ -271,7 +271,6 @@ class TestIpcImportedBufferDeviceAccess:
 
             pgen = PatternGen(device, NBYTES, stream=stream)
             pgen.verify_buffer(buffer, value=FILL_VALUE)
-        stream.sync()
 
 
 def _expected_pinned_pool_access():

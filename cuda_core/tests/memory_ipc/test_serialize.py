@@ -47,26 +47,28 @@ class TestObjectSerializationDirect:
         mr = ipc_memory_resource
         stream = device.default_stream
 
-        with contextlib.ExitStack() as stack:
+        with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc:
+            drain_on_exit(stack, stream)
             buffer1 = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             buffer2 = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             stream.sync()
 
-            # The child is gone, killed if need be, before the buffers close.
+            # Stop the child before releasing exported handles and buffers.
             with child_with_process(serialization_direct_child) as (conn, process):
                 # Send a memory resource: a pool by its allocation handle over the raw
                 # fd channel, a VirtualMemoryResource as the object itself (it holds no
                 # driver object; a VMM descriptor carries its fds per allocation).
-                conn.send(type(mr) if is_pool_resource(mr) else None)
+                send_ipc(conn, type(mr) if is_pool_resource(mr) else None)
                 if is_pool_resource(mr):
                     alloc_handle = mr.allocation_handle
                     mp.reduction.send_handle(conn, alloc_handle.handle, process.pid)
                 else:
-                    conn.send(mr)
+                    send_ipc(conn, mr)
 
                 # Send the buffers.
-                conn.send(buffer1)  # directly
-                conn.send(buffer2.ipc_descriptor)  # by descriptor
+                send_ipc(conn, buffer1)  # directly
+                descriptor2 = close_ipc_descriptor_on_exit(stack, buffer2.ipc_descriptor)
+                send_ipc(conn, descriptor2)  # by descriptor
 
                 # Wait for the child to modify the buffers.
                 assert receive_with_timeout(conn) == "filled"
@@ -75,7 +77,6 @@ class TestObjectSerializationDirect:
             pgen = PatternGen(device, NBYTES, stream=stream)
             pgen.verify_buffer(buffer1, seed=True)
             pgen.verify_buffer(buffer2, seed=True)
-        stream.sync()
 
 
 class TestObjectSerializationWithMR:

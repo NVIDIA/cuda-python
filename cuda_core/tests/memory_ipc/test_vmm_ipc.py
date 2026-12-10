@@ -204,21 +204,20 @@ def test_ipc_send_failure_releases_fds(vmm_ipc_device, failure):
         stream.sync()
         before = settled_open_fds()
 
-        retained_error = None
+        # Keep the exception and its traceback alive through the FD count below.
+        _retained_error = None
         with ExitStack() as exports, ipc_send_scope() as send_ipc, ExitStack() as connections:
             recv, send = (connections.enter_context(conn) for conn in mp.Pipe(duplex=False))
             payload = close_ipc_descriptor_on_exit(exports, buffer.ipc_descriptor) if use_descriptor else buffer
             if failure == "closed":
                 recv.close()
-                with pytest.raises(BrokenPipeError) as retained_error:
+                with pytest.raises(BrokenPipeError) as _retained_error:
                     send_ipc(send, payload)
             elif failure == "serialization":
-                with pytest.raises(ValueError, match="injected serialization failure") as retained_error:
+                with pytest.raises(ValueError, match="injected serialization failure") as _retained_error:
                     send_ipc(send, (payload, _UnpicklableAfterBuffer()))
             else:
                 send_ipc(send, payload)
-        if retained_error is not None:
-            assert retained_error.value.__traceback__ is not None
         if use_descriptor:
             assert all(handle.is_closed for handle in payload.handles)
         assert open_fds() == before

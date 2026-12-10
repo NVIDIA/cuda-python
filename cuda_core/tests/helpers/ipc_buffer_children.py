@@ -177,12 +177,12 @@ def shared_handle_buffer_child(device, token, seed, connection):
         pgen.fill_buffer(buffer, seed=seed)
 
 
-def imported_buffer_access_child(device, mr, queue):
+def imported_buffer_access_child(device, mr, connection):
     device.set_current()
     stream = device.default_stream
     with ExitStack() as stack:
         drain_on_exit(stack, stream)
-        buffer = stack.enter_context(queue.get(timeout=CHILD_TIMEOUT_SEC))
+        buffer = stack.enter_context(receive_with_timeout(connection))
         prefix_view(buffer, NBYTES).fill(FILL_VALUE, stream=stream)
 
 

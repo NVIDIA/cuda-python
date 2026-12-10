@@ -28,12 +28,14 @@ class TestIpcSendBuffers:
         # Set up several IPC-enabled memory resources.
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
-        buffers = []
         stream = device.default_stream
 
-        try:
+        with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
+            drain_on_exit(stack, stream)
             # Allocate and fill memory.
-            buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
+            buffers = [
+                stack.enter_context(mr.allocate(NBYTES, stream=stream)) for mr, _ in zip(cycle(mrs), range(NTASKS))
+            ]
             pgen = PatternGen(device, NBYTES, stream=stream)
             for buffer in buffers:
                 pgen.fill_buffer(buffer, seed=False)
@@ -41,6 +43,8 @@ class TestIpcSendBuffers:
 
             # Start the child process.
             process = mp.Process(target=send_buffers_child, args=(device, buffers))
+            children.callback(process.close)
+            children.callback(kill_subprocesses, process)
             process.start()
 
             # Wait for the child process, then kill any survivor so subsequent
@@ -54,11 +58,6 @@ class TestIpcSendBuffers:
             pgen = PatternGen(device, NBYTES, stream=stream)
             for buffer in buffers:
                 pgen.verify_buffer(buffer, seed=True)
-                buffer.close()
-        finally:
-            for buffer in buffers:
-                buffer.close()
-            stream.sync()
 
 
 class TestIpcReexport:
