@@ -38,7 +38,7 @@ def test_parse_log_attributes_results_to_the_suite_that_ran_them():
         """
     )
     results = parse_log(log)
-    assert results.non_skipped == {"cuda_bindings_12/tests/test_a.py::test_x"}
+    assert results.non_skipped | results.passed == {"cuda_bindings_12/tests/test_a.py::test_x"}
     assert results.skipped == {"cuda_bindings_13/tests/test_a.py::test_x"}
     assert results.pytest_sessions == 4
 
@@ -51,7 +51,7 @@ def test_parse_log_reads_interleaved_free_threaded_output():
         "PARALLEL SKIPPEDtests\\test_a.py::test_z SKIPPED\n"
     )
     results = parse_log(log)
-    assert results.non_skipped == {"cuda_core/tests/test_a.py::test_y"}
+    assert results.non_skipped | results.passed == {"cuda_core/tests/test_a.py::test_y"}
     assert results.skipped == {"cuda_core/tests/test_a.py::test_z"}
 
 
@@ -67,25 +67,11 @@ def test_parse_log_merges_pytest_repeat_copies_of_a_test():
         """
     )
     results = parse_log(log)
-    assert results.non_skipped == {
+    assert results.non_skipped | results.passed == {
         "cuda_pathfinder/tests/test_a.py::test_x",
         "cuda_pathfinder/tests/test_a.py::test_load[nvrtc]",
     }
     assert results.skipped == {"cuda_pathfinder/tests/test_a.py::test_load[nvcudla]"}
-
-
-@pytest.mark.agent_authored(model="claude-opus-5-5")
-def test_parse_log_does_not_count_a_parent_pass_when_all_subtests_skipped():
-    log = textwrap.dedent(
-        """\
-        rootdir: /w/cuda_core
-        tests/test_a.py::test_sub SUBSKIPPED(device_index=0) [ 50%]
-        tests/test_a.py::test_sub PASSED
-        tests/test_a.py::test_plain PASSED
-        """
-    )
-    results = parse_log(log)
-    assert results.non_skipped == {"cuda_core/tests/test_a.py::test_plain"}
 
 
 MODULE = textwrap.dedent(
@@ -118,13 +104,15 @@ MODULE = textwrap.dedent(
 PATH = "cuda_core/tests/test_mod.py"
 
 
-def config(skipped, non_skipped):
+def config(skipped, non_skipped, passed=(), subtests=()):
     return ConfigResult(
         workflow_file="ci.yml",
         name="Test linux-64",
         jobs=1,
         skipped=set(skipped),
         non_skipped=set(non_skipped),
+        passed=set(passed),
+        subtests=set(subtests),
         has_logs=True,
     )
 
@@ -253,3 +241,38 @@ def test_issue_is_opened_commented_only_on_change_and_closed_when_empty(open_iss
         open_body = plan_issue_update(None, previous, "https://example.invalid/run/1")[0].body
     actions = plan_issue_update(open_body, current, "https://example.invalid/run/2")
     assert [action.kind for action in actions] == expected
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_a_parent_pass_is_not_a_run_when_the_test_reports_subtests_in_any_job():
+    # Pytest reports a passing parent even when every subtest skipped, and
+    # pytest-run-parallel prints "PARALLEL PASSED" without the subtest lines.
+    serial = parse_log(
+        textwrap.dedent(
+            """\
+            rootdir: /w/cuda_core
+            tests/test_a.py::test_sub SUBSKIPPED(device_index=0) [ 50%]
+            tests/test_a.py::test_sub PASSED [ 50%]
+            tests/test_a.py::test_plain SKIPPED [100%]
+            """
+        )
+    )
+    parallel = parse_log(
+        textwrap.dedent(
+            """\
+            rootdir: /w/cuda_core
+            tests/test_a.py::test_sub PARALLEL PASSED [ 50%]
+            tests/test_a.py::test_plain PARALLEL PASSED [100%]
+            """
+        )
+    )
+    report = Report()
+    evaluate(
+        report,
+        [
+            config(CANARY_TESTS, ()),
+            *(config(log.skipped, log.non_skipped, log.passed, log.subtests) for log in (serial, parallel)),
+        ],
+        [],
+    )
+    assert report.comparison.new_gaps == ["cuda_core/tests/test_a.py::test_sub"]

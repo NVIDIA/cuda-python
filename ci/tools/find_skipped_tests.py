@@ -159,7 +159,15 @@ class LogResults:
     """Pytest results parsed from one job log, keyed by suite-qualified node id."""
 
     skipped: set[str]
+    # Tests that ran, apart from a passing parent of subtests (see ``passed``).
     non_skipped: set[str]
+    # Tests reported PASSED. Pytest reports a passing parent even when every
+    # subtest skipped, so a pass is evidence of a run only for a test that
+    # reports no subtest outcomes, in this log or any other: pytest-run-parallel
+    # prints "PARALLEL PASSED" without the subtest lines.
+    passed: set[str]
+    # Tests that reported subtest outcomes.
+    subtests: set[str]
     # Number of pytest sessions started in the log, for any project.
     pytest_sessions: int
 
@@ -173,7 +181,10 @@ class ConfigResult:
     jobs: int
     # Tests skipped in some job of the configuration and run in none.
     skipped: set[str]
+    # As in LogResults, over the jobs of the configuration.
     non_skipped: set[str]
+    passed: set[str]
+    subtests: set[str]
     has_logs: bool
     # Jobs whose log shows no pytest session at all, e.g. a job that failed
     # while installing. Tests that only run in such a job look never-run.
@@ -182,7 +193,7 @@ class ConfigResult:
     @property
     def analyzed(self) -> bool:
         """False when the logs hold no cuda-python results, e.g. nightly-numba-cuda."""
-        return bool(self.skipped or self.non_skipped)
+        return bool(self.skipped or self.non_skipped or self.passed)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -440,7 +451,7 @@ def parse_log(text: str) -> LogResults:
     skipped: set[str] = set()
     non_skipped: set[str] = set()
     passed: set[str] = set()
-    subtest_seen: set[str] = set()
+    subtests: set[str] = set()
     sessions = 0
     suite = ""
     repeat_count = 1
@@ -476,14 +487,9 @@ def parse_log(text: str) -> LogResults:
                 case _:
                     non_skipped.add(test_id)
             if outcome.startswith("SUB"):
-                subtest_seen.add(test_id)
+                subtests.add(test_id)
 
-    # Pytest reports a passing parent after its subtests even when every
-    # subtest skipped. Only treat that parent pass as execution evidence when
-    # the test did not emit subtest outcomes of its own.
-    non_skipped.update(passed - subtest_seen)
-
-    return LogResults(skipped=skipped, non_skipped=non_skipped, pytest_sessions=sessions)
+    return LogResults(skipped, non_skipped, passed, subtests, pytest_sessions=sessions)
 
 
 def load_configs(repo: Repository, logs: LogFetcher, run: WorkflowRun) -> list[ConfigResult]:
@@ -505,6 +511,8 @@ def load_configs(repo: Repository, logs: LogFetcher, run: WorkflowRun) -> list[C
         print(f"  Analyzing {name} ({len(jobs)} job(s))...", file=sys.stderr)
         skipped: set[str] = set()
         non_skipped: set[str] = set()
+        passed: set[str] = set()
+        subtests: set[str] = set()
         jobs_without_pytest: list[str] = []
         has_logs = False
         for job_id, job_name in jobs:
@@ -515,6 +523,8 @@ def load_configs(repo: Repository, logs: LogFetcher, run: WorkflowRun) -> list[C
             results = parse_log(text)
             skipped |= results.skipped
             non_skipped |= results.non_skipped
+            passed |= results.passed
+            subtests |= results.subtests
             if results.pytest_sessions == 0:
                 jobs_without_pytest.append(job_name)
         configs.append(
@@ -523,8 +533,10 @@ def load_configs(repo: Repository, logs: LogFetcher, run: WorkflowRun) -> list[C
                 name=name,
                 jobs=len(jobs),
                 # A sharded test may appear in only some of the jobs.
-                skipped=skipped - non_skipped,
+                skipped=skipped - non_skipped - (passed - subtests),
                 non_skipped=non_skipped,
+                passed=passed,
+                subtests=subtests,
                 has_logs=has_logs,
                 jobs_without_pytest=jobs_without_pytest,
             )
@@ -654,7 +666,8 @@ def evaluate(report: Report, results: list[ConfigResult], markers: list[Marker])
     if not active:
         report.failures.append("No configuration reported any cuda-python pytest results.")
         return
-    ran = set().union(*(r.non_skipped for r in active))
+    subtests = set().union(*(r.subtests for r in active))
+    ran = set().union(*(r.non_skipped for r in active)) | (set().union(*(r.passed for r in active)) - subtests)
     never_run = set().union(*(r.skipped for r in active)) - ran
     report.failures += [
         f"The canary `{canary}` was not reported as skipped everywhere, "
