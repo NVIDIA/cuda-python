@@ -121,6 +121,9 @@ jobs:
             echo "::error::Could not resolve head SHA for CI run $RUN_ID"
             exit 1
           fi
+          # ci/tools/find_skipped_tests.py reads this line to find the CI run
+          # this nightly tested; keep its format, which older nightlies share.
+          echo "Found run ID: ${RUN_ID} (sha ${HEAD_SHA:0:12})"
 
           git fetch --depth=1 origin "$HEAD_SHA"
           snapshot=$(mktemp -d)

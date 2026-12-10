@@ -143,6 +143,7 @@ class TestIpcPoolKind(_IpcPoolFixtures):
             exported_buffer.ipc_descriptor,
         )
 
+    @pytest.mark.known_to_never_run_in_ci(reason="needs a host NUMA node other than 0 with memory and CPUs")
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     def test_imported_pinned_resource_reports_numa_id(self, ipc_device):
         skip_if_host_numa_pinned_memory_unsupported(ipc_device)
