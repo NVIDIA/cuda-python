@@ -12,7 +12,7 @@
 //
 // The fill runs Python, so it acquires the GIL. It must never run under a C++
 // lock, because the GIL is the outermost lock (see DESIGN.md). The slot stores
-// happen under fill_mutex with no Python call inside. The fill then publishes
+// happen under fill_mutex() with no Python call inside. The fill then publishes
 // the ready flag with release semantics, so a reader that sees the flag sees
 // the pointers. Two threads may both compute the table. They store identical
 // values, one after the other.
@@ -34,6 +34,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <new>
 
 namespace cuda_core::rt {
 
@@ -45,8 +46,20 @@ constexpr std::size_t kMaxEntries = 128;
 std::atomic<bool> table_ready[kTables];
 std::atomic<bool> table_failed[kTables];
 std::atomic<bool> unavailable_reported[kTables];
-std::mutex fill_mutex;
-char fill_error[kTables][kErrorMessageSize] = {};  // guarded by fill_mutex
+char fill_error[kTables][kErrorMessageSize] = {};  // guarded by fill_mutex()
+
+// Never destroyed: a deleter that makes its first driver call during static
+// destruction would otherwise lock a destroyed mutex. See "Process-wide state"
+// in REGISTRY_DESIGN.md. Built in static storage, not with new: the noexcept
+// callers cannot handle a failed allocation, and constructing a mutex cannot
+// throw.
+std::mutex &
+fill_mutex() noexcept
+{
+    alignas(std::mutex) static unsigned char storage[sizeof(std::mutex)];
+    static auto *mutex = new (storage) std::mutex;
+    return *mutex;
+}
 
 std::size_t
 index_of(FnTable table) noexcept
@@ -133,7 +146,7 @@ void
 record_failure(FnTable table, const char *message, bool latch = true) noexcept
 {
     {
-        std::scoped_lock lock(fill_mutex);
+        std::scoped_lock lock(fill_mutex());
         std::snprintf(fill_error[index_of(table)], sizeof(fill_error[0]), "%s", message);
     }
     if (latch) {
@@ -153,7 +166,7 @@ fn_table_ready(FnTable table) noexcept
 bool
 fn_table_error(FnTable table, char *buffer, std::size_t size) noexcept
 {
-    std::scoped_lock lock(fill_mutex);
+    std::scoped_lock lock(fill_mutex());
     const char *text = fill_error[index_of(table)];
     if (!text[0]) {
         return false;
@@ -294,7 +307,7 @@ ensure_fn_table(FnTable table) noexcept
     // NOLINTEND(readability-magic-numbers)
 
     {
-        std::scoped_lock lock(fill_mutex);
+        std::scoped_lock lock(fill_mutex());
         if (!table_ready[idx].load(std::memory_order_relaxed)) {
             for (std::size_t i = 0; i < count; ++i) {
                 *entries[i].slot = values[i];

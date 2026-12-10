@@ -2,8 +2,8 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 13.5.0. Do not modify it directly.
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e3106c40175b952dbf5c98471b3f46631f1e1a0758f35b196d3459ac867fee1a
 
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=609b0f80fb01a107f11d12f710ca97a2001ebbc8765b1affbff9101e3b784165
 -------
 runtime
 -------
@@ -5148,7 +5148,6 @@ Data types used by CUDA Runtime
 .. autoclass:: cuda.bindings.runtime.cudaGraphExecUpdateResultInfo
 .. autoclass:: cuda.bindings.runtime.cudaGraphDeviceNode_t
 .. autoclass:: cuda.bindings.runtime.cudaLaunchMemSyncDomainMap
-.. autoclass:: cuda.bindings.runtime.cudaLaunchAttributeValue
 .. autoclass:: cuda.bindings.runtime.cudaLaunchAttribute
 .. autoclass:: cuda.bindings.runtime.cudaAsyncCallbackHandle_t
 .. autoclass:: cuda.bindings.runtime.cudaAsyncNotificationInfo_t

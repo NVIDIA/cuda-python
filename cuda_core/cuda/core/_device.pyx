@@ -1183,7 +1183,10 @@ class Device:
 
         """
         self._check_context_initialized()
-        return self._context
+        # Hand out a wrapper of its own: closing it must not drop the reference
+        # this Device keeps for its current context (#3534).
+        cdef Context ctx = self._context
+        return Context._from_handle(Context, ctx._h_context, ctx._device_id)
 
     @property
     def memory_resource(self) -> MemoryResource:
@@ -1251,31 +1254,31 @@ class Device:
         return _device_from_uuid, (self.uuid,)
 
     def set_current(self, Context ctx: Context | None = None) -> Context | None:
-        """Set device to be used for GPU executions.
+        """Make a CUDA context current on the calling host thread.
 
-        Initializes CUDA and sets the calling thread to a valid CUDA
-        context. By default the primary context is used, but optional `ctx`
-        parameter can be used to explicitly supply a :obj:`~_context.Context` object.
+        If ``ctx`` is omitted or ``None``, this method makes the device's
+        primary context current, even if a different context on the same
+        device is already current. Otherwise, it makes the supplied context
+        current. In either case, it replaces the top of the calling thread's
+        context stack if the stack is not empty.
 
-        Providing a `ctx` causes the previous set context to be popped and returned.
-
-        If `ctx` was created on a different device than this receiver, the call
+        If ``ctx`` was created on a different device than this receiver, the call
         is delegated to that device's own :meth:`set_current`. This keeps the
         owning device's bookkeeping consistent and lets a context this method
-        handed out for a foreign device be pushed back through any ``Device``
+        handed out for a different device be restored through any ``Device``
         object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters
         ----------
         ctx : :obj:`~_context.Context`, optional
-            Optional context to push onto this device's current thread stack.
+            Context to make current instead of the primary context.
 
         Returns
         -------
         :obj:`~_context.Context`, optional
-            The previous context, or ``None`` if no context was current. When
-            returned, its ``device_id`` identifies the device that was
-            previously current.
+            If ``ctx`` is a :obj:`~_context.Context` and the calling thread
+            already had a current context, return that previous context.
+            Otherwise, return ``None``.
 
         Examples
         --------
@@ -1292,6 +1295,7 @@ class Device:
         cdef cydriver.CUcontext prev_ctx, curr_ctx
         cdef cydriver.CUdevice prev_dev
         cdef Context prev_owned = None
+        cdef Context own_ctx
 
         if ctx is not None:
             Context_check_open(ctx)
@@ -1303,7 +1307,14 @@ class Device:
                 return Device(ctx._device_id).set_current(ctx)
             if self._has_inited and self._context is not None:
                 prev_owned = self._context
-            curr_ctx = as_cu(ctx._h_context)
+            # Keep a reference of our own, not the caller's object. Closing the
+            # caller's Context, possibly on another thread, then drops only
+            # the caller's reference, and a green context stays alive until
+            # this thread switches away from it (#3534). Take it before the
+            # GIL is released, so a close() on another thread cannot empty
+            # the caller's handle between the switch and the copy.
+            own_ctx = Context._from_handle(Context, ctx._h_context, ctx._device_id)
+            curr_ctx = as_cu(own_ctx._h_context)
             prev_ctx = NULL
             with nogil:
                 HANDLE_RETURN(cydriver.cuCtxGetCurrent(&prev_ctx))
@@ -1316,7 +1327,7 @@ class Device:
                 # would.
                 HANDLE_RETURN(cydriver.cuCtxSetCurrent(curr_ctx))
             self._has_inited = True
-            self._context = ctx  # Store owning context reference
+            self._context = own_ctx
             if prev_ctx != NULL:
                 if prev_owned is not None and as_cu(prev_owned._h_context) == prev_ctx:
                     return prev_owned
@@ -1655,6 +1666,7 @@ def _device_from_uuid(device_uuid: str) -> Device:
         f"no CUDA device visible to this process has UUID {device_uuid}; the visible devices are: "
         f"{visible}. Make the device visible to this process, for example through CUDA_VISIBLE_DEVICES."
     )
+
 
 
 cdef inline int Device_ensure_cuda_initialized() except? -1:

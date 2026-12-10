@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=404e6696c1e11fe6b1854c8b341bfba192fb90689ae0a69b3110c86d7c51ac5f
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=44972636875f177a794a19d5f2568c91f371a78d80381a6a54399f47e15ddf1f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -17,35 +17,53 @@ from libc.stdint cimport intptr_t
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
-cdef intptr_t _cyb_get_buffer_pointer(buf, Py_ssize_t size, readonly=True) except?-1:
-    cdef intptr_t ptr
-    cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
-    if not readonly:
-        flags |= _cyb_cpython.PyBUF_WRITABLE
-    cdef int status = -1
-    cdef _cyb_cpython.Py_buffer view
-    if buf is None:
-        ptr = 0
-    elif isinstance(buf, int):
-        ptr = <intptr_t>buf
-    else:
+cdef class _cyb_BufferGuard:
+    cdef _cyb_cpython.Py_buffer _view
+    cdef bint _held
+    cdef void* ptr
+    cdef Py_ssize_t nbytes
+
+    def __cinit__(self, buf, size_t size, bint check_size, bint readonly, bint wrap_errors):
+        cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
+        self._held = False
+        self.ptr = NULL
+        self.nbytes = 0
+        if buf is None:
+            return
+        if isinstance(buf, int):
+            self.ptr = <void*><intptr_t>buf
+            return
+        if not readonly:
+            flags |= _cyb_cpython.PyBUF_WRITABLE
         try:
-            status = _cyb_cpython.PyObject_GetBuffer(buf, &view, flags)
-            if size != -1:
-                assert view.len == size
+            _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
+            self._held = True
+            if check_size and <size_t>self._view.len != size:
+                raise ValueError("buffer size does not match the expected size")
         except Exception as e:
-            adj = "writable " if not readonly else ""
+            adj = ""
+            if not readonly:
+                adj = "writable "
+            if wrap_errors:
+                size_msg = ""
+                if check_size:
+                    size_msg = f", of size {size}"
+                raise ValueError(
+                    "buf must be None, a Python int representing the pointer "
+                    f"address to a valid buffer, or a contiguous {adj}"
+                    f"buffer (a ctypes object, NumPy array, bytes, ...){size_msg}"
+                ) from e
+            if not isinstance(e, BufferError):
+                raise
             raise ValueError(
-                "buf must be None, a Python int representing the pointer "
-                f"address to a valid buffer, or a contiguous {adj}"
-                f"buffer (a ctypes object, NumPy array, bytes, ...), of size {size}"
+                f"buf must be a contiguous {adj}buffer (a ctypes object, NumPy array, bytes, ...)"
             ) from e
-        else:
-            ptr = <intptr_t>view.buf
-        finally:
-            if status == 0:
-                _cyb_cpython.PyBuffer_Release(&view)
-    return ptr
+        self.ptr = self._view.buf
+        self.nbytes = self._view.len
+
+    def __dealloc__(self):
+        if self._held:
+            _cyb_cpython.PyBuffer_Release(&self._view)
 
 
 # <<<< END OF PREAMBLE CONTENT >>>>
@@ -61,7 +79,7 @@ from ._internal.utils cimport (get_nested_resource_ptr,
 ###############################################################################
 
 class Result(_cyb_FastEnum):
-    """
+    r"""
     NVVM API call result code.
 
     See `nvvmResult`.
@@ -108,7 +126,7 @@ cdef int check_status(int status) except 1 nogil:
 ###############################################################################
 
 cpdef destroy_program(intptr_t prog):
-    """Destroy a program.
+    r"""Destroy a program.
 
     Args:
         prog (intptr_t): nvvm prog.
@@ -122,7 +140,7 @@ cpdef destroy_program(intptr_t prog):
 
 
 cpdef str get_error_string(int result):
-    """Get the message string for the given ``nvvmResult`` code.
+    r"""Get the message string for the given ``nvvmResult`` code.
 
 
     Args:
@@ -139,7 +157,7 @@ cpdef str get_error_string(int result):
 
 
 cpdef tuple version():
-    """Get the NVVM version.
+    r"""Get the NVVM version.
 
 
     Returns:
@@ -158,7 +176,7 @@ cpdef tuple version():
 
 
 cpdef tuple ir_version():
-    """Get the NVVM IR version.
+    r"""Get the NVVM IR version.
 
 
     Returns:
@@ -181,7 +199,7 @@ cpdef tuple ir_version():
 
 
 cpdef intptr_t create_program() except? 0:
-    """Create a program, and set the value of its handle to ``*prog``.
+    r"""Create a program, and set the value of its handle to ``*prog``.
 
 
     Returns:
@@ -197,7 +215,7 @@ cpdef intptr_t create_program() except? 0:
 
 
 cpdef add_module_to_program(intptr_t prog, buffer, size_t size, name):
-    """Add a module level NVVM IR to a program.
+    r"""Add a module level NVVM IR to a program.
 
     The ``buffer`` should contain an NVVM IR module. The module should have NVVM IR
     either in the LLVM 7.0.1 bitcode representation or in the LLVM 7.0.1 text
@@ -214,7 +232,8 @@ cpdef add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
     .. seealso:: `nvvmAddModuleToProgram`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, size, readonly=True)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, size, True, True, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     if not isinstance(name, str):
         raise TypeError("name must be a Python str")
     cdef bytes _temp_name_ = (<str>name).encode()
@@ -225,7 +244,7 @@ cpdef add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
 
 cpdef lazy_add_module_to_program(intptr_t prog, buffer, size_t size, name):
-    """Add a module level NVVM IR to a program.
+    r"""Add a module level NVVM IR to a program.
 
     The ``buffer`` should contain an NVVM IR module. The module should have NVVM IR
     in the LLVM 7.0.1 bitcode representation.
@@ -246,7 +265,8 @@ cpdef lazy_add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
     .. seealso:: `nvvmLazyAddModuleToProgram`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, size, readonly=True)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, size, True, True, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     if not isinstance(name, str):
         raise TypeError("name must be a Python str")
     cdef bytes _temp_name_ = (<str>name).encode()
@@ -257,7 +277,7 @@ cpdef lazy_add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
 
 cpdef compile_program(intptr_t prog, int num_options, options):
-    """Compile the NVVM program.
+    r"""Compile the NVVM program.
 
     The NVVM IR modules in the program will be linked at the IR level. The linked
     IR program is compiled to PTX.
@@ -347,7 +367,7 @@ cpdef compile_program(intptr_t prog, int num_options, options):
 
 
 cpdef verify_program(intptr_t prog, int num_options, options):
-    """Verify the NVVM program.
+    r"""Verify the NVVM program.
 
     The valid compiler options are:.
     Same as for :func:`compile_program`.
@@ -372,7 +392,7 @@ cpdef verify_program(intptr_t prog, int num_options, options):
 
 
 cpdef size_t get_compiled_result_size(intptr_t prog) except? 0:
-    """Get the size of the compiled result.
+    r"""Get the size of the compiled result.
 
 
     Args:
@@ -391,7 +411,7 @@ cpdef size_t get_compiled_result_size(intptr_t prog) except? 0:
 
 
 cpdef get_compiled_result(intptr_t prog, buffer):
-    """Get the compiled result.
+    r"""Get the compiled result.
 
     The result is stored in the memory pointed to by ``buffer``.
 
@@ -401,14 +421,15 @@ cpdef get_compiled_result(intptr_t prog, buffer):
 
     .. seealso:: `nvvmGetCompiledResult`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, -1, readonly=False)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, 0, False, False, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     with nogil:
         __status__ = nvvmGetCompiledResult(<Program>prog, <char*>_buffer_)
     check_status(__status__)
 
 
 cpdef size_t get_program_log_size(intptr_t prog) except? 0:
-    """Get the Size of Compiler/Verifier Message.
+    r"""Get the Size of Compiler/Verifier Message.
 
     The size of the message string (including the trailing NULL) is stored into
     ``buffer_size_ret`` when the return value is NVVM_SUCCESS.
@@ -430,7 +451,7 @@ cpdef size_t get_program_log_size(intptr_t prog) except? 0:
 
 
 cpdef get_program_log(intptr_t prog, buffer):
-    """Get the Compiler/Verifier Message.
+    r"""Get the Compiler/Verifier Message.
 
     The NULL terminated message string is stored in the memory pointed to by
     ``buffer`` when the return value is NVVM_SUCCESS.
@@ -441,14 +462,15 @@ cpdef get_program_log(intptr_t prog, buffer):
 
     .. seealso:: `nvvmGetProgramLog`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, -1, readonly=False)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, 0, False, False, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     with nogil:
         __status__ = nvvmGetProgramLog(<Program>prog, <char*>_buffer_)
     check_status(__status__)
 
 
 cpdef int llvm_version(arch) except? 0:
-    """Get the LLVM IR version guaranteed to be supported by NVVM.
+    r"""Get the LLVM IR version guaranteed to be supported by NVVM.
 
     The valid arch strings are the ones supported by :func:`compile_program`.
 

@@ -203,3 +203,39 @@ def test_cuda_core_uses_the_complete_binary_wheel_matrix(tmp_path):
     )
 
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("wheel_version", ["1.2.1.dev3+gabcdef", "1.2.1.dev4+g123456"])
+@pytest.mark.agent_authored(model="gpt-6")
+def test_commit_rehearsal_requires_the_exact_scm_wheel_version(tmp_path, release_source, monkeypatch, wheel_version):
+    from ci.tools import release_commit, validate_release_wheels
+
+    expected_version = "1.2.1.dev3+gabcdef"
+    monkeypatch.setattr(release_commit, "commit_version", lambda *_args: expected_version)
+    (tmp_path / f"cuda_pathfinder-{wheel_version}-py3-none-any.whl").touch()
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "validate_release_wheels",
+            "",
+            "cuda-pathfinder",
+            str(tmp_path),
+            "--release-source-root",
+            str(release_source),
+            "--bindings-package",
+            resolved_package(),
+            "--commit-ref",
+            "a" * 40,
+        ],
+    )
+
+    assert validate_release_wheels.main() == (0 if wheel_version == expected_version else 1)
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_tagged_rehearsal_keeps_rejecting_development_versions(tmp_path, release_source):
+    (tmp_path / "cuda_pathfinder-1.2.1.dev3-py3-none-any.whl").touch()
+    result = run_validator(tmp_path, release_source, git_tag="cuda-pathfinder-v1.2.1.dev3", component="cuda-pathfinder")
+    assert result.returncode == 1
+    assert "contains dev/local markers" in result.stderr

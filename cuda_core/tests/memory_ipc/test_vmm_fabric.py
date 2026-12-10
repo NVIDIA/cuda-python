@@ -3,24 +3,21 @@
 
 """Single-node VMM sharing with plain fabric handles (issue #2980)."""
 
-import ctypes
 import gc
 import multiprocessing as mp
-import os
 import pickle
 from contextlib import ExitStack, closing
 
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses, warmup_multiprocessing
+from helpers.buffers import fill_device_bytes, read_device_bytes
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses, open_fds, warmup_multiprocessing
+from helpers.ipc_vmm_children import check_import_error, child_exchange, child_stale_queue, exchange
 
-from cuda.bindings import driver
 from cuda.core import Buffer, Device, VirtualMemoryResource, VirtualMemoryResourceOptions
-from cuda.core._device import _device_from_uuid
 from cuda.core._memory._ipc import VirtualMemoryFabricBufferDescriptor
-from cuda.core._utils.cuda_utils import CUDAError, handle_return
+from cuda.core._utils.cuda_utils import CUDAError
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 pytestmark = pytest.mark.parallel_threads_limit(4)
 
 
@@ -29,54 +26,10 @@ def _resource(device, **options):
     return VirtualMemoryResource(device, VirtualMemoryResourceOptions(**options))
 
 
-def _fill(buf, value):
-    handle_return(driver.cuMemsetD8(int(buf.handle), value, buf.size))
-    handle_return(driver.cuCtxSynchronize())
-
-
-def _read(buf):
-    host = (ctypes.c_ubyte * 16)()
-    handle_return(driver.cuMemcpyDtoH(ctypes.addressof(host), int(buf.handle), 16))
-    return bytes(host)
-
-
-def _check_import_error(exc):
-    # The driver's status for a bad handle varies with the IMEX setup; the note is cuda.core's and does not.
-    notes = " ".join(exc.__notes__)
-    for detail in ("stale", "exporting buffer was closed", "forged", "different IMEX channel"):
-        assert detail in notes
-
-
-def _exchange(owner_uuid, payload):
-    device = _device_from_uuid(owner_uuid)
-    device.set_current()
-    buf = (
-        Buffer.from_ipc_descriptor(_resource(device), payload, stream=device.default_stream)
-        if isinstance(payload, VirtualMemoryFabricBufferDescriptor)
-        else payload
-    )
-    with buf:
-        seen = _read(buf)
-        _fill(buf, 0x62)
-    return seen
-
-
-def _child_exchange(owner_uuid, mode, incoming, outgoing):
-    if mode == "queue":
-        payload = incoming.get(timeout=CHILD_TIMEOUT_SEC)
-    elif mode == "pipe":
-        assert incoming.poll(CHILD_TIMEOUT_SEC), "no payload from parent"
-        payload = incoming.recv()
-    else:
-        payload = incoming
-    outgoing.send(_exchange(owner_uuid, payload))
-    outgoing.close()
-
-
 def _round_trip(mode, owner_uuid, payload):
     if mode == "pool":
         with mp.Pool(1) as pool:
-            return pool.apply_async(_exchange, (owner_uuid, payload)).get(timeout=CHILD_TIMEOUT_SEC)
+            return pool.apply_async(exchange, (owner_uuid, payload)).get(timeout=CHILD_TIMEOUT_SEC)
     with ExitStack() as stack:
         receive, send = mp.Pipe(duplex=False)
         stack.enter_context(receive)
@@ -93,7 +46,7 @@ def _round_trip(mode, owner_uuid, payload):
         else:
             child_input = payload
         process = stack.enter_context(
-            closing(mp.Process(target=_child_exchange, args=(owner_uuid, mode, child_input, send)))
+            closing(mp.Process(target=child_exchange, args=(owner_uuid, mode, child_input, send)))
         )
         try:
             process.start()
@@ -113,7 +66,6 @@ def _round_trip(mode, owner_uuid, payload):
         return result
 
 
-# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_export_shape(vmm_fabric_device):
     device = vmm_fabric_device
@@ -174,7 +126,6 @@ def test_descriptor_pickle_and_validation():
             descriptor.from_handles(handles, sizes, size=size)
 
 
-# This test is not currently run in any CI job
 @pytest.mark.parametrize("mode", ["queue", "pipe", "argument", "pool"])
 @pytest.mark.parametrize("send_buffer", [False, True], ids=["descriptor", "buffer"])
 @pytest.mark.thread_unsafe(reason="counts process-global file descriptors")
@@ -183,15 +134,15 @@ def test_cross_process(vmm_fabric_device, mode, send_buffer):
     warmup_multiprocessing()
     device = vmm_fabric_device
     with _resource(device).allocate(1) as buf:
-        _fill(buf, 0x51)
+        fill_device_bytes(buf, 0x51)
         gc.collect()
-        before = len(os.listdir("/proc/self/fd"))
+        before = open_fds()
         payload = buf if send_buffer else buf.ipc_descriptor
-        assert len(os.listdir("/proc/self/fd")) == before
+        assert open_fds() == before
         assert _round_trip(mode, device.uuid, payload) == b"\x51" * 16
-        assert _read(buf) == b"\x62" * 16
+        assert read_device_bytes(buf, size=16) == b"\x62" * 16
         gc.collect()
-        assert len(os.listdir("/proc/self/fd")) == before
+        assert open_fds() == before
 
 
 # This test is not currently run in any CI job
@@ -202,7 +153,7 @@ def test_second_gpu_and_wrong_owner(vmm_fabric_device_x2):
         pytest.skip("Second device cannot access the owner's memory")
     mr = _resource(owner, peers=[peer.device_id])
     with mr.allocate(1) as buf:
-        _fill(buf, 0x53)
+        fill_device_bytes(buf, 0x53)
         desc = buf.ipc_descriptor
         with pytest.raises(ValueError) as info:
             Buffer.from_ipc_descriptor(_resource(peer), desc, stream=peer.default_stream)
@@ -217,13 +168,13 @@ def test_second_gpu_and_wrong_owner(vmm_fabric_device_x2):
             # set_current replaces the top of the context stack, so switch back the same way.
             peer.set_current()
             try:
-                assert _read(alias) == b"\x53" * 16
-                _fill(alias, 0x54)
+                assert read_device_bytes(alias, size=16) == b"\x53" * 16
+                fill_device_bytes(alias, 0x54)
             finally:
                 owner.set_current()
-            assert _read(buf) == b"\x54" * 16
+            assert read_device_bytes(buf, size=16) == b"\x54" * 16
             buf.close()
-            assert _read(alias) == b"\x54" * 16  # the imported allocation owns a reference
+            assert read_device_bytes(alias, size=16) == b"\x54" * 16  # the imported allocation owns a reference
 
 
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
@@ -239,7 +190,6 @@ def test_handle_type_mismatch(vmm_ipc_device):
 
 
 # Fixed patterns: a random first byte of 0x01 would read as the driver's own handle type and take another error path.
-# This test is not currently run in any CI job
 @pytest.mark.parametrize("handle", [bytes(64), b"\xff" * 64], ids=["zero", "ones"])
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_garbage(vmm_fabric_device, handle):
@@ -249,10 +199,9 @@ def test_garbage(vmm_fabric_device, handle):
         desc = VirtualMemoryFabricBufferDescriptor.from_handles([handle], [buf.size])
         with pytest.raises(CUDAError) as info:
             Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
-        _check_import_error(info.value)
+        check_import_error(info.value)
 
 
-# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_stale_descriptor(vmm_fabric_device):
     device = vmm_fabric_device
@@ -261,10 +210,9 @@ def test_stale_descriptor(vmm_fabric_device):
         desc = buf.ipc_descriptor
     with pytest.raises(CUDAError) as info:
         Buffer.from_ipc_descriptor(mr, desc, stream=device.default_stream)
-    _check_import_error(info.value)
+    check_import_error(info.value)
 
 
-# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_reexport_imported_derivatives(vmm_fabric_device):
     device = vmm_fabric_device
@@ -282,35 +230,19 @@ def test_reexport_imported_derivatives(vmm_fabric_device):
                 pickle.dumps(imported)
 
 
-# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_buffer_pickle(vmm_fabric_device):
     device = vmm_fabric_device
     mr = _resource(device)
     with mr.allocate(1) as buf:
-        _fill(buf, 0x55)
+        fill_device_bytes(buf, 0x55)
         with pickle.loads(pickle.dumps(buf)) as alias:  # noqa: S301  our own live buffer
             assert alias.is_mapped
-            assert _read(alias) == b"\x55" * 16
-            _fill(alias, 0x56)
-        assert _read(buf) == b"\x56" * 16
+            assert read_device_bytes(alias, size=16) == b"\x55" * 16
+            fill_device_bytes(alias, 0x56)
+        assert read_device_bytes(buf, size=16) == b"\x56" * 16
 
 
-def _child_stale_queue(queue, ready, outgoing):
-    assert ready.wait(CHILD_TIMEOUT_SEC), "parent did not release the export"
-    try:
-        buf = queue.get(timeout=CHILD_TIMEOUT_SEC)
-    except CUDAError as exc:
-        _check_import_error(exc)
-        outgoing.send("stale")
-    else:
-        buf.close()
-        raise AssertionError("queued fabric buffer pinned the allocation")
-    assert queue.get(timeout=CHILD_TIMEOUT_SEC) == "next item"
-    outgoing.close()
-
-
-# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_queued_buffer_does_not_pin(vmm_fabric_device):
     device = vmm_fabric_device
@@ -318,7 +250,7 @@ def test_queued_buffer_does_not_pin(vmm_fabric_device):
     with ExitStack() as stack:
         buf = stack.enter_context(mr.allocate(1))
         unaffected = stack.enter_context(mr.allocate(1))
-        _fill(unaffected, 0x57)
+        fill_device_bytes(unaffected, 0x57)
         queue = mp.Queue()
         stack.callback(queue.join_thread)
         stack.callback(queue.close)
@@ -326,7 +258,7 @@ def test_queued_buffer_does_not_pin(vmm_fabric_device):
         receive, send = mp.Pipe(duplex=False)
         stack.enter_context(receive)
         stack.enter_context(send)
-        process = stack.enter_context(closing(mp.Process(target=_child_stale_queue, args=(queue, ready, send))))
+        process = stack.enter_context(closing(mp.Process(target=child_stale_queue, args=(queue, ready, send))))
         try:
             process.start()
             send.close()
@@ -344,27 +276,41 @@ def test_queued_buffer_does_not_pin(vmm_fabric_device):
             survivors = kill_subprocesses(process)
         assert not survivors, "child did not exit within timeout"
         assert process.exitcode == 0
-        assert _read(unaffected) == b"\x57" * 16
+        assert read_device_bytes(unaffected, size=16) == b"\x57" * 16
         with mr.allocate(1) as fresh:
-            _fill(fresh, 0x58)
-            assert _read(fresh) == b"\x58" * 16
+            fill_device_bytes(fresh, 0x58)
+            assert read_device_bytes(fresh, size=16) == b"\x58" * 16
 
 
-# This test is not currently run in any CI job
+class _PropertiesWithoutFabricSupport:
+    """Device properties that report no fabric handle support and delegate everything else."""
+
+    handle_type_fabric_supported = False
+
+    def __init__(self, properties):
+        self._properties = properties
+
+    def __getattr__(self, name):
+        return getattr(self._properties, name)
+
+
 @pytest.mark.skipif(IS_WINDOWS or IS_WSL, reason="Fabric IPC requires Linux")
+@pytest.mark.thread_unsafe(reason="patches Device.properties for the whole process")
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
-def test_unsupported_fabric_construction(init_cuda):
-    unsupported = [
-        device
-        for device in Device.get_all_devices()
-        if device.properties.virtual_memory_management_supported and not device.properties.handle_type_fabric_supported
-    ]
-    if not unsupported:
-        pytest.skip("No visible VMM device without fabric handle support")
-    for device in unsupported:
-        with pytest.raises(RuntimeError) as info:
-            _resource(device)
-        message = str(info.value)
-        assert "NVLink fabric" in message
-        assert "accessible IMEX channel (/dev/nvidia-caps-imex-channels/channel*)" in message
-        assert f"device {device.device_id} reports no fabric handle support" in message
+def test_unsupported_fabric_construction(init_cuda, monkeypatch):
+    # Every CI GPU supports fabric handles, so make the device report none.
+    # Only the property value is faked; the constructor's check and error run.
+    device = Device()
+    if not device.properties.virtual_memory_management_supported:
+        pytest.skip("Device does not support virtual memory management")
+    properties = Device.properties
+    monkeypatch.setattr(
+        Device, "properties", property(lambda self: _PropertiesWithoutFabricSupport(properties.__get__(self)))
+    )
+    assert not device.properties.handle_type_fabric_supported
+    with pytest.raises(RuntimeError) as info:
+        _resource(device)
+    message = str(info.value)
+    assert "NVLink fabric" in message
+    assert "accessible IMEX channel (/dev/nvidia-caps-imex-channels/channel*)" in message
+    assert f"device {device.device_id} reports no fabric handle support" in message

@@ -12,8 +12,10 @@ leading to deadlock and wedging the test runner for hours.
 
 import contextlib
 import functools
+import gc
 import multiprocessing as mp
 import multiprocessing.process
+import os
 import weakref
 
 from cuda_python_test_helpers import under_compute_sanitizer
@@ -29,6 +31,10 @@ def child_timeout_sec() -> int:
     teardown, so we use a larger budget when it is active.
     """
     return CHILD_TIMEOUT_SEC_SANITIZER if under_compute_sanitizer() else CHILD_TIMEOUT_SEC_DEFAULT
+
+
+# Evaluated at import; call child_timeout_sec() where a test monkeypatches it.
+CHILD_TIMEOUT_SEC = child_timeout_sec()
 
 
 def kill_subprocesses(*processes):
@@ -82,8 +88,55 @@ def run_child(target, *args):
         assert process.exitcode == 0, f"child exited with {process.exitcode}"
 
 
+def receive_with_timeout(connection, *, raw=False):
+    """Receive a pipe message or fail when its timeout expires."""
+    assert connection.poll(child_timeout_sec()), "peer process did not respond before the timeout"
+    return connection.recv_bytes() if raw else connection.recv()
+
+
+@contextlib.contextmanager
+def child_with_process(target, *args):
+    """Run ``target(connection, *args)`` in a child, yielding ``(parent_connection, process)``.
+
+    Leaving the block joins the child and requires a successful exit. On
+    failure or timeout the child is killed first, so it cannot hold IPC
+    handles past the test body.
+    """
+    parent, child = mp.Pipe()
+    process = mp.Process(target=target, args=(child, *args))
+    try:
+        process.start()
+        child.close()
+        yield parent, process
+        process.join(timeout=child_timeout_sec())
+    finally:
+        survivors = kill_subprocesses(process)
+        exitcode = process.exitcode
+        parent.close()
+        child.close()
+        process.close()
+    assert not survivors, "child did not exit before the timeout"
+    assert exitcode == 0, f"child exited with code {exitcode}"
+
+
+@contextlib.contextmanager
+def child_exporter(target, *args):
+    """Like :func:`child_with_process`, yielding only the parent's end of the pipe."""
+    with child_with_process(target, *args) as (parent, _process):
+        yield parent
+
+
 def noop(*args):
     """A picklable child target that accepts and discards any arguments."""
+
+
+def child_main_bad():
+    """A picklable child target that fails when passed arguments."""
+
+
+def close_argument(buffer):
+    """A picklable child target that closes the (unpickled) buffer it was given."""
+    buffer.close()
 
 
 @functools.cache
@@ -133,3 +186,19 @@ def track_child_processes():
                 if proc.is_alive():
                     proc.kill()
                     proc.join()
+
+
+def open_fds():
+    return len(os.listdir("/proc/self/fd"))
+
+
+def settled_open_fds():
+    """The open file descriptor count after a garbage collection.
+
+    Objects left by earlier tests may still hold file descriptors (child
+    pipes, queues, descriptors), and ``init_cuda`` no longer collects at
+    every teardown. Collecting here keeps a baseline stable against a
+    collection that the test itself triggers later.
+    """
+    gc.collect()
+    return open_fds()

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d33ef737bf2d5ef2c79553ea842dbbaa16d6dc024d99ed76962c5596907b983e
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=54b97fb1f39abb0b2102c95f954573371ff7f7d553051a52ed85ed0eed900348
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -16,7 +16,6 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
-cimport cpython.memoryview as _cyb_cpython_memoryview
 from cython cimport view as _cyb_view
 from libc.stdint cimport (
     intptr_t,
@@ -37,6 +36,38 @@ from libcpp cimport bool as _cyb_bool
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
 import numpy as _numpy
+
+cdef class _cyb_MemoryHolder:
+    cdef void* _ptr
+    cdef Py_ssize_t _size
+    cdef Py_ssize_t _itemsize
+    cdef bint _readonly
+    cdef object _owner
+
+    def __cinit__(self, intptr_t ptr, Py_ssize_t size, bint readonly, object owner):
+        self._ptr = <void*>ptr
+        self._size = size
+        self._itemsize = 1
+        self._readonly = readonly
+        self._owner = owner
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        if self._readonly and (flags & _cyb_cpython.PyBUF_WRITABLE) == _cyb_cpython.PyBUF_WRITABLE:
+            raise BufferError("The memory is read-only")
+        buffer.buf = self._ptr
+        buffer.format = 'B'
+        buffer.internal = NULL
+        buffer.itemsize = 1
+        buffer.len = self._size
+        buffer.ndim = 1
+        buffer.obj = self
+        buffer.readonly = self._readonly
+        buffer.shape = &self._size
+        buffer.strides = &self._itemsize
+        buffer.suboffsets = NULL
+
+    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
+        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -120,7 +151,7 @@ cdef _get__py_anon_pod1_dtype_offsets():
 _py_anon_pod1_dtype = _get__py_anon_pod1_dtype_offsets()
 
 cdef class _py_anon_pod1:
-    """Empty-initialize an instance of `cuda_bindings_cufile__anon_pod1`.
+    r"""Empty-initialize an instance of `cuda_bindings_cufile__anon_pod1`.
 
 
     .. seealso:: `cuda_bindings_cufile__anon_pod1`
@@ -151,7 +182,7 @@ cdef class _py_anon_pod1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -193,7 +224,7 @@ cdef class _py_anon_pod1:
 
     @property
     def fd(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].fd
 
     @fd.setter
@@ -204,7 +235,7 @@ cdef class _py_anon_pod1:
 
     @property
     def handle(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].handle)
 
     @handle.setter
@@ -215,12 +246,12 @@ cdef class _py_anon_pod1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod1 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_cufile__anon_pod1), _py_anon_pod1)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod1 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod1_dtype` holding the data.
@@ -229,7 +260,7 @@ cdef class _py_anon_pod1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod1 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -276,7 +307,7 @@ cdef _get__py_anon_pod3_dtype_offsets():
 _py_anon_pod3_dtype = _get__py_anon_pod3_dtype_offsets()
 
 cdef class _py_anon_pod3:
-    """Empty-initialize an instance of `cuda_bindings_cufile__anon_pod3`.
+    r"""Empty-initialize an instance of `cuda_bindings_cufile__anon_pod3`.
 
 
     .. seealso:: `cuda_bindings_cufile__anon_pod3`
@@ -307,7 +338,7 @@ cdef class _py_anon_pod3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -349,7 +380,7 @@ cdef class _py_anon_pod3:
 
     @property
     def dev_ptr_base(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].devPtr_base)
 
     @dev_ptr_base.setter
@@ -360,7 +391,7 @@ cdef class _py_anon_pod3:
 
     @property
     def file_offset(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].file_offset
 
     @file_offset.setter
@@ -371,7 +402,7 @@ cdef class _py_anon_pod3:
 
     @property
     def dev_ptr_offset(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].devPtr_offset
 
     @dev_ptr_offset.setter
@@ -382,7 +413,7 @@ cdef class _py_anon_pod3:
 
     @property
     def size_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].size
 
     @size_.setter
@@ -393,12 +424,12 @@ cdef class _py_anon_pod3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod3 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_cufile__anon_pod3), _py_anon_pod3)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod3 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod3_dtype` holding the data.
@@ -407,7 +438,7 @@ cdef class _py_anon_pod3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod3 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -454,7 +485,7 @@ io_events_dtype = _get_io_events_dtype_offsets()
 cdef object io_events_dtype_record = _numpy.dtype((_numpy.record, io_events_dtype))
 
 cdef class IOEvents:
-    """Empty-initialize an array of `CUfileIOEvents_t`.
+    r"""Empty-initialize an array of `CUfileIOEvents_t`.
     The resulting object is of length `size` and of dtype `io_events_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -480,7 +511,7 @@ cdef class IOEvents:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -510,7 +541,7 @@ cdef class IOEvents:
 
     @property
     def cookie(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["cookie"][0])
         return self._data["cookie"]
@@ -523,7 +554,7 @@ cdef class IOEvents:
 
     @property
     def status(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["status"][0])
         return self._data["status"]
@@ -536,7 +567,7 @@ cdef class IOEvents:
 
     @property
     def ret(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["ret"][0])
         return self._data["ret"]
@@ -577,12 +608,12 @@ cdef class IOEvents:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an IOEvents instance with the memory from the given buffer."""
+        r"""Create an IOEvents instance with the memory from the given buffer."""
         return IOEvents.from_data(_numpy.frombuffer(buffer, dtype=io_events_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an IOEvents instance wrapping the given NumPy array.
+        r"""Create an IOEvents instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `io_events_dtype` holding the data.
@@ -599,21 +630,20 @@ cdef class IOEvents:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an IOEvents instance wrapping the given pointer.
+        r"""Create an IOEvents instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef IOEvents obj = IOEvents.__new__(IOEvents)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfileIOEvents_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfileIOEvents_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=io_events_dtype_record)
         obj._owner = owner
         return obj
@@ -639,7 +669,7 @@ cdef _get_op_counter_dtype_offsets():
 op_counter_dtype = _get_op_counter_dtype_offsets()
 
 cdef class OpCounter:
-    """Empty-initialize an instance of `CUfileOpCounter_t`.
+    r"""Empty-initialize an instance of `CUfileOpCounter_t`.
 
 
     .. seealso:: `CUfileOpCounter_t`
@@ -670,7 +700,7 @@ cdef class OpCounter:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -712,7 +742,7 @@ cdef class OpCounter:
 
     @property
     def ok(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].ok
 
     @ok.setter
@@ -723,7 +753,7 @@ cdef class OpCounter:
 
     @property
     def err(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].err
 
     @err.setter
@@ -734,12 +764,12 @@ cdef class OpCounter:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an OpCounter instance with the memory from the given buffer."""
+        r"""Create an OpCounter instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUfileOpCounter_t), OpCounter)
 
     @staticmethod
     def from_data(data):
-        """Create an OpCounter instance wrapping the given NumPy array.
+        r"""Create an OpCounter instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `op_counter_dtype` holding the data.
@@ -748,7 +778,7 @@ cdef class OpCounter:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an OpCounter instance wrapping the given pointer.
+        r"""Create an OpCounter instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -822,7 +852,7 @@ per_gpu_stats_dtype = _get_per_gpu_stats_dtype_offsets()
 cdef object per_gpu_stats_dtype_record = _numpy.dtype((_numpy.record, per_gpu_stats_dtype))
 
 cdef class PerGpuStats:
-    """Empty-initialize an array of `CUfilePerGpuStats_t`.
+    r"""Empty-initialize an array of `CUfilePerGpuStats_t`.
     The resulting object is of length `size` and of dtype `per_gpu_stats_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -848,7 +878,7 @@ cdef class PerGpuStats:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -878,7 +908,7 @@ cdef class PerGpuStats:
 
     @property
     def uuid(self):
-        """~_numpy.int8: (array of length 16)."""
+        r"""~_numpy.int8: (array of length 16)."""
         return self._data["uuid"]
 
     @uuid.setter
@@ -889,7 +919,7 @@ cdef class PerGpuStats:
 
     @property
     def read_bytes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["read_bytes"][0])
         return self._data["read_bytes"]
@@ -902,7 +932,7 @@ cdef class PerGpuStats:
 
     @property
     def read_bw_bytes_per_sec(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["read_bw_bytes_per_sec"][0])
         return self._data["read_bw_bytes_per_sec"]
@@ -915,7 +945,7 @@ cdef class PerGpuStats:
 
     @property
     def read_utilization(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["read_utilization"][0])
         return self._data["read_utilization"]
@@ -928,7 +958,7 @@ cdef class PerGpuStats:
 
     @property
     def read_duration_us(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["read_duration_us"][0])
         return self._data["read_duration_us"]
@@ -941,7 +971,7 @@ cdef class PerGpuStats:
 
     @property
     def n_total_reads(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_total_reads"][0])
         return self._data["n_total_reads"]
@@ -954,7 +984,7 @@ cdef class PerGpuStats:
 
     @property
     def n_p2p_reads(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_p2p_reads"][0])
         return self._data["n_p2p_reads"]
@@ -967,7 +997,7 @@ cdef class PerGpuStats:
 
     @property
     def n_nvfs_reads(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_nvfs_reads"][0])
         return self._data["n_nvfs_reads"]
@@ -980,7 +1010,7 @@ cdef class PerGpuStats:
 
     @property
     def n_posix_reads(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_posix_reads"][0])
         return self._data["n_posix_reads"]
@@ -993,7 +1023,7 @@ cdef class PerGpuStats:
 
     @property
     def n_unaligned_reads(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_unaligned_reads"][0])
         return self._data["n_unaligned_reads"]
@@ -1006,7 +1036,7 @@ cdef class PerGpuStats:
 
     @property
     def n_dr_reads(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_dr_reads"][0])
         return self._data["n_dr_reads"]
@@ -1019,7 +1049,7 @@ cdef class PerGpuStats:
 
     @property
     def n_sparse_regions(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_sparse_regions"][0])
         return self._data["n_sparse_regions"]
@@ -1032,7 +1062,7 @@ cdef class PerGpuStats:
 
     @property
     def n_inline_regions(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_inline_regions"][0])
         return self._data["n_inline_regions"]
@@ -1045,7 +1075,7 @@ cdef class PerGpuStats:
 
     @property
     def n_reads_err(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_reads_err"][0])
         return self._data["n_reads_err"]
@@ -1058,7 +1088,7 @@ cdef class PerGpuStats:
 
     @property
     def writes_bytes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["writes_bytes"][0])
         return self._data["writes_bytes"]
@@ -1071,7 +1101,7 @@ cdef class PerGpuStats:
 
     @property
     def write_bw_bytes_per_sec(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["write_bw_bytes_per_sec"][0])
         return self._data["write_bw_bytes_per_sec"]
@@ -1084,7 +1114,7 @@ cdef class PerGpuStats:
 
     @property
     def write_utilization(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["write_utilization"][0])
         return self._data["write_utilization"]
@@ -1097,7 +1127,7 @@ cdef class PerGpuStats:
 
     @property
     def write_duration_us(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["write_duration_us"][0])
         return self._data["write_duration_us"]
@@ -1110,7 +1140,7 @@ cdef class PerGpuStats:
 
     @property
     def n_total_writes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_total_writes"][0])
         return self._data["n_total_writes"]
@@ -1123,7 +1153,7 @@ cdef class PerGpuStats:
 
     @property
     def n_p2p_writes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_p2p_writes"][0])
         return self._data["n_p2p_writes"]
@@ -1136,7 +1166,7 @@ cdef class PerGpuStats:
 
     @property
     def n_nvfs_writes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_nvfs_writes"][0])
         return self._data["n_nvfs_writes"]
@@ -1149,7 +1179,7 @@ cdef class PerGpuStats:
 
     @property
     def n_posix_writes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_posix_writes"][0])
         return self._data["n_posix_writes"]
@@ -1162,7 +1192,7 @@ cdef class PerGpuStats:
 
     @property
     def n_unaligned_writes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_unaligned_writes"][0])
         return self._data["n_unaligned_writes"]
@@ -1175,7 +1205,7 @@ cdef class PerGpuStats:
 
     @property
     def n_dr_writes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_dr_writes"][0])
         return self._data["n_dr_writes"]
@@ -1188,7 +1218,7 @@ cdef class PerGpuStats:
 
     @property
     def n_writes_err(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_writes_err"][0])
         return self._data["n_writes_err"]
@@ -1201,7 +1231,7 @@ cdef class PerGpuStats:
 
     @property
     def n_mmap(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_mmap"][0])
         return self._data["n_mmap"]
@@ -1214,7 +1244,7 @@ cdef class PerGpuStats:
 
     @property
     def n_mmap_ok(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_mmap_ok"][0])
         return self._data["n_mmap_ok"]
@@ -1227,7 +1257,7 @@ cdef class PerGpuStats:
 
     @property
     def n_mmap_err(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_mmap_err"][0])
         return self._data["n_mmap_err"]
@@ -1240,7 +1270,7 @@ cdef class PerGpuStats:
 
     @property
     def n_mmap_free(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["n_mmap_free"][0])
         return self._data["n_mmap_free"]
@@ -1253,7 +1283,7 @@ cdef class PerGpuStats:
 
     @property
     def reg_bytes(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["reg_bytes"][0])
         return self._data["reg_bytes"]
@@ -1294,12 +1324,12 @@ cdef class PerGpuStats:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PerGpuStats instance with the memory from the given buffer."""
+        r"""Create an PerGpuStats instance with the memory from the given buffer."""
         return PerGpuStats.from_data(_numpy.frombuffer(buffer, dtype=per_gpu_stats_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PerGpuStats instance wrapping the given NumPy array.
+        r"""Create an PerGpuStats instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `per_gpu_stats_dtype` holding the data.
@@ -1316,21 +1346,20 @@ cdef class PerGpuStats:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PerGpuStats instance wrapping the given pointer.
+        r"""Create an PerGpuStats instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef PerGpuStats obj = PerGpuStats.__new__(PerGpuStats)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfilePerGpuStats_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfilePerGpuStats_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=per_gpu_stats_dtype_record)
         obj._owner = owner
         return obj
@@ -1357,7 +1386,7 @@ io_vec_dtype = _get_io_vec_dtype_offsets()
 cdef object io_vec_dtype_record = _numpy.dtype((_numpy.record, io_vec_dtype))
 
 cdef class IOVec:
-    """Empty-initialize an array of `CUfileIOVec_t`.
+    r"""Empty-initialize an array of `CUfileIOVec_t`.
     The resulting object is of length `size` and of dtype `io_vec_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -1383,7 +1412,7 @@ cdef class IOVec:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -1413,7 +1442,7 @@ cdef class IOVec:
 
     @property
     def base_(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["base_"][0])
         return self._data["base_"]
@@ -1426,7 +1455,7 @@ cdef class IOVec:
 
     @property
     def len(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["len"][0])
         return self._data["len"]
@@ -1467,12 +1496,12 @@ cdef class IOVec:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an IOVec instance with the memory from the given buffer."""
+        r"""Create an IOVec instance with the memory from the given buffer."""
         return IOVec.from_data(_numpy.frombuffer(buffer, dtype=io_vec_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an IOVec instance wrapping the given NumPy array.
+        r"""Create an IOVec instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `io_vec_dtype` holding the data.
@@ -1489,21 +1518,20 @@ cdef class IOVec:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an IOVec instance wrapping the given pointer.
+        r"""Create an IOVec instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef IOVec obj = IOVec.__new__(IOVec)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfileIOVec_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfileIOVec_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=io_vec_dtype_record)
         obj._owner = owner
         return obj
@@ -1528,7 +1556,7 @@ cdef _get__py_anon_pod2_dtype_offsets():
 _py_anon_pod2_dtype = _get__py_anon_pod2_dtype_offsets()
 
 cdef class _py_anon_pod2:
-    """Empty-initialize an instance of `cuda_bindings_cufile__anon_pod2`.
+    r"""Empty-initialize an instance of `cuda_bindings_cufile__anon_pod2`.
 
 
     .. seealso:: `cuda_bindings_cufile__anon_pod2`
@@ -1559,7 +1587,7 @@ cdef class _py_anon_pod2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -1601,7 +1629,7 @@ cdef class _py_anon_pod2:
 
     @property
     def batch(self):
-        """_py_anon_pod3: """
+        r"""_py_anon_pod3: """
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].batch),
             readonly=self._readonly,
@@ -1617,12 +1645,12 @@ cdef class _py_anon_pod2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod2 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_cufile__anon_pod2), _py_anon_pod2)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod2 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod2_dtype` holding the data.
@@ -1631,7 +1659,7 @@ cdef class _py_anon_pod2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod2 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -1729,7 +1757,7 @@ cdef _get_stats_level1_dtype_offsets():
 stats_level1_dtype = _get_stats_level1_dtype_offsets()
 
 cdef class StatsLevel1:
-    """Empty-initialize an instance of `CUfileStatsLevel1_t`.
+    r"""Empty-initialize an instance of `CUfileStatsLevel1_t`.
 
 
     .. seealso:: `CUfileStatsLevel1_t`
@@ -1760,7 +1788,7 @@ cdef class StatsLevel1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -1802,7 +1830,7 @@ cdef class StatsLevel1:
 
     @property
     def read_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].read_ops),
             readonly=self._readonly,
@@ -1818,7 +1846,7 @@ cdef class StatsLevel1:
 
     @property
     def write_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].write_ops),
             readonly=self._readonly,
@@ -1834,7 +1862,7 @@ cdef class StatsLevel1:
 
     @property
     def hdl_register_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].hdl_register_ops),
             readonly=self._readonly,
@@ -1850,7 +1878,7 @@ cdef class StatsLevel1:
 
     @property
     def hdl_deregister_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].hdl_deregister_ops),
             readonly=self._readonly,
@@ -1866,7 +1894,7 @@ cdef class StatsLevel1:
 
     @property
     def buf_register_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].buf_register_ops),
             readonly=self._readonly,
@@ -1882,7 +1910,7 @@ cdef class StatsLevel1:
 
     @property
     def buf_deregister_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].buf_deregister_ops),
             readonly=self._readonly,
@@ -1898,7 +1926,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_submit_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_submit_ops),
             readonly=self._readonly,
@@ -1914,7 +1942,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_complete_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_complete_ops),
             readonly=self._readonly,
@@ -1930,7 +1958,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_setup_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_setup_ops),
             readonly=self._readonly,
@@ -1946,7 +1974,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_cancel_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_cancel_ops),
             readonly=self._readonly,
@@ -1962,7 +1990,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_destroy_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_destroy_ops),
             readonly=self._readonly,
@@ -1978,7 +2006,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_enqueued_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_enqueued_ops),
             readonly=self._readonly,
@@ -1994,7 +2022,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_posix_enqueued_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_posix_enqueued_ops),
             readonly=self._readonly,
@@ -2010,7 +2038,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_processed_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_processed_ops),
             readonly=self._readonly,
@@ -2026,7 +2054,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_posix_processed_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_posix_processed_ops),
             readonly=self._readonly,
@@ -2042,7 +2070,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_nvfs_submit_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_nvfs_submit_ops),
             readonly=self._readonly,
@@ -2058,7 +2086,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_p2p_submit_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_p2p_submit_ops),
             readonly=self._readonly,
@@ -2074,7 +2102,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_aio_submit_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_aio_submit_ops),
             readonly=self._readonly,
@@ -2090,7 +2118,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_iouring_submit_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_iouring_submit_ops),
             readonly=self._readonly,
@@ -2106,7 +2134,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_mixed_io_submit_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_mixed_io_submit_ops),
             readonly=self._readonly,
@@ -2122,7 +2150,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_total_submit_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_total_submit_ops),
             readonly=self._readonly,
@@ -2138,7 +2166,7 @@ cdef class StatsLevel1:
 
     @property
     def readv_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].readv_ops),
             readonly=self._readonly,
@@ -2154,7 +2182,7 @@ cdef class StatsLevel1:
 
     @property
     def writev_ops(self):
-        """OpCounter: """
+        r"""OpCounter: """
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].writev_ops),
             readonly=self._readonly,
@@ -2170,7 +2198,7 @@ cdef class StatsLevel1:
 
     @property
     def read_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].read_bytes
 
     @read_bytes.setter
@@ -2181,7 +2209,7 @@ cdef class StatsLevel1:
 
     @property
     def write_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].write_bytes
 
     @write_bytes.setter
@@ -2192,7 +2220,7 @@ cdef class StatsLevel1:
 
     @property
     def read_bw_bytes_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].read_bw_bytes_per_sec
 
     @read_bw_bytes_per_sec.setter
@@ -2203,7 +2231,7 @@ cdef class StatsLevel1:
 
     @property
     def write_bw_bytes_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].write_bw_bytes_per_sec
 
     @write_bw_bytes_per_sec.setter
@@ -2214,7 +2242,7 @@ cdef class StatsLevel1:
 
     @property
     def read_lat_avg_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].read_lat_avg_us
 
     @read_lat_avg_us.setter
@@ -2225,7 +2253,7 @@ cdef class StatsLevel1:
 
     @property
     def write_lat_avg_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].write_lat_avg_us
 
     @write_lat_avg_us.setter
@@ -2236,7 +2264,7 @@ cdef class StatsLevel1:
 
     @property
     def read_ops_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].read_ops_per_sec
 
     @read_ops_per_sec.setter
@@ -2247,7 +2275,7 @@ cdef class StatsLevel1:
 
     @property
     def write_ops_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].write_ops_per_sec
 
     @write_ops_per_sec.setter
@@ -2258,7 +2286,7 @@ cdef class StatsLevel1:
 
     @property
     def read_lat_sum_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].read_lat_sum_us
 
     @read_lat_sum_us.setter
@@ -2269,7 +2297,7 @@ cdef class StatsLevel1:
 
     @property
     def write_lat_sum_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].write_lat_sum_us
 
     @write_lat_sum_us.setter
@@ -2280,7 +2308,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_read_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_read_bytes
 
     @batch_read_bytes.setter
@@ -2291,7 +2319,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_write_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_write_bytes
 
     @batch_write_bytes.setter
@@ -2302,7 +2330,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_read_bw_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_read_bw_bytes
 
     @batch_read_bw_bytes.setter
@@ -2313,7 +2341,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_write_bw_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_write_bw_bytes
 
     @batch_write_bw_bytes.setter
@@ -2324,7 +2352,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_submit_lat_avg_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_submit_lat_avg_us
 
     @batch_submit_lat_avg_us.setter
@@ -2335,7 +2363,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_completion_lat_avg_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_completion_lat_avg_us
 
     @batch_completion_lat_avg_us.setter
@@ -2346,7 +2374,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_submit_ops_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_submit_ops_per_sec
 
     @batch_submit_ops_per_sec.setter
@@ -2357,7 +2385,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_complete_ops_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_complete_ops_per_sec
 
     @batch_complete_ops_per_sec.setter
@@ -2368,7 +2396,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_submit_lat_sum_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_submit_lat_sum_us
 
     @batch_submit_lat_sum_us.setter
@@ -2379,7 +2407,7 @@ cdef class StatsLevel1:
 
     @property
     def batch_completion_lat_sum_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].batch_completion_lat_sum_us
 
     @batch_completion_lat_sum_us.setter
@@ -2390,7 +2418,7 @@ cdef class StatsLevel1:
 
     @property
     def last_batch_read_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].last_batch_read_bytes
 
     @last_batch_read_bytes.setter
@@ -2401,7 +2429,7 @@ cdef class StatsLevel1:
 
     @property
     def last_batch_write_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].last_batch_write_bytes
 
     @last_batch_write_bytes.setter
@@ -2412,7 +2440,7 @@ cdef class StatsLevel1:
 
     @property
     def readv_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].readv_bytes
 
     @readv_bytes.setter
@@ -2423,7 +2451,7 @@ cdef class StatsLevel1:
 
     @property
     def writev_bytes(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].writev_bytes
 
     @writev_bytes.setter
@@ -2434,7 +2462,7 @@ cdef class StatsLevel1:
 
     @property
     def readv_bw_bytes_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].readv_bw_bytes_per_sec
 
     @readv_bw_bytes_per_sec.setter
@@ -2445,7 +2473,7 @@ cdef class StatsLevel1:
 
     @property
     def writev_bw_bytes_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].writev_bw_bytes_per_sec
 
     @writev_bw_bytes_per_sec.setter
@@ -2456,7 +2484,7 @@ cdef class StatsLevel1:
 
     @property
     def readv_lat_avg_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].readv_lat_avg_us
 
     @readv_lat_avg_us.setter
@@ -2467,7 +2495,7 @@ cdef class StatsLevel1:
 
     @property
     def writev_lat_avg_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].writev_lat_avg_us
 
     @writev_lat_avg_us.setter
@@ -2478,7 +2506,7 @@ cdef class StatsLevel1:
 
     @property
     def readv_ops_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].readv_ops_per_sec
 
     @readv_ops_per_sec.setter
@@ -2489,7 +2517,7 @@ cdef class StatsLevel1:
 
     @property
     def writev_ops_per_sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].writev_ops_per_sec
 
     @writev_ops_per_sec.setter
@@ -2500,7 +2528,7 @@ cdef class StatsLevel1:
 
     @property
     def readv_lat_sum_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].readv_lat_sum_us
 
     @readv_lat_sum_us.setter
@@ -2511,7 +2539,7 @@ cdef class StatsLevel1:
 
     @property
     def writev_lat_sum_us(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].writev_lat_sum_us
 
     @writev_lat_sum_us.setter
@@ -2522,12 +2550,12 @@ cdef class StatsLevel1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StatsLevel1 instance with the memory from the given buffer."""
+        r"""Create an StatsLevel1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUfileStatsLevel1_t), StatsLevel1)
 
     @staticmethod
     def from_data(data):
-        """Create an StatsLevel1 instance wrapping the given NumPy array.
+        r"""Create an StatsLevel1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stats_level1_dtype` holding the data.
@@ -2536,7 +2564,7 @@ cdef class StatsLevel1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StatsLevel1 instance wrapping the given pointer.
+        r"""Create an StatsLevel1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -2583,7 +2611,7 @@ descr_dtype = _get_descr_dtype_offsets()
 cdef object descr_dtype_record = _numpy.dtype((_numpy.record, descr_dtype))
 
 cdef class Descr:
-    """Empty-initialize an array of `CUfileDescr_t`.
+    r"""Empty-initialize an array of `CUfileDescr_t`.
     The resulting object is of length `size` and of dtype `descr_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -2609,7 +2637,7 @@ cdef class Descr:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -2639,7 +2667,7 @@ cdef class Descr:
 
     @property
     def type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["type"][0])
         return self._data["type"]
@@ -2652,7 +2680,7 @@ cdef class Descr:
 
     @property
     def handle(self):
-        """_py_anon_pod1_dtype: """
+        r"""_py_anon_pod1_dtype: """
         return self._data["handle"].view(_numpy.recarray)
 
     @handle.setter
@@ -2663,7 +2691,7 @@ cdef class Descr:
 
     @property
     def fs_ops(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["fs_ops"][0])
         return self._data["fs_ops"]
@@ -2704,12 +2732,12 @@ cdef class Descr:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Descr instance with the memory from the given buffer."""
+        r"""Create an Descr instance with the memory from the given buffer."""
         return Descr.from_data(_numpy.frombuffer(buffer, dtype=descr_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an Descr instance wrapping the given NumPy array.
+        r"""Create an Descr instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `descr_dtype` holding the data.
@@ -2726,21 +2754,20 @@ cdef class Descr:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an Descr instance wrapping the given pointer.
+        r"""Create an Descr instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef Descr obj = Descr.__new__(Descr)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfileDescr_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfileDescr_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=descr_dtype_record)
         obj._owner = owner
         return obj
@@ -2770,7 +2797,7 @@ io_params_dtype = _get_io_params_dtype_offsets()
 cdef object io_params_dtype_record = _numpy.dtype((_numpy.record, io_params_dtype))
 
 cdef class IOParams:
-    """Empty-initialize an array of `CUfileIOParams_t`.
+    r"""Empty-initialize an array of `CUfileIOParams_t`.
     The resulting object is of length `size` and of dtype `io_params_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -2796,7 +2823,7 @@ cdef class IOParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -2826,7 +2853,7 @@ cdef class IOParams:
 
     @property
     def mode(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["mode"][0])
         return self._data["mode"]
@@ -2839,7 +2866,7 @@ cdef class IOParams:
 
     @property
     def u(self):
-        """_py_anon_pod2_dtype: """
+        r"""_py_anon_pod2_dtype: """
         return self._data["u"].view(_numpy.recarray)
 
     @u.setter
@@ -2850,7 +2877,7 @@ cdef class IOParams:
 
     @property
     def fh(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["fh"][0])
         return self._data["fh"]
@@ -2863,7 +2890,7 @@ cdef class IOParams:
 
     @property
     def opcode(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["opcode"][0])
         return self._data["opcode"]
@@ -2876,7 +2903,7 @@ cdef class IOParams:
 
     @property
     def cookie(self):
-        """Union[~_numpy.intp, int]: """
+        r"""Union[~_numpy.intp, int]: """
         if self._data.size == 1:
             return int(self._data["cookie"][0])
         return self._data["cookie"]
@@ -2917,12 +2944,12 @@ cdef class IOParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an IOParams instance with the memory from the given buffer."""
+        r"""Create an IOParams instance with the memory from the given buffer."""
         return IOParams.from_data(_numpy.frombuffer(buffer, dtype=io_params_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an IOParams instance wrapping the given NumPy array.
+        r"""Create an IOParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `io_params_dtype` holding the data.
@@ -2939,21 +2966,20 @@ cdef class IOParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an IOParams instance wrapping the given pointer.
+        r"""Create an IOParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
             size (int): number of structs, default=1.
             readonly (bool): whether the data is read-only (to the user). default is `False`.
             owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept so the backing storage outlives this wrapper.
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
         cdef IOParams obj = IOParams.__new__(IOParams)
-        cdef flag = _cyb_cpython_buffer.PyBUF_READ if readonly else _cyb_cpython_buffer.PyBUF_WRITE
-        cdef object buf = _cyb_cpython_memoryview.PyMemoryView_FromMemory(
-            <char*>ptr, sizeof(CUfileIOParams_t) * size, flag)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUfileIOParams_t) * size, readonly, owner)
         obj._data = _numpy.ndarray(size, buffer=buf, dtype=io_params_dtype_record)
         obj._owner = owner
         return obj
@@ -2980,7 +3006,7 @@ cdef _get_stats_level2_dtype_offsets():
 stats_level2_dtype = _get_stats_level2_dtype_offsets()
 
 cdef class StatsLevel2:
-    """Empty-initialize an instance of `CUfileStatsLevel2_t`.
+    r"""Empty-initialize an instance of `CUfileStatsLevel2_t`.
 
 
     .. seealso:: `CUfileStatsLevel2_t`
@@ -3011,7 +3037,7 @@ cdef class StatsLevel2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3053,7 +3079,7 @@ cdef class StatsLevel2:
 
     @property
     def basic(self):
-        """StatsLevel1: """
+        r"""StatsLevel1: """
         return StatsLevel1.from_ptr(
             <intptr_t>&(self._ptr[0].basic),
             readonly=self._readonly,
@@ -3069,7 +3095,7 @@ cdef class StatsLevel2:
 
     @property
     def read_size_kb_hist(self):
-        """~_numpy.uint64: (array of length 32)."""
+        r"""~_numpy.uint64: (array of length 32)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(uint64_t), format="Q", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].read_size_kb_hist))
         return _numpy.asarray(arr)
@@ -3086,7 +3112,7 @@ cdef class StatsLevel2:
 
     @property
     def write_size_kb_hist(self):
-        """~_numpy.uint64: (array of length 32)."""
+        r"""~_numpy.uint64: (array of length 32)."""
         cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(uint64_t), format="Q", mode="c", allocate_buffer=False)
         arr.data = <char *>(&(self._ptr[0].write_size_kb_hist))
         return _numpy.asarray(arr)
@@ -3103,12 +3129,12 @@ cdef class StatsLevel2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StatsLevel2 instance with the memory from the given buffer."""
+        r"""Create an StatsLevel2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUfileStatsLevel2_t), StatsLevel2)
 
     @staticmethod
     def from_data(data):
-        """Create an StatsLevel2 instance wrapping the given NumPy array.
+        r"""Create an StatsLevel2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stats_level2_dtype` holding the data.
@@ -3117,7 +3143,7 @@ cdef class StatsLevel2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StatsLevel2 instance wrapping the given pointer.
+        r"""Create an StatsLevel2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3163,7 +3189,7 @@ cdef _get_stats_level3_dtype_offsets():
 stats_level3_dtype = _get_stats_level3_dtype_offsets()
 
 cdef class StatsLevel3:
-    """Empty-initialize an instance of `CUfileStatsLevel3_t`.
+    r"""Empty-initialize an instance of `CUfileStatsLevel3_t`.
 
 
     .. seealso:: `CUfileStatsLevel3_t`
@@ -3184,7 +3210,7 @@ cdef class StatsLevel3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3228,7 +3254,7 @@ cdef class StatsLevel3:
 
     @property
     def detailed(self):
-        """StatsLevel2: """
+        r"""StatsLevel2: """
         return StatsLevel2.from_ptr(
             <intptr_t>&(self._ptr[0].detailed),
             readonly=self._readonly,
@@ -3244,7 +3270,7 @@ cdef class StatsLevel3:
 
     @property
     def per_gpu_stats(self):
-        """PerGpuStats: """
+        r"""PerGpuStats: """
         return PerGpuStats.from_ptr(
             <intptr_t>&(self._ptr[0].per_gpu_stats),
             16,
@@ -3263,7 +3289,7 @@ cdef class StatsLevel3:
 
     @property
     def num_gpus(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].num_gpus
 
     @num_gpus.setter
@@ -3274,12 +3300,12 @@ cdef class StatsLevel3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an StatsLevel3 instance with the memory from the given buffer."""
+        r"""Create an StatsLevel3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(CUfileStatsLevel3_t), StatsLevel3)
 
     @staticmethod
     def from_data(data):
-        """Create an StatsLevel3 instance wrapping the given NumPy array.
+        r"""Create an StatsLevel3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `stats_level3_dtype` holding the data.
@@ -3288,7 +3314,7 @@ cdef class StatsLevel3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an StatsLevel3 instance wrapping the given pointer.
+        r"""Create an StatsLevel3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3314,7 +3340,7 @@ cdef class StatsLevel3:
 ###############################################################################
 
 class OpError(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileOpError`.
     """
     SUCCESS = CU_FILE_SUCCESS
@@ -3368,7 +3394,7 @@ class OpError(_cyb_FastEnum):
     IO_MAX_ERROR = CU_FILE_IO_MAX_ERROR
 
 class DriverStatusFlags(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileDriverStatusFlags_t`.
     """
     LUSTRE_SUPPORTED = (CU_FILE_LUSTRE_SUPPORTED, 'Support for DDN LUSTRE')
@@ -3388,7 +3414,7 @@ class DriverStatusFlags(_cyb_FastEnum):
     MAX_TARGET_TYPES = (CU_FILE_MAX_TARGET_TYPES, 'Maximum FS supported')
 
 class DriverControlFlags(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileDriverControlFlags_t`.
     """
     USE_POLL_MODE = (CU_FILE_USE_POLL_MODE, 'use POLL mode. properties.use_poll_mode')
@@ -3398,7 +3424,7 @@ class DriverControlFlags(_cyb_FastEnum):
     FALLBACK_IO_MODE = (CU_FILE_FALLBACK_IO_MODE, 'Fallback io mode. properties.gds_fallback_io')
 
 class FeatureFlags(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileFeatureFlags_t`.
     """
     DYN_ROUTING_SUPPORTED = (CU_FILE_DYN_ROUTING_SUPPORTED, 'Support for Dynamic routing to handle devices across the PCIe bridges')
@@ -3408,7 +3434,7 @@ class FeatureFlags(_cyb_FastEnum):
     P2P_SUPPORTED = (CU_FILE_P2P_SUPPORTED, 'Support for PCI P2PDMA')
 
 class FileHandleType(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileFileHandleType`.
     """
     OPAQUE_FD = (CU_FILE_HANDLE_TYPE_OPAQUE_FD, 'Linux based fd')
@@ -3416,14 +3442,14 @@ class FileHandleType(_cyb_FastEnum):
     USERSPACE_FS = CU_FILE_HANDLE_TYPE_USERSPACE_FS
 
 class Opcode(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileOpcode_t`.
     """
     READ = CUFILE_READ
     WRITE = CUFILE_WRITE
 
 class Status(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileStatus_t`.
     """
     WAITING = CUFILE_WAITING
@@ -3435,13 +3461,13 @@ class Status(_cyb_FastEnum):
     FAILED = CUFILE_FAILED
 
 class BatchMode(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileBatchMode_t`.
     """
     BATCH = CUFILE_BATCH
 
 class SizeTConfigParameter(_cyb_FastEnum):
-    """
+    r"""
     See `CUFileSizeTConfigParameter_t`.
     """
     PROFILE_STATS = CUFILE_PARAM_PROFILE_STATS
@@ -3458,7 +3484,7 @@ class SizeTConfigParameter(_cyb_FastEnum):
     PROPERTIES_BATCH_IO_TIMEOUT_MS = CUFILE_PARAM_PROPERTIES_BATCH_IO_TIMEOUT_MS
 
 class BoolConfigParameter(_cyb_FastEnum):
-    """
+    r"""
     See `CUFileBoolConfigParameter_t`.
     """
     PROPERTIES_USE_POLL_MODE = CUFILE_PARAM_PROPERTIES_USE_POLL_MODE
@@ -3477,7 +3503,7 @@ class BoolConfigParameter(_cyb_FastEnum):
     GDS_FALLBACK_IO = CUFILE_PARAM_GDS_FALLBACK_IO
 
 class StringConfigParameter(_cyb_FastEnum):
-    """
+    r"""
     See `CUFileStringConfigParameter_t`.
     """
     LOGGING_LEVEL = CUFILE_PARAM_LOGGING_LEVEL
@@ -3486,7 +3512,7 @@ class StringConfigParameter(_cyb_FastEnum):
     RDMA_TRANSPORT = CUFILE_PARAM_RDMA_TRANSPORT
 
 class ArrayConfigParameter(_cyb_FastEnum):
-    """
+    r"""
     See `CUFileArrayConfigParameter_t`.
     """
     POSIX_POOL_SLAB_SIZE_KB = CUFILE_PARAM_POSIX_POOL_SLAB_SIZE_KB
@@ -3495,7 +3521,7 @@ class ArrayConfigParameter(_cyb_FastEnum):
     GPU_BOUNCE_BUFFER_SLAB_COUNT = CUFILE_PARAM_GPU_BOUNCE_BUFFER_SLAB_COUNT
 
 class P2PFlags(_cyb_FastEnum):
-    """
+    r"""
     See `CUfileP2PFlags_t`.
     """
     P2PDMA = (CUFILE_P2PDMA, 'Support for PCI P2PDMA')
@@ -3552,7 +3578,7 @@ cdef int check_status(ReturnT status) except 1 nogil:
 ###############################################################################
 
 cpdef intptr_t handle_register(descr) except? 0:
-    """cuFileHandleRegister is required, and performs extra checking that is memoized to provide increased performance on later cuFile operations.
+    r"""cuFileHandleRegister is required, and performs extra checking that is memoized to provide increased performance on later cuFile operations.
 
     Description cuFileHandleRegister registers the open file descriptor for use
     with cuFile IO operations.
@@ -3578,7 +3604,7 @@ cpdef intptr_t handle_register(descr) except? 0:
 
 
 cpdef void handle_deregister(intptr_t fh) except*:
-    """releases a registered filehandle from cuFile.
+    r"""releases a registered filehandle from cuFile.
 
 
     Args:
@@ -3591,7 +3617,7 @@ cpdef void handle_deregister(intptr_t fh) except*:
 
 
 cpdef buf_register(intptr_t buf_ptr_base, size_t length, int flags):
-    """register an existing cudaMalloced memory with cuFile to pin for GPUDirect Storage access or register host allocated memory with cuFile.
+    r"""register an existing cudaMalloced memory with cuFile to pin for GPUDirect Storage access or register host allocated memory with cuFile.
 
 
     Args:
@@ -3614,7 +3640,7 @@ cpdef buf_register(intptr_t buf_ptr_base, size_t length, int flags):
 
 
 cpdef buf_deregister(intptr_t buf_ptr_base):
-    """deregister an already registered device or host memory from cuFile.
+    r"""deregister an already registered device or host memory from cuFile.
 
 
     Args:
@@ -3628,7 +3654,7 @@ cpdef buf_deregister(intptr_t buf_ptr_base):
 
 
 cpdef driver_open():
-    """Initialize the cuFile library and open the nvidia-fs driver.
+    r"""Initialize the cuFile library and open the nvidia-fs driver.
 
 
     .. seealso:: `cuFileDriverOpen`
@@ -3639,7 +3665,7 @@ cpdef driver_open():
 
 
 cpdef use_count():
-    """returns use count of cufile drivers at that moment by the process.
+    r"""returns use count of cufile drivers at that moment by the process.
 
 
     .. seealso:: `cuFileUseCount`
@@ -3650,7 +3676,7 @@ cpdef use_count():
 
 
 cpdef driver_get_properties(intptr_t props):
-    """Gets the Driver session properties If the driver is not opened, it will return the staged/default properties If the driver is opened, it will return the current properties.
+    r"""Gets the Driver session properties If the driver is not opened, it will return the staged/default properties If the driver is opened, it will return the current properties.
 
 
     Args:
@@ -3664,7 +3690,7 @@ cpdef driver_get_properties(intptr_t props):
 
 
 cpdef driver_set_poll_mode(bint poll, size_t poll_threshold_size):
-    """Sets whether the Read/Write APIs use polling to do IO operations This takes place before the driver is opened. No-op if driver is already open.
+    r"""Sets whether the Read/Write APIs use polling to do IO operations This takes place before the driver is opened. No-op if driver is already open.
 
 
     Args:
@@ -3683,7 +3709,7 @@ cpdef driver_set_poll_mode(bint poll, size_t poll_threshold_size):
 
 
 cpdef driver_set_max_direct_io_size(size_t max_direct_io_size):
-    """Control parameter to set max IO size(KB) used by the library to talk to nvidia-fs driver This takes place before the driver is opened. No-op if driver is already open.
+    r"""Control parameter to set max IO size(KB) used by the library to talk to nvidia-fs driver This takes place before the driver is opened. No-op if driver is already open.
 
 
     Args:
@@ -3700,7 +3726,7 @@ cpdef driver_set_max_direct_io_size(size_t max_direct_io_size):
 
 
 cpdef driver_set_max_cache_size(size_t max_cache_size):
-    """Control parameter to set maximum GPU memory reserved per device by the library for internal buffering This takes place before the driver is opened. No-op if driver is already open.
+    r"""Control parameter to set maximum GPU memory reserved per device by the library for internal buffering This takes place before the driver is opened. No-op if driver is already open.
 
 
     Args:
@@ -3717,7 +3743,7 @@ cpdef driver_set_max_cache_size(size_t max_cache_size):
 
 
 cpdef driver_set_max_pinned_mem_size(size_t max_pinned_size):
-    """Sets maximum buffer space that is pinned in KB for use by ``cuFileBufRegister`` This takes place before the driver is opened. No-op if driver is already open.
+    r"""Sets maximum buffer space that is pinned in KB for use by ``cuFileBufRegister`` This takes place before the driver is opened. No-op if driver is already open.
 
 
     Args:
@@ -3791,7 +3817,7 @@ cpdef stream_deregister(intptr_t stream):
 
 
 cpdef int get_version() except? 0:
-    """Get the cuFile library version.
+    r"""Get the cuFile library version.
 
     The version is returned as (1000 major + 10 minor). For example, CUFILE 1.7.0
     would be represented by 1070.
@@ -3854,7 +3880,7 @@ cpdef set_parameter_string(int param, intptr_t desc_str):
 
 
 cpdef tuple get_parameter_min_max_value(int param):
-    """Get both the minimum and maximum settable values for a given size_t parameter in a single call.
+    r"""Get both the minimum and maximum settable values for a given size_t parameter in a single call.
 
 
     Args:
@@ -3877,7 +3903,7 @@ cpdef tuple get_parameter_min_max_value(int param):
 
 
 cpdef set_stats_level(int level):
-    """Set the level of statistics collection for cuFile operations. This will override the cufile.json settings for stats.
+    r"""Set the level of statistics collection for cuFile operations. This will override the cufile.json settings for stats.
 
 
     Args:
@@ -3896,7 +3922,7 @@ cpdef set_stats_level(int level):
 
 
 cpdef int get_stats_level() except? 0:
-    """Get the current level of statistics collection for cuFile operations.
+    r"""Get the current level of statistics collection for cuFile operations.
 
 
     Returns:
@@ -3912,7 +3938,7 @@ cpdef int get_stats_level() except? 0:
 
 
 cpdef stats_start():
-    """Start collecting cuFile statistics.
+    r"""Start collecting cuFile statistics.
 
 
     .. note::
@@ -3926,7 +3952,7 @@ cpdef stats_start():
 
 
 cpdef stats_stop():
-    """Stop collecting cuFile statistics.
+    r"""Stop collecting cuFile statistics.
 
 
     .. seealso:: `cuFileStatsStop`
@@ -3937,7 +3963,7 @@ cpdef stats_stop():
 
 
 cpdef stats_reset():
-    """Reset all cuFile statistics counters.
+    r"""Reset all cuFile statistics counters.
 
 
     .. seealso:: `cuFileStatsReset`
@@ -3948,7 +3974,7 @@ cpdef stats_reset():
 
 
 cpdef get_stats_l1(stats):
-    """Get Level 1 cuFile statistics.
+    r"""Get Level 1 cuFile statistics.
 
 
     Args:
@@ -3964,7 +3990,7 @@ cpdef get_stats_l1(stats):
 
 
 cpdef get_stats_l2(stats):
-    """Get Level 2 cuFile statistics.
+    r"""Get Level 2 cuFile statistics.
 
 
     Args:
@@ -3980,7 +4006,7 @@ cpdef get_stats_l2(stats):
 
 
 cpdef get_stats_l3(stats):
-    """Get Level 3 cuFile statistics.
+    r"""Get Level 3 cuFile statistics.
 
 
     Args:
@@ -4004,7 +4030,7 @@ cpdef size_t get_bar_size_in_kb(int gpu_index) except? 0:
 
 
 cpdef set_parameter_posix_pool_slab_array(intptr_t size_values, intptr_t count_values, int len):
-    """Set both POSIX pool slab size and count parameters as a pair.
+    r"""Set both POSIX pool slab size and count parameters as a pair.
 
 
     Args:
@@ -4020,7 +4046,7 @@ cpdef set_parameter_posix_pool_slab_array(intptr_t size_values, intptr_t count_v
 
 
 cpdef get_parameter_posix_pool_slab_array(intptr_t size_values, intptr_t count_values, int len):
-    """Get both POSIX pool slab size and count parameters as a pair.
+    r"""Get both POSIX pool slab size and count parameters as a pair.
 
 
     Args:
@@ -4038,7 +4064,7 @@ cpdef get_parameter_posix_pool_slab_array(intptr_t size_values, intptr_t count_v
 
 
 cpdef str op_status_error(int status):
-    """cufileop status string.
+    r"""cufileop status string.
 
     Args:
         status (OpError): the error status to query.
@@ -4051,14 +4077,14 @@ cpdef str op_status_error(int status):
 
 
 cpdef driver_close():
-    """reset the cuFile library and release the nvidia-fs driver
+    r"""reset the cuFile library and release the nvidia-fs driver
     """
     with nogil:
         status = cuFileDriverClose_v2()
     check_status(status)
 
 cpdef read(intptr_t fh, intptr_t buf_ptr_base, size_t size, off_t file_offset, off_t buf_ptr_offset):
-    """read data from a registered file handle to a specified device or host memory.
+    r"""read data from a registered file handle to a specified device or host memory.
 
     Args:
         fh (intptr_t): ``CUfileHandle_t`` opaque file handle.
@@ -4079,7 +4105,7 @@ cpdef read(intptr_t fh, intptr_t buf_ptr_base, size_t size, off_t file_offset, o
 
 
 cpdef write(intptr_t fh, intptr_t buf_ptr_base, size_t size, off_t file_offset, off_t buf_ptr_offset):
-    """write data from a specified device or host memory to a registered file handle.
+    r"""write data from a specified device or host memory to a registered file handle.
 
     Args:
         fh (intptr_t): ``CUfileHandle_t`` opaque file handle.
@@ -4100,7 +4126,7 @@ cpdef write(intptr_t fh, intptr_t buf_ptr_base, size_t size, off_t file_offset, 
 
 
 cpdef readv(intptr_t fh, IOVec iov, off_t file_offset, unsigned int flags=0):
-    """Read data from a registered file handle into a scatter list of device or host buffers.
+    r"""Read data from a registered file handle into a scatter list of device or host buffers.
 
     Args:
         fh (intptr_t): ``CUfileHandle_t`` opaque file handle.
@@ -4123,7 +4149,7 @@ cpdef readv(intptr_t fh, IOVec iov, off_t file_offset, unsigned int flags=0):
 
 
 cpdef writev(intptr_t fh, IOVec iov, off_t file_offset, unsigned int flags=0):
-    """Write data to a registered file handle from a gather list of device or host buffers.
+    r"""Write data to a registered file handle from a gather list of device or host buffers.
 
     Args:
         fh (intptr_t): ``CUfileHandle_t`` opaque file handle.

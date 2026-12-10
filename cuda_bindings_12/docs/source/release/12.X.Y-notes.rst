@@ -3,7 +3,7 @@
 
 :orphan:
 
-.. module:: cuda.bindings
+.. currentmodule:: cuda.bindings
 
 ``cuda-bindings`` 12.X.Y Release notes
 ======================================
@@ -18,6 +18,10 @@ Enhancements
 
 Bug Fixes
 ---------
+
+* Fixed a crash on free-threaded Python when callbacks are registered or
+  unregistered from multiple threads at the same time. Access to the internal
+  callback registry is now synchronized.
 
 Deprecations
 ------------

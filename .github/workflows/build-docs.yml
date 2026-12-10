@@ -23,6 +23,11 @@ on:
         required: false
         default: ""
         type: string
+      commit-ref:
+        description: "Resolved source SHA for a pre-tag dry-run"
+        required: false
+        default: ""
+        type: string
       run-id:
         description: "The GHA run ID that generated validated artifacts"
         required: false
@@ -71,7 +76,7 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-          ref: ${{ inputs.is-release && format('refs/tags/{0}', inputs.git-tag) || inputs.git-tag }}
+          ref: ${{ inputs.commit-ref || (inputs.is-release && format('refs/tags/{0}', inputs.git-tag)) || inputs.git-tag }}
 
       # Release sources and workflow tools can come from different commits.
       # Keep the shared CI helpers at this workflow revision while reading
@@ -97,7 +102,7 @@ jobs:
         env:
           BINDINGS_PACKAGE: ${{ inputs.bindings-package }}
           IS_RELEASE: ${{ inputs.is-release }}
-          RELEASE_TAG: ${{ inputs.git-tag }}
+          RELEASE_TAG: ${{ inputs.commit-ref || inputs.git-tag }}
         run: |
           set -euo pipefail
           if [[ -n "$BINDINGS_PACKAGE" ]]; then
@@ -141,7 +146,7 @@ jobs:
       - name: Set environment variables
         env:
           IS_RELEASE: ${{ inputs.is-release }}
-          RELEASE_TAG: ${{ inputs.git-tag }}
+          RELEASE_TAG: ${{ inputs.commit-ref || inputs.git-tag }}
         run: |
           PYTHON_VERSION_FORMATTED="312"  # see above
           REPO_DIR=$(pwd)
@@ -185,7 +190,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_RUN_ID: ${{ inputs.run-id }}
-          RELEASE_TAG: ${{ inputs.git-tag }}
+          RELEASE_TAG: ${{ inputs.commit-ref || inputs.git-tag }}
           RELEASE_REPOSITORY: ${{ github.repository }}
         run: |
           ./.ci-control/ci/tools/download-wheels \
@@ -316,12 +321,6 @@ jobs:
             ./build_all_docs.sh latest-only
           else
             ./build_all_docs.sh
-            # At release time, we don't want to update the latest docs
-            rm -rf build/html/latest
-            # Nor the shared version-switcher file at the docs root: the theme
-            # fetches it from one URL for every version, and main deploys own it.
-            # A release built from a branch would overwrite it with a stale list.
-            rm -f build/html/nv-versions.json build/html/versions.json
           fi
           ls -l build
           popd
@@ -346,12 +345,6 @@ jobs:
             ./build_docs.sh latest-only
           else
             ./build_docs.sh
-            # At release time, we don't want to update the latest docs
-            rm -rf build/html/latest
-            # Nor the shared version-switcher file at the docs root: the theme
-            # fetches it from one URL for every version, and main deploys own it.
-            # A release built from a branch would overwrite it with a stale list.
-            rm -f build/html/nv-versions.json build/html/versions.json
           fi
           ls -l build
           popd
@@ -362,6 +355,15 @@ jobs:
             TARGET=""
           fi
           mv "${COMPONENT}"/docs/build/html/* "artifacts/docs/${TARGET}"
+
+      - name: Remove shared files from release docs
+        if: ${{ inputs.is-release }}
+        run: |
+          # Main deployments own these paths at each component root.
+          for root in artifacts/docs artifacts/docs/cuda-{bindings,core,pathfinder}; do
+            rm -rf -- "$root/latest"
+            rm -f -- "$root"/{nv-versions.json,versions.json,objects.inv}
+          done
 
       # Check links and anchors in the rendered HTML built above.
       # Links in authored Markdown and reST files are checked separately by the
@@ -382,6 +384,19 @@ jobs:
           kind: rendered
           # Full CI's pull-request/N mirror supplies the PR number.
           pr-number: ${{ env.PR_NUMBER }}
+
+      - name: Check rendered release notes
+        if: ${{ inputs.is-release && inputs.git-tag != '' }}
+        shell: bash --noprofile --norc -euo pipefail {0}
+        env:
+          RELEASE_TAG: ${{ inputs.git-tag }}
+          DOCS_COMPONENT: ${{ inputs.component }}
+        run: |
+          cd .ci-control
+          python3 -m ci.tools.check_tagged_release_notes \
+            --git-tag "$RELEASE_TAG" --component "$DOCS_COMPONENT" \
+            --repo-root .. --rendered-docs ../artifacts/docs \
+            --bindings-package "$RESOLVED_BINDINGS_PACKAGE"
 
       - name: Upload docs GitHub Pages artifact
         if: ${{ inputs.deploy-docs }}
@@ -404,7 +419,7 @@ jobs:
         if: ${{ !inputs.deploy-docs || (inputs.is-release && inputs.docs-branch != 'gh-pages') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: release-docs-dry-run-${{ inputs.component }}-${{ inputs.git-tag }}
+          name: release-docs-dry-run-${{ inputs.component }}-${{ inputs.commit-ref || inputs.git-tag }}
           path: artifacts/docs/
           retention-days: 3
 
@@ -429,7 +444,7 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-          ref: ${{ inputs.is-release && format('refs/tags/{0}', inputs.git-tag) || inputs.git-tag }}
+          ref: ${{ inputs.commit-ref || (inputs.is-release && format('refs/tags/{0}', inputs.git-tag)) || inputs.git-tag }}
 
       - name: Download docs deployment payload
         uses: $/.github/actions/download-artifact-retry
