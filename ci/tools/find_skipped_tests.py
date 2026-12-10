@@ -792,13 +792,15 @@ def plan_issue_update(open_issue_body: str | None, report: Report, run_url: str 
         if report.actionable:
             return [IssueAction("create", body)]
         return []
+    # Comment before storing the new fingerprint in the body, so that a failed
+    # comment is retried by the next run instead of being skipped as sent.
     if not report.actionable:
         closing = ["### Nothing left to act on", "", sections, "", "Closing this issue automatically.", *footer]
-        return [IssueAction("update", body), IssueAction("comment", "\n".join(closing)), IssueAction("close")]
-    actions = [IssueAction("update", body)]
-    if fingerprint not in open_issue_body:
-        actions.append(IssueAction("comment", "\n".join(["### The report changed", "", sections, *footer])))
-    return actions
+        return [IssueAction("comment", "\n".join(closing)), IssueAction("update", body), IssueAction("close")]
+    if fingerprint in open_issue_body:
+        return [IssueAction("update", body)]
+    changed = "\n".join(["### The report changed", "", sections, *footer])
+    return [IssueAction("comment", changed), IssueAction("update", body)]
 
 
 def find_open_issue(repo: Repository) -> Issue | None:

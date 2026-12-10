@@ -230,14 +230,15 @@ def report_with(failures=(), gaps=()):
             report_with(gaps=["cuda_core/tests/t.py::test_a"]),
             ["update"],
         ),
-        # Changed report: refresh the body and notify watchers.
+        # Changed report: notify watchers, then store the new fingerprint, so a
+        # failed comment is not skipped as already sent by the next run.
         (
             True,
             report_with(gaps=["cuda_core/tests/t.py::test_a"]),
             report_with(failures=["The canary was missing."]),
-            ["update", "comment"],
+            ["comment", "update"],
         ),
-        (True, report_with(gaps=["cuda_core/tests/t.py::test_a"]), report_with(), ["update", "comment", "close"]),
+        (True, report_with(gaps=["cuda_core/tests/t.py::test_a"]), report_with(), ["comment", "update", "close"]),
     ],
 )
 def test_issue_is_opened_commented_only_on_change_and_closed_when_empty(open_issue, previous, current, expected):
