@@ -164,7 +164,9 @@ class LogResults:
     # Tests reported PASSED. Pytest reports a passing parent even when every
     # subtest skipped, so a pass is evidence of a run only for a test that
     # reports no subtest outcomes, in this log or any other: pytest-run-parallel
-    # prints "PARALLEL PASSED" without the subtest lines.
+    # prints "PARALLEL PASSED" without the subtest lines. A test whose subtests
+    # run only in such a job is therefore reported as never-run; that is
+    # deliberate, because the opposite rule would silently hide real gaps.
     passed: set[str]
     # Tests that reported subtest outcomes.
     subtests: set[str]
