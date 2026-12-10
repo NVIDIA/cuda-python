@@ -3,7 +3,7 @@
 
 :orphan:
 
-.. module:: cuda.bindings
+.. currentmodule:: cuda.bindings
 
 ``cuda-bindings`` 12.X.Y Release notes
 ======================================

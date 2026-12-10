@@ -15,12 +15,12 @@ def _version_sort_key(version_text):
         return (0, version_text)
 
 
-def _is_prerelease(version_text):
+def _is_internal_version(version_text):
     try:
         version = Version(version_text)
-        return version.is_prerelease
     except InvalidVersion:
         return False
+    return version.is_devrelease or (version.pre is not None and version.pre[0] == "a")
 
 
 class TocTreeSorted(TocTree):
@@ -37,8 +37,8 @@ class TocTreeSorted(TocTree):
             return
 
         entries = [(Path(x[1]).name.removesuffix("-notes"), x[1]) for x in entries]
-        # Don't include any prereleases in the toctree
-        entries = [entry for entry in entries if not _is_prerelease(entry[0])]
+        # Keep public beta and RC notes in the index. Hide internal alpha and development notes.
+        entries = [entry for entry in entries if not _is_internal_version(entry[0])]
         entries.sort(key=lambda x: _version_sort_key(x[0]), reverse=True)
         toctree["entries"] = entries
 

@@ -6,45 +6,23 @@
 import contextlib
 import gc
 import multiprocessing as mp
-import os
 import pathlib
-import threading
 
 import pytest
 from helpers import child_processes
+from helpers.child_process_children import (
+    _echo_once,
+    _exit_failure,
+    _exit_failure_with_connection,
+    _exit_without_sending,
+    _wait_forever,
+    _wait_forever_with_connection,
+    _write_arguments,
+)
 
 pytestmark = pytest.mark.thread_unsafe(
     reason="changes multiprocessing globals and counts process-wide file descriptors"
 )
-
-
-def _write_arguments(path, *args):
-    path.write_text(repr(args))
-
-
-def _exit_failure():
-    raise SystemExit(7)
-
-
-def _wait_forever(ready):
-    ready.set()
-    threading.Event().wait()
-
-
-def _echo_once(connection):
-    connection.send(connection.recv())
-
-
-def _exit_failure_with_connection(connection):
-    raise SystemExit(7)
-
-
-def _exit_without_sending(connection):
-    pass
-
-
-def _wait_forever_with_connection(connection, ready):
-    _wait_forever(ready)
 
 
 @pytest.fixture(autouse=True)
@@ -210,9 +188,9 @@ def test_warmup_retries_failure_and_caches_success(monkeypatch, processes):
 def test_repeated_warmup_and_run_child_leave_fd_count_stable(processes):
     child_processes.warmup_multiprocessing()
     gc.collect()
-    initial_fds = len(os.listdir("/proc/self/fd"))
+    initial_fds = child_processes.open_fds()
     for _ in range(3):
         child_processes.warmup_multiprocessing()
         child_processes.run_child(child_processes.noop, 42, "discarded", None)
-    assert len(os.listdir("/proc/self/fd")) == initial_fds
+    assert child_processes.open_fds() == initial_fds
     _assert_closed(processes)

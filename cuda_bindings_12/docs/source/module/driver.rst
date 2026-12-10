@@ -2,8 +2,8 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 12.9.0. Do not modify it directly.
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c06eb330be9351fc43fcb90ca48bc2284bbbd9a8310bdabe8f6d8bc91cf733e7
 
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9b581897af7e144850069bda86ddef90ad0dc3b7f686629c1313b7e496910641
 ------
 driver
 ------
@@ -5863,7 +5863,6 @@ Data types used by CUDA driver
 .. autoclass:: cuda.bindings.driver.CUDA_HOST_NODE_PARAMS_v1
 .. autoclass:: cuda.bindings.driver.CUDA_HOST_NODE_PARAMS
 .. autoclass:: cuda.bindings.driver.CUDA_HOST_NODE_PARAMS_v2
-.. autoclass:: cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS
 .. autoclass:: cuda.bindings.driver.CUgraphEdgeData
 .. autoclass:: cuda.bindings.driver.CUDA_GRAPH_INSTANTIATE_PARAMS
 .. autoclass:: cuda.bindings.driver.CUlaunchMemSyncDomainMap
@@ -7232,7 +7231,6 @@ Even if the green contexts have disjoint SM partitions, it is not guaranteed tha
         Streaming multiprocessors related information
 
 .. autoclass:: cuda.bindings.driver.CUdevResourceDesc
-.. autoclass:: cuda.bindings.driver.CUdevSmResource
 .. autofunction:: cuda.bindings.driver.cuGreenCtxCreate
 .. autofunction:: cuda.bindings.driver.cuGreenCtxDestroy
 .. autofunction:: cuda.bindings.driver.cuCtxFromGreenCtx

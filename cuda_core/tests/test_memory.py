@@ -35,14 +35,16 @@ from helpers.buffers import (
     read_device_bytes,
     thread_unsafe_on_windows,
 )
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.contexts import assert_no_cuda_warning, current_context_handle, no_current_context
+from helpers.host_memory_children import _host_only_child_main
 from helpers.memory import (
     MEMPOOL_RESOURCE_CLASSES,
     VMM_HANDLE_TYPE,
     create_managed_memory_resource_or_skip,
     create_pinned_memory_resource_or_xfail,
+    is_mapped,
     skip_if_host_numa_pinned_memory_unsupported,
     skip_if_managed_allocation_unsupported,
     skip_if_managed_mempool_unsupported,
@@ -90,8 +92,6 @@ from cuda.core.typing import (
 )
 from cuda.core.utils import StridedMemoryView
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
-
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 
 
 def _allocate_pinned_buffer_or_xfail(mr, size, *, device):
@@ -862,18 +862,6 @@ def test_from_handle_host_only_mr_without_current_context(mr_cls):
         assert current_context_handle() == 0
 
 
-def _host_only_child_main(mr_cls):
-    """Allocate and free host-only memory in a process that never initialized CUDA."""
-    # Warnings do not cross processes: check for a CUDAWarning here, where a
-    # failed assertion becomes a non-zero exit code for the parent to see.
-    with assert_no_cuda_warning():
-        buf = mr_cls().allocate(64)
-        assert buf.is_host_accessible
-        buf.close()
-    err, _ = driver.cuCtxGetCurrent()
-    assert err == driver.CUresult.CUDA_ERROR_NOT_INITIALIZED, err
-
-
 @pytest.mark.agent_authored(model="claude-fable-5-1")
 @pytest.mark.parametrize("mr_cls", _HOST_ONLY_MRS)
 def test_from_handle_host_only_mr_without_cuda_init(mr_cls):
@@ -1369,10 +1357,7 @@ def _vmm_assert_released(reservations):
     reference released, the driver frees the physical memory.
     """
     for ptr, size in reservations:
-        status, handle = driver.cuMemRetainAllocationHandle(ptr)
-        if status == driver.CUresult.CUDA_SUCCESS:
-            handle_return(driver.cuMemRelease(handle))
-            pytest.fail(f"address {ptr:#x} is still mapped")
+        assert not is_mapped(ptr), f"address {ptr:#x} is still mapped"
         (status,) = driver.cuMemAddressFree(ptr, size)
         assert status != driver.CUresult.CUDA_SUCCESS, f"range {ptr:#x}+{size:#x} was still reserved"
 

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c9553ce2375b1d5957c3dfea8799d53fe18b13388fdd873933f4a09301282d63
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ceb6f05ba4613c0f590f639ebc65a1cc27f6bdd5fca20fe48f85d9c6daa57dad
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -144,7 +144,7 @@ cdef inline unsigned int NVML_VERSION_STRUCT(const unsigned int size, const unsi
 ###############################################################################
 
 class BridgeChipType(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent type of bridge chip
 
     See `nvmlBridgeChipType_t`.
@@ -155,7 +155,7 @@ class BridgeChipType(_cyb_FastEnum):
     BRIDGE_CHIP_BRO4 = BRO4  # backward-compat alias
 
 class NvLinkUtilizationCountUnits(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent the NvLink utilization counter packet units
 
     See `nvmlNvLinkUtilizationCountUnits_t`.
@@ -170,7 +170,7 @@ class NvLinkUtilizationCountUnits(_cyb_FastEnum):
     NVLINK_COUNTER_UNIT_COUNT = COUNT  # backward-compat alias
 
 class NvLinkUtilizationCountPktTypes(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent the NvLink utilization counter packet types to count
     ** this is ONLY applicable with the units as packets or bytes ** as
     specified in ``nvmlNvLinkUtilizationCountUnits_t`` ** all packet filter
@@ -198,7 +198,7 @@ class NvLinkUtilizationCountPktTypes(_cyb_FastEnum):
     NVLINK_COUNTER_PKTFILTER_ALL = ALL  # backward-compat alias
 
 class NvLinkCapability(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent NvLink queryable capabilities
 
     See `nvmlNvLinkCapability_t`.
@@ -219,7 +219,7 @@ class NvLinkCapability(_cyb_FastEnum):
     NVLINK_CAP_COUNT = COUNT  # backward-compat alias
 
 class NvLinkErrorCounter(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent NvLink queryable error counters
 
     See `nvmlNvLinkErrorCounter_t`.
@@ -238,7 +238,7 @@ class NvLinkErrorCounter(_cyb_FastEnum):
     NVLINK_ERROR_COUNT = COUNT  # backward-compat alias
 
 class IntNvLinkDeviceType(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent NvLink's remote device type
 
     See `nvmlIntNvLinkDeviceType_t`.
@@ -253,7 +253,7 @@ class IntNvLinkDeviceType(_cyb_FastEnum):
     NVLINK_DEVICE_TYPE_UNKNOWN = UNKNOWN  # backward-compat alias
 
 class GpuTopologyLevel(_cyb_FastEnum):
-    """
+    r"""
     Represents level relationships within a system between two GPUs The
     enums are spaced to allow for future relationships
 
@@ -273,7 +273,7 @@ class GpuTopologyLevel(_cyb_FastEnum):
     TOPOLOGY_SYSTEM = SYSTEM  # backward-compat alias
 
 class GpuP2PStatus(_cyb_FastEnum):
-    """
+    r"""
     See `nvmlGpuP2PStatus_t`.
     """
     OK = NVML_P2P_STATUS_OK
@@ -294,7 +294,7 @@ class GpuP2PStatus(_cyb_FastEnum):
     P2P_STATUS_UNKNOWN = UNKNOWN  # backward-compat alias
 
 class GpuP2PCapsIndex(_cyb_FastEnum):
-    """
+    r"""
     See `nvmlGpuP2PCapsIndex_t`.
     """
     READ = NVML_P2P_CAPS_INDEX_READ
@@ -313,7 +313,7 @@ class GpuP2PCapsIndex(_cyb_FastEnum):
     P2P_CAPS_INDEX_UNKNOWN = UNKNOWN  # backward-compat alias
 
 class SamplingType(_cyb_FastEnum):
-    """
+    r"""
     Represents Type of Sampling Event
 
     See `nvmlSamplingType_t`.
@@ -331,7 +331,7 @@ class SamplingType(_cyb_FastEnum):
     SAMPLINGTYPE_COUNT = NVML_SAMPLINGTYPE_COUNT
 
 class PcieUtilCounter(_cyb_FastEnum):
-    """
+    r"""
     Represents the queryable PCIe utilization counters
 
     See `nvmlPcieUtilCounter_t`.
@@ -344,7 +344,7 @@ class PcieUtilCounter(_cyb_FastEnum):
     PCIE_UTIL_COUNT = COUNT  # backward-compat alias
 
 class ValueType(_cyb_FastEnum):
-    """
+    r"""
     Represents the type for sample value returned
 
     See `nvmlValueType_t`.
@@ -359,7 +359,7 @@ class ValueType(_cyb_FastEnum):
     COUNT = (NVML_VALUE_TYPE_COUNT, 'Maximum value above +1.')
 
 class PerfPolicyType(_cyb_FastEnum):
-    """
+    r"""
     Represents type of perf policy for which violation times can be queried
 
     See `nvmlPerfPolicyType_t`.
@@ -384,7 +384,7 @@ class PerfPolicyType(_cyb_FastEnum):
     PERF_POLICY_COUNT = COUNT  # backward-compat alias
 
 class ThermalTarget(_cyb_FastEnum):
-    """
+    r"""
     Represents the thermal sensor targets
 
     See `nvmlThermalTarget_t`.
@@ -401,7 +401,7 @@ class ThermalTarget(_cyb_FastEnum):
     UNKNOWN = NVML_THERMAL_TARGET_UNKNOWN
 
 class ThermalController(_cyb_FastEnum):
-    """
+    r"""
     Represents the thermal sensor controllers
 
     See `nvmlThermalController_t`.
@@ -427,7 +427,7 @@ class ThermalController(_cyb_FastEnum):
     UNKNOWN = NVML_THERMAL_CONTROLLER_UNKNOWN
 
 class CoolerControl(_cyb_FastEnum):
-    """
+    r"""
     Cooler control type
 
     See `nvmlCoolerControl_t`.
@@ -442,7 +442,7 @@ class CoolerControl(_cyb_FastEnum):
     THERMAL_COOLER_SIGNAL_COUNT = COUNT  # backward-compat alias
 
 class CoolerTarget(_cyb_FastEnum):
-    """
+    r"""
     Cooler's target
 
     See `nvmlCoolerTarget_t`.
@@ -459,7 +459,7 @@ class CoolerTarget(_cyb_FastEnum):
     THERMAL_GPU_RELATED = GPU_RELATED  # backward-compat alias
 
 class UUIDType(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent different UUID types
 
     See `nvmlUUIDType_t`.
@@ -469,7 +469,7 @@ class UUIDType(_cyb_FastEnum):
     BINARY = (NVML_UUID_TYPE_BINARY, 'Binary format type.')
 
 class EnableState(_cyb_FastEnum):
-    """
+    r"""
     Generic enable/disable enum.
 
     See `nvmlEnableState_t`.
@@ -480,7 +480,7 @@ class EnableState(_cyb_FastEnum):
     FEATURE_ENABLED = ENABLED  # backward-compat alias
 
 class BrandType(_cyb_FastEnum):
-    """
+    r"""
     - The Brand of the GPU
 
     See `nvmlBrandType_t`.
@@ -531,7 +531,7 @@ class BrandType(_cyb_FastEnum):
     BRAND_COUNT = COUNT  # backward-compat alias
 
 class TemperatureThresholds(_cyb_FastEnum):
-    """
+    r"""
     Temperature thresholds.
 
     See `nvmlTemperatureThresholds_t`.
@@ -556,7 +556,7 @@ class TemperatureThresholds(_cyb_FastEnum):
     TEMPERATURE_THRESHOLD_COUNT = COUNT  # backward-compat alias
 
 class TemperatureSensors(_cyb_FastEnum):
-    """
+    r"""
     Temperature sensors.
 
     See `nvmlTemperatureSensors_t`.
@@ -569,7 +569,7 @@ class TemperatureSensors(_cyb_FastEnum):
     TEMPERATURE_COUNT = COUNT  # backward-compat alias
 
 class ComputeMode(_cyb_FastEnum):
-    """
+    r"""
     Compute mode.  NVML_COMPUTEMODE_EXCLUSIVE_PROCESS was added in CUDA
     4.0. Earlier CUDA versions supported a single exclusive mode, which is
     equivalent to NVML_COMPUTEMODE_EXCLUSIVE_THREAD in CUDA 4.0 and beyond.
@@ -588,7 +588,7 @@ class ComputeMode(_cyb_FastEnum):
     COMPUTEMODE_COUNT = COUNT  # backward-compat alias
 
 class MemoryErrorType(_cyb_FastEnum):
-    """
+    r"""
     Memory error types
 
     See `nvmlMemoryErrorType_t`.
@@ -598,7 +598,7 @@ class MemoryErrorType(_cyb_FastEnum):
     COUNT = (NVML_MEMORY_ERROR_TYPE_COUNT, 'Count of memory error types.')
 
 class NvlinkVersion(_cyb_FastEnum):
-    """
+    r"""
     Represents Nvlink Version
 
     See `nvmlNvlinkVersion_t`.
@@ -623,7 +623,7 @@ class NvlinkVersion(_cyb_FastEnum):
     VERSION_6_0 = NVLINK_VERSION_6_0  # backward-compat alias
 
 class EccCounterType(_cyb_FastEnum):
-    """
+    r"""
     ECC counter types.  Note: Volatile counts are reset each time the
     driver loads. On Windows this is once per boot. On Linux this can be
     more frequent. On Linux the driver unloads when no active clients
@@ -639,7 +639,7 @@ class EccCounterType(_cyb_FastEnum):
     COUNT = ECC_COUNTER_TYPE_COUNT  # backward-compat alias
 
 class ClockType(_cyb_FastEnum):
-    """
+    r"""
     Clock types.  All speeds are in Mhz.
 
     See `nvmlClockType_t`.
@@ -656,7 +656,7 @@ class ClockType(_cyb_FastEnum):
     CLOCK_COUNT = COUNT  # backward-compat alias
 
 class ClockId(_cyb_FastEnum):
-    """
+    r"""
     Clock Ids. These are used in combination with `nvmlClockType_t` to
     specify a single clock value.
 
@@ -669,7 +669,7 @@ class ClockId(_cyb_FastEnum):
     COUNT = (NVML_CLOCK_ID_COUNT, 'Count of Clock Ids.')
 
 class DriverModel(_cyb_FastEnum):
-    """
+    r"""
     Driver models.  Windows only.
 
     See `nvmlDriverModel_t`.
@@ -682,7 +682,7 @@ class DriverModel(_cyb_FastEnum):
     DRIVER_MCDM = MCDM  # backward-compat alias
 
 class Pstates(_cyb_FastEnum):
-    """
+    r"""
     Allowed PStates.
 
     See `nvmlPstates_t`.
@@ -706,7 +706,7 @@ class Pstates(_cyb_FastEnum):
     PSTATE_UNKNOWN = (NVML_PSTATE_UNKNOWN, 'Unknown performance state.')
 
 class GpuOperationMode(_cyb_FastEnum):
-    """
+    r"""
     GPU Operation Mode  GOM allows to reduce power usage and optimize GPU
     throughput by disabling GPU features.  Each GOM is designed to meet
     specific user needs.
@@ -721,7 +721,7 @@ class GpuOperationMode(_cyb_FastEnum):
     GOM_LOW_DP = LOW_DP  # backward-compat alias
 
 class InforomObject(_cyb_FastEnum):
-    """
+    r"""
     Available infoROM objects.
 
     See `nvmlInforomObject_t`.
@@ -738,7 +738,7 @@ class InforomObject(_cyb_FastEnum):
     INFOROM_COUNT = COUNT  # backward-compat alias
 
 class Return(_cyb_FastEnum):
-    """
+    r"""
     Return values for NVML API calls.
 
     See `nvmlReturn_t`.
@@ -777,7 +777,7 @@ class Return(_cyb_FastEnum):
     ERROR_UNKNOWN = (NVML_ERROR_UNKNOWN, 'An internal driver error occurred.')
 
 class MemoryLocation(_cyb_FastEnum):
-    """
+    r"""
     See `nvmlDeviceGetMemoryErrorCounter`
 
     See `nvmlMemoryLocation_t`.
@@ -794,7 +794,7 @@ class MemoryLocation(_cyb_FastEnum):
     COUNT = (NVML_MEMORY_LOCATION_COUNT, 'This counts the number of memory locations the driver knows about.')
 
 class PageRetirementCause(_cyb_FastEnum):
-    """
+    r"""
     Causes for page retirement
 
     See `nvmlPageRetirementCause_t`.
@@ -804,7 +804,7 @@ class PageRetirementCause(_cyb_FastEnum):
     COUNT = NVML_PAGE_RETIREMENT_CAUSE_COUNT
 
 class RestrictedAPI(_cyb_FastEnum):
-    """
+    r"""
     API types that allow changes to default permission restrictions
 
     See `nvmlRestrictedAPI_t`.
@@ -814,7 +814,7 @@ class RestrictedAPI(_cyb_FastEnum):
     COUNT = NVML_RESTRICTED_API_COUNT
 
 class GpuUtilizationDomainId(_cyb_FastEnum):
-    """
+    r"""
     Represents the GPU utilization domains
 
     See `nvmlGpuUtilizationDomainId_t`.
@@ -829,7 +829,7 @@ class GpuUtilizationDomainId(_cyb_FastEnum):
     GPU_UTILIZATION_DOMAIN_BUS = BUS  # backward-compat alias
 
 class GpuVirtualizationMode(_cyb_FastEnum):
-    """
+    r"""
     GPU virtualization mode types.
 
     See `nvmlGpuVirtualizationMode_t`.
@@ -841,7 +841,7 @@ class GpuVirtualizationMode(_cyb_FastEnum):
     HOST_VSGA = (NVML_GPU_VIRTUALIZATION_MODE_HOST_VSGA, 'Device is associated with VGX hypervisor in vSGA mode.')
 
 class HostVgpuMode(_cyb_FastEnum):
-    """
+    r"""
     Host vGPU modes
 
     See `nvmlHostVgpuMode_t`.
@@ -850,7 +850,7 @@ class HostVgpuMode(_cyb_FastEnum):
     SRIOV = (NVML_HOST_VGPU_MODE_SRIOV, 'SR-IOV mode.')
 
 class VgpuVmIdType(_cyb_FastEnum):
-    """
+    r"""
     Types of VM identifiers
 
     See `nvmlVgpuVmIdType_t`.
@@ -861,7 +861,7 @@ class VgpuVmIdType(_cyb_FastEnum):
     VGPU_VM_ID_UUID = UUID  # backward-compat alias
 
 class VgpuGuestInfoState(_cyb_FastEnum):
-    """
+    r"""
     vGPU GUEST info state
 
     See `nvmlVgpuGuestInfoState_t`.
@@ -872,7 +872,7 @@ class VgpuGuestInfoState(_cyb_FastEnum):
     VGPU_INSTANCE_GUEST_INFO_STATE_INITIALIZED = INITIALIZED  # backward-compat alias
 
 class GridLicenseFeatureCode(_cyb_FastEnum):
-    """
+    r"""
     vGPU software licensable features
 
     See `nvmlGridLicenseFeatureCode_t`.
@@ -886,7 +886,7 @@ class GridLicenseFeatureCode(_cyb_FastEnum):
     VGAMEDEV = (NVML_GRID_LICENSE_FEATURE_CODE_VGAMEDEV, 'vGameDev')
 
 class VgpuCapability(_cyb_FastEnum):
-    """
+    r"""
     vGPU queryable capabilities
 
     See `nvmlVgpuCapability_t`.
@@ -905,7 +905,7 @@ class VgpuCapability(_cyb_FastEnum):
     VGPU_CAP_COUNT = COUNT  # backward-compat alias
 
 class VgpuDriverCapability(_cyb_FastEnum):
-    """
+    r"""
     vGPU driver queryable capabilities
 
     See `nvmlVgpuDriverCapability_t`.
@@ -918,7 +918,7 @@ class VgpuDriverCapability(_cyb_FastEnum):
     VGPU_DRIVER_CAP_COUNT = COUNT  # backward-compat alias
 
 class DeviceVgpuCapability(_cyb_FastEnum):
-    """
+    r"""
     Device vGPU queryable capabilities
 
     See `nvmlDeviceVgpuCapability_t`.
@@ -951,7 +951,7 @@ class DeviceVgpuCapability(_cyb_FastEnum):
     DEVICE_VGPU_CAP_COUNT = COUNT  # backward-compat alias
 
 class DeviceGpuRecoveryAction(_cyb_FastEnum):
-    """
+    r"""
     Enum describing the GPU Recovery Action
 
     See `nvmlDeviceGpuRecoveryAction_t`.
@@ -974,7 +974,7 @@ class DeviceGpuRecoveryAction(_cyb_FastEnum):
     GPU_RECOVERY_ACTION_SYSTEM_REBOOT = SYSTEM_REBOOT  # backward-compat alias
 
 class FanState(_cyb_FastEnum):
-    """
+    r"""
     Fan state enum.
 
     See `nvmlFanState_t`.
@@ -985,7 +985,7 @@ class FanState(_cyb_FastEnum):
     FAN_FAILED = FAILED  # backward-compat alias
 
 class LedColor(_cyb_FastEnum):
-    """
+    r"""
     Led color enum.
 
     See `nvmlLedColor_t`.
@@ -994,7 +994,7 @@ class LedColor(_cyb_FastEnum):
     AMBER = (NVML_LED_COLOR_AMBER, 'AMBER, indicates problem.')
 
 class EncoderType(_cyb_FastEnum):
-    """
+    r"""
     Represents type of encoder for capacity can be queried
 
     See `nvmlEncoderType_t`.
@@ -1009,7 +1009,7 @@ class EncoderType(_cyb_FastEnum):
     ENCODER_QUERY_UNKNOWN = UNKNOWN  # backward-compat alias
 
 class FBCSessionType(_cyb_FastEnum):
-    """
+    r"""
     Represents frame buffer capture session type
 
     See `nvmlFBCSessionType_t`.
@@ -1021,7 +1021,7 @@ class FBCSessionType(_cyb_FastEnum):
     HWENC = (NVML_FBC_SESSION_TYPE_HWENC, 'HEnc.')
 
 class DetachGpuState(_cyb_FastEnum):
-    """
+    r"""
     Is the GPU device to be removed from the kernel by
     `nvmlDeviceRemoveGpu()`
 
@@ -1033,7 +1033,7 @@ class DetachGpuState(_cyb_FastEnum):
     DETACH_GPU_REMOVE = REMOVE  # backward-compat alias
 
 class PcieLinkState(_cyb_FastEnum):
-    """
+    r"""
     Parent bridge PCIe link state requested by `nvmlDeviceRemoveGpu()`
 
     See `nvmlPcieLinkState_t`.
@@ -1044,7 +1044,7 @@ class PcieLinkState(_cyb_FastEnum):
     PCIE_LINK_SHUT_DOWN = SHUT_DOWN  # backward-compat alias
 
 class ClockLimitId(_cyb_FastEnum):
-    """
+    r"""
     See `nvmlClockLimitId_t`.
     """
     RANGE_START = NVML_CLOCK_LIMIT_ID_RANGE_START
@@ -1052,7 +1052,7 @@ class ClockLimitId(_cyb_FastEnum):
     UNLIMITED = NVML_CLOCK_LIMIT_ID_UNLIMITED
 
 class VgpuVmCompatibility(_cyb_FastEnum):
-    """
+    r"""
     vGPU VM compatibility codes
 
     See `nvmlVgpuVmCompatibility_t`.
@@ -1064,7 +1064,7 @@ class VgpuVmCompatibility(_cyb_FastEnum):
     LIVE = (NVML_VGPU_VM_COMPATIBILITY_LIVE, 'vGPU is runnable from a live/paused (ACPI S0)')
 
 class VgpuPgpuCompatibilityLimitCode(_cyb_FastEnum):
-    """
+    r"""
     vGPU-pGPU compatibility limit codes
 
     See `nvmlVgpuPgpuCompatibilityLimitCode_t`.
@@ -1081,7 +1081,7 @@ class VgpuPgpuCompatibilityLimitCode(_cyb_FastEnum):
     VGPU_COMPATIBILITY_LIMIT_OTHER = OTHER  # backward-compat alias
 
 class GpmMetricId(_cyb_FastEnum):
-    """
+    r"""
     GPM Metric Identifiers
 
     See `nvmlGpmMetricId_t`.
@@ -1982,7 +1982,7 @@ class GpmMetricId(_cyb_FastEnum):
     GPM_METRIC_MAX = MAX  # backward-compat alias
 
 class PowerProfileType(_cyb_FastEnum):
-    """
+    r"""
     Workload power profile identifiers.
 
     See `nvmlPowerProfileType_t`.
@@ -2041,7 +2041,7 @@ class PowerProfileType(_cyb_FastEnum):
     POWER_PROFILE_MAX = MAX  # backward-compat alias
 
 class DeviceAddressingModeType(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent device addressing mode values
 
     See `nvmlDeviceAddressingModeType_t`.
@@ -2054,7 +2054,7 @@ class DeviceAddressingModeType(_cyb_FastEnum):
     DEVICE_ADDRESSING_MODE_ATS = ATS  # backward-compat alias
 
 class PRMCounterId(_cyb_FastEnum):
-    """
+    r"""
     PRM Counter IDs
 
     See `nvmlPRMCounterId_t`.
@@ -2084,7 +2084,7 @@ class PRMCounterId(_cyb_FastEnum):
     PPRM_OPER_RECOVERY = (NVML_PRM_COUNTER_ID_PPRM_OPER_RECOVERY, 'PPRM, oper_recovery.')
 
 class PowerProfileOperation(_cyb_FastEnum):
-    """
+    r"""
     Enum for operation to perform on the requested profiles
 
     See `nvmlPowerProfileOperation_t`.
@@ -2095,7 +2095,7 @@ class PowerProfileOperation(_cyb_FastEnum):
     MAX = (NVML_POWER_PROFILE_OPERATION_MAX, 'Max value above +1.')
 
 class ProcessMode(_cyb_FastEnum):
-    """
+    r"""
     Enum to represent process mode.
 
     See `nvmlProcessMode_t`.
@@ -2107,7 +2107,7 @@ class ProcessMode(_cyb_FastEnum):
     MAX = (NVML_PROCESS_MODE_MAX, 'Maximum value for bounds checking.')
 
 class CPERType(_cyb_FastEnum):
-    """
+    r"""
     Bitmask of CPER record types. Multiple values may be combined to
     request records from several sources in one call.
 
@@ -2116,7 +2116,7 @@ class CPERType(_cyb_FastEnum):
     CPER_ACCESS_TYPE_GPU = (NVML_CPER_ACCESS_TYPE_GPU, 'Access GPU CPER records.')
 
 class GpuOperationalEventLogLevel(_cyb_FastEnum):
-    """
+    r"""
     Log-level values used by GPU Operational Events.  These values are used
     both for event reporting in `nvmlEventSetWait_v3_t` and for
     subscription filtering in `nvmlGpuOperationalEventConfig_v1_t`. Higher
@@ -2136,7 +2136,7 @@ class GpuOperationalEventLogLevel(_cyb_FastEnum):
     ERROR = (NVML_GPU_OPERATIONAL_EVENT_LOG_LEVEL_ERROR, 'Error events.')
 
 class OperationalEventSeverity(_cyb_FastEnum):
-    """
+    r"""
     Severity values used by Operational Events.  These values are used both
     for event reporting in `nvmlEventSetWait_v3_t` and for subscription
     filtering in `nvmlGpuOperationalEventConfig_v1_t`. Higher numeric
@@ -2155,7 +2155,7 @@ class OperationalEventSeverity(_cyb_FastEnum):
     FATAL = (NVML_OPERATIONAL_EVENT_SEVERITY_FATAL, 'Fatal error event.')
 
 class EventDataType(_cyb_FastEnum):
-    """
+    r"""
     Event data formats returned by `nvmlEventSetWait_v3`.
 
     See `nvmlEventDataType_t`.
@@ -2165,7 +2165,7 @@ class EventDataType(_cyb_FastEnum):
     GPU_OPERATIONAL_EVENT = (NVML_EVENT_DATA_TYPE_GPU_OPERATIONAL_EVENT, 'Structured GPU Operational Event data.')
 
 class GpuOperationalEventContextType(_cyb_FastEnum):
-    """
+    r"""
     NVML-defined GPU Operational Event context classifications.  These
     values describe the NVML public interpretation of a context payload.
     The original source-defined context type is returned separately in
@@ -2177,7 +2177,7 @@ class GpuOperationalEventContextType(_cyb_FastEnum):
     LEGACY_XID = (NVML_GPU_OPERATIONAL_EVENT_CONTEXT_TYPE_LEGACY_XID, 'Context payload can be decoded with `nvmlEventSetGetGpuOperationalEventContextLegacyXid_v1`.')
 
 class NvlinkTelemetrySampleType(_cyb_FastEnum):
-    """
+    r"""
     Per-link NVLink telemetry sample types.
 
     See `nvmlNvlinkTelemetrySampleType_t`.
@@ -3165,7 +3165,7 @@ cdef _get_pci_info_ext_v1_dtype_offsets():
 pci_info_ext_v1_dtype = _get_pci_info_ext_v1_dtype_offsets()
 
 cdef class PciInfoExt_v1:
-    """Empty-initialize an instance of `nvmlPciInfoExt_v1_t`.
+    r"""Empty-initialize an instance of `nvmlPciInfoExt_v1_t`.
 
 
     .. seealso:: `nvmlPciInfoExt_v1_t`
@@ -3186,7 +3186,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3230,7 +3230,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def version(self):
-        """int: The version number of this struct."""
+        r"""int: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -3241,7 +3241,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def domain(self):
-        """int: The PCI domain on which the device's bus resides, 0 to 0xffffffff."""
+        r"""int: The PCI domain on which the device's bus resides, 0 to 0xffffffff."""
         return self._ptr[0].domain
 
     @domain.setter
@@ -3252,7 +3252,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def bus(self):
-        """int: The bus on which the device resides, 0 to 0xff."""
+        r"""int: The bus on which the device resides, 0 to 0xff."""
         return self._ptr[0].bus
 
     @bus.setter
@@ -3263,7 +3263,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def device_(self):
-        """int: The device's id on the bus, 0 to 31."""
+        r"""int: The device's id on the bus, 0 to 31."""
         return self._ptr[0].device
 
     @device_.setter
@@ -3274,7 +3274,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def pci_device_id(self):
-        """int: The combined 16-bit device id and 16-bit vendor id."""
+        r"""int: The combined 16-bit device id and 16-bit vendor id."""
         return self._ptr[0].pciDeviceId
 
     @pci_device_id.setter
@@ -3285,7 +3285,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def pci_sub_system_id(self):
-        """int: The 32-bit Sub System Device ID."""
+        r"""int: The 32-bit Sub System Device ID."""
         return self._ptr[0].pciSubSystemId
 
     @pci_sub_system_id.setter
@@ -3296,7 +3296,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def base_class(self):
-        """int: The 8-bit PCI base class code."""
+        r"""int: The 8-bit PCI base class code."""
         return self._ptr[0].baseClass
 
     @base_class.setter
@@ -3307,7 +3307,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def sub_class(self):
-        """int: The 8-bit PCI sub class code."""
+        r"""int: The 8-bit PCI sub class code."""
         return self._ptr[0].subClass
 
     @sub_class.setter
@@ -3318,7 +3318,7 @@ cdef class PciInfoExt_v1:
 
     @property
     def bus_id(self):
-        """~_numpy.int8: (array of length 32).The tuple domain:bus:device.function PCI identifier (& NULL terminator)."""
+        r"""~_numpy.int8: (array of length 32).The tuple domain:bus:device.function PCI identifier (& NULL terminator)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].busId)
 
     @bus_id.setter
@@ -3333,12 +3333,12 @@ cdef class PciInfoExt_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PciInfoExt_v1 instance with the memory from the given buffer."""
+        r"""Create an PciInfoExt_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlPciInfoExt_v1_t), PciInfoExt_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an PciInfoExt_v1 instance wrapping the given NumPy array.
+        r"""Create an PciInfoExt_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `pci_info_ext_v1_dtype` holding the data.
@@ -3347,7 +3347,7 @@ cdef class PciInfoExt_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PciInfoExt_v1 instance wrapping the given pointer.
+        r"""Create an PciInfoExt_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3393,7 +3393,7 @@ cdef _get_pci_info_dtype_offsets():
 pci_info_dtype = _get_pci_info_dtype_offsets()
 
 cdef class PciInfo:
-    """Empty-initialize an instance of `nvmlPciInfo_t`.
+    r"""Empty-initialize an instance of `nvmlPciInfo_t`.
 
 
     .. seealso:: `nvmlPciInfo_t`
@@ -3424,7 +3424,7 @@ cdef class PciInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3466,7 +3466,7 @@ cdef class PciInfo:
 
     @property
     def bus_id_legacy(self):
-        """~_numpy.int8: (array of length 16)."""
+        r"""~_numpy.int8: (array of length 16)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].busIdLegacy)
 
     @bus_id_legacy.setter
@@ -3481,7 +3481,7 @@ cdef class PciInfo:
 
     @property
     def domain(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].domain
 
     @domain.setter
@@ -3492,7 +3492,7 @@ cdef class PciInfo:
 
     @property
     def bus(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bus
 
     @bus.setter
@@ -3503,7 +3503,7 @@ cdef class PciInfo:
 
     @property
     def device_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].device
 
     @device_.setter
@@ -3514,7 +3514,7 @@ cdef class PciInfo:
 
     @property
     def pci_device_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].pciDeviceId
 
     @pci_device_id.setter
@@ -3525,7 +3525,7 @@ cdef class PciInfo:
 
     @property
     def pci_sub_system_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].pciSubSystemId
 
     @pci_sub_system_id.setter
@@ -3536,7 +3536,7 @@ cdef class PciInfo:
 
     @property
     def bus_id(self):
-        """~_numpy.int8: (array of length 32)."""
+        r"""~_numpy.int8: (array of length 32)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].busId)
 
     @bus_id.setter
@@ -3551,12 +3551,12 @@ cdef class PciInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PciInfo instance with the memory from the given buffer."""
+        r"""Create an PciInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlPciInfo_t), PciInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an PciInfo instance wrapping the given NumPy array.
+        r"""Create an PciInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `pci_info_dtype` holding the data.
@@ -3565,7 +3565,7 @@ cdef class PciInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PciInfo instance wrapping the given pointer.
+        r"""Create an PciInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3610,7 +3610,7 @@ cdef _get_utilization_dtype_offsets():
 utilization_dtype = _get_utilization_dtype_offsets()
 
 cdef class Utilization:
-    """Empty-initialize an instance of `nvmlUtilization_t`.
+    r"""Empty-initialize an instance of `nvmlUtilization_t`.
 
 
     .. seealso:: `nvmlUtilization_t`
@@ -3631,7 +3631,7 @@ cdef class Utilization:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3675,7 +3675,7 @@ cdef class Utilization:
 
     @property
     def gpu(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gpu
 
     @gpu.setter
@@ -3686,7 +3686,7 @@ cdef class Utilization:
 
     @property
     def memory(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].memory
 
     @memory.setter
@@ -3697,12 +3697,12 @@ cdef class Utilization:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Utilization instance with the memory from the given buffer."""
+        r"""Create an Utilization instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlUtilization_t), Utilization)
 
     @staticmethod
     def from_data(data):
-        """Create an Utilization instance wrapping the given NumPy array.
+        r"""Create an Utilization instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `utilization_dtype` holding the data.
@@ -3711,7 +3711,7 @@ cdef class Utilization:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Utilization instance wrapping the given pointer.
+        r"""Create an Utilization instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3753,7 +3753,7 @@ cdef _get_memory_dtype_offsets():
 memory_dtype = _get_memory_dtype_offsets()
 
 cdef class Memory:
-    """Empty-initialize an instance of `nvmlMemory_t`.
+    r"""Empty-initialize an instance of `nvmlMemory_t`.
 
 
     .. seealso:: `nvmlMemory_t`
@@ -3774,7 +3774,7 @@ cdef class Memory:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3818,7 +3818,7 @@ cdef class Memory:
 
     @property
     def total(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].total
 
     @total.setter
@@ -3829,7 +3829,7 @@ cdef class Memory:
 
     @property
     def free(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].free
 
     @free.setter
@@ -3840,7 +3840,7 @@ cdef class Memory:
 
     @property
     def used(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].used
 
     @used.setter
@@ -3851,12 +3851,12 @@ cdef class Memory:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Memory instance with the memory from the given buffer."""
+        r"""Create an Memory instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlMemory_t), Memory)
 
     @staticmethod
     def from_data(data):
-        """Create an Memory instance wrapping the given NumPy array.
+        r"""Create an Memory instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `memory_dtype` holding the data.
@@ -3865,7 +3865,7 @@ cdef class Memory:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Memory instance wrapping the given pointer.
+        r"""Create an Memory instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -3909,7 +3909,7 @@ cdef _get_memory_v2_dtype_offsets():
 memory_v2_dtype = _get_memory_v2_dtype_offsets()
 
 cdef class Memory_v2:
-    """Empty-initialize an instance of `nvmlMemory_v2_t`.
+    r"""Empty-initialize an instance of `nvmlMemory_v2_t`.
 
 
     .. seealso:: `nvmlMemory_v2_t`
@@ -3930,7 +3930,7 @@ cdef class Memory_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -3974,7 +3974,7 @@ cdef class Memory_v2:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -3985,7 +3985,7 @@ cdef class Memory_v2:
 
     @property
     def total(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].total
 
     @total.setter
@@ -3996,7 +3996,7 @@ cdef class Memory_v2:
 
     @property
     def reserved(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].reserved
 
     @reserved.setter
@@ -4007,7 +4007,7 @@ cdef class Memory_v2:
 
     @property
     def free(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].free
 
     @free.setter
@@ -4018,7 +4018,7 @@ cdef class Memory_v2:
 
     @property
     def used(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].used
 
     @used.setter
@@ -4029,12 +4029,12 @@ cdef class Memory_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Memory_v2 instance with the memory from the given buffer."""
+        r"""Create an Memory_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlMemory_v2_t), Memory_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an Memory_v2 instance wrapping the given NumPy array.
+        r"""Create an Memory_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `memory_v2_dtype` holding the data.
@@ -4043,7 +4043,7 @@ cdef class Memory_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Memory_v2 instance wrapping the given pointer.
+        r"""Create an Memory_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4085,7 +4085,7 @@ cdef _get_ba_r1memory_dtype_offsets():
 ba_r1memory_dtype = _get_ba_r1memory_dtype_offsets()
 
 cdef class BAR1Memory:
-    """Empty-initialize an instance of `nvmlBAR1Memory_t`.
+    r"""Empty-initialize an instance of `nvmlBAR1Memory_t`.
 
 
     .. seealso:: `nvmlBAR1Memory_t`
@@ -4106,7 +4106,7 @@ cdef class BAR1Memory:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -4150,7 +4150,7 @@ cdef class BAR1Memory:
 
     @property
     def bar1_total(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bar1Total
 
     @bar1_total.setter
@@ -4161,7 +4161,7 @@ cdef class BAR1Memory:
 
     @property
     def bar1_free(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bar1Free
 
     @bar1_free.setter
@@ -4172,7 +4172,7 @@ cdef class BAR1Memory:
 
     @property
     def bar1_used(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bar1Used
 
     @bar1_used.setter
@@ -4183,12 +4183,12 @@ cdef class BAR1Memory:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an BAR1Memory instance with the memory from the given buffer."""
+        r"""Create an BAR1Memory instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlBAR1Memory_t), BAR1Memory)
 
     @staticmethod
     def from_data(data):
-        """Create an BAR1Memory instance wrapping the given NumPy array.
+        r"""Create an BAR1Memory instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ba_r1memory_dtype` holding the data.
@@ -4197,7 +4197,7 @@ cdef class BAR1Memory:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an BAR1Memory instance wrapping the given pointer.
+        r"""Create an BAR1Memory instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4241,7 +4241,7 @@ process_info_dtype = _get_process_info_dtype_offsets()
 cdef object process_info_dtype_record = _numpy.dtype((_numpy.record, process_info_dtype))
 
 cdef class ProcessInfo:
-    """Empty-initialize an array of `nvmlProcessInfo_t`.
+    r"""Empty-initialize an array of `nvmlProcessInfo_t`.
     The resulting object is of length `size` and of dtype `process_info_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -4267,7 +4267,7 @@ cdef class ProcessInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -4297,7 +4297,7 @@ cdef class ProcessInfo:
 
     @property
     def pid(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["pid"][0])
         return self._data["pid"]
@@ -4310,7 +4310,7 @@ cdef class ProcessInfo:
 
     @property
     def used_gpu_memory(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["used_gpu_memory"][0])
         return self._data["used_gpu_memory"]
@@ -4323,7 +4323,7 @@ cdef class ProcessInfo:
 
     @property
     def gpu_instance_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["gpu_instance_id"][0])
         return self._data["gpu_instance_id"]
@@ -4336,7 +4336,7 @@ cdef class ProcessInfo:
 
     @property
     def compute_instance_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["compute_instance_id"][0])
         return self._data["compute_instance_id"]
@@ -4377,12 +4377,12 @@ cdef class ProcessInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ProcessInfo instance with the memory from the given buffer."""
+        r"""Create an ProcessInfo instance with the memory from the given buffer."""
         return ProcessInfo.from_data(_numpy.frombuffer(buffer, dtype=process_info_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ProcessInfo instance wrapping the given NumPy array.
+        r"""Create an ProcessInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `process_info_dtype` holding the data.
@@ -4399,7 +4399,7 @@ cdef class ProcessInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ProcessInfo instance wrapping the given pointer.
+        r"""Create an ProcessInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4442,7 +4442,7 @@ process_detail_v1_dtype = _get_process_detail_v1_dtype_offsets()
 cdef object process_detail_v1_dtype_record = _numpy.dtype((_numpy.record, process_detail_v1_dtype))
 
 cdef class ProcessDetail_v1:
-    """Empty-initialize an array of `nvmlProcessDetail_v1_t`.
+    r"""Empty-initialize an array of `nvmlProcessDetail_v1_t`.
     The resulting object is of length `size` and of dtype `process_detail_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -4468,7 +4468,7 @@ cdef class ProcessDetail_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -4498,7 +4498,7 @@ cdef class ProcessDetail_v1:
 
     @property
     def pid(self):
-        """Union[~_numpy.uint32, int]: Process ID."""
+        r"""Union[~_numpy.uint32, int]: Process ID."""
         if self._data.size == 1:
             return int(self._data["pid"][0])
         return self._data["pid"]
@@ -4511,7 +4511,7 @@ cdef class ProcessDetail_v1:
 
     @property
     def used_gpu_memory(self):
-        """Union[~_numpy.uint64, int]: Amount of used GPU memory in bytes. Under WDDM, NVML_VALUE_NOT_AVAILABLE is always reported because Windows KMD manages all the memory and not the NVIDIA driver"""
+        r"""Union[~_numpy.uint64, int]: Amount of used GPU memory in bytes. Under WDDM, NVML_VALUE_NOT_AVAILABLE is always reported because Windows KMD manages all the memory and not the NVIDIA driver"""
         if self._data.size == 1:
             return int(self._data["used_gpu_memory"][0])
         return self._data["used_gpu_memory"]
@@ -4524,7 +4524,7 @@ cdef class ProcessDetail_v1:
 
     @property
     def gpu_instance_id(self):
-        """Union[~_numpy.uint32, int]: If MIG is enabled, stores a valid GPU instance ID. gpuInstanceId is."""
+        r"""Union[~_numpy.uint32, int]: If MIG is enabled, stores a valid GPU instance ID. gpuInstanceId is."""
         if self._data.size == 1:
             return int(self._data["gpu_instance_id"][0])
         return self._data["gpu_instance_id"]
@@ -4537,7 +4537,7 @@ cdef class ProcessDetail_v1:
 
     @property
     def compute_instance_id(self):
-        """Union[~_numpy.uint32, int]: If MIG is enabled, stores a valid compute instance ID. computeInstanceId."""
+        r"""Union[~_numpy.uint32, int]: If MIG is enabled, stores a valid compute instance ID. computeInstanceId."""
         if self._data.size == 1:
             return int(self._data["compute_instance_id"][0])
         return self._data["compute_instance_id"]
@@ -4550,7 +4550,7 @@ cdef class ProcessDetail_v1:
 
     @property
     def used_gpu_cc_protected_memory(self):
-        """Union[~_numpy.uint64, int]: Amount of used GPU conf compute protected memory in bytes."""
+        r"""Union[~_numpy.uint64, int]: Amount of used GPU conf compute protected memory in bytes."""
         if self._data.size == 1:
             return int(self._data["used_gpu_cc_protected_memory"][0])
         return self._data["used_gpu_cc_protected_memory"]
@@ -4591,12 +4591,12 @@ cdef class ProcessDetail_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ProcessDetail_v1 instance with the memory from the given buffer."""
+        r"""Create an ProcessDetail_v1 instance with the memory from the given buffer."""
         return ProcessDetail_v1.from_data(_numpy.frombuffer(buffer, dtype=process_detail_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ProcessDetail_v1 instance wrapping the given NumPy array.
+        r"""Create an ProcessDetail_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `process_detail_v1_dtype` holding the data.
@@ -4613,7 +4613,7 @@ cdef class ProcessDetail_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ProcessDetail_v1 instance wrapping the given pointer.
+        r"""Create an ProcessDetail_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4659,7 +4659,7 @@ cdef _get_device_attributes_dtype_offsets():
 device_attributes_dtype = _get_device_attributes_dtype_offsets()
 
 cdef class DeviceAttributes:
-    """Empty-initialize an instance of `nvmlDeviceAttributes_t`.
+    r"""Empty-initialize an instance of `nvmlDeviceAttributes_t`.
 
 
     .. seealso:: `nvmlDeviceAttributes_t`
@@ -4680,7 +4680,7 @@ cdef class DeviceAttributes:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -4724,7 +4724,7 @@ cdef class DeviceAttributes:
 
     @property
     def multiprocessor_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].multiprocessorCount
 
     @multiprocessor_count.setter
@@ -4735,7 +4735,7 @@ cdef class DeviceAttributes:
 
     @property
     def shared_copy_engine_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedCopyEngineCount
 
     @shared_copy_engine_count.setter
@@ -4746,7 +4746,7 @@ cdef class DeviceAttributes:
 
     @property
     def shared_decoder_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedDecoderCount
 
     @shared_decoder_count.setter
@@ -4757,7 +4757,7 @@ cdef class DeviceAttributes:
 
     @property
     def shared_encoder_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedEncoderCount
 
     @shared_encoder_count.setter
@@ -4768,7 +4768,7 @@ cdef class DeviceAttributes:
 
     @property
     def shared_jpeg_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedJpegCount
 
     @shared_jpeg_count.setter
@@ -4779,7 +4779,7 @@ cdef class DeviceAttributes:
 
     @property
     def shared_ofa_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedOfaCount
 
     @shared_ofa_count.setter
@@ -4790,7 +4790,7 @@ cdef class DeviceAttributes:
 
     @property
     def gpu_instance_slice_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gpuInstanceSliceCount
 
     @gpu_instance_slice_count.setter
@@ -4801,7 +4801,7 @@ cdef class DeviceAttributes:
 
     @property
     def compute_instance_slice_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].computeInstanceSliceCount
 
     @compute_instance_slice_count.setter
@@ -4812,7 +4812,7 @@ cdef class DeviceAttributes:
 
     @property
     def memory_size_mb(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].memorySizeMB
 
     @memory_size_mb.setter
@@ -4823,12 +4823,12 @@ cdef class DeviceAttributes:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DeviceAttributes instance with the memory from the given buffer."""
+        r"""Create an DeviceAttributes instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlDeviceAttributes_t), DeviceAttributes)
 
     @staticmethod
     def from_data(data):
-        """Create an DeviceAttributes instance wrapping the given NumPy array.
+        r"""Create an DeviceAttributes instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `device_attributes_dtype` holding the data.
@@ -4837,7 +4837,7 @@ cdef class DeviceAttributes:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an DeviceAttributes instance wrapping the given pointer.
+        r"""Create an DeviceAttributes instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -4877,7 +4877,7 @@ cdef _get_c2c_mode_info_v1_dtype_offsets():
 c2c_mode_info_v1_dtype = _get_c2c_mode_info_v1_dtype_offsets()
 
 cdef class C2cModeInfo_v1:
-    """Empty-initialize an instance of `nvmlC2cModeInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlC2cModeInfo_v1_t`.
 
 
     .. seealso:: `nvmlC2cModeInfo_v1_t`
@@ -4898,7 +4898,7 @@ cdef class C2cModeInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -4942,7 +4942,7 @@ cdef class C2cModeInfo_v1:
 
     @property
     def is_c2c_enabled(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].isC2cEnabled
 
     @is_c2c_enabled.setter
@@ -4953,12 +4953,12 @@ cdef class C2cModeInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an C2cModeInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an C2cModeInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlC2cModeInfo_v1_t), C2cModeInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an C2cModeInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an C2cModeInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `c2c_mode_info_v1_dtype` holding the data.
@@ -4967,7 +4967,7 @@ cdef class C2cModeInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an C2cModeInfo_v1 instance wrapping the given pointer.
+        r"""Create an C2cModeInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5011,7 +5011,7 @@ cdef _get_row_remapper_histogram_values_dtype_offsets():
 row_remapper_histogram_values_dtype = _get_row_remapper_histogram_values_dtype_offsets()
 
 cdef class RowRemapperHistogramValues:
-    """Empty-initialize an instance of `nvmlRowRemapperHistogramValues_t`.
+    r"""Empty-initialize an instance of `nvmlRowRemapperHistogramValues_t`.
 
 
     .. seealso:: `nvmlRowRemapperHistogramValues_t`
@@ -5032,7 +5032,7 @@ cdef class RowRemapperHistogramValues:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -5076,7 +5076,7 @@ cdef class RowRemapperHistogramValues:
 
     @property
     def max_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].max
 
     @max_.setter
@@ -5087,7 +5087,7 @@ cdef class RowRemapperHistogramValues:
 
     @property
     def high(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].high
 
     @high.setter
@@ -5098,7 +5098,7 @@ cdef class RowRemapperHistogramValues:
 
     @property
     def partial(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].partial
 
     @partial.setter
@@ -5109,7 +5109,7 @@ cdef class RowRemapperHistogramValues:
 
     @property
     def low(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].low
 
     @low.setter
@@ -5120,7 +5120,7 @@ cdef class RowRemapperHistogramValues:
 
     @property
     def none(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].none
 
     @none.setter
@@ -5131,12 +5131,12 @@ cdef class RowRemapperHistogramValues:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an RowRemapperHistogramValues instance with the memory from the given buffer."""
+        r"""Create an RowRemapperHistogramValues instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlRowRemapperHistogramValues_t), RowRemapperHistogramValues)
 
     @staticmethod
     def from_data(data):
-        """Create an RowRemapperHistogramValues instance wrapping the given NumPy array.
+        r"""Create an RowRemapperHistogramValues instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `row_remapper_histogram_values_dtype` holding the data.
@@ -5145,7 +5145,7 @@ cdef class RowRemapperHistogramValues:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an RowRemapperHistogramValues instance wrapping the given pointer.
+        r"""Create an RowRemapperHistogramValues instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5187,7 +5187,7 @@ bridge_chip_info_dtype = _get_bridge_chip_info_dtype_offsets()
 cdef object bridge_chip_info_dtype_record = _numpy.dtype((_numpy.record, bridge_chip_info_dtype))
 
 cdef class BridgeChipInfo:
-    """Empty-initialize an array of `nvmlBridgeChipInfo_t`.
+    r"""Empty-initialize an array of `nvmlBridgeChipInfo_t`.
     The resulting object is of length `size` and of dtype `bridge_chip_info_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -5213,7 +5213,7 @@ cdef class BridgeChipInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -5243,7 +5243,7 @@ cdef class BridgeChipInfo:
 
     @property
     def type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["type"][0])
         return self._data["type"]
@@ -5256,7 +5256,7 @@ cdef class BridgeChipInfo:
 
     @property
     def fw_version(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["fw_version"][0])
         return self._data["fw_version"]
@@ -5297,12 +5297,12 @@ cdef class BridgeChipInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an BridgeChipInfo instance with the memory from the given buffer."""
+        r"""Create an BridgeChipInfo instance with the memory from the given buffer."""
         return BridgeChipInfo.from_data(_numpy.frombuffer(buffer, dtype=bridge_chip_info_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an BridgeChipInfo instance wrapping the given NumPy array.
+        r"""Create an BridgeChipInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `bridge_chip_info_dtype` holding the data.
@@ -5319,7 +5319,7 @@ cdef class BridgeChipInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an BridgeChipInfo instance wrapping the given pointer.
+        r"""Create an BridgeChipInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5363,7 +5363,7 @@ cdef _get_value_dtype_offsets():
 value_dtype = _get_value_dtype_offsets()
 
 cdef class Value:
-    """Empty-initialize an instance of `nvmlValue_t`.
+    r"""Empty-initialize an instance of `nvmlValue_t`.
 
 
     .. seealso:: `nvmlValue_t`
@@ -5394,7 +5394,7 @@ cdef class Value:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -5436,7 +5436,7 @@ cdef class Value:
 
     @property
     def d_val(self):
-        """float: """
+        r"""float: """
         return self._ptr[0].dVal
 
     @d_val.setter
@@ -5447,7 +5447,7 @@ cdef class Value:
 
     @property
     def si_val(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].siVal
 
     @si_val.setter
@@ -5458,7 +5458,7 @@ cdef class Value:
 
     @property
     def ui_val(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].uiVal
 
     @ui_val.setter
@@ -5469,7 +5469,7 @@ cdef class Value:
 
     @property
     def ul_val(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].ulVal
 
     @ul_val.setter
@@ -5480,7 +5480,7 @@ cdef class Value:
 
     @property
     def ull_val(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].ullVal
 
     @ull_val.setter
@@ -5491,7 +5491,7 @@ cdef class Value:
 
     @property
     def sll_val(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sllVal
 
     @sll_val.setter
@@ -5502,7 +5502,7 @@ cdef class Value:
 
     @property
     def us_val(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].usVal
 
     @us_val.setter
@@ -5513,12 +5513,12 @@ cdef class Value:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Value instance with the memory from the given buffer."""
+        r"""Create an Value instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlValue_t), Value)
 
     @staticmethod
     def from_data(data):
-        """Create an Value instance wrapping the given NumPy array.
+        r"""Create an Value instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `value_dtype` holding the data.
@@ -5527,7 +5527,7 @@ cdef class Value:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an Value instance wrapping the given pointer.
+        r"""Create an Value instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5576,7 +5576,7 @@ _py_anon_pod0_dtype = _get__py_anon_pod0_dtype_offsets()
 cdef object _py_anon_pod0_dtype_record = _numpy.dtype((_numpy.record, _py_anon_pod0_dtype))
 
 cdef class _py_anon_pod0:
-    """Empty-initialize an array of `cuda_bindings_nvml__anon_pod0`.
+    r"""Empty-initialize an array of `cuda_bindings_nvml__anon_pod0`.
     The resulting object is of length `size` and of dtype `_py_anon_pod0_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -5602,7 +5602,7 @@ cdef class _py_anon_pod0:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -5632,7 +5632,7 @@ cdef class _py_anon_pod0:
 
     @property
     def controller(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["controller"][0])
         return self._data["controller"]
@@ -5645,7 +5645,7 @@ cdef class _py_anon_pod0:
 
     @property
     def default_min_temp(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["default_min_temp"][0])
         return self._data["default_min_temp"]
@@ -5658,7 +5658,7 @@ cdef class _py_anon_pod0:
 
     @property
     def default_max_temp(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["default_max_temp"][0])
         return self._data["default_max_temp"]
@@ -5671,7 +5671,7 @@ cdef class _py_anon_pod0:
 
     @property
     def current_temp(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["current_temp"][0])
         return self._data["current_temp"]
@@ -5684,7 +5684,7 @@ cdef class _py_anon_pod0:
 
     @property
     def target(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["target"][0])
         return self._data["target"]
@@ -5725,12 +5725,12 @@ cdef class _py_anon_pod0:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod0 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod0 instance with the memory from the given buffer."""
         return _py_anon_pod0.from_data(_numpy.frombuffer(buffer, dtype=_py_anon_pod0_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod0 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod0 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `_py_anon_pod0_dtype` holding the data.
@@ -5747,7 +5747,7 @@ cdef class _py_anon_pod0:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod0 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod0 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5788,7 +5788,7 @@ cdef _get_cooler_info_v1_dtype_offsets():
 cooler_info_v1_dtype = _get_cooler_info_v1_dtype_offsets()
 
 cdef class CoolerInfo_v1:
-    """Empty-initialize an instance of `nvmlCoolerInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlCoolerInfo_v1_t`.
 
 
     .. seealso:: `nvmlCoolerInfo_v1_t`
@@ -5809,7 +5809,7 @@ cdef class CoolerInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -5853,7 +5853,7 @@ cdef class CoolerInfo_v1:
 
     @property
     def version(self):
-        """int: the API version number"""
+        r"""int: the API version number"""
         return self._ptr[0].version
 
     @version.setter
@@ -5864,7 +5864,7 @@ cdef class CoolerInfo_v1:
 
     @property
     def index(self):
-        """int: the cooler index"""
+        r"""int: the cooler index"""
         return self._ptr[0].index
 
     @index.setter
@@ -5875,7 +5875,7 @@ cdef class CoolerInfo_v1:
 
     @property
     def signal_type(self):
-        """int: OUT: the cooler's control signal characteristics."""
+        r"""int: OUT: the cooler's control signal characteristics."""
         return <int>(self._ptr[0].signalType)
 
     @signal_type.setter
@@ -5886,7 +5886,7 @@ cdef class CoolerInfo_v1:
 
     @property
     def target(self):
-        """int: OUT: the target that cooler cools."""
+        r"""int: OUT: the target that cooler cools."""
         return <int>(self._ptr[0].target)
 
     @target.setter
@@ -5897,12 +5897,12 @@ cdef class CoolerInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CoolerInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an CoolerInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlCoolerInfo_v1_t), CoolerInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an CoolerInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an CoolerInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `cooler_info_v1_dtype` holding the data.
@@ -5911,7 +5911,7 @@ cdef class CoolerInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CoolerInfo_v1 instance wrapping the given pointer.
+        r"""Create an CoolerInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -5953,7 +5953,7 @@ clk_mon_fault_info_dtype = _get_clk_mon_fault_info_dtype_offsets()
 cdef object clk_mon_fault_info_dtype_record = _numpy.dtype((_numpy.record, clk_mon_fault_info_dtype))
 
 cdef class ClkMonFaultInfo:
-    """Empty-initialize an array of `nvmlClkMonFaultInfo_t`.
+    r"""Empty-initialize an array of `nvmlClkMonFaultInfo_t`.
     The resulting object is of length `size` and of dtype `clk_mon_fault_info_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -5979,7 +5979,7 @@ cdef class ClkMonFaultInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -6009,7 +6009,7 @@ cdef class ClkMonFaultInfo:
 
     @property
     def clk_api_domain(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["clk_api_domain"][0])
         return self._data["clk_api_domain"]
@@ -6022,7 +6022,7 @@ cdef class ClkMonFaultInfo:
 
     @property
     def clk_domain_fault_mask(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["clk_domain_fault_mask"][0])
         return self._data["clk_domain_fault_mask"]
@@ -6063,12 +6063,12 @@ cdef class ClkMonFaultInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ClkMonFaultInfo instance with the memory from the given buffer."""
+        r"""Create an ClkMonFaultInfo instance with the memory from the given buffer."""
         return ClkMonFaultInfo.from_data(_numpy.frombuffer(buffer, dtype=clk_mon_fault_info_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ClkMonFaultInfo instance wrapping the given NumPy array.
+        r"""Create an ClkMonFaultInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `clk_mon_fault_info_dtype` holding the data.
@@ -6085,7 +6085,7 @@ cdef class ClkMonFaultInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ClkMonFaultInfo instance wrapping the given pointer.
+        r"""Create an ClkMonFaultInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6128,7 +6128,7 @@ cdef _get_clock_offset_v1_dtype_offsets():
 clock_offset_v1_dtype = _get_clock_offset_v1_dtype_offsets()
 
 cdef class ClockOffset_v1:
-    """Empty-initialize an instance of `nvmlClockOffset_v1_t`.
+    r"""Empty-initialize an instance of `nvmlClockOffset_v1_t`.
 
 
     .. seealso:: `nvmlClockOffset_v1_t`
@@ -6149,7 +6149,7 @@ cdef class ClockOffset_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6193,7 +6193,7 @@ cdef class ClockOffset_v1:
 
     @property
     def version(self):
-        """int: The version number of this struct."""
+        r"""int: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -6204,7 +6204,7 @@ cdef class ClockOffset_v1:
 
     @property
     def type(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].type)
 
     @type.setter
@@ -6215,7 +6215,7 @@ cdef class ClockOffset_v1:
 
     @property
     def pstate(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].pstate)
 
     @pstate.setter
@@ -6226,7 +6226,7 @@ cdef class ClockOffset_v1:
 
     @property
     def clock_offset_m_hz(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].clockOffsetMHz
 
     @clock_offset_m_hz.setter
@@ -6237,7 +6237,7 @@ cdef class ClockOffset_v1:
 
     @property
     def min_clock_offset_m_hz(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].minClockOffsetMHz
 
     @min_clock_offset_m_hz.setter
@@ -6248,7 +6248,7 @@ cdef class ClockOffset_v1:
 
     @property
     def max_clock_offset_m_hz(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxClockOffsetMHz
 
     @max_clock_offset_m_hz.setter
@@ -6259,12 +6259,12 @@ cdef class ClockOffset_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ClockOffset_v1 instance with the memory from the given buffer."""
+        r"""Create an ClockOffset_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlClockOffset_v1_t), ClockOffset_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ClockOffset_v1 instance wrapping the given NumPy array.
+        r"""Create an ClockOffset_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `clock_offset_v1_dtype` holding the data.
@@ -6273,7 +6273,7 @@ cdef class ClockOffset_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ClockOffset_v1 instance wrapping the given pointer.
+        r"""Create an ClockOffset_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6319,7 +6319,7 @@ process_utilization_sample_dtype = _get_process_utilization_sample_dtype_offsets
 cdef object process_utilization_sample_dtype_record = _numpy.dtype((_numpy.record, process_utilization_sample_dtype))
 
 cdef class ProcessUtilizationSample:
-    """Empty-initialize an array of `nvmlProcessUtilizationSample_t`.
+    r"""Empty-initialize an array of `nvmlProcessUtilizationSample_t`.
     The resulting object is of length `size` and of dtype `process_utilization_sample_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -6345,7 +6345,7 @@ cdef class ProcessUtilizationSample:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -6375,7 +6375,7 @@ cdef class ProcessUtilizationSample:
 
     @property
     def pid(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["pid"][0])
         return self._data["pid"]
@@ -6388,7 +6388,7 @@ cdef class ProcessUtilizationSample:
 
     @property
     def time_stamp(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["time_stamp"][0])
         return self._data["time_stamp"]
@@ -6401,7 +6401,7 @@ cdef class ProcessUtilizationSample:
 
     @property
     def sm_util(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["sm_util"][0])
         return self._data["sm_util"]
@@ -6414,7 +6414,7 @@ cdef class ProcessUtilizationSample:
 
     @property
     def mem_util(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["mem_util"][0])
         return self._data["mem_util"]
@@ -6427,7 +6427,7 @@ cdef class ProcessUtilizationSample:
 
     @property
     def enc_util(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["enc_util"][0])
         return self._data["enc_util"]
@@ -6440,7 +6440,7 @@ cdef class ProcessUtilizationSample:
 
     @property
     def dec_util(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["dec_util"][0])
         return self._data["dec_util"]
@@ -6481,12 +6481,12 @@ cdef class ProcessUtilizationSample:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ProcessUtilizationSample instance with the memory from the given buffer."""
+        r"""Create an ProcessUtilizationSample instance with the memory from the given buffer."""
         return ProcessUtilizationSample.from_data(_numpy.frombuffer(buffer, dtype=process_utilization_sample_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ProcessUtilizationSample instance wrapping the given NumPy array.
+        r"""Create an ProcessUtilizationSample instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `process_utilization_sample_dtype` holding the data.
@@ -6503,7 +6503,7 @@ cdef class ProcessUtilizationSample:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ProcessUtilizationSample instance wrapping the given pointer.
+        r"""Create an ProcessUtilizationSample instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6549,7 +6549,7 @@ process_utilization_info_v1_dtype = _get_process_utilization_info_v1_dtype_offse
 cdef object process_utilization_info_v1_dtype_record = _numpy.dtype((_numpy.record, process_utilization_info_v1_dtype))
 
 cdef class ProcessUtilizationInfo_v1:
-    """Empty-initialize an array of `nvmlProcessUtilizationInfo_v1_t`.
+    r"""Empty-initialize an array of `nvmlProcessUtilizationInfo_v1_t`.
     The resulting object is of length `size` and of dtype `process_utilization_info_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -6575,7 +6575,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -6605,7 +6605,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def time_stamp(self):
-        """Union[~_numpy.uint64, int]: CPU Timestamp in microseconds."""
+        r"""Union[~_numpy.uint64, int]: CPU Timestamp in microseconds."""
         if self._data.size == 1:
             return int(self._data["time_stamp"][0])
         return self._data["time_stamp"]
@@ -6618,7 +6618,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def pid(self):
-        """Union[~_numpy.uint32, int]: PID of process."""
+        r"""Union[~_numpy.uint32, int]: PID of process."""
         if self._data.size == 1:
             return int(self._data["pid"][0])
         return self._data["pid"]
@@ -6631,7 +6631,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def sm_util(self):
-        """Union[~_numpy.uint32, int]: SM (3D/Compute) Util Value."""
+        r"""Union[~_numpy.uint32, int]: SM (3D/Compute) Util Value."""
         if self._data.size == 1:
             return int(self._data["sm_util"][0])
         return self._data["sm_util"]
@@ -6644,7 +6644,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def mem_util(self):
-        """Union[~_numpy.uint32, int]: Frame Buffer Memory Util Value."""
+        r"""Union[~_numpy.uint32, int]: Frame Buffer Memory Util Value."""
         if self._data.size == 1:
             return int(self._data["mem_util"][0])
         return self._data["mem_util"]
@@ -6657,7 +6657,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def enc_util(self):
-        """Union[~_numpy.uint32, int]: Encoder Util Value."""
+        r"""Union[~_numpy.uint32, int]: Encoder Util Value."""
         if self._data.size == 1:
             return int(self._data["enc_util"][0])
         return self._data["enc_util"]
@@ -6670,7 +6670,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def dec_util(self):
-        """Union[~_numpy.uint32, int]: Decoder Util Value."""
+        r"""Union[~_numpy.uint32, int]: Decoder Util Value."""
         if self._data.size == 1:
             return int(self._data["dec_util"][0])
         return self._data["dec_util"]
@@ -6683,7 +6683,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def jpg_util(self):
-        """Union[~_numpy.uint32, int]: Jpeg Util Value."""
+        r"""Union[~_numpy.uint32, int]: Jpeg Util Value."""
         if self._data.size == 1:
             return int(self._data["jpg_util"][0])
         return self._data["jpg_util"]
@@ -6696,7 +6696,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @property
     def ofa_util(self):
-        """Union[~_numpy.uint32, int]: Ofa Util Value."""
+        r"""Union[~_numpy.uint32, int]: Ofa Util Value."""
         if self._data.size == 1:
             return int(self._data["ofa_util"][0])
         return self._data["ofa_util"]
@@ -6737,12 +6737,12 @@ cdef class ProcessUtilizationInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ProcessUtilizationInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an ProcessUtilizationInfo_v1 instance with the memory from the given buffer."""
         return ProcessUtilizationInfo_v1.from_data(_numpy.frombuffer(buffer, dtype=process_utilization_info_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ProcessUtilizationInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an ProcessUtilizationInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `process_utilization_info_v1_dtype` holding the data.
@@ -6759,7 +6759,7 @@ cdef class ProcessUtilizationInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ProcessUtilizationInfo_v1 instance wrapping the given pointer.
+        r"""Create an ProcessUtilizationInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -6809,7 +6809,7 @@ cdef _get_ecc_sram_error_status_v1_dtype_offsets():
 ecc_sram_error_status_v1_dtype = _get_ecc_sram_error_status_v1_dtype_offsets()
 
 cdef class EccSramErrorStatus_v1:
-    """Empty-initialize an instance of `nvmlEccSramErrorStatus_v1_t`.
+    r"""Empty-initialize an instance of `nvmlEccSramErrorStatus_v1_t`.
 
 
     .. seealso:: `nvmlEccSramErrorStatus_v1_t`
@@ -6830,7 +6830,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -6874,7 +6874,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def version(self):
-        """int: the API version number"""
+        r"""int: the API version number"""
         return self._ptr[0].version
 
     @version.setter
@@ -6885,7 +6885,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def aggregate_unc_parity(self):
-        """int: aggregate uncorrectable parity error count"""
+        r"""int: aggregate uncorrectable parity error count"""
         return self._ptr[0].aggregateUncParity
 
     @aggregate_unc_parity.setter
@@ -6896,7 +6896,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def aggregate_unc_sec_ded(self):
-        """int: aggregate uncorrectable SEC-DED error count"""
+        r"""int: aggregate uncorrectable SEC-DED error count"""
         return self._ptr[0].aggregateUncSecDed
 
     @aggregate_unc_sec_ded.setter
@@ -6907,7 +6907,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def aggregate_cor(self):
-        """int: aggregate correctable error count"""
+        r"""int: aggregate correctable error count"""
         return self._ptr[0].aggregateCor
 
     @aggregate_cor.setter
@@ -6918,7 +6918,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def volatile_unc_parity(self):
-        """int: volatile uncorrectable parity error count"""
+        r"""int: volatile uncorrectable parity error count"""
         return self._ptr[0].volatileUncParity
 
     @volatile_unc_parity.setter
@@ -6929,7 +6929,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def volatile_unc_sec_ded(self):
-        """int: volatile uncorrectable SEC-DED error count"""
+        r"""int: volatile uncorrectable SEC-DED error count"""
         return self._ptr[0].volatileUncSecDed
 
     @volatile_unc_sec_ded.setter
@@ -6940,7 +6940,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def volatile_cor(self):
-        """int: volatile correctable error count"""
+        r"""int: volatile correctable error count"""
         return self._ptr[0].volatileCor
 
     @volatile_cor.setter
@@ -6951,7 +6951,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def aggregate_unc_bucket_l2(self):
-        """int: aggregate uncorrectable error count for L2 cache bucket"""
+        r"""int: aggregate uncorrectable error count for L2 cache bucket"""
         return self._ptr[0].aggregateUncBucketL2
 
     @aggregate_unc_bucket_l2.setter
@@ -6962,7 +6962,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def aggregate_unc_bucket_sm(self):
-        """int: aggregate uncorrectable error count for SM bucket"""
+        r"""int: aggregate uncorrectable error count for SM bucket"""
         return self._ptr[0].aggregateUncBucketSm
 
     @aggregate_unc_bucket_sm.setter
@@ -6973,7 +6973,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def aggregate_unc_bucket_pcie(self):
-        """int: aggregate uncorrectable error count for PCIE bucket"""
+        r"""int: aggregate uncorrectable error count for PCIE bucket"""
         return self._ptr[0].aggregateUncBucketPcie
 
     @aggregate_unc_bucket_pcie.setter
@@ -6984,7 +6984,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def aggregate_unc_bucket_mcu(self):
-        """int: aggregate uncorrectable error count for Microcontroller bucket"""
+        r"""int: aggregate uncorrectable error count for Microcontroller bucket"""
         return self._ptr[0].aggregateUncBucketMcu
 
     @aggregate_unc_bucket_mcu.setter
@@ -6995,7 +6995,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def aggregate_unc_bucket_other(self):
-        """int: aggregate uncorrectable error count for Other bucket"""
+        r"""int: aggregate uncorrectable error count for Other bucket"""
         return self._ptr[0].aggregateUncBucketOther
 
     @aggregate_unc_bucket_other.setter
@@ -7006,7 +7006,7 @@ cdef class EccSramErrorStatus_v1:
 
     @property
     def b_threshold_exceeded(self):
-        """int: if the error threshold of field diag is exceeded"""
+        r"""int: if the error threshold of field diag is exceeded"""
         return self._ptr[0].bThresholdExceeded
 
     @b_threshold_exceeded.setter
@@ -7017,12 +7017,12 @@ cdef class EccSramErrorStatus_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EccSramErrorStatus_v1 instance with the memory from the given buffer."""
+        r"""Create an EccSramErrorStatus_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEccSramErrorStatus_v1_t), EccSramErrorStatus_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an EccSramErrorStatus_v1 instance wrapping the given NumPy array.
+        r"""Create an EccSramErrorStatus_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ecc_sram_error_status_v1_dtype` holding the data.
@@ -7031,7 +7031,7 @@ cdef class EccSramErrorStatus_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EccSramErrorStatus_v1 instance wrapping the given pointer.
+        r"""Create an EccSramErrorStatus_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7078,7 +7078,7 @@ cdef _get_platform_info_v1_dtype_offsets():
 platform_info_v1_dtype = _get_platform_info_v1_dtype_offsets()
 
 cdef class PlatformInfo_v1:
-    """Empty-initialize an instance of `nvmlPlatformInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlPlatformInfo_v1_t`.
 
 
     .. seealso:: `nvmlPlatformInfo_v1_t`
@@ -7099,7 +7099,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7143,7 +7143,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def version(self):
-        """int: the API version number"""
+        r"""int: the API version number"""
         return self._ptr[0].version
 
     @version.setter
@@ -7154,7 +7154,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def ib_guid(self):
-        """~_numpy.uint8: (array of length 16).Infiniband GUID reported by platform (for Blackwell, ibGuid is 8 bytes so indices 8-15 are zero)."""
+        r"""~_numpy.uint8: (array of length 16).Infiniband GUID reported by platform (for Blackwell, ibGuid is 8 bytes so indices 8-15 are zero)."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].ibGuid)),
             sizeof(unsigned char) * 16,
@@ -7175,7 +7175,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def rack_guid(self):
-        """~_numpy.uint8: (array of length 16).GUID of the rack containing this GPU (for Blackwell rackGuid is 13 bytes so indices 13-15 are zero)."""
+        r"""~_numpy.uint8: (array of length 16).GUID of the rack containing this GPU (for Blackwell rackGuid is 13 bytes so indices 13-15 are zero)."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].rackGuid)),
             sizeof(unsigned char) * 16,
@@ -7196,7 +7196,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def chassis_physical_slot_number(self):
-        """int: The slot number in the rack containing this GPU (includes switches)."""
+        r"""int: The slot number in the rack containing this GPU (includes switches)."""
         return self._ptr[0].chassisPhysicalSlotNumber
 
     @chassis_physical_slot_number.setter
@@ -7207,7 +7207,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def compute_slot_index(self):
-        """int: The index within the compute slots in the rack containing this GPU (does not include switches)."""
+        r"""int: The index within the compute slots in the rack containing this GPU (does not include switches)."""
         return self._ptr[0].computeSlotIndex
 
     @compute_slot_index.setter
@@ -7218,7 +7218,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def node_index(self):
-        """int: Index of the node within the slot containing this GPU."""
+        r"""int: Index of the node within the slot containing this GPU."""
         return self._ptr[0].nodeIndex
 
     @node_index.setter
@@ -7229,7 +7229,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def peer_type(self):
-        """int: Platform indicated NVLink-peer type (e.g. switch present or not)."""
+        r"""int: Platform indicated NVLink-peer type (e.g. switch present or not)."""
         return self._ptr[0].peerType
 
     @peer_type.setter
@@ -7240,7 +7240,7 @@ cdef class PlatformInfo_v1:
 
     @property
     def module_id(self):
-        """int: ID of this GPU within the node."""
+        r"""int: ID of this GPU within the node."""
         return self._ptr[0].moduleId
 
     @module_id.setter
@@ -7251,12 +7251,12 @@ cdef class PlatformInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PlatformInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an PlatformInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlPlatformInfo_v1_t), PlatformInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an PlatformInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an PlatformInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `platform_info_v1_dtype` holding the data.
@@ -7265,7 +7265,7 @@ cdef class PlatformInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PlatformInfo_v1 instance wrapping the given pointer.
+        r"""Create an PlatformInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7312,7 +7312,7 @@ cdef _get_platform_info_v2_dtype_offsets():
 platform_info_v2_dtype = _get_platform_info_v2_dtype_offsets()
 
 cdef class PlatformInfo_v2:
-    """Empty-initialize an instance of `nvmlPlatformInfo_v2_t`.
+    r"""Empty-initialize an instance of `nvmlPlatformInfo_v2_t`.
 
 
     .. seealso:: `nvmlPlatformInfo_v2_t`
@@ -7333,7 +7333,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7377,7 +7377,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def version(self):
-        """int: the API version number"""
+        r"""int: the API version number"""
         return self._ptr[0].version
 
     @version.setter
@@ -7388,7 +7388,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def ib_guid(self):
-        """~_numpy.uint8: (array of length 16).Infiniband GUID reported by platform (for Blackwell, ibGuid is 8 bytes so indices 8-15 are zero)."""
+        r"""~_numpy.uint8: (array of length 16).Infiniband GUID reported by platform (for Blackwell, ibGuid is 8 bytes so indices 8-15 are zero)."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].ibGuid)),
             sizeof(unsigned char) * 16,
@@ -7409,7 +7409,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def chassis_serial_number(self):
-        """~_numpy.uint8: (array of length 16).Serial number of the chassis containing this GPU (for Blackwell it is 13 bytes so indices 13-15 are zero)."""
+        r"""~_numpy.uint8: (array of length 16).Serial number of the chassis containing this GPU (for Blackwell it is 13 bytes so indices 13-15 are zero)."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].chassisSerialNumber)),
             sizeof(unsigned char) * 16,
@@ -7430,7 +7430,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def slot_number(self):
-        """int: The slot number in the chassis containing this GPU (includes switches)."""
+        r"""int: The slot number in the chassis containing this GPU (includes switches)."""
         return self._ptr[0].slotNumber
 
     @slot_number.setter
@@ -7441,7 +7441,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def tray_index(self):
-        """int: The tray index within the compute slots in the chassis containing this GPU (does not include switches)."""
+        r"""int: The tray index within the compute slots in the chassis containing this GPU (does not include switches)."""
         return self._ptr[0].trayIndex
 
     @tray_index.setter
@@ -7452,7 +7452,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def host_id(self):
-        """int: Index of the node within the slot containing this GPU."""
+        r"""int: Index of the node within the slot containing this GPU."""
         return self._ptr[0].hostId
 
     @host_id.setter
@@ -7463,7 +7463,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def peer_type(self):
-        """int: Platform indicated NVLink-peer type (e.g. switch present or not)."""
+        r"""int: Platform indicated NVLink-peer type (e.g. switch present or not)."""
         return self._ptr[0].peerType
 
     @peer_type.setter
@@ -7474,7 +7474,7 @@ cdef class PlatformInfo_v2:
 
     @property
     def module_id(self):
-        """int: ID of this GPU within the node."""
+        r"""int: ID of this GPU within the node."""
         return self._ptr[0].moduleId
 
     @module_id.setter
@@ -7485,12 +7485,12 @@ cdef class PlatformInfo_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PlatformInfo_v2 instance with the memory from the given buffer."""
+        r"""Create an PlatformInfo_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlPlatformInfo_v2_t), PlatformInfo_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an PlatformInfo_v2 instance wrapping the given NumPy array.
+        r"""Create an PlatformInfo_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `platform_info_v2_dtype` holding the data.
@@ -7499,7 +7499,7 @@ cdef class PlatformInfo_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PlatformInfo_v2 instance wrapping the given pointer.
+        r"""Create an PlatformInfo_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7543,7 +7543,7 @@ _py_anon_pod1_dtype = _get__py_anon_pod1_dtype_offsets()
 cdef object _py_anon_pod1_dtype_record = _numpy.dtype((_numpy.record, _py_anon_pod1_dtype))
 
 cdef class _py_anon_pod1:
-    """Empty-initialize an array of `cuda_bindings_nvml__anon_pod1`.
+    r"""Empty-initialize an array of `cuda_bindings_nvml__anon_pod1`.
     The resulting object is of length `size` and of dtype `_py_anon_pod1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -7569,7 +7569,7 @@ cdef class _py_anon_pod1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -7599,7 +7599,7 @@ cdef class _py_anon_pod1:
 
     @property
     def b_is_present(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["b_is_present"][0])
         return self._data["b_is_present"]
@@ -7612,7 +7612,7 @@ cdef class _py_anon_pod1:
 
     @property
     def percentage(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["percentage"][0])
         return self._data["percentage"]
@@ -7625,7 +7625,7 @@ cdef class _py_anon_pod1:
 
     @property
     def inc_threshold(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["inc_threshold"][0])
         return self._data["inc_threshold"]
@@ -7638,7 +7638,7 @@ cdef class _py_anon_pod1:
 
     @property
     def dec_threshold(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["dec_threshold"][0])
         return self._data["dec_threshold"]
@@ -7679,12 +7679,12 @@ cdef class _py_anon_pod1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod1 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod1 instance with the memory from the given buffer."""
         return _py_anon_pod1.from_data(_numpy.frombuffer(buffer, dtype=_py_anon_pod1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod1 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `_py_anon_pod1_dtype` holding the data.
@@ -7701,7 +7701,7 @@ cdef class _py_anon_pod1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod1 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7743,7 +7743,7 @@ cdef _get_vgpu_placement_list_v2_dtype_offsets():
 vgpu_placement_list_v2_dtype = _get_vgpu_placement_list_v2_dtype_offsets()
 
 cdef class VgpuPlacementList_v2:
-    """Empty-initialize an instance of `nvmlVgpuPlacementList_v2_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuPlacementList_v2_t`.
 
 
     .. seealso:: `nvmlVgpuPlacementList_v2_t`
@@ -7766,7 +7766,7 @@ cdef class VgpuPlacementList_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7815,7 +7815,7 @@ cdef class VgpuPlacementList_v2:
 
     @property
     def version(self):
-        """int: IN: The version number of this struct."""
+        r"""int: IN: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -7826,7 +7826,7 @@ cdef class VgpuPlacementList_v2:
 
     @property
     def placement_size(self):
-        """int: OUT: The number of slots occupied by the vGPU type."""
+        r"""int: OUT: The number of slots occupied by the vGPU type."""
         return self._ptr[0].placementSize
 
     @placement_size.setter
@@ -7837,7 +7837,7 @@ cdef class VgpuPlacementList_v2:
 
     @property
     def placement_ids(self):
-        """int: IN/OUT: Placement IDs for the vGPU type."""
+        r"""int: IN/OUT: Placement IDs for the vGPU type."""
         if self._ptr[0].placementIds == NULL:
             return _numpy.empty(0, dtype=_numpy.uint32)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -7860,7 +7860,7 @@ cdef class VgpuPlacementList_v2:
 
     @property
     def mode(self):
-        """int: IN: The vGPU mode. Either NVML_VGPU_PGPU_HETEROGENEOUS_MODE or NVML_VGPU_PGPU_HOMOGENEOUS_MODE."""
+        r"""int: IN: The vGPU mode. Either NVML_VGPU_PGPU_HETEROGENEOUS_MODE or NVML_VGPU_PGPU_HOMOGENEOUS_MODE."""
         return self._ptr[0].mode
 
     @mode.setter
@@ -7871,12 +7871,12 @@ cdef class VgpuPlacementList_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuPlacementList_v2 instance with the memory from the given buffer."""
+        r"""Create an VgpuPlacementList_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuPlacementList_v2_t), VgpuPlacementList_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuPlacementList_v2 instance wrapping the given NumPy array.
+        r"""Create an VgpuPlacementList_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_placement_list_v2_dtype` holding the data.
@@ -7885,7 +7885,7 @@ cdef class VgpuPlacementList_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuPlacementList_v2 instance wrapping the given pointer.
+        r"""Create an VgpuPlacementList_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -7932,7 +7932,7 @@ cdef _get_vgpu_type_bar1info_v1_dtype_offsets():
 vgpu_type_bar1info_v1_dtype = _get_vgpu_type_bar1info_v1_dtype_offsets()
 
 cdef class VgpuTypeBar1Info_v1:
-    """Empty-initialize an instance of `nvmlVgpuTypeBar1Info_v1_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuTypeBar1Info_v1_t`.
 
 
     .. seealso:: `nvmlVgpuTypeBar1Info_v1_t`
@@ -7953,7 +7953,7 @@ cdef class VgpuTypeBar1Info_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -7997,7 +7997,7 @@ cdef class VgpuTypeBar1Info_v1:
 
     @property
     def version(self):
-        """int: The version number of this struct."""
+        r"""int: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -8008,7 +8008,7 @@ cdef class VgpuTypeBar1Info_v1:
 
     @property
     def bar1size(self):
-        """int: BAR1 size in megabytes."""
+        r"""int: BAR1 size in megabytes."""
         return self._ptr[0].bar1Size
 
     @bar1size.setter
@@ -8019,12 +8019,12 @@ cdef class VgpuTypeBar1Info_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuTypeBar1Info_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuTypeBar1Info_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuTypeBar1Info_v1_t), VgpuTypeBar1Info_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuTypeBar1Info_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuTypeBar1Info_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_type_bar1info_v1_dtype` holding the data.
@@ -8033,7 +8033,7 @@ cdef class VgpuTypeBar1Info_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuTypeBar1Info_v1 instance wrapping the given pointer.
+        r"""Create an VgpuTypeBar1Info_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8081,7 +8081,7 @@ vgpu_process_utilization_sample_dtype = _get_vgpu_process_utilization_sample_dty
 cdef object vgpu_process_utilization_sample_dtype_record = _numpy.dtype((_numpy.record, vgpu_process_utilization_sample_dtype))
 
 cdef class VgpuProcessUtilizationSample:
-    """Empty-initialize an array of `nvmlVgpuProcessUtilizationSample_t`.
+    r"""Empty-initialize an array of `nvmlVgpuProcessUtilizationSample_t`.
     The resulting object is of length `size` and of dtype `vgpu_process_utilization_sample_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -8107,7 +8107,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -8137,7 +8137,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def vgpu_instance(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["vgpu_instance"][0])
         return self._data["vgpu_instance"]
@@ -8150,7 +8150,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def pid(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["pid"][0])
         return self._data["pid"]
@@ -8163,7 +8163,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def process_name(self):
-        """~_numpy.int8: (array of length 64)."""
+        r"""~_numpy.int8: (array of length 64)."""
         return self._data["process_name"]
 
     @process_name.setter
@@ -8174,7 +8174,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def time_stamp(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["time_stamp"][0])
         return self._data["time_stamp"]
@@ -8187,7 +8187,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def sm_util(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["sm_util"][0])
         return self._data["sm_util"]
@@ -8200,7 +8200,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def mem_util(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["mem_util"][0])
         return self._data["mem_util"]
@@ -8213,7 +8213,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def enc_util(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["enc_util"][0])
         return self._data["enc_util"]
@@ -8226,7 +8226,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @property
     def dec_util(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["dec_util"][0])
         return self._data["dec_util"]
@@ -8267,12 +8267,12 @@ cdef class VgpuProcessUtilizationSample:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuProcessUtilizationSample instance with the memory from the given buffer."""
+        r"""Create an VgpuProcessUtilizationSample instance with the memory from the given buffer."""
         return VgpuProcessUtilizationSample.from_data(_numpy.frombuffer(buffer, dtype=vgpu_process_utilization_sample_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuProcessUtilizationSample instance wrapping the given NumPy array.
+        r"""Create an VgpuProcessUtilizationSample instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `vgpu_process_utilization_sample_dtype` holding the data.
@@ -8289,7 +8289,7 @@ cdef class VgpuProcessUtilizationSample:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an VgpuProcessUtilizationSample instance wrapping the given pointer.
+        r"""Create an VgpuProcessUtilizationSample instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8337,7 +8337,7 @@ vgpu_process_utilization_info_v1_dtype = _get_vgpu_process_utilization_info_v1_d
 cdef object vgpu_process_utilization_info_v1_dtype_record = _numpy.dtype((_numpy.record, vgpu_process_utilization_info_v1_dtype))
 
 cdef class VgpuProcessUtilizationInfo_v1:
-    """Empty-initialize an array of `nvmlVgpuProcessUtilizationInfo_v1_t`.
+    r"""Empty-initialize an array of `nvmlVgpuProcessUtilizationInfo_v1_t`.
     The resulting object is of length `size` and of dtype `vgpu_process_utilization_info_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -8363,7 +8363,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -8393,7 +8393,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def process_name(self):
-        """~_numpy.int8: (array of length 64).Name of process running within the vGPU VM."""
+        r"""~_numpy.int8: (array of length 64).Name of process running within the vGPU VM."""
         return self._data["process_name"]
 
     @process_name.setter
@@ -8404,7 +8404,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def time_stamp(self):
-        """Union[~_numpy.uint64, int]: CPU Timestamp in microseconds."""
+        r"""Union[~_numpy.uint64, int]: CPU Timestamp in microseconds."""
         if self._data.size == 1:
             return int(self._data["time_stamp"][0])
         return self._data["time_stamp"]
@@ -8417,7 +8417,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def vgpu_instance(self):
-        """Union[~_numpy.uint32, int]: vGPU Instance"""
+        r"""Union[~_numpy.uint32, int]: vGPU Instance"""
         if self._data.size == 1:
             return int(self._data["vgpu_instance"][0])
         return self._data["vgpu_instance"]
@@ -8430,7 +8430,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def pid(self):
-        """Union[~_numpy.uint32, int]: PID of process running within the vGPU VM."""
+        r"""Union[~_numpy.uint32, int]: PID of process running within the vGPU VM."""
         if self._data.size == 1:
             return int(self._data["pid"][0])
         return self._data["pid"]
@@ -8443,7 +8443,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def sm_util(self):
-        """Union[~_numpy.uint32, int]: SM (3D/Compute) Util Value."""
+        r"""Union[~_numpy.uint32, int]: SM (3D/Compute) Util Value."""
         if self._data.size == 1:
             return int(self._data["sm_util"][0])
         return self._data["sm_util"]
@@ -8456,7 +8456,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def mem_util(self):
-        """Union[~_numpy.uint32, int]: Frame Buffer Memory Util Value."""
+        r"""Union[~_numpy.uint32, int]: Frame Buffer Memory Util Value."""
         if self._data.size == 1:
             return int(self._data["mem_util"][0])
         return self._data["mem_util"]
@@ -8469,7 +8469,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def enc_util(self):
-        """Union[~_numpy.uint32, int]: Encoder Util Value."""
+        r"""Union[~_numpy.uint32, int]: Encoder Util Value."""
         if self._data.size == 1:
             return int(self._data["enc_util"][0])
         return self._data["enc_util"]
@@ -8482,7 +8482,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def dec_util(self):
-        """Union[~_numpy.uint32, int]: Decoder Util Value."""
+        r"""Union[~_numpy.uint32, int]: Decoder Util Value."""
         if self._data.size == 1:
             return int(self._data["dec_util"][0])
         return self._data["dec_util"]
@@ -8495,7 +8495,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def jpg_util(self):
-        """Union[~_numpy.uint32, int]: Jpeg Util Value."""
+        r"""Union[~_numpy.uint32, int]: Jpeg Util Value."""
         if self._data.size == 1:
             return int(self._data["jpg_util"][0])
         return self._data["jpg_util"]
@@ -8508,7 +8508,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @property
     def ofa_util(self):
-        """Union[~_numpy.uint32, int]: Ofa Util Value."""
+        r"""Union[~_numpy.uint32, int]: Ofa Util Value."""
         if self._data.size == 1:
             return int(self._data["ofa_util"][0])
         return self._data["ofa_util"]
@@ -8549,12 +8549,12 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuProcessUtilizationInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuProcessUtilizationInfo_v1 instance with the memory from the given buffer."""
         return VgpuProcessUtilizationInfo_v1.from_data(_numpy.frombuffer(buffer, dtype=vgpu_process_utilization_info_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuProcessUtilizationInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuProcessUtilizationInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `vgpu_process_utilization_info_v1_dtype` holding the data.
@@ -8571,7 +8571,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an VgpuProcessUtilizationInfo_v1 instance wrapping the given pointer.
+        r"""Create an VgpuProcessUtilizationInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8610,7 +8610,7 @@ cdef _get__py_anon_pod2_dtype_offsets():
 _py_anon_pod2_dtype = _get__py_anon_pod2_dtype_offsets()
 
 cdef class _py_anon_pod2:
-    """Empty-initialize an instance of `cuda_bindings_nvml__anon_pod2`.
+    r"""Empty-initialize an instance of `cuda_bindings_nvml__anon_pod2`.
 
 
     .. seealso:: `cuda_bindings_nvml__anon_pod2`
@@ -8641,7 +8641,7 @@ cdef class _py_anon_pod2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -8683,7 +8683,7 @@ cdef class _py_anon_pod2:
 
     @property
     def avg_factor(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].avgFactor
 
     @avg_factor.setter
@@ -8694,7 +8694,7 @@ cdef class _py_anon_pod2:
 
     @property
     def timeslice(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].timeslice
 
     @timeslice.setter
@@ -8705,12 +8705,12 @@ cdef class _py_anon_pod2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod2 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_nvml__anon_pod2), _py_anon_pod2)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod2 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod2_dtype` holding the data.
@@ -8719,7 +8719,7 @@ cdef class _py_anon_pod2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod2 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8763,7 +8763,7 @@ cdef _get__py_anon_pod3_dtype_offsets():
 _py_anon_pod3_dtype = _get__py_anon_pod3_dtype_offsets()
 
 cdef class _py_anon_pod3:
-    """Empty-initialize an instance of `cuda_bindings_nvml__anon_pod3`.
+    r"""Empty-initialize an instance of `cuda_bindings_nvml__anon_pod3`.
 
 
     .. seealso:: `cuda_bindings_nvml__anon_pod3`
@@ -8794,7 +8794,7 @@ cdef class _py_anon_pod3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -8836,7 +8836,7 @@ cdef class _py_anon_pod3:
 
     @property
     def timeslice(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].timeslice
 
     @timeslice.setter
@@ -8847,12 +8847,12 @@ cdef class _py_anon_pod3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod3 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_nvml__anon_pod3), _py_anon_pod3)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod3 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod3_dtype` holding the data.
@@ -8861,7 +8861,7 @@ cdef class _py_anon_pod3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod3 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -8911,7 +8911,7 @@ vgpu_scheduler_log_entry_dtype = _get_vgpu_scheduler_log_entry_dtype_offsets()
 cdef object vgpu_scheduler_log_entry_dtype_record = _numpy.dtype((_numpy.record, vgpu_scheduler_log_entry_dtype))
 
 cdef class VgpuSchedulerLogEntry:
-    """Empty-initialize an array of `nvmlVgpuSchedulerLogEntry_t`.
+    r"""Empty-initialize an array of `nvmlVgpuSchedulerLogEntry_t`.
     The resulting object is of length `size` and of dtype `vgpu_scheduler_log_entry_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -8937,7 +8937,7 @@ cdef class VgpuSchedulerLogEntry:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -8967,7 +8967,7 @@ cdef class VgpuSchedulerLogEntry:
 
     @property
     def timestamp(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["timestamp"][0])
         return self._data["timestamp"]
@@ -8980,7 +8980,7 @@ cdef class VgpuSchedulerLogEntry:
 
     @property
     def time_run_total(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["time_run_total"][0])
         return self._data["time_run_total"]
@@ -8993,7 +8993,7 @@ cdef class VgpuSchedulerLogEntry:
 
     @property
     def time_run(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["time_run"][0])
         return self._data["time_run"]
@@ -9006,7 +9006,7 @@ cdef class VgpuSchedulerLogEntry:
 
     @property
     def sw_runlist_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["sw_runlist_id"][0])
         return self._data["sw_runlist_id"]
@@ -9019,7 +9019,7 @@ cdef class VgpuSchedulerLogEntry:
 
     @property
     def target_time_slice(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["target_time_slice"][0])
         return self._data["target_time_slice"]
@@ -9032,7 +9032,7 @@ cdef class VgpuSchedulerLogEntry:
 
     @property
     def cumulative_preemption_time(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["cumulative_preemption_time"][0])
         return self._data["cumulative_preemption_time"]
@@ -9073,12 +9073,12 @@ cdef class VgpuSchedulerLogEntry:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerLogEntry instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerLogEntry instance with the memory from the given buffer."""
         return VgpuSchedulerLogEntry.from_data(_numpy.frombuffer(buffer, dtype=vgpu_scheduler_log_entry_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerLogEntry instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerLogEntry instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `vgpu_scheduler_log_entry_dtype` holding the data.
@@ -9095,7 +9095,7 @@ cdef class VgpuSchedulerLogEntry:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerLogEntry instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerLogEntry instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9134,7 +9134,7 @@ cdef _get__py_anon_pod4_dtype_offsets():
 _py_anon_pod4_dtype = _get__py_anon_pod4_dtype_offsets()
 
 cdef class _py_anon_pod4:
-    """Empty-initialize an instance of `cuda_bindings_nvml__anon_pod4`.
+    r"""Empty-initialize an instance of `cuda_bindings_nvml__anon_pod4`.
 
 
     .. seealso:: `cuda_bindings_nvml__anon_pod4`
@@ -9165,7 +9165,7 @@ cdef class _py_anon_pod4:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9207,7 +9207,7 @@ cdef class _py_anon_pod4:
 
     @property
     def avg_factor(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].avgFactor
 
     @avg_factor.setter
@@ -9218,7 +9218,7 @@ cdef class _py_anon_pod4:
 
     @property
     def frequency(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].frequency
 
     @frequency.setter
@@ -9229,12 +9229,12 @@ cdef class _py_anon_pod4:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod4 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod4 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_nvml__anon_pod4), _py_anon_pod4)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod4 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod4 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod4_dtype` holding the data.
@@ -9243,7 +9243,7 @@ cdef class _py_anon_pod4:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod4 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod4 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9287,7 +9287,7 @@ cdef _get__py_anon_pod5_dtype_offsets():
 _py_anon_pod5_dtype = _get__py_anon_pod5_dtype_offsets()
 
 cdef class _py_anon_pod5:
-    """Empty-initialize an instance of `cuda_bindings_nvml__anon_pod5`.
+    r"""Empty-initialize an instance of `cuda_bindings_nvml__anon_pod5`.
 
 
     .. seealso:: `cuda_bindings_nvml__anon_pod5`
@@ -9318,7 +9318,7 @@ cdef class _py_anon_pod5:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9360,7 +9360,7 @@ cdef class _py_anon_pod5:
 
     @property
     def timeslice(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].timeslice
 
     @timeslice.setter
@@ -9371,12 +9371,12 @@ cdef class _py_anon_pod5:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod5 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod5 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_nvml__anon_pod5), _py_anon_pod5)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod5 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod5 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod5_dtype` holding the data.
@@ -9385,7 +9385,7 @@ cdef class _py_anon_pod5:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod5 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod5 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9436,7 +9436,7 @@ cdef _get_vgpu_scheduler_capabilities_dtype_offsets():
 vgpu_scheduler_capabilities_dtype = _get_vgpu_scheduler_capabilities_dtype_offsets()
 
 cdef class VgpuSchedulerCapabilities:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerCapabilities_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerCapabilities_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerCapabilities_t`
@@ -9457,7 +9457,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9501,7 +9501,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def supported_schedulers(self):
-        """~_numpy.uint32: (array of length 3)."""
+        r"""~_numpy.uint32: (array of length 3)."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].supportedSchedulers)),
             sizeof(unsigned int) * 3,
@@ -9522,7 +9522,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def max_timeslice(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxTimeslice
 
     @max_timeslice.setter
@@ -9533,7 +9533,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def min_timeslice(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].minTimeslice
 
     @min_timeslice.setter
@@ -9544,7 +9544,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def is_arr_mode_supported(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].isArrModeSupported
 
     @is_arr_mode_supported.setter
@@ -9555,7 +9555,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def max_frequency_for_arr(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxFrequencyForARR
 
     @max_frequency_for_arr.setter
@@ -9566,7 +9566,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def min_frequency_for_arr(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].minFrequencyForARR
 
     @min_frequency_for_arr.setter
@@ -9577,7 +9577,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def max_avg_factor_for_arr(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxAvgFactorForARR
 
     @max_avg_factor_for_arr.setter
@@ -9588,7 +9588,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @property
     def min_avg_factor_for_arr(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].minAvgFactorForARR
 
     @min_avg_factor_for_arr.setter
@@ -9599,12 +9599,12 @@ cdef class VgpuSchedulerCapabilities:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerCapabilities instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerCapabilities instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerCapabilities_t), VgpuSchedulerCapabilities)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerCapabilities instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerCapabilities instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_capabilities_dtype` holding the data.
@@ -9613,7 +9613,7 @@ cdef class VgpuSchedulerCapabilities:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerCapabilities instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerCapabilities instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9659,7 +9659,7 @@ cdef _get_vgpu_license_expiry_dtype_offsets():
 vgpu_license_expiry_dtype = _get_vgpu_license_expiry_dtype_offsets()
 
 cdef class VgpuLicenseExpiry:
-    """Empty-initialize an instance of `nvmlVgpuLicenseExpiry_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuLicenseExpiry_t`.
 
 
     .. seealso:: `nvmlVgpuLicenseExpiry_t`
@@ -9690,7 +9690,7 @@ cdef class VgpuLicenseExpiry:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9732,7 +9732,7 @@ cdef class VgpuLicenseExpiry:
 
     @property
     def year(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].year
 
     @year.setter
@@ -9743,7 +9743,7 @@ cdef class VgpuLicenseExpiry:
 
     @property
     def month(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].month
 
     @month.setter
@@ -9754,7 +9754,7 @@ cdef class VgpuLicenseExpiry:
 
     @property
     def day(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].day
 
     @day.setter
@@ -9765,7 +9765,7 @@ cdef class VgpuLicenseExpiry:
 
     @property
     def hour(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].hour
 
     @hour.setter
@@ -9776,7 +9776,7 @@ cdef class VgpuLicenseExpiry:
 
     @property
     def min_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].min
 
     @min_.setter
@@ -9787,7 +9787,7 @@ cdef class VgpuLicenseExpiry:
 
     @property
     def sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sec
 
     @sec.setter
@@ -9798,7 +9798,7 @@ cdef class VgpuLicenseExpiry:
 
     @property
     def status(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].status
 
     @status.setter
@@ -9809,12 +9809,12 @@ cdef class VgpuLicenseExpiry:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuLicenseExpiry instance with the memory from the given buffer."""
+        r"""Create an VgpuLicenseExpiry instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuLicenseExpiry_t), VgpuLicenseExpiry)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuLicenseExpiry instance wrapping the given NumPy array.
+        r"""Create an VgpuLicenseExpiry instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_license_expiry_dtype` holding the data.
@@ -9823,7 +9823,7 @@ cdef class VgpuLicenseExpiry:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuLicenseExpiry instance wrapping the given pointer.
+        r"""Create an VgpuLicenseExpiry instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -9873,7 +9873,7 @@ cdef _get_grid_license_expiry_dtype_offsets():
 grid_license_expiry_dtype = _get_grid_license_expiry_dtype_offsets()
 
 cdef class GridLicenseExpiry:
-    """Empty-initialize an instance of `nvmlGridLicenseExpiry_t`.
+    r"""Empty-initialize an instance of `nvmlGridLicenseExpiry_t`.
 
 
     .. seealso:: `nvmlGridLicenseExpiry_t`
@@ -9904,7 +9904,7 @@ cdef class GridLicenseExpiry:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -9946,7 +9946,7 @@ cdef class GridLicenseExpiry:
 
     @property
     def year(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].year
 
     @year.setter
@@ -9957,7 +9957,7 @@ cdef class GridLicenseExpiry:
 
     @property
     def month(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].month
 
     @month.setter
@@ -9968,7 +9968,7 @@ cdef class GridLicenseExpiry:
 
     @property
     def day(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].day
 
     @day.setter
@@ -9979,7 +9979,7 @@ cdef class GridLicenseExpiry:
 
     @property
     def hour(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].hour
 
     @hour.setter
@@ -9990,7 +9990,7 @@ cdef class GridLicenseExpiry:
 
     @property
     def min_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].min
 
     @min_.setter
@@ -10001,7 +10001,7 @@ cdef class GridLicenseExpiry:
 
     @property
     def sec(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sec
 
     @sec.setter
@@ -10012,7 +10012,7 @@ cdef class GridLicenseExpiry:
 
     @property
     def status(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].status
 
     @status.setter
@@ -10023,12 +10023,12 @@ cdef class GridLicenseExpiry:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GridLicenseExpiry instance with the memory from the given buffer."""
+        r"""Create an GridLicenseExpiry instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGridLicenseExpiry_t), GridLicenseExpiry)
 
     @staticmethod
     def from_data(data):
-        """Create an GridLicenseExpiry instance wrapping the given NumPy array.
+        r"""Create an GridLicenseExpiry instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `grid_license_expiry_dtype` holding the data.
@@ -10037,7 +10037,7 @@ cdef class GridLicenseExpiry:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GridLicenseExpiry instance wrapping the given pointer.
+        r"""Create an GridLicenseExpiry instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10083,7 +10083,7 @@ cdef _get_vgpu_type_id_info_v1_dtype_offsets():
 vgpu_type_id_info_v1_dtype = _get_vgpu_type_id_info_v1_dtype_offsets()
 
 cdef class VgpuTypeIdInfo_v1:
-    """Empty-initialize an instance of `nvmlVgpuTypeIdInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuTypeIdInfo_v1_t`.
 
 
     .. seealso:: `nvmlVgpuTypeIdInfo_v1_t`
@@ -10106,7 +10106,7 @@ cdef class VgpuTypeIdInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10155,7 +10155,7 @@ cdef class VgpuTypeIdInfo_v1:
 
     @property
     def version(self):
-        """int: IN: The version number of this struct."""
+        r"""int: IN: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -10166,7 +10166,7 @@ cdef class VgpuTypeIdInfo_v1:
 
     @property
     def vgpu_type_ids(self):
-        """int: OUT: List of vGPU type IDs."""
+        r"""int: OUT: List of vGPU type IDs."""
         if self._ptr[0].vgpuTypeIds == NULL:
             return _numpy.empty(0, dtype=_numpy.uint32)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -10189,12 +10189,12 @@ cdef class VgpuTypeIdInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuTypeIdInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuTypeIdInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuTypeIdInfo_v1_t), VgpuTypeIdInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuTypeIdInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuTypeIdInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_type_id_info_v1_dtype` holding the data.
@@ -10203,7 +10203,7 @@ cdef class VgpuTypeIdInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuTypeIdInfo_v1 instance wrapping the given pointer.
+        r"""Create an VgpuTypeIdInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10251,7 +10251,7 @@ cdef _get_active_vgpu_instance_info_v1_dtype_offsets():
 active_vgpu_instance_info_v1_dtype = _get_active_vgpu_instance_info_v1_dtype_offsets()
 
 cdef class ActiveVgpuInstanceInfo_v1:
-    """Empty-initialize an instance of `nvmlActiveVgpuInstanceInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlActiveVgpuInstanceInfo_v1_t`.
 
 
     .. seealso:: `nvmlActiveVgpuInstanceInfo_v1_t`
@@ -10274,7 +10274,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10323,7 +10323,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
 
     @property
     def version(self):
-        """int: IN: The version number of this struct."""
+        r"""int: IN: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -10334,7 +10334,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
 
     @property
     def vgpu_instances(self):
-        """int: IN/OUT: list of active vGPU instances."""
+        r"""int: IN/OUT: list of active vGPU instances."""
         if self._ptr[0].vgpuInstances == NULL:
             return _numpy.empty(0, dtype=_numpy.uint32)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -10357,12 +10357,12 @@ cdef class ActiveVgpuInstanceInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ActiveVgpuInstanceInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an ActiveVgpuInstanceInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlActiveVgpuInstanceInfo_v1_t), ActiveVgpuInstanceInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ActiveVgpuInstanceInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an ActiveVgpuInstanceInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `active_vgpu_instance_info_v1_dtype` holding the data.
@@ -10371,7 +10371,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ActiveVgpuInstanceInfo_v1 instance wrapping the given pointer.
+        r"""Create an ActiveVgpuInstanceInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10421,7 +10421,7 @@ cdef _get_vgpu_creatable_placement_info_v1_dtype_offsets():
 vgpu_creatable_placement_info_v1_dtype = _get_vgpu_creatable_placement_info_v1_dtype_offsets()
 
 cdef class VgpuCreatablePlacementInfo_v1:
-    """Empty-initialize an instance of `nvmlVgpuCreatablePlacementInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuCreatablePlacementInfo_v1_t`.
 
 
     .. seealso:: `nvmlVgpuCreatablePlacementInfo_v1_t`
@@ -10444,7 +10444,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10493,7 +10493,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     @property
     def version(self):
-        """int: IN: The version number of this struct."""
+        r"""int: IN: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -10504,7 +10504,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     @property
     def vgpu_type_id(self):
-        """int: IN: Handle to vGPU type."""
+        r"""int: IN: Handle to vGPU type."""
         return <unsigned int>(self._ptr[0].vgpuTypeId)
 
     @vgpu_type_id.setter
@@ -10515,7 +10515,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     @property
     def count(self):
-        """int: IN/OUT: Count of the placement IDs."""
+        r"""int: IN/OUT: Count of the placement IDs."""
         return self._ptr[0].count
 
     @count.setter
@@ -10526,7 +10526,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     @property
     def placement_ids(self):
-        """int: IN/OUT: Placement IDs for the vGPU type."""
+        r"""int: IN/OUT: Placement IDs for the vGPU type."""
         if self._ptr[0].placementIds == NULL:
             return _numpy.empty(0, dtype=_numpy.uint32)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -10549,12 +10549,12 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuCreatablePlacementInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuCreatablePlacementInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuCreatablePlacementInfo_v1_t), VgpuCreatablePlacementInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuCreatablePlacementInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuCreatablePlacementInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_creatable_placement_info_v1_dtype` holding the data.
@@ -10563,7 +10563,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuCreatablePlacementInfo_v1 instance wrapping the given pointer.
+        r"""Create an VgpuCreatablePlacementInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10611,7 +10611,7 @@ hwbc_entry_dtype = _get_hwbc_entry_dtype_offsets()
 cdef object hwbc_entry_dtype_record = _numpy.dtype((_numpy.record, hwbc_entry_dtype))
 
 cdef class HwbcEntry:
-    """Empty-initialize an array of `nvmlHwbcEntry_t`.
+    r"""Empty-initialize an array of `nvmlHwbcEntry_t`.
     The resulting object is of length `size` and of dtype `hwbc_entry_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -10637,7 +10637,7 @@ cdef class HwbcEntry:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -10667,7 +10667,7 @@ cdef class HwbcEntry:
 
     @property
     def hwbc_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["hwbc_id"][0])
         return self._data["hwbc_id"]
@@ -10680,7 +10680,7 @@ cdef class HwbcEntry:
 
     @property
     def firmware_version(self):
-        """~_numpy.int8: (array of length 32)."""
+        r"""~_numpy.int8: (array of length 32)."""
         return self._data["firmware_version"]
 
     @firmware_version.setter
@@ -10719,12 +10719,12 @@ cdef class HwbcEntry:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an HwbcEntry instance with the memory from the given buffer."""
+        r"""Create an HwbcEntry instance with the memory from the given buffer."""
         return HwbcEntry.from_data(_numpy.frombuffer(buffer, dtype=hwbc_entry_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an HwbcEntry instance wrapping the given NumPy array.
+        r"""Create an HwbcEntry instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `hwbc_entry_dtype` holding the data.
@@ -10741,7 +10741,7 @@ cdef class HwbcEntry:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an HwbcEntry instance wrapping the given pointer.
+        r"""Create an HwbcEntry instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10780,7 +10780,7 @@ cdef _get_led_state_dtype_offsets():
 led_state_dtype = _get_led_state_dtype_offsets()
 
 cdef class LedState:
-    """Empty-initialize an instance of `nvmlLedState_t`.
+    r"""Empty-initialize an instance of `nvmlLedState_t`.
 
 
     .. seealso:: `nvmlLedState_t`
@@ -10801,7 +10801,7 @@ cdef class LedState:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10845,7 +10845,7 @@ cdef class LedState:
 
     @property
     def cause(self):
-        """~_numpy.int8: (array of length 256)."""
+        r"""~_numpy.int8: (array of length 256)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].cause)
 
     @cause.setter
@@ -10860,7 +10860,7 @@ cdef class LedState:
 
     @property
     def color(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].color)
 
     @color.setter
@@ -10871,12 +10871,12 @@ cdef class LedState:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an LedState instance with the memory from the given buffer."""
+        r"""Create an LedState instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlLedState_t), LedState)
 
     @staticmethod
     def from_data(data):
-        """Create an LedState instance wrapping the given NumPy array.
+        r"""Create an LedState instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `led_state_dtype` holding the data.
@@ -10885,7 +10885,7 @@ cdef class LedState:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an LedState instance wrapping the given pointer.
+        r"""Create an LedState instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -10928,7 +10928,7 @@ cdef _get_unit_info_dtype_offsets():
 unit_info_dtype = _get_unit_info_dtype_offsets()
 
 cdef class UnitInfo:
-    """Empty-initialize an instance of `nvmlUnitInfo_t`.
+    r"""Empty-initialize an instance of `nvmlUnitInfo_t`.
 
 
     .. seealso:: `nvmlUnitInfo_t`
@@ -10949,7 +10949,7 @@ cdef class UnitInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -10993,7 +10993,7 @@ cdef class UnitInfo:
 
     @property
     def name(self):
-        """~_numpy.int8: (array of length 96)."""
+        r"""~_numpy.int8: (array of length 96)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].name)
 
     @name.setter
@@ -11008,7 +11008,7 @@ cdef class UnitInfo:
 
     @property
     def id(self):
-        """~_numpy.int8: (array of length 96)."""
+        r"""~_numpy.int8: (array of length 96)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].id)
 
     @id.setter
@@ -11023,7 +11023,7 @@ cdef class UnitInfo:
 
     @property
     def serial(self):
-        """~_numpy.int8: (array of length 96)."""
+        r"""~_numpy.int8: (array of length 96)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].serial)
 
     @serial.setter
@@ -11038,7 +11038,7 @@ cdef class UnitInfo:
 
     @property
     def firmware_version(self):
-        """~_numpy.int8: (array of length 96)."""
+        r"""~_numpy.int8: (array of length 96)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].firmwareVersion)
 
     @firmware_version.setter
@@ -11053,12 +11053,12 @@ cdef class UnitInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an UnitInfo instance with the memory from the given buffer."""
+        r"""Create an UnitInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlUnitInfo_t), UnitInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an UnitInfo instance wrapping the given NumPy array.
+        r"""Create an UnitInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `unit_info_dtype` holding the data.
@@ -11067,7 +11067,7 @@ cdef class UnitInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an UnitInfo instance wrapping the given pointer.
+        r"""Create an UnitInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11110,7 +11110,7 @@ cdef _get_psu_info_dtype_offsets():
 psu_info_dtype = _get_psu_info_dtype_offsets()
 
 cdef class PSUInfo:
-    """Empty-initialize an instance of `nvmlPSUInfo_t`.
+    r"""Empty-initialize an instance of `nvmlPSUInfo_t`.
 
 
     .. seealso:: `nvmlPSUInfo_t`
@@ -11131,7 +11131,7 @@ cdef class PSUInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11175,7 +11175,7 @@ cdef class PSUInfo:
 
     @property
     def state(self):
-        """~_numpy.int8: (array of length 256)."""
+        r"""~_numpy.int8: (array of length 256)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].state)
 
     @state.setter
@@ -11190,7 +11190,7 @@ cdef class PSUInfo:
 
     @property
     def current(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].current
 
     @current.setter
@@ -11201,7 +11201,7 @@ cdef class PSUInfo:
 
     @property
     def voltage(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].voltage
 
     @voltage.setter
@@ -11212,7 +11212,7 @@ cdef class PSUInfo:
 
     @property
     def power(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].power
 
     @power.setter
@@ -11223,12 +11223,12 @@ cdef class PSUInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PSUInfo instance with the memory from the given buffer."""
+        r"""Create an PSUInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlPSUInfo_t), PSUInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an PSUInfo instance wrapping the given NumPy array.
+        r"""Create an PSUInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `psu_info_dtype` holding the data.
@@ -11237,7 +11237,7 @@ cdef class PSUInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PSUInfo instance wrapping the given pointer.
+        r"""Create an PSUInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11279,7 +11279,7 @@ unit_fan_info_dtype = _get_unit_fan_info_dtype_offsets()
 cdef object unit_fan_info_dtype_record = _numpy.dtype((_numpy.record, unit_fan_info_dtype))
 
 cdef class UnitFanInfo:
-    """Empty-initialize an array of `nvmlUnitFanInfo_t`.
+    r"""Empty-initialize an array of `nvmlUnitFanInfo_t`.
     The resulting object is of length `size` and of dtype `unit_fan_info_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -11305,7 +11305,7 @@ cdef class UnitFanInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -11335,7 +11335,7 @@ cdef class UnitFanInfo:
 
     @property
     def speed(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["speed"][0])
         return self._data["speed"]
@@ -11348,7 +11348,7 @@ cdef class UnitFanInfo:
 
     @property
     def state(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["state"][0])
         return self._data["state"]
@@ -11389,12 +11389,12 @@ cdef class UnitFanInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an UnitFanInfo instance with the memory from the given buffer."""
+        r"""Create an UnitFanInfo instance with the memory from the given buffer."""
         return UnitFanInfo.from_data(_numpy.frombuffer(buffer, dtype=unit_fan_info_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an UnitFanInfo instance wrapping the given NumPy array.
+        r"""Create an UnitFanInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `unit_fan_info_dtype` holding the data.
@@ -11411,7 +11411,7 @@ cdef class UnitFanInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an UnitFanInfo instance wrapping the given pointer.
+        r"""Create an UnitFanInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11453,7 +11453,7 @@ cdef _get_event_data_dtype_offsets():
 event_data_dtype = _get_event_data_dtype_offsets()
 
 cdef class EventData:
-    """Empty-initialize an instance of `nvmlEventData_t`.
+    r"""Empty-initialize an instance of `nvmlEventData_t`.
 
 
     .. seealso:: `nvmlEventData_t`
@@ -11474,7 +11474,7 @@ cdef class EventData:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11518,7 +11518,7 @@ cdef class EventData:
 
     @property
     def device_(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].device)
 
     @device_.setter
@@ -11529,7 +11529,7 @@ cdef class EventData:
 
     @property
     def event_type(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].eventType
 
     @event_type.setter
@@ -11540,7 +11540,7 @@ cdef class EventData:
 
     @property
     def event_data(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].eventData
 
     @event_data.setter
@@ -11551,7 +11551,7 @@ cdef class EventData:
 
     @property
     def gpu_instance_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gpuInstanceId
 
     @gpu_instance_id.setter
@@ -11562,7 +11562,7 @@ cdef class EventData:
 
     @property
     def compute_instance_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].computeInstanceId
 
     @compute_instance_id.setter
@@ -11573,12 +11573,12 @@ cdef class EventData:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EventData instance with the memory from the given buffer."""
+        r"""Create an EventData instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEventData_t), EventData)
 
     @staticmethod
     def from_data(data):
-        """Create an EventData instance wrapping the given NumPy array.
+        r"""Create an EventData instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `event_data_dtype` holding the data.
@@ -11587,7 +11587,7 @@ cdef class EventData:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EventData instance wrapping the given pointer.
+        r"""Create an EventData instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11629,7 +11629,7 @@ system_event_data_v1_dtype = _get_system_event_data_v1_dtype_offsets()
 cdef object system_event_data_v1_dtype_record = _numpy.dtype((_numpy.record, system_event_data_v1_dtype))
 
 cdef class SystemEventData_v1:
-    """Empty-initialize an array of `nvmlSystemEventData_v1_t`.
+    r"""Empty-initialize an array of `nvmlSystemEventData_v1_t`.
     The resulting object is of length `size` and of dtype `system_event_data_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -11655,7 +11655,7 @@ cdef class SystemEventData_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -11685,7 +11685,7 @@ cdef class SystemEventData_v1:
 
     @property
     def event_type(self):
-        """Union[~_numpy.uint64, int]: Information about what specific system event occurred."""
+        r"""Union[~_numpy.uint64, int]: Information about what specific system event occurred."""
         if self._data.size == 1:
             return int(self._data["event_type"][0])
         return self._data["event_type"]
@@ -11698,7 +11698,7 @@ cdef class SystemEventData_v1:
 
     @property
     def gpu_id(self):
-        """Union[~_numpy.uint32, int]: gpuId in PCI format"""
+        r"""Union[~_numpy.uint32, int]: gpuId in PCI format"""
         if self._data.size == 1:
             return int(self._data["gpu_id"][0])
         return self._data["gpu_id"]
@@ -11739,12 +11739,12 @@ cdef class SystemEventData_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an SystemEventData_v1 instance with the memory from the given buffer."""
+        r"""Create an SystemEventData_v1 instance with the memory from the given buffer."""
         return SystemEventData_v1.from_data(_numpy.frombuffer(buffer, dtype=system_event_data_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an SystemEventData_v1 instance wrapping the given NumPy array.
+        r"""Create an SystemEventData_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `system_event_data_v1_dtype` holding the data.
@@ -11761,7 +11761,7 @@ cdef class SystemEventData_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an SystemEventData_v1 instance wrapping the given pointer.
+        r"""Create an SystemEventData_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11805,7 +11805,7 @@ cdef _get_accounting_stats_dtype_offsets():
 accounting_stats_dtype = _get_accounting_stats_dtype_offsets()
 
 cdef class AccountingStats:
-    """Empty-initialize an instance of `nvmlAccountingStats_t`.
+    r"""Empty-initialize an instance of `nvmlAccountingStats_t`.
 
 
     .. seealso:: `nvmlAccountingStats_t`
@@ -11826,7 +11826,7 @@ cdef class AccountingStats:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -11870,7 +11870,7 @@ cdef class AccountingStats:
 
     @property
     def gpu_utilization(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gpuUtilization
 
     @gpu_utilization.setter
@@ -11881,7 +11881,7 @@ cdef class AccountingStats:
 
     @property
     def memory_utilization(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].memoryUtilization
 
     @memory_utilization.setter
@@ -11892,7 +11892,7 @@ cdef class AccountingStats:
 
     @property
     def max_memory_usage(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxMemoryUsage
 
     @max_memory_usage.setter
@@ -11903,7 +11903,7 @@ cdef class AccountingStats:
 
     @property
     def time(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].time
 
     @time.setter
@@ -11914,7 +11914,7 @@ cdef class AccountingStats:
 
     @property
     def start_time(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].startTime
 
     @start_time.setter
@@ -11925,7 +11925,7 @@ cdef class AccountingStats:
 
     @property
     def is_running(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].isRunning
 
     @is_running.setter
@@ -11936,12 +11936,12 @@ cdef class AccountingStats:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an AccountingStats instance with the memory from the given buffer."""
+        r"""Create an AccountingStats instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlAccountingStats_t), AccountingStats)
 
     @staticmethod
     def from_data(data):
-        """Create an AccountingStats instance wrapping the given NumPy array.
+        r"""Create an AccountingStats instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `accounting_stats_dtype` holding the data.
@@ -11950,7 +11950,7 @@ cdef class AccountingStats:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an AccountingStats instance wrapping the given pointer.
+        r"""Create an AccountingStats instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -11998,7 +11998,7 @@ encoder_session_info_dtype = _get_encoder_session_info_dtype_offsets()
 cdef object encoder_session_info_dtype_record = _numpy.dtype((_numpy.record, encoder_session_info_dtype))
 
 cdef class EncoderSessionInfo:
-    """Empty-initialize an array of `nvmlEncoderSessionInfo_t`.
+    r"""Empty-initialize an array of `nvmlEncoderSessionInfo_t`.
     The resulting object is of length `size` and of dtype `encoder_session_info_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -12024,7 +12024,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -12054,7 +12054,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def session_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["session_id"][0])
         return self._data["session_id"]
@@ -12067,7 +12067,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def pid(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["pid"][0])
         return self._data["pid"]
@@ -12080,7 +12080,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def vgpu_instance(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["vgpu_instance"][0])
         return self._data["vgpu_instance"]
@@ -12093,7 +12093,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def codec_type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["codec_type"][0])
         return self._data["codec_type"]
@@ -12106,7 +12106,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def h_resolution(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["h_resolution"][0])
         return self._data["h_resolution"]
@@ -12119,7 +12119,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def v_resolution(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["v_resolution"][0])
         return self._data["v_resolution"]
@@ -12132,7 +12132,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def average_fps(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["average_fps"][0])
         return self._data["average_fps"]
@@ -12145,7 +12145,7 @@ cdef class EncoderSessionInfo:
 
     @property
     def average_latency(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["average_latency"][0])
         return self._data["average_latency"]
@@ -12186,12 +12186,12 @@ cdef class EncoderSessionInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EncoderSessionInfo instance with the memory from the given buffer."""
+        r"""Create an EncoderSessionInfo instance with the memory from the given buffer."""
         return EncoderSessionInfo.from_data(_numpy.frombuffer(buffer, dtype=encoder_session_info_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an EncoderSessionInfo instance wrapping the given NumPy array.
+        r"""Create an EncoderSessionInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `encoder_session_info_dtype` holding the data.
@@ -12208,7 +12208,7 @@ cdef class EncoderSessionInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an EncoderSessionInfo instance wrapping the given pointer.
+        r"""Create an EncoderSessionInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12248,7 +12248,7 @@ cdef _get_fbc_stats_dtype_offsets():
 fbc_stats_dtype = _get_fbc_stats_dtype_offsets()
 
 cdef class FBCStats:
-    """Empty-initialize an instance of `nvmlFBCStats_t`.
+    r"""Empty-initialize an instance of `nvmlFBCStats_t`.
 
 
     .. seealso:: `nvmlFBCStats_t`
@@ -12269,7 +12269,7 @@ cdef class FBCStats:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12313,7 +12313,7 @@ cdef class FBCStats:
 
     @property
     def sessions_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sessionsCount
 
     @sessions_count.setter
@@ -12324,7 +12324,7 @@ cdef class FBCStats:
 
     @property
     def average_fps(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].averageFPS
 
     @average_fps.setter
@@ -12335,7 +12335,7 @@ cdef class FBCStats:
 
     @property
     def average_latency(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].averageLatency
 
     @average_latency.setter
@@ -12346,12 +12346,12 @@ cdef class FBCStats:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an FBCStats instance with the memory from the given buffer."""
+        r"""Create an FBCStats instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlFBCStats_t), FBCStats)
 
     @staticmethod
     def from_data(data):
-        """Create an FBCStats instance wrapping the given NumPy array.
+        r"""Create an FBCStats instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `fbc_stats_dtype` holding the data.
@@ -12360,7 +12360,7 @@ cdef class FBCStats:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an FBCStats instance wrapping the given pointer.
+        r"""Create an FBCStats instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12412,7 +12412,7 @@ fbc_session_info_dtype = _get_fbc_session_info_dtype_offsets()
 cdef object fbc_session_info_dtype_record = _numpy.dtype((_numpy.record, fbc_session_info_dtype))
 
 cdef class FBCSessionInfo:
-    """Empty-initialize an array of `nvmlFBCSessionInfo_t`.
+    r"""Empty-initialize an array of `nvmlFBCSessionInfo_t`.
     The resulting object is of length `size` and of dtype `fbc_session_info_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -12438,7 +12438,7 @@ cdef class FBCSessionInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -12468,7 +12468,7 @@ cdef class FBCSessionInfo:
 
     @property
     def session_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["session_id"][0])
         return self._data["session_id"]
@@ -12481,7 +12481,7 @@ cdef class FBCSessionInfo:
 
     @property
     def pid(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["pid"][0])
         return self._data["pid"]
@@ -12494,7 +12494,7 @@ cdef class FBCSessionInfo:
 
     @property
     def vgpu_instance(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["vgpu_instance"][0])
         return self._data["vgpu_instance"]
@@ -12507,7 +12507,7 @@ cdef class FBCSessionInfo:
 
     @property
     def display_ordinal(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["display_ordinal"][0])
         return self._data["display_ordinal"]
@@ -12520,7 +12520,7 @@ cdef class FBCSessionInfo:
 
     @property
     def session_type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["session_type"][0])
         return self._data["session_type"]
@@ -12533,7 +12533,7 @@ cdef class FBCSessionInfo:
 
     @property
     def session_flags(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["session_flags"][0])
         return self._data["session_flags"]
@@ -12546,7 +12546,7 @@ cdef class FBCSessionInfo:
 
     @property
     def h_max_resolution(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["h_max_resolution"][0])
         return self._data["h_max_resolution"]
@@ -12559,7 +12559,7 @@ cdef class FBCSessionInfo:
 
     @property
     def v_max_resolution(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["v_max_resolution"][0])
         return self._data["v_max_resolution"]
@@ -12572,7 +12572,7 @@ cdef class FBCSessionInfo:
 
     @property
     def h_resolution(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["h_resolution"][0])
         return self._data["h_resolution"]
@@ -12585,7 +12585,7 @@ cdef class FBCSessionInfo:
 
     @property
     def v_resolution(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["v_resolution"][0])
         return self._data["v_resolution"]
@@ -12598,7 +12598,7 @@ cdef class FBCSessionInfo:
 
     @property
     def average_fps(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["average_fps"][0])
         return self._data["average_fps"]
@@ -12611,7 +12611,7 @@ cdef class FBCSessionInfo:
 
     @property
     def average_latency(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["average_latency"][0])
         return self._data["average_latency"]
@@ -12652,12 +12652,12 @@ cdef class FBCSessionInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an FBCSessionInfo instance with the memory from the given buffer."""
+        r"""Create an FBCSessionInfo instance with the memory from the given buffer."""
         return FBCSessionInfo.from_data(_numpy.frombuffer(buffer, dtype=fbc_session_info_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an FBCSessionInfo instance wrapping the given NumPy array.
+        r"""Create an FBCSessionInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `fbc_session_info_dtype` holding the data.
@@ -12674,7 +12674,7 @@ cdef class FBCSessionInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an FBCSessionInfo instance wrapping the given pointer.
+        r"""Create an FBCSessionInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12713,7 +12713,7 @@ cdef _get_conf_compute_system_caps_dtype_offsets():
 conf_compute_system_caps_dtype = _get_conf_compute_system_caps_dtype_offsets()
 
 cdef class ConfComputeSystemCaps:
-    """Empty-initialize an instance of `nvmlConfComputeSystemCaps_t`.
+    r"""Empty-initialize an instance of `nvmlConfComputeSystemCaps_t`.
 
 
     .. seealso:: `nvmlConfComputeSystemCaps_t`
@@ -12734,7 +12734,7 @@ cdef class ConfComputeSystemCaps:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12778,7 +12778,7 @@ cdef class ConfComputeSystemCaps:
 
     @property
     def cpu_caps(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].cpuCaps
 
     @cpu_caps.setter
@@ -12789,7 +12789,7 @@ cdef class ConfComputeSystemCaps:
 
     @property
     def gpus_caps(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].gpusCaps
 
     @gpus_caps.setter
@@ -12800,12 +12800,12 @@ cdef class ConfComputeSystemCaps:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ConfComputeSystemCaps instance with the memory from the given buffer."""
+        r"""Create an ConfComputeSystemCaps instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlConfComputeSystemCaps_t), ConfComputeSystemCaps)
 
     @staticmethod
     def from_data(data):
-        """Create an ConfComputeSystemCaps instance wrapping the given NumPy array.
+        r"""Create an ConfComputeSystemCaps instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `conf_compute_system_caps_dtype` holding the data.
@@ -12814,7 +12814,7 @@ cdef class ConfComputeSystemCaps:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ConfComputeSystemCaps instance wrapping the given pointer.
+        r"""Create an ConfComputeSystemCaps instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -12856,7 +12856,7 @@ cdef _get_conf_compute_system_state_dtype_offsets():
 conf_compute_system_state_dtype = _get_conf_compute_system_state_dtype_offsets()
 
 cdef class ConfComputeSystemState:
-    """Empty-initialize an instance of `nvmlConfComputeSystemState_t`.
+    r"""Empty-initialize an instance of `nvmlConfComputeSystemState_t`.
 
 
     .. seealso:: `nvmlConfComputeSystemState_t`
@@ -12877,7 +12877,7 @@ cdef class ConfComputeSystemState:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -12921,7 +12921,7 @@ cdef class ConfComputeSystemState:
 
     @property
     def environment(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].environment
 
     @environment.setter
@@ -12932,7 +12932,7 @@ cdef class ConfComputeSystemState:
 
     @property
     def cc_feature(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].ccFeature
 
     @cc_feature.setter
@@ -12943,7 +12943,7 @@ cdef class ConfComputeSystemState:
 
     @property
     def dev_tools_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].devToolsMode
 
     @dev_tools_mode.setter
@@ -12954,12 +12954,12 @@ cdef class ConfComputeSystemState:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ConfComputeSystemState instance with the memory from the given buffer."""
+        r"""Create an ConfComputeSystemState instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlConfComputeSystemState_t), ConfComputeSystemState)
 
     @staticmethod
     def from_data(data):
-        """Create an ConfComputeSystemState instance wrapping the given NumPy array.
+        r"""Create an ConfComputeSystemState instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `conf_compute_system_state_dtype` holding the data.
@@ -12968,7 +12968,7 @@ cdef class ConfComputeSystemState:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ConfComputeSystemState instance wrapping the given pointer.
+        r"""Create an ConfComputeSystemState instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13012,7 +13012,7 @@ cdef _get_system_conf_compute_settings_v1_dtype_offsets():
 system_conf_compute_settings_v1_dtype = _get_system_conf_compute_settings_v1_dtype_offsets()
 
 cdef class SystemConfComputeSettings_v1:
-    """Empty-initialize an instance of `nvmlSystemConfComputeSettings_v1_t`.
+    r"""Empty-initialize an instance of `nvmlSystemConfComputeSettings_v1_t`.
 
 
     .. seealso:: `nvmlSystemConfComputeSettings_v1_t`
@@ -13033,7 +13033,7 @@ cdef class SystemConfComputeSettings_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13077,7 +13077,7 @@ cdef class SystemConfComputeSettings_v1:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -13088,7 +13088,7 @@ cdef class SystemConfComputeSettings_v1:
 
     @property
     def environment(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].environment
 
     @environment.setter
@@ -13099,7 +13099,7 @@ cdef class SystemConfComputeSettings_v1:
 
     @property
     def cc_feature(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].ccFeature
 
     @cc_feature.setter
@@ -13110,7 +13110,7 @@ cdef class SystemConfComputeSettings_v1:
 
     @property
     def dev_tools_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].devToolsMode
 
     @dev_tools_mode.setter
@@ -13121,7 +13121,7 @@ cdef class SystemConfComputeSettings_v1:
 
     @property
     def multi_gpu_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].multiGpuMode
 
     @multi_gpu_mode.setter
@@ -13132,12 +13132,12 @@ cdef class SystemConfComputeSettings_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an SystemConfComputeSettings_v1 instance with the memory from the given buffer."""
+        r"""Create an SystemConfComputeSettings_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlSystemConfComputeSettings_v1_t), SystemConfComputeSettings_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an SystemConfComputeSettings_v1 instance wrapping the given NumPy array.
+        r"""Create an SystemConfComputeSettings_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `system_conf_compute_settings_v1_dtype` holding the data.
@@ -13146,7 +13146,7 @@ cdef class SystemConfComputeSettings_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an SystemConfComputeSettings_v1 instance wrapping the given pointer.
+        r"""Create an SystemConfComputeSettings_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13187,7 +13187,7 @@ cdef _get_conf_compute_mem_size_info_dtype_offsets():
 conf_compute_mem_size_info_dtype = _get_conf_compute_mem_size_info_dtype_offsets()
 
 cdef class ConfComputeMemSizeInfo:
-    """Empty-initialize an instance of `nvmlConfComputeMemSizeInfo_t`.
+    r"""Empty-initialize an instance of `nvmlConfComputeMemSizeInfo_t`.
 
 
     .. seealso:: `nvmlConfComputeMemSizeInfo_t`
@@ -13208,7 +13208,7 @@ cdef class ConfComputeMemSizeInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13252,7 +13252,7 @@ cdef class ConfComputeMemSizeInfo:
 
     @property
     def protected_mem_size_kib(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].protectedMemSizeKib
 
     @protected_mem_size_kib.setter
@@ -13263,7 +13263,7 @@ cdef class ConfComputeMemSizeInfo:
 
     @property
     def unprotected_mem_size_kib(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].unprotectedMemSizeKib
 
     @unprotected_mem_size_kib.setter
@@ -13274,12 +13274,12 @@ cdef class ConfComputeMemSizeInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ConfComputeMemSizeInfo instance with the memory from the given buffer."""
+        r"""Create an ConfComputeMemSizeInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlConfComputeMemSizeInfo_t), ConfComputeMemSizeInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an ConfComputeMemSizeInfo instance wrapping the given NumPy array.
+        r"""Create an ConfComputeMemSizeInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `conf_compute_mem_size_info_dtype` holding the data.
@@ -13288,7 +13288,7 @@ cdef class ConfComputeMemSizeInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ConfComputeMemSizeInfo instance wrapping the given pointer.
+        r"""Create an ConfComputeMemSizeInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13331,7 +13331,7 @@ cdef _get_conf_compute_gpu_certificate_dtype_offsets():
 conf_compute_gpu_certificate_dtype = _get_conf_compute_gpu_certificate_dtype_offsets()
 
 cdef class ConfComputeGpuCertificate:
-    """Empty-initialize an instance of `nvmlConfComputeGpuCertificate_t`.
+    r"""Empty-initialize an instance of `nvmlConfComputeGpuCertificate_t`.
 
 
     .. seealso:: `nvmlConfComputeGpuCertificate_t`
@@ -13352,7 +13352,7 @@ cdef class ConfComputeGpuCertificate:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13396,7 +13396,7 @@ cdef class ConfComputeGpuCertificate:
 
     @property
     def cert_chain(self):
-        """~_numpy.uint8: (array of length 4096)."""
+        r"""~_numpy.uint8: (array of length 4096)."""
         if self._ptr[0].certChainSize == 0:
             return _numpy.empty(0, dtype=_numpy.uint8)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -13422,7 +13422,7 @@ cdef class ConfComputeGpuCertificate:
 
     @property
     def attestation_cert_chain(self):
-        """~_numpy.uint8: (array of length 5120)."""
+        r"""~_numpy.uint8: (array of length 5120)."""
         if self._ptr[0].attestationCertChainSize == 0:
             return _numpy.empty(0, dtype=_numpy.uint8)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -13448,12 +13448,12 @@ cdef class ConfComputeGpuCertificate:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ConfComputeGpuCertificate instance with the memory from the given buffer."""
+        r"""Create an ConfComputeGpuCertificate instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlConfComputeGpuCertificate_t), ConfComputeGpuCertificate)
 
     @staticmethod
     def from_data(data):
-        """Create an ConfComputeGpuCertificate instance wrapping the given NumPy array.
+        r"""Create an ConfComputeGpuCertificate instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `conf_compute_gpu_certificate_dtype` holding the data.
@@ -13462,7 +13462,7 @@ cdef class ConfComputeGpuCertificate:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ConfComputeGpuCertificate instance wrapping the given pointer.
+        r"""Create an ConfComputeGpuCertificate instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13507,7 +13507,7 @@ cdef _get_conf_compute_gpu_attestation_report_dtype_offsets():
 conf_compute_gpu_attestation_report_dtype = _get_conf_compute_gpu_attestation_report_dtype_offsets()
 
 cdef class ConfComputeGpuAttestationReport:
-    """Empty-initialize an instance of `nvmlConfComputeGpuAttestationReport_t`.
+    r"""Empty-initialize an instance of `nvmlConfComputeGpuAttestationReport_t`.
 
 
     .. seealso:: `nvmlConfComputeGpuAttestationReport_t`
@@ -13528,7 +13528,7 @@ cdef class ConfComputeGpuAttestationReport:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13572,7 +13572,7 @@ cdef class ConfComputeGpuAttestationReport:
 
     @property
     def is_cec_attestation_report_present(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].isCecAttestationReportPresent
 
     @is_cec_attestation_report_present.setter
@@ -13583,7 +13583,7 @@ cdef class ConfComputeGpuAttestationReport:
 
     @property
     def nonce(self):
-        """~_numpy.uint8: (array of length 32)."""
+        r"""~_numpy.uint8: (array of length 32)."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].nonce)),
             sizeof(unsigned char) * 32,
@@ -13604,7 +13604,7 @@ cdef class ConfComputeGpuAttestationReport:
 
     @property
     def attestation_report(self):
-        """~_numpy.uint8: (array of length 8192)."""
+        r"""~_numpy.uint8: (array of length 8192)."""
         if self._ptr[0].attestationReportSize == 0:
             return _numpy.empty(0, dtype=_numpy.uint8)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -13630,7 +13630,7 @@ cdef class ConfComputeGpuAttestationReport:
 
     @property
     def cec_attestation_report(self):
-        """~_numpy.uint8: (array of length 4096)."""
+        r"""~_numpy.uint8: (array of length 4096)."""
         if self._ptr[0].cecAttestationReportSize == 0:
             return _numpy.empty(0, dtype=_numpy.uint8)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -13656,12 +13656,12 @@ cdef class ConfComputeGpuAttestationReport:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ConfComputeGpuAttestationReport instance with the memory from the given buffer."""
+        r"""Create an ConfComputeGpuAttestationReport instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlConfComputeGpuAttestationReport_t), ConfComputeGpuAttestationReport)
 
     @staticmethod
     def from_data(data):
-        """Create an ConfComputeGpuAttestationReport instance wrapping the given NumPy array.
+        r"""Create an ConfComputeGpuAttestationReport instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `conf_compute_gpu_attestation_report_dtype` holding the data.
@@ -13670,7 +13670,7 @@ cdef class ConfComputeGpuAttestationReport:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ConfComputeGpuAttestationReport instance wrapping the given pointer.
+        r"""Create an ConfComputeGpuAttestationReport instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13715,7 +13715,7 @@ cdef _get_gpu_fabric_info_v2_dtype_offsets():
 gpu_fabric_info_v2_dtype = _get_gpu_fabric_info_v2_dtype_offsets()
 
 cdef class GpuFabricInfo_v2:
-    """Empty-initialize an instance of `nvmlGpuFabricInfo_v2_t`.
+    r"""Empty-initialize an instance of `nvmlGpuFabricInfo_v2_t`.
 
 
     .. seealso:: `nvmlGpuFabricInfo_v2_t`
@@ -13736,7 +13736,7 @@ cdef class GpuFabricInfo_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13780,7 +13780,7 @@ cdef class GpuFabricInfo_v2:
 
     @property
     def version(self):
-        """int: Structure version identifier (set to nvmlGpuFabricInfo_v2)."""
+        r"""int: Structure version identifier (set to nvmlGpuFabricInfo_v2)."""
         return self._ptr[0].version
 
     @version.setter
@@ -13791,7 +13791,7 @@ cdef class GpuFabricInfo_v2:
 
     @property
     def cluster_uuid(self):
-        """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
+        r"""~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].clusterUuid)),
             sizeof(unsigned char) * 16,
@@ -13812,7 +13812,7 @@ cdef class GpuFabricInfo_v2:
 
     @property
     def status(self):
-        """int: Probe Error status, if any. Must be checked only if Probe state returns "complete"."""
+        r"""int: Probe Error status, if any. Must be checked only if Probe state returns "complete"."""
         return <int>(self._ptr[0].status)
 
     @status.setter
@@ -13823,7 +13823,7 @@ cdef class GpuFabricInfo_v2:
 
     @property
     def clique_id(self):
-        """int: ID of the fabric clique to which this GPU belongs."""
+        r"""int: ID of the fabric clique to which this GPU belongs."""
         return self._ptr[0].cliqueId
 
     @clique_id.setter
@@ -13834,7 +13834,7 @@ cdef class GpuFabricInfo_v2:
 
     @property
     def state(self):
-        """int: Current Probe State of GPU registration process. See NVML_GPU_FABRIC_STATE_*."""
+        r"""int: Current Probe State of GPU registration process. See NVML_GPU_FABRIC_STATE_*."""
         return <unsigned char>(self._ptr[0].state)
 
     @state.setter
@@ -13845,7 +13845,7 @@ cdef class GpuFabricInfo_v2:
 
     @property
     def health_mask(self):
-        """int: GPU Fabric health Status Mask. See NVML_GPU_FABRIC_HEALTH_MASK_*."""
+        r"""int: GPU Fabric health Status Mask. See NVML_GPU_FABRIC_HEALTH_MASK_*."""
         return self._ptr[0].healthMask
 
     @health_mask.setter
@@ -13856,12 +13856,12 @@ cdef class GpuFabricInfo_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuFabricInfo_v2 instance with the memory from the given buffer."""
+        r"""Create an GpuFabricInfo_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuFabricInfo_v2_t), GpuFabricInfo_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuFabricInfo_v2 instance wrapping the given NumPy array.
+        r"""Create an GpuFabricInfo_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_fabric_info_v2_dtype` holding the data.
@@ -13870,7 +13870,7 @@ cdef class GpuFabricInfo_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuFabricInfo_v2 instance wrapping the given pointer.
+        r"""Create an GpuFabricInfo_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -13912,7 +13912,7 @@ cdef _get_nvlink_supported_bw_modes_v1_dtype_offsets():
 nvlink_supported_bw_modes_v1_dtype = _get_nvlink_supported_bw_modes_v1_dtype_offsets()
 
 cdef class NvlinkSupportedBwModes_v1:
-    """Empty-initialize an instance of `nvmlNvlinkSupportedBwModes_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkSupportedBwModes_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkSupportedBwModes_v1_t`
@@ -13933,7 +13933,7 @@ cdef class NvlinkSupportedBwModes_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -13977,7 +13977,7 @@ cdef class NvlinkSupportedBwModes_v1:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -13988,7 +13988,7 @@ cdef class NvlinkSupportedBwModes_v1:
 
     @property
     def bw_modes(self):
-        """~_numpy.uint8: (array of length 23)."""
+        r"""~_numpy.uint8: (array of length 23)."""
         if self._ptr[0].totalBwModes == 0:
             return _numpy.empty(0, dtype=_numpy.uint8)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -14014,12 +14014,12 @@ cdef class NvlinkSupportedBwModes_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkSupportedBwModes_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkSupportedBwModes_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkSupportedBwModes_v1_t), NvlinkSupportedBwModes_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkSupportedBwModes_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkSupportedBwModes_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_supported_bw_modes_v1_dtype` holding the data.
@@ -14028,7 +14028,7 @@ cdef class NvlinkSupportedBwModes_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkSupportedBwModes_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkSupportedBwModes_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14070,7 +14070,7 @@ cdef _get_nvlink_get_bw_mode_v1_dtype_offsets():
 nvlink_get_bw_mode_v1_dtype = _get_nvlink_get_bw_mode_v1_dtype_offsets()
 
 cdef class NvlinkGetBwMode_v1:
-    """Empty-initialize an instance of `nvmlNvlinkGetBwMode_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkGetBwMode_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkGetBwMode_v1_t`
@@ -14091,7 +14091,7 @@ cdef class NvlinkGetBwMode_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14135,7 +14135,7 @@ cdef class NvlinkGetBwMode_v1:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -14146,7 +14146,7 @@ cdef class NvlinkGetBwMode_v1:
 
     @property
     def b_is_best(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bIsBest
 
     @b_is_best.setter
@@ -14157,7 +14157,7 @@ cdef class NvlinkGetBwMode_v1:
 
     @property
     def bw_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bwMode
 
     @bw_mode.setter
@@ -14168,12 +14168,12 @@ cdef class NvlinkGetBwMode_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkGetBwMode_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkGetBwMode_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkGetBwMode_v1_t), NvlinkGetBwMode_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkGetBwMode_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkGetBwMode_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_get_bw_mode_v1_dtype` holding the data.
@@ -14182,7 +14182,7 @@ cdef class NvlinkGetBwMode_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkGetBwMode_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkGetBwMode_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14224,7 +14224,7 @@ cdef _get_nvlink_set_bw_mode_v1_dtype_offsets():
 nvlink_set_bw_mode_v1_dtype = _get_nvlink_set_bw_mode_v1_dtype_offsets()
 
 cdef class NvlinkSetBwMode_v1:
-    """Empty-initialize an instance of `nvmlNvlinkSetBwMode_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkSetBwMode_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkSetBwMode_v1_t`
@@ -14245,7 +14245,7 @@ cdef class NvlinkSetBwMode_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14289,7 +14289,7 @@ cdef class NvlinkSetBwMode_v1:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -14300,7 +14300,7 @@ cdef class NvlinkSetBwMode_v1:
 
     @property
     def b_set_best(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bSetBest
 
     @b_set_best.setter
@@ -14311,7 +14311,7 @@ cdef class NvlinkSetBwMode_v1:
 
     @property
     def bw_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bwMode
 
     @bw_mode.setter
@@ -14322,12 +14322,12 @@ cdef class NvlinkSetBwMode_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkSetBwMode_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkSetBwMode_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkSetBwMode_v1_t), NvlinkSetBwMode_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkSetBwMode_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkSetBwMode_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_set_bw_mode_v1_dtype` holding the data.
@@ -14336,7 +14336,7 @@ cdef class NvlinkSetBwMode_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkSetBwMode_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkSetBwMode_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14377,7 +14377,7 @@ cdef _get_vgpu_version_dtype_offsets():
 vgpu_version_dtype = _get_vgpu_version_dtype_offsets()
 
 cdef class VgpuVersion:
-    """Empty-initialize an instance of `nvmlVgpuVersion_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuVersion_t`.
 
 
     .. seealso:: `nvmlVgpuVersion_t`
@@ -14408,7 +14408,7 @@ cdef class VgpuVersion:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14450,7 +14450,7 @@ cdef class VgpuVersion:
 
     @property
     def min_version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].minVersion
 
     @min_version.setter
@@ -14461,7 +14461,7 @@ cdef class VgpuVersion:
 
     @property
     def max_version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].maxVersion
 
     @max_version.setter
@@ -14472,12 +14472,12 @@ cdef class VgpuVersion:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuVersion instance with the memory from the given buffer."""
+        r"""Create an VgpuVersion instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuVersion_t), VgpuVersion)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuVersion instance wrapping the given NumPy array.
+        r"""Create an VgpuVersion instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_version_dtype` holding the data.
@@ -14486,7 +14486,7 @@ cdef class VgpuVersion:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuVersion instance wrapping the given pointer.
+        r"""Create an VgpuVersion instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14539,7 +14539,7 @@ cdef _get_vgpu_metadata_dtype_offsets():
 vgpu_metadata_dtype = _get_vgpu_metadata_dtype_offsets()
 
 cdef class VgpuMetadata:
-    """Empty-initialize an instance of `nvmlVgpuMetadata_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuMetadata_t`.
 
 
     .. seealso:: `nvmlVgpuMetadata_t`
@@ -14560,7 +14560,7 @@ cdef class VgpuMetadata:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14604,7 +14604,7 @@ cdef class VgpuMetadata:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -14615,7 +14615,7 @@ cdef class VgpuMetadata:
 
     @property
     def revision(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].revision
 
     @revision.setter
@@ -14626,7 +14626,7 @@ cdef class VgpuMetadata:
 
     @property
     def guest_info_state(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].guestInfoState)
 
     @guest_info_state.setter
@@ -14637,7 +14637,7 @@ cdef class VgpuMetadata:
 
     @property
     def guest_driver_version(self):
-        """~_numpy.int8: (array of length 80)."""
+        r"""~_numpy.int8: (array of length 80)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].guestDriverVersion)
 
     @guest_driver_version.setter
@@ -14652,7 +14652,7 @@ cdef class VgpuMetadata:
 
     @property
     def host_driver_version(self):
-        """~_numpy.int8: (array of length 80)."""
+        r"""~_numpy.int8: (array of length 80)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].hostDriverVersion)
 
     @host_driver_version.setter
@@ -14667,7 +14667,7 @@ cdef class VgpuMetadata:
 
     @property
     def vgpu_virtualization_caps(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].vgpuVirtualizationCaps
 
     @vgpu_virtualization_caps.setter
@@ -14678,7 +14678,7 @@ cdef class VgpuMetadata:
 
     @property
     def guest_vgpu_version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].guestVgpuVersion
 
     @guest_vgpu_version.setter
@@ -14689,7 +14689,7 @@ cdef class VgpuMetadata:
 
     @property
     def opaque_data_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].opaqueDataSize
 
     @opaque_data_size.setter
@@ -14700,7 +14700,7 @@ cdef class VgpuMetadata:
 
     @property
     def opaque_data(self):
-        """~_numpy.int8: (array of length 4)."""
+        r"""~_numpy.int8: (array of length 4)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].opaqueData)
 
     @opaque_data.setter
@@ -14715,12 +14715,12 @@ cdef class VgpuMetadata:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuMetadata instance with the memory from the given buffer."""
+        r"""Create an VgpuMetadata instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuMetadata_t), VgpuMetadata)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuMetadata instance wrapping the given NumPy array.
+        r"""Create an VgpuMetadata instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_metadata_dtype` holding the data.
@@ -14729,7 +14729,7 @@ cdef class VgpuMetadata:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuMetadata instance wrapping the given pointer.
+        r"""Create an VgpuMetadata instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14770,7 +14770,7 @@ cdef _get_vgpu_pgpu_compatibility_dtype_offsets():
 vgpu_pgpu_compatibility_dtype = _get_vgpu_pgpu_compatibility_dtype_offsets()
 
 cdef class VgpuPgpuCompatibility:
-    """Empty-initialize an instance of `nvmlVgpuPgpuCompatibility_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuPgpuCompatibility_t`.
 
 
     .. seealso:: `nvmlVgpuPgpuCompatibility_t`
@@ -14791,7 +14791,7 @@ cdef class VgpuPgpuCompatibility:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -14835,7 +14835,7 @@ cdef class VgpuPgpuCompatibility:
 
     @property
     def vgpu_vm_compatibility(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].vgpuVmCompatibility)
 
     @vgpu_vm_compatibility.setter
@@ -14846,7 +14846,7 @@ cdef class VgpuPgpuCompatibility:
 
     @property
     def compatibility_limit_code(self):
-        """int: """
+        r"""int: """
         return <int>(self._ptr[0].compatibilityLimitCode)
 
     @compatibility_limit_code.setter
@@ -14857,12 +14857,12 @@ cdef class VgpuPgpuCompatibility:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuPgpuCompatibility instance with the memory from the given buffer."""
+        r"""Create an VgpuPgpuCompatibility instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuPgpuCompatibility_t), VgpuPgpuCompatibility)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuPgpuCompatibility instance wrapping the given NumPy array.
+        r"""Create an VgpuPgpuCompatibility instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_pgpu_compatibility_dtype` holding the data.
@@ -14871,7 +14871,7 @@ cdef class VgpuPgpuCompatibility:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuPgpuCompatibility instance wrapping the given pointer.
+        r"""Create an VgpuPgpuCompatibility instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14913,7 +14913,7 @@ gpu_instance_placement_dtype = _get_gpu_instance_placement_dtype_offsets()
 cdef object gpu_instance_placement_dtype_record = _numpy.dtype((_numpy.record, gpu_instance_placement_dtype))
 
 cdef class GpuInstancePlacement:
-    """Empty-initialize an array of `nvmlGpuInstancePlacement_t`.
+    r"""Empty-initialize an array of `nvmlGpuInstancePlacement_t`.
     The resulting object is of length `size` and of dtype `gpu_instance_placement_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -14939,7 +14939,7 @@ cdef class GpuInstancePlacement:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -14969,7 +14969,7 @@ cdef class GpuInstancePlacement:
 
     @property
     def start(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["start"][0])
         return self._data["start"]
@@ -14982,7 +14982,7 @@ cdef class GpuInstancePlacement:
 
     @property
     def size_(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["size_"][0])
         return self._data["size_"]
@@ -15023,12 +15023,12 @@ cdef class GpuInstancePlacement:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuInstancePlacement instance with the memory from the given buffer."""
+        r"""Create an GpuInstancePlacement instance with the memory from the given buffer."""
         return GpuInstancePlacement.from_data(_numpy.frombuffer(buffer, dtype=gpu_instance_placement_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an GpuInstancePlacement instance wrapping the given NumPy array.
+        r"""Create an GpuInstancePlacement instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `gpu_instance_placement_dtype` holding the data.
@@ -15045,7 +15045,7 @@ cdef class GpuInstancePlacement:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an GpuInstancePlacement instance wrapping the given pointer.
+        r"""Create an GpuInstancePlacement instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15095,7 +15095,7 @@ cdef _get_gpu_instance_profile_info_v3_dtype_offsets():
 gpu_instance_profile_info_v3_dtype = _get_gpu_instance_profile_info_v3_dtype_offsets()
 
 cdef class GpuInstanceProfileInfo_v3:
-    """Empty-initialize an instance of `nvmlGpuInstanceProfileInfo_v3_t`.
+    r"""Empty-initialize an instance of `nvmlGpuInstanceProfileInfo_v3_t`.
 
 
     .. seealso:: `nvmlGpuInstanceProfileInfo_v3_t`
@@ -15116,7 +15116,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -15160,7 +15160,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -15171,7 +15171,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].id
 
     @id.setter
@@ -15182,7 +15182,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def slice_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sliceCount
 
     @slice_count.setter
@@ -15193,7 +15193,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def instance_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].instanceCount
 
     @instance_count.setter
@@ -15204,7 +15204,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def multiprocessor_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].multiprocessorCount
 
     @multiprocessor_count.setter
@@ -15215,7 +15215,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def copy_engine_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].copyEngineCount
 
     @copy_engine_count.setter
@@ -15226,7 +15226,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def decoder_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].decoderCount
 
     @decoder_count.setter
@@ -15237,7 +15237,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def encoder_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].encoderCount
 
     @encoder_count.setter
@@ -15248,7 +15248,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def jpeg_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].jpegCount
 
     @jpeg_count.setter
@@ -15259,7 +15259,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def ofa_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].ofaCount
 
     @ofa_count.setter
@@ -15270,7 +15270,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def memory_size_mb(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].memorySizeMB
 
     @memory_size_mb.setter
@@ -15281,7 +15281,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def name(self):
-        """~_numpy.int8: (array of length 96)."""
+        r"""~_numpy.int8: (array of length 96)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].name)
 
     @name.setter
@@ -15296,7 +15296,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @property
     def capabilities(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].capabilities
 
     @capabilities.setter
@@ -15307,12 +15307,12 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuInstanceProfileInfo_v3 instance with the memory from the given buffer."""
+        r"""Create an GpuInstanceProfileInfo_v3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuInstanceProfileInfo_v3_t), GpuInstanceProfileInfo_v3)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuInstanceProfileInfo_v3 instance wrapping the given NumPy array.
+        r"""Create an GpuInstanceProfileInfo_v3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_instance_profile_info_v3_dtype` holding the data.
@@ -15321,7 +15321,7 @@ cdef class GpuInstanceProfileInfo_v3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuInstanceProfileInfo_v3 instance wrapping the given pointer.
+        r"""Create an GpuInstanceProfileInfo_v3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15363,7 +15363,7 @@ compute_instance_placement_dtype = _get_compute_instance_placement_dtype_offsets
 cdef object compute_instance_placement_dtype_record = _numpy.dtype((_numpy.record, compute_instance_placement_dtype))
 
 cdef class ComputeInstancePlacement:
-    """Empty-initialize an array of `nvmlComputeInstancePlacement_t`.
+    r"""Empty-initialize an array of `nvmlComputeInstancePlacement_t`.
     The resulting object is of length `size` and of dtype `compute_instance_placement_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -15389,7 +15389,7 @@ cdef class ComputeInstancePlacement:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -15419,7 +15419,7 @@ cdef class ComputeInstancePlacement:
 
     @property
     def start(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["start"][0])
         return self._data["start"]
@@ -15432,7 +15432,7 @@ cdef class ComputeInstancePlacement:
 
     @property
     def size_(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["size_"][0])
         return self._data["size_"]
@@ -15473,12 +15473,12 @@ cdef class ComputeInstancePlacement:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ComputeInstancePlacement instance with the memory from the given buffer."""
+        r"""Create an ComputeInstancePlacement instance with the memory from the given buffer."""
         return ComputeInstancePlacement.from_data(_numpy.frombuffer(buffer, dtype=compute_instance_placement_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ComputeInstancePlacement instance wrapping the given NumPy array.
+        r"""Create an ComputeInstancePlacement instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `compute_instance_placement_dtype` holding the data.
@@ -15495,7 +15495,7 @@ cdef class ComputeInstancePlacement:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ComputeInstancePlacement instance wrapping the given pointer.
+        r"""Create an ComputeInstancePlacement instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15543,7 +15543,7 @@ cdef _get_compute_instance_profile_info_v2_dtype_offsets():
 compute_instance_profile_info_v2_dtype = _get_compute_instance_profile_info_v2_dtype_offsets()
 
 cdef class ComputeInstanceProfileInfo_v2:
-    """Empty-initialize an instance of `nvmlComputeInstanceProfileInfo_v2_t`.
+    r"""Empty-initialize an instance of `nvmlComputeInstanceProfileInfo_v2_t`.
 
 
     .. seealso:: `nvmlComputeInstanceProfileInfo_v2_t`
@@ -15564,7 +15564,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -15608,7 +15608,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -15619,7 +15619,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].id
 
     @id.setter
@@ -15630,7 +15630,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def slice_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sliceCount
 
     @slice_count.setter
@@ -15641,7 +15641,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def instance_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].instanceCount
 
     @instance_count.setter
@@ -15652,7 +15652,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def multiprocessor_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].multiprocessorCount
 
     @multiprocessor_count.setter
@@ -15663,7 +15663,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def shared_copy_engine_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedCopyEngineCount
 
     @shared_copy_engine_count.setter
@@ -15674,7 +15674,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def shared_decoder_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedDecoderCount
 
     @shared_decoder_count.setter
@@ -15685,7 +15685,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def shared_encoder_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedEncoderCount
 
     @shared_encoder_count.setter
@@ -15696,7 +15696,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def shared_jpeg_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedJpegCount
 
     @shared_jpeg_count.setter
@@ -15707,7 +15707,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def shared_ofa_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedOfaCount
 
     @shared_ofa_count.setter
@@ -15718,7 +15718,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @property
     def name(self):
-        """~_numpy.int8: (array of length 96)."""
+        r"""~_numpy.int8: (array of length 96)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].name)
 
     @name.setter
@@ -15733,12 +15733,12 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ComputeInstanceProfileInfo_v2 instance with the memory from the given buffer."""
+        r"""Create an ComputeInstanceProfileInfo_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlComputeInstanceProfileInfo_v2_t), ComputeInstanceProfileInfo_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an ComputeInstanceProfileInfo_v2 instance wrapping the given NumPy array.
+        r"""Create an ComputeInstanceProfileInfo_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `compute_instance_profile_info_v2_dtype` holding the data.
@@ -15747,7 +15747,7 @@ cdef class ComputeInstanceProfileInfo_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ComputeInstanceProfileInfo_v2 instance wrapping the given pointer.
+        r"""Create an ComputeInstanceProfileInfo_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -15798,7 +15798,7 @@ cdef _get_compute_instance_profile_info_v3_dtype_offsets():
 compute_instance_profile_info_v3_dtype = _get_compute_instance_profile_info_v3_dtype_offsets()
 
 cdef class ComputeInstanceProfileInfo_v3:
-    """Empty-initialize an instance of `nvmlComputeInstanceProfileInfo_v3_t`.
+    r"""Empty-initialize an instance of `nvmlComputeInstanceProfileInfo_v3_t`.
 
 
     .. seealso:: `nvmlComputeInstanceProfileInfo_v3_t`
@@ -15819,7 +15819,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -15863,7 +15863,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -15874,7 +15874,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].id
 
     @id.setter
@@ -15885,7 +15885,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def slice_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sliceCount
 
     @slice_count.setter
@@ -15896,7 +15896,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def instance_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].instanceCount
 
     @instance_count.setter
@@ -15907,7 +15907,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def multiprocessor_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].multiprocessorCount
 
     @multiprocessor_count.setter
@@ -15918,7 +15918,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def shared_copy_engine_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedCopyEngineCount
 
     @shared_copy_engine_count.setter
@@ -15929,7 +15929,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def shared_decoder_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedDecoderCount
 
     @shared_decoder_count.setter
@@ -15940,7 +15940,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def shared_encoder_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedEncoderCount
 
     @shared_encoder_count.setter
@@ -15951,7 +15951,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def shared_jpeg_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedJpegCount
 
     @shared_jpeg_count.setter
@@ -15962,7 +15962,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def shared_ofa_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].sharedOfaCount
 
     @shared_ofa_count.setter
@@ -15973,7 +15973,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def name(self):
-        """~_numpy.int8: (array of length 96)."""
+        r"""~_numpy.int8: (array of length 96)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].name)
 
     @name.setter
@@ -15988,7 +15988,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @property
     def capabilities(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].capabilities
 
     @capabilities.setter
@@ -15999,12 +15999,12 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ComputeInstanceProfileInfo_v3 instance with the memory from the given buffer."""
+        r"""Create an ComputeInstanceProfileInfo_v3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlComputeInstanceProfileInfo_v3_t), ComputeInstanceProfileInfo_v3)
 
     @staticmethod
     def from_data(data):
-        """Create an ComputeInstanceProfileInfo_v3 instance wrapping the given NumPy array.
+        r"""Create an ComputeInstanceProfileInfo_v3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `compute_instance_profile_info_v3_dtype` holding the data.
@@ -16013,7 +16013,7 @@ cdef class ComputeInstanceProfileInfo_v3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ComputeInstanceProfileInfo_v3 instance wrapping the given pointer.
+        r"""Create an ComputeInstanceProfileInfo_v3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16054,7 +16054,7 @@ cdef _get_device_addressing_mode_v1_dtype_offsets():
 device_addressing_mode_v1_dtype = _get_device_addressing_mode_v1_dtype_offsets()
 
 cdef class DeviceAddressingMode_v1:
-    """Empty-initialize an instance of `nvmlDeviceAddressingMode_v1_t`.
+    r"""Empty-initialize an instance of `nvmlDeviceAddressingMode_v1_t`.
 
 
     .. seealso:: `nvmlDeviceAddressingMode_v1_t`
@@ -16075,7 +16075,7 @@ cdef class DeviceAddressingMode_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16119,7 +16119,7 @@ cdef class DeviceAddressingMode_v1:
 
     @property
     def version(self):
-        """int: API version."""
+        r"""int: API version."""
         return self._ptr[0].version
 
     @version.setter
@@ -16130,7 +16130,7 @@ cdef class DeviceAddressingMode_v1:
 
     @property
     def value(self):
-        """int: One of `nvmlDeviceAddressingModeType_t`."""
+        r"""int: One of `nvmlDeviceAddressingModeType_t`."""
         return self._ptr[0].value
 
     @value.setter
@@ -16141,12 +16141,12 @@ cdef class DeviceAddressingMode_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DeviceAddressingMode_v1 instance with the memory from the given buffer."""
+        r"""Create an DeviceAddressingMode_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlDeviceAddressingMode_v1_t), DeviceAddressingMode_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an DeviceAddressingMode_v1 instance wrapping the given NumPy array.
+        r"""Create an DeviceAddressingMode_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `device_addressing_mode_v1_dtype` holding the data.
@@ -16155,7 +16155,7 @@ cdef class DeviceAddressingMode_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an DeviceAddressingMode_v1 instance wrapping the given pointer.
+        r"""Create an DeviceAddressingMode_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16197,7 +16197,7 @@ cdef _get_repair_status_v1_dtype_offsets():
 repair_status_v1_dtype = _get_repair_status_v1_dtype_offsets()
 
 cdef class RepairStatus_v1:
-    """Empty-initialize an instance of `nvmlRepairStatus_v1_t`.
+    r"""Empty-initialize an instance of `nvmlRepairStatus_v1_t`.
 
 
     .. seealso:: `nvmlRepairStatus_v1_t`
@@ -16218,7 +16218,7 @@ cdef class RepairStatus_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16262,7 +16262,7 @@ cdef class RepairStatus_v1:
 
     @property
     def version(self):
-        """int: API version number."""
+        r"""int: API version number."""
         return self._ptr[0].version
 
     @version.setter
@@ -16273,7 +16273,7 @@ cdef class RepairStatus_v1:
 
     @property
     def b_channel_repair_pending(self):
-        """int: Reference to `unsigned` int."""
+        r"""int: Reference to `unsigned` int."""
         return self._ptr[0].bChannelRepairPending
 
     @b_channel_repair_pending.setter
@@ -16284,7 +16284,7 @@ cdef class RepairStatus_v1:
 
     @property
     def b_tpc_repair_pending(self):
-        """int: Reference to `unsigned` int."""
+        r"""int: Reference to `unsigned` int."""
         return self._ptr[0].bTpcRepairPending
 
     @b_tpc_repair_pending.setter
@@ -16295,12 +16295,12 @@ cdef class RepairStatus_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an RepairStatus_v1 instance with the memory from the given buffer."""
+        r"""Create an RepairStatus_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlRepairStatus_v1_t), RepairStatus_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an RepairStatus_v1 instance wrapping the given NumPy array.
+        r"""Create an RepairStatus_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `repair_status_v1_dtype` holding the data.
@@ -16309,7 +16309,7 @@ cdef class RepairStatus_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an RepairStatus_v1 instance wrapping the given pointer.
+        r"""Create an RepairStatus_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16351,7 +16351,7 @@ cdef _get_device_power_mizer_modes_v1_dtype_offsets():
 device_power_mizer_modes_v1_dtype = _get_device_power_mizer_modes_v1_dtype_offsets()
 
 cdef class DevicePowerMizerModes_v1:
-    """Empty-initialize an instance of `nvmlDevicePowerMizerModes_v1_t`.
+    r"""Empty-initialize an instance of `nvmlDevicePowerMizerModes_v1_t`.
 
 
     .. seealso:: `nvmlDevicePowerMizerModes_v1_t`
@@ -16372,7 +16372,7 @@ cdef class DevicePowerMizerModes_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16416,7 +16416,7 @@ cdef class DevicePowerMizerModes_v1:
 
     @property
     def current_mode(self):
-        """int: OUT: the current powermizer mode."""
+        r"""int: OUT: the current powermizer mode."""
         return self._ptr[0].currentMode
 
     @current_mode.setter
@@ -16427,7 +16427,7 @@ cdef class DevicePowerMizerModes_v1:
 
     @property
     def mode(self):
-        """int: IN: the powermizer mode to set."""
+        r"""int: IN: the powermizer mode to set."""
         return self._ptr[0].mode
 
     @mode.setter
@@ -16438,7 +16438,7 @@ cdef class DevicePowerMizerModes_v1:
 
     @property
     def supported_power_mizer_modes(self):
-        """int: OUT: Bitmask of supported powermizer modes.   The bitmask of supported power mizer modes on this device. The supported modes can be combined using the bitwise OR operator '|'. For example, if a device supports all PowerMizer modes, the bitmask would be: supportedPowerMizerModes = ((1 << NVML_POWER_MIZER_MODE_ADAPTIVE) | (1 << NVML_POWER_MIZER_MODE_PREFER_MAXIMUM_PERFORMANCE) | (1 << NVML_POWER_MIZER_MODE_AUTO) | (1 << NVML_POWER_MIZER_MODE_PREFER_CONSISTENT_PERFORMANCE));  This bitmask can be used to check which power mizer modes are available on the device by performing a bitwise AND operation with the specific mode you want to check."""
+        r"""int: OUT: Bitmask of supported powermizer modes.   The bitmask of supported power mizer modes on this device. The supported modes can be combined using the bitwise OR operator '|'. For example, if a device supports all PowerMizer modes, the bitmask would be: supportedPowerMizerModes = ((1 << NVML_POWER_MIZER_MODE_ADAPTIVE) | (1 << NVML_POWER_MIZER_MODE_PREFER_MAXIMUM_PERFORMANCE) | (1 << NVML_POWER_MIZER_MODE_AUTO) | (1 << NVML_POWER_MIZER_MODE_PREFER_CONSISTENT_PERFORMANCE));  This bitmask can be used to check which power mizer modes are available on the device by performing a bitwise AND operation with the specific mode you want to check."""
         return self._ptr[0].supportedPowerMizerModes
 
     @supported_power_mizer_modes.setter
@@ -16449,12 +16449,12 @@ cdef class DevicePowerMizerModes_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an DevicePowerMizerModes_v1 instance with the memory from the given buffer."""
+        r"""Create an DevicePowerMizerModes_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlDevicePowerMizerModes_v1_t), DevicePowerMizerModes_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an DevicePowerMizerModes_v1 instance wrapping the given NumPy array.
+        r"""Create an DevicePowerMizerModes_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `device_power_mizer_modes_v1_dtype` holding the data.
@@ -16463,7 +16463,7 @@ cdef class DevicePowerMizerModes_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an DevicePowerMizerModes_v1 instance wrapping the given pointer.
+        r"""Create an DevicePowerMizerModes_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16510,7 +16510,7 @@ ecc_sram_unique_uncorrected_error_entry_v1_dtype = _get_ecc_sram_unique_uncorrec
 cdef object ecc_sram_unique_uncorrected_error_entry_v1_dtype_record = _numpy.dtype((_numpy.record, ecc_sram_unique_uncorrected_error_entry_v1_dtype))
 
 cdef class EccSramUniqueUncorrectedErrorEntry_v1:
-    """Empty-initialize an array of `nvmlEccSramUniqueUncorrectedErrorEntry_v1_t`.
+    r"""Empty-initialize an array of `nvmlEccSramUniqueUncorrectedErrorEntry_v1_t`.
     The resulting object is of length `size` and of dtype `ecc_sram_unique_uncorrected_error_entry_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -16536,7 +16536,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -16566,7 +16566,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @property
     def unit(self):
-        """Union[~_numpy.uint32, int]: the SRAM unit index"""
+        r"""Union[~_numpy.uint32, int]: the SRAM unit index"""
         if self._data.size == 1:
             return int(self._data["unit"][0])
         return self._data["unit"]
@@ -16579,7 +16579,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @property
     def location(self):
-        """Union[~_numpy.uint32, int]: the error location within the SRAM unit"""
+        r"""Union[~_numpy.uint32, int]: the error location within the SRAM unit"""
         if self._data.size == 1:
             return int(self._data["location"][0])
         return self._data["location"]
@@ -16592,7 +16592,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @property
     def sublocation(self):
-        """Union[~_numpy.uint32, int]: the error sublocation within the SRAM unit"""
+        r"""Union[~_numpy.uint32, int]: the error sublocation within the SRAM unit"""
         if self._data.size == 1:
             return int(self._data["sublocation"][0])
         return self._data["sublocation"]
@@ -16605,7 +16605,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @property
     def extlocation(self):
-        """Union[~_numpy.uint32, int]: the error extlocation within the SRAM unit"""
+        r"""Union[~_numpy.uint32, int]: the error extlocation within the SRAM unit"""
         if self._data.size == 1:
             return int(self._data["extlocation"][0])
         return self._data["extlocation"]
@@ -16618,7 +16618,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @property
     def address(self):
-        """Union[~_numpy.uint32, int]: the error address within the SRAM unit"""
+        r"""Union[~_numpy.uint32, int]: the error address within the SRAM unit"""
         if self._data.size == 1:
             return int(self._data["address"][0])
         return self._data["address"]
@@ -16631,7 +16631,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @property
     def is_parity(self):
-        """Union[~_numpy.uint32, int]: if the SRAM error is parity or not"""
+        r"""Union[~_numpy.uint32, int]: if the SRAM error is parity or not"""
         if self._data.size == 1:
             return int(self._data["is_parity"][0])
         return self._data["is_parity"]
@@ -16644,7 +16644,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @property
     def count(self):
-        """Union[~_numpy.uint32, int]: the error count at the same SRAM address"""
+        r"""Union[~_numpy.uint32, int]: the error count at the same SRAM address"""
         if self._data.size == 1:
             return int(self._data["count"][0])
         return self._data["count"]
@@ -16685,12 +16685,12 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EccSramUniqueUncorrectedErrorEntry_v1 instance with the memory from the given buffer."""
+        r"""Create an EccSramUniqueUncorrectedErrorEntry_v1 instance with the memory from the given buffer."""
         return EccSramUniqueUncorrectedErrorEntry_v1.from_data(_numpy.frombuffer(buffer, dtype=ecc_sram_unique_uncorrected_error_entry_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an EccSramUniqueUncorrectedErrorEntry_v1 instance wrapping the given NumPy array.
+        r"""Create an EccSramUniqueUncorrectedErrorEntry_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `ecc_sram_unique_uncorrected_error_entry_v1_dtype` holding the data.
@@ -16707,7 +16707,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an EccSramUniqueUncorrectedErrorEntry_v1 instance wrapping the given pointer.
+        r"""Create an EccSramUniqueUncorrectedErrorEntry_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16751,7 +16751,7 @@ cdef _get_gpu_fabric_info_v3_dtype_offsets():
 gpu_fabric_info_v3_dtype = _get_gpu_fabric_info_v3_dtype_offsets()
 
 cdef class GpuFabricInfo_v3:
-    """Empty-initialize an instance of `nvmlGpuFabricInfo_v3_t`.
+    r"""Empty-initialize an instance of `nvmlGpuFabricInfo_v3_t`.
 
 
     .. seealso:: `nvmlGpuFabricInfo_v3_t`
@@ -16772,7 +16772,7 @@ cdef class GpuFabricInfo_v3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -16816,7 +16816,7 @@ cdef class GpuFabricInfo_v3:
 
     @property
     def version(self):
-        """int: Structure version identifier (set to nvmlGpuFabricInfo_v3)."""
+        r"""int: Structure version identifier (set to nvmlGpuFabricInfo_v3)."""
         return self._ptr[0].version
 
     @version.setter
@@ -16827,7 +16827,7 @@ cdef class GpuFabricInfo_v3:
 
     @property
     def cluster_uuid(self):
-        """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
+        r"""~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].clusterUuid)),
             sizeof(unsigned char) * 16,
@@ -16848,7 +16848,7 @@ cdef class GpuFabricInfo_v3:
 
     @property
     def status(self):
-        """int: Probe Error status, if any. Must be checked only if Probe state returns "complete"."""
+        r"""int: Probe Error status, if any. Must be checked only if Probe state returns "complete"."""
         return <int>(self._ptr[0].status)
 
     @status.setter
@@ -16859,7 +16859,7 @@ cdef class GpuFabricInfo_v3:
 
     @property
     def clique_id(self):
-        """int: ID of the fabric clique to which this GPU belongs."""
+        r"""int: ID of the fabric clique to which this GPU belongs."""
         return self._ptr[0].cliqueId
 
     @clique_id.setter
@@ -16870,7 +16870,7 @@ cdef class GpuFabricInfo_v3:
 
     @property
     def state(self):
-        """int: Current Probe State of GPU registration process. See NVML_GPU_FABRIC_STATE_*."""
+        r"""int: Current Probe State of GPU registration process. See NVML_GPU_FABRIC_STATE_*."""
         return <unsigned char>(self._ptr[0].state)
 
     @state.setter
@@ -16881,7 +16881,7 @@ cdef class GpuFabricInfo_v3:
 
     @property
     def health_mask(self):
-        """int: GPU Fabric health Status Mask. See NVML_GPU_FABRIC_HEALTH_MASK_*."""
+        r"""int: GPU Fabric health Status Mask. See NVML_GPU_FABRIC_HEALTH_MASK_*."""
         return self._ptr[0].healthMask
 
     @health_mask.setter
@@ -16892,7 +16892,7 @@ cdef class GpuFabricInfo_v3:
 
     @property
     def health_summary(self):
-        """int: GPU Fabric health summary. See NVML_GPU_FABRIC_HEALTH_SUMMARY_*."""
+        r"""int: GPU Fabric health summary. See NVML_GPU_FABRIC_HEALTH_SUMMARY_*."""
         return self._ptr[0].healthSummary
 
     @health_summary.setter
@@ -16903,12 +16903,12 @@ cdef class GpuFabricInfo_v3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuFabricInfo_v3 instance with the memory from the given buffer."""
+        r"""Create an GpuFabricInfo_v3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuFabricInfo_v3_t), GpuFabricInfo_v3)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuFabricInfo_v3 instance wrapping the given NumPy array.
+        r"""Create an GpuFabricInfo_v3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_fabric_info_v3_dtype` holding the data.
@@ -16917,7 +16917,7 @@ cdef class GpuFabricInfo_v3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuFabricInfo_v3 instance wrapping the given pointer.
+        r"""Create an GpuFabricInfo_v3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -16958,7 +16958,7 @@ cdef _get_nv_link_info_v1_dtype_offsets():
 nv_link_info_v1_dtype = _get_nv_link_info_v1_dtype_offsets()
 
 cdef class NvLinkInfo_v1:
-    """Empty-initialize an instance of `nvmlNvLinkInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvLinkInfo_v1_t`.
 
 
     .. seealso:: `nvmlNvLinkInfo_v1_t`
@@ -16979,7 +16979,7 @@ cdef class NvLinkInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -17023,7 +17023,7 @@ cdef class NvLinkInfo_v1:
 
     @property
     def version(self):
-        """int: IN - the API version number."""
+        r"""int: IN - the API version number."""
         return self._ptr[0].version
 
     @version.setter
@@ -17034,7 +17034,7 @@ cdef class NvLinkInfo_v1:
 
     @property
     def is_nvle_enabled(self):
-        """int: OUT - NVLINK encryption enablement."""
+        r"""int: OUT - NVLINK encryption enablement."""
         return self._ptr[0].isNvleEnabled
 
     @is_nvle_enabled.setter
@@ -17045,12 +17045,12 @@ cdef class NvLinkInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvLinkInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an NvLinkInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvLinkInfo_v1_t), NvLinkInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvLinkInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an NvLinkInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nv_link_info_v1_dtype` holding the data.
@@ -17059,7 +17059,7 @@ cdef class NvLinkInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvLinkInfo_v1 instance wrapping the given pointer.
+        r"""Create an NvLinkInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17103,7 +17103,7 @@ nvlink_firmware_version_dtype = _get_nvlink_firmware_version_dtype_offsets()
 cdef object nvlink_firmware_version_dtype_record = _numpy.dtype((_numpy.record, nvlink_firmware_version_dtype))
 
 cdef class NvlinkFirmwareVersion:
-    """Empty-initialize an array of `nvmlNvlinkFirmwareVersion_t`.
+    r"""Empty-initialize an array of `nvmlNvlinkFirmwareVersion_t`.
     The resulting object is of length `size` and of dtype `nvlink_firmware_version_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -17129,7 +17129,7 @@ cdef class NvlinkFirmwareVersion:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -17159,7 +17159,7 @@ cdef class NvlinkFirmwareVersion:
 
     @property
     def ucode_type(self):
-        """Union[~_numpy.uint8, int]: """
+        r"""Union[~_numpy.uint8, int]: """
         if self._data.size == 1:
             return int(self._data["ucode_type"][0])
         return self._data["ucode_type"]
@@ -17172,7 +17172,7 @@ cdef class NvlinkFirmwareVersion:
 
     @property
     def major(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["major"][0])
         return self._data["major"]
@@ -17185,7 +17185,7 @@ cdef class NvlinkFirmwareVersion:
 
     @property
     def minor(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["minor"][0])
         return self._data["minor"]
@@ -17198,7 +17198,7 @@ cdef class NvlinkFirmwareVersion:
 
     @property
     def sub_minor(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["sub_minor"][0])
         return self._data["sub_minor"]
@@ -17239,12 +17239,12 @@ cdef class NvlinkFirmwareVersion:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkFirmwareVersion instance with the memory from the given buffer."""
+        r"""Create an NvlinkFirmwareVersion instance with the memory from the given buffer."""
         return NvlinkFirmwareVersion.from_data(_numpy.frombuffer(buffer, dtype=nvlink_firmware_version_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkFirmwareVersion instance wrapping the given NumPy array.
+        r"""Create an NvlinkFirmwareVersion instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `nvlink_firmware_version_dtype` holding the data.
@@ -17261,7 +17261,7 @@ cdef class NvlinkFirmwareVersion:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an NvlinkFirmwareVersion instance wrapping the given pointer.
+        r"""Create an NvlinkFirmwareVersion instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17299,7 +17299,7 @@ cdef _get_prm_counter_input_v1_dtype_offsets():
 prm_counter_input_v1_dtype = _get_prm_counter_input_v1_dtype_offsets()
 
 cdef class PRMCounterInput_v1:
-    """Empty-initialize an instance of `nvmlPRMCounterInput_v1_t`.
+    r"""Empty-initialize an instance of `nvmlPRMCounterInput_v1_t`.
 
 
     .. seealso:: `nvmlPRMCounterInput_v1_t`
@@ -17330,7 +17330,7 @@ cdef class PRMCounterInput_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -17372,7 +17372,7 @@ cdef class PRMCounterInput_v1:
 
     @property
     def local_port(self):
-        """int: Local port number."""
+        r"""int: Local port number."""
         return self._ptr[0].localPort
 
     @local_port.setter
@@ -17383,12 +17383,12 @@ cdef class PRMCounterInput_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PRMCounterInput_v1 instance with the memory from the given buffer."""
+        r"""Create an PRMCounterInput_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlPRMCounterInput_v1_t), PRMCounterInput_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an PRMCounterInput_v1 instance wrapping the given NumPy array.
+        r"""Create an PRMCounterInput_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `prm_counter_input_v1_dtype` holding the data.
@@ -17397,7 +17397,7 @@ cdef class PRMCounterInput_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PRMCounterInput_v1 instance wrapping the given pointer.
+        r"""Create an PRMCounterInput_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17444,7 +17444,7 @@ cdef _get_vgpu_scheduler_state_info_v2_dtype_offsets():
 vgpu_scheduler_state_info_v2_dtype = _get_vgpu_scheduler_state_info_v2_dtype_offsets()
 
 cdef class VgpuSchedulerStateInfo_v2:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerStateInfo_v2_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerStateInfo_v2_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerStateInfo_v2_t`
@@ -17465,7 +17465,7 @@ cdef class VgpuSchedulerStateInfo_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -17509,7 +17509,7 @@ cdef class VgpuSchedulerStateInfo_v2:
 
     @property
     def engine_id(self):
-        """int: IN: Engine whose software scheduler state info is fetched. One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
+        r"""int: IN: Engine whose software scheduler state info is fetched. One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
         return self._ptr[0].engineId
 
     @engine_id.setter
@@ -17520,7 +17520,7 @@ cdef class VgpuSchedulerStateInfo_v2:
 
     @property
     def scheduler_policy(self):
-        """int: OUT: Scheduler policy."""
+        r"""int: OUT: Scheduler policy."""
         return self._ptr[0].schedulerPolicy
 
     @scheduler_policy.setter
@@ -17531,7 +17531,7 @@ cdef class VgpuSchedulerStateInfo_v2:
 
     @property
     def avg_factor(self):
-        """int: OUT: Average factor in compensating the timeslice for Adaptive Round Robin mode. 0 when there is no active scheduling."""
+        r"""int: OUT: Average factor in compensating the timeslice for Adaptive Round Robin mode. 0 when there is no active scheduling."""
         return self._ptr[0].avgFactor
 
     @avg_factor.setter
@@ -17542,7 +17542,7 @@ cdef class VgpuSchedulerStateInfo_v2:
 
     @property
     def timeslice(self):
-        """int: OUT: The timeslice in ns for each software run list as configured, or the default value otherwise. 0 when there is no active scheduling."""
+        r"""int: OUT: The timeslice in ns for each software run list as configured, or the default value otherwise. 0 when there is no active scheduling."""
         return self._ptr[0].timeslice
 
     @timeslice.setter
@@ -17553,12 +17553,12 @@ cdef class VgpuSchedulerStateInfo_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerStateInfo_v2 instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerStateInfo_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerStateInfo_v2_t), VgpuSchedulerStateInfo_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerStateInfo_v2 instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerStateInfo_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_state_info_v2_dtype` holding the data.
@@ -17567,7 +17567,7 @@ cdef class VgpuSchedulerStateInfo_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerStateInfo_v2 instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerStateInfo_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17614,7 +17614,7 @@ vgpu_scheduler_log_entry_v2_dtype = _get_vgpu_scheduler_log_entry_v2_dtype_offse
 cdef object vgpu_scheduler_log_entry_v2_dtype_record = _numpy.dtype((_numpy.record, vgpu_scheduler_log_entry_v2_dtype))
 
 cdef class VgpuSchedulerLogEntry_v2:
-    """Empty-initialize an array of `nvmlVgpuSchedulerLogEntry_v2_t`.
+    r"""Empty-initialize an array of `nvmlVgpuSchedulerLogEntry_v2_t`.
     The resulting object is of length `size` and of dtype `vgpu_scheduler_log_entry_v2_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -17640,7 +17640,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -17670,7 +17670,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @property
     def timestamp(self):
-        """Union[~_numpy.uint64, int]: OUT: Timestamp in ns when this software runlist was preeempted."""
+        r"""Union[~_numpy.uint64, int]: OUT: Timestamp in ns when this software runlist was preeempted."""
         if self._data.size == 1:
             return int(self._data["timestamp"][0])
         return self._data["timestamp"]
@@ -17683,7 +17683,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @property
     def time_run_total(self):
-        """Union[~_numpy.uint64, int]: OUT: Total time in ns this software runlist has run."""
+        r"""Union[~_numpy.uint64, int]: OUT: Total time in ns this software runlist has run."""
         if self._data.size == 1:
             return int(self._data["time_run_total"][0])
         return self._data["time_run_total"]
@@ -17696,7 +17696,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @property
     def time_run(self):
-        """Union[~_numpy.uint64, int]: OUT: Time in ns this software runlist ran before preemption."""
+        r"""Union[~_numpy.uint64, int]: OUT: Time in ns this software runlist ran before preemption."""
         if self._data.size == 1:
             return int(self._data["time_run"][0])
         return self._data["time_run"]
@@ -17709,7 +17709,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @property
     def sw_runlist_id(self):
-        """Union[~_numpy.uint32, int]: OUT: Software runlist Id."""
+        r"""Union[~_numpy.uint32, int]: OUT: Software runlist Id."""
         if self._data.size == 1:
             return int(self._data["sw_runlist_id"][0])
         return self._data["sw_runlist_id"]
@@ -17722,7 +17722,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @property
     def target_time_slice(self):
-        """Union[~_numpy.uint64, int]: OUT: The actual timeslice after deduction."""
+        r"""Union[~_numpy.uint64, int]: OUT: The actual timeslice after deduction."""
         if self._data.size == 1:
             return int(self._data["target_time_slice"][0])
         return self._data["target_time_slice"]
@@ -17735,7 +17735,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @property
     def cumulative_preemption_time(self):
-        """Union[~_numpy.uint64, int]: OUT: Preemption time in ns for this SW runlist."""
+        r"""Union[~_numpy.uint64, int]: OUT: Preemption time in ns for this SW runlist."""
         if self._data.size == 1:
             return int(self._data["cumulative_preemption_time"][0])
         return self._data["cumulative_preemption_time"]
@@ -17748,7 +17748,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @property
     def weight(self):
-        """Union[~_numpy.uint32, int]: OUT: Current weight of this SW runlist."""
+        r"""Union[~_numpy.uint32, int]: OUT: Current weight of this SW runlist."""
         if self._data.size == 1:
             return int(self._data["weight"][0])
         return self._data["weight"]
@@ -17789,12 +17789,12 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerLogEntry_v2 instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerLogEntry_v2 instance with the memory from the given buffer."""
         return VgpuSchedulerLogEntry_v2.from_data(_numpy.frombuffer(buffer, dtype=vgpu_scheduler_log_entry_v2_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerLogEntry_v2 instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerLogEntry_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `vgpu_scheduler_log_entry_v2_dtype` holding the data.
@@ -17811,7 +17811,7 @@ cdef class VgpuSchedulerLogEntry_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerLogEntry_v2 instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerLogEntry_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -17852,7 +17852,7 @@ cdef _get_vgpu_scheduler_state_v2_dtype_offsets():
 vgpu_scheduler_state_v2_dtype = _get_vgpu_scheduler_state_v2_dtype_offsets()
 
 cdef class VgpuSchedulerState_v2:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerState_v2_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerState_v2_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerState_v2_t`
@@ -17873,7 +17873,7 @@ cdef class VgpuSchedulerState_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -17917,7 +17917,7 @@ cdef class VgpuSchedulerState_v2:
 
     @property
     def engine_id(self):
-        """int: IN: One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
+        r"""int: IN: One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
         return self._ptr[0].engineId
 
     @engine_id.setter
@@ -17928,7 +17928,7 @@ cdef class VgpuSchedulerState_v2:
 
     @property
     def scheduler_policy(self):
-        """int: IN: Scheduler policy."""
+        r"""int: IN: Scheduler policy."""
         return self._ptr[0].schedulerPolicy
 
     @scheduler_policy.setter
@@ -17939,7 +17939,7 @@ cdef class VgpuSchedulerState_v2:
 
     @property
     def avg_factor(self):
-        """int: IN: Average factor in compensating the timeslice for Adaptive Round Robin mode. 0 or unspecified uses default."""
+        r"""int: IN: Average factor in compensating the timeslice for Adaptive Round Robin mode. 0 or unspecified uses default."""
         return self._ptr[0].avgFactor
 
     @avg_factor.setter
@@ -17950,7 +17950,7 @@ cdef class VgpuSchedulerState_v2:
 
     @property
     def frequency(self):
-        """int: IN: Frequency for Adaptive Round Robin mode. 0 or unspecified uses default."""
+        r"""int: IN: Frequency for Adaptive Round Robin mode. 0 or unspecified uses default."""
         return self._ptr[0].frequency
 
     @frequency.setter
@@ -17961,12 +17961,12 @@ cdef class VgpuSchedulerState_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerState_v2 instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerState_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerState_v2_t), VgpuSchedulerState_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerState_v2 instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerState_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_state_v2_dtype` holding the data.
@@ -17975,7 +17975,7 @@ cdef class VgpuSchedulerState_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerState_v2 instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerState_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18015,7 +18015,7 @@ cdef _get_bbx_time_data_v1_dtype_offsets():
 bbx_time_data_v1_dtype = _get_bbx_time_data_v1_dtype_offsets()
 
 cdef class BBXTimeData_v1:
-    """Empty-initialize an instance of `nvmlBBXTimeData_v1_t`.
+    r"""Empty-initialize an instance of `nvmlBBXTimeData_v1_t`.
 
 
     .. seealso:: `nvmlBBXTimeData_v1_t`
@@ -18036,7 +18036,7 @@ cdef class BBXTimeData_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18080,7 +18080,7 @@ cdef class BBXTimeData_v1:
 
     @property
     def time_run(self):
-        """int: [out] Cumulative number of seconds the GPU has had the driver loaded"""
+        r"""int: [out] Cumulative number of seconds the GPU has had the driver loaded"""
         return self._ptr[0].timeRun
 
     @time_run.setter
@@ -18091,12 +18091,12 @@ cdef class BBXTimeData_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an BBXTimeData_v1 instance with the memory from the given buffer."""
+        r"""Create an BBXTimeData_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlBBXTimeData_v1_t), BBXTimeData_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an BBXTimeData_v1 instance wrapping the given NumPy array.
+        r"""Create an BBXTimeData_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `bbx_time_data_v1_dtype` holding the data.
@@ -18105,7 +18105,7 @@ cdef class BBXTimeData_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an BBXTimeData_v1 instance wrapping the given pointer.
+        r"""Create an BBXTimeData_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18150,7 +18150,7 @@ cdef _get_remapped_rows_info_v2_dtype_offsets():
 remapped_rows_info_v2_dtype = _get_remapped_rows_info_v2_dtype_offsets()
 
 cdef class RemappedRowsInfo_v2:
-    """Empty-initialize an instance of `nvmlRemappedRowsInfo_v2_t`.
+    r"""Empty-initialize an instance of `nvmlRemappedRowsInfo_v2_t`.
 
 
     .. seealso:: `nvmlRemappedRowsInfo_v2_t`
@@ -18171,7 +18171,7 @@ cdef class RemappedRowsInfo_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18215,7 +18215,7 @@ cdef class RemappedRowsInfo_v2:
 
     @property
     def corr_active_remaps(self):
-        """int: Number of active row remappings due to correctable errors."""
+        r"""int: Number of active row remappings due to correctable errors."""
         return self._ptr[0].corrActiveRemaps
 
     @corr_active_remaps.setter
@@ -18226,7 +18226,7 @@ cdef class RemappedRowsInfo_v2:
 
     @property
     def corr_inactive_remaps(self):
-        """int: Number of inactive row remappings due to correctable errors."""
+        r"""int: Number of inactive row remappings due to correctable errors."""
         return self._ptr[0].corrInactiveRemaps
 
     @corr_inactive_remaps.setter
@@ -18237,7 +18237,7 @@ cdef class RemappedRowsInfo_v2:
 
     @property
     def unc_active_remaps(self):
-        """int: Number of active row remappings due to uncorrectable errors."""
+        r"""int: Number of active row remappings due to uncorrectable errors."""
         return self._ptr[0].uncActiveRemaps
 
     @unc_active_remaps.setter
@@ -18248,7 +18248,7 @@ cdef class RemappedRowsInfo_v2:
 
     @property
     def unc_inactive_remaps(self):
-        """int: Number of inactive row remappings due to uncorrectable errors."""
+        r"""int: Number of inactive row remappings due to uncorrectable errors."""
         return self._ptr[0].uncInactiveRemaps
 
     @unc_inactive_remaps.setter
@@ -18259,7 +18259,7 @@ cdef class RemappedRowsInfo_v2:
 
     @property
     def b_pending(self):
-        """int: Whether or not there is any pending row remapping; 0 indicates not pending, 1 indicates pending."""
+        r"""int: Whether or not there is any pending row remapping; 0 indicates not pending, 1 indicates pending."""
         return self._ptr[0].bPending
 
     @b_pending.setter
@@ -18270,7 +18270,7 @@ cdef class RemappedRowsInfo_v2:
 
     @property
     def b_failure_occurred(self):
-        """int: Whether or not there's any row remapping failure in the past; 0 indicates no failure, 1 indicates failure occurred."""
+        r"""int: Whether or not there's any row remapping failure in the past; 0 indicates no failure, 1 indicates failure occurred."""
         return self._ptr[0].bFailureOccurred
 
     @b_failure_occurred.setter
@@ -18281,12 +18281,12 @@ cdef class RemappedRowsInfo_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an RemappedRowsInfo_v2 instance with the memory from the given buffer."""
+        r"""Create an RemappedRowsInfo_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlRemappedRowsInfo_v2_t), RemappedRowsInfo_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an RemappedRowsInfo_v2 instance wrapping the given NumPy array.
+        r"""Create an RemappedRowsInfo_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `remapped_rows_info_v2_dtype` holding the data.
@@ -18295,7 +18295,7 @@ cdef class RemappedRowsInfo_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an RemappedRowsInfo_v2 instance wrapping the given pointer.
+        r"""Create an RemappedRowsInfo_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18344,7 +18344,7 @@ cdef _get_accounting_stats_v2_dtype_offsets():
 accounting_stats_v2_dtype = _get_accounting_stats_v2_dtype_offsets()
 
 cdef class AccountingStats_v2:
-    """Empty-initialize an instance of `nvmlAccountingStats_v2_t`.
+    r"""Empty-initialize an instance of `nvmlAccountingStats_v2_t`.
 
 
     .. seealso:: `nvmlAccountingStats_v2_t`
@@ -18365,7 +18365,7 @@ cdef class AccountingStats_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18409,7 +18409,7 @@ cdef class AccountingStats_v2:
 
     @property
     def pid(self):
-        """int: Process Id of the target process to query stats for."""
+        r"""int: Process Id of the target process to query stats for."""
         return self._ptr[0].pid
 
     @pid.setter
@@ -18420,7 +18420,7 @@ cdef class AccountingStats_v2:
 
     @property
     def is_running(self):
-        """int: Flag to represent if the process is running (1 for running, 0 for terminated)."""
+        r"""int: Flag to represent if the process is running (1 for running, 0 for terminated)."""
         return self._ptr[0].isRunning
 
     @is_running.setter
@@ -18431,7 +18431,7 @@ cdef class AccountingStats_v2:
 
     @property
     def gpu_utilization(self):
-        """int: Percent of time over the process's lifetime during which one or more kernels was executing on the GPU. Utilization stats just like returned by nvmlDeviceGetUtilizationRates but for the life time of a process (not just the last sample period). Set to NVML_VALUE_NOT_AVAILABLE if nvmlDeviceGetUtilizationRates is not supported"""
+        r"""int: Percent of time over the process's lifetime during which one or more kernels was executing on the GPU. Utilization stats just like returned by nvmlDeviceGetUtilizationRates but for the life time of a process (not just the last sample period). Set to NVML_VALUE_NOT_AVAILABLE if nvmlDeviceGetUtilizationRates is not supported"""
         return self._ptr[0].gpuUtilization
 
     @gpu_utilization.setter
@@ -18442,7 +18442,7 @@ cdef class AccountingStats_v2:
 
     @property
     def memory_utilization(self):
-        """int: Percent of time over the process's lifetime during which global (device) memory was being read or written. Set to NVML_VALUE_NOT_AVAILABLE if nvmlDeviceGetUtilizationRates is not supported"""
+        r"""int: Percent of time over the process's lifetime during which global (device) memory was being read or written. Set to NVML_VALUE_NOT_AVAILABLE if nvmlDeviceGetUtilizationRates is not supported"""
         return self._ptr[0].memoryUtilization
 
     @memory_utilization.setter
@@ -18453,7 +18453,7 @@ cdef class AccountingStats_v2:
 
     @property
     def max_memory_usage(self):
-        """int: Maximum total memory in bytes that was ever allocated by the process. Set to NVML_VALUE_NOT_AVAILABLE if nvmlProcessInfo_t->usedGpuMemory is not supported"""
+        r"""int: Maximum total memory in bytes that was ever allocated by the process. Set to NVML_VALUE_NOT_AVAILABLE if nvmlProcessInfo_t->usedGpuMemory is not supported"""
         return self._ptr[0].maxMemoryUsage
 
     @max_memory_usage.setter
@@ -18464,7 +18464,7 @@ cdef class AccountingStats_v2:
 
     @property
     def sample_count(self):
-        """int: The sample counts since the process starts."""
+        r"""int: The sample counts since the process starts."""
         return self._ptr[0].sampleCount
 
     @sample_count.setter
@@ -18475,7 +18475,7 @@ cdef class AccountingStats_v2:
 
     @property
     def sum_gpu_util(self):
-        """int: The sum of process's GR engine utilization in unit of pct * 100."""
+        r"""int: The sum of process's GR engine utilization in unit of pct * 100."""
         return self._ptr[0].sumGpuUtil
 
     @sum_gpu_util.setter
@@ -18486,7 +18486,7 @@ cdef class AccountingStats_v2:
 
     @property
     def sum_fb_util(self):
-        """int: The sum of process's FB bandwidth utilization in unit of pct * 100."""
+        r"""int: The sum of process's FB bandwidth utilization in unit of pct * 100."""
         return self._ptr[0].sumFbUtil
 
     @sum_fb_util.setter
@@ -18497,7 +18497,7 @@ cdef class AccountingStats_v2:
 
     @property
     def time(self):
-        """int: Amount of time in ms during which the compute context was active. The time is reported as 0 if the process is not terminated"""
+        r"""int: Amount of time in ms during which the compute context was active. The time is reported as 0 if the process is not terminated"""
         return self._ptr[0].time
 
     @time.setter
@@ -18508,7 +18508,7 @@ cdef class AccountingStats_v2:
 
     @property
     def start_time(self):
-        """int: CPU Timestamp in usec representing start time for the process."""
+        r"""int: CPU Timestamp in usec representing start time for the process."""
         return self._ptr[0].startTime
 
     @start_time.setter
@@ -18519,12 +18519,12 @@ cdef class AccountingStats_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an AccountingStats_v2 instance with the memory from the given buffer."""
+        r"""Create an AccountingStats_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlAccountingStats_v2_t), AccountingStats_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an AccountingStats_v2 instance wrapping the given NumPy array.
+        r"""Create an AccountingStats_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `accounting_stats_v2_dtype` holding the data.
@@ -18533,7 +18533,7 @@ cdef class AccountingStats_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an AccountingStats_v2 instance wrapping the given pointer.
+        r"""Create an AccountingStats_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18575,7 +18575,7 @@ cdef _get_cper_cursor_v1_dtype_offsets():
 cper_cursor_v1_dtype = _get_cper_cursor_v1_dtype_offsets()
 
 cdef class CPERCursor_v1:
-    """Empty-initialize an instance of `nvmlCPERCursor_v1_t`.
+    r"""Empty-initialize an instance of `nvmlCPERCursor_v1_t`.
 
 
     .. seealso:: `nvmlCPERCursor_v1_t`
@@ -18606,7 +18606,7 @@ cdef class CPERCursor_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18648,7 +18648,7 @@ cdef class CPERCursor_v1:
 
     @property
     def cper_type_mask(self):
-        """int: [IN] Types of records to access. Bitmask of `nvmlCPERType_t` values. To change, reset `handle` to `NVML_CPER_CURSOR_HANDLE_INIT`."""
+        r"""int: [IN] Types of records to access. Bitmask of `nvmlCPERType_t` values. To change, reset `handle` to `NVML_CPER_CURSOR_HANDLE_INIT`."""
         return self._ptr[0].cperTypeMask
 
     @cper_type_mask.setter
@@ -18659,7 +18659,7 @@ cdef class CPERCursor_v1:
 
     @property
     def uuid(self):
-        """~_numpy.int8: (array of length 80).[IN] UUID of target to filter records for. Required for `NVML_CPER_ACCESS_TYPE_GPU`. To change, reset `handle` to `NVML_CPER_CURSOR_HANDLE_INIT`."""
+        r"""~_numpy.int8: (array of length 80).[IN] UUID of target to filter records for. Required for `NVML_CPER_ACCESS_TYPE_GPU`. To change, reset `handle` to `NVML_CPER_CURSOR_HANDLE_INIT`."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].uuid)
 
     @uuid.setter
@@ -18674,7 +18674,7 @@ cdef class CPERCursor_v1:
 
     @property
     def handle(self):
-        """int: [IN/OUT] Opaque handle tracking read position. Initialize to `NVML_CPER_CURSOR_HANDLE_INIT` on first call; pass the same ``nvmlCPERCursor_v1_t`` on the next call to continue. Caller must not interpret or modify."""
+        r"""int: [IN/OUT] Opaque handle tracking read position. Initialize to `NVML_CPER_CURSOR_HANDLE_INIT` on first call; pass the same ``nvmlCPERCursor_v1_t`` on the next call to continue. Caller must not interpret or modify."""
         return <unsigned long long>(self._ptr[0].handle)
 
     @handle.setter
@@ -18685,12 +18685,12 @@ cdef class CPERCursor_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CPERCursor_v1 instance with the memory from the given buffer."""
+        r"""Create an CPERCursor_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlCPERCursor_v1_t), CPERCursor_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an CPERCursor_v1 instance wrapping the given NumPy array.
+        r"""Create an CPERCursor_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `cper_cursor_v1_dtype` holding the data.
@@ -18699,7 +18699,7 @@ cdef class CPERCursor_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an CPERCursor_v1 instance wrapping the given pointer.
+        r"""Create an CPERCursor_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18745,7 +18745,7 @@ cdef _get_set_memory_limits_v1_dtype_offsets():
 set_memory_limits_v1_dtype = _get_set_memory_limits_v1_dtype_offsets()
 
 cdef class SetMemoryLimits_v1:
-    """Empty-initialize an instance of `nvmlSetMemoryLimits_v1_t`.
+    r"""Empty-initialize an instance of `nvmlSetMemoryLimits_v1_t`.
 
 
     .. seealso:: `nvmlSetMemoryLimits_v1_t`
@@ -18768,7 +18768,7 @@ cdef class SetMemoryLimits_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18817,7 +18817,7 @@ cdef class SetMemoryLimits_v1:
 
     @property
     def name_space(self):
-        """str: [in] Full path to sysfs cgroup file name"""
+        r"""str: [in] Full path to sysfs cgroup file name"""
         cdef char* ptr = <char*>self._ptr[0].nameSpace
         if ptr:
             return _cyb_cpython.PyUnicode_FromString(ptr)
@@ -18834,7 +18834,7 @@ cdef class SetMemoryLimits_v1:
 
     @property
     def soft_limit(self):
-        """int: [in] Soft memory limit in Bytes."""
+        r"""int: [in] Soft memory limit in Bytes."""
         return self._ptr[0].softLimit
 
     @soft_limit.setter
@@ -18845,7 +18845,7 @@ cdef class SetMemoryLimits_v1:
 
     @property
     def hard_limit(self):
-        """int: [in] Hard memory limit in Bytes."""
+        r"""int: [in] Hard memory limit in Bytes."""
         return self._ptr[0].hardLimit
 
     @hard_limit.setter
@@ -18856,12 +18856,12 @@ cdef class SetMemoryLimits_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an SetMemoryLimits_v1 instance with the memory from the given buffer."""
+        r"""Create an SetMemoryLimits_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlSetMemoryLimits_v1_t), SetMemoryLimits_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an SetMemoryLimits_v1 instance wrapping the given NumPy array.
+        r"""Create an SetMemoryLimits_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `set_memory_limits_v1_dtype` holding the data.
@@ -18870,7 +18870,7 @@ cdef class SetMemoryLimits_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an SetMemoryLimits_v1 instance wrapping the given pointer.
+        r"""Create an SetMemoryLimits_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -18919,7 +18919,7 @@ cdef _get_get_memory_limits_v1_dtype_offsets():
 get_memory_limits_v1_dtype = _get_get_memory_limits_v1_dtype_offsets()
 
 cdef class GetMemoryLimits_v1:
-    """Empty-initialize an instance of `nvmlGetMemoryLimits_v1_t`.
+    r"""Empty-initialize an instance of `nvmlGetMemoryLimits_v1_t`.
 
 
     .. seealso:: `nvmlGetMemoryLimits_v1_t`
@@ -18942,7 +18942,7 @@ cdef class GetMemoryLimits_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -18991,7 +18991,7 @@ cdef class GetMemoryLimits_v1:
 
     @property
     def name_space(self):
-        """str: [in] Full path to sysfs cgroup file name"""
+        r"""str: [in] Full path to sysfs cgroup file name"""
         cdef char* ptr = <char*>self._ptr[0].nameSpace
         if ptr:
             return _cyb_cpython.PyUnicode_FromString(ptr)
@@ -19008,7 +19008,7 @@ cdef class GetMemoryLimits_v1:
 
     @property
     def soft_limit(self):
-        """int: [out] Currently set soft memory limit in Bytes."""
+        r"""int: [out] Currently set soft memory limit in Bytes."""
         return self._ptr[0].softLimit
 
     @soft_limit.setter
@@ -19019,7 +19019,7 @@ cdef class GetMemoryLimits_v1:
 
     @property
     def hard_limit(self):
-        """int: [out] Currently set hard memory limit in Bytes."""
+        r"""int: [out] Currently set hard memory limit in Bytes."""
         return self._ptr[0].hardLimit
 
     @hard_limit.setter
@@ -19030,7 +19030,7 @@ cdef class GetMemoryLimits_v1:
 
     @property
     def current_used(self):
-        """int: [out] Currently used memory in Bytes."""
+        r"""int: [out] Currently used memory in Bytes."""
         return self._ptr[0].currentUsed
 
     @current_used.setter
@@ -19041,12 +19041,12 @@ cdef class GetMemoryLimits_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GetMemoryLimits_v1 instance with the memory from the given buffer."""
+        r"""Create an GetMemoryLimits_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGetMemoryLimits_v1_t), GetMemoryLimits_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an GetMemoryLimits_v1 instance wrapping the given NumPy array.
+        r"""Create an GetMemoryLimits_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `get_memory_limits_v1_dtype` holding the data.
@@ -19055,7 +19055,7 @@ cdef class GetMemoryLimits_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GetMemoryLimits_v1 instance wrapping the given pointer.
+        r"""Create an GetMemoryLimits_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19102,7 +19102,7 @@ pmgr_pwr_tuple_dtype = _get_pmgr_pwr_tuple_dtype_offsets()
 cdef object pmgr_pwr_tuple_dtype_record = _numpy.dtype((_numpy.record, pmgr_pwr_tuple_dtype))
 
 cdef class PmgrPwrTuple:
-    """Empty-initialize an array of `nvmlPmgrPwrTuple_t`.
+    r"""Empty-initialize an array of `nvmlPmgrPwrTuple_t`.
     The resulting object is of length `size` and of dtype `pmgr_pwr_tuple_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -19128,7 +19128,7 @@ cdef class PmgrPwrTuple:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -19158,7 +19158,7 @@ cdef class PmgrPwrTuple:
 
     @property
     def pwrm_w(self):
-        """Union[~_numpy.uint32, int]: Power consumption in milliwatts."""
+        r"""Union[~_numpy.uint32, int]: Power consumption in milliwatts."""
         if self._data.size == 1:
             return int(self._data["pwrm_w"][0])
         return self._data["pwrm_w"]
@@ -19199,12 +19199,12 @@ cdef class PmgrPwrTuple:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PmgrPwrTuple instance with the memory from the given buffer."""
+        r"""Create an PmgrPwrTuple instance with the memory from the given buffer."""
         return PmgrPwrTuple.from_data(_numpy.frombuffer(buffer, dtype=pmgr_pwr_tuple_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PmgrPwrTuple instance wrapping the given NumPy array.
+        r"""Create an PmgrPwrTuple instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `pmgr_pwr_tuple_dtype` holding the data.
@@ -19221,7 +19221,7 @@ cdef class PmgrPwrTuple:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PmgrPwrTuple instance wrapping the given pointer.
+        r"""Create an PmgrPwrTuple instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19261,7 +19261,7 @@ rail_metrics_dtype = _get_rail_metrics_dtype_offsets()
 cdef object rail_metrics_dtype_record = _numpy.dtype((_numpy.record, rail_metrics_dtype))
 
 cdef class RailMetrics:
-    """Empty-initialize an array of `nvmlRailMetrics_t`.
+    r"""Empty-initialize an array of `nvmlRailMetrics_t`.
     The resulting object is of length `size` and of dtype `rail_metrics_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -19287,7 +19287,7 @@ cdef class RailMetrics:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -19317,7 +19317,7 @@ cdef class RailMetrics:
 
     @property
     def freqk_hz(self):
-        """Union[~_numpy.uint32, int]: Frequency in kilohertz."""
+        r"""Union[~_numpy.uint32, int]: Frequency in kilohertz."""
         if self._data.size == 1:
             return int(self._data["freqk_hz"][0])
         return self._data["freqk_hz"]
@@ -19330,7 +19330,7 @@ cdef class RailMetrics:
 
     @property
     def util_pct(self):
-        """Union[~_numpy.uint64, int]: Utilization percentage (fixed-point)."""
+        r"""Union[~_numpy.uint64, int]: Utilization percentage (fixed-point)."""
         if self._data.size == 1:
             return int(self._data["util_pct"][0])
         return self._data["util_pct"]
@@ -19371,12 +19371,12 @@ cdef class RailMetrics:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an RailMetrics instance with the memory from the given buffer."""
+        r"""Create an RailMetrics instance with the memory from the given buffer."""
         return RailMetrics.from_data(_numpy.frombuffer(buffer, dtype=rail_metrics_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an RailMetrics instance wrapping the given NumPy array.
+        r"""Create an RailMetrics instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `rail_metrics_dtype` holding the data.
@@ -19393,7 +19393,7 @@ cdef class RailMetrics:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an RailMetrics instance wrapping the given pointer.
+        r"""Create an RailMetrics instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19432,7 +19432,7 @@ pwr_model_metrics_dlppm1x_perf_dtype = _get_pwr_model_metrics_dlppm1x_perf_dtype
 cdef object pwr_model_metrics_dlppm1x_perf_dtype_record = _numpy.dtype((_numpy.record, pwr_model_metrics_dlppm1x_perf_dtype))
 
 cdef class PwrModelMetricsDlppm1xPerf:
-    """Empty-initialize an array of `nvmlPwrModelMetricsDlppm1xPerf_t`.
+    r"""Empty-initialize an array of `nvmlPwrModelMetricsDlppm1xPerf_t`.
     The resulting object is of length `size` and of dtype `pwr_model_metrics_dlppm1x_perf_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -19458,7 +19458,7 @@ cdef class PwrModelMetricsDlppm1xPerf:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -19488,7 +19488,7 @@ cdef class PwrModelMetricsDlppm1xPerf:
 
     @property
     def perfms(self):
-        """Union[~_numpy.uint32, int]: Performance metric in milliseconds."""
+        r"""Union[~_numpy.uint32, int]: Performance metric in milliseconds."""
         if self._data.size == 1:
             return int(self._data["perfms"][0])
         return self._data["perfms"]
@@ -19529,12 +19529,12 @@ cdef class PwrModelMetricsDlppm1xPerf:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PwrModelMetricsDlppm1xPerf instance with the memory from the given buffer."""
+        r"""Create an PwrModelMetricsDlppm1xPerf instance with the memory from the given buffer."""
         return PwrModelMetricsDlppm1xPerf.from_data(_numpy.frombuffer(buffer, dtype=pwr_model_metrics_dlppm1x_perf_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PwrModelMetricsDlppm1xPerf instance wrapping the given NumPy array.
+        r"""Create an PwrModelMetricsDlppm1xPerf instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `pwr_model_metrics_dlppm1x_perf_dtype` holding the data.
@@ -19551,7 +19551,7 @@ cdef class PwrModelMetricsDlppm1xPerf:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PwrModelMetricsDlppm1xPerf instance wrapping the given pointer.
+        r"""Create an PwrModelMetricsDlppm1xPerf instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19591,7 +19591,7 @@ pwr_model_metrics_sample_pfpp1x_dtype = _get_pwr_model_metrics_sample_pfpp1x_dty
 cdef object pwr_model_metrics_sample_pfpp1x_dtype_record = _numpy.dtype((_numpy.record, pwr_model_metrics_sample_pfpp1x_dtype))
 
 cdef class PwrModelMetricsSamplePfpp1x:
-    """Empty-initialize an array of `nvmlPwrModelMetricsSamplePfpp1x_t`.
+    r"""Empty-initialize an array of `nvmlPwrModelMetricsSamplePfpp1x_t`.
     The resulting object is of length `size` and of dtype `pwr_model_metrics_sample_pfpp1x_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -19617,7 +19617,7 @@ cdef class PwrModelMetricsSamplePfpp1x:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -19647,7 +19647,7 @@ cdef class PwrModelMetricsSamplePfpp1x:
 
     @property
     def freqk_hz(self):
-        """~_numpy.uint32: (array of length 16).Array of input frequencies in kilohertz for each domain."""
+        r"""~_numpy.uint32: (array of length 16).Array of input frequencies in kilohertz for each domain."""
         return self._data["freqk_hz"]
 
     @freqk_hz.setter
@@ -19658,7 +19658,7 @@ cdef class PwrModelMetricsSamplePfpp1x:
 
     @property
     def est_tgp_pwrm_w(self):
-        """Union[~_numpy.uint32, int]: Estimated Total Graphics Power in milliwatts."""
+        r"""Union[~_numpy.uint32, int]: Estimated Total Graphics Power in milliwatts."""
         if self._data.size == 1:
             return int(self._data["est_tgp_pwrm_w"][0])
         return self._data["est_tgp_pwrm_w"]
@@ -19699,12 +19699,12 @@ cdef class PwrModelMetricsSamplePfpp1x:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PwrModelMetricsSamplePfpp1x instance with the memory from the given buffer."""
+        r"""Create an PwrModelMetricsSamplePfpp1x instance with the memory from the given buffer."""
         return PwrModelMetricsSamplePfpp1x.from_data(_numpy.frombuffer(buffer, dtype=pwr_model_metrics_sample_pfpp1x_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PwrModelMetricsSamplePfpp1x instance wrapping the given NumPy array.
+        r"""Create an PwrModelMetricsSamplePfpp1x instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `pwr_model_metrics_sample_pfpp1x_dtype` holding the data.
@@ -19721,7 +19721,7 @@ cdef class PwrModelMetricsSamplePfpp1x:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PwrModelMetricsSamplePfpp1x instance wrapping the given pointer.
+        r"""Create an PwrModelMetricsSamplePfpp1x instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19761,7 +19761,7 @@ pwr_model_operating_point_pfpp1x_dtype = _get_pwr_model_operating_point_pfpp1x_d
 cdef object pwr_model_operating_point_pfpp1x_dtype_record = _numpy.dtype((_numpy.record, pwr_model_operating_point_pfpp1x_dtype))
 
 cdef class PwrModelOperatingPointPfpp1x:
-    """Empty-initialize an array of `nvmlPwrModelOperatingPointPfpp1x_t`.
+    r"""Empty-initialize an array of `nvmlPwrModelOperatingPointPfpp1x_t`.
     The resulting object is of length `size` and of dtype `pwr_model_operating_point_pfpp1x_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -19787,7 +19787,7 @@ cdef class PwrModelOperatingPointPfpp1x:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -19817,7 +19817,7 @@ cdef class PwrModelOperatingPointPfpp1x:
 
     @property
     def freqk_hz(self):
-        """Union[~_numpy.uint32, int]: Operating frequency in kilohertz."""
+        r"""Union[~_numpy.uint32, int]: Operating frequency in kilohertz."""
         if self._data.size == 1:
             return int(self._data["freqk_hz"][0])
         return self._data["freqk_hz"]
@@ -19830,7 +19830,7 @@ cdef class PwrModelOperatingPointPfpp1x:
 
     @property
     def pwrm_w(self):
-        """Union[~_numpy.uint32, int]: Power consumption at this frequency in milliwatts."""
+        r"""Union[~_numpy.uint32, int]: Power consumption at this frequency in milliwatts."""
         if self._data.size == 1:
             return int(self._data["pwrm_w"][0])
         return self._data["pwrm_w"]
@@ -19871,12 +19871,12 @@ cdef class PwrModelOperatingPointPfpp1x:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PwrModelOperatingPointPfpp1x instance with the memory from the given buffer."""
+        r"""Create an PwrModelOperatingPointPfpp1x instance with the memory from the given buffer."""
         return PwrModelOperatingPointPfpp1x.from_data(_numpy.frombuffer(buffer, dtype=pwr_model_operating_point_pfpp1x_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PwrModelOperatingPointPfpp1x instance wrapping the given NumPy array.
+        r"""Create an PwrModelOperatingPointPfpp1x instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `pwr_model_operating_point_pfpp1x_dtype` holding the data.
@@ -19893,7 +19893,7 @@ cdef class PwrModelOperatingPointPfpp1x:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PwrModelOperatingPointPfpp1x instance wrapping the given pointer.
+        r"""Create an PwrModelOperatingPointPfpp1x instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -19935,7 +19935,7 @@ cdef _get_adaptive_tgp_mode_info_v1_dtype_offsets():
 adaptive_tgp_mode_info_v1_dtype = _get_adaptive_tgp_mode_info_v1_dtype_offsets()
 
 cdef class AdaptiveTgpModeInfo_v1:
-    """Empty-initialize an instance of `nvmlAdaptiveTgpModeInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlAdaptiveTgpModeInfo_v1_t`.
 
 
     .. seealso:: `nvmlAdaptiveTgpModeInfo_v1_t`
@@ -19956,7 +19956,7 @@ cdef class AdaptiveTgpModeInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20000,7 +20000,7 @@ cdef class AdaptiveTgpModeInfo_v1:
 
     @property
     def in_band_enable_request(self):
-        """int: [out] In-band enable requested (NVML_FEATURE_ENABLED) or not requested (NVML_FEATURE_DISABLED)"""
+        r"""int: [out] In-band enable requested (NVML_FEATURE_ENABLED) or not requested (NVML_FEATURE_DISABLED)"""
         return <int>(self._ptr[0].inBandEnableRequest)
 
     @in_band_enable_request.setter
@@ -20011,7 +20011,7 @@ cdef class AdaptiveTgpModeInfo_v1:
 
     @property
     def feature_allowed_by_admin(self):
-        """int: [out] Feature allowed by out-of-band/admin (NVML_FEATURE_ENABLED) or not allowed (NVML_FEATURE_DISABLED)"""
+        r"""int: [out] Feature allowed by out-of-band/admin (NVML_FEATURE_ENABLED) or not allowed (NVML_FEATURE_DISABLED)"""
         return <int>(self._ptr[0].featureAllowedByAdmin)
 
     @feature_allowed_by_admin.setter
@@ -20022,7 +20022,7 @@ cdef class AdaptiveTgpModeInfo_v1:
 
     @property
     def admin_override_enabled(self):
-        """int: [out] Out-of-band/admin override active (NVML_FEATURE_ENABLED) or inactive (NVML_FEATURE_DISABLED)"""
+        r"""int: [out] Out-of-band/admin override active (NVML_FEATURE_ENABLED) or inactive (NVML_FEATURE_DISABLED)"""
         return <int>(self._ptr[0].adminOverrideEnabled)
 
     @admin_override_enabled.setter
@@ -20033,7 +20033,7 @@ cdef class AdaptiveTgpModeInfo_v1:
 
     @property
     def enablement_status(self):
-        """int: [out] Enablement after arbitration: active (NVML_FEATURE_ENABLED) or inactive (NVML_FEATURE_DISABLED)"""
+        r"""int: [out] Enablement after arbitration: active (NVML_FEATURE_ENABLED) or inactive (NVML_FEATURE_DISABLED)"""
         return <int>(self._ptr[0].enablementStatus)
 
     @enablement_status.setter
@@ -20044,7 +20044,7 @@ cdef class AdaptiveTgpModeInfo_v1:
 
     @property
     def adjusted_limit_mw(self):
-        """int: [out] Adjusted TGP limit in milliwatts (valid only when feature is enabled)"""
+        r"""int: [out] Adjusted TGP limit in milliwatts (valid only when feature is enabled)"""
         return self._ptr[0].adjustedLimitMw
 
     @adjusted_limit_mw.setter
@@ -20055,12 +20055,12 @@ cdef class AdaptiveTgpModeInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an AdaptiveTgpModeInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an AdaptiveTgpModeInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlAdaptiveTgpModeInfo_v1_t), AdaptiveTgpModeInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an AdaptiveTgpModeInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an AdaptiveTgpModeInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `adaptive_tgp_mode_info_v1_dtype` holding the data.
@@ -20069,7 +20069,7 @@ cdef class AdaptiveTgpModeInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an AdaptiveTgpModeInfo_v1 instance wrapping the given pointer.
+        r"""Create an AdaptiveTgpModeInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20109,7 +20109,7 @@ cdef _get_event_set_get_context_count_v1_dtype_offsets():
 event_set_get_context_count_v1_dtype = _get_event_set_get_context_count_v1_dtype_offsets()
 
 cdef class EventSetGetContextCount_v1:
-    """Empty-initialize an instance of `nvmlEventSetGetContextCount_v1_t`.
+    r"""Empty-initialize an instance of `nvmlEventSetGetContextCount_v1_t`.
 
 
     .. seealso:: `nvmlEventSetGetContextCount_v1_t`
@@ -20130,7 +20130,7 @@ cdef class EventSetGetContextCount_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20174,7 +20174,7 @@ cdef class EventSetGetContextCount_v1:
 
     @property
     def count(self):
-        """int: [out] Number of context records associated with the most recent event."""
+        r"""int: [out] Number of context records associated with the most recent event."""
         return self._ptr[0].count
 
     @count.setter
@@ -20185,12 +20185,12 @@ cdef class EventSetGetContextCount_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EventSetGetContextCount_v1 instance with the memory from the given buffer."""
+        r"""Create an EventSetGetContextCount_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEventSetGetContextCount_v1_t), EventSetGetContextCount_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an EventSetGetContextCount_v1 instance wrapping the given NumPy array.
+        r"""Create an EventSetGetContextCount_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `event_set_get_context_count_v1_dtype` holding the data.
@@ -20199,7 +20199,7 @@ cdef class EventSetGetContextCount_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EventSetGetContextCount_v1 instance wrapping the given pointer.
+        r"""Create an EventSetGetContextCount_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20243,7 +20243,7 @@ cdef _get_event_set_get_context_info_v1_dtype_offsets():
 event_set_get_context_info_v1_dtype = _get_event_set_get_context_info_v1_dtype_offsets()
 
 cdef class EventSetGetContextInfo_v1:
-    """Empty-initialize an instance of `nvmlEventSetGetContextInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlEventSetGetContextInfo_v1_t`.
 
 
     .. seealso:: `nvmlEventSetGetContextInfo_v1_t`
@@ -20264,7 +20264,7 @@ cdef class EventSetGetContextInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20308,7 +20308,7 @@ cdef class EventSetGetContextInfo_v1:
 
     @property
     def index(self):
-        """int: [in] Zero-based context index."""
+        r"""int: [in] Zero-based context index."""
         return self._ptr[0].index
 
     @index.setter
@@ -20319,7 +20319,7 @@ cdef class EventSetGetContextInfo_v1:
 
     @property
     def nvml_gpu_operational_event_context_type(self):
-        """int: [out] `nvmlGpuOperationalEventContextType_t` value describing the NVML public interpretation of the context payload."""
+        r"""int: [out] `nvmlGpuOperationalEventContextType_t` value describing the NVML public interpretation of the context payload."""
         return self._ptr[0].nvmlGpuOperationalEventContextType
 
     @nvml_gpu_operational_event_context_type.setter
@@ -20330,7 +20330,7 @@ cdef class EventSetGetContextInfo_v1:
 
     @property
     def source_event_context_type(self):
-        """int: [out] Source-defined context payload type identifier carried by the event."""
+        r"""int: [out] Source-defined context payload type identifier carried by the event."""
         return self._ptr[0].sourceEventContextType
 
     @source_event_context_type.setter
@@ -20341,7 +20341,7 @@ cdef class EventSetGetContextInfo_v1:
 
     @property
     def data_size(self):
-        """int: [out] Context payload size in bytes, excluding alignment padding."""
+        r"""int: [out] Context payload size in bytes, excluding alignment padding."""
         return self._ptr[0].dataSize
 
     @data_size.setter
@@ -20352,7 +20352,7 @@ cdef class EventSetGetContextInfo_v1:
 
     @property
     def data_format_version(self):
-        """int: [out] Payload format version for `sourceEventContextType`."""
+        r"""int: [out] Payload format version for `sourceEventContextType`."""
         return self._ptr[0].dataFormatVersion
 
     @data_format_version.setter
@@ -20363,12 +20363,12 @@ cdef class EventSetGetContextInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EventSetGetContextInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an EventSetGetContextInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEventSetGetContextInfo_v1_t), EventSetGetContextInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an EventSetGetContextInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an EventSetGetContextInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `event_set_get_context_info_v1_dtype` holding the data.
@@ -20377,7 +20377,7 @@ cdef class EventSetGetContextInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EventSetGetContextInfo_v1 instance wrapping the given pointer.
+        r"""Create an EventSetGetContextInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20418,7 +20418,7 @@ cdef _get_event_set_get_gpu_operational_event_context_legacy_xid_v1_dtype_offset
 event_set_get_gpu_operational_event_context_legacy_xid_v1_dtype = _get_event_set_get_gpu_operational_event_context_legacy_xid_v1_dtype_offsets()
 
 cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
-    """Empty-initialize an instance of `nvmlEventSetGetGpuOperationalEventContextLegacyXid_v1_t`.
+    r"""Empty-initialize an instance of `nvmlEventSetGetGpuOperationalEventContextLegacyXid_v1_t`.
 
 
     .. seealso:: `nvmlEventSetGetGpuOperationalEventContextLegacyXid_v1_t`
@@ -20439,7 +20439,7 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20483,7 +20483,7 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
 
     @property
     def index(self):
-        """int: [in] Zero-based context index."""
+        r"""int: [in] Zero-based context index."""
         return self._ptr[0].index
 
     @index.setter
@@ -20494,7 +20494,7 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
 
     @property
     def xid_code(self):
-        """int: [out] Legacy Xid code carried in a GPU Operational Event context."""
+        r"""int: [out] Legacy Xid code carried in a GPU Operational Event context."""
         return self._ptr[0].xidCode
 
     @xid_code.setter
@@ -20505,12 +20505,12 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EventSetGetGpuOperationalEventContextLegacyXid_v1 instance with the memory from the given buffer."""
+        r"""Create an EventSetGetGpuOperationalEventContextLegacyXid_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEventSetGetGpuOperationalEventContextLegacyXid_v1_t), EventSetGetGpuOperationalEventContextLegacyXid_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an EventSetGetGpuOperationalEventContextLegacyXid_v1 instance wrapping the given NumPy array.
+        r"""Create an EventSetGetGpuOperationalEventContextLegacyXid_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `event_set_get_gpu_operational_event_context_legacy_xid_v1_dtype` holding the data.
@@ -20519,7 +20519,7 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EventSetGetGpuOperationalEventContextLegacyXid_v1 instance wrapping the given pointer.
+        r"""Create an EventSetGetGpuOperationalEventContextLegacyXid_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20560,7 +20560,7 @@ cdef _get_gpu_fabric_clique_v1_dtype_offsets():
 gpu_fabric_clique_v1_dtype = _get_gpu_fabric_clique_v1_dtype_offsets()
 
 cdef class GpuFabricClique_v1:
-    """Empty-initialize an instance of `nvmlGpuFabricClique_v1_t`.
+    r"""Empty-initialize an instance of `nvmlGpuFabricClique_v1_t`.
 
 
     .. seealso:: `nvmlGpuFabricClique_v1_t`
@@ -20591,7 +20591,7 @@ cdef class GpuFabricClique_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20633,7 +20633,7 @@ cdef class GpuFabricClique_v1:
 
     @property
     def type(self):
-        """int: Clique type. See NVML_GPU_FABRIC_CLIQUE_TYPE_*."""
+        r"""int: Clique type. See NVML_GPU_FABRIC_CLIQUE_TYPE_*."""
         return self._ptr[0].type
 
     @type.setter
@@ -20644,7 +20644,7 @@ cdef class GpuFabricClique_v1:
 
     @property
     def id(self):
-        """int: Clique ID assigned by the Fabric Manager."""
+        r"""int: Clique ID assigned by the Fabric Manager."""
         return self._ptr[0].id
 
     @id.setter
@@ -20655,12 +20655,12 @@ cdef class GpuFabricClique_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuFabricClique_v1 instance with the memory from the given buffer."""
+        r"""Create an GpuFabricClique_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuFabricClique_v1_t), GpuFabricClique_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuFabricClique_v1 instance wrapping the given NumPy array.
+        r"""Create an GpuFabricClique_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_fabric_clique_v1_dtype` holding the data.
@@ -20669,7 +20669,7 @@ cdef class GpuFabricClique_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuFabricClique_v1 instance wrapping the given pointer.
+        r"""Create an GpuFabricClique_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20715,7 +20715,7 @@ cdef _get_gpu_operational_event_config_v1_dtype_offsets():
 gpu_operational_event_config_v1_dtype = _get_gpu_operational_event_config_v1_dtype_offsets()
 
 cdef class GpuOperationalEventConfig_v1:
-    """Empty-initialize an instance of `nvmlGpuOperationalEventConfig_v1_t`.
+    r"""Empty-initialize an instance of `nvmlGpuOperationalEventConfig_v1_t`.
 
 
     .. seealso:: `nvmlGpuOperationalEventConfig_v1_t`
@@ -20736,7 +20736,7 @@ cdef class GpuOperationalEventConfig_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20780,7 +20780,7 @@ cdef class GpuOperationalEventConfig_v1:
 
     @property
     def uuid(self):
-        """~_numpy.int8: (array of length 96)."""
+        r"""~_numpy.int8: (array of length 96)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].uuid)
 
     @uuid.setter
@@ -20795,7 +20795,7 @@ cdef class GpuOperationalEventConfig_v1:
 
     @property
     def min_log_level(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].minLogLevel
 
     @min_log_level.setter
@@ -20806,7 +20806,7 @@ cdef class GpuOperationalEventConfig_v1:
 
     @property
     def min_severity(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].minSeverity
 
     @min_severity.setter
@@ -20817,12 +20817,12 @@ cdef class GpuOperationalEventConfig_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuOperationalEventConfig_v1 instance with the memory from the given buffer."""
+        r"""Create an GpuOperationalEventConfig_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuOperationalEventConfig_v1_t), GpuOperationalEventConfig_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuOperationalEventConfig_v1 instance wrapping the given NumPy array.
+        r"""Create an GpuOperationalEventConfig_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_operational_event_config_v1_dtype` holding the data.
@@ -20831,7 +20831,7 @@ cdef class GpuOperationalEventConfig_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuOperationalEventConfig_v1 instance wrapping the given pointer.
+        r"""Create an GpuOperationalEventConfig_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -20895,7 +20895,7 @@ cdef _get_event_set_wait_v3_dtype_offsets():
 event_set_wait_v3_dtype = _get_event_set_wait_v3_dtype_offsets()
 
 cdef class EventSetWait_v3:
-    """Empty-initialize an instance of `nvmlEventSetWait_v3_t`.
+    r"""Empty-initialize an instance of `nvmlEventSetWait_v3_t`.
 
 
     .. seealso:: `nvmlEventSetWait_v3_t`
@@ -20916,7 +20916,7 @@ cdef class EventSetWait_v3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -20960,7 +20960,7 @@ cdef class EventSetWait_v3:
 
     @property
     def timeout_ms(self):
-        """int: [in] Maximum amount of time to wait, in milliseconds."""
+        r"""int: [in] Maximum amount of time to wait, in milliseconds."""
         return self._ptr[0].timeoutMs
 
     @timeout_ms.setter
@@ -20971,7 +20971,7 @@ cdef class EventSetWait_v3:
 
     @property
     def data_type(self):
-        """int: [out] `nvmlEventDataType_t` value indicating which event-data format is populated."""
+        r"""int: [out] `nvmlEventDataType_t` value indicating which event-data format is populated."""
         return self._ptr[0].dataType
 
     @data_type.setter
@@ -20982,7 +20982,7 @@ cdef class EventSetWait_v3:
 
     @property
     def uuid(self):
-        """~_numpy.int8: (array of length 96).[out] UUID for the GPU where the event occurred. Empty if unavailable."""
+        r"""~_numpy.int8: (array of length 96).[out] UUID for the GPU where the event occurred. Empty if unavailable."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].uuid)
 
     @uuid.setter
@@ -20997,7 +20997,7 @@ cdef class EventSetWait_v3:
 
     @property
     def source_module(self):
-        """~_numpy.int8: (array of length 16).[out] Source module signature for structured events. Not guaranteed to be NULL-terminated. Empty for NVML event-bit events."""
+        r"""~_numpy.int8: (array of length 16).[out] Source module signature for structured events. Not guaranteed to be NULL-terminated. Empty for NVML event-bit events."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].sourceModule)
 
     @source_module.setter
@@ -21012,7 +21012,7 @@ cdef class EventSetWait_v3:
 
     @property
     def event_type(self):
-        """int: [out] NVML event bit for `NVML_EVENT_DATA_TYPE_NVML_EVENT` events; `nvmlEventTypeNone` for structured events."""
+        r"""int: [out] NVML event bit for `NVML_EVENT_DATA_TYPE_NVML_EVENT` events; `nvmlEventTypeNone` for structured events."""
         return self._ptr[0].eventType
 
     @event_type.setter
@@ -21023,7 +21023,7 @@ cdef class EventSetWait_v3:
 
     @property
     def event_data(self):
-        """int: [out] Xid code for `nvmlEventTypeXidCriticalError`, or 0 when not applicable."""
+        r"""int: [out] Xid code for `nvmlEventTypeXidCriticalError`, or 0 when not applicable."""
         return self._ptr[0].eventData
 
     @event_data.setter
@@ -21034,7 +21034,7 @@ cdef class EventSetWait_v3:
 
     @property
     def group_cursor(self):
-        """int: [out] Structured event group identifier. 0 for NVML event-bit events."""
+        r"""int: [out] Structured event group identifier. 0 for NVML event-bit events."""
         return self._ptr[0].groupCursor
 
     @group_cursor.setter
@@ -21045,7 +21045,7 @@ cdef class EventSetWait_v3:
 
     @property
     def instance_id(self):
-        """int: [out] Structured event sequence identifier. 0 for NVML event-bit events."""
+        r"""int: [out] Structured event sequence identifier. 0 for NVML event-bit events."""
         return self._ptr[0].instanceId
 
     @instance_id.setter
@@ -21056,7 +21056,7 @@ cdef class EventSetWait_v3:
 
     @property
     def timestamp_usec(self):
-        """int: [out] Event timestamp in microseconds. 0 if unavailable."""
+        r"""int: [out] Event timestamp in microseconds. 0 if unavailable."""
         return self._ptr[0].timestampUsec
 
     @timestamp_usec.setter
@@ -21067,7 +21067,7 @@ cdef class EventSetWait_v3:
 
     @property
     def trace_id(self):
-        """int: [out] Structured event trace identifier. 0 for NVML event-bit events."""
+        r"""int: [out] Structured event trace identifier. 0 for NVML event-bit events."""
         return self._ptr[0].traceId
 
     @trace_id.setter
@@ -21078,7 +21078,7 @@ cdef class EventSetWait_v3:
 
     @property
     def gpu_instance_id(self):
-        """int: [out] MIG GPU instance ID for NVML event-bit data, or `NVML_GPU_INSTANCE_ID_ANY` when not applicable."""
+        r"""int: [out] MIG GPU instance ID for NVML event-bit data, or `NVML_GPU_INSTANCE_ID_ANY` when not applicable."""
         return self._ptr[0].gpuInstanceId
 
     @gpu_instance_id.setter
@@ -21089,7 +21089,7 @@ cdef class EventSetWait_v3:
 
     @property
     def compute_instance_id(self):
-        """int: [out] MIG compute instance ID for NVML event-bit data, or `NVML_COMPUTE_INSTANCE_ID_ANY` when not applicable."""
+        r"""int: [out] MIG compute instance ID for NVML event-bit data, or `NVML_COMPUTE_INSTANCE_ID_ANY` when not applicable."""
         return self._ptr[0].computeInstanceId
 
     @compute_instance_id.setter
@@ -21100,7 +21100,7 @@ cdef class EventSetWait_v3:
 
     @property
     def severity(self):
-        """int: [out] `nvmlOperationalEventSeverity_t` value for structured events. May contain newer severity values not named in this header. `NVML_OPERATIONAL_EVENT_SEVERITY_ALL` for NVML event-bit events."""
+        r"""int: [out] `nvmlOperationalEventSeverity_t` value for structured events. May contain newer severity values not named in this header. `NVML_OPERATIONAL_EVENT_SEVERITY_ALL` for NVML event-bit events."""
         return self._ptr[0].severity
 
     @severity.setter
@@ -21111,7 +21111,7 @@ cdef class EventSetWait_v3:
 
     @property
     def category_id(self):
-        """int: [out] Source-defined structured event category identifier. 0 for NVML event-bit events."""
+        r"""int: [out] Source-defined structured event category identifier. 0 for NVML event-bit events."""
         return self._ptr[0].categoryId
 
     @category_id.setter
@@ -21122,7 +21122,7 @@ cdef class EventSetWait_v3:
 
     @property
     def module_event_code(self):
-        """int: [out] Source-module-defined event code. Interpret with `sourceModule`. 0 for NVML event-bit events."""
+        r"""int: [out] Source-module-defined event code. Interpret with `sourceModule`. 0 for NVML event-bit events."""
         return self._ptr[0].moduleEventCode
 
     @module_event_code.setter
@@ -21133,7 +21133,7 @@ cdef class EventSetWait_v3:
 
     @property
     def scope(self):
-        """int: [out] Structured event scope identifier. 0 for NVML event-bit events."""
+        r"""int: [out] Structured event scope identifier. 0 for NVML event-bit events."""
         return self._ptr[0].scope
 
     @scope.setter
@@ -21144,7 +21144,7 @@ cdef class EventSetWait_v3:
 
     @property
     def originator(self):
-        """int: [out] Structured event originator identifier. 0 for NVML event-bit events."""
+        r"""int: [out] Structured event originator identifier. 0 for NVML event-bit events."""
         return self._ptr[0].originator
 
     @originator.setter
@@ -21155,7 +21155,7 @@ cdef class EventSetWait_v3:
 
     @property
     def module_instance(self):
-        """int: [out] Structured event module instance identifier. 0 for NVML event-bit events."""
+        r"""int: [out] Structured event module instance identifier. 0 for NVML event-bit events."""
         return self._ptr[0].moduleInstance
 
     @module_instance.setter
@@ -21166,7 +21166,7 @@ cdef class EventSetWait_v3:
 
     @property
     def chiplet_id(self):
-        """int: [out] Structured event chiplet identifier. 0 for NVML event-bit events."""
+        r"""int: [out] Structured event chiplet identifier. 0 for NVML event-bit events."""
         return self._ptr[0].chipletId
 
     @chiplet_id.setter
@@ -21177,7 +21177,7 @@ cdef class EventSetWait_v3:
 
     @property
     def log_level(self):
-        """int: [out] `nvmlGpuOperationalEventLogLevel_t` value for structured GPU Operational Events. May contain newer log-level values not named in this header. `NVML_GPU_OPERATIONAL_EVENT_LOG_LEVEL_ALL` for NVML event-bit events."""
+        r"""int: [out] `nvmlGpuOperationalEventLogLevel_t` value for structured GPU Operational Events. May contain newer log-level values not named in this header. `NVML_GPU_OPERATIONAL_EVENT_LOG_LEVEL_ALL` for NVML event-bit events."""
         return self._ptr[0].logLevel
 
     @log_level.setter
@@ -21188,7 +21188,7 @@ cdef class EventSetWait_v3:
 
     @property
     def attributes(self):
-        """int: [out] Bitmask of `NVML_OPERATIONAL_EVENT_ATTR_*` values for structured events. May contain newer bits not named in this header. 0 for NVML event-bit events."""
+        r"""int: [out] Bitmask of `NVML_OPERATIONAL_EVENT_ATTR_*` values for structured events. May contain newer bits not named in this header. 0 for NVML event-bit events."""
         return self._ptr[0].attributes
 
     @attributes.setter
@@ -21199,7 +21199,7 @@ cdef class EventSetWait_v3:
 
     @property
     def group_cper_size(self):
-        """int: [out] Associated CPER record size in bytes. 0 when unavailable."""
+        r"""int: [out] Associated CPER record size in bytes. 0 when unavailable."""
         return self._ptr[0].groupCperSize
 
     @group_cper_size.setter
@@ -21210,7 +21210,7 @@ cdef class EventSetWait_v3:
 
     @property
     def group_attributes(self):
-        """int: [out] Bitmask of `NVML_OPERATIONAL_EVENT_GROUP_ATTR_*` values for structured events. May contain newer bits not named in this header. 0 for NVML event-bit events."""
+        r"""int: [out] Bitmask of `NVML_OPERATIONAL_EVENT_GROUP_ATTR_*` values for structured events. May contain newer bits not named in this header. 0 for NVML event-bit events."""
         return self._ptr[0].groupAttributes
 
     @group_attributes.setter
@@ -21221,7 +21221,7 @@ cdef class EventSetWait_v3:
 
     @property
     def group_size(self):
-        """int: [out] Total number of events in the structured event group. 0 for NVML event-bit events."""
+        r"""int: [out] Total number of events in the structured event group. 0 for NVML event-bit events."""
         return self._ptr[0].groupSize
 
     @group_size.setter
@@ -21232,7 +21232,7 @@ cdef class EventSetWait_v3:
 
     @property
     def group_index(self):
-        """int: [out] Zero-based index within the structured event group. 0 for NVML event-bit events."""
+        r"""int: [out] Zero-based index within the structured event group. 0 for NVML event-bit events."""
         return self._ptr[0].groupIndex
 
     @group_index.setter
@@ -21243,12 +21243,12 @@ cdef class EventSetWait_v3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EventSetWait_v3 instance with the memory from the given buffer."""
+        r"""Create an EventSetWait_v3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEventSetWait_v3_t), EventSetWait_v3)
 
     @staticmethod
     def from_data(data):
-        """Create an EventSetWait_v3 instance wrapping the given NumPy array.
+        r"""Create an EventSetWait_v3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `event_set_wait_v3_dtype` holding the data.
@@ -21257,7 +21257,7 @@ cdef class EventSetWait_v3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EventSetWait_v3 instance wrapping the given pointer.
+        r"""Create an EventSetWait_v3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21299,7 +21299,7 @@ cdef _get_nvlink_set_bw_mode_async_v1_dtype_offsets():
 nvlink_set_bw_mode_async_v1_dtype = _get_nvlink_set_bw_mode_async_v1_dtype_offsets()
 
 cdef class NvlinkSetBwModeAsync_v1:
-    """Empty-initialize an instance of `nvmlNvlinkSetBwModeAsync_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkSetBwModeAsync_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkSetBwModeAsync_v1_t`
@@ -21320,7 +21320,7 @@ cdef class NvlinkSetBwModeAsync_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -21364,7 +21364,7 @@ cdef class NvlinkSetBwModeAsync_v1:
 
     @property
     def b_set_best(self):
-        """int: [in] - Set to the best available Bandwidth mode"""
+        r"""int: [in] - Set to the best available Bandwidth mode"""
         return self._ptr[0].bSetBest
 
     @b_set_best.setter
@@ -21375,7 +21375,7 @@ cdef class NvlinkSetBwModeAsync_v1:
 
     @property
     def bw_mode(self):
-        """int: [in] - Requested Bandwidth mode to set. Values can be found from `nvmlDeviceGetNvlinkSupportedBwModes()`"""
+        r"""int: [in] - Requested Bandwidth mode to set. Values can be found from `nvmlDeviceGetNvlinkSupportedBwModes()`"""
         return self._ptr[0].bwMode
 
     @bw_mode.setter
@@ -21386,7 +21386,7 @@ cdef class NvlinkSetBwModeAsync_v1:
 
     @property
     def async_poll_timeout_ms(self):
-        """int: [out] - Time in ms to poll to validate bandwidth setting."""
+        r"""int: [out] - Time in ms to poll to validate bandwidth setting."""
         return self._ptr[0].asyncPollTimeoutMs
 
     @async_poll_timeout_ms.setter
@@ -21397,12 +21397,12 @@ cdef class NvlinkSetBwModeAsync_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkSetBwModeAsync_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkSetBwModeAsync_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkSetBwModeAsync_v1_t), NvlinkSetBwModeAsync_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkSetBwModeAsync_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkSetBwModeAsync_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_set_bw_mode_async_v1_dtype` holding the data.
@@ -21411,7 +21411,7 @@ cdef class NvlinkSetBwModeAsync_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkSetBwModeAsync_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkSetBwModeAsync_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21456,7 +21456,7 @@ nvlink_telemetry_sample_v1_dtype = _get_nvlink_telemetry_sample_v1_dtype_offsets
 cdef object nvlink_telemetry_sample_v1_dtype_record = _numpy.dtype((_numpy.record, nvlink_telemetry_sample_v1_dtype))
 
 cdef class NvlinkTelemetrySample_v1:
-    """Empty-initialize an array of `nvmlNvlinkTelemetrySample_v1_t`.
+    r"""Empty-initialize an array of `nvmlNvlinkTelemetrySample_v1_t`.
     The resulting object is of length `size` and of dtype `nvlink_telemetry_sample_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -21482,7 +21482,7 @@ cdef class NvlinkTelemetrySample_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -21512,7 +21512,7 @@ cdef class NvlinkTelemetrySample_v1:
 
     @property
     def link_id(self):
-        """Union[~_numpy.uint32, int]: [in] LinkId"""
+        r"""Union[~_numpy.uint32, int]: [in] LinkId"""
         if self._data.size == 1:
             return int(self._data["link_id"][0])
         return self._data["link_id"]
@@ -21525,7 +21525,7 @@ cdef class NvlinkTelemetrySample_v1:
 
     @property
     def sample_type(self):
-        """Union[~_numpy.uint32, int]: [in] Type of telemetry to sample, specified by `nvmlNvlinkTelemetrySampleType_t`"""
+        r"""Union[~_numpy.uint32, int]: [in] Type of telemetry to sample, specified by `nvmlNvlinkTelemetrySampleType_t`"""
         if self._data.size == 1:
             return int(self._data["sample_type"][0])
         return self._data["sample_type"]
@@ -21538,7 +21538,7 @@ cdef class NvlinkTelemetrySample_v1:
 
     @property
     def sample_count(self):
-        """Union[~_numpy.uint32, int]: [in,out]: Number of samples users need to allocate. If set to 0, will return max supported count of samples without touching the ``samples`` pointer."""
+        r"""Union[~_numpy.uint32, int]: [in,out]: Number of samples users need to allocate. If set to 0, will return max supported count of samples without touching the ``samples`` pointer."""
         if self._data.size == 1:
             return int(self._data["sample_count"][0])
         return self._data["sample_count"]
@@ -21551,7 +21551,7 @@ cdef class NvlinkTelemetrySample_v1:
 
     @property
     def samples(self):
-        """Union[~_numpy.intp, int]: [in,out]: Array of samples allocated by the user. Can be set to NULL when getting count"""
+        r"""Union[~_numpy.intp, int]: [in,out]: Array of samples allocated by the user. Can be set to NULL when getting count"""
         if self._data.size == 1:
             return int(self._data["samples"][0])
         return self._data["samples"]
@@ -21564,7 +21564,7 @@ cdef class NvlinkTelemetrySample_v1:
 
     @property
     def nvml_return(self):
-        """Union[~_numpy.int32, int]: [out]: Return code for retrieving this sample. This must be checked by the client before looking at any output values, as they are invalid if ``nvmlReturn != NVML_SUCCESS``."""
+        r"""Union[~_numpy.int32, int]: [out]: Return code for retrieving this sample. This must be checked by the client before looking at any output values, as they are invalid if ``nvmlReturn != NVML_SUCCESS``."""
         if self._data.size == 1:
             return int(self._data["nvml_return"][0])
         return self._data["nvml_return"]
@@ -21605,12 +21605,12 @@ cdef class NvlinkTelemetrySample_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkTelemetrySample_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkTelemetrySample_v1 instance with the memory from the given buffer."""
         return NvlinkTelemetrySample_v1.from_data(_numpy.frombuffer(buffer, dtype=nvlink_telemetry_sample_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkTelemetrySample_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkTelemetrySample_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `nvlink_telemetry_sample_v1_dtype` holding the data.
@@ -21627,7 +21627,7 @@ cdef class NvlinkTelemetrySample_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an NvlinkTelemetrySample_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkTelemetrySample_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21666,7 +21666,7 @@ cdef _get_ecc_bank_remapper_histogram_v1_dtype_offsets():
 ecc_bank_remapper_histogram_v1_dtype = _get_ecc_bank_remapper_histogram_v1_dtype_offsets()
 
 cdef class EccBankRemapperHistogram_v1:
-    """Empty-initialize an instance of `nvmlEccBankRemapperHistogram_v1_t`.
+    r"""Empty-initialize an instance of `nvmlEccBankRemapperHistogram_v1_t`.
 
 
     .. seealso:: `nvmlEccBankRemapperHistogram_v1_t`
@@ -21697,7 +21697,7 @@ cdef class EccBankRemapperHistogram_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -21739,7 +21739,7 @@ cdef class EccBankRemapperHistogram_v1:
 
     @property
     def max_spare_group_count(self):
-        """int: Number of groups that have maximum spare."""
+        r"""int: Number of groups that have maximum spare."""
         return self._ptr[0].maxSpareGroupCount
 
     @max_spare_group_count.setter
@@ -21750,7 +21750,7 @@ cdef class EccBankRemapperHistogram_v1:
 
     @property
     def no_spare_group_count(self):
-        """int: Number of groups that have not spare."""
+        r"""int: Number of groups that have not spare."""
         return self._ptr[0].noSpareGroupCount
 
     @no_spare_group_count.setter
@@ -21761,12 +21761,12 @@ cdef class EccBankRemapperHistogram_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EccBankRemapperHistogram_v1 instance with the memory from the given buffer."""
+        r"""Create an EccBankRemapperHistogram_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEccBankRemapperHistogram_v1_t), EccBankRemapperHistogram_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an EccBankRemapperHistogram_v1 instance wrapping the given NumPy array.
+        r"""Create an EccBankRemapperHistogram_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ecc_bank_remapper_histogram_v1_dtype` holding the data.
@@ -21775,7 +21775,7 @@ cdef class EccBankRemapperHistogram_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EccBankRemapperHistogram_v1 instance wrapping the given pointer.
+        r"""Create an EccBankRemapperHistogram_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21819,7 +21819,7 @@ cdef _get_gpu_uptime_v1_dtype_offsets():
 gpu_uptime_v1_dtype = _get_gpu_uptime_v1_dtype_offsets()
 
 cdef class GpuUptime_v1:
-    """Empty-initialize an instance of `nvmlGpuUptime_v1_t`.
+    r"""Empty-initialize an instance of `nvmlGpuUptime_v1_t`.
 
 
     .. seealso:: `nvmlGpuUptime_v1_t`
@@ -21840,7 +21840,7 @@ cdef class GpuUptime_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -21884,7 +21884,7 @@ cdef class GpuUptime_v1:
 
     @property
     def uptime(self):
-        """int: [out] Number of seconds the GPU has been up since it was initialized by the driver"""
+        r"""int: [out] Number of seconds the GPU has been up since it was initialized by the driver"""
         return self._ptr[0].uptime
 
     @uptime.setter
@@ -21895,12 +21895,12 @@ cdef class GpuUptime_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuUptime_v1 instance with the memory from the given buffer."""
+        r"""Create an GpuUptime_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuUptime_v1_t), GpuUptime_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuUptime_v1 instance wrapping the given NumPy array.
+        r"""Create an GpuUptime_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_uptime_v1_dtype` holding the data.
@@ -21909,7 +21909,7 @@ cdef class GpuUptime_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuUptime_v1 instance wrapping the given pointer.
+        r"""Create an GpuUptime_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -21954,7 +21954,7 @@ cdef _get_system_conf_compute_settings_v2_dtype_offsets():
 system_conf_compute_settings_v2_dtype = _get_system_conf_compute_settings_v2_dtype_offsets()
 
 cdef class SystemConfComputeSettings_v2:
-    """Empty-initialize an instance of `nvmlSystemConfComputeSettings_v2_t`.
+    r"""Empty-initialize an instance of `nvmlSystemConfComputeSettings_v2_t`.
 
 
     .. seealso:: `nvmlSystemConfComputeSettings_v2_t`
@@ -21975,7 +21975,7 @@ cdef class SystemConfComputeSettings_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22019,7 +22019,7 @@ cdef class SystemConfComputeSettings_v2:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -22030,7 +22030,7 @@ cdef class SystemConfComputeSettings_v2:
 
     @property
     def environment(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].environment
 
     @environment.setter
@@ -22041,7 +22041,7 @@ cdef class SystemConfComputeSettings_v2:
 
     @property
     def cc_feature(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].ccFeature
 
     @cc_feature.setter
@@ -22052,7 +22052,7 @@ cdef class SystemConfComputeSettings_v2:
 
     @property
     def dev_tools_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].devToolsMode
 
     @dev_tools_mode.setter
@@ -22063,7 +22063,7 @@ cdef class SystemConfComputeSettings_v2:
 
     @property
     def multi_gpu_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].multiGpuMode
 
     @multi_gpu_mode.setter
@@ -22074,7 +22074,7 @@ cdef class SystemConfComputeSettings_v2:
 
     @property
     def tdisp_state(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].tdispState
 
     @tdisp_state.setter
@@ -22085,12 +22085,12 @@ cdef class SystemConfComputeSettings_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an SystemConfComputeSettings_v2 instance with the memory from the given buffer."""
+        r"""Create an SystemConfComputeSettings_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlSystemConfComputeSettings_v2_t), SystemConfComputeSettings_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an SystemConfComputeSettings_v2 instance wrapping the given NumPy array.
+        r"""Create an SystemConfComputeSettings_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `system_conf_compute_settings_v2_dtype` holding the data.
@@ -22099,7 +22099,7 @@ cdef class SystemConfComputeSettings_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an SystemConfComputeSettings_v2 instance wrapping the given pointer.
+        r"""Create an SystemConfComputeSettings_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22142,7 +22142,7 @@ cdef _get_nvlink_get_remap_table_info_v1_dtype_offsets():
 nvlink_get_remap_table_info_v1_dtype = _get_nvlink_get_remap_table_info_v1_dtype_offsets()
 
 cdef class NvlinkGetRemapTableInfo_v1:
-    """Empty-initialize an instance of `nvmlNvlinkGetRemapTableInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkGetRemapTableInfo_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkGetRemapTableInfo_v1_t`
@@ -22163,7 +22163,7 @@ cdef class NvlinkGetRemapTableInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22207,7 +22207,7 @@ cdef class NvlinkGetRemapTableInfo_v1:
 
     @property
     def alid(self):
-        """int: ALID of the GPU."""
+        r"""int: ALID of the GPU."""
         return self._ptr[0].alid
 
     @alid.setter
@@ -22218,7 +22218,7 @@ cdef class NvlinkGetRemapTableInfo_v1:
 
     @property
     def fla_remap_tab_addr(self):
-        """~_numpy.uint32: (array of length 4096).FLA remap table addrs for all the remap table entries."""
+        r"""~_numpy.uint32: (array of length 4096).FLA remap table addrs for all the remap table entries."""
         if self._ptr[0].remapTabSize == 0:
             return _numpy.empty(0, dtype=_numpy.uint32)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -22244,7 +22244,7 @@ cdef class NvlinkGetRemapTableInfo_v1:
 
     @property
     def gpa_remap_tab_addr(self):
-        """~_numpy.uint32: (array of length 4096).SPA/GPA remap table addrs for all the remap table entries."""
+        r"""~_numpy.uint32: (array of length 4096).SPA/GPA remap table addrs for all the remap table entries."""
         if self._ptr[0].remapTabSize == 0:
             return _numpy.empty(0, dtype=_numpy.uint32)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -22270,12 +22270,12 @@ cdef class NvlinkGetRemapTableInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkGetRemapTableInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkGetRemapTableInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkGetRemapTableInfo_v1_t), NvlinkGetRemapTableInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkGetRemapTableInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkGetRemapTableInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_get_remap_table_info_v1_dtype` holding the data.
@@ -22284,7 +22284,7 @@ cdef class NvlinkGetRemapTableInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkGetRemapTableInfo_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkGetRemapTableInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22324,7 +22324,7 @@ cdef _get_nvlink_set_nvle_ready_v1_dtype_offsets():
 nvlink_set_nvle_ready_v1_dtype = _get_nvlink_set_nvle_ready_v1_dtype_offsets()
 
 cdef class NvlinkSetNvleReady_v1:
-    """Empty-initialize an instance of `nvmlNvlinkSetNvleReady_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkSetNvleReady_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkSetNvleReady_v1_t`
@@ -22345,7 +22345,7 @@ cdef class NvlinkSetNvleReady_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22389,7 +22389,7 @@ cdef class NvlinkSetNvleReady_v1:
 
     @property
     def b_nvle_ready(self):
-        """int: Whether NVLE is ready on the GPU."""
+        r"""int: Whether NVLE is ready on the GPU."""
         return self._ptr[0].bNvleReady
 
     @b_nvle_ready.setter
@@ -22400,12 +22400,12 @@ cdef class NvlinkSetNvleReady_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkSetNvleReady_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkSetNvleReady_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkSetNvleReady_v1_t), NvlinkSetNvleReady_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkSetNvleReady_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkSetNvleReady_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_set_nvle_ready_v1_dtype` holding the data.
@@ -22414,7 +22414,7 @@ cdef class NvlinkSetNvleReady_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkSetNvleReady_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkSetNvleReady_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22455,7 +22455,7 @@ cdef _get_nvlink_lock_remap_table_v1_dtype_offsets():
 nvlink_lock_remap_table_v1_dtype = _get_nvlink_lock_remap_table_v1_dtype_offsets()
 
 cdef class NvlinkLockRemapTable_v1:
-    """Empty-initialize an instance of `nvmlNvlinkLockRemapTable_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkLockRemapTable_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkLockRemapTable_v1_t`
@@ -22476,7 +22476,7 @@ cdef class NvlinkLockRemapTable_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22520,7 +22520,7 @@ cdef class NvlinkLockRemapTable_v1:
 
     @property
     def b_remap_table_locked(self):
-        """int: Whether the remap table of the GPU is locked."""
+        r"""int: Whether the remap table of the GPU is locked."""
         return self._ptr[0].bRemapTableLocked
 
     @b_remap_table_locked.setter
@@ -22531,7 +22531,7 @@ cdef class NvlinkLockRemapTable_v1:
 
     @property
     def b_remap_table_lock_disabled(self):
-        """int: Whether locking of the remap table is disabled."""
+        r"""int: Whether locking of the remap table is disabled."""
         return self._ptr[0].bRemapTableLockDisabled
 
     @b_remap_table_lock_disabled.setter
@@ -22542,12 +22542,12 @@ cdef class NvlinkLockRemapTable_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkLockRemapTable_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkLockRemapTable_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkLockRemapTable_v1_t), NvlinkLockRemapTable_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkLockRemapTable_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkLockRemapTable_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_lock_remap_table_v1_dtype` holding the data.
@@ -22556,7 +22556,7 @@ cdef class NvlinkLockRemapTable_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkLockRemapTable_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkLockRemapTable_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22597,7 +22597,7 @@ cdef _get_nvlink_nvle_private_info_v1_dtype_offsets():
 nvlink_nvle_private_info_v1_dtype = _get_nvlink_nvle_private_info_v1_dtype_offsets()
 
 cdef class NvlinkNvlePrivateInfo_v1:
-    """Empty-initialize an instance of `nvmlNvlinkNvlePrivateInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkNvlePrivateInfo_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkNvlePrivateInfo_v1_t`
@@ -22628,7 +22628,7 @@ cdef class NvlinkNvlePrivateInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22670,7 +22670,7 @@ cdef class NvlinkNvlePrivateInfo_v1:
 
     @property
     def data_(self):
-        """~_numpy.uint8: (array of length 256).Buffer that receives the opaque private info blob."""
+        r"""~_numpy.uint8: (array of length 256).Buffer that receives the opaque private info blob."""
         if self._ptr[0].size == 0:
             return _numpy.empty(0, dtype=_numpy.uint8)
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
@@ -22696,12 +22696,12 @@ cdef class NvlinkNvlePrivateInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkNvlePrivateInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkNvlePrivateInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkNvlePrivateInfo_v1_t), NvlinkNvlePrivateInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkNvlePrivateInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkNvlePrivateInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_nvle_private_info_v1_dtype` holding the data.
@@ -22710,7 +22710,7 @@ cdef class NvlinkNvlePrivateInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkNvlePrivateInfo_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkNvlePrivateInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22755,7 +22755,7 @@ cdef _get_excluded_device_info_dtype_offsets():
 excluded_device_info_dtype = _get_excluded_device_info_dtype_offsets()
 
 cdef class ExcludedDeviceInfo:
-    """Empty-initialize an instance of `nvmlExcludedDeviceInfo_t`.
+    r"""Empty-initialize an instance of `nvmlExcludedDeviceInfo_t`.
 
 
     .. seealso:: `nvmlExcludedDeviceInfo_t`
@@ -22776,7 +22776,7 @@ cdef class ExcludedDeviceInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22820,7 +22820,7 @@ cdef class ExcludedDeviceInfo:
 
     @property
     def pci_info(self):
-        """PciInfo: """
+        r"""PciInfo: """
         return PciInfo.from_ptr(
             <intptr_t>&(self._ptr[0].pciInfo),
             readonly=self._readonly,
@@ -22836,7 +22836,7 @@ cdef class ExcludedDeviceInfo:
 
     @property
     def uuid(self):
-        """~_numpy.int8: (array of length 80)."""
+        r"""~_numpy.int8: (array of length 80)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].uuid)
 
     @uuid.setter
@@ -22851,12 +22851,12 @@ cdef class ExcludedDeviceInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ExcludedDeviceInfo instance with the memory from the given buffer."""
+        r"""Create an ExcludedDeviceInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlExcludedDeviceInfo_t), ExcludedDeviceInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an ExcludedDeviceInfo instance wrapping the given NumPy array.
+        r"""Create an ExcludedDeviceInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `excluded_device_info_dtype` holding the data.
@@ -22865,7 +22865,7 @@ cdef class ExcludedDeviceInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ExcludedDeviceInfo instance wrapping the given pointer.
+        r"""Create an ExcludedDeviceInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -22908,7 +22908,7 @@ cdef _get_process_detail_list_v1_dtype_offsets():
 process_detail_list_v1_dtype = _get_process_detail_list_v1_dtype_offsets()
 
 cdef class ProcessDetailList_v1:
-    """Empty-initialize an instance of `nvmlProcessDetailList_v1_t`.
+    r"""Empty-initialize an instance of `nvmlProcessDetailList_v1_t`.
 
 
     .. seealso:: `nvmlProcessDetailList_v1_t`
@@ -22931,7 +22931,7 @@ cdef class ProcessDetailList_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -22980,7 +22980,7 @@ cdef class ProcessDetailList_v1:
 
     @property
     def version(self):
-        """int: Struct version, MUST be nvmlProcessDetailList_v1."""
+        r"""int: Struct version, MUST be nvmlProcessDetailList_v1."""
         return self._ptr[0].version
 
     @version.setter
@@ -22991,7 +22991,7 @@ cdef class ProcessDetailList_v1:
 
     @property
     def mode(self):
-        """int: Process mode, One of `nvmlProcessMode_t`."""
+        r"""int: Process mode, One of `nvmlProcessMode_t`."""
         return self._ptr[0].mode
 
     @mode.setter
@@ -23002,7 +23002,7 @@ cdef class ProcessDetailList_v1:
 
     @property
     def proc_array(self):
-        """int: Process array."""
+        r"""int: Process array."""
         if self._ptr[0].procArray == NULL or self._ptr[0].numProcArrayEntries == 0:
             return ProcessDetail_v1(0)
         return ProcessDetail_v1.from_ptr(
@@ -23023,12 +23023,12 @@ cdef class ProcessDetailList_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ProcessDetailList_v1 instance with the memory from the given buffer."""
+        r"""Create an ProcessDetailList_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlProcessDetailList_v1_t), ProcessDetailList_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ProcessDetailList_v1 instance wrapping the given NumPy array.
+        r"""Create an ProcessDetailList_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `process_detail_list_v1_dtype` holding the data.
@@ -23037,7 +23037,7 @@ cdef class ProcessDetailList_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ProcessDetailList_v1 instance wrapping the given pointer.
+        r"""Create an ProcessDetailList_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23084,7 +23084,7 @@ cdef _get_bridge_chip_hierarchy_dtype_offsets():
 bridge_chip_hierarchy_dtype = _get_bridge_chip_hierarchy_dtype_offsets()
 
 cdef class BridgeChipHierarchy:
-    """Empty-initialize an instance of `nvmlBridgeChipHierarchy_t`.
+    r"""Empty-initialize an instance of `nvmlBridgeChipHierarchy_t`.
 
 
     .. seealso:: `nvmlBridgeChipHierarchy_t`
@@ -23105,7 +23105,7 @@ cdef class BridgeChipHierarchy:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -23149,7 +23149,7 @@ cdef class BridgeChipHierarchy:
 
     @property
     def bridge_chip_info(self):
-        """BridgeChipInfo: """
+        r"""BridgeChipInfo: """
         return BridgeChipInfo.from_ptr(
             <intptr_t>&(self._ptr[0].bridgeChipInfo),
             self._ptr[0].bridgeCount,
@@ -23171,12 +23171,12 @@ cdef class BridgeChipHierarchy:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an BridgeChipHierarchy instance with the memory from the given buffer."""
+        r"""Create an BridgeChipHierarchy instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlBridgeChipHierarchy_t), BridgeChipHierarchy)
 
     @staticmethod
     def from_data(data):
-        """Create an BridgeChipHierarchy instance wrapping the given NumPy array.
+        r"""Create an BridgeChipHierarchy instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `bridge_chip_hierarchy_dtype` holding the data.
@@ -23185,7 +23185,7 @@ cdef class BridgeChipHierarchy:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an BridgeChipHierarchy instance wrapping the given pointer.
+        r"""Create an BridgeChipHierarchy instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23227,7 +23227,7 @@ sample_dtype = _get_sample_dtype_offsets()
 cdef object sample_dtype_record = _numpy.dtype((_numpy.record, sample_dtype))
 
 cdef class Sample:
-    """Empty-initialize an array of `nvmlSample_t`.
+    r"""Empty-initialize an array of `nvmlSample_t`.
     The resulting object is of length `size` and of dtype `sample_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -23253,7 +23253,7 @@ cdef class Sample:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -23283,7 +23283,7 @@ cdef class Sample:
 
     @property
     def time_stamp(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["time_stamp"][0])
         return self._data["time_stamp"]
@@ -23296,7 +23296,7 @@ cdef class Sample:
 
     @property
     def sample_value(self):
-        """value_dtype: """
+        r"""value_dtype: """
         return self._data["sample_value"].view(_numpy.recarray)
 
     @sample_value.setter
@@ -23335,12 +23335,12 @@ cdef class Sample:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an Sample instance with the memory from the given buffer."""
+        r"""Create an Sample instance with the memory from the given buffer."""
         return Sample.from_data(_numpy.frombuffer(buffer, dtype=sample_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an Sample instance wrapping the given NumPy array.
+        r"""Create an Sample instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `sample_dtype` holding the data.
@@ -23357,7 +23357,7 @@ cdef class Sample:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an Sample instance wrapping the given pointer.
+        r"""Create an Sample instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23401,7 +23401,7 @@ vgpu_instance_utilization_sample_dtype = _get_vgpu_instance_utilization_sample_d
 cdef object vgpu_instance_utilization_sample_dtype_record = _numpy.dtype((_numpy.record, vgpu_instance_utilization_sample_dtype))
 
 cdef class VgpuInstanceUtilizationSample:
-    """Empty-initialize an array of `nvmlVgpuInstanceUtilizationSample_t`.
+    r"""Empty-initialize an array of `nvmlVgpuInstanceUtilizationSample_t`.
     The resulting object is of length `size` and of dtype `vgpu_instance_utilization_sample_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -23427,7 +23427,7 @@ cdef class VgpuInstanceUtilizationSample:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -23457,7 +23457,7 @@ cdef class VgpuInstanceUtilizationSample:
 
     @property
     def vgpu_instance(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["vgpu_instance"][0])
         return self._data["vgpu_instance"]
@@ -23470,7 +23470,7 @@ cdef class VgpuInstanceUtilizationSample:
 
     @property
     def time_stamp(self):
-        """Union[~_numpy.uint64, int]: """
+        r"""Union[~_numpy.uint64, int]: """
         if self._data.size == 1:
             return int(self._data["time_stamp"][0])
         return self._data["time_stamp"]
@@ -23483,7 +23483,7 @@ cdef class VgpuInstanceUtilizationSample:
 
     @property
     def sm_util(self):
-        """value_dtype: """
+        r"""value_dtype: """
         return self._data["sm_util"].view(_numpy.recarray)
 
     @sm_util.setter
@@ -23494,7 +23494,7 @@ cdef class VgpuInstanceUtilizationSample:
 
     @property
     def mem_util(self):
-        """value_dtype: """
+        r"""value_dtype: """
         return self._data["mem_util"].view(_numpy.recarray)
 
     @mem_util.setter
@@ -23505,7 +23505,7 @@ cdef class VgpuInstanceUtilizationSample:
 
     @property
     def enc_util(self):
-        """value_dtype: """
+        r"""value_dtype: """
         return self._data["enc_util"].view(_numpy.recarray)
 
     @enc_util.setter
@@ -23516,7 +23516,7 @@ cdef class VgpuInstanceUtilizationSample:
 
     @property
     def dec_util(self):
-        """value_dtype: """
+        r"""value_dtype: """
         return self._data["dec_util"].view(_numpy.recarray)
 
     @dec_util.setter
@@ -23555,12 +23555,12 @@ cdef class VgpuInstanceUtilizationSample:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuInstanceUtilizationSample instance with the memory from the given buffer."""
+        r"""Create an VgpuInstanceUtilizationSample instance with the memory from the given buffer."""
         return VgpuInstanceUtilizationSample.from_data(_numpy.frombuffer(buffer, dtype=vgpu_instance_utilization_sample_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuInstanceUtilizationSample instance wrapping the given NumPy array.
+        r"""Create an VgpuInstanceUtilizationSample instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `vgpu_instance_utilization_sample_dtype` holding the data.
@@ -23577,7 +23577,7 @@ cdef class VgpuInstanceUtilizationSample:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an VgpuInstanceUtilizationSample instance wrapping the given pointer.
+        r"""Create an VgpuInstanceUtilizationSample instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23623,7 +23623,7 @@ vgpu_instance_utilization_info_v1_dtype = _get_vgpu_instance_utilization_info_v1
 cdef object vgpu_instance_utilization_info_v1_dtype_record = _numpy.dtype((_numpy.record, vgpu_instance_utilization_info_v1_dtype))
 
 cdef class VgpuInstanceUtilizationInfo_v1:
-    """Empty-initialize an array of `nvmlVgpuInstanceUtilizationInfo_v1_t`.
+    r"""Empty-initialize an array of `nvmlVgpuInstanceUtilizationInfo_v1_t`.
     The resulting object is of length `size` and of dtype `vgpu_instance_utilization_info_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -23649,7 +23649,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -23679,7 +23679,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def time_stamp(self):
-        """Union[~_numpy.uint64, int]: CPU Timestamp in microseconds."""
+        r"""Union[~_numpy.uint64, int]: CPU Timestamp in microseconds."""
         if self._data.size == 1:
             return int(self._data["time_stamp"][0])
         return self._data["time_stamp"]
@@ -23692,7 +23692,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def vgpu_instance(self):
-        """Union[~_numpy.uint32, int]: vGPU Instance"""
+        r"""Union[~_numpy.uint32, int]: vGPU Instance"""
         if self._data.size == 1:
             return int(self._data["vgpu_instance"][0])
         return self._data["vgpu_instance"]
@@ -23705,7 +23705,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def sm_util(self):
-        """value_dtype: SM (3D/Compute) Util Value."""
+        r"""value_dtype: SM (3D/Compute) Util Value."""
         return self._data["sm_util"].view(_numpy.recarray)
 
     @sm_util.setter
@@ -23716,7 +23716,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def mem_util(self):
-        """value_dtype: Frame Buffer Memory Util Value."""
+        r"""value_dtype: Frame Buffer Memory Util Value."""
         return self._data["mem_util"].view(_numpy.recarray)
 
     @mem_util.setter
@@ -23727,7 +23727,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def enc_util(self):
-        """value_dtype: Encoder Util Value."""
+        r"""value_dtype: Encoder Util Value."""
         return self._data["enc_util"].view(_numpy.recarray)
 
     @enc_util.setter
@@ -23738,7 +23738,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def dec_util(self):
-        """value_dtype: Decoder Util Value."""
+        r"""value_dtype: Decoder Util Value."""
         return self._data["dec_util"].view(_numpy.recarray)
 
     @dec_util.setter
@@ -23749,7 +23749,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def jpg_util(self):
-        """value_dtype: Jpeg Util Value."""
+        r"""value_dtype: Jpeg Util Value."""
         return self._data["jpg_util"].view(_numpy.recarray)
 
     @jpg_util.setter
@@ -23760,7 +23760,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @property
     def ofa_util(self):
-        """value_dtype: Ofa Util Value."""
+        r"""value_dtype: Ofa Util Value."""
         return self._data["ofa_util"].view(_numpy.recarray)
 
     @ofa_util.setter
@@ -23799,12 +23799,12 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuInstanceUtilizationInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuInstanceUtilizationInfo_v1 instance with the memory from the given buffer."""
         return VgpuInstanceUtilizationInfo_v1.from_data(_numpy.frombuffer(buffer, dtype=vgpu_instance_utilization_info_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuInstanceUtilizationInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuInstanceUtilizationInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `vgpu_instance_utilization_info_v1_dtype` holding the data.
@@ -23821,7 +23821,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an VgpuInstanceUtilizationInfo_v1 instance wrapping the given pointer.
+        r"""Create an VgpuInstanceUtilizationInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -23866,7 +23866,7 @@ field_value_dtype = _get_field_value_dtype_offsets()
 cdef object field_value_dtype_record = _numpy.dtype((_numpy.record, field_value_dtype))
 
 cdef class FieldValue:
-    """Empty-initialize an array of `nvmlFieldValue_t`.
+    r"""Empty-initialize an array of `nvmlFieldValue_t`.
     The resulting object is of length `size` and of dtype `field_value_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -23892,7 +23892,7 @@ cdef class FieldValue:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -23922,7 +23922,7 @@ cdef class FieldValue:
 
     @property
     def field_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["field_id"][0])
         return self._data["field_id"]
@@ -23935,7 +23935,7 @@ cdef class FieldValue:
 
     @property
     def scope_id(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["scope_id"][0])
         return self._data["scope_id"]
@@ -23948,7 +23948,7 @@ cdef class FieldValue:
 
     @property
     def timestamp(self):
-        """Union[~_numpy.int64, int]: """
+        r"""Union[~_numpy.int64, int]: """
         if self._data.size == 1:
             return int(self._data["timestamp"][0])
         return self._data["timestamp"]
@@ -23961,7 +23961,7 @@ cdef class FieldValue:
 
     @property
     def latency_usec(self):
-        """Union[~_numpy.int64, int]: """
+        r"""Union[~_numpy.int64, int]: """
         if self._data.size == 1:
             return int(self._data["latency_usec"][0])
         return self._data["latency_usec"]
@@ -23974,7 +23974,7 @@ cdef class FieldValue:
 
     @property
     def value_type(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["value_type"][0])
         return self._data["value_type"]
@@ -23987,7 +23987,7 @@ cdef class FieldValue:
 
     @property
     def nvml_return(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["nvml_return"][0])
         return self._data["nvml_return"]
@@ -24000,7 +24000,7 @@ cdef class FieldValue:
 
     @property
     def value(self):
-        """value_dtype: """
+        r"""value_dtype: """
         return self._data["value"].view(_numpy.recarray)
 
     @value.setter
@@ -24039,12 +24039,12 @@ cdef class FieldValue:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an FieldValue instance with the memory from the given buffer."""
+        r"""Create an FieldValue instance with the memory from the given buffer."""
         return FieldValue.from_data(_numpy.frombuffer(buffer, dtype=field_value_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an FieldValue instance wrapping the given NumPy array.
+        r"""Create an FieldValue instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `field_value_dtype` holding the data.
@@ -24061,7 +24061,7 @@ cdef class FieldValue:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an FieldValue instance wrapping the given pointer.
+        r"""Create an FieldValue instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24101,7 +24101,7 @@ cdef _get_prm_counter_value_v1_dtype_offsets():
 prm_counter_value_v1_dtype = _get_prm_counter_value_v1_dtype_offsets()
 
 cdef class PRMCounterValue_v1:
-    """Empty-initialize an instance of `nvmlPRMCounterValue_v1_t`.
+    r"""Empty-initialize an instance of `nvmlPRMCounterValue_v1_t`.
 
 
     .. seealso:: `nvmlPRMCounterValue_v1_t`
@@ -24132,7 +24132,7 @@ cdef class PRMCounterValue_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24174,7 +24174,7 @@ cdef class PRMCounterValue_v1:
 
     @property
     def output_value(self):
-        """Value: Output value."""
+        r"""Value: Output value."""
         return Value.from_ptr(
             <intptr_t>&(self._ptr[0].outputValue),
             readonly=self._readonly,
@@ -24190,7 +24190,7 @@ cdef class PRMCounterValue_v1:
 
     @property
     def status(self):
-        """int: Status of the PRM counter read."""
+        r"""int: Status of the PRM counter read."""
         return <int>(self._ptr[0].status)
 
     @status.setter
@@ -24201,7 +24201,7 @@ cdef class PRMCounterValue_v1:
 
     @property
     def output_type(self):
-        """int: Output value type."""
+        r"""int: Output value type."""
         return <int>(self._ptr[0].outputType)
 
     @output_type.setter
@@ -24212,12 +24212,12 @@ cdef class PRMCounterValue_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PRMCounterValue_v1 instance with the memory from the given buffer."""
+        r"""Create an PRMCounterValue_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlPRMCounterValue_v1_t), PRMCounterValue_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an PRMCounterValue_v1 instance wrapping the given NumPy array.
+        r"""Create an PRMCounterValue_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `prm_counter_value_v1_dtype` holding the data.
@@ -24226,7 +24226,7 @@ cdef class PRMCounterValue_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PRMCounterValue_v1 instance wrapping the given pointer.
+        r"""Create an PRMCounterValue_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24271,7 +24271,7 @@ cdef _get_gpu_thermal_settings_dtype_offsets():
 gpu_thermal_settings_dtype = _get_gpu_thermal_settings_dtype_offsets()
 
 cdef class GpuThermalSettings:
-    """Empty-initialize an instance of `nvmlGpuThermalSettings_t`.
+    r"""Empty-initialize an instance of `nvmlGpuThermalSettings_t`.
 
 
     .. seealso:: `nvmlGpuThermalSettings_t`
@@ -24292,7 +24292,7 @@ cdef class GpuThermalSettings:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24336,7 +24336,7 @@ cdef class GpuThermalSettings:
 
     @property
     def sensor(self):
-        """_py_anon_pod0: """
+        r"""_py_anon_pod0: """
         return _py_anon_pod0.from_ptr(
             <intptr_t>&(self._ptr[0].sensor),
             3,
@@ -24355,7 +24355,7 @@ cdef class GpuThermalSettings:
 
     @property
     def count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].count
 
     @count.setter
@@ -24366,12 +24366,12 @@ cdef class GpuThermalSettings:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuThermalSettings instance with the memory from the given buffer."""
+        r"""Create an GpuThermalSettings instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuThermalSettings_t), GpuThermalSettings)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuThermalSettings instance wrapping the given NumPy array.
+        r"""Create an GpuThermalSettings instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_thermal_settings_dtype` holding the data.
@@ -24380,7 +24380,7 @@ cdef class GpuThermalSettings:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuThermalSettings instance wrapping the given pointer.
+        r"""Create an GpuThermalSettings instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24422,7 +24422,7 @@ cdef _get_clk_mon_status_dtype_offsets():
 clk_mon_status_dtype = _get_clk_mon_status_dtype_offsets()
 
 cdef class ClkMonStatus:
-    """Empty-initialize an instance of `nvmlClkMonStatus_t`.
+    r"""Empty-initialize an instance of `nvmlClkMonStatus_t`.
 
 
     .. seealso:: `nvmlClkMonStatus_t`
@@ -24443,7 +24443,7 @@ cdef class ClkMonStatus:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24487,7 +24487,7 @@ cdef class ClkMonStatus:
 
     @property
     def clk_mon_list(self):
-        """ClkMonFaultInfo: """
+        r"""ClkMonFaultInfo: """
         return ClkMonFaultInfo.from_ptr(
             <intptr_t>&(self._ptr[0].clkMonList),
             self._ptr[0].clkMonListSize,
@@ -24509,7 +24509,7 @@ cdef class ClkMonStatus:
 
     @property
     def b_global_status(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].bGlobalStatus
 
     @b_global_status.setter
@@ -24520,12 +24520,12 @@ cdef class ClkMonStatus:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ClkMonStatus instance with the memory from the given buffer."""
+        r"""Create an ClkMonStatus instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlClkMonStatus_t), ClkMonStatus)
 
     @staticmethod
     def from_data(data):
-        """Create an ClkMonStatus instance wrapping the given NumPy array.
+        r"""Create an ClkMonStatus instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `clk_mon_status_dtype` holding the data.
@@ -24534,7 +24534,7 @@ cdef class ClkMonStatus:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ClkMonStatus instance wrapping the given pointer.
+        r"""Create an ClkMonStatus instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24577,7 +24577,7 @@ cdef _get_processes_utilization_info_v1_dtype_offsets():
 processes_utilization_info_v1_dtype = _get_processes_utilization_info_v1_dtype_offsets()
 
 cdef class ProcessesUtilizationInfo_v1:
-    """Empty-initialize an instance of `nvmlProcessesUtilizationInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlProcessesUtilizationInfo_v1_t`.
 
 
     .. seealso:: `nvmlProcessesUtilizationInfo_v1_t`
@@ -24600,7 +24600,7 @@ cdef class ProcessesUtilizationInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24649,7 +24649,7 @@ cdef class ProcessesUtilizationInfo_v1:
 
     @property
     def version(self):
-        """int: The version number of this struct."""
+        r"""int: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -24660,7 +24660,7 @@ cdef class ProcessesUtilizationInfo_v1:
 
     @property
     def last_seen_time_stamp(self):
-        """int: Return only samples with timestamp greater than lastSeenTimeStamp."""
+        r"""int: Return only samples with timestamp greater than lastSeenTimeStamp."""
         return self._ptr[0].lastSeenTimeStamp
 
     @last_seen_time_stamp.setter
@@ -24671,7 +24671,7 @@ cdef class ProcessesUtilizationInfo_v1:
 
     @property
     def proc_util_array(self):
-        """int: The array (allocated by caller) of the utilization of GPU SM, framebuffer, video encoder, video decoder, JPEG, and OFA."""
+        r"""int: The array (allocated by caller) of the utilization of GPU SM, framebuffer, video encoder, video decoder, JPEG, and OFA."""
         if self._ptr[0].procUtilArray == NULL or self._ptr[0].processSamplesCount == 0:
             return ProcessUtilizationInfo_v1(0)
         return ProcessUtilizationInfo_v1.from_ptr(
@@ -24692,12 +24692,12 @@ cdef class ProcessesUtilizationInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ProcessesUtilizationInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an ProcessesUtilizationInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlProcessesUtilizationInfo_v1_t), ProcessesUtilizationInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an ProcessesUtilizationInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an ProcessesUtilizationInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `processes_utilization_info_v1_dtype` holding the data.
@@ -24706,7 +24706,7 @@ cdef class ProcessesUtilizationInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ProcessesUtilizationInfo_v1 instance wrapping the given pointer.
+        r"""Create an ProcessesUtilizationInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24753,7 +24753,7 @@ cdef _get_gpu_dynamic_pstates_info_dtype_offsets():
 gpu_dynamic_pstates_info_dtype = _get_gpu_dynamic_pstates_info_dtype_offsets()
 
 cdef class GpuDynamicPstatesInfo:
-    """Empty-initialize an instance of `nvmlGpuDynamicPstatesInfo_t`.
+    r"""Empty-initialize an instance of `nvmlGpuDynamicPstatesInfo_t`.
 
 
     .. seealso:: `nvmlGpuDynamicPstatesInfo_t`
@@ -24774,7 +24774,7 @@ cdef class GpuDynamicPstatesInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24818,7 +24818,7 @@ cdef class GpuDynamicPstatesInfo:
 
     @property
     def utilization(self):
-        """_py_anon_pod1: """
+        r"""_py_anon_pod1: """
         return _py_anon_pod1.from_ptr(
             <intptr_t>&(self._ptr[0].utilization),
             8,
@@ -24837,7 +24837,7 @@ cdef class GpuDynamicPstatesInfo:
 
     @property
     def flags_(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].flags
 
     @flags_.setter
@@ -24848,12 +24848,12 @@ cdef class GpuDynamicPstatesInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuDynamicPstatesInfo instance with the memory from the given buffer."""
+        r"""Create an GpuDynamicPstatesInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuDynamicPstatesInfo_t), GpuDynamicPstatesInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuDynamicPstatesInfo instance wrapping the given NumPy array.
+        r"""Create an GpuDynamicPstatesInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_dynamic_pstates_info_dtype` holding the data.
@@ -24862,7 +24862,7 @@ cdef class GpuDynamicPstatesInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuDynamicPstatesInfo instance wrapping the given pointer.
+        r"""Create an GpuDynamicPstatesInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -24905,7 +24905,7 @@ cdef _get_vgpu_processes_utilization_info_v1_dtype_offsets():
 vgpu_processes_utilization_info_v1_dtype = _get_vgpu_processes_utilization_info_v1_dtype_offsets()
 
 cdef class VgpuProcessesUtilizationInfo_v1:
-    """Empty-initialize an instance of `nvmlVgpuProcessesUtilizationInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuProcessesUtilizationInfo_v1_t`.
 
 
     .. seealso:: `nvmlVgpuProcessesUtilizationInfo_v1_t`
@@ -24928,7 +24928,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -24977,7 +24977,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
 
     @property
     def version(self):
-        """int: The version number of this struct."""
+        r"""int: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -24988,7 +24988,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
 
     @property
     def last_seen_time_stamp(self):
-        """int: Return only samples with timestamp greater than lastSeenTimeStamp."""
+        r"""int: Return only samples with timestamp greater than lastSeenTimeStamp."""
         return self._ptr[0].lastSeenTimeStamp
 
     @last_seen_time_stamp.setter
@@ -24999,7 +24999,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
 
     @property
     def vgpu_proc_util_array(self):
-        """int: The array (allocated by caller) in which utilization of processes running on vGPU instances are returned."""
+        r"""int: The array (allocated by caller) in which utilization of processes running on vGPU instances are returned."""
         if self._ptr[0].vgpuProcUtilArray == NULL or self._ptr[0].vgpuProcessCount == 0:
             return VgpuProcessUtilizationInfo_v1(0)
         return VgpuProcessUtilizationInfo_v1.from_ptr(
@@ -25020,12 +25020,12 @@ cdef class VgpuProcessesUtilizationInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuProcessesUtilizationInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuProcessesUtilizationInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuProcessesUtilizationInfo_v1_t), VgpuProcessesUtilizationInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuProcessesUtilizationInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuProcessesUtilizationInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_processes_utilization_info_v1_dtype` holding the data.
@@ -25034,7 +25034,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuProcessesUtilizationInfo_v1 instance wrapping the given pointer.
+        r"""Create an VgpuProcessesUtilizationInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25081,7 +25081,7 @@ cdef _get_vgpu_scheduler_params_dtype_offsets():
 vgpu_scheduler_params_dtype = _get_vgpu_scheduler_params_dtype_offsets()
 
 cdef class VgpuSchedulerParams:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerParams_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerParams_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerParams_t`
@@ -25112,7 +25112,7 @@ cdef class VgpuSchedulerParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -25154,7 +25154,7 @@ cdef class VgpuSchedulerParams:
 
     @property
     def vgpu_sched_data_with_arr(self):
-        """_py_anon_pod2: """
+        r"""_py_anon_pod2: """
         return _py_anon_pod2.from_ptr(
             <intptr_t>&(self._ptr[0].vgpuSchedDataWithARR),
             readonly=self._readonly,
@@ -25170,7 +25170,7 @@ cdef class VgpuSchedulerParams:
 
     @property
     def vgpu_sched_data(self):
-        """_py_anon_pod3: """
+        r"""_py_anon_pod3: """
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].vgpuSchedData),
             readonly=self._readonly,
@@ -25186,12 +25186,12 @@ cdef class VgpuSchedulerParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerParams instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerParams_t), VgpuSchedulerParams)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerParams instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_params_dtype` holding the data.
@@ -25200,7 +25200,7 @@ cdef class VgpuSchedulerParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerParams instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25245,7 +25245,7 @@ cdef _get_vgpu_scheduler_set_params_dtype_offsets():
 vgpu_scheduler_set_params_dtype = _get_vgpu_scheduler_set_params_dtype_offsets()
 
 cdef class VgpuSchedulerSetParams:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerSetParams_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerSetParams_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerSetParams_t`
@@ -25276,7 +25276,7 @@ cdef class VgpuSchedulerSetParams:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -25318,7 +25318,7 @@ cdef class VgpuSchedulerSetParams:
 
     @property
     def vgpu_sched_data_with_arr(self):
-        """_py_anon_pod4: """
+        r"""_py_anon_pod4: """
         return _py_anon_pod4.from_ptr(
             <intptr_t>&(self._ptr[0].vgpuSchedDataWithARR),
             readonly=self._readonly,
@@ -25334,7 +25334,7 @@ cdef class VgpuSchedulerSetParams:
 
     @property
     def vgpu_sched_data(self):
-        """_py_anon_pod5: """
+        r"""_py_anon_pod5: """
         return _py_anon_pod5.from_ptr(
             <intptr_t>&(self._ptr[0].vgpuSchedData),
             readonly=self._readonly,
@@ -25350,12 +25350,12 @@ cdef class VgpuSchedulerSetParams:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerSetParams instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerSetParams instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerSetParams_t), VgpuSchedulerSetParams)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerSetParams instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerSetParams instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_set_params_dtype` holding the data.
@@ -25364,7 +25364,7 @@ cdef class VgpuSchedulerSetParams:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerSetParams instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerSetParams instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25410,7 +25410,7 @@ cdef _get_vgpu_license_info_dtype_offsets():
 vgpu_license_info_dtype = _get_vgpu_license_info_dtype_offsets()
 
 cdef class VgpuLicenseInfo:
-    """Empty-initialize an instance of `nvmlVgpuLicenseInfo_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuLicenseInfo_t`.
 
 
     .. seealso:: `nvmlVgpuLicenseInfo_t`
@@ -25431,7 +25431,7 @@ cdef class VgpuLicenseInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -25475,7 +25475,7 @@ cdef class VgpuLicenseInfo:
 
     @property
     def license_expiry(self):
-        """VgpuLicenseExpiry: """
+        r"""VgpuLicenseExpiry: """
         return VgpuLicenseExpiry.from_ptr(
             <intptr_t>&(self._ptr[0].licenseExpiry),
             readonly=self._readonly,
@@ -25491,7 +25491,7 @@ cdef class VgpuLicenseInfo:
 
     @property
     def is_licensed(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].isLicensed
 
     @is_licensed.setter
@@ -25502,7 +25502,7 @@ cdef class VgpuLicenseInfo:
 
     @property
     def current_state(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].currentState
 
     @current_state.setter
@@ -25513,12 +25513,12 @@ cdef class VgpuLicenseInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuLicenseInfo instance with the memory from the given buffer."""
+        r"""Create an VgpuLicenseInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuLicenseInfo_t), VgpuLicenseInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuLicenseInfo instance wrapping the given NumPy array.
+        r"""Create an VgpuLicenseInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_license_info_dtype` holding the data.
@@ -25527,7 +25527,7 @@ cdef class VgpuLicenseInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuLicenseInfo instance wrapping the given pointer.
+        r"""Create an VgpuLicenseInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25573,7 +25573,7 @@ grid_licensable_feature_dtype = _get_grid_licensable_feature_dtype_offsets()
 cdef object grid_licensable_feature_dtype_record = _numpy.dtype((_numpy.record, grid_licensable_feature_dtype))
 
 cdef class GridLicensableFeature:
-    """Empty-initialize an array of `nvmlGridLicensableFeature_t`.
+    r"""Empty-initialize an array of `nvmlGridLicensableFeature_t`.
     The resulting object is of length `size` and of dtype `grid_licensable_feature_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -25599,7 +25599,7 @@ cdef class GridLicensableFeature:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -25629,7 +25629,7 @@ cdef class GridLicensableFeature:
 
     @property
     def feature_code(self):
-        """Union[~_numpy.int32, int]: """
+        r"""Union[~_numpy.int32, int]: """
         if self._data.size == 1:
             return int(self._data["feature_code"][0])
         return self._data["feature_code"]
@@ -25642,7 +25642,7 @@ cdef class GridLicensableFeature:
 
     @property
     def feature_state(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["feature_state"][0])
         return self._data["feature_state"]
@@ -25655,7 +25655,7 @@ cdef class GridLicensableFeature:
 
     @property
     def license_info(self):
-        """~_numpy.int8: (array of length 128)."""
+        r"""~_numpy.int8: (array of length 128)."""
         return self._data["license_info"]
 
     @license_info.setter
@@ -25666,7 +25666,7 @@ cdef class GridLicensableFeature:
 
     @property
     def product_name(self):
-        """~_numpy.int8: (array of length 128)."""
+        r"""~_numpy.int8: (array of length 128)."""
         return self._data["product_name"]
 
     @product_name.setter
@@ -25677,7 +25677,7 @@ cdef class GridLicensableFeature:
 
     @property
     def feature_enabled(self):
-        """Union[~_numpy.uint32, int]: """
+        r"""Union[~_numpy.uint32, int]: """
         if self._data.size == 1:
             return int(self._data["feature_enabled"][0])
         return self._data["feature_enabled"]
@@ -25690,7 +25690,7 @@ cdef class GridLicensableFeature:
 
     @property
     def license_expiry(self):
-        """grid_license_expiry_dtype: """
+        r"""grid_license_expiry_dtype: """
         return self._data["license_expiry"].view(_numpy.recarray)
 
     @license_expiry.setter
@@ -25729,12 +25729,12 @@ cdef class GridLicensableFeature:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GridLicensableFeature instance with the memory from the given buffer."""
+        r"""Create an GridLicensableFeature instance with the memory from the given buffer."""
         return GridLicensableFeature.from_data(_numpy.frombuffer(buffer, dtype=grid_licensable_feature_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an GridLicensableFeature instance wrapping the given NumPy array.
+        r"""Create an GridLicensableFeature instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `grid_licensable_feature_dtype` holding the data.
@@ -25751,7 +25751,7 @@ cdef class GridLicensableFeature:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an GridLicensableFeature instance wrapping the given pointer.
+        r"""Create an GridLicensableFeature instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25790,7 +25790,7 @@ cdef _get_unit_fan_speeds_dtype_offsets():
 unit_fan_speeds_dtype = _get_unit_fan_speeds_dtype_offsets()
 
 cdef class UnitFanSpeeds:
-    """Empty-initialize an instance of `nvmlUnitFanSpeeds_t`.
+    r"""Empty-initialize an instance of `nvmlUnitFanSpeeds_t`.
 
 
     .. seealso:: `nvmlUnitFanSpeeds_t`
@@ -25811,7 +25811,7 @@ cdef class UnitFanSpeeds:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -25855,7 +25855,7 @@ cdef class UnitFanSpeeds:
 
     @property
     def fans(self):
-        """UnitFanInfo: """
+        r"""UnitFanInfo: """
         return UnitFanInfo.from_ptr(
             <intptr_t>&(self._ptr[0].fans),
             24,
@@ -25874,7 +25874,7 @@ cdef class UnitFanSpeeds:
 
     @property
     def count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].count
 
     @count.setter
@@ -25885,12 +25885,12 @@ cdef class UnitFanSpeeds:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an UnitFanSpeeds instance with the memory from the given buffer."""
+        r"""Create an UnitFanSpeeds instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlUnitFanSpeeds_t), UnitFanSpeeds)
 
     @staticmethod
     def from_data(data):
-        """Create an UnitFanSpeeds instance wrapping the given NumPy array.
+        r"""Create an UnitFanSpeeds instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `unit_fan_speeds_dtype` holding the data.
@@ -25899,7 +25899,7 @@ cdef class UnitFanSpeeds:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an UnitFanSpeeds instance wrapping the given pointer.
+        r"""Create an UnitFanSpeeds instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -25946,7 +25946,7 @@ cdef _get_vgpu_pgpu_metadata_dtype_offsets():
 vgpu_pgpu_metadata_dtype = _get_vgpu_pgpu_metadata_dtype_offsets()
 
 cdef class VgpuPgpuMetadata:
-    """Empty-initialize an instance of `nvmlVgpuPgpuMetadata_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuPgpuMetadata_t`.
 
 
     .. seealso:: `nvmlVgpuPgpuMetadata_t`
@@ -25967,7 +25967,7 @@ cdef class VgpuPgpuMetadata:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26011,7 +26011,7 @@ cdef class VgpuPgpuMetadata:
 
     @property
     def host_supported_vgpu_range(self):
-        """VgpuVersion: """
+        r"""VgpuVersion: """
         return VgpuVersion.from_ptr(
             <intptr_t>&(self._ptr[0].hostSupportedVgpuRange),
             readonly=self._readonly,
@@ -26027,7 +26027,7 @@ cdef class VgpuPgpuMetadata:
 
     @property
     def version(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].version
 
     @version.setter
@@ -26038,7 +26038,7 @@ cdef class VgpuPgpuMetadata:
 
     @property
     def revision(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].revision
 
     @revision.setter
@@ -26049,7 +26049,7 @@ cdef class VgpuPgpuMetadata:
 
     @property
     def host_driver_version(self):
-        """~_numpy.int8: (array of length 80)."""
+        r"""~_numpy.int8: (array of length 80)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].hostDriverVersion)
 
     @host_driver_version.setter
@@ -26064,7 +26064,7 @@ cdef class VgpuPgpuMetadata:
 
     @property
     def pgpu_virtualization_caps(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].pgpuVirtualizationCaps
 
     @pgpu_virtualization_caps.setter
@@ -26075,7 +26075,7 @@ cdef class VgpuPgpuMetadata:
 
     @property
     def opaque_data_size(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].opaqueDataSize
 
     @opaque_data_size.setter
@@ -26086,7 +26086,7 @@ cdef class VgpuPgpuMetadata:
 
     @property
     def opaque_data(self):
-        """~_numpy.int8: (array of length 4)."""
+        r"""~_numpy.int8: (array of length 4)."""
         return _cyb_cpython.PyUnicode_FromString(self._ptr[0].opaqueData)
 
     @opaque_data.setter
@@ -26101,12 +26101,12 @@ cdef class VgpuPgpuMetadata:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuPgpuMetadata instance with the memory from the given buffer."""
+        r"""Create an VgpuPgpuMetadata instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuPgpuMetadata_t), VgpuPgpuMetadata)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuPgpuMetadata instance wrapping the given NumPy array.
+        r"""Create an VgpuPgpuMetadata instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_pgpu_metadata_dtype` holding the data.
@@ -26115,7 +26115,7 @@ cdef class VgpuPgpuMetadata:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuPgpuMetadata instance wrapping the given pointer.
+        r"""Create an VgpuPgpuMetadata instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26158,7 +26158,7 @@ cdef _get_gpu_instance_info_dtype_offsets():
 gpu_instance_info_dtype = _get_gpu_instance_info_dtype_offsets()
 
 cdef class GpuInstanceInfo:
-    """Empty-initialize an instance of `nvmlGpuInstanceInfo_t`.
+    r"""Empty-initialize an instance of `nvmlGpuInstanceInfo_t`.
 
 
     .. seealso:: `nvmlGpuInstanceInfo_t`
@@ -26179,7 +26179,7 @@ cdef class GpuInstanceInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26223,7 +26223,7 @@ cdef class GpuInstanceInfo:
 
     @property
     def placement(self):
-        """GpuInstancePlacement: """
+        r"""GpuInstancePlacement: """
         return GpuInstancePlacement.from_ptr(
             <intptr_t>&(self._ptr[0].placement),
             1,
@@ -26240,7 +26240,7 @@ cdef class GpuInstanceInfo:
 
     @property
     def device_(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].device)
 
     @device_.setter
@@ -26251,7 +26251,7 @@ cdef class GpuInstanceInfo:
 
     @property
     def id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].id
 
     @id.setter
@@ -26262,7 +26262,7 @@ cdef class GpuInstanceInfo:
 
     @property
     def profile_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].profileId
 
     @profile_id.setter
@@ -26273,12 +26273,12 @@ cdef class GpuInstanceInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuInstanceInfo instance with the memory from the given buffer."""
+        r"""Create an GpuInstanceInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuInstanceInfo_t), GpuInstanceInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuInstanceInfo instance wrapping the given NumPy array.
+        r"""Create an GpuInstanceInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_instance_info_dtype` holding the data.
@@ -26287,7 +26287,7 @@ cdef class GpuInstanceInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuInstanceInfo instance wrapping the given pointer.
+        r"""Create an GpuInstanceInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26331,7 +26331,7 @@ cdef _get_compute_instance_info_dtype_offsets():
 compute_instance_info_dtype = _get_compute_instance_info_dtype_offsets()
 
 cdef class ComputeInstanceInfo:
-    """Empty-initialize an instance of `nvmlComputeInstanceInfo_t`.
+    r"""Empty-initialize an instance of `nvmlComputeInstanceInfo_t`.
 
 
     .. seealso:: `nvmlComputeInstanceInfo_t`
@@ -26352,7 +26352,7 @@ cdef class ComputeInstanceInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26396,7 +26396,7 @@ cdef class ComputeInstanceInfo:
 
     @property
     def placement(self):
-        """ComputeInstancePlacement: """
+        r"""ComputeInstancePlacement: """
         return ComputeInstancePlacement.from_ptr(
             <intptr_t>&(self._ptr[0].placement),
             1,
@@ -26413,7 +26413,7 @@ cdef class ComputeInstanceInfo:
 
     @property
     def device_(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].device)
 
     @device_.setter
@@ -26424,7 +26424,7 @@ cdef class ComputeInstanceInfo:
 
     @property
     def gpu_instance(self):
-        """int: """
+        r"""int: """
         return <intptr_t>(self._ptr[0].gpuInstance)
 
     @gpu_instance.setter
@@ -26435,7 +26435,7 @@ cdef class ComputeInstanceInfo:
 
     @property
     def id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].id
 
     @id.setter
@@ -26446,7 +26446,7 @@ cdef class ComputeInstanceInfo:
 
     @property
     def profile_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].profileId
 
     @profile_id.setter
@@ -26457,12 +26457,12 @@ cdef class ComputeInstanceInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ComputeInstanceInfo instance with the memory from the given buffer."""
+        r"""Create an ComputeInstanceInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlComputeInstanceInfo_t), ComputeInstanceInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an ComputeInstanceInfo instance wrapping the given NumPy array.
+        r"""Create an ComputeInstanceInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `compute_instance_info_dtype` holding the data.
@@ -26471,7 +26471,7 @@ cdef class ComputeInstanceInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an ComputeInstanceInfo instance wrapping the given pointer.
+        r"""Create an ComputeInstanceInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26513,7 +26513,7 @@ cdef _get_ecc_sram_unique_uncorrected_error_counts_v1_dtype_offsets():
 ecc_sram_unique_uncorrected_error_counts_v1_dtype = _get_ecc_sram_unique_uncorrected_error_counts_v1_dtype_offsets()
 
 cdef class EccSramUniqueUncorrectedErrorCounts_v1:
-    """Empty-initialize an instance of `nvmlEccSramUniqueUncorrectedErrorCounts_v1_t`.
+    r"""Empty-initialize an instance of `nvmlEccSramUniqueUncorrectedErrorCounts_v1_t`.
 
 
     .. seealso:: `nvmlEccSramUniqueUncorrectedErrorCounts_v1_t`
@@ -26536,7 +26536,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26585,7 +26585,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
 
     @property
     def version(self):
-        """int: the API version number"""
+        r"""int: the API version number"""
         return self._ptr[0].version
 
     @version.setter
@@ -26596,7 +26596,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
 
     @property
     def entries(self):
-        """int: pointer to caller-supplied buffer to return the SRAM unique uncorrected ECC error count entries"""
+        r"""int: pointer to caller-supplied buffer to return the SRAM unique uncorrected ECC error count entries"""
         if self._ptr[0].entries == NULL or self._ptr[0].entryCount == 0:
             return EccSramUniqueUncorrectedErrorEntry_v1(0)
         return EccSramUniqueUncorrectedErrorEntry_v1.from_ptr(
@@ -26617,12 +26617,12 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EccSramUniqueUncorrectedErrorCounts_v1 instance with the memory from the given buffer."""
+        r"""Create an EccSramUniqueUncorrectedErrorCounts_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEccSramUniqueUncorrectedErrorCounts_v1_t), EccSramUniqueUncorrectedErrorCounts_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an EccSramUniqueUncorrectedErrorCounts_v1 instance wrapping the given NumPy array.
+        r"""Create an EccSramUniqueUncorrectedErrorCounts_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ecc_sram_unique_uncorrected_error_counts_v1_dtype` holding the data.
@@ -26631,7 +26631,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EccSramUniqueUncorrectedErrorCounts_v1 instance wrapping the given pointer.
+        r"""Create an EccSramUniqueUncorrectedErrorCounts_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26678,7 +26678,7 @@ cdef _get_nvlink_firmware_info_dtype_offsets():
 nvlink_firmware_info_dtype = _get_nvlink_firmware_info_dtype_offsets()
 
 cdef class NvlinkFirmwareInfo:
-    """Empty-initialize an instance of `nvmlNvlinkFirmwareInfo_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkFirmwareInfo_t`.
 
 
     .. seealso:: `nvmlNvlinkFirmwareInfo_t`
@@ -26709,7 +26709,7 @@ cdef class NvlinkFirmwareInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26751,7 +26751,7 @@ cdef class NvlinkFirmwareInfo:
 
     @property
     def firmware_version(self):
-        """NvlinkFirmwareVersion: OUT - NVLINK firmware version."""
+        r"""NvlinkFirmwareVersion: OUT - NVLINK firmware version."""
         return NvlinkFirmwareVersion.from_ptr(
             <intptr_t>&(self._ptr[0].firmwareVersion),
             self._ptr[0].numValidEntries,
@@ -26773,12 +26773,12 @@ cdef class NvlinkFirmwareInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkFirmwareInfo instance with the memory from the given buffer."""
+        r"""Create an NvlinkFirmwareInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkFirmwareInfo_t), NvlinkFirmwareInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkFirmwareInfo instance wrapping the given NumPy array.
+        r"""Create an NvlinkFirmwareInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_firmware_info_dtype` holding the data.
@@ -26787,7 +26787,7 @@ cdef class NvlinkFirmwareInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkFirmwareInfo instance wrapping the given pointer.
+        r"""Create an NvlinkFirmwareInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -26836,7 +26836,7 @@ cdef _get_vgpu_scheduler_log_info_v2_dtype_offsets():
 vgpu_scheduler_log_info_v2_dtype = _get_vgpu_scheduler_log_info_v2_dtype_offsets()
 
 cdef class VgpuSchedulerLogInfo_v2:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerLogInfo_v2_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerLogInfo_v2_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerLogInfo_v2_t`
@@ -26857,7 +26857,7 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -26901,7 +26901,7 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @property
     def log_entries(self):
-        """VgpuSchedulerLogEntry_v2: OUT: Structure to store the state and logs of a software runlist."""
+        r"""VgpuSchedulerLogEntry_v2: OUT: Structure to store the state and logs of a software runlist."""
         return VgpuSchedulerLogEntry_v2.from_ptr(
             <intptr_t>&(self._ptr[0].logEntries),
             200,
@@ -26920,7 +26920,7 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @property
     def engine_id(self):
-        """int: IN: Engine whose software runlist log entries are fetched. One of One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
+        r"""int: IN: Engine whose software runlist log entries are fetched. One of One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
         return self._ptr[0].engineId
 
     @engine_id.setter
@@ -26931,7 +26931,7 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @property
     def scheduler_policy(self):
-        """int: OUT: Scheduler policy."""
+        r"""int: OUT: Scheduler policy."""
         return self._ptr[0].schedulerPolicy
 
     @scheduler_policy.setter
@@ -26942,7 +26942,7 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @property
     def avg_factor(self):
-        """int: OUT: Average factor in compensating the timeslice for Adaptive Round Robin mode. 0 when there is no active scheduling."""
+        r"""int: OUT: Average factor in compensating the timeslice for Adaptive Round Robin mode. 0 when there is no active scheduling."""
         return self._ptr[0].avgFactor
 
     @avg_factor.setter
@@ -26953,7 +26953,7 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @property
     def timeslice(self):
-        """int: OUT: The timeslice in ns for each software run list as configured, or the default value otherwise. 0 when there is no active scheduling."""
+        r"""int: OUT: The timeslice in ns for each software run list as configured, or the default value otherwise. 0 when there is no active scheduling."""
         return self._ptr[0].timeslice
 
     @timeslice.setter
@@ -26964,7 +26964,7 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @property
     def entries_count(self):
-        """int: OUT: Count of log entries fetched."""
+        r"""int: OUT: Count of log entries fetched."""
         return self._ptr[0].entriesCount
 
     @entries_count.setter
@@ -26975,12 +26975,12 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerLogInfo_v2 instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerLogInfo_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerLogInfo_v2_t), VgpuSchedulerLogInfo_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerLogInfo_v2 instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerLogInfo_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_log_info_v2_dtype` holding the data.
@@ -26989,7 +26989,7 @@ cdef class VgpuSchedulerLogInfo_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerLogInfo_v2 instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerLogInfo_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -27031,7 +27031,7 @@ cdef _get_get_cper_v1_dtype_offsets():
 get_cper_v1_dtype = _get_get_cper_v1_dtype_offsets()
 
 cdef class GetCPER_v1:
-    """Empty-initialize an instance of `nvmlGetCPER_v1_t`.
+    r"""Empty-initialize an instance of `nvmlGetCPER_v1_t`.
 
 
     .. seealso:: `nvmlGetCPER_v1_t`
@@ -27052,7 +27052,7 @@ cdef class GetCPER_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -27096,7 +27096,7 @@ cdef class GetCPER_v1:
 
     @property
     def cursor(self):
-        """CPERCursor_v1: [IN/OUT] Query parameters and cursor. See `nvmlCPERCursor_v1_t`"""
+        r"""CPERCursor_v1: [IN/OUT] Query parameters and cursor. See `nvmlCPERCursor_v1_t`"""
         return CPERCursor_v1.from_ptr(
             <intptr_t>&(self._ptr[0].cursor),
             readonly=self._readonly,
@@ -27112,7 +27112,7 @@ cdef class GetCPER_v1:
 
     @property
     def buffer(self):
-        """str: [OUT] Buffer to be filled (allocated by client). May be NULL for size query."""
+        r"""str: [OUT] Buffer to be filled (allocated by client). May be NULL for size query."""
         return <intptr_t>(self._ptr[0].buffer)
 
     @buffer.setter
@@ -27123,7 +27123,7 @@ cdef class GetCPER_v1:
 
     @property
     def buffer_size(self):
-        """int: [IN/OUT] Size of `buffer`. Set to 0 with `buffer` NULL to query required size. On return, set to required or used size; 0 means no (more) records."""
+        r"""int: [IN/OUT] Size of `buffer`. Set to 0 with `buffer` NULL to query required size. On return, set to required or used size; 0 means no (more) records."""
         return self._ptr[0].bufferSize
 
     @buffer_size.setter
@@ -27134,12 +27134,12 @@ cdef class GetCPER_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GetCPER_v1 instance with the memory from the given buffer."""
+        r"""Create an GetCPER_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGetCPER_v1_t), GetCPER_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an GetCPER_v1 instance wrapping the given NumPy array.
+        r"""Create an GetCPER_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `get_cper_v1_dtype` holding the data.
@@ -27148,7 +27148,7 @@ cdef class GetCPER_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GetCPER_v1 instance wrapping the given pointer.
+        r"""Create an GetCPER_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -27189,7 +27189,7 @@ core_rail_metrics_dtype = _get_core_rail_metrics_dtype_offsets()
 cdef object core_rail_metrics_dtype_record = _numpy.dtype((_numpy.record, core_rail_metrics_dtype))
 
 cdef class CoreRailMetrics:
-    """Empty-initialize an array of `nvmlCoreRailMetrics_t`.
+    r"""Empty-initialize an array of `nvmlCoreRailMetrics_t`.
     The resulting object is of length `size` and of dtype `core_rail_metrics_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -27215,7 +27215,7 @@ cdef class CoreRailMetrics:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -27245,7 +27245,7 @@ cdef class CoreRailMetrics:
 
     @property
     def rails(self):
-        """rail_metrics_dtype: (array of length 2).Array of core rail metrics."""
+        r"""rail_metrics_dtype: (array of length 2).Array of core rail metrics."""
         return self._data["rails"].view(_numpy.recarray)
 
     @rails.setter
@@ -27284,12 +27284,12 @@ cdef class CoreRailMetrics:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an CoreRailMetrics instance with the memory from the given buffer."""
+        r"""Create an CoreRailMetrics instance with the memory from the given buffer."""
         return CoreRailMetrics.from_data(_numpy.frombuffer(buffer, dtype=core_rail_metrics_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an CoreRailMetrics instance wrapping the given NumPy array.
+        r"""Create an CoreRailMetrics instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `core_rail_metrics_dtype` holding the data.
@@ -27306,7 +27306,7 @@ cdef class CoreRailMetrics:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an CoreRailMetrics instance wrapping the given pointer.
+        r"""Create an CoreRailMetrics instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -27350,7 +27350,7 @@ pwr_model_metrics_pfpp1x_dtype = _get_pwr_model_metrics_pfpp1x_dtype_offsets()
 cdef object pwr_model_metrics_pfpp1x_dtype_record = _numpy.dtype((_numpy.record, pwr_model_metrics_pfpp1x_dtype))
 
 cdef class PwrModelMetricsPfpp1x:
-    """Empty-initialize an array of `nvmlPwrModelMetricsPfpp1x_t`.
+    r"""Empty-initialize an array of `nvmlPwrModelMetricsPfpp1x_t`.
     The resulting object is of length `size` and of dtype `pwr_model_metrics_pfpp1x_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -27377,7 +27377,7 @@ cdef class PwrModelMetricsPfpp1x:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -27407,7 +27407,7 @@ cdef class PwrModelMetricsPfpp1x:
 
     @property
     def estimated_metrics(self):
-        """PwrModelMetricsSamplePfpp1x: Array of estimated metrics for different operating points."""
+        r"""PwrModelMetricsSamplePfpp1x: Array of estimated metrics for different operating points."""
         if self._estimated_metrics is None:
             estimated_metrics_list = list()
             estimated_metrics_base = _cyb_array_ptr(self._data)
@@ -27427,7 +27427,7 @@ cdef class PwrModelMetricsPfpp1x:
 
     @property
     def b_valid(self):
-        """Union[~_numpy.uint8, int]: Validity flag: non-zero if metrics are valid."""
+        r"""Union[~_numpy.uint8, int]: Validity flag: non-zero if metrics are valid."""
         if self._data.size == 1:
             return int(self._data["b_valid"][0])
         return self._data["b_valid"]
@@ -27440,7 +27440,7 @@ cdef class PwrModelMetricsPfpp1x:
 
     @property
     def max_perf_per_watt_point(self):
-        """pwr_model_operating_point_pfpp1x_dtype: Operating point with maximum performance per watt."""
+        r"""pwr_model_operating_point_pfpp1x_dtype: Operating point with maximum performance per watt."""
         return self._data["max_perf_per_watt_point"].view(_numpy.recarray)
 
     @max_perf_per_watt_point.setter
@@ -27451,7 +27451,7 @@ cdef class PwrModelMetricsPfpp1x:
 
     @property
     def fmax_at_vmax_point(self):
-        """pwr_model_operating_point_pfpp1x_dtype: Operating point at maximum frequency and voltage."""
+        r"""pwr_model_operating_point_pfpp1x_dtype: Operating point at maximum frequency and voltage."""
         return self._data["fmax_at_vmax_point"].view(_numpy.recarray)
 
     @fmax_at_vmax_point.setter
@@ -27462,7 +27462,7 @@ cdef class PwrModelMetricsPfpp1x:
 
     @property
     def tgp_headroomm_w(self):
-        """Union[~_numpy.uint32, int]: TGP headroom in milliwatts."""
+        r"""Union[~_numpy.uint32, int]: TGP headroom in milliwatts."""
         if self._data.size == 1:
             return int(self._data["tgp_headroomm_w"][0])
         return self._data["tgp_headroomm_w"]
@@ -27503,12 +27503,12 @@ cdef class PwrModelMetricsPfpp1x:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PwrModelMetricsPfpp1x instance with the memory from the given buffer."""
+        r"""Create an PwrModelMetricsPfpp1x instance with the memory from the given buffer."""
         return PwrModelMetricsPfpp1x.from_data(_numpy.frombuffer(buffer, dtype=pwr_model_metrics_pfpp1x_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PwrModelMetricsPfpp1x instance wrapping the given NumPy array.
+        r"""Create an PwrModelMetricsPfpp1x instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `pwr_model_metrics_pfpp1x_dtype` holding the data.
@@ -27525,7 +27525,7 @@ cdef class PwrModelMetricsPfpp1x:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PwrModelMetricsPfpp1x instance wrapping the given pointer.
+        r"""Create an PwrModelMetricsPfpp1x instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -27569,7 +27569,7 @@ cdef _get_gpu_fabric_info_v4_dtype_offsets():
 gpu_fabric_info_v4_dtype = _get_gpu_fabric_info_v4_dtype_offsets()
 
 cdef class GpuFabricInfo_v4:
-    """Empty-initialize an instance of `nvmlGpuFabricInfo_v4_t`.
+    r"""Empty-initialize an instance of `nvmlGpuFabricInfo_v4_t`.
 
 
     .. seealso:: `nvmlGpuFabricInfo_v4_t`
@@ -27590,7 +27590,7 @@ cdef class GpuFabricInfo_v4:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -27634,7 +27634,7 @@ cdef class GpuFabricInfo_v4:
 
     @property
     def cliques(self):
-        """GpuFabricClique_v1: Clique entries, sorted by ascending type then ascending id."""
+        r"""GpuFabricClique_v1: Clique entries, sorted by ascending type then ascending id."""
         return GpuFabricClique_v1.from_ptr(
             <intptr_t>&(self._ptr[0].cliques),
             readonly=self._readonly,
@@ -27652,7 +27652,7 @@ cdef class GpuFabricInfo_v4:
 
     @property
     def cluster_uuid(self):
-        """~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
+        r"""~_numpy.uint8: (array of length 16).Uuid of the cluster to which this GPU belongs."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].clusterUuid)),
             sizeof(unsigned char) * 16,
@@ -27673,7 +27673,7 @@ cdef class GpuFabricInfo_v4:
 
     @property
     def status(self):
-        """int: Probe Error status, if any. Must be checked only if state returns "complete"."""
+        r"""int: Probe Error status, if any. Must be checked only if state returns "complete"."""
         return <int>(self._ptr[0].status)
 
     @status.setter
@@ -27684,7 +27684,7 @@ cdef class GpuFabricInfo_v4:
 
     @property
     def num_cliques(self):
-        """int: Number of valid entries in cliques[]."""
+        r"""int: Number of valid entries in cliques[]."""
         return self._ptr[0].numCliques
 
     @num_cliques.setter
@@ -27695,7 +27695,7 @@ cdef class GpuFabricInfo_v4:
 
     @property
     def state(self):
-        """int: Current Probe State. See NVML_GPU_FABRIC_STATE_*."""
+        r"""int: Current Probe State. See NVML_GPU_FABRIC_STATE_*."""
         return <unsigned char>(self._ptr[0].state)
 
     @state.setter
@@ -27706,7 +27706,7 @@ cdef class GpuFabricInfo_v4:
 
     @property
     def health_mask(self):
-        """int: GPU Fabric health Status Mask. See NVML_GPU_FABRIC_HEALTH_MASK_*."""
+        r"""int: GPU Fabric health Status Mask. See NVML_GPU_FABRIC_HEALTH_MASK_*."""
         return self._ptr[0].healthMask
 
     @health_mask.setter
@@ -27717,7 +27717,7 @@ cdef class GpuFabricInfo_v4:
 
     @property
     def health_summary(self):
-        """int: GPU Fabric health summary. See NVML_GPU_FABRIC_HEALTH_SUMMARY_*."""
+        r"""int: GPU Fabric health summary. See NVML_GPU_FABRIC_HEALTH_SUMMARY_*."""
         return self._ptr[0].healthSummary
 
     @health_summary.setter
@@ -27728,12 +27728,12 @@ cdef class GpuFabricInfo_v4:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GpuFabricInfo_v4 instance with the memory from the given buffer."""
+        r"""Create an GpuFabricInfo_v4 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGpuFabricInfo_v4_t), GpuFabricInfo_v4)
 
     @staticmethod
     def from_data(data):
-        """Create an GpuFabricInfo_v4 instance wrapping the given NumPy array.
+        r"""Create an GpuFabricInfo_v4 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `gpu_fabric_info_v4_dtype` holding the data.
@@ -27742,7 +27742,7 @@ cdef class GpuFabricInfo_v4:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GpuFabricInfo_v4 instance wrapping the given pointer.
+        r"""Create an GpuFabricInfo_v4 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -27783,7 +27783,7 @@ cdef _get_nvlink_telemetry_samples_v1_dtype_offsets():
 nvlink_telemetry_samples_v1_dtype = _get_nvlink_telemetry_samples_v1_dtype_offsets()
 
 cdef class NvlinkTelemetrySamples_v1:
-    """Empty-initialize an instance of `nvmlNvlinkTelemetrySamples_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkTelemetrySamples_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkTelemetrySamples_v1_t`
@@ -27806,7 +27806,7 @@ cdef class NvlinkTelemetrySamples_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -27855,7 +27855,7 @@ cdef class NvlinkTelemetrySamples_v1:
 
     @property
     def telemetry_samples(self):
-        """int: [in,out] Caller-allocated array of `telemetryCount` request slots"""
+        r"""int: [in,out] Caller-allocated array of `telemetryCount` request slots"""
         if self._ptr[0].telemetrySamples == NULL or self._ptr[0].telemetryCount == 0:
             return NvlinkTelemetrySample_v1(0)
         return NvlinkTelemetrySample_v1.from_ptr(
@@ -27876,12 +27876,12 @@ cdef class NvlinkTelemetrySamples_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkTelemetrySamples_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkTelemetrySamples_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkTelemetrySamples_v1_t), NvlinkTelemetrySamples_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkTelemetrySamples_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkTelemetrySamples_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_telemetry_samples_v1_dtype` holding the data.
@@ -27890,7 +27890,7 @@ cdef class NvlinkTelemetrySamples_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkTelemetrySamples_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkTelemetrySamples_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -27939,7 +27939,7 @@ cdef _get_ecc_bank_remapper_status_v1_dtype_offsets():
 ecc_bank_remapper_status_v1_dtype = _get_ecc_bank_remapper_status_v1_dtype_offsets()
 
 cdef class EccBankRemapperStatus_v1:
-    """Empty-initialize an instance of `nvmlEccBankRemapperStatus_v1_t`.
+    r"""Empty-initialize an instance of `nvmlEccBankRemapperStatus_v1_t`.
 
 
     .. seealso:: `nvmlEccBankRemapperStatus_v1_t`
@@ -27960,7 +27960,7 @@ cdef class EccBankRemapperStatus_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -28004,7 +28004,7 @@ cdef class EccBankRemapperStatus_v1:
 
     @property
     def histogram(self):
-        """EccBankRemapperHistogram_v1: Bank remapper histogram."""
+        r"""EccBankRemapperHistogram_v1: Bank remapper histogram."""
         return EccBankRemapperHistogram_v1.from_ptr(
             <intptr_t>&(self._ptr[0].histogram),
             readonly=self._readonly,
@@ -28020,7 +28020,7 @@ cdef class EccBankRemapperStatus_v1:
 
     @property
     def active_remappings(self):
-        """int: Number of active remappings."""
+        r"""int: Number of active remappings."""
         return self._ptr[0].activeRemappings
 
     @active_remappings.setter
@@ -28031,7 +28031,7 @@ cdef class EccBankRemapperStatus_v1:
 
     @property
     def inactive_remappings(self):
-        """int: Number of inactive remappings."""
+        r"""int: Number of inactive remappings."""
         return self._ptr[0].inactiveRemappings
 
     @inactive_remappings.setter
@@ -28042,7 +28042,7 @@ cdef class EccBankRemapperStatus_v1:
 
     @property
     def b_pending(self):
-        """int: Whether there exists any pending bank remapping. 0 for no pending remapping, 1 for pending remapping."""
+        r"""int: Whether there exists any pending bank remapping. 0 for no pending remapping, 1 for pending remapping."""
         return self._ptr[0].bPending
 
     @b_pending.setter
@@ -28053,12 +28053,12 @@ cdef class EccBankRemapperStatus_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an EccBankRemapperStatus_v1 instance with the memory from the given buffer."""
+        r"""Create an EccBankRemapperStatus_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlEccBankRemapperStatus_v1_t), EccBankRemapperStatus_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an EccBankRemapperStatus_v1 instance wrapping the given NumPy array.
+        r"""Create an EccBankRemapperStatus_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `ecc_bank_remapper_status_v1_dtype` holding the data.
@@ -28067,7 +28067,7 @@ cdef class EccBankRemapperStatus_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an EccBankRemapperStatus_v1 instance wrapping the given pointer.
+        r"""Create an EccBankRemapperStatus_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -28111,7 +28111,7 @@ cdef _get_nvlink_setup_nvle_encryption_key_v1_dtype_offsets():
 nvlink_setup_nvle_encryption_key_v1_dtype = _get_nvlink_setup_nvle_encryption_key_v1_dtype_offsets()
 
 cdef class NvlinkSetupNvleEncryptionKey_v1:
-    """Empty-initialize an instance of `nvmlNvlinkSetupNvleEncryptionKey_v1_t`.
+    r"""Empty-initialize an instance of `nvmlNvlinkSetupNvleEncryptionKey_v1_t`.
 
 
     .. seealso:: `nvmlNvlinkSetupNvleEncryptionKey_v1_t`
@@ -28132,7 +28132,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -28176,7 +28176,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
 
     @property
     def local_gpu_nvle_private_info(self):
-        """NvlinkNvlePrivateInfo_v1: NVLE private info of the local GPU."""
+        r"""NvlinkNvlePrivateInfo_v1: NVLE private info of the local GPU."""
         return NvlinkNvlePrivateInfo_v1.from_ptr(
             <intptr_t>&(self._ptr[0].localGpuNvlePrivateInfo),
             readonly=self._readonly,
@@ -28192,7 +28192,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
 
     @property
     def remote_gpu_nvle_private_info(self):
-        """NvlinkNvlePrivateInfo_v1: NVLE private info of the remote GPU."""
+        r"""NvlinkNvlePrivateInfo_v1: NVLE private info of the remote GPU."""
         return NvlinkNvlePrivateInfo_v1.from_ptr(
             <intptr_t>&(self._ptr[0].remoteGpuNvlePrivateInfo),
             readonly=self._readonly,
@@ -28208,7 +28208,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
 
     @property
     def nvle_key(self):
-        """~_numpy.uint8: (array of length 32).Key secret from which keyMgr will derive the key."""
+        r"""~_numpy.uint8: (array of length 32).Key secret from which keyMgr will derive the key."""
         cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
             <intptr_t>(&(self._ptr[0].nvleKey)),
             sizeof(unsigned char) * 32,
@@ -28229,7 +28229,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
 
     @property
     def local_gpu_alid(self):
-        """int: ALID of the local GPU."""
+        r"""int: ALID of the local GPU."""
         return self._ptr[0].localGpuAlid
 
     @local_gpu_alid.setter
@@ -28240,7 +28240,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
 
     @property
     def remote_gpu_alid(self):
-        """int: ALID of the remote GPU."""
+        r"""int: ALID of the remote GPU."""
         return self._ptr[0].remoteGpuAlid
 
     @remote_gpu_alid.setter
@@ -28251,12 +28251,12 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvlinkSetupNvleEncryptionKey_v1 instance with the memory from the given buffer."""
+        r"""Create an NvlinkSetupNvleEncryptionKey_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvlinkSetupNvleEncryptionKey_v1_t), NvlinkSetupNvleEncryptionKey_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an NvlinkSetupNvleEncryptionKey_v1 instance wrapping the given NumPy array.
+        r"""Create an NvlinkSetupNvleEncryptionKey_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nvlink_setup_nvle_encryption_key_v1_dtype` holding the data.
@@ -28265,7 +28265,7 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvlinkSetupNvleEncryptionKey_v1 instance wrapping the given pointer.
+        r"""Create an NvlinkSetupNvleEncryptionKey_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -28309,7 +28309,7 @@ cdef _get_vgpu_instances_utilization_info_v1_dtype_offsets():
 vgpu_instances_utilization_info_v1_dtype = _get_vgpu_instances_utilization_info_v1_dtype_offsets()
 
 cdef class VgpuInstancesUtilizationInfo_v1:
-    """Empty-initialize an instance of `nvmlVgpuInstancesUtilizationInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuInstancesUtilizationInfo_v1_t`.
 
 
     .. seealso:: `nvmlVgpuInstancesUtilizationInfo_v1_t`
@@ -28332,7 +28332,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -28381,7 +28381,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     @property
     def version(self):
-        """int: The version number of this struct."""
+        r"""int: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -28392,7 +28392,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     @property
     def sample_val_type(self):
-        """int: Hold the type of returned sample values."""
+        r"""int: Hold the type of returned sample values."""
         return <int>(self._ptr[0].sampleValType)
 
     @sample_val_type.setter
@@ -28403,7 +28403,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     @property
     def last_seen_time_stamp(self):
-        """int: Return only samples with timestamp greater than lastSeenTimeStamp."""
+        r"""int: Return only samples with timestamp greater than lastSeenTimeStamp."""
         return self._ptr[0].lastSeenTimeStamp
 
     @last_seen_time_stamp.setter
@@ -28414,7 +28414,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     @property
     def vgpu_util_array(self):
-        """int: The array (allocated by caller) in which vGPU utilization are returned."""
+        r"""int: The array (allocated by caller) in which vGPU utilization are returned."""
         if self._ptr[0].vgpuUtilArray == NULL or self._ptr[0].vgpuInstanceCount == 0:
             return VgpuInstanceUtilizationInfo_v1(0)
         return VgpuInstanceUtilizationInfo_v1.from_ptr(
@@ -28435,12 +28435,12 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuInstancesUtilizationInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuInstancesUtilizationInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuInstancesUtilizationInfo_v1_t), VgpuInstancesUtilizationInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuInstancesUtilizationInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuInstancesUtilizationInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_instances_utilization_info_v1_dtype` holding the data.
@@ -28449,7 +28449,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuInstancesUtilizationInfo_v1 instance wrapping the given pointer.
+        r"""Create an VgpuInstancesUtilizationInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -28498,7 +28498,7 @@ prm_counter_v1_dtype = _get_prm_counter_v1_dtype_offsets()
 cdef object prm_counter_v1_dtype_record = _numpy.dtype((_numpy.record, prm_counter_v1_dtype))
 
 cdef class PRMCounter_v1:
-    """Empty-initialize an array of `nvmlPRMCounter_v1_t`.
+    r"""Empty-initialize an array of `nvmlPRMCounter_v1_t`.
     The resulting object is of length `size` and of dtype `prm_counter_v1_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -28524,7 +28524,7 @@ cdef class PRMCounter_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -28554,7 +28554,7 @@ cdef class PRMCounter_v1:
 
     @property
     def counter_id(self):
-        """Union[~_numpy.uint32, int]: Counter ID, one of `nvmlPRMCounterId_t`."""
+        r"""Union[~_numpy.uint32, int]: Counter ID, one of `nvmlPRMCounterId_t`."""
         if self._data.size == 1:
             return int(self._data["counter_id"][0])
         return self._data["counter_id"]
@@ -28567,7 +28567,7 @@ cdef class PRMCounter_v1:
 
     @property
     def in_data(self):
-        """prm_counter_input_v1_dtype: PRM input values."""
+        r"""prm_counter_input_v1_dtype: PRM input values."""
         return self._data["in_data"].view(_numpy.recarray)
 
     @in_data.setter
@@ -28578,7 +28578,7 @@ cdef class PRMCounter_v1:
 
     @property
     def counter_value(self):
-        """prm_counter_value_v1_dtype: Counter value."""
+        r"""prm_counter_value_v1_dtype: Counter value."""
         return self._data["counter_value"].view(_numpy.recarray)
 
     @counter_value.setter
@@ -28617,12 +28617,12 @@ cdef class PRMCounter_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PRMCounter_v1 instance with the memory from the given buffer."""
+        r"""Create an PRMCounter_v1 instance with the memory from the given buffer."""
         return PRMCounter_v1.from_data(_numpy.frombuffer(buffer, dtype=prm_counter_v1_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PRMCounter_v1 instance wrapping the given NumPy array.
+        r"""Create an PRMCounter_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `prm_counter_v1_dtype` holding the data.
@@ -28639,7 +28639,7 @@ cdef class PRMCounter_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PRMCounter_v1 instance wrapping the given pointer.
+        r"""Create an PRMCounter_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -28682,7 +28682,7 @@ cdef _get_vgpu_scheduler_log_dtype_offsets():
 vgpu_scheduler_log_dtype = _get_vgpu_scheduler_log_dtype_offsets()
 
 cdef class VgpuSchedulerLog:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerLog_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerLog_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerLog_t`
@@ -28703,7 +28703,7 @@ cdef class VgpuSchedulerLog:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -28747,7 +28747,7 @@ cdef class VgpuSchedulerLog:
 
     @property
     def scheduler_params(self):
-        """VgpuSchedulerParams: """
+        r"""VgpuSchedulerParams: """
         return VgpuSchedulerParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
@@ -28763,7 +28763,7 @@ cdef class VgpuSchedulerLog:
 
     @property
     def log_entries(self):
-        """VgpuSchedulerLogEntry: """
+        r"""VgpuSchedulerLogEntry: """
         return VgpuSchedulerLogEntry.from_ptr(
             <intptr_t>&(self._ptr[0].logEntries),
             200,
@@ -28782,7 +28782,7 @@ cdef class VgpuSchedulerLog:
 
     @property
     def engine_id(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].engineId
 
     @engine_id.setter
@@ -28793,7 +28793,7 @@ cdef class VgpuSchedulerLog:
 
     @property
     def scheduler_policy(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].schedulerPolicy
 
     @scheduler_policy.setter
@@ -28804,7 +28804,7 @@ cdef class VgpuSchedulerLog:
 
     @property
     def arr_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].arrMode
 
     @arr_mode.setter
@@ -28815,7 +28815,7 @@ cdef class VgpuSchedulerLog:
 
     @property
     def entries_count(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].entriesCount
 
     @entries_count.setter
@@ -28826,12 +28826,12 @@ cdef class VgpuSchedulerLog:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerLog instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerLog instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerLog_t), VgpuSchedulerLog)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerLog instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerLog instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_log_dtype` holding the data.
@@ -28840,7 +28840,7 @@ cdef class VgpuSchedulerLog:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerLog instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerLog instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -28882,7 +28882,7 @@ cdef _get_vgpu_scheduler_get_state_dtype_offsets():
 vgpu_scheduler_get_state_dtype = _get_vgpu_scheduler_get_state_dtype_offsets()
 
 cdef class VgpuSchedulerGetState:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerGetState_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerGetState_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerGetState_t`
@@ -28903,7 +28903,7 @@ cdef class VgpuSchedulerGetState:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -28947,7 +28947,7 @@ cdef class VgpuSchedulerGetState:
 
     @property
     def scheduler_params(self):
-        """VgpuSchedulerParams: """
+        r"""VgpuSchedulerParams: """
         return VgpuSchedulerParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
@@ -28963,7 +28963,7 @@ cdef class VgpuSchedulerGetState:
 
     @property
     def scheduler_policy(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].schedulerPolicy
 
     @scheduler_policy.setter
@@ -28974,7 +28974,7 @@ cdef class VgpuSchedulerGetState:
 
     @property
     def arr_mode(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].arrMode
 
     @arr_mode.setter
@@ -28985,12 +28985,12 @@ cdef class VgpuSchedulerGetState:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerGetState instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerGetState instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerGetState_t), VgpuSchedulerGetState)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerGetState instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerGetState instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_get_state_dtype` holding the data.
@@ -28999,7 +28999,7 @@ cdef class VgpuSchedulerGetState:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerGetState instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerGetState instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -29043,7 +29043,7 @@ cdef _get_vgpu_scheduler_state_info_v1_dtype_offsets():
 vgpu_scheduler_state_info_v1_dtype = _get_vgpu_scheduler_state_info_v1_dtype_offsets()
 
 cdef class VgpuSchedulerStateInfo_v1:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerStateInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerStateInfo_v1_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerStateInfo_v1_t`
@@ -29064,7 +29064,7 @@ cdef class VgpuSchedulerStateInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -29108,7 +29108,7 @@ cdef class VgpuSchedulerStateInfo_v1:
 
     @property
     def scheduler_params(self):
-        """VgpuSchedulerParams: OUT: vGPU Scheduler Parameters."""
+        r"""VgpuSchedulerParams: OUT: vGPU Scheduler Parameters."""
         return VgpuSchedulerParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
@@ -29124,7 +29124,7 @@ cdef class VgpuSchedulerStateInfo_v1:
 
     @property
     def version(self):
-        """int: IN: The version number of this struct."""
+        r"""int: IN: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -29135,7 +29135,7 @@ cdef class VgpuSchedulerStateInfo_v1:
 
     @property
     def engine_id(self):
-        """int: IN: Engine whose software scheduler state info is fetched. One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
+        r"""int: IN: Engine whose software scheduler state info is fetched. One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
         return self._ptr[0].engineId
 
     @engine_id.setter
@@ -29146,7 +29146,7 @@ cdef class VgpuSchedulerStateInfo_v1:
 
     @property
     def scheduler_policy(self):
-        """int: OUT: Scheduler policy."""
+        r"""int: OUT: Scheduler policy."""
         return self._ptr[0].schedulerPolicy
 
     @scheduler_policy.setter
@@ -29157,7 +29157,7 @@ cdef class VgpuSchedulerStateInfo_v1:
 
     @property
     def arr_mode(self):
-        """int: OUT: Adaptive Round Robin scheduler mode. One of the NVML_VGPU_SCHEDULER_ARR_*."""
+        r"""int: OUT: Adaptive Round Robin scheduler mode. One of the NVML_VGPU_SCHEDULER_ARR_*."""
         return self._ptr[0].arrMode
 
     @arr_mode.setter
@@ -29168,12 +29168,12 @@ cdef class VgpuSchedulerStateInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerStateInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerStateInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerStateInfo_v1_t), VgpuSchedulerStateInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerStateInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerStateInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_state_info_v1_dtype` holding the data.
@@ -29182,7 +29182,7 @@ cdef class VgpuSchedulerStateInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerStateInfo_v1 instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerStateInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -29228,7 +29228,7 @@ cdef _get_vgpu_scheduler_log_info_v1_dtype_offsets():
 vgpu_scheduler_log_info_v1_dtype = _get_vgpu_scheduler_log_info_v1_dtype_offsets()
 
 cdef class VgpuSchedulerLogInfo_v1:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerLogInfo_v1_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerLogInfo_v1_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerLogInfo_v1_t`
@@ -29249,7 +29249,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -29293,7 +29293,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @property
     def scheduler_params(self):
-        """VgpuSchedulerParams: OUT: vGPU Scheduler Parameters."""
+        r"""VgpuSchedulerParams: OUT: vGPU Scheduler Parameters."""
         return VgpuSchedulerParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
@@ -29309,7 +29309,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @property
     def log_entries(self):
-        """VgpuSchedulerLogEntry: OUT: Structure to store the state and logs of a software runlist."""
+        r"""VgpuSchedulerLogEntry: OUT: Structure to store the state and logs of a software runlist."""
         return VgpuSchedulerLogEntry.from_ptr(
             <intptr_t>&(self._ptr[0].logEntries),
             200,
@@ -29328,7 +29328,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @property
     def version(self):
-        """int: IN: The version number of this struct."""
+        r"""int: IN: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -29339,7 +29339,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @property
     def engine_id(self):
-        """int: IN: Engine whose software runlist log entries are fetched. One of One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
+        r"""int: IN: Engine whose software runlist log entries are fetched. One of One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
         return self._ptr[0].engineId
 
     @engine_id.setter
@@ -29350,7 +29350,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @property
     def scheduler_policy(self):
-        """int: OUT: Scheduler policy."""
+        r"""int: OUT: Scheduler policy."""
         return self._ptr[0].schedulerPolicy
 
     @scheduler_policy.setter
@@ -29361,7 +29361,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @property
     def arr_mode(self):
-        """int: OUT: Adaptive Round Robin scheduler mode. One of the NVML_VGPU_SCHEDULER_ARR_*."""
+        r"""int: OUT: Adaptive Round Robin scheduler mode. One of the NVML_VGPU_SCHEDULER_ARR_*."""
         return self._ptr[0].arrMode
 
     @arr_mode.setter
@@ -29372,7 +29372,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @property
     def entries_count(self):
-        """int: OUT: Count of log entries fetched."""
+        r"""int: OUT: Count of log entries fetched."""
         return self._ptr[0].entriesCount
 
     @entries_count.setter
@@ -29383,12 +29383,12 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerLogInfo_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerLogInfo_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerLogInfo_v1_t), VgpuSchedulerLogInfo_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerLogInfo_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerLogInfo_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_log_info_v1_dtype` holding the data.
@@ -29397,7 +29397,7 @@ cdef class VgpuSchedulerLogInfo_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerLogInfo_v1 instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerLogInfo_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -29441,7 +29441,7 @@ cdef _get_vgpu_scheduler_state_v1_dtype_offsets():
 vgpu_scheduler_state_v1_dtype = _get_vgpu_scheduler_state_v1_dtype_offsets()
 
 cdef class VgpuSchedulerState_v1:
-    """Empty-initialize an instance of `nvmlVgpuSchedulerState_v1_t`.
+    r"""Empty-initialize an instance of `nvmlVgpuSchedulerState_v1_t`.
 
 
     .. seealso:: `nvmlVgpuSchedulerState_v1_t`
@@ -29462,7 +29462,7 @@ cdef class VgpuSchedulerState_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -29506,7 +29506,7 @@ cdef class VgpuSchedulerState_v1:
 
     @property
     def scheduler_params(self):
-        """VgpuSchedulerSetParams: IN: vGPU Scheduler Parameters."""
+        r"""VgpuSchedulerSetParams: IN: vGPU Scheduler Parameters."""
         return VgpuSchedulerSetParams.from_ptr(
             <intptr_t>&(self._ptr[0].schedulerParams),
             readonly=self._readonly,
@@ -29522,7 +29522,7 @@ cdef class VgpuSchedulerState_v1:
 
     @property
     def version(self):
-        """int: IN: The version number of this struct."""
+        r"""int: IN: The version number of this struct."""
         return self._ptr[0].version
 
     @version.setter
@@ -29533,7 +29533,7 @@ cdef class VgpuSchedulerState_v1:
 
     @property
     def engine_id(self):
-        """int: IN: One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
+        r"""int: IN: One of NVML_VGPU_SCHEDULER_ENGINE_TYPE_*."""
         return self._ptr[0].engineId
 
     @engine_id.setter
@@ -29544,7 +29544,7 @@ cdef class VgpuSchedulerState_v1:
 
     @property
     def scheduler_policy(self):
-        """int: IN: Scheduler policy."""
+        r"""int: IN: Scheduler policy."""
         return self._ptr[0].schedulerPolicy
 
     @scheduler_policy.setter
@@ -29555,7 +29555,7 @@ cdef class VgpuSchedulerState_v1:
 
     @property
     def enable_arr_mode(self):
-        """int: IN: Adaptive Round Robin scheduler."""
+        r"""int: IN: Adaptive Round Robin scheduler."""
         return self._ptr[0].enableARRMode
 
     @enable_arr_mode.setter
@@ -29566,12 +29566,12 @@ cdef class VgpuSchedulerState_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an VgpuSchedulerState_v1 instance with the memory from the given buffer."""
+        r"""Create an VgpuSchedulerState_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlVgpuSchedulerState_v1_t), VgpuSchedulerState_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an VgpuSchedulerState_v1 instance wrapping the given NumPy array.
+        r"""Create an VgpuSchedulerState_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `vgpu_scheduler_state_v1_dtype` holding the data.
@@ -29580,7 +29580,7 @@ cdef class VgpuSchedulerState_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an VgpuSchedulerState_v1 instance wrapping the given pointer.
+        r"""Create an VgpuSchedulerState_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -29622,7 +29622,7 @@ cdef _get_grid_licensable_features_dtype_offsets():
 grid_licensable_features_dtype = _get_grid_licensable_features_dtype_offsets()
 
 cdef class GridLicensableFeatures:
-    """Empty-initialize an instance of `nvmlGridLicensableFeatures_t`.
+    r"""Empty-initialize an instance of `nvmlGridLicensableFeatures_t`.
 
 
     .. seealso:: `nvmlGridLicensableFeatures_t`
@@ -29643,7 +29643,7 @@ cdef class GridLicensableFeatures:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -29687,7 +29687,7 @@ cdef class GridLicensableFeatures:
 
     @property
     def grid_licensable_features(self):
-        """GridLicensableFeature: """
+        r"""GridLicensableFeature: """
         return GridLicensableFeature.from_ptr(
             <intptr_t>&(self._ptr[0].gridLicensableFeatures),
             self._ptr[0].licensableFeaturesCount,
@@ -29709,7 +29709,7 @@ cdef class GridLicensableFeatures:
 
     @property
     def is_grid_license_supported(self):
-        """int: """
+        r"""int: """
         return self._ptr[0].isGridLicenseSupported
 
     @is_grid_license_supported.setter
@@ -29720,12 +29720,12 @@ cdef class GridLicensableFeatures:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an GridLicensableFeatures instance with the memory from the given buffer."""
+        r"""Create an GridLicensableFeatures instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlGridLicensableFeatures_t), GridLicensableFeatures)
 
     @staticmethod
     def from_data(data):
-        """Create an GridLicensableFeatures instance wrapping the given NumPy array.
+        r"""Create an GridLicensableFeatures instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `grid_licensable_features_dtype` holding the data.
@@ -29734,7 +29734,7 @@ cdef class GridLicensableFeatures:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an GridLicensableFeatures instance wrapping the given pointer.
+        r"""Create an GridLicensableFeatures instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -29776,7 +29776,7 @@ cdef _get_nv_link_info_v2_dtype_offsets():
 nv_link_info_v2_dtype = _get_nv_link_info_v2_dtype_offsets()
 
 cdef class NvLinkInfo_v2:
-    """Empty-initialize an instance of `nvmlNvLinkInfo_v2_t`.
+    r"""Empty-initialize an instance of `nvmlNvLinkInfo_v2_t`.
 
 
     .. seealso:: `nvmlNvLinkInfo_v2_t`
@@ -29797,7 +29797,7 @@ cdef class NvLinkInfo_v2:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -29841,7 +29841,7 @@ cdef class NvLinkInfo_v2:
 
     @property
     def firmware_info(self):
-        """NvlinkFirmwareInfo: OUT - NVLINK Firmware info."""
+        r"""NvlinkFirmwareInfo: OUT - NVLINK Firmware info."""
         return NvlinkFirmwareInfo.from_ptr(
             <intptr_t>&(self._ptr[0].firmwareInfo),
             readonly=self._readonly,
@@ -29857,7 +29857,7 @@ cdef class NvLinkInfo_v2:
 
     @property
     def version(self):
-        """int: IN - the API version number."""
+        r"""int: IN - the API version number."""
         return self._ptr[0].version
 
     @version.setter
@@ -29868,7 +29868,7 @@ cdef class NvLinkInfo_v2:
 
     @property
     def is_nvle_enabled(self):
-        """int: OUT - NVLINK encryption enablement."""
+        r"""int: OUT - NVLINK encryption enablement."""
         return self._ptr[0].isNvleEnabled
 
     @is_nvle_enabled.setter
@@ -29879,12 +29879,12 @@ cdef class NvLinkInfo_v2:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvLinkInfo_v2 instance with the memory from the given buffer."""
+        r"""Create an NvLinkInfo_v2 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvLinkInfo_v2_t), NvLinkInfo_v2)
 
     @staticmethod
     def from_data(data):
-        """Create an NvLinkInfo_v2 instance wrapping the given NumPy array.
+        r"""Create an NvLinkInfo_v2 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nv_link_info_v2_dtype` holding the data.
@@ -29893,7 +29893,7 @@ cdef class NvLinkInfo_v2:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvLinkInfo_v2 instance wrapping the given pointer.
+        r"""Create an NvLinkInfo_v2 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -29935,7 +29935,7 @@ cdef _get_nv_link_info_v3_dtype_offsets():
 nv_link_info_v3_dtype = _get_nv_link_info_v3_dtype_offsets()
 
 cdef class NvLinkInfo_v3:
-    """Empty-initialize an instance of `nvmlNvLinkInfo_v3_t`.
+    r"""Empty-initialize an instance of `nvmlNvLinkInfo_v3_t`.
 
 
     .. seealso:: `nvmlNvLinkInfo_v3_t`
@@ -29956,7 +29956,7 @@ cdef class NvLinkInfo_v3:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -30000,7 +30000,7 @@ cdef class NvLinkInfo_v3:
 
     @property
     def firmware_info(self):
-        """NvlinkFirmwareInfo: OUT - NVLINK Firmware info."""
+        r"""NvlinkFirmwareInfo: OUT - NVLINK Firmware info."""
         return NvlinkFirmwareInfo.from_ptr(
             <intptr_t>&(self._ptr[0].firmwareInfo),
             readonly=self._readonly,
@@ -30016,7 +30016,7 @@ cdef class NvLinkInfo_v3:
 
     @property
     def is_nvle_enabled(self):
-        """int: OUT - NVLINK encryption enablement."""
+        r"""int: OUT - NVLINK encryption enablement."""
         return self._ptr[0].isNvleEnabled
 
     @is_nvle_enabled.setter
@@ -30027,7 +30027,7 @@ cdef class NvLinkInfo_v3:
 
     @property
     def is_nvle_ready(self):
-        """int: OUT - Whether NVLE is ready on the GPU."""
+        r"""int: OUT - Whether NVLE is ready on the GPU."""
         return self._ptr[0].isNvleReady
 
     @is_nvle_ready.setter
@@ -30038,12 +30038,12 @@ cdef class NvLinkInfo_v3:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an NvLinkInfo_v3 instance with the memory from the given buffer."""
+        r"""Create an NvLinkInfo_v3 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlNvLinkInfo_v3_t), NvLinkInfo_v3)
 
     @staticmethod
     def from_data(data):
-        """Create an NvLinkInfo_v3 instance wrapping the given NumPy array.
+        r"""Create an NvLinkInfo_v3 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `nv_link_info_v3_dtype` holding the data.
@@ -30052,7 +30052,7 @@ cdef class NvLinkInfo_v3:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an NvLinkInfo_v3 instance wrapping the given pointer.
+        r"""Create an NvLinkInfo_v3 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -30097,7 +30097,7 @@ pwr_model_metrics_dlppm1x_dtype = _get_pwr_model_metrics_dlppm1x_dtype_offsets()
 cdef object pwr_model_metrics_dlppm1x_dtype_record = _numpy.dtype((_numpy.record, pwr_model_metrics_dlppm1x_dtype))
 
 cdef class PwrModelMetricsDlppm1x:
-    """Empty-initialize an array of `nvmlPwrModelMetricsDlppm1x_t`.
+    r"""Empty-initialize an array of `nvmlPwrModelMetricsDlppm1x_t`.
     The resulting object is of length `size` and of dtype `pwr_model_metrics_dlppm1x_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -30123,7 +30123,7 @@ cdef class PwrModelMetricsDlppm1x:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -30153,7 +30153,7 @@ cdef class PwrModelMetricsDlppm1x:
 
     @property
     def b_valid(self):
-        """Union[~_numpy.uint8, int]: Validity flag: non-zero if metrics are valid."""
+        r"""Union[~_numpy.uint8, int]: Validity flag: non-zero if metrics are valid."""
         if self._data.size == 1:
             return int(self._data["b_valid"][0])
         return self._data["b_valid"]
@@ -30166,7 +30166,7 @@ cdef class PwrModelMetricsDlppm1x:
 
     @property
     def core_rail(self):
-        """core_rail_metrics_dtype: Core rail metrics."""
+        r"""core_rail_metrics_dtype: Core rail metrics."""
         return self._data["core_rail"].view(_numpy.recarray)
 
     @core_rail.setter
@@ -30177,7 +30177,7 @@ cdef class PwrModelMetricsDlppm1x:
 
     @property
     def fb_rail(self):
-        """rail_metrics_dtype: Fb rail metrics."""
+        r"""rail_metrics_dtype: Fb rail metrics."""
         return self._data["fb_rail"].view(_numpy.recarray)
 
     @fb_rail.setter
@@ -30188,7 +30188,7 @@ cdef class PwrModelMetricsDlppm1x:
 
     @property
     def tgp_pwr_tuple(self):
-        """pmgr_pwr_tuple_dtype: Total Graphics Power (TGP) in milliwatts."""
+        r"""pmgr_pwr_tuple_dtype: Total Graphics Power (TGP) in milliwatts."""
         return self._data["tgp_pwr_tuple"].view(_numpy.recarray)
 
     @tgp_pwr_tuple.setter
@@ -30199,7 +30199,7 @@ cdef class PwrModelMetricsDlppm1x:
 
     @property
     def perf_metrics(self):
-        """pwr_model_metrics_dlppm1x_perf_dtype: Performance metrics."""
+        r"""pwr_model_metrics_dlppm1x_perf_dtype: Performance metrics."""
         return self._data["perf_metrics"].view(_numpy.recarray)
 
     @perf_metrics.setter
@@ -30238,12 +30238,12 @@ cdef class PwrModelMetricsDlppm1x:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PwrModelMetricsDlppm1x instance with the memory from the given buffer."""
+        r"""Create an PwrModelMetricsDlppm1x instance with the memory from the given buffer."""
         return PwrModelMetricsDlppm1x.from_data(_numpy.frombuffer(buffer, dtype=pwr_model_metrics_dlppm1x_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PwrModelMetricsDlppm1x instance wrapping the given NumPy array.
+        r"""Create an PwrModelMetricsDlppm1x instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `pwr_model_metrics_dlppm1x_dtype` holding the data.
@@ -30260,7 +30260,7 @@ cdef class PwrModelMetricsDlppm1x:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PwrModelMetricsDlppm1x instance wrapping the given pointer.
+        r"""Create an PwrModelMetricsDlppm1x instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -30299,7 +30299,7 @@ perf_metrics_pfpp1x_sample_dtype = _get_perf_metrics_pfpp1x_sample_dtype_offsets
 cdef object perf_metrics_pfpp1x_sample_dtype_record = _numpy.dtype((_numpy.record, perf_metrics_pfpp1x_sample_dtype))
 
 cdef class PerfMetricsPfpp1xSample:
-    """Empty-initialize an array of `nvmlPerfMetricsPfpp1xSample_t`.
+    r"""Empty-initialize an array of `nvmlPerfMetricsPfpp1xSample_t`.
     The resulting object is of length `size` and of dtype `perf_metrics_pfpp1x_sample_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -30325,7 +30325,7 @@ cdef class PerfMetricsPfpp1xSample:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -30355,7 +30355,7 @@ cdef class PerfMetricsPfpp1xSample:
 
     @property
     def estimated_metrics(self):
-        """pwr_model_metrics_pfpp1x_dtype: Estimated metrics from the PFPP 1x controller."""
+        r"""pwr_model_metrics_pfpp1x_dtype: Estimated metrics from the PFPP 1x controller."""
         return self._data["estimated_metrics"].view(_numpy.recarray)
 
     @estimated_metrics.setter
@@ -30394,12 +30394,12 @@ cdef class PerfMetricsPfpp1xSample:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PerfMetricsPfpp1xSample instance with the memory from the given buffer."""
+        r"""Create an PerfMetricsPfpp1xSample instance with the memory from the given buffer."""
         return PerfMetricsPfpp1xSample.from_data(_numpy.frombuffer(buffer, dtype=perf_metrics_pfpp1x_sample_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PerfMetricsPfpp1xSample instance wrapping the given NumPy array.
+        r"""Create an PerfMetricsPfpp1xSample instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `perf_metrics_pfpp1x_sample_dtype` holding the data.
@@ -30416,7 +30416,7 @@ cdef class PerfMetricsPfpp1xSample:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PerfMetricsPfpp1xSample instance wrapping the given pointer.
+        r"""Create an PerfMetricsPfpp1xSample instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -30456,7 +30456,7 @@ pwr_model_metrics_dlppm1x_dramclk_estimates_dtype = _get_pwr_model_metrics_dlppm
 cdef object pwr_model_metrics_dlppm1x_dramclk_estimates_dtype_record = _numpy.dtype((_numpy.record, pwr_model_metrics_dlppm1x_dramclk_estimates_dtype))
 
 cdef class PwrModelMetricsDlppm1xDramclkEstimates:
-    """Empty-initialize an array of `nvmlPwrModelMetricsDlppm1xDramclkEstimates_t`.
+    r"""Empty-initialize an array of `nvmlPwrModelMetricsDlppm1xDramclkEstimates_t`.
     The resulting object is of length `size` and of dtype `pwr_model_metrics_dlppm1x_dramclk_estimates_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -30483,7 +30483,7 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -30513,7 +30513,7 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
 
     @property
     def estimated_metrics(self):
-        """PwrModelMetricsDlppm1x: Array of estimated metrics for each inference loop."""
+        r"""PwrModelMetricsDlppm1x: Array of estimated metrics for each inference loop."""
         if self._estimated_metrics is None:
             estimated_metrics_list = list()
             estimated_metrics_base = _cyb_array_ptr(self._data)
@@ -30561,12 +30561,12 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PwrModelMetricsDlppm1xDramclkEstimates instance with the memory from the given buffer."""
+        r"""Create an PwrModelMetricsDlppm1xDramclkEstimates instance with the memory from the given buffer."""
         return PwrModelMetricsDlppm1xDramclkEstimates.from_data(_numpy.frombuffer(buffer, dtype=pwr_model_metrics_dlppm1x_dramclk_estimates_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PwrModelMetricsDlppm1xDramclkEstimates instance wrapping the given NumPy array.
+        r"""Create an PwrModelMetricsDlppm1xDramclkEstimates instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `pwr_model_metrics_dlppm1x_dramclk_estimates_dtype` holding the data.
@@ -30583,7 +30583,7 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PwrModelMetricsDlppm1xDramclkEstimates instance wrapping the given pointer.
+        r"""Create an PwrModelMetricsDlppm1xDramclkEstimates instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -30627,7 +30627,7 @@ observed_metrics_dtype = _get_observed_metrics_dtype_offsets()
 cdef object observed_metrics_dtype_record = _numpy.dtype((_numpy.record, observed_metrics_dtype))
 
 cdef class ObservedMetrics:
-    """Empty-initialize an array of `nvmlObservedMetrics_t`.
+    r"""Empty-initialize an array of `nvmlObservedMetrics_t`.
     The resulting object is of length `size` and of dtype `observed_metrics_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -30653,7 +30653,7 @@ cdef class ObservedMetrics:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -30683,7 +30683,7 @@ cdef class ObservedMetrics:
 
     @property
     def initial_dramclk_est(self):
-        """pwr_model_metrics_dlppm1x_dramclk_estimates_dtype: (array of length 3).Initial DRAMCLK estimates for different scenarios."""
+        r"""pwr_model_metrics_dlppm1x_dramclk_estimates_dtype: (array of length 3).Initial DRAMCLK estimates for different scenarios."""
         return self._data["initial_dramclk_est"].view(_numpy.recarray)
 
     @initial_dramclk_est.setter
@@ -30694,7 +30694,7 @@ cdef class ObservedMetrics:
 
     @property
     def b_valid(self):
-        """Union[~_numpy.uint8, int]: Validity flag: non-zero if observed metrics are valid."""
+        r"""Union[~_numpy.uint8, int]: Validity flag: non-zero if observed metrics are valid."""
         if self._data.size == 1:
             return int(self._data["b_valid"][0])
         return self._data["b_valid"]
@@ -30707,7 +30707,7 @@ cdef class ObservedMetrics:
 
     @property
     def core_rail(self):
-        """core_rail_metrics_dtype: Observed core rail metrics."""
+        r"""core_rail_metrics_dtype: Observed core rail metrics."""
         return self._data["core_rail"].view(_numpy.recarray)
 
     @core_rail.setter
@@ -30718,7 +30718,7 @@ cdef class ObservedMetrics:
 
     @property
     def fb_rail(self):
-        """rail_metrics_dtype: Observed fb rail metrics."""
+        r"""rail_metrics_dtype: Observed fb rail metrics."""
         return self._data["fb_rail"].view(_numpy.recarray)
 
     @fb_rail.setter
@@ -30729,7 +30729,7 @@ cdef class ObservedMetrics:
 
     @property
     def tgp_pwr_tuple(self):
-        """pmgr_pwr_tuple_dtype: Observed Total Graphics Power (TGP) in milliwatts."""
+        r"""pmgr_pwr_tuple_dtype: Observed Total Graphics Power (TGP) in milliwatts."""
         return self._data["tgp_pwr_tuple"].view(_numpy.recarray)
 
     @tgp_pwr_tuple.setter
@@ -30740,7 +30740,7 @@ cdef class ObservedMetrics:
 
     @property
     def perf_metrics(self):
-        """pwr_model_metrics_dlppm1x_perf_dtype: Observed performance metrics."""
+        r"""pwr_model_metrics_dlppm1x_perf_dtype: Observed performance metrics."""
         return self._data["perf_metrics"].view(_numpy.recarray)
 
     @perf_metrics.setter
@@ -30779,12 +30779,12 @@ cdef class ObservedMetrics:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an ObservedMetrics instance with the memory from the given buffer."""
+        r"""Create an ObservedMetrics instance with the memory from the given buffer."""
         return ObservedMetrics.from_data(_numpy.frombuffer(buffer, dtype=observed_metrics_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an ObservedMetrics instance wrapping the given NumPy array.
+        r"""Create an ObservedMetrics instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `observed_metrics_dtype` holding the data.
@@ -30801,7 +30801,7 @@ cdef class ObservedMetrics:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an ObservedMetrics instance wrapping the given pointer.
+        r"""Create an ObservedMetrics instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -30840,7 +30840,7 @@ perf_metrics_dlppc2x_sample_dtype = _get_perf_metrics_dlppc2x_sample_dtype_offse
 cdef object perf_metrics_dlppc2x_sample_dtype_record = _numpy.dtype((_numpy.record, perf_metrics_dlppc2x_sample_dtype))
 
 cdef class PerfMetricsDlppc2xSample:
-    """Empty-initialize an array of `nvmlPerfMetricsDlppc2xSample_t`.
+    r"""Empty-initialize an array of `nvmlPerfMetricsDlppc2xSample_t`.
     The resulting object is of length `size` and of dtype `perf_metrics_dlppc2x_sample_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -30866,7 +30866,7 @@ cdef class PerfMetricsDlppc2xSample:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -30896,7 +30896,7 @@ cdef class PerfMetricsDlppc2xSample:
 
     @property
     def observed_metrics(self):
-        """observed_metrics_dtype: Observed metrics from the DLPPC 2x controller."""
+        r"""observed_metrics_dtype: Observed metrics from the DLPPC 2x controller."""
         return self._data["observed_metrics"].view(_numpy.recarray)
 
     @observed_metrics.setter
@@ -30935,12 +30935,12 @@ cdef class PerfMetricsDlppc2xSample:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PerfMetricsDlppc2xSample instance with the memory from the given buffer."""
+        r"""Create an PerfMetricsDlppc2xSample instance with the memory from the given buffer."""
         return PerfMetricsDlppc2xSample.from_data(_numpy.frombuffer(buffer, dtype=perf_metrics_dlppc2x_sample_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PerfMetricsDlppc2xSample instance wrapping the given NumPy array.
+        r"""Create an PerfMetricsDlppc2xSample instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `perf_metrics_dlppc2x_sample_dtype` holding the data.
@@ -30957,7 +30957,7 @@ cdef class PerfMetricsDlppc2xSample:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PerfMetricsDlppc2xSample instance wrapping the given pointer.
+        r"""Create an PerfMetricsDlppc2xSample instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -30996,7 +30996,7 @@ cdef _get__py_anon_pod8_dtype_offsets():
 _py_anon_pod8_dtype = _get__py_anon_pod8_dtype_offsets()
 
 cdef class _py_anon_pod8:
-    """Empty-initialize an instance of `cuda_bindings_nvml__anon_pod8`.
+    r"""Empty-initialize an instance of `cuda_bindings_nvml__anon_pod8`.
 
 
     .. seealso:: `cuda_bindings_nvml__anon_pod8`
@@ -31027,7 +31027,7 @@ cdef class _py_anon_pod8:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -31069,7 +31069,7 @@ cdef class _py_anon_pod8:
 
     @property
     def dlppc2x(self):
-        """PerfMetricsDlppc2xSample: """
+        r"""PerfMetricsDlppc2xSample: """
         return PerfMetricsDlppc2xSample.from_ptr(
             <intptr_t>&(self._ptr[0].dlppc2x),
             1,
@@ -31086,7 +31086,7 @@ cdef class _py_anon_pod8:
 
     @property
     def pfpp1x(self):
-        """PerfMetricsPfpp1xSample: """
+        r"""PerfMetricsPfpp1xSample: """
         return PerfMetricsPfpp1xSample.from_ptr(
             <intptr_t>&(self._ptr[0].pfpp1x),
             1,
@@ -31103,12 +31103,12 @@ cdef class _py_anon_pod8:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an _py_anon_pod8 instance with the memory from the given buffer."""
+        r"""Create an _py_anon_pod8 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(cuda_bindings_nvml__anon_pod8), _py_anon_pod8)
 
     @staticmethod
     def from_data(data):
-        """Create an _py_anon_pod8 instance wrapping the given NumPy array.
+        r"""Create an _py_anon_pod8 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod8_dtype` holding the data.
@@ -31117,7 +31117,7 @@ cdef class _py_anon_pod8:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an _py_anon_pod8 instance wrapping the given pointer.
+        r"""Create an _py_anon_pod8 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -31163,7 +31163,7 @@ perf_metric_controller_sample_dtype = _get_perf_metric_controller_sample_dtype_o
 cdef object perf_metric_controller_sample_dtype_record = _numpy.dtype((_numpy.record, perf_metric_controller_sample_dtype))
 
 cdef class PerfMetricControllerSample:
-    """Empty-initialize an array of `nvmlPerfMetricControllerSample_t`.
+    r"""Empty-initialize an array of `nvmlPerfMetricControllerSample_t`.
     The resulting object is of length `size` and of dtype `perf_metric_controller_sample_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -31189,7 +31189,7 @@ cdef class PerfMetricControllerSample:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -31219,7 +31219,7 @@ cdef class PerfMetricControllerSample:
 
     @property
     def controller_type(self):
-        """Union[~_numpy.uint32, int]: Controller type: NVML_PERF_METRICS_CONTROLLER_TYPE_DLPPC_2X or NVML_PERF_METRICS_CONTROLLER_TYPE_PFPP_1X."""
+        r"""Union[~_numpy.uint32, int]: Controller type: NVML_PERF_METRICS_CONTROLLER_TYPE_DLPPC_2X or NVML_PERF_METRICS_CONTROLLER_TYPE_PFPP_1X."""
         if self._data.size == 1:
             return int(self._data["controller_type"][0])
         return self._data["controller_type"]
@@ -31232,7 +31232,7 @@ cdef class PerfMetricControllerSample:
 
     @property
     def data_(self):
-        """_py_anon_pod8_dtype: Union containing controller-specific data."""
+        r"""_py_anon_pod8_dtype: Union containing controller-specific data."""
         return self._data["data_"].view(_numpy.recarray)
 
     @data_.setter
@@ -31271,12 +31271,12 @@ cdef class PerfMetricControllerSample:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PerfMetricControllerSample instance with the memory from the given buffer."""
+        r"""Create an PerfMetricControllerSample instance with the memory from the given buffer."""
         return PerfMetricControllerSample.from_data(_numpy.frombuffer(buffer, dtype=perf_metric_controller_sample_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PerfMetricControllerSample instance wrapping the given NumPy array.
+        r"""Create an PerfMetricControllerSample instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `perf_metric_controller_sample_dtype` holding the data.
@@ -31293,7 +31293,7 @@ cdef class PerfMetricControllerSample:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PerfMetricControllerSample instance wrapping the given pointer.
+        r"""Create an PerfMetricControllerSample instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -31333,7 +31333,7 @@ perf_metrics_sample_dtype = _get_perf_metrics_sample_dtype_offsets()
 cdef object perf_metrics_sample_dtype_record = _numpy.dtype((_numpy.record, perf_metrics_sample_dtype))
 
 cdef class PerfMetricsSample:
-    """Empty-initialize an array of `nvmlPerfMetricsSample_t`.
+    r"""Empty-initialize an array of `nvmlPerfMetricsSample_t`.
     The resulting object is of length `size` and of dtype `perf_metrics_sample_dtype`.
     If default-constructed, the instance represents a single struct.
 
@@ -31360,7 +31360,7 @@ cdef class PerfMetricsSample:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return _cyb_array_ptr(self._data)
 
     cdef intptr_t _get_ptr(self):
@@ -31390,7 +31390,7 @@ cdef class PerfMetricsSample:
 
     @property
     def controller_data(self):
-        """PerfMetricControllerSample: Array of controller samples."""
+        r"""PerfMetricControllerSample: Array of controller samples."""
         if self._controller_data is None:
             controller_data_list = list()
             controller_data_base = _cyb_array_ptr(self._data)
@@ -31438,12 +31438,12 @@ cdef class PerfMetricsSample:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PerfMetricsSample instance with the memory from the given buffer."""
+        r"""Create an PerfMetricsSample instance with the memory from the given buffer."""
         return PerfMetricsSample.from_data(_numpy.frombuffer(buffer, dtype=perf_metrics_sample_dtype))
 
     @staticmethod
     def from_data(data):
-        """Create an PerfMetricsSample instance wrapping the given NumPy array.
+        r"""Create an PerfMetricsSample instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a 1D array of dtype `perf_metrics_sample_dtype` holding the data.
@@ -31460,7 +31460,7 @@ cdef class PerfMetricsSample:
 
     @staticmethod
     def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        """Create an PerfMetricsSample instance wrapping the given pointer.
+        r"""Create an PerfMetricsSample instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -31499,7 +31499,7 @@ cdef _get_perf_metrics_samples_v1_dtype_offsets():
 perf_metrics_samples_v1_dtype = _get_perf_metrics_samples_v1_dtype_offsets()
 
 cdef class PerfMetricsSamples_v1:
-    """Empty-initialize an instance of `nvmlPerfMetricsSamples_v1_t`.
+    r"""Empty-initialize an instance of `nvmlPerfMetricsSamples_v1_t`.
 
 
     .. seealso:: `nvmlPerfMetricsSamples_v1_t`
@@ -31520,7 +31520,7 @@ cdef class PerfMetricsSamples_v1:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -31564,7 +31564,7 @@ cdef class PerfMetricsSamples_v1:
 
     @property
     def samples(self):
-        """PerfMetricsSample: Array of performance metrics samples."""
+        r"""PerfMetricsSample: Array of performance metrics samples."""
         return PerfMetricsSample.from_ptr(
             <intptr_t>&(self._ptr[0].samples),
             self._ptr[0].numSamples,
@@ -31586,12 +31586,12 @@ cdef class PerfMetricsSamples_v1:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an PerfMetricsSamples_v1 instance with the memory from the given buffer."""
+        r"""Create an PerfMetricsSamples_v1 instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvmlPerfMetricsSamples_v1_t), PerfMetricsSamples_v1)
 
     @staticmethod
     def from_data(data):
-        """Create an PerfMetricsSamples_v1 instance wrapping the given NumPy array.
+        r"""Create an PerfMetricsSamples_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `perf_metrics_samples_v1_dtype` holding the data.
@@ -31600,7 +31600,7 @@ cdef class PerfMetricsSamples_v1:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an PerfMetricsSamples_v1 instance wrapping the given pointer.
+        r"""Create an PerfMetricsSamples_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -31622,7 +31622,7 @@ cdef class PerfMetricsSamples_v1:
 
 
 cpdef init_v2():
-    """Initialize the NVML Library lazily, without allocating any device state.
+    r"""Initialize the NVML Library lazily, without allocating any device state.
 
     This will initialize the NVML Library state without enumerating any discovered
     devices. This will allow NVML to communicate with a device, even if other
@@ -31648,7 +31648,7 @@ cpdef init_v2():
 
 
 cpdef init_with_flags(unsigned int flags):
-    """Initialize the NVML Library lazily, without allocating any device state, with additional init flags.
+    r"""Initialize the NVML Library lazily, without allocating any device state, with additional init flags.
 
     A variant of :func:`init_v2`, this will initialize the NVML Library state
     without enumerating any discovered devices. An option to pass in additional
@@ -31680,7 +31680,7 @@ cpdef init_with_flags(unsigned int flags):
 
 
 cpdef shutdown():
-    """Shut down and cleanup NVML Library state.
+    r"""Shut down and cleanup NVML Library state.
 
     This will shut down and cleanup NVML Library state by releasing all device and
     library resources previously allocated with :func:`init_v2` or
@@ -31702,7 +31702,7 @@ cpdef shutdown():
 
 
 cpdef str error_string(int result):
-    """Helper method for converting NVML error codes into readable strings.
+    r"""Helper method for converting NVML error codes into readable strings.
 
     For all products.
 
@@ -31723,7 +31723,7 @@ cpdef str error_string(int result):
 
 
 cpdef str system_get_driver_version():
-    """Retrieves the version of the system's graphics driver.
+    r"""Retrieves the version of the system's graphics driver.
 
     For all products.
     The version identifier is an alphanumeric string. It will not exceed 80
@@ -31744,7 +31744,7 @@ cpdef str system_get_driver_version():
 
 
 cpdef str system_get_nvml_version():
-    """Retrieves the version of the NVML library.
+    r"""Retrieves the version of the NVML library.
 
     For all products.
 
@@ -31767,7 +31767,7 @@ cpdef str system_get_nvml_version():
 
 
 cpdef int system_get_cuda_driver_version() except *:
-    """Retrieves the version of the CUDA driver.
+    r"""Retrieves the version of the CUDA driver.
 
     For all products.
     The CUDA driver version returned will be retrieved from the currently installed
@@ -31787,7 +31787,7 @@ cpdef int system_get_cuda_driver_version() except *:
 
 
 cpdef int system_get_cuda_driver_version_v2() except 0:
-    """Retrieves the version of the CUDA driver from the shared library.
+    r"""Retrieves the version of the CUDA driver from the shared library.
 
     For all products.
     The returned CUDA driver version by calling cuDriverGetVersion().
@@ -31805,7 +31805,7 @@ cpdef int system_get_cuda_driver_version_v2() except 0:
 
 
 cpdef str system_get_process_name(unsigned int pid):
-    """Gets name of the process with provided process id.
+    r"""Gets name of the process with provided process id.
 
     For all products.
     Returned process name is cropped to provided length. name string is encoded in
@@ -31828,7 +31828,7 @@ cpdef str system_get_process_name(unsigned int pid):
 
 
 cpdef object system_get_hic_version():
-    """Retrieves the IDs and firmware versions for any Host Interface Cards (HICs) in the system.
+    r"""Retrieves the IDs and firmware versions for any Host Interface Cards (HICs) in the system.
 
     For S-class products.
     The ``hwbc_count`` argument is expected to be set to the size of the input
@@ -31854,7 +31854,7 @@ cpdef object system_get_hic_version():
 
 
 cpdef object system_get_topology_gpu_set(unsigned int cpu_number):
-    """Retrieve the set of GPUs that have a CPU affinity with the given CPU number For all products. Supported on Linux only.
+    r"""Retrieve the set of GPUs that have a CPU affinity with the given CPU number For all products. Supported on Linux only.
 
 
     Args:
@@ -31881,7 +31881,7 @@ cpdef object system_get_topology_gpu_set(unsigned int cpu_number):
 
 
 cpdef unsigned int unit_get_count() except? 0:
-    """Retrieves the number of units in the system.
+    r"""Retrieves the number of units in the system.
 
     For S-class products.
 
@@ -31898,7 +31898,7 @@ cpdef unsigned int unit_get_count() except? 0:
 
 
 cpdef intptr_t unit_get_handle_by_index(unsigned int index) except? 0:
-    """Acquire the handle for a particular unit, based on its index.
+    r"""Acquire the handle for a particular unit, based on its index.
 
     For S-class products.
     Valid indices are derived from the ``unitCount`` returned by
@@ -31924,7 +31924,7 @@ cpdef intptr_t unit_get_handle_by_index(unsigned int index) except? 0:
 
 
 cpdef object unit_get_unit_info(intptr_t unit):
-    """Retrieves the static information associated with a unit.
+    r"""Retrieves the static information associated with a unit.
 
     For S-class products.
     See ``nvmlUnitInfo_t`` for details on available unit info.
@@ -31946,7 +31946,7 @@ cpdef object unit_get_unit_info(intptr_t unit):
 
 
 cpdef object unit_get_led_state(intptr_t unit):
-    """Retrieves the LED state associated with this unit.
+    r"""Retrieves the LED state associated with this unit.
 
     For S-class products.
     See ``nvmlLedState_t`` for details on allowed states.
@@ -31969,7 +31969,7 @@ cpdef object unit_get_led_state(intptr_t unit):
 
 
 cpdef object unit_get_psu_info(intptr_t unit):
-    """Retrieves the PSU stats for the unit.
+    r"""Retrieves the PSU stats for the unit.
 
     For S-class products.
     See ``nvmlPSUInfo_t`` for details on available PSU info.
@@ -31991,7 +31991,7 @@ cpdef object unit_get_psu_info(intptr_t unit):
 
 
 cpdef unsigned int unit_get_temperature(intptr_t unit, unsigned int type) except? 0:
-    """Retrieves the temperature readings for the unit, in degrees C.
+    r"""Retrieves the temperature readings for the unit, in degrees C.
 
     For S-class products.
     Depending on the product, readings may be available for intake (type=0),
@@ -32014,7 +32014,7 @@ cpdef unsigned int unit_get_temperature(intptr_t unit, unsigned int type) except
 
 
 cpdef object unit_get_fan_speed_info(intptr_t unit):
-    """Retrieves the fan speed readings for the unit.
+    r"""Retrieves the fan speed readings for the unit.
 
     For S-class products.
     See ``nvmlUnitFanSpeeds_t`` for details on available fan speed info.
@@ -32037,7 +32037,7 @@ cpdef object unit_get_fan_speed_info(intptr_t unit):
 
 
 cpdef object unit_get_devices(intptr_t unit):
-    """Retrieves the set of GPU devices that are attached to the specified unit.
+    r"""Retrieves the set of GPU devices that are attached to the specified unit.
 
     For S-class products.
     The ``device_count`` argument is expected to be set to the size of the input
@@ -32067,7 +32067,7 @@ cpdef object unit_get_devices(intptr_t unit):
 
 
 cpdef unsigned int device_get_count_v2() except? 0:
-    """Retrieves the number of compute devices in the system. A compute device is a single GPU.
+    r"""Retrieves the number of compute devices in the system. A compute device is a single GPU.
 
     For all products.
     Note: New nvmlDeviceGetCount_v2 (default in NVML 5.319) returns count of all
@@ -32096,7 +32096,7 @@ cpdef unsigned int device_get_count_v2() except? 0:
 
 
 cpdef object device_get_attributes_v2(intptr_t device):
-    """Get attributes (engine counts etc.) for the given NVML device handle.
+    r"""Get attributes (engine counts etc.) for the given NVML device handle.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -32119,7 +32119,7 @@ cpdef object device_get_attributes_v2(intptr_t device):
 
 
 cpdef intptr_t device_get_handle_by_index_v2(unsigned int index) except? 0:
-    """Acquire the handle for a particular device, based on its index.
+    r"""Acquire the handle for a particular device, based on its index.
 
     For all products.
     Valid indices are derived from the ``accessibleDevices`` count returned by
@@ -32168,7 +32168,7 @@ cpdef intptr_t device_get_handle_by_index_v2(unsigned int index) except? 0:
 
 
 cpdef intptr_t device_get_handle_by_serial(serial) except? 0:
-    """Acquire the handle for a particular device, based on its board serial number.
+    r"""Acquire the handle for a particular device, based on its board serial number.
 
     For Fermi ™️ or newer fully supported devices.
     This number corresponds to the value printed directly on the board, and to the
@@ -32197,7 +32197,7 @@ cpdef intptr_t device_get_handle_by_serial(serial) except? 0:
 
 
 cpdef intptr_t device_get_handle_by_uuid(uuid) except? 0:
-    """Acquire the handle for a particular device, based on its globally unique immutable UUID (in ASCII format) associated with each device.
+    r"""Acquire the handle for a particular device, based on its globally unique immutable UUID (in ASCII format) associated with each device.
 
     For all products.
     Starting from NVML 5, this API causes NVML to initialize the target GPU NVML
@@ -32228,7 +32228,7 @@ cpdef intptr_t device_get_handle_by_uuid(uuid) except? 0:
 
 
 cpdef intptr_t device_get_handle_by_pci_bus_id_v2(pci_bus_id) except? 0:
-    """Acquire the handle for a particular device, based on its PCI bus id.
+    r"""Acquire the handle for a particular device, based on its PCI bus id.
 
     For all products.
     This value corresponds to the ``nvmlPciInfo_t.busId`` returned by
@@ -32269,7 +32269,7 @@ cpdef intptr_t device_get_handle_by_pci_bus_id_v2(pci_bus_id) except? 0:
 
 
 cpdef str device_get_name(intptr_t device):
-    """Retrieves the name of this device.
+    r"""Retrieves the name of this device.
 
     For all products.
     The name is an alphanumeric string that denotes a particular product, e.g.
@@ -32298,7 +32298,7 @@ cpdef str device_get_name(intptr_t device):
 
 
 cpdef int device_get_brand(intptr_t device) except? -1:
-    """Retrieves the brand of this device.
+    r"""Retrieves the brand of this device.
 
     For all products.
     The type is a member of ``nvmlBrandType_t`` defined above.
@@ -32319,7 +32319,7 @@ cpdef int device_get_brand(intptr_t device) except? -1:
 
 
 cpdef unsigned int device_get_index(intptr_t device) except? 0:
-    """Retrieves the NVML index of this device.
+    r"""Retrieves the NVML index of this device.
 
     For all products.
     Valid indices are derived from the ``accessibleDevices`` count returned by
@@ -32355,7 +32355,7 @@ cpdef unsigned int device_get_index(intptr_t device) except? 0:
 
 
 cpdef str device_get_serial(intptr_t device):
-    """Retrieves the globally unique board serial number associated with this device's board.
+    r"""Retrieves the globally unique board serial number associated with this device's board.
 
     For all products with an inforom.
     The serial number is an alphanumeric string that will not exceed 30 characters
@@ -32380,7 +32380,7 @@ cpdef str device_get_serial(intptr_t device):
 
 
 cpdef unsigned int device_get_module_id(intptr_t device) except? 0:
-    """Get a unique identifier for the device module on the baseboard.
+    r"""Get a unique identifier for the device module on the baseboard.
 
     This API retrieves a unique identifier for each GPU module that exists on a
     given baseboard. For non-baseboard products, this ID would always be 0.
@@ -32401,7 +32401,7 @@ cpdef unsigned int device_get_module_id(intptr_t device) except? 0:
 
 
 cpdef object device_get_c2c_mode_info_v(intptr_t device):
-    """Retrieves the Device's C2C Mode information.
+    r"""Retrieves the Device's C2C Mode information.
 
 
     Args:
@@ -32422,7 +32422,7 @@ cpdef object device_get_c2c_mode_info_v(intptr_t device):
 
 
 cpdef object device_get_memory_affinity(intptr_t device, unsigned int node_set_size, unsigned int scope):
-    """Retrieves an array of unsigned ints (sized to node_set_size) of bitmasks with the ideal memory affinity within node or socket for the device. For example, if NUMA node 0, 1 are ideal within the socket for the device and node_set_size == 1, result[0] = 0x3.
+    r"""Retrieves an array of unsigned ints (sized to node_set_size) of bitmasks with the ideal memory affinity within node or socket for the device. For example, if NUMA node 0, 1 are ideal within the socket for the device and node_set_size == 1, result[0] = 0x3.
 
     For Kepler ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -32453,7 +32453,7 @@ cpdef object device_get_memory_affinity(intptr_t device, unsigned int node_set_s
 
 
 cpdef object device_get_cpu_affinity_within_scope(intptr_t device, unsigned int cpu_set_size, unsigned int scope):
-    """Retrieves an array of unsigned ints (sized to cpu_set_size) of bitmasks with the ideal CPU affinity within node or socket for the device. For example, if processors 0, 1, 32, and 33 are ideal for the device and cpu_set_size == 2, result[0] = 0x3, result[1] = 0x3.
+    r"""Retrieves an array of unsigned ints (sized to cpu_set_size) of bitmasks with the ideal CPU affinity within node or socket for the device. For example, if processors 0, 1, 32, and 33 are ideal for the device and cpu_set_size == 2, result[0] = 0x3, result[1] = 0x3.
 
     For Kepler ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -32484,7 +32484,7 @@ cpdef object device_get_cpu_affinity_within_scope(intptr_t device, unsigned int 
 
 
 cpdef object device_get_cpu_affinity(intptr_t device, unsigned int cpu_set_size):
-    """Retrieves an array of unsigned ints (sized to cpu_set_size) of bitmasks with the ideal CPU affinity for the device For example, if processors 0, 1, 32, and 33 are ideal for the device and cpu_set_size == 2, result[0] = 0x3, result[1] = 0x3 This is equivalent to calling ``nvmlDeviceGetCpuAffinityWithinScope`` with ``NVML_AFFINITY_SCOPE_NODE``.
+    r"""Retrieves an array of unsigned ints (sized to cpu_set_size) of bitmasks with the ideal CPU affinity for the device For example, if processors 0, 1, 32, and 33 are ideal for the device and cpu_set_size == 2, result[0] = 0x3, result[1] = 0x3 This is equivalent to calling ``nvmlDeviceGetCpuAffinityWithinScope`` with ``NVML_AFFINITY_SCOPE_NODE``.
 
     For Kepler ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -32514,7 +32514,7 @@ cpdef object device_get_cpu_affinity(intptr_t device, unsigned int cpu_set_size)
 
 
 cpdef device_set_cpu_affinity(intptr_t device):
-    """Sets the ideal affinity for the calling thread and device using the guidelines given in :func:`device_get_cpu_affinity`. Note, this is a change as of version 8.0. Older versions set the affinity for a calling process and all children. Currently supports up to 1024 processors.
+    r"""Sets the ideal affinity for the calling thread and device using the guidelines given in :func:`device_get_cpu_affinity`. Note, this is a change as of version 8.0. Older versions set the affinity for a calling process and all children. Currently supports up to 1024 processors.
 
     For Kepler ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -32529,7 +32529,7 @@ cpdef device_set_cpu_affinity(intptr_t device):
 
 
 cpdef device_clear_cpu_affinity(intptr_t device):
-    """Clear all affinity bindings for the calling thread. Note, this is a change as of version 8.0 as older versions cleared the affinity for a calling process and all children.
+    r"""Clear all affinity bindings for the calling thread. Note, this is a change as of version 8.0 as older versions cleared the affinity for a calling process and all children.
 
     For Kepler ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -32544,7 +32544,7 @@ cpdef device_clear_cpu_affinity(intptr_t device):
 
 
 cpdef unsigned int device_get_numa_node_id(intptr_t device) except? 0:
-    """Get the NUMA node of the given GPU device. This only applies to platforms where the GPUs are NUMA nodes.
+    r"""Get the NUMA node of the given GPU device. This only applies to platforms where the GPUs are NUMA nodes.
 
 
     Args:
@@ -32566,7 +32566,7 @@ cpdef unsigned int device_get_numa_node_id(intptr_t device) except? 0:
 
 
 cpdef int device_get_topology_common_ancestor(intptr_t device1, intptr_t device2) except? -1:
-    """Retrieve the common ancestor for two devices For all products. Supported on Linux only.
+    r"""Retrieve the common ancestor for two devices For all products. Supported on Linux only.
 
 
     Args:
@@ -32586,7 +32586,7 @@ cpdef int device_get_topology_common_ancestor(intptr_t device1, intptr_t device2
 
 
 cpdef object device_get_topology_nearest_gpus(intptr_t device, int level):
-    """Retrieve the set of GPUs that are nearest to a given device at a specific interconnectivity level For all products. Supported on Linux only.
+    r"""Retrieve the set of GPUs that are nearest to a given device at a specific interconnectivity level For all products. Supported on Linux only.
 
 
     Args:
@@ -32614,7 +32614,7 @@ cpdef object device_get_topology_nearest_gpus(intptr_t device, int level):
 
 
 cpdef int device_get_p2p_status(intptr_t device1, intptr_t device2, int p2p_index) except? -1:
-    """Retrieve the status for a given p2p capability index between a given pair of GPU.
+    r"""Retrieve the status for a given p2p capability index between a given pair of GPU.
 
 
     Args:
@@ -32641,7 +32641,7 @@ cpdef int device_get_p2p_status(intptr_t device1, intptr_t device2, int p2p_inde
 
 
 cpdef str device_get_uuid(intptr_t device):
-    """Retrieves the globally unique immutable UUID associated with this device, as a 5 part hexadecimal string, that augments the immutable, board serial identifier.
+    r"""Retrieves the globally unique immutable UUID associated with this device, as a 5 part hexadecimal string, that augments the immutable, board serial identifier.
 
     For all products.
     The UUID is a globally unique identifier. It is the only available identifier
@@ -32672,7 +32672,7 @@ cpdef str device_get_uuid(intptr_t device):
 
 
 cpdef unsigned int device_get_minor_number(intptr_t device) except? 0:
-    """Retrieves minor number for the device. The minor number for the device is such that the Nvidia device node file for each GPU will have the form /dev/nvidia[minor number].
+    r"""Retrieves minor number for the device. The minor number for the device is such that the Nvidia device node file for each GPU will have the form /dev/nvidia[minor number].
 
     For all products. Supported only for Linux.
 
@@ -32693,7 +32693,7 @@ cpdef unsigned int device_get_minor_number(intptr_t device) except? 0:
 
 
 cpdef str device_get_board_part_number(intptr_t device):
-    """Retrieves the the device board part number which is programmed into the board's InfoROM.
+    r"""Retrieves the the device board part number which is programmed into the board's InfoROM.
 
     For all products.
 
@@ -32714,7 +32714,7 @@ cpdef str device_get_board_part_number(intptr_t device):
 
 
 cpdef str device_get_inforom_version(intptr_t device, int object):
-    """Retrieves the version information for the device's infoROM object.
+    r"""Retrieves the version information for the device's infoROM object.
 
     For all products with an inforom.
     Fermi and higher parts have non-volatile on-board memory for persisting device
@@ -32742,7 +32742,7 @@ cpdef str device_get_inforom_version(intptr_t device, int object):
 
 
 cpdef str device_get_inforom_image_version(intptr_t device):
-    """Retrieves the global infoROM image version.
+    r"""Retrieves the global infoROM image version.
 
     For all products with an inforom.
     Image version just like VBIOS version uniquely describes the exact version of
@@ -32768,7 +32768,7 @@ cpdef str device_get_inforom_image_version(intptr_t device):
 
 
 cpdef unsigned int device_get_inforom_configuration_checksum(intptr_t device) except? 0:
-    """Retrieves the checksum of the configuration stored in the device's infoROM.
+    r"""Retrieves the checksum of the configuration stored in the device's infoROM.
 
     For all products with an inforom.
     Can be used to make sure that two GPUs have the exact same configuration.
@@ -32793,7 +32793,7 @@ cpdef unsigned int device_get_inforom_configuration_checksum(intptr_t device) ex
 
 
 cpdef device_validate_inforom(intptr_t device):
-    """Reads the infoROM from the flash and verifies the checksums.
+    r"""Reads the infoROM from the flash and verifies the checksums.
 
     For all products with an inforom.
 
@@ -32808,7 +32808,7 @@ cpdef device_validate_inforom(intptr_t device):
 
 
 cpdef tuple device_get_last_bbx_flush_time(intptr_t device):
-    """Retrieves the timestamp and the duration of the last flush of the BBX (blackbox) infoROM object during the current run.
+    r"""Retrieves the timestamp and the duration of the last flush of the BBX (blackbox) infoROM object during the current run.
 
     For all products with an inforom.
 
@@ -32831,7 +32831,7 @@ cpdef tuple device_get_last_bbx_flush_time(intptr_t device):
 
 
 cpdef int device_get_display_mode(intptr_t device) except? -1:
-    """Retrieves the display mode for the device.
+    r"""Retrieves the display mode for the device.
 
     For all products.
     This method indicates whether a physical display (e.g. monitor) is currently
@@ -32854,7 +32854,7 @@ cpdef int device_get_display_mode(intptr_t device) except? -1:
 
 
 cpdef int device_get_display_active(intptr_t device) except? -1:
-    """Retrieves the display active state for the device.
+    r"""Retrieves the display active state for the device.
 
     For all products.
     This method indicates whether a display is initialized on the device. For
@@ -32879,7 +32879,7 @@ cpdef int device_get_display_active(intptr_t device) except? -1:
 
 
 cpdef int device_get_persistence_mode(intptr_t device) except? -1:
-    """Retrieves the persistence mode associated with this device.
+    r"""Retrieves the persistence mode associated with this device.
 
     For all products. For Linux only.
     When driver persistence mode is enabled the driver software state is not torn
@@ -32903,7 +32903,7 @@ cpdef int device_get_persistence_mode(intptr_t device) except? -1:
 
 
 cpdef object device_get_pci_info_ext(intptr_t device):
-    """Retrieves PCI attributes of this device.
+    r"""Retrieves PCI attributes of this device.
 
     For all products.
     See ``nvmlPciInfoExt_v1_t`` for details on the available PCI info.
@@ -32926,7 +32926,7 @@ cpdef object device_get_pci_info_ext(intptr_t device):
 
 
 cpdef object device_get_pci_info_v3(intptr_t device):
-    """Retrieves the PCI attributes of this device.
+    r"""Retrieves the PCI attributes of this device.
 
     For all products.
     See ``nvmlPciInfo_t`` for details on the available PCI info.
@@ -32953,7 +32953,7 @@ cpdef object device_get_pci_info_v3(intptr_t device):
 
 
 cpdef unsigned int device_get_max_pcie_link_generation(intptr_t device) except? 0:
-    """Retrieves the maximum PCIe link generation possible with this device and system.
+    r"""Retrieves the maximum PCIe link generation possible with this device and system.
 
     I.E. for a generation 2 PCIe device attached to a generation 1 PCIe bus the max
     link generation this function will report is generation 1.
@@ -32976,7 +32976,7 @@ cpdef unsigned int device_get_max_pcie_link_generation(intptr_t device) except? 
 
 
 cpdef unsigned int device_get_gpu_max_pcie_link_generation(intptr_t device) except? 0:
-    """Retrieves the maximum PCIe link generation supported by this device.
+    r"""Retrieves the maximum PCIe link generation supported by this device.
 
     For Fermi ™️ or newer fully supported devices.
 
@@ -32997,7 +32997,7 @@ cpdef unsigned int device_get_gpu_max_pcie_link_generation(intptr_t device) exce
 
 
 cpdef unsigned int device_get_max_pcie_link_width(intptr_t device) except? 0:
-    """Retrieves the maximum PCIe link width possible with this device and system.
+    r"""Retrieves the maximum PCIe link width possible with this device and system.
 
     I.E. for a device with a 16x PCIe bus width attached to a 8x PCIe system bus
     this function will report a max link width of 8.
@@ -33020,7 +33020,7 @@ cpdef unsigned int device_get_max_pcie_link_width(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_curr_pcie_link_generation(intptr_t device) except? 0:
-    """Retrieves the current PCIe link generation.
+    r"""Retrieves the current PCIe link generation.
 
     For Fermi ™️ or newer fully supported devices.
 
@@ -33041,7 +33041,7 @@ cpdef unsigned int device_get_curr_pcie_link_generation(intptr_t device) except?
 
 
 cpdef unsigned int device_get_curr_pcie_link_width(intptr_t device) except? 0:
-    """Retrieves the current PCIe link width.
+    r"""Retrieves the current PCIe link width.
 
     For Fermi ™️ or newer fully supported devices.
 
@@ -33062,7 +33062,7 @@ cpdef unsigned int device_get_curr_pcie_link_width(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_pcie_throughput(intptr_t device, int counter) except? 0:
-    """Retrieve PCIe utilization information. This function is querying a byte counter over a 20ms interval and thus is the PCIe throughput over that interval.
+    r"""Retrieve PCIe utilization information. This function is querying a byte counter over a 20ms interval and thus is the PCIe throughput over that interval.
 
     For Maxwell ™️ or newer fully supported devices.
     This method is not supported in virtual machines running virtual GPU (vGPU).
@@ -33085,7 +33085,7 @@ cpdef unsigned int device_get_pcie_throughput(intptr_t device, int counter) exce
 
 
 cpdef unsigned int device_get_pcie_replay_counter(intptr_t device) except? 0:
-    """Retrieve the PCIe replay counter.
+    r"""Retrieve the PCIe replay counter.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -33105,7 +33105,7 @@ cpdef unsigned int device_get_pcie_replay_counter(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_clock_info(intptr_t device, int type) except? 0:
-    """Retrieves the current clock speeds for the device.
+    r"""Retrieves the current clock speeds for the device.
 
     For Fermi ™️ or newer fully supported devices.
     See ``nvmlClockType_t`` for details on available clock information.
@@ -33127,7 +33127,7 @@ cpdef unsigned int device_get_clock_info(intptr_t device, int type) except? 0:
 
 
 cpdef unsigned int device_get_max_clock_info(intptr_t device, int type) except? 0:
-    """Retrieves the maximum clock speeds for the device.
+    r"""Retrieves the maximum clock speeds for the device.
 
     For Fermi ™️ or newer fully supported devices.
     See ``nvmlClockType_t`` for details on available clock information.
@@ -33152,7 +33152,7 @@ cpdef unsigned int device_get_max_clock_info(intptr_t device, int type) except? 
 
 
 cpdef int device_get_gpc_clk_vf_offset(intptr_t device) except? 0:
-    """Retrieve the GPCCLK VF offset value.
+    r"""Retrieve the GPCCLK VF offset value.
 
 
     Args:
@@ -33171,7 +33171,7 @@ cpdef int device_get_gpc_clk_vf_offset(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_clock(intptr_t device, int clock_type, int clock_id) except? 0:
-    """Retrieves the clock speed for the clock specified by the clock type and clock ID.
+    r"""Retrieves the clock speed for the clock specified by the clock type and clock ID.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -33193,7 +33193,7 @@ cpdef unsigned int device_get_clock(intptr_t device, int clock_type, int clock_i
 
 
 cpdef unsigned int device_get_max_customer_boost_clock(intptr_t device, int clock_type) except? 0:
-    """Retrieves the customer defined maximum boost clock speed specified by the given clock type.
+    r"""Retrieves the customer defined maximum boost clock speed specified by the given clock type.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -33214,7 +33214,7 @@ cpdef unsigned int device_get_max_customer_boost_clock(intptr_t device, int cloc
 
 
 cpdef object device_get_supported_memory_clocks(intptr_t device):
-    """Retrieves the list of possible memory clocks that can be used as an argument for ``nvmlDeviceSetMemoryLockedClocks``.
+    r"""Retrieves the list of possible memory clocks that can be used as an argument for ``nvmlDeviceSetMemoryLockedClocks``.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -33241,7 +33241,7 @@ cpdef object device_get_supported_memory_clocks(intptr_t device):
 
 
 cpdef object device_get_supported_graphics_clocks(intptr_t device, unsigned int memory_clock_m_hz):
-    """Retrieves the list of possible graphics clocks that can be used as an argument for ``nvmlDeviceSetGpuLockedClocks``.
+    r"""Retrieves the list of possible graphics clocks that can be used as an argument for ``nvmlDeviceSetGpuLockedClocks``.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -33270,7 +33270,7 @@ cpdef object device_get_supported_graphics_clocks(intptr_t device, unsigned int 
 
 
 cpdef tuple device_get_auto_boosted_clocks_enabled(intptr_t device):
-    """Retrieve the current state of Auto Boosted clocks on a device and store it in ``is_enabled``.
+    r"""Retrieve the current state of Auto Boosted clocks on a device and store it in ``is_enabled``.
 
     For Kepler ™️ or newer fully supported devices.
     Auto Boosted clocks are enabled by default on some hardware, allowing the GPU
@@ -33301,7 +33301,7 @@ cpdef tuple device_get_auto_boosted_clocks_enabled(intptr_t device):
 
 
 cpdef unsigned int device_get_fan_speed(intptr_t device) except? 0:
-    """Retrieves the intended operating speed of the device's fan.
+    r"""Retrieves the intended operating speed of the device's fan.
 
     Note: The reported speed is the intended fan speed. If the fan is physically
     blocked and unable to spin, the output will not match the actual fan speed.
@@ -33326,7 +33326,7 @@ cpdef unsigned int device_get_fan_speed(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_fan_speed_v2(intptr_t device, unsigned int fan) except? 0:
-    """Retrieves the intended operating speed of the device's specified fan.
+    r"""Retrieves the intended operating speed of the device's specified fan.
 
     Note: The reported speed is the intended fan speed. If the fan is physically
     blocked and unable to spin, the output will not match the actual fan speed.
@@ -33352,7 +33352,7 @@ cpdef unsigned int device_get_fan_speed_v2(intptr_t device, unsigned int fan) ex
 
 
 cpdef unsigned int device_get_target_fan_speed(intptr_t device, unsigned int fan) except? 0:
-    """Retrieves the intended target speed of the device's specified fan.
+    r"""Retrieves the intended target speed of the device's specified fan.
 
     Normally, the driver dynamically adjusts the fan based on the needs of the GPU.
     But when user set fan speed using nvmlDeviceSetFanSpeed_v2, the driver will
@@ -33380,7 +33380,7 @@ cpdef unsigned int device_get_target_fan_speed(intptr_t device, unsigned int fan
 
 
 cpdef tuple device_get_min_max_fan_speed(intptr_t device):
-    """Retrieves the min and max fan speed that user can set for the GPU fan.
+    r"""Retrieves the min and max fan speed that user can set for the GPU fan.
 
     For all cuda-capable discrete products with fans.
 
@@ -33403,7 +33403,7 @@ cpdef tuple device_get_min_max_fan_speed(intptr_t device):
 
 
 cpdef unsigned int device_get_fan_control_policy_v2(intptr_t device, unsigned int fan) except *:
-    """Gets current fan control policy.
+    r"""Gets current fan control policy.
 
     For Maxwell ™️ or newer fully supported devices.
     For all cuda-capable discrete products with fans.
@@ -33426,7 +33426,7 @@ cpdef unsigned int device_get_fan_control_policy_v2(intptr_t device, unsigned in
 
 
 cpdef unsigned int device_get_num_fans(intptr_t device) except? 0:
-    """Retrieves the number of fans on the device.
+    r"""Retrieves the number of fans on the device.
 
     For all discrete products with dedicated fans.
 
@@ -33446,7 +33446,7 @@ cpdef unsigned int device_get_num_fans(intptr_t device) except? 0:
 
 
 cpdef object device_get_cooler_info(intptr_t device):
-    """Retrieves the cooler's information. Returns a cooler's control signal characteristics. The possible types are restricted, Variable and Toggle. See ``nvmlCoolerControl_t`` for details on available signal types. Returns objects that cooler cools. Targets may be GPU, Memory, Power Supply or All of these. See ``nvmlCoolerTarget_t`` for details on available targets.
+    r"""Retrieves the cooler's information. Returns a cooler's control signal characteristics. The possible types are restricted, Variable and Toggle. See ``nvmlCoolerControl_t`` for details on available signal types. Returns objects that cooler cools. Targets may be GPU, Memory, Power Supply or All of these. See ``nvmlCoolerTarget_t`` for details on available targets.
 
     For Maxwell ™️ or newer fully supported devices.
     For all discrete products with dedicated fans.
@@ -33471,7 +33471,7 @@ cpdef object device_get_cooler_info(intptr_t device):
 
 
 cpdef unsigned int device_get_temperature_threshold(intptr_t device, int threshold_type) except? 0:
-    """Retrieves the temperature threshold for the GPU with the specified threshold type in degrees C.
+    r"""Retrieves the temperature threshold for the GPU with the specified threshold type in degrees C.
 
     For Kepler ™️ or newer fully supported devices.
     See ``nvmlTemperatureThresholds_t`` for details on available temperature
@@ -33504,7 +33504,7 @@ cpdef unsigned int device_get_temperature_threshold(intptr_t device, int thresho
 
 
 cpdef object device_get_thermal_settings(intptr_t device, unsigned int sensor_index):
-    """Used to execute a list of thermal system instructions.
+    r"""Used to execute a list of thermal system instructions.
 
 
     Args:
@@ -33526,7 +33526,7 @@ cpdef object device_get_thermal_settings(intptr_t device, unsigned int sensor_in
 
 
 cpdef int device_get_performance_state(intptr_t device) except? -1:
-    """Retrieves the current performance state for the device.
+    r"""Retrieves the current performance state for the device.
 
     For Fermi ™️ or newer fully supported devices.
     See ``nvmlPstates_t`` for details on allowed performance states.
@@ -33547,7 +33547,7 @@ cpdef int device_get_performance_state(intptr_t device) except? -1:
 
 
 cpdef unsigned long long device_get_current_clocks_event_reasons(intptr_t device) except? 0:
-    """Retrieves current clocks event reasons.
+    r"""Retrieves current clocks event reasons.
 
     For all fully supported products.
 
@@ -33571,7 +33571,7 @@ cpdef unsigned long long device_get_current_clocks_event_reasons(intptr_t device
 
 
 cpdef unsigned long long device_get_supported_clocks_event_reasons(intptr_t device) except? 0:
-    """Retrieves bitmask of supported clocks event reasons that can be returned by ``nvmlDeviceGetCurrentClocksEventReasons``.
+    r"""Retrieves bitmask of supported clocks event reasons that can be returned by ``nvmlDeviceGetCurrentClocksEventReasons``.
 
     For all fully supported products.
     This method is not supported in virtual machines running virtual GPU (vGPU).
@@ -33593,7 +33593,7 @@ cpdef unsigned long long device_get_supported_clocks_event_reasons(intptr_t devi
 
 
 cpdef int device_get_power_state(intptr_t device) except? -1:
-    """Deprecated: Use ``nvmlDeviceGetPerformanceState``. This function exposes an incorrect generalization.
+    r"""Deprecated: Use ``nvmlDeviceGetPerformanceState``. This function exposes an incorrect generalization.
 
     Retrieve the current performance state for the device.
     For Fermi ™️ or newer fully supported devices.
@@ -33615,7 +33615,7 @@ cpdef int device_get_power_state(intptr_t device) except? -1:
 
 
 cpdef object device_get_dynamic_pstates_info(intptr_t device):
-    """Retrieve performance monitor samples from the associated subdevice.
+    r"""Retrieve performance monitor samples from the associated subdevice.
 
 
     Args:
@@ -33635,7 +33635,7 @@ cpdef object device_get_dynamic_pstates_info(intptr_t device):
 
 
 cpdef int device_get_mem_clk_vf_offset(intptr_t device) except? 0:
-    """Retrieve the MemClk (Memory Clock) VF offset value.
+    r"""Retrieve the MemClk (Memory Clock) VF offset value.
 
 
     Args:
@@ -33654,7 +33654,7 @@ cpdef int device_get_mem_clk_vf_offset(intptr_t device) except? 0:
 
 
 cpdef tuple device_get_min_max_clock_of_p_state(intptr_t device, int type, int pstate):
-    """Retrieve min and max clocks of some clock domain for a given PState.
+    r"""Retrieve min and max clocks of some clock domain for a given PState.
 
 
     Args:
@@ -33678,7 +33678,7 @@ cpdef tuple device_get_min_max_clock_of_p_state(intptr_t device, int type, int p
 
 
 cpdef tuple device_get_gpc_clk_min_max_vf_offset(intptr_t device):
-    """Retrieve the GPCCLK min max VF offset value.
+    r"""Retrieve the GPCCLK min max VF offset value.
 
 
     Args:
@@ -33700,7 +33700,7 @@ cpdef tuple device_get_gpc_clk_min_max_vf_offset(intptr_t device):
 
 
 cpdef tuple device_get_mem_clk_min_max_vf_offset(intptr_t device):
-    """Retrieve the MemClk (Memory Clock) min max VF offset value.
+    r"""Retrieve the MemClk (Memory Clock) min max VF offset value.
 
 
     Args:
@@ -33722,7 +33722,7 @@ cpdef tuple device_get_mem_clk_min_max_vf_offset(intptr_t device):
 
 
 cpdef device_set_clock_offsets(intptr_t device, info):
-    """Control current clock offset of some clock domain for a given PState.
+    r"""Control current clock offset of some clock domain for a given PState.
 
     For Maxwell ™️ or newer fully supported devices.
     Requires privileged user.
@@ -33741,7 +33741,7 @@ cpdef device_set_clock_offsets(intptr_t device, info):
 
 
 cpdef unsigned int device_get_power_management_limit(intptr_t device) except? 0:
-    """Retrieves the power management limit associated with this device.
+    r"""Retrieves the power management limit associated with this device.
 
     For Fermi ™️ or newer fully supported devices.
     The power limit defines the upper boundary for the card's power draw. If the
@@ -33767,7 +33767,7 @@ cpdef unsigned int device_get_power_management_limit(intptr_t device) except? 0:
 
 
 cpdef tuple device_get_power_management_limit_constraints(intptr_t device):
-    """Retrieves information about possible values of power management limits on this device.
+    r"""Retrieves information about possible values of power management limits on this device.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -33792,7 +33792,7 @@ cpdef tuple device_get_power_management_limit_constraints(intptr_t device):
 
 
 cpdef unsigned int device_get_power_management_default_limit(intptr_t device) except? 0:
-    """Retrieves default power management limit on this device, in milliwatts. Default power management limit is a power management limit that the device boots with.
+    r"""Retrieves default power management limit on this device, in milliwatts. Default power management limit is a power management limit that the device boots with.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -33813,7 +33813,7 @@ cpdef unsigned int device_get_power_management_default_limit(intptr_t device) ex
 
 
 cpdef unsigned int device_get_power_usage(intptr_t device) except? 0:
-    """Retrieves power usage for this GPU in milliwatts and its associated circuitry (e.g. memory).
+    r"""Retrieves power usage for this GPU in milliwatts and its associated circuitry (e.g. memory).
 
     For Fermi ™️ or newer fully supported devices.
     On Fermi and Kepler GPUs the reading is accurate to within +/- 5% of current
@@ -33842,7 +33842,7 @@ cpdef unsigned int device_get_power_usage(intptr_t device) except? 0:
 
 
 cpdef unsigned long long device_get_total_energy_consumption(intptr_t device) except? 0:
-    """Retrieves total energy consumption for this GPU in millijoules (mJ) since the driver was last reloaded.
+    r"""Retrieves total energy consumption for this GPU in millijoules (mJ) since the driver was last reloaded.
 
     For Volta ™️ or newer fully supported devices.
 
@@ -33863,7 +33863,7 @@ cpdef unsigned long long device_get_total_energy_consumption(intptr_t device) ex
 
 
 cpdef unsigned int device_get_enforced_power_limit(intptr_t device) except? 0:
-    """Get the effective power limit that the driver enforces after taking into account all limiters.
+    r"""Get the effective power limit that the driver enforces after taking into account all limiters.
 
     Note: This can be different from the ``nvmlDeviceGetPowerManagementLimit`` if
     other limits are set elsewhere This includes the out of band power limit
@@ -33887,7 +33887,7 @@ cpdef unsigned int device_get_enforced_power_limit(intptr_t device) except? 0:
 
 
 cpdef tuple device_get_gpu_operation_mode(intptr_t device):
-    """Retrieves the current GOM and pending GOM (the one that GPU will switch to after reboot).
+    r"""Retrieves the current GOM and pending GOM (the one that GPU will switch to after reboot).
 
     For GK110 M-class and X-class Tesla ™️ products from the Kepler family. Modes
     ``NVML_GOM_LOW_DP`` and ``NVML_GOM_ALL_ON`` are supported on fully supported
@@ -33912,7 +33912,7 @@ cpdef tuple device_get_gpu_operation_mode(intptr_t device):
 
 
 cpdef object device_get_memory_info_v2(intptr_t device):
-    """Retrieves the amount of used, free, reserved and total memory available on the device, in bytes. nvmlDeviceGetMemoryInfo_v2 accounts separately for reserved memory and includes it in the used memory amount.
+    r"""Retrieves the amount of used, free, reserved and total memory available on the device, in bytes. nvmlDeviceGetMemoryInfo_v2 accounts separately for reserved memory and includes it in the used memory amount.
 
     For all products.
     Enabling ECC reduces the amount of total available memory, due to the extra
@@ -33961,7 +33961,7 @@ cpdef object device_get_memory_info_v2(intptr_t device):
 
 
 cpdef int device_get_compute_mode(intptr_t device) except? -1:
-    """Retrieves the current compute mode for the device or MIG device.
+    r"""Retrieves the current compute mode for the device or MIG device.
 
     For all products.
     See ``nvmlComputeMode_t`` for details on allowed compute modes.
@@ -33985,7 +33985,7 @@ cpdef int device_get_compute_mode(intptr_t device) except? -1:
 
 
 cpdef tuple device_get_cuda_compute_capability(intptr_t device):
-    """Retrieves the CUDA compute capability of the device.
+    r"""Retrieves the CUDA compute capability of the device.
 
     For all products.
     Returns the major and minor compute capability version numbers of the device.
@@ -34019,7 +34019,7 @@ cpdef tuple device_get_cuda_compute_capability(intptr_t device):
 
 
 cpdef tuple device_get_ecc_mode(intptr_t device):
-    """Retrieves the current and pending ECC modes for the device.
+    r"""Retrieves the current and pending ECC modes for the device.
 
     For Fermi ™️ or newer fully supported devices. Only applicable to devices with
     ECC. Requires ``NVML_INFOROM_ECC`` version 1.0 or higher.
@@ -34046,7 +34046,7 @@ cpdef tuple device_get_ecc_mode(intptr_t device):
 
 
 cpdef int device_get_default_ecc_mode(intptr_t device) except? -1:
-    """Retrieves the default ECC modes for the device.
+    r"""Retrieves the default ECC modes for the device.
 
     For Fermi ™️ or newer fully supported devices. Only applicable to devices with
     ECC. Requires ``NVML_INFOROM_ECC`` version 1.0 or higher.
@@ -34068,7 +34068,7 @@ cpdef int device_get_default_ecc_mode(intptr_t device) except? -1:
 
 
 cpdef unsigned int device_get_board_id(intptr_t device) except? 0:
-    """Retrieves the device board_id from 0-N. Devices with the same board_id indicate GPUs connected to the same PLX. Use in conjunction with :func:`device_get_multi_gpu_board` to decide if they are on the same board as well. The board_id returned is a unique ID for the current configuration. Uniqueness and ordering across reboots and system configurations is not guaranteed (i.e. if a Tesla K40c returns 0x100 and the two GPUs on a Tesla K10 in the same system returns 0x200 it is not guaranteed they will always return those values but they will always be different from each other).
+    r"""Retrieves the device board_id from 0-N. Devices with the same board_id indicate GPUs connected to the same PLX. Use in conjunction with :func:`device_get_multi_gpu_board` to decide if they are on the same board as well. The board_id returned is a unique ID for the current configuration. Uniqueness and ordering across reboots and system configurations is not guaranteed (i.e. if a Tesla K40c returns 0x100 and the two GPUs on a Tesla K10 in the same system returns 0x200 it is not guaranteed they will always return those values but they will always be different from each other).
 
     For Fermi ™️ or newer fully supported devices.
 
@@ -34088,7 +34088,7 @@ cpdef unsigned int device_get_board_id(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_multi_gpu_board(intptr_t device) except? 0:
-    """Retrieves whether the device is on a Multi-GPU Board Devices that are on multi-GPU boards will set ``multi_gpu_bool`` to a non-zero value.
+    r"""Retrieves whether the device is on a Multi-GPU Board Devices that are on multi-GPU boards will set ``multi_gpu_bool`` to a non-zero value.
 
     For Fermi ™️ or newer fully supported devices.
 
@@ -34109,7 +34109,7 @@ cpdef unsigned int device_get_multi_gpu_board(intptr_t device) except? 0:
 
 
 cpdef unsigned long long device_get_total_ecc_errors(intptr_t device, int error_type, int counter_type) except? 0:
-    """Retrieves the total ECC error counts for the device.
+    r"""Retrieves the total ECC error counts for the device.
 
     For Fermi ™️ or newer fully supported devices. Only applicable to devices with
     ECC. Requires ``NVML_INFOROM_ECC`` version 1.0 or higher. Requires ECC Mode to
@@ -34140,7 +34140,7 @@ cpdef unsigned long long device_get_total_ecc_errors(intptr_t device, int error_
 
 
 cpdef unsigned long long device_get_memory_error_counter(intptr_t device, int error_type, int counter_type, int location_type) except? 0:
-    """Retrieves the requested memory error counter for the device.
+    r"""Retrieves the requested memory error counter for the device.
 
     For Fermi ™️ or newer fully supported devices. Requires ``NVML_INFOROM_ECC``
     version 2.0 or higher to report aggregate location-based memory error counts.
@@ -34180,7 +34180,7 @@ cpdef unsigned long long device_get_memory_error_counter(intptr_t device, int er
 
 
 cpdef object device_get_utilization_rates(intptr_t device):
-    """Retrieves the current utilization rates for the device's major subsystems.
+    r"""Retrieves the current utilization rates for the device's major subsystems.
 
     For Fermi ™️ or newer fully supported devices.
     See ``nvmlUtilization_t`` for details on available utilization rates.
@@ -34210,7 +34210,7 @@ cpdef object device_get_utilization_rates(intptr_t device):
 
 
 cpdef tuple device_get_encoder_utilization(intptr_t device):
-    """Retrieves the current utilization and sampling size in microseconds for the Encoder.
+    r"""Retrieves the current utilization and sampling size in microseconds for the Encoder.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -34237,7 +34237,7 @@ cpdef tuple device_get_encoder_utilization(intptr_t device):
 
 
 cpdef unsigned int device_get_encoder_capacity(intptr_t device, int encoder_query_type) except? 0:
-    """Retrieves the current capacity of the device's encoder, as a percentage of maximum encoder capacity with valid values in the range 0-100.
+    r"""Retrieves the current capacity of the device's encoder, as a percentage of maximum encoder capacity with valid values in the range 0-100.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -34259,7 +34259,7 @@ cpdef unsigned int device_get_encoder_capacity(intptr_t device, int encoder_quer
 
 
 cpdef tuple device_get_encoder_stats(intptr_t device):
-    """Retrieves the current encoder statistics for a given device.
+    r"""Retrieves the current encoder statistics for a given device.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -34287,7 +34287,7 @@ cpdef tuple device_get_encoder_stats(intptr_t device):
 
 
 cpdef object device_get_encoder_sessions(intptr_t device):
-    """Retrieves information about active encoder sessions on a target device.
+    r"""Retrieves information about active encoder sessions on a target device.
 
     An array of active encoder sessions is returned in the caller-supplied buffer
     pointed at by ``session_infos``. The array element count is passed in
@@ -34324,7 +34324,7 @@ cpdef object device_get_encoder_sessions(intptr_t device):
 
 
 cpdef tuple device_get_decoder_utilization(intptr_t device):
-    """Retrieves the current utilization and sampling size in microseconds for the Decoder.
+    r"""Retrieves the current utilization and sampling size in microseconds for the Decoder.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -34351,7 +34351,7 @@ cpdef tuple device_get_decoder_utilization(intptr_t device):
 
 
 cpdef tuple device_get_jpg_utilization(intptr_t device):
-    """Retrieves the current utilization and sampling size in microseconds for the JPG.
+    r"""Retrieves the current utilization and sampling size in microseconds for the JPG.
 
     For Turing ™️ or newer fully supported devices.
 
@@ -34378,7 +34378,7 @@ cpdef tuple device_get_jpg_utilization(intptr_t device):
 
 
 cpdef tuple device_get_ofa_utilization(intptr_t device):
-    """Retrieves the current utilization and sampling size in microseconds for the OFA (Optical Flow Accelerator).
+    r"""Retrieves the current utilization and sampling size in microseconds for the OFA (Optical Flow Accelerator).
 
     For Turing ™️ or newer fully supported devices.
 
@@ -34405,7 +34405,7 @@ cpdef tuple device_get_ofa_utilization(intptr_t device):
 
 
 cpdef object device_get_fbc_stats(intptr_t device):
-    """Retrieves the active frame buffer capture sessions statistics for a given device.
+    r"""Retrieves the active frame buffer capture sessions statistics for a given device.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -34427,7 +34427,7 @@ cpdef object device_get_fbc_stats(intptr_t device):
 
 
 cpdef object device_get_fbc_sessions(intptr_t device):
-    """Retrieves information about active frame buffer capture sessions on a target device.
+    r"""Retrieves information about active frame buffer capture sessions on a target device.
 
     An array of active FBC sessions is returned in the caller-supplied buffer
     pointed at by ``session_info``. The array element count is passed in
@@ -34468,7 +34468,7 @@ cpdef object device_get_fbc_sessions(intptr_t device):
 
 
 cpdef tuple device_get_driver_model_v2(intptr_t device):
-    """Retrieves the current and pending driver model for the device.
+    r"""Retrieves the current and pending driver model for the device.
 
     For Kepler ™️ or newer fully supported devices. For windows only.
     On Windows platforms the device driver can run in either WDDM, MCDM or WDM
@@ -34497,7 +34497,7 @@ cpdef tuple device_get_driver_model_v2(intptr_t device):
 
 
 cpdef str device_get_vbios_version(intptr_t device):
-    """Get VBIOS version of the device.
+    r"""Get VBIOS version of the device.
 
     For all products.
     The VBIOS version may change from time to time. It will not exceed 32
@@ -34521,7 +34521,7 @@ cpdef str device_get_vbios_version(intptr_t device):
 
 
 cpdef object device_get_bridge_chip_info(intptr_t device):
-    """Get Bridge Chip Information for all the bridge chips on the board.
+    r"""Get Bridge Chip Information for all the bridge chips on the board.
 
     For all fully supported products. Only applicable to multi-GPU products.
 
@@ -34543,7 +34543,7 @@ cpdef object device_get_bridge_chip_info(intptr_t device):
 
 
 cpdef object device_get_compute_running_processes_v3(intptr_t device):
-    """Get information about processes with a compute context on a device.
+    r"""Get information about processes with a compute context on a device.
 
     For Fermi ™️ or newer fully supported devices.
     This function returns information only about compute running processes (e.g.
@@ -34587,7 +34587,7 @@ cpdef object device_get_compute_running_processes_v3(intptr_t device):
 
 
 cpdef object device_get_graphics_running_processes_v3(intptr_t device):
-    """Get information about processes with a graphics context on a device.
+    r"""Get information about processes with a graphics context on a device.
 
     For Kepler ™️ or newer fully supported devices.
     This function returns information only about graphics based processes (eg.
@@ -34630,7 +34630,7 @@ cpdef object device_get_graphics_running_processes_v3(intptr_t device):
 
 
 cpdef object device_get_mps_compute_running_processes_v3(intptr_t device):
-    """Get information about processes with a Multi-Process Service (MPS) compute context on a device.
+    r"""Get information about processes with a Multi-Process Service (MPS) compute context on a device.
 
     For Volta ™️ or newer fully supported devices.
     This function returns information only about compute running processes (e.g.
@@ -34674,7 +34674,7 @@ cpdef object device_get_mps_compute_running_processes_v3(intptr_t device):
 
 
 cpdef int device_on_same_board(intptr_t device1, intptr_t device2) except? 0:
-    """Check if the GPU devices are on the same physical board.
+    r"""Check if the GPU devices are on the same physical board.
 
     For all fully supported products.
 
@@ -34696,7 +34696,7 @@ cpdef int device_on_same_board(intptr_t device1, intptr_t device2) except? 0:
 
 
 cpdef int device_get_api_restriction(intptr_t device, int api_type) except? -1:
-    """Retrieves the root/admin permissions on the target API. See ``nvmlRestrictedAPI_t`` for the list of supported APIs. If an API is restricted only root users can call that API. See ``nvmlDeviceSetAPIRestriction`` to change current permissions.
+    r"""Retrieves the root/admin permissions on the target API. See ``nvmlRestrictedAPI_t`` for the list of supported APIs. If an API is restricted only root users can call that API. See ``nvmlDeviceSetAPIRestriction`` to change current permissions.
 
     For all fully supported products.
 
@@ -34720,7 +34720,7 @@ cpdef int device_get_api_restriction(intptr_t device, int api_type) except? -1:
 
 
 cpdef tuple device_get_samples(intptr_t device, int type, unsigned long long last_seen_time_stamp):
-    """Gets recent samples for the GPU.
+    r"""Gets recent samples for the GPU.
 
     For Kepler ™️ or newer fully supported devices.
     Based on type, this method can be used to fetch the power, utilization or clock
@@ -34775,7 +34775,7 @@ cpdef tuple device_get_samples(intptr_t device, int type, unsigned long long las
 
 
 cpdef object device_get_bar1_memory_info(intptr_t device):
-    """Gets Total, Available and Used size of BAR1 memory.
+    r"""Gets Total, Available and Used size of BAR1 memory.
 
     BAR1 is used to map the FB (device memory) so that it can be directly accessed
     by the CPU or by 3rd party devices (peer-to-peer on the PCIE bus).
@@ -34803,7 +34803,7 @@ cpdef object device_get_bar1_memory_info(intptr_t device):
 
 
 cpdef unsigned int device_get_irq_num(intptr_t device) except? 0:
-    """Gets the device's interrupt number.
+    r"""Gets the device's interrupt number.
 
 
     Args:
@@ -34823,7 +34823,7 @@ cpdef unsigned int device_get_irq_num(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_num_gpu_cores(intptr_t device) except? 0:
-    """Gets the device's core count.
+    r"""Gets the device's core count.
 
 
     Args:
@@ -34846,7 +34846,7 @@ cpdef unsigned int device_get_num_gpu_cores(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_power_source(intptr_t device) except *:
-    """Gets the devices power source.
+    r"""Gets the devices power source.
 
 
     Args:
@@ -34865,7 +34865,7 @@ cpdef unsigned int device_get_power_source(intptr_t device) except *:
 
 
 cpdef unsigned int device_get_memory_bus_width(intptr_t device) except? 0:
-    """Gets the device's memory bus width.
+    r"""Gets the device's memory bus width.
 
 
     Args:
@@ -34884,7 +34884,7 @@ cpdef unsigned int device_get_memory_bus_width(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_pcie_link_max_speed(intptr_t device) except? 0:
-    """Gets the device's PCIE Max Link speed in MBPS.
+    r"""Gets the device's PCIE Max Link speed in MBPS.
 
 
     Args:
@@ -34903,7 +34903,7 @@ cpdef unsigned int device_get_pcie_link_max_speed(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_pcie_speed(intptr_t device) except? 0:
-    """Gets the device's PCIe Link speed in Mbps.
+    r"""Gets the device's PCIe Link speed in Mbps.
 
 
     Args:
@@ -34922,7 +34922,7 @@ cpdef unsigned int device_get_pcie_speed(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_adaptive_clock_info_status(intptr_t device) except? 0:
-    """Gets the device's Adaptive Clock status.
+    r"""Gets the device's Adaptive Clock status.
 
 
     Args:
@@ -34943,7 +34943,7 @@ cpdef unsigned int device_get_adaptive_clock_info_status(intptr_t device) except
 
 
 cpdef unsigned int device_get_bus_type(intptr_t device) except? 0:
-    """Get the type of the GPU Bus (PCIe, PCI, ...).
+    r"""Get the type of the GPU Bus (PCIe, PCI, ...).
 
     return.
 
@@ -34969,7 +34969,7 @@ cpdef unsigned int device_get_bus_type(intptr_t device) except? 0:
 
 
 cpdef object system_get_conf_compute_capabilities():
-    """Get Conf Computing System capabilities.
+    r"""Get Conf Computing System capabilities.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -34988,7 +34988,7 @@ cpdef object system_get_conf_compute_capabilities():
 
 
 cpdef object system_get_conf_compute_state():
-    """Get Conf Computing System State.
+    r"""Get Conf Computing System State.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -35007,7 +35007,7 @@ cpdef object system_get_conf_compute_state():
 
 
 cpdef object device_get_conf_compute_mem_size_info(intptr_t device):
-    """Get Conf Computing Protected and Unprotected Memory Sizes.
+    r"""Get Conf Computing Protected and Unprotected Memory Sizes.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -35029,7 +35029,7 @@ cpdef object device_get_conf_compute_mem_size_info(intptr_t device):
 
 
 cpdef unsigned int system_get_conf_compute_gpus_ready_state() except? 0:
-    """Get Conf Computing GPUs ready state.
+    r"""Get Conf Computing GPUs ready state.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -35056,7 +35056,7 @@ cpdef unsigned int system_get_conf_compute_gpus_ready_state() except? 0:
 
 
 cpdef object device_get_conf_compute_protected_memory_usage(intptr_t device):
-    """Get Conf Computing protected memory usage.
+    r"""Get Conf Computing protected memory usage.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -35078,7 +35078,7 @@ cpdef object device_get_conf_compute_protected_memory_usage(intptr_t device):
 
 
 cpdef object device_get_conf_compute_gpu_certificate(intptr_t device):
-    """Get Conf Computing GPU certificate details.
+    r"""Get Conf Computing GPU certificate details.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -35101,7 +35101,7 @@ cpdef object device_get_conf_compute_gpu_certificate(intptr_t device):
 
 
 cpdef device_set_conf_compute_unprotected_mem_size(intptr_t device, unsigned long long size_ki_b):
-    """Set Conf Computing Unprotected Memory Size.
+    r"""Set Conf Computing Unprotected Memory Size.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -35119,7 +35119,7 @@ cpdef device_set_conf_compute_unprotected_mem_size(intptr_t device, unsigned lon
 
 
 cpdef system_set_conf_compute_gpus_ready_state(unsigned int is_accepting_work):
-    """Set Conf Computing GPUs ready state.
+    r"""Set Conf Computing GPUs ready state.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -35144,7 +35144,7 @@ cpdef system_set_conf_compute_gpus_ready_state(unsigned int is_accepting_work):
 
 
 cpdef object system_get_conf_compute_settings():
-    """Get Conf Computing System Settings.
+    r"""Get Conf Computing System Settings.
 
     For Hopper ™️ or newer fully supported devices. Supported on Linux, Windows
     TCC.
@@ -35164,7 +35164,7 @@ cpdef object system_get_conf_compute_settings():
 
 
 cpdef char device_get_gsp_firmware_version(intptr_t device) except? 0:
-    """Retrieve GSP firmware version.
+    r"""Retrieve GSP firmware version.
 
     The caller passes in buffer via ``version`` and corresponding GSP firmware
     numbered version is returned with the same parameter in string format.
@@ -35185,7 +35185,7 @@ cpdef char device_get_gsp_firmware_version(intptr_t device) except? 0:
 
 
 cpdef tuple device_get_gsp_firmware_mode(intptr_t device):
-    """Retrieve GSP firmware mode.
+    r"""Retrieve GSP firmware mode.
 
     The caller passes in integer pointers. GSP firmware enablement and default mode
     information is returned with corresponding parameters. The return value in
@@ -35211,7 +35211,7 @@ cpdef tuple device_get_gsp_firmware_mode(intptr_t device):
 
 
 cpdef object device_get_sram_ecc_error_status(intptr_t device):
-    """Get SRAM ECC error status of this device.
+    r"""Get SRAM ECC error status of this device.
 
     For Ampere ™️ or newer fully supported devices. Requires root/admin
     permissions.
@@ -35235,7 +35235,7 @@ cpdef object device_get_sram_ecc_error_status(intptr_t device):
 
 
 cpdef int device_get_accounting_mode(intptr_t device) except? -1:
-    """Queries the state of per process accounting mode.
+    r"""Queries the state of per process accounting mode.
 
     For Kepler ™️ or newer fully supported devices.
     See ``nvmlDeviceGetAccountingStats`` for more details. See
@@ -35261,7 +35261,7 @@ cpdef int device_get_accounting_mode(intptr_t device) except? -1:
 
 
 cpdef object device_get_accounting_stats(intptr_t device, unsigned int pid):
-    """Queries process's accounting stats.
+    r"""Queries process's accounting stats.
 
     For Kepler ™️ or newer fully supported devices.
     Accounting stats capture GPU utilization and other statistics across the
@@ -35306,7 +35306,7 @@ cpdef object device_get_accounting_stats(intptr_t device, unsigned int pid):
 
 
 cpdef object device_get_accounting_pids(intptr_t device):
-    """Queries list of processes that can be queried for accounting stats. The list of processes returned can be in running or terminated state.
+    r"""Queries list of processes that can be queried for accounting stats. The list of processes returned can be in running or terminated state.
 
     For Kepler ™️ or newer fully supported devices.
     To query the number of processes under Accounting Mode, call this function with
@@ -35340,7 +35340,7 @@ cpdef object device_get_accounting_pids(intptr_t device):
 
 
 cpdef unsigned int device_get_accounting_buffer_size(intptr_t device) except? 0:
-    """Returns the number of processes that the circular buffer with accounting pids can hold.
+    r"""Returns the number of processes that the circular buffer with accounting pids can hold.
 
     For Kepler ™️ or newer fully supported devices.
     This is the maximum number of processes that accounting information will be
@@ -35364,7 +35364,7 @@ cpdef unsigned int device_get_accounting_buffer_size(intptr_t device) except? 0:
 
 
 cpdef object device_get_retired_pages(intptr_t device, int cause):
-    """Returns the list of retired pages by source, including pages that are pending retirement The address information provided from this API is the hardware address of the page that was retired. Note that this does not match the virtual address used in CUDA, but will match the address information in Xid 63.
+    r"""Returns the list of retired pages by source, including pages that are pending retirement The address information provided from this API is the hardware address of the page that was retired. Note that this does not match the virtual address used in CUDA, but will match the address information in Xid 63.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -35393,7 +35393,7 @@ cpdef object device_get_retired_pages(intptr_t device, int cause):
 
 
 cpdef tuple device_get_retired_pages_v2(intptr_t device, int cause):
-    """Returns the list of retired pages by source, including pages that are pending retirement The address information provided from this API is the hardware address of the page that was retired. Note that this does not match the virtual address used in CUDA, but will match the address information in Xid 63.
+    r"""Returns the list of retired pages by source, including pages that are pending retirement The address information provided from this API is the hardware address of the page that was retired. Note that this does not match the virtual address used in CUDA, but will match the address information in Xid 63.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -35432,7 +35432,7 @@ cpdef tuple device_get_retired_pages_v2(intptr_t device, int cause):
 
 
 cpdef int device_get_retired_pages_pending_status(intptr_t device) except? -1:
-    """Check if any pages are pending retirement and need a reboot to fully retire.
+    r"""Check if any pages are pending retirement and need a reboot to fully retire.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -35452,7 +35452,7 @@ cpdef int device_get_retired_pages_pending_status(intptr_t device) except? -1:
 
 
 cpdef tuple device_get_remapped_rows(intptr_t device):
-    """Get number of remapped rows. The number of rows reported will be based on the cause of the remapping. is_pending indicates whether or not there are pending remappings. A reset will be required to actually remap the row. failure_occurred will be set if a row remapping ever failed in the past. A pending remapping won't affect future work on the GPU since error-containment and dynamic page blacklisting will take care of that.
+    r"""Get number of remapped rows. The number of rows reported will be based on the cause of the remapping. is_pending indicates whether or not there are pending remappings. A reset will be required to actually remap the row. failure_occurred will be set if a row remapping ever failed in the past. A pending remapping won't affect future work on the GPU since error-containment and dynamic page blacklisting will take care of that.
 
     For Ampere ™️ or newer fully supported devices.
 
@@ -35485,7 +35485,7 @@ cpdef tuple device_get_remapped_rows(intptr_t device):
 
 
 cpdef object device_get_row_remapper_histogram(intptr_t device):
-    """Get the row remapper histogram. Returns the remap availability for each bank on the GPU.
+    r"""Get the row remapper histogram. Returns the remap availability for each bank on the GPU.
 
 
     Args:
@@ -35505,7 +35505,7 @@ cpdef object device_get_row_remapper_histogram(intptr_t device):
 
 
 cpdef unsigned int device_get_architecture(intptr_t device) except? 0:
-    """Get architecture for device.
+    r"""Get architecture for device.
 
 
     Args:
@@ -35525,7 +35525,7 @@ cpdef unsigned int device_get_architecture(intptr_t device) except? 0:
 
 
 cpdef object device_get_clk_mon_status(intptr_t device):
-    """Retrieves the frequency monitor fault status for the device.
+    r"""Retrieves the frequency monitor fault status for the device.
 
     For Ampere ™️ or newer fully supported devices. Requires root user.
     See ``nvmlClkMonStatus_t`` for details on decoding the status output.
@@ -35548,7 +35548,7 @@ cpdef object device_get_clk_mon_status(intptr_t device):
 
 
 cpdef object device_get_process_utilization(intptr_t device, unsigned long long last_seen_time_stamp):
-    """Retrieves the current utilization and process ID.
+    r"""Retrieves the current utilization and process ID.
 
     For Maxwell ™️ or newer fully supported devices.
     Reads recent utilization of GPU SM (3D/Compute), framebuffer, video encoder,
@@ -35603,7 +35603,7 @@ cpdef object device_get_process_utilization(intptr_t device, unsigned long long 
 
 
 cpdef unit_set_led_state(intptr_t unit, int color):
-    """Set the LED state for the unit. The LED can be either green (0) or amber (1).
+    r"""Set the LED state for the unit. The LED can be either green (0) or amber (1).
 
     For S-class products. Requires root/admin permissions.
     This operation takes effect immediately.
@@ -35624,7 +35624,7 @@ cpdef unit_set_led_state(intptr_t unit, int color):
 
 
 cpdef device_set_persistence_mode(intptr_t device, int mode):
-    """Set the persistence mode for the device.
+    r"""Set the persistence mode for the device.
 
     For all products. For Linux only. Requires root/admin permissions.
     The persistence mode determines whether the GPU driver software is torn down
@@ -35650,7 +35650,7 @@ cpdef device_set_persistence_mode(intptr_t device, int mode):
 
 
 cpdef device_set_compute_mode(intptr_t device, int mode):
-    """Set the compute mode for the device or MIG device.
+    r"""Set the compute mode for the device or MIG device.
 
     For all products. Requires root/admin permissions.
     The compute mode determines whether a GPU can be used for compute operations
@@ -35675,7 +35675,7 @@ cpdef device_set_compute_mode(intptr_t device, int mode):
 
 
 cpdef device_set_ecc_mode(intptr_t device, int ecc):
-    """Set the ECC mode for the device.
+    r"""Set the ECC mode for the device.
 
     For Kepler ™️ or newer fully supported devices. Only applicable to devices with
     ECC. Requires ``NVML_INFOROM_ECC`` version 1.0 or higher. Requires root/admin
@@ -35696,7 +35696,7 @@ cpdef device_set_ecc_mode(intptr_t device, int ecc):
 
 
 cpdef device_clear_ecc_error_counts(intptr_t device, int counter_type):
-    """Clear the ECC error and other memory error counts for the device.
+    r"""Clear the ECC error and other memory error counts for the device.
 
     For Kepler ™️ or newer fully supported devices. Only applicable to devices with
     ECC. Requires ``NVML_INFOROM_ECC`` version 2.0 or higher to clear aggregate
@@ -35721,7 +35721,7 @@ cpdef device_clear_ecc_error_counts(intptr_t device, int counter_type):
 
 
 cpdef device_set_driver_model(intptr_t device, int driver_model, unsigned int flags):
-    """Set the driver model for the device.
+    r"""Set the driver model for the device.
 
     For Fermi ™️ or newer fully supported devices. For windows only. Requires
     root/admin permissions.
@@ -35755,7 +35755,7 @@ cpdef device_set_driver_model(intptr_t device, int driver_model, unsigned int fl
 
 
 cpdef device_set_gpu_locked_clocks(intptr_t device, unsigned int min_gpu_clock_m_hz, unsigned int max_gpu_clock_m_hz):
-    """Set clocks that device will lock to.
+    r"""Set clocks that device will lock to.
 
     Sets the clocks that the device will be running at to the value in the range of
     min_gpu_clock_m_hz to max_gpu_clock_m_hz.
@@ -35790,7 +35790,7 @@ cpdef device_set_gpu_locked_clocks(intptr_t device, unsigned int min_gpu_clock_m
 
 
 cpdef device_reset_gpu_locked_clocks(intptr_t device):
-    """Resets the gpu clock to the default value.
+    r"""Resets the gpu clock to the default value.
 
     This is the gpu clock that will be used after system reboot or driver reload.
     Default values are idle clocks.
@@ -35807,7 +35807,7 @@ cpdef device_reset_gpu_locked_clocks(intptr_t device):
 
 
 cpdef device_set_memory_locked_clocks(intptr_t device, unsigned int min_mem_clock_m_hz, unsigned int max_mem_clock_m_hz):
-    """Set memory clocks that device will lock to.
+    r"""Set memory clocks that device will lock to.
 
     Sets the device's memory clocks to the value in the range of min_mem_clock_m_hz
     to max_mem_clock_m_hz.
@@ -35832,7 +35832,7 @@ cpdef device_set_memory_locked_clocks(intptr_t device, unsigned int min_mem_cloc
 
 
 cpdef device_reset_memory_locked_clocks(intptr_t device):
-    """Resets the memory clock to the default value.
+    r"""Resets the memory clock to the default value.
 
     This is the memory clock that will be used after system reboot or driver
     reload. Default values are idle clocks.
@@ -35849,7 +35849,7 @@ cpdef device_reset_memory_locked_clocks(intptr_t device):
 
 
 cpdef device_set_auto_boosted_clocks_enabled(intptr_t device, int enabled):
-    """Try to set the current state of Auto Boosted clocks on a device.
+    r"""Try to set the current state of Auto Boosted clocks on a device.
 
     For Kepler ™️ or newer fully supported devices.
     Auto Boosted clocks are enabled by default on some hardware, allowing the GPU
@@ -35876,7 +35876,7 @@ cpdef device_set_auto_boosted_clocks_enabled(intptr_t device, int enabled):
 
 
 cpdef device_set_default_auto_boosted_clocks_enabled(intptr_t device, int enabled, unsigned int flags):
-    """Try to set the default state of Auto Boosted clocks on a device. This is the default state that Auto Boosted clocks will return to when no compute running processes (e.g. CUDA application which have an active context) are running.
+    r"""Try to set the default state of Auto Boosted clocks on a device. This is the default state that Auto Boosted clocks will return to when no compute running processes (e.g. CUDA application which have an active context) are running.
 
     For Kepler ™️ or newer non-GeForce fully supported devices and Maxwell or newer
     GeForce devices. Requires root/admin permissions.
@@ -35902,7 +35902,7 @@ cpdef device_set_default_auto_boosted_clocks_enabled(intptr_t device, int enable
 
 
 cpdef device_set_default_fan_speed_v2(intptr_t device, unsigned int fan):
-    """Sets the speed of the fan control policy to default.
+    r"""Sets the speed of the fan control policy to default.
 
     For all cuda-capable discrete products with fans.
 
@@ -35918,7 +35918,7 @@ cpdef device_set_default_fan_speed_v2(intptr_t device, unsigned int fan):
 
 
 cpdef device_set_fan_control_policy(intptr_t device, unsigned int fan, unsigned int policy):
-    """Sets current fan control policy.
+    r"""Sets current fan control policy.
 
     For Maxwell ™️ or newer fully supported devices.
     Requires privileged user.
@@ -35937,7 +35937,7 @@ cpdef device_set_fan_control_policy(intptr_t device, unsigned int fan, unsigned 
 
 
 cpdef device_set_gpu_operation_mode(intptr_t device, int mode):
-    """Sets new GOM. See ``nvmlGpuOperationMode_t`` for details.
+    r"""Sets new GOM. See ``nvmlGpuOperationMode_t`` for details.
 
     For GK110 M-class and X-class Tesla ™️ products from the Kepler family. Modes
     ``NVML_GOM_LOW_DP`` and ``NVML_GOM_ALL_ON`` are supported on fully supported
@@ -35961,7 +35961,7 @@ cpdef device_set_gpu_operation_mode(intptr_t device, int mode):
 
 
 cpdef device_set_api_restriction(intptr_t device, int api_type, int is_restricted):
-    """Changes the root/admin restructions on certain APIs. See ``nvmlRestrictedAPI_t`` for the list of supported APIs. This method can be used by a root/admin user to give non-root/admin access to certain otherwise-restricted APIs. The new setting lasts for the lifetime of the NVIDIA driver; it is not persistent. See ``nvmlDeviceGetAPIRestriction`` to query the current restriction settings.
+    r"""Changes the root/admin restructions on certain APIs. See ``nvmlRestrictedAPI_t`` for the list of supported APIs. This method can be used by a root/admin user to give non-root/admin access to certain otherwise-restricted APIs. The new setting lasts for the lifetime of the NVIDIA driver; it is not persistent. See ``nvmlDeviceGetAPIRestriction`` to query the current restriction settings.
 
     For Kepler ™️ or newer fully supported devices. Requires root/admin
     permissions.
@@ -35979,7 +35979,7 @@ cpdef device_set_api_restriction(intptr_t device, int api_type, int is_restricte
 
 
 cpdef device_set_fan_speed_v2(intptr_t device, unsigned int fan, unsigned int speed):
-    """Sets the speed of a specified fan.
+    r"""Sets the speed of a specified fan.
 
     WARNING: This function changes the fan control policy to manual. It means that
     YOU have to monitor the temperature and adjust the fan speed accordingly. If
@@ -36011,7 +36011,7 @@ cpdef device_set_fan_speed_v2(intptr_t device, unsigned int fan, unsigned int sp
 
 
 cpdef device_set_accounting_mode(intptr_t device, int mode):
-    """Enables or disables per process accounting.
+    r"""Enables or disables per process accounting.
 
     For Kepler ™️ or newer fully supported devices. Requires root/admin
     permissions.
@@ -36041,7 +36041,7 @@ cpdef device_set_accounting_mode(intptr_t device, int mode):
 
 
 cpdef device_clear_accounting_pids(intptr_t device):
-    """Clears accounting information about all processes that have already terminated.
+    r"""Clears accounting information about all processes that have already terminated.
 
     For Kepler ™️ or newer fully supported devices. Requires root/admin
     permissions.
@@ -36059,7 +36059,7 @@ cpdef device_clear_accounting_pids(intptr_t device):
 
 
 cpdef int device_get_nvlink_state(intptr_t device, unsigned int link) except? -1:
-    """Retrieves the state of the device's NvLink for the link specified.
+    r"""Retrieves the state of the device's NvLink for the link specified.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -36082,7 +36082,7 @@ cpdef int device_get_nvlink_state(intptr_t device, unsigned int link) except? -1
 
 
 cpdef unsigned int device_get_nvlink_version(intptr_t device, unsigned int link) except? 0:
-    """Retrieves the version of the device's NvLink for the link specified.
+    r"""Retrieves the version of the device's NvLink for the link specified.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -36104,7 +36104,7 @@ cpdef unsigned int device_get_nvlink_version(intptr_t device, unsigned int link)
 
 
 cpdef unsigned int device_get_nvlink_capability(intptr_t device, unsigned int link, int capability) except? 0:
-    """Retrieves the requested capability from the device's NvLink for the link specified Please refer to the ``nvmlNvLinkCapability_t`` structure for the specific caps that can be queried The return value should be treated as a boolean.
+    r"""Retrieves the requested capability from the device's NvLink for the link specified Please refer to the ``nvmlNvLinkCapability_t`` structure for the specific caps that can be queried The return value should be treated as a boolean.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -36128,7 +36128,7 @@ cpdef unsigned int device_get_nvlink_capability(intptr_t device, unsigned int li
 
 
 cpdef object device_get_nvlink_remote_pci_info_v2(intptr_t device, unsigned int link):
-    """Retrieves the PCI information for the remote node on a NvLink link Note: pciSubSystemId is not filled in this function and is indeterminate.
+    r"""Retrieves the PCI information for the remote node on a NvLink link Note: pciSubSystemId is not filled in this function and is indeterminate.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -36151,7 +36151,7 @@ cpdef object device_get_nvlink_remote_pci_info_v2(intptr_t device, unsigned int 
 
 
 cpdef unsigned long long device_get_nvlink_error_counter(intptr_t device, unsigned int link, int counter) except? 0:
-    """Retrieves the specified error counter value Please refer to ``nvmlNvLinkErrorCounter_t`` for error counters that are available.
+    r"""Retrieves the specified error counter value Please refer to ``nvmlNvLinkErrorCounter_t`` for error counters that are available.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -36174,7 +36174,7 @@ cpdef unsigned long long device_get_nvlink_error_counter(intptr_t device, unsign
 
 
 cpdef device_reset_nvlink_error_counters(intptr_t device, unsigned int link):
-    """Resets all error counters to zero Please refer to ``nvmlNvLinkErrorCounter_t`` for the list of error counters that are reset.
+    r"""Resets all error counters to zero Please refer to ``nvmlNvLinkErrorCounter_t`` for the list of error counters that are reset.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -36190,7 +36190,7 @@ cpdef device_reset_nvlink_error_counters(intptr_t device, unsigned int link):
 
 
 cpdef int device_get_nvlink_remote_device_type(intptr_t device, unsigned int link) except? -1:
-    """Get the NVLink device type of the remote device connected over the given link.
+    r"""Get the NVLink device type of the remote device connected over the given link.
 
 
     Args:
@@ -36210,7 +36210,7 @@ cpdef int device_get_nvlink_remote_device_type(intptr_t device, unsigned int lin
 
 
 cpdef system_set_nvlink_bw_mode(unsigned int nvlink_bw_mode):
-    """Set the global nvlink bandwith mode.
+    r"""Set the global nvlink bandwith mode.
 
 
     Args:
@@ -36224,7 +36224,7 @@ cpdef system_set_nvlink_bw_mode(unsigned int nvlink_bw_mode):
 
 
 cpdef unsigned int system_get_nvlink_bw_mode() except? 0:
-    """Get the global nvlink bandwith mode.
+    r"""Get the global nvlink bandwith mode.
 
 
     Returns:
@@ -36240,7 +36240,7 @@ cpdef unsigned int system_get_nvlink_bw_mode() except? 0:
 
 
 cpdef object device_get_nvlink_supported_bw_modes(intptr_t device):
-    """Get the supported NvLink Reduced Bandwidth Modes of the device.
+    r"""Get the supported NvLink Reduced Bandwidth Modes of the device.
 
     For Blackwell ™️ or newer fully supported devices.
 
@@ -36263,7 +36263,7 @@ cpdef object device_get_nvlink_supported_bw_modes(intptr_t device):
 
 
 cpdef object device_get_nvlink_bw_mode(intptr_t device):
-    """Get the NvLink Reduced Bandwidth Mode for the device.
+    r"""Get the NvLink Reduced Bandwidth Mode for the device.
 
     For Blackwell ™️ or newer fully supported devices.
 
@@ -36285,7 +36285,7 @@ cpdef object device_get_nvlink_bw_mode(intptr_t device):
 
 
 cpdef device_set_nvlink_bw_mode(intptr_t device, set_bw_mode):
-    """Set the NvLink Reduced Bandwidth Mode for the device.
+    r"""Set the NvLink Reduced Bandwidth Mode for the device.
 
     For Blackwell ™️ or newer fully supported devices.
 
@@ -36303,7 +36303,7 @@ cpdef device_set_nvlink_bw_mode(intptr_t device, set_bw_mode):
 
 
 cpdef intptr_t event_set_create() except? 0:
-    """Create an empty set of events. Event set should be freed by ``nvmlEventSetFree``.
+    r"""Create an empty set of events. Event set should be freed by ``nvmlEventSetFree``.
 
     For Fermi ™️ or newer fully supported devices.
 
@@ -36320,7 +36320,7 @@ cpdef intptr_t event_set_create() except? 0:
 
 
 cpdef device_register_events(intptr_t device, unsigned long long event_types, intptr_t set):
-    """Starts recording of events on a specified devices and add the events to specified ``nvmlEventSet_t``.
+    r"""Starts recording of events on a specified devices and add the events to specified ``nvmlEventSet_t``.
 
     For Fermi ™️ or newer fully supported devices. ECC events are available only on
     ECC-enabled devices (see ``nvmlDeviceGetTotalEccErrors``) Power capping events
@@ -36348,7 +36348,7 @@ cpdef device_register_events(intptr_t device, unsigned long long event_types, in
 
 
 cpdef unsigned long long device_get_supported_event_types(intptr_t device) except? 0:
-    """Returns information about events supported on device.
+    r"""Returns information about events supported on device.
 
     For Fermi ™️ or newer fully supported devices.
     Events are not supported on Windows. So this function returns an empty mask in
@@ -36371,7 +36371,7 @@ cpdef unsigned long long device_get_supported_event_types(intptr_t device) excep
 
 
 cpdef object event_set_wait_v2(intptr_t set, unsigned int timeoutms):
-    """Waits on events and delivers events.
+    r"""Waits on events and delivers events.
 
     For Fermi ™️ or newer fully supported devices.
     If some events are ready to be delivered at the time of the call, function
@@ -36411,7 +36411,7 @@ cpdef object event_set_wait_v2(intptr_t set, unsigned int timeoutms):
 
 
 cpdef event_set_free(intptr_t set):
-    """Releases events in the set.
+    r"""Releases events in the set.
 
     For Fermi ™️ or newer fully supported devices.
 
@@ -36426,7 +36426,7 @@ cpdef event_set_free(intptr_t set):
 
 
 cpdef device_modify_drain_state(pci_info, int new_state):
-    """Modify the drain state of a GPU. This method forces a GPU to no longer accept new incoming requests. Any new NVML process will no longer see this GPU. Persistence mode for this GPU must be turned off before this call is made. Must be called as administrator. For Linux only.
+    r"""Modify the drain state of a GPU. This method forces a GPU to no longer accept new incoming requests. Any new NVML process will no longer see this GPU. Persistence mode for this GPU must be turned off before this call is made. Must be called as administrator. For Linux only.
 
     For Pascal ™️ or newer fully supported devices. Some Kepler devices supported.
 
@@ -36445,7 +36445,7 @@ cpdef device_modify_drain_state(pci_info, int new_state):
 
 
 cpdef int device_query_drain_state(pci_info) except? -1:
-    """Query the drain state of a GPU. This method is used to check if a GPU is in a currently draining state. For Linux only.
+    r"""Query the drain state of a GPU. This method is used to check if a GPU is in a currently draining state. For Linux only.
 
     For Pascal ™️ or newer fully supported devices. Some Kepler devices supported.
 
@@ -36468,7 +36468,7 @@ cpdef int device_query_drain_state(pci_info) except? -1:
 
 
 cpdef device_remove_gpu_v2(pci_info, int gpu_state, int link_state):
-    """This method will remove the specified GPU from the view of both NVML and the NVIDIA kernel driver as long as no other processes are attached. If other processes are attached, this call will return NVML_ERROR_IN_USE and the GPU will be returned to its original "draining" state. Note: the only situation where a process can still be attached after :func:`device_modify_drain_state` is called to initiate the draining state is if that process was using, and is still using, a GPU before the call was made. Also note, persistence mode counts as an attachment to the GPU thus it must be disabled prior to this call.
+    r"""This method will remove the specified GPU from the view of both NVML and the NVIDIA kernel driver as long as no other processes are attached. If other processes are attached, this call will return NVML_ERROR_IN_USE and the GPU will be returned to its original "draining" state. Note: the only situation where a process can still be attached after :func:`device_modify_drain_state` is called to initiate the draining state is if that process was using, and is still using, a GPU before the call was made. Also note, persistence mode counts as an attachment to the GPU thus it must be disabled prior to this call.
 
     For long-running NVML processes please note that this will change the
     enumeration of current GPUs. For example, if there are four GPUs present and
@@ -36493,7 +36493,7 @@ cpdef device_remove_gpu_v2(pci_info, int gpu_state, int link_state):
 
 
 cpdef device_discover_gpus(pci_info):
-    """Request the OS and the NVIDIA kernel driver to rediscover a portion of the PCI subsystem looking for GPUs that were previously removed. The portion of the PCI tree can be narrowed by specifying a domain, bus, and device. If all are zeroes then the entire PCI tree will be searched. Please note that for long-running NVML processes the enumeration will change based on how many GPUs are discovered and where they are inserted in bus order.
+    r"""Request the OS and the NVIDIA kernel driver to rediscover a portion of the PCI subsystem looking for GPUs that were previously removed. The portion of the PCI tree can be narrowed by specifying a domain, bus, and device. If all are zeroes then the entire PCI tree will be searched. Please note that for long-running NVML processes the enumeration will change based on how many GPUs are discovered and where they are inserted in bus order.
 
     In addition, all newly discovered GPUs will be initialized and their ECC
     scrubbed which may take several seconds per GPU. Also, all device handles are
@@ -36514,7 +36514,7 @@ cpdef device_discover_gpus(pci_info):
 
 
 cpdef device_clear_field_values(intptr_t device, values):
-    """Clear values for a list of fields for a device. This API allows multiple fields to be cleared at once.
+    r"""Clear values for a list of fields for a device. This API allows multiple fields to be cleared at once.
 
 
     Args:
@@ -36546,7 +36546,7 @@ cpdef device_clear_field_values(intptr_t device, values):
 
 
 cpdef int device_get_virtualization_mode(intptr_t device) except? -1:
-    """This method is used to get the virtualization mode corresponding to the GPU.
+    r"""This method is used to get the virtualization mode corresponding to the GPU.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -36567,7 +36567,7 @@ cpdef int device_get_virtualization_mode(intptr_t device) except? -1:
 
 
 cpdef int device_get_host_vgpu_mode(intptr_t device) except? -1:
-    """Queries if SR-IOV host operation is supported on a vGPU supported device.
+    r"""Queries if SR-IOV host operation is supported on a vGPU supported device.
 
     Checks whether SR-IOV host capability is supported by the device and the
     driver, and indicates device is in SR-IOV mode if both of these conditions are
@@ -36589,7 +36589,7 @@ cpdef int device_get_host_vgpu_mode(intptr_t device) except? -1:
 
 
 cpdef device_set_virtualization_mode(intptr_t device, int virtual_mode):
-    """This method is used to set the virtualization mode corresponding to the GPU.
+    r"""This method is used to set the virtualization mode corresponding to the GPU.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -36606,7 +36606,7 @@ cpdef device_set_virtualization_mode(intptr_t device, int virtual_mode):
 
 
 cpdef unsigned long long vgpu_type_get_gsp_heap_size(unsigned int vgpu_type_id) except? 0:
-    """Retrieve the static GSP heap size of the vGPU type in bytes.
+    r"""Retrieve the static GSP heap size of the vGPU type in bytes.
 
 
     Args:
@@ -36625,7 +36625,7 @@ cpdef unsigned long long vgpu_type_get_gsp_heap_size(unsigned int vgpu_type_id) 
 
 
 cpdef unsigned long long vgpu_type_get_fb_reservation(unsigned int vgpu_type_id) except? 0:
-    """Retrieve the static framebuffer reservation of the vGPU type in bytes.
+    r"""Retrieve the static framebuffer reservation of the vGPU type in bytes.
 
 
     Args:
@@ -36645,7 +36645,7 @@ cpdef unsigned long long vgpu_type_get_fb_reservation(unsigned int vgpu_type_id)
 
 
 cpdef device_set_vgpu_capabilities(intptr_t device, int capability, int state):
-    """Set the desirable vGPU capability of a device.
+    r"""Set the desirable vGPU capability of a device.
 
     Refer to the ``nvmlDeviceVgpuCapability_t`` structure for the specific
     capabilities that can be set. See ``nvmlEnableState_t`` for available state.
@@ -36664,7 +36664,7 @@ cpdef device_set_vgpu_capabilities(intptr_t device, int capability, int state):
 
 
 cpdef object device_get_grid_licensable_features_v4(intptr_t device):
-    """Retrieve the vGPU Software licensable features.
+    r"""Retrieve the vGPU Software licensable features.
 
     Identifies whether the system supports vGPU Software Licensing. If it does,
     return the list of licensable feature(s) and their current license status.
@@ -36687,7 +36687,7 @@ cpdef object device_get_grid_licensable_features_v4(intptr_t device):
 
 
 cpdef unsigned int get_vgpu_driver_capabilities(int capability) except? 0:
-    """Retrieve the requested vGPU driver capability.
+    r"""Retrieve the requested vGPU driver capability.
 
     Refer to the ``nvmlVgpuDriverCapability_t`` structure for the specific
     capabilities that can be queried. The return value in ``cap_result`` should be
@@ -36713,7 +36713,7 @@ cpdef unsigned int get_vgpu_driver_capabilities(int capability) except? 0:
 
 
 cpdef unsigned int device_get_vgpu_capabilities(intptr_t device, int capability) except? 0:
-    """Retrieve the requested vGPU capability for GPU.
+    r"""Retrieve the requested vGPU capability for GPU.
 
     Refer to the ``nvmlDeviceVgpuCapability_t`` structure for the specific
     capabilities that can be queried. The return value in ``cap_result`` reports a
@@ -36740,7 +36740,7 @@ cpdef unsigned int device_get_vgpu_capabilities(intptr_t device, int capability)
 
 
 cpdef object device_get_supported_vgpus(intptr_t device):
-    """Retrieve the supported vGPU types on a physical GPU (device).
+    r"""Retrieve the supported vGPU types on a physical GPU (device).
 
     An array of supported vGPU types for the physical GPU indicated by ``device``
     is returned in the caller-supplied buffer pointed at by ``vgpu_type_ids``. The
@@ -36778,7 +36778,7 @@ cpdef object device_get_supported_vgpus(intptr_t device):
 
 
 cpdef object device_get_creatable_vgpus(intptr_t device):
-    """Retrieve the currently creatable vGPU types on a physical GPU (device).
+    r"""Retrieve the currently creatable vGPU types on a physical GPU (device).
 
     An array of creatable vGPU types for the physical GPU indicated by ``device``
     is returned in the caller-supplied buffer pointed at by ``vgpu_type_ids``. The
@@ -36821,7 +36821,7 @@ cpdef object device_get_creatable_vgpus(intptr_t device):
 
 
 cpdef str vgpu_type_get_class(unsigned int vgpu_type_id):
-    """Retrieve the class of a vGPU type. It will not exceed 64 characters in length (including the NUL terminator). See ``nvmlConstants.NVML_DEVICE_NAME_BUFFER_SIZE``.
+    r"""Retrieve the class of a vGPU type. It will not exceed 64 characters in length (including the NUL terminator). See ``nvmlConstants.NVML_DEVICE_NAME_BUFFER_SIZE``.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -36847,7 +36847,7 @@ cpdef str vgpu_type_get_class(unsigned int vgpu_type_id):
 
 
 cpdef unsigned int vgpu_type_get_gpu_instance_profile_id(unsigned int vgpu_type_id) except? 0:
-    """Retrieve the GPU Instance Profile ID for the given vGPU type ID. The API will return a valid GPU Instance Profile ID for the MIG capable vGPU types, else INVALID_GPU_INSTANCE_PROFILE_ID is returned.
+    r"""Retrieve the GPU Instance Profile ID for the given vGPU type ID. The API will return a valid GPU Instance Profile ID for the MIG capable vGPU types, else INVALID_GPU_INSTANCE_PROFILE_ID is returned.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -36867,7 +36867,7 @@ cpdef unsigned int vgpu_type_get_gpu_instance_profile_id(unsigned int vgpu_type_
 
 
 cpdef tuple vgpu_type_get_device_id(unsigned int vgpu_type_id):
-    """Retrieve the device ID of a vGPU type.
+    r"""Retrieve the device ID of a vGPU type.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -36892,7 +36892,7 @@ cpdef tuple vgpu_type_get_device_id(unsigned int vgpu_type_id):
 
 
 cpdef unsigned long long vgpu_type_get_framebuffer_size(unsigned int vgpu_type_id) except? 0:
-    """Retrieve the vGPU framebuffer size in bytes.
+    r"""Retrieve the vGPU framebuffer size in bytes.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -36912,7 +36912,7 @@ cpdef unsigned long long vgpu_type_get_framebuffer_size(unsigned int vgpu_type_i
 
 
 cpdef unsigned int vgpu_type_get_num_display_heads(unsigned int vgpu_type_id) except? 0:
-    """Retrieve count of vGPU's supported display heads.
+    r"""Retrieve count of vGPU's supported display heads.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -36932,7 +36932,7 @@ cpdef unsigned int vgpu_type_get_num_display_heads(unsigned int vgpu_type_id) ex
 
 
 cpdef tuple vgpu_type_get_resolution(unsigned int vgpu_type_id, unsigned int display_index):
-    """Retrieve vGPU display head's maximum supported resolution.
+    r"""Retrieve vGPU display head's maximum supported resolution.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -36956,7 +36956,7 @@ cpdef tuple vgpu_type_get_resolution(unsigned int vgpu_type_id, unsigned int dis
 
 
 cpdef str vgpu_type_get_license(unsigned int vgpu_type_id):
-    """Retrieve license requirements for a vGPU type.
+    r"""Retrieve license requirements for a vGPU type.
 
     The license type and version required to run the specified vGPU type is
     returned as an alphanumeric string, in the form "<license name>,<version>", for
@@ -36985,7 +36985,7 @@ cpdef str vgpu_type_get_license(unsigned int vgpu_type_id):
 
 
 cpdef unsigned int vgpu_type_get_frame_rate_limit(unsigned int vgpu_type_id) except? 0:
-    """Retrieve the static frame rate limit value of the vGPU type.
+    r"""Retrieve the static frame rate limit value of the vGPU type.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -37005,7 +37005,7 @@ cpdef unsigned int vgpu_type_get_frame_rate_limit(unsigned int vgpu_type_id) exc
 
 
 cpdef unsigned int vgpu_type_get_max_instances(intptr_t device, unsigned int vgpu_type_id) except? 0:
-    """Retrieve the maximum number of vGPU instances creatable on a device for given vGPU type.
+    r"""Retrieve the maximum number of vGPU instances creatable on a device for given vGPU type.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -37027,7 +37027,7 @@ cpdef unsigned int vgpu_type_get_max_instances(intptr_t device, unsigned int vgp
 
 
 cpdef unsigned int vgpu_type_get_max_instances_per_vm(unsigned int vgpu_type_id) except? 0:
-    """Retrieve the maximum number of vGPU instances supported per VM for given vGPU type.
+    r"""Retrieve the maximum number of vGPU instances supported per VM for given vGPU type.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -37048,7 +37048,7 @@ cpdef unsigned int vgpu_type_get_max_instances_per_vm(unsigned int vgpu_type_id)
 
 
 cpdef object vgpu_type_get_bar1_info(unsigned int vgpu_type_id):
-    """Retrieve the BAR1 info for given vGPU type.
+    r"""Retrieve the BAR1 info for given vGPU type.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -37071,7 +37071,7 @@ cpdef object vgpu_type_get_bar1_info(unsigned int vgpu_type_id):
 
 
 cpdef object device_get_active_vgpus(intptr_t device):
-    """Retrieve the active vGPU instances on a device.
+    r"""Retrieve the active vGPU instances on a device.
 
     An array of active vGPU instances is returned in the caller-supplied buffer
     pointed at by ``vgpu_instances``. The array element count is passed in
@@ -37109,7 +37109,7 @@ cpdef object device_get_active_vgpus(intptr_t device):
 
 
 cpdef tuple vgpu_instance_get_vm_id(unsigned int vgpu_instance):
-    """Retrieve the VM ID associated with a vGPU instance.
+    r"""Retrieve the VM ID associated with a vGPU instance.
 
     The VM ID is returned as a string, not exceeding 80 characters in length
     (including the NUL terminator). See
@@ -37139,7 +37139,7 @@ cpdef tuple vgpu_instance_get_vm_id(unsigned int vgpu_instance):
 
 
 cpdef str vgpu_instance_get_uuid(unsigned int vgpu_instance):
-    """Retrieve the UUID of a vGPU instance.
+    r"""Retrieve the UUID of a vGPU instance.
 
     The UUID is a globally unique identifier associated with the vGPU, and is
     returned as a 5-part hexadecimal string, not exceeding 80 characters in length
@@ -37165,7 +37165,7 @@ cpdef str vgpu_instance_get_uuid(unsigned int vgpu_instance):
 
 
 cpdef str vgpu_instance_get_vm_driver_version(unsigned int vgpu_instance):
-    """Retrieve the NVIDIA driver version installed in the VM associated with a vGPU.
+    r"""Retrieve the NVIDIA driver version installed in the VM associated with a vGPU.
 
     The version is returned as an alphanumeric string in the caller-supplied buffer
     ``version``. The length of the version string will not exceed 80 characters in
@@ -37195,7 +37195,7 @@ cpdef str vgpu_instance_get_vm_driver_version(unsigned int vgpu_instance):
 
 
 cpdef unsigned long long vgpu_instance_get_fb_usage(unsigned int vgpu_instance) except? 0:
-    """Retrieve the framebuffer usage in bytes.
+    r"""Retrieve the framebuffer usage in bytes.
 
     Framebuffer usage is the amont of vGPU framebuffer memory that is currently in
     use by the VM.
@@ -37218,7 +37218,7 @@ cpdef unsigned long long vgpu_instance_get_fb_usage(unsigned int vgpu_instance) 
 
 
 cpdef unsigned int vgpu_instance_get_license_status(unsigned int vgpu_instance) except? 0:
-    """[Deprecated].
+    r"""[Deprecated].
 
     Retrieve the current licensing state of the vGPU instance.
     If the vGPU is currently licensed, ``licensed`` is set to 1, otherwise it is
@@ -37242,7 +37242,7 @@ cpdef unsigned int vgpu_instance_get_license_status(unsigned int vgpu_instance) 
 
 
 cpdef unsigned int vgpu_instance_get_type(unsigned int vgpu_instance) except? 0:
-    """Retrieve the vGPU type of a vGPU instance.
+    r"""Retrieve the vGPU type of a vGPU instance.
 
     Returns the vGPU type ID of vgpu assigned to the vGPU instance.
     For Kepler ™️ or newer fully supported devices.
@@ -37264,7 +37264,7 @@ cpdef unsigned int vgpu_instance_get_type(unsigned int vgpu_instance) except? 0:
 
 
 cpdef unsigned int vgpu_instance_get_frame_rate_limit(unsigned int vgpu_instance) except? 0:
-    """Retrieve the frame rate limit set for the vGPU instance.
+    r"""Retrieve the frame rate limit set for the vGPU instance.
 
     Returns the value of the frame rate limit set for the vGPU instance.
     For Kepler ™️ or newer fully supported devices.
@@ -37286,7 +37286,7 @@ cpdef unsigned int vgpu_instance_get_frame_rate_limit(unsigned int vgpu_instance
 
 
 cpdef int vgpu_instance_get_ecc_mode(unsigned int vgpu_instance) except? -1:
-    """Retrieve the current ECC mode of vGPU instance.
+    r"""Retrieve the current ECC mode of vGPU instance.
 
 
     Args:
@@ -37306,7 +37306,7 @@ cpdef int vgpu_instance_get_ecc_mode(unsigned int vgpu_instance) except? -1:
 
 
 cpdef unsigned int vgpu_instance_get_encoder_capacity(unsigned int vgpu_instance) except? 0:
-    """Retrieve the encoder capacity of a vGPU instance, as a percentage of maximum encoder capacity with valid values in the range 0-100.
+    r"""Retrieve the encoder capacity of a vGPU instance, as a percentage of maximum encoder capacity with valid values in the range 0-100.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -37328,7 +37328,7 @@ cpdef unsigned int vgpu_instance_get_encoder_capacity(unsigned int vgpu_instance
 
 
 cpdef vgpu_instance_set_encoder_capacity(unsigned int vgpu_instance, unsigned int encoder_capacity):
-    """Set the encoder capacity of a vGPU instance, as a percentage of maximum encoder capacity with valid values in the range 0-100.
+    r"""Set the encoder capacity of a vGPU instance, as a percentage of maximum encoder capacity with valid values in the range 0-100.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -37346,7 +37346,7 @@ cpdef vgpu_instance_set_encoder_capacity(unsigned int vgpu_instance, unsigned in
 
 
 cpdef tuple vgpu_instance_get_encoder_stats(unsigned int vgpu_instance):
-    """Retrieves the current encoder statistics of a vGPU Instance.
+    r"""Retrieves the current encoder statistics of a vGPU Instance.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -37375,7 +37375,7 @@ cpdef tuple vgpu_instance_get_encoder_stats(unsigned int vgpu_instance):
 
 
 cpdef object vgpu_instance_get_encoder_sessions(unsigned int vgpu_instance):
-    """Retrieves information about all active encoder sessions on a vGPU Instance.
+    r"""Retrieves information about all active encoder sessions on a vGPU Instance.
 
     An array of active encoder sessions is returned in the caller-supplied buffer
     pointed at by ``session_info``. The array element count is passed in
@@ -37413,7 +37413,7 @@ cpdef object vgpu_instance_get_encoder_sessions(unsigned int vgpu_instance):
 
 
 cpdef object vgpu_instance_get_fbc_stats(unsigned int vgpu_instance):
-    """Retrieves the active frame buffer capture sessions statistics of a vGPU Instance.
+    r"""Retrieves the active frame buffer capture sessions statistics of a vGPU Instance.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -37436,7 +37436,7 @@ cpdef object vgpu_instance_get_fbc_stats(unsigned int vgpu_instance):
 
 
 cpdef object vgpu_instance_get_fbc_sessions(unsigned int vgpu_instance):
-    """Retrieves information about active frame buffer capture sessions on a vGPU Instance.
+    r"""Retrieves information about active frame buffer capture sessions on a vGPU Instance.
 
     An array of active FBC sessions is returned in the caller-supplied buffer
     pointed at by ``session_info``. The array element count is passed in
@@ -37478,7 +37478,7 @@ cpdef object vgpu_instance_get_fbc_sessions(unsigned int vgpu_instance):
 
 
 cpdef unsigned int vgpu_instance_get_gpu_instance_id(unsigned int vgpu_instance) except? 0:
-    """Retrieve the GPU Instance ID for the given vGPU Instance. The API will return a valid GPU Instance ID for MIG backed vGPU Instance, else INVALID_GPU_INSTANCE_ID is returned.
+    r"""Retrieve the GPU Instance ID for the given vGPU Instance. The API will return a valid GPU Instance ID for MIG backed vGPU Instance, else INVALID_GPU_INSTANCE_ID is returned.
 
     For Kepler ™️ or newer fully supported devices.
 
@@ -37499,7 +37499,7 @@ cpdef unsigned int vgpu_instance_get_gpu_instance_id(unsigned int vgpu_instance)
 
 
 cpdef str vgpu_instance_get_gpu_pci_id(unsigned int vgpu_instance):
-    """Retrieves the PCI Id of the given vGPU Instance i.e. the PCI Id of the GPU as seen inside the VM.
+    r"""Retrieves the PCI Id of the given vGPU Instance i.e. the PCI Id of the GPU as seen inside the VM.
 
     The vGPU PCI id is returned as "00000000:00:00.0" if NVIDIA driver is not
     installed on the vGPU instance.
@@ -37527,7 +37527,7 @@ cpdef str vgpu_instance_get_gpu_pci_id(unsigned int vgpu_instance):
 
 
 cpdef unsigned int vgpu_type_get_capabilities(unsigned int vgpu_type_id, int capability) except? 0:
-    """Retrieve the requested capability for a given vGPU type. Refer to the ``nvmlVgpuCapability_t`` structure for the specific capabilities that can be queried. The return value in ``cap_result`` should be treated as a boolean, with a non-zero value indicating that the capability is supported.
+    r"""Retrieve the requested capability for a given vGPU type. Refer to the ``nvmlVgpuCapability_t`` structure for the specific capabilities that can be queried. The return value in ``cap_result`` should be treated as a boolean, with a non-zero value indicating that the capability is supported.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -37550,7 +37550,7 @@ cpdef unsigned int vgpu_type_get_capabilities(unsigned int vgpu_type_id, int cap
 
 
 cpdef str vgpu_instance_get_mdev_uuid(unsigned int vgpu_instance):
-    """Retrieve the MDEV UUID of a vGPU instance.
+    r"""Retrieve the MDEV UUID of a vGPU instance.
 
     The MDEV UUID is a globally unique identifier of the mdev device assigned to
     the VM, and is returned as a 5-part hexadecimal string, not exceeding 80
@@ -37576,7 +37576,7 @@ cpdef str vgpu_instance_get_mdev_uuid(unsigned int vgpu_instance):
 
 
 cpdef gpu_instance_set_vgpu_scheduler_state(intptr_t gpu_instance, p_scheduler):
-    """Set vGPU scheduler state for the given GPU instance.
+    r"""Set vGPU scheduler state for the given GPU instance.
 
     For Blackwell &tm GB20x; or newer fully supported devices.
     Scheduler state and params will be allowed to set only when no VM is running
@@ -37603,7 +37603,7 @@ cpdef gpu_instance_set_vgpu_scheduler_state(intptr_t gpu_instance, p_scheduler):
 
 
 cpdef object gpu_instance_get_vgpu_scheduler_state(intptr_t gpu_instance):
-    """Returns the vGPU scheduler state for the given GPU instance. The information returned in ``nvmlVgpuSchedulerStateInfo_t`` is not relevant if the BEST EFFORT policy is set.
+    r"""Returns the vGPU scheduler state for the given GPU instance. The information returned in ``nvmlVgpuSchedulerStateInfo_t`` is not relevant if the BEST EFFORT policy is set.
 
     For Blackwell &tm GB20x; or newer fully supported devices.
 
@@ -37626,7 +37626,7 @@ cpdef object gpu_instance_get_vgpu_scheduler_state(intptr_t gpu_instance):
 
 
 cpdef object gpu_instance_get_vgpu_scheduler_log(intptr_t gpu_instance):
-    """Returns the vGPU scheduler logs for the given GPU instance. ``p_scheduler_log_info`` points to a caller-allocated structure to contain the logs. The number of elements returned will never exceed ``NVML_SCHEDULER_SW_MAX_LOG_ENTRIES``.
+    r"""Returns the vGPU scheduler logs for the given GPU instance. ``p_scheduler_log_info`` points to a caller-allocated structure to contain the logs. The number of elements returned will never exceed ``NVML_SCHEDULER_SW_MAX_LOG_ENTRIES``.
 
     To get the entire logs, call the function atleast 5 times a second.
     For Blackwell &tm GB20x; or newer fully supported devices.
@@ -37650,7 +37650,7 @@ cpdef object gpu_instance_get_vgpu_scheduler_log(intptr_t gpu_instance):
 
 
 cpdef str device_get_pgpu_metadata_string(intptr_t device):
-    """Returns the properties of the physical GPU indicated by the device in an ascii-encoded string format.
+    r"""Returns the properties of the physical GPU indicated by the device in an ascii-encoded string format.
 
     The caller passes in a buffer via ``pgpu_metadata``, with the size of the
     buffer in ``buffer_size``. If the string is too large to fit in the supplied
@@ -37680,7 +37680,7 @@ cpdef str device_get_pgpu_metadata_string(intptr_t device):
 
 
 cpdef object device_get_vgpu_scheduler_log(intptr_t device):
-    """Returns the vGPU Software scheduler logs. ``p_scheduler_log`` points to a caller-allocated structure to contain the logs. The number of elements returned will never exceed ``NVML_SCHEDULER_SW_MAX_LOG_ENTRIES``.
+    r"""Returns the vGPU Software scheduler logs. ``p_scheduler_log`` points to a caller-allocated structure to contain the logs. The number of elements returned will never exceed ``NVML_SCHEDULER_SW_MAX_LOG_ENTRIES``.
 
     To get the entire logs, call the function atleast 5 times a second.
     For Pascal ™️ or newer fully supported devices.
@@ -37703,7 +37703,7 @@ cpdef object device_get_vgpu_scheduler_log(intptr_t device):
 
 
 cpdef object device_get_vgpu_scheduler_state(intptr_t device):
-    """Returns the vGPU scheduler state. The information returned in ``nvmlVgpuSchedulerGetState_t`` is not relevant if the BEST EFFORT policy is set.
+    r"""Returns the vGPU scheduler state. The information returned in ``nvmlVgpuSchedulerGetState_t`` is not relevant if the BEST EFFORT policy is set.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -37725,7 +37725,7 @@ cpdef object device_get_vgpu_scheduler_state(intptr_t device):
 
 
 cpdef object device_get_vgpu_scheduler_capabilities(intptr_t device):
-    """Returns the vGPU scheduler capabilities. The list of supported vGPU schedulers returned in ``nvmlVgpuSchedulerCapabilities_t`` is from the NVML_VGPU_SCHEDULER_POLICY_*. This list enumerates the supported scheduler policies if the engine is Graphics type. The other values in ``nvmlVgpuSchedulerCapabilities_t`` are also applicable if the engine is Graphics type. For other engine types, it is BEST EFFORT policy. If ARR is supported and enabled, scheduling frequency and averaging factor are applicable else timeSlice is applicable.
+    r"""Returns the vGPU scheduler capabilities. The list of supported vGPU schedulers returned in ``nvmlVgpuSchedulerCapabilities_t`` is from the NVML_VGPU_SCHEDULER_POLICY_*. This list enumerates the supported scheduler policies if the engine is Graphics type. The other values in ``nvmlVgpuSchedulerCapabilities_t`` are also applicable if the engine is Graphics type. For other engine types, it is BEST EFFORT policy. If ARR is supported and enabled, scheduling frequency and averaging factor are applicable else timeSlice is applicable.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -37747,7 +37747,7 @@ cpdef object device_get_vgpu_scheduler_capabilities(intptr_t device):
 
 
 cpdef device_set_vgpu_scheduler_state(intptr_t device, intptr_t p_scheduler_state):
-    """Sets the vGPU scheduler state.
+    r"""Sets the vGPU scheduler state.
 
     For Pascal ™️ or newer fully supported devices.
     The scheduler state change won't persist across module load/unload. Scheduler
@@ -37768,7 +37768,7 @@ cpdef device_set_vgpu_scheduler_state(intptr_t device, intptr_t p_scheduler_stat
 
 
 cpdef tuple get_vgpu_version():
-    """Query the ranges of supported vGPU versions.
+    r"""Query the ranges of supported vGPU versions.
 
     This function gets the linear range of supported vGPU versions that is preset
     for the NVIDIA vGPU Manager and the range set by an administrator. If the
@@ -37798,7 +37798,7 @@ cpdef tuple get_vgpu_version():
 
 
 cpdef set_vgpu_version(vgpu_version):
-    """Override the preset range of vGPU versions supported by the NVIDIA vGPU Manager with a range set by an administrator.
+    r"""Override the preset range of vGPU versions supported by the NVIDIA vGPU Manager with a range set by an administrator.
 
     This function configures the NVIDIA vGPU Manager with a range of supported vGPU
     versions set by an administrator. This range must be a subset of the preset
@@ -37828,7 +37828,7 @@ cpdef set_vgpu_version(vgpu_version):
 
 
 cpdef tuple device_get_vgpu_utilization(intptr_t device, unsigned long long last_seen_time_stamp):
-    """Retrieves current utilization for vGPUs on a physical GPU (device).
+    r"""Retrieves current utilization for vGPUs on a physical GPU (device).
 
     For Kepler ™️ or newer fully supported devices.
     Reads recent utilization of GPU SM (3D/Compute), framebuffer, video encoder,
@@ -37889,7 +37889,7 @@ cpdef tuple device_get_vgpu_utilization(intptr_t device, unsigned long long last
 
 
 cpdef object device_get_vgpu_process_utilization(intptr_t device, unsigned long long last_seen_time_stamp):
-    """Retrieves current utilization for processes running on vGPUs on a physical GPU (device).
+    r"""Retrieves current utilization for processes running on vGPUs on a physical GPU (device).
 
     For Maxwell ™️ or newer fully supported devices.
     Reads recent utilization of GPU SM (3D/Compute), framebuffer, video encoder,
@@ -37945,7 +37945,7 @@ cpdef object device_get_vgpu_process_utilization(intptr_t device, unsigned long 
 
 
 cpdef int vgpu_instance_get_accounting_mode(unsigned int vgpu_instance) except? -1:
-    """Queries the state of per process accounting mode on vGPU.
+    r"""Queries the state of per process accounting mode on vGPU.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -37966,7 +37966,7 @@ cpdef int vgpu_instance_get_accounting_mode(unsigned int vgpu_instance) except? 
 
 
 cpdef object vgpu_instance_get_accounting_pids(unsigned int vgpu_instance):
-    """Queries list of processes running on vGPU that can be queried for accounting stats. The list of processes returned can be in running or terminated state.
+    r"""Queries list of processes running on vGPU that can be queried for accounting stats. The list of processes returned can be in running or terminated state.
 
     For Maxwell ™️ or newer fully supported devices.
     To just query the maximum number of processes that can be queried, call this
@@ -38001,7 +38001,7 @@ cpdef object vgpu_instance_get_accounting_pids(unsigned int vgpu_instance):
 
 
 cpdef object vgpu_instance_get_accounting_stats(unsigned int vgpu_instance, unsigned int pid):
-    """Queries process's accounting stats.
+    r"""Queries process's accounting stats.
 
     For Maxwell ™️ or newer fully supported devices.
     Accounting stats capture GPU utilization and other statistics across the
@@ -38044,7 +38044,7 @@ cpdef object vgpu_instance_get_accounting_stats(unsigned int vgpu_instance, unsi
 
 
 cpdef vgpu_instance_clear_accounting_pids(unsigned int vgpu_instance):
-    """Clears accounting information of the vGPU instance that have already terminated.
+    r"""Clears accounting information of the vGPU instance that have already terminated.
 
     For Maxwell ™️ or newer fully supported devices. Requires root/admin
     permissions.
@@ -38066,7 +38066,7 @@ cpdef vgpu_instance_clear_accounting_pids(unsigned int vgpu_instance):
 
 
 cpdef object vgpu_instance_get_license_info_v2(unsigned int vgpu_instance):
-    """Query the license information of the vGPU instance.
+    r"""Query the license information of the vGPU instance.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -38089,7 +38089,7 @@ cpdef object vgpu_instance_get_license_info_v2(unsigned int vgpu_instance):
 
 
 cpdef unsigned int get_excluded_device_count() except? 0:
-    """Retrieves the number of excluded GPU devices in the system.
+    r"""Retrieves the number of excluded GPU devices in the system.
 
     For all products.
 
@@ -38107,7 +38107,7 @@ cpdef unsigned int get_excluded_device_count() except? 0:
 
 
 cpdef object get_excluded_device_info_by_index(unsigned int index):
-    """Acquire the device information for an excluded GPU device, based on its index.
+    r"""Acquire the device information for an excluded GPU device, based on its index.
 
     For all products.
     Valid indices are derived from the ``deviceCount`` returned by
@@ -38133,7 +38133,7 @@ cpdef object get_excluded_device_info_by_index(unsigned int index):
 
 
 cpdef int device_set_mig_mode(intptr_t device, unsigned int mode) except? -1:
-    """Set MIG mode for the device.
+    r"""Set MIG mode for the device.
 
     For Ampere ™️ or newer fully supported devices. Requires root user.
     This mode determines whether a GPU instance can be created.
@@ -38171,7 +38171,7 @@ cpdef int device_set_mig_mode(intptr_t device, unsigned int mode) except? -1:
 
 
 cpdef tuple device_get_mig_mode(intptr_t device):
-    """Get MIG mode for the device.
+    r"""Get MIG mode for the device.
 
     For Ampere ™️ or newer fully supported devices.
     Changing MIG modes may require device unbind or reset. The "pending" MIG mode
@@ -38198,7 +38198,7 @@ cpdef tuple device_get_mig_mode(intptr_t device):
 
 
 cpdef object device_get_gpu_instance_possible_placements_v2(intptr_t device, unsigned int profile_id):
-    """Get GPU instance placements.
+    r"""Get GPU instance placements.
 
     A placement represents the location of a GPU instance within a device. This API
     only returns all the possible placements for the given profile regardless of
@@ -38235,7 +38235,7 @@ cpdef object device_get_gpu_instance_possible_placements_v2(intptr_t device, uns
 
 
 cpdef unsigned int device_get_gpu_instance_remaining_capacity(intptr_t device, unsigned int profile_id) except? 0:
-    """Get GPU instance profile capacity.
+    r"""Get GPU instance profile capacity.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38258,7 +38258,7 @@ cpdef unsigned int device_get_gpu_instance_remaining_capacity(intptr_t device, u
 
 
 cpdef intptr_t device_create_gpu_instance(intptr_t device, unsigned int profile_id) except? 0:
-    """Create GPU instance.
+    r"""Create GPU instance.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38284,7 +38284,7 @@ cpdef intptr_t device_create_gpu_instance(intptr_t device, unsigned int profile_
 
 
 cpdef intptr_t device_create_gpu_instance_with_placement(intptr_t device, unsigned int profile_id, placement) except? 0:
-    """Create GPU instance with the specified placement.
+    r"""Create GPU instance with the specified placement.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38313,7 +38313,7 @@ cpdef intptr_t device_create_gpu_instance_with_placement(intptr_t device, unsign
 
 
 cpdef gpu_instance_destroy(intptr_t gpu_instance):
-    """Destroy GPU instance.
+    r"""Destroy GPU instance.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38329,7 +38329,7 @@ cpdef gpu_instance_destroy(intptr_t gpu_instance):
 
 
 cpdef intptr_t device_get_gpu_instance_by_id(intptr_t device, unsigned int id) except? 0:
-    """Get GPU instances for given instance ID.
+    r"""Get GPU instances for given instance ID.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38351,7 +38351,7 @@ cpdef intptr_t device_get_gpu_instance_by_id(intptr_t device, unsigned int id) e
 
 
 cpdef object gpu_instance_get_info(intptr_t gpu_instance):
-    """Get GPU instance information.
+    r"""Get GPU instance information.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -38372,7 +38372,7 @@ cpdef object gpu_instance_get_info(intptr_t gpu_instance):
 
 
 cpdef object gpu_instance_get_compute_instance_profile_info_v(intptr_t gpu_instance, unsigned int profile, unsigned int eng_profile):
-    """Versioned wrapper around ``nvmlGpuInstanceGetComputeInstanceProfileInfo`` that accepts a versioned ``nvmlComputeInstanceProfileInfo_v2_t`` or later output structure.
+    r"""Versioned wrapper around ``nvmlGpuInstanceGetComputeInstanceProfileInfo`` that accepts a versioned ``nvmlComputeInstanceProfileInfo_v2_t`` or later output structure.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -38400,7 +38400,7 @@ cpdef object gpu_instance_get_compute_instance_profile_info_v(intptr_t gpu_insta
 
 
 cpdef unsigned int gpu_instance_get_compute_instance_remaining_capacity(intptr_t gpu_instance, unsigned int profile_id) except? 0:
-    """Get compute instance profile capacity.
+    r"""Get compute instance profile capacity.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38424,7 +38424,7 @@ cpdef unsigned int gpu_instance_get_compute_instance_remaining_capacity(intptr_t
 
 
 cpdef object gpu_instance_get_compute_instance_possible_placements(intptr_t gpu_instance, unsigned int profile_id):
-    """Get compute instance placements.
+    r"""Get compute instance placements.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38462,7 +38462,7 @@ cpdef object gpu_instance_get_compute_instance_possible_placements(intptr_t gpu_
 
 
 cpdef intptr_t gpu_instance_create_compute_instance(intptr_t gpu_instance, unsigned int profile_id) except? 0:
-    """Create compute instance.
+    r"""Create compute instance.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38490,7 +38490,7 @@ cpdef intptr_t gpu_instance_create_compute_instance(intptr_t gpu_instance, unsig
 
 
 cpdef intptr_t gpu_instance_create_compute_instance_with_placement(intptr_t gpu_instance, unsigned int profile_id, placement) except? 0:
-    """Create compute instance with the specified placement.
+    r"""Create compute instance with the specified placement.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38521,7 +38521,7 @@ cpdef intptr_t gpu_instance_create_compute_instance_with_placement(intptr_t gpu_
 
 
 cpdef compute_instance_destroy(intptr_t compute_instance):
-    """Destroy compute instance.
+    r"""Destroy compute instance.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38537,7 +38537,7 @@ cpdef compute_instance_destroy(intptr_t compute_instance):
 
 
 cpdef intptr_t gpu_instance_get_compute_instance_by_id(intptr_t gpu_instance, unsigned int id) except? 0:
-    """Get compute instance for given instance ID.
+    r"""Get compute instance for given instance ID.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
     Requires privileged user.
@@ -38560,7 +38560,7 @@ cpdef intptr_t gpu_instance_get_compute_instance_by_id(intptr_t gpu_instance, un
 
 
 cpdef object compute_instance_get_info_v2(intptr_t compute_instance):
-    """Get compute instance information.
+    r"""Get compute instance information.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -38581,7 +38581,7 @@ cpdef object compute_instance_get_info_v2(intptr_t compute_instance):
 
 
 cpdef unsigned int device_is_mig_device_handle(intptr_t device) except? 0:
-    """Test if the given handle refers to a MIG device.
+    r"""Test if the given handle refers to a MIG device.
 
     A MIG device handle is an NVML abstraction which maps to a MIG compute
     instance. These overloaded references can be used (with some restrictions)
@@ -38605,7 +38605,7 @@ cpdef unsigned int device_is_mig_device_handle(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_gpu_instance_id(intptr_t device) except? 0:
-    """Get GPU instance ID for the given MIG device handle.
+    r"""Get GPU instance ID for the given MIG device handle.
 
     GPU instance IDs are unique per device and remain valid until the GPU instance
     is destroyed.
@@ -38627,7 +38627,7 @@ cpdef unsigned int device_get_gpu_instance_id(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_compute_instance_id(intptr_t device) except? 0:
-    """Get compute instance ID for the given MIG device handle.
+    r"""Get compute instance ID for the given MIG device handle.
 
     Compute instance IDs are unique per GPU instance and remain valid until the
     compute instance is destroyed.
@@ -38649,7 +38649,7 @@ cpdef unsigned int device_get_compute_instance_id(intptr_t device) except? 0:
 
 
 cpdef unsigned int device_get_max_mig_device_count(intptr_t device) except? 0:
-    """Get the maximum number of MIG devices that can exist under a given parent NVML device.
+    r"""Get the maximum number of MIG devices that can exist under a given parent NVML device.
 
     Returns zero if MIG is not supported or enabled.
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
@@ -38670,7 +38670,7 @@ cpdef unsigned int device_get_max_mig_device_count(intptr_t device) except? 0:
 
 
 cpdef intptr_t device_get_mig_device_handle_by_index(intptr_t device, unsigned int index) except? 0:
-    """Get MIG device handle for the given index under its parent NVML device.
+    r"""Get MIG device handle for the given index under its parent NVML device.
 
     If the compute instance is destroyed either explicitly or by destroying,
     resetting or unbinding the parent GPU instance or the GPU device itself the MIG
@@ -38695,7 +38695,7 @@ cpdef intptr_t device_get_mig_device_handle_by_index(intptr_t device, unsigned i
 
 
 cpdef intptr_t device_get_device_handle_from_mig_device_handle(intptr_t mig_device) except? 0:
-    """Get parent device handle from a MIG device handle.
+    r"""Get parent device handle from a MIG device handle.
 
     For Ampere ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -38715,7 +38715,7 @@ cpdef intptr_t device_get_device_handle_from_mig_device_handle(intptr_t mig_devi
 
 
 cpdef device_power_smoothing_activate_preset_profile(intptr_t device, intptr_t profile):
-    """Activiate a specific preset profile for datacenter power smoothing. The API only sets the active preset profile based on the input profileId, and ignores the other parameters of the structure. Requires root/admin permissions.
+    r"""Activiate a specific preset profile for datacenter power smoothing. The API only sets the active preset profile based on the input profileId, and ignores the other parameters of the structure. Requires root/admin permissions.
 
     For Blackwell ™️ or newer fully supported devices.
 
@@ -38734,7 +38734,7 @@ cpdef device_power_smoothing_activate_preset_profile(intptr_t device, intptr_t p
 
 
 cpdef device_power_smoothing_update_preset_profile_param(intptr_t device, intptr_t profile):
-    """Update the value of a specific profile parameter contained within ``nvmlPowerSmoothingProfile_v1_t``. Requires root/admin permissions.
+    r"""Update the value of a specific profile parameter contained within ``nvmlPowerSmoothingProfile_v1_t``. Requires root/admin permissions.
 
     For Blackwell ™️ or newer fully supported devices.
     NVML_POWER_SMOOTHING_PROFILE_PARAM_PERCENT_TMP_FLOOR expects a value as a
@@ -38756,7 +38756,7 @@ cpdef device_power_smoothing_update_preset_profile_param(intptr_t device, intptr
 
 
 cpdef device_power_smoothing_set_state(intptr_t device, intptr_t state):
-    """Enable or disable the Power Smoothing Feature. Requires root/admin permissions.
+    r"""Enable or disable the Power Smoothing Feature. Requires root/admin permissions.
 
     For Blackwell ™️ or newer fully supported devices.
     See ``nvmlEnableState_t`` for details on allowed states.
@@ -38773,7 +38773,7 @@ cpdef device_power_smoothing_set_state(intptr_t device, intptr_t state):
 
 
 cpdef object device_get_addressing_mode(intptr_t device):
-    """Get the addressing mode for a given GPU. Addressing modes can be one of:.
+    r"""Get the addressing mode for a given GPU. Addressing modes can be one of:.
 
     For Turing ™️ or newer fully supported devices. Supported on Linux only.
 
@@ -38796,7 +38796,7 @@ cpdef object device_get_addressing_mode(intptr_t device):
 
 
 cpdef object device_get_repair_status(intptr_t device):
-    """Get the repair status for TPC/Channel repair.
+    r"""Get the repair status for TPC/Channel repair.
 
     For Ampere ™️ or newer fully supported devices.
 
@@ -38818,7 +38818,7 @@ cpdef object device_get_repair_status(intptr_t device):
 
 
 cpdef object device_get_power_mizer_mode_v1(intptr_t device):
-    """Retrieves current power mizer mode on this device.
+    r"""Retrieves current power mizer mode on this device.
 
     PowerMizerMode provides a hint to the driver as to how to manage the
     performance of the GPU.
@@ -38842,7 +38842,7 @@ cpdef object device_get_power_mizer_mode_v1(intptr_t device):
 
 
 cpdef device_set_power_mizer_mode_v1(intptr_t device, power_mizer_mode):
-    """Sets the new power mizer mode.
+    r"""Sets the new power mizer mode.
 
     For Maxwell ™️ or newer fully supported devices.
 
@@ -38860,7 +38860,7 @@ cpdef device_set_power_mizer_mode_v1(intptr_t device, power_mizer_mode):
 
 
 cpdef device_vgpu_force_gsp_unload(intptr_t device):
-    """Executes a forced GSP unload operation on a device.
+    r"""Executes a forced GSP unload operation on a device.
 
     For Ada ™️ or newer fully supported devices. Forces the unload of the GSP
     firmware on a device currently operating in vGPU mode. This operation forcibly
@@ -38884,7 +38884,7 @@ cpdef device_vgpu_force_gsp_unload(intptr_t device):
 
 
 cpdef object device_get_vgpu_scheduler_state_v2(intptr_t device):
-    """Returns the vGPU scheduler state. The information returned in ``nvmlVgpuSchedulerStateInfo_v2_t`` is not relevant if the BEST EFFORT policy is set.
+    r"""Returns the vGPU scheduler state. The information returned in ``nvmlVgpuSchedulerStateInfo_v2_t`` is not relevant if the BEST EFFORT policy is set.
 
     For Pascal ™️ or newer fully supported devices.
 
@@ -38906,7 +38906,7 @@ cpdef object device_get_vgpu_scheduler_state_v2(intptr_t device):
 
 
 cpdef object gpu_instance_get_vgpu_scheduler_state_v2(intptr_t gpu_instance):
-    """Returns the vGPU scheduler state for the given GPU instance. The information returned in ``nvmlVgpuSchedulerStateInfo_v2_t`` is not relevant if the BEST EFFORT policy is set.
+    r"""Returns the vGPU scheduler state for the given GPU instance. The information returned in ``nvmlVgpuSchedulerStateInfo_v2_t`` is not relevant if the BEST EFFORT policy is set.
 
     For Blackwell &tm GB20x; or newer fully supported devices.
 
@@ -38928,7 +38928,7 @@ cpdef object gpu_instance_get_vgpu_scheduler_state_v2(intptr_t gpu_instance):
 
 
 cpdef object device_get_vgpu_scheduler_log_v2(intptr_t device):
-    """Returns the vGPU Software scheduler logs for the device. ``p_scheduler_log_info`` points to a caller-allocated structure to contain the logs. The number of elements returned will never exceed ``NVML_SCHEDULER_SW_MAX_LOG_ENTRIES``.
+    r"""Returns the vGPU Software scheduler logs for the device. ``p_scheduler_log_info`` points to a caller-allocated structure to contain the logs. The number of elements returned will never exceed ``NVML_SCHEDULER_SW_MAX_LOG_ENTRIES``.
 
     To get the entire logs, call the function atleast 5 times a second.
     For Pascal ™️ or newer fully supported devices.
@@ -38951,7 +38951,7 @@ cpdef object device_get_vgpu_scheduler_log_v2(intptr_t device):
 
 
 cpdef object gpu_instance_get_vgpu_scheduler_log_v2(intptr_t gpu_instance):
-    """Returns the vGPU scheduler logs for the given GPU instance. ``p_scheduler_log_info`` points to a caller-allocated structure to contain the logs. The number of elements returned will never exceed ``NVML_SCHEDULER_SW_MAX_LOG_ENTRIES``.
+    r"""Returns the vGPU scheduler logs for the given GPU instance. ``p_scheduler_log_info`` points to a caller-allocated structure to contain the logs. The number of elements returned will never exceed ``NVML_SCHEDULER_SW_MAX_LOG_ENTRIES``.
 
     To get the entire logs, call the function atleast 5 times a second.
     For Blackwell &tm GB20x; or newer fully supported devices.
@@ -38974,7 +38974,7 @@ cpdef object gpu_instance_get_vgpu_scheduler_log_v2(intptr_t gpu_instance):
 
 
 cpdef device_set_vgpu_scheduler_state_v2(intptr_t device, p_scheduler_state):
-    """Sets the vGPU scheduler state.
+    r"""Sets the vGPU scheduler state.
 
     For Pascal ™️ or newer fully supported devices.
     The scheduler state change won't persist across module load/unload. Scheduler
@@ -38993,7 +38993,7 @@ cpdef device_set_vgpu_scheduler_state_v2(intptr_t device, p_scheduler_state):
 
 
 cpdef gpu_instance_set_vgpu_scheduler_state_v2(intptr_t gpu_instance, p_scheduler_state):
-    """Set vGPU scheduler state for the given GPU instance.
+    r"""Set vGPU scheduler state for the given GPU instance.
 
     For Blackwell &tm GB20x; or newer fully supported devices.
     Scheduler state and params will be allowed to set only when no VM is running
@@ -39015,7 +39015,7 @@ cpdef gpu_instance_set_vgpu_scheduler_state_v2(intptr_t gpu_instance, p_schedule
 
 
 cpdef object system_get_cper_v1():
-    """Retrieves Common Platform Error Record (CPER) data.
+    r"""Retrieves Common Platform Error Record (CPER) data.
 
     Records are returned in a caller-supplied buffer. Iteration is driven by the
     ``cursor`` (``nvmlCPERCursor_v1_t``) struct: pass the same ``cursor`` on every
@@ -39048,7 +39048,7 @@ cpdef object system_get_cper_v1():
 
 
 cpdef object device_get_bbx_time_data_v1(intptr_t device):
-    """Retrieves the cumulative number of seconds the GPU has had the driver loaded.
+    r"""Retrieves the cumulative number of seconds the GPU has had the driver loaded.
 
     For all products with an inforom.
 
@@ -39070,7 +39070,7 @@ cpdef object device_get_bbx_time_data_v1(intptr_t device):
 
 
 cpdef object device_get_accounting_stats_v2(intptr_t device):
-    """Queries process's accounting stats (v2).
+    r"""Queries process's accounting stats (v2).
 
     For Kepler ™️ or newer fully supported devices.
     Accounting stats (v2) capture GPU utilization and other statistics across the
@@ -39114,7 +39114,7 @@ cpdef object device_get_accounting_stats_v2(intptr_t device):
 
 
 cpdef object device_get_remapped_rows_v2(intptr_t device):
-    """Get the status of row remapper.
+    r"""Get the status of row remapper.
 
     For Ampere ™️ or newer fully supported devices.
 
@@ -39139,7 +39139,7 @@ cpdef object device_get_remapped_rows_v2(intptr_t device):
 
 
 cpdef device_set_adaptive_tgp_mode_v1(intptr_t device, int mode):
-    """Request to enable or disable Adaptive TGP Mode for a GPU.
+    r"""Request to enable or disable Adaptive TGP Mode for a GPU.
 
     RUBIN_OR_NEWER% Requires root/admin privileges.
     Adaptive TGP Mode assigns tailored power budgets to two binned GPU parts within
@@ -39159,7 +39159,7 @@ cpdef device_set_adaptive_tgp_mode_v1(intptr_t device, int mode):
 
 
 cpdef object device_get_adaptive_tgp_mode_info_v1(intptr_t device):
-    """Retrieves Adaptive TGP Mode state and telemetry for a GPU.
+    r"""Retrieves Adaptive TGP Mode state and telemetry for a GPU.
 
     RUBIN_OR_NEWER%.
     Populates ``info`` with the in-band request, out-of-band enablement status,
@@ -39185,7 +39185,7 @@ cpdef object device_get_adaptive_tgp_mode_info_v1(intptr_t device):
 
 
 cpdef device_set_memory_limits_v1(intptr_t device, limits):
-    """Set the memory limits of the device for the cgroup partition.
+    r"""Set the memory limits of the device for the cgroup partition.
 
     This method will set the memory limits of the device for the specified cgroup
     partition. The limits will indicate the amount of memory that can be allocated
@@ -39208,7 +39208,7 @@ cpdef device_set_memory_limits_v1(intptr_t device, limits):
 
 
 cpdef object device_get_memory_limits_v1(intptr_t device):
-    """Get the memory limits of the device for the cgroup partition.
+    r"""Get the memory limits of the device for the cgroup partition.
 
     This method will get the current memory limits of the device for the specified
     cgroup partition, as well as the current memory used against the limits.
@@ -39234,7 +39234,7 @@ cpdef object device_get_memory_limits_v1(intptr_t device):
 
 
 cpdef object device_get_gpu_fabric_info_v4(intptr_t device):
-    """Retrieves GPU fabric information including per-type clique assignments.
+    r"""Retrieves GPU fabric information including per-type clique assignments.
 
     Returns fabric clique data via ``nvmlGpuFabricInfo_v4_t``. Each entry in the
     ``cliques`` array is a (type, id) pair representing a single clique assignment.
@@ -39265,7 +39265,7 @@ cpdef object device_get_gpu_fabric_info_v4(intptr_t device):
 
 
 cpdef object device_perf_metrics_get_samples_v1(intptr_t device):
-    """Get Performance Metric samples.
+    r"""Get Performance Metric samples.
 
     See ``nvmlPerfMetricsSamples_v1_t`` for more information on the struct.
 
@@ -39287,7 +39287,7 @@ cpdef object device_perf_metrics_get_samples_v1(intptr_t device):
 
 
 cpdef object device_set_nvlink_bw_mode_async_v1(intptr_t device):
-    """Set the NvLink Reduced Bandwidth Mode asynchronously for the device. Polling should be done by checking for ``NVML_GPU_FABRIC_STATE_COMPLETED`` from :func:`device_get_gpu_fabric_info_v`.
+    r"""Set the NvLink Reduced Bandwidth Mode asynchronously for the device. Polling should be done by checking for ``NVML_GPU_FABRIC_STATE_COMPLETED`` from :func:`device_get_gpu_fabric_info_v`.
 
     RUBIN_OR_NEWER%.
 
@@ -39309,7 +39309,7 @@ cpdef object device_set_nvlink_bw_mode_async_v1(intptr_t device):
 
 
 cpdef object device_get_nv_link_telemetry_samples_v1(intptr_t device):
-    """Retrieve a batch of historical NVLink per-link telemetry samples.
+    r"""Retrieve a batch of historical NVLink per-link telemetry samples.
 
     Samples are taken at approximately 100 ms intervals. Intended for use with
     periodic polling every ~2 seconds. Longer polling intervals are possible, but
@@ -39336,7 +39336,7 @@ cpdef object device_get_nv_link_telemetry_samples_v1(intptr_t device):
 
 
 cpdef event_set_register_gpu_operational_events_v1(intptr_t event_set, config):
-    """Adds a GPU Operational Event subscription to an event set.
+    r"""Adds a GPU Operational Event subscription to an event set.
 
     This API is separate from ``nvmlDeviceRegisterEvents``. Calling this API opts
     the event set into the structured GPU Operational Event format for the target
@@ -39369,7 +39369,7 @@ cpdef event_set_register_gpu_operational_events_v1(intptr_t event_set, config):
 
 
 cpdef object event_set_get_context_count_v1(intptr_t set):
-    """Gets the number of context records for the most recent event returned by ``nvmlEventSetWait_v3`` on this event set.
+    r"""Gets the number of context records for the most recent event returned by ``nvmlEventSetWait_v3`` on this event set.
 
     This count is tied to the event set, not to a caller-owned copy of
     ``nvmlEventSetWait_v3_t``. It is replaced by the next successful call to
@@ -39396,7 +39396,7 @@ cpdef object event_set_get_context_count_v1(intptr_t set):
 
 
 cpdef object device_get_bank_remapper_status_v1(intptr_t device):
-    """Get bank remapper status.
+    r"""Get bank remapper status.
 
     RUBIN_OR_NEWER%.
 
@@ -39418,7 +39418,7 @@ cpdef object device_get_bank_remapper_status_v1(intptr_t device):
 
 
 cpdef object device_get_gpu_uptime_v1(intptr_t device):
-    """Retrieves the GPU uptime. The uptime denotes the number of seconds elapsed since the GPU was initialized by the driver. The uptime resets to zero on a host reboot, driver unload/reload, or a GPU reset.
+    r"""Retrieves the GPU uptime. The uptime denotes the number of seconds elapsed since the GPU was initialized by the driver. The uptime resets to zero on a host reboot, driver unload/reload, or a GPU reset.
 
     For MIG device handles, the parent GPU uptime is returned.
 
@@ -39439,7 +39439,7 @@ cpdef object device_get_gpu_uptime_v1(intptr_t device):
 
 
 cpdef object system_get_conf_compute_settings_v2():
-    """Get Conf Computing System Settings, version 2.
+    r"""Get Conf Computing System Settings, version 2.
 
     Returns everything ``nvmlSystemGetConfComputeSettings`` reports, plus the TDISP
     state of the GPUs in ``tdispState``.
@@ -39464,7 +39464,7 @@ cpdef object system_get_conf_compute_settings_v2():
 
 
 cpdef object device_get_nvlink_info_v3(intptr_t device):
-    """Query NVLINK information associated with this device (v3).
+    r"""Query NVLINK information associated with this device (v3).
 
 
     Args:
@@ -39484,7 +39484,7 @@ cpdef object device_get_nvlink_info_v3(intptr_t device):
 
 
 cpdef object device_get_nvlink_remap_table_info_v1(intptr_t device):
-    """Get the NVLink remap table information.
+    r"""Get the NVLink remap table information.
 
     This API returns the remap table addresses for all the entries in the FLA and
     SPA/GPA remap tables.
@@ -39507,7 +39507,7 @@ cpdef object device_get_nvlink_remap_table_info_v1(intptr_t device):
 
 
 cpdef device_set_nvlink_nvle_ready_v1(intptr_t device, set_nvle_ready):
-    """Set the NVLink NVLE ready state.
+    r"""Set the NVLink NVLE ready state.
 
     This API signals whether NVLE (NVLink Encryption) is ready on the given device.
 
@@ -39525,7 +39525,7 @@ cpdef device_set_nvlink_nvle_ready_v1(intptr_t device, set_nvle_ready):
 
 
 cpdef device_lock_nvlink_remap_table_v1(intptr_t device, remap_table_lock_info):
-    """Lock the NVLink remap table to prevent MSE from making further updates.
+    r"""Lock the NVLink remap table to prevent MSE from making further updates.
 
     This API requests to lock the remap table to prevent MSE (Multi-Socket Engine)
     from making any further updates to the remap table for the given links.
@@ -39544,7 +39544,7 @@ cpdef device_lock_nvlink_remap_table_v1(intptr_t device, remap_table_lock_info):
 
 
 cpdef device_setup_nvlink_nvle_encryption_key_v1(intptr_t device, encryption_key):
-    """Setup the NVLink NVLE encryption key.
+    r"""Setup the NVLink NVLE encryption key.
 
     This API sets the NVLE encryption key between GPUs with the given ALIDs.
 
@@ -39562,7 +39562,7 @@ cpdef device_setup_nvlink_nvle_encryption_key_v1(intptr_t device, encryption_key
 
 
 cpdef object device_get_nvlink_nvle_private_info_v1(intptr_t device):
-    """Get NVLink NVLE private (opaque) information.
+    r"""Get NVLink NVLE private (opaque) information.
 
     This API retrieves opaque NVLE private information for the given device and
     copies it into the ``data`` buffer, setting ``size`` to the number of bytes
@@ -39586,7 +39586,7 @@ cpdef object device_get_nvlink_nvle_private_info_v1(intptr_t device):
 
 
 cpdef str system_get_driver_branch():
-    """Retrieves the driver branch of the NVIDIA driver installed on the system.
+    r"""Retrieves the driver branch of the NVIDIA driver installed on the system.
 
     Returns:
         str: driver branch.
@@ -39604,7 +39604,7 @@ cpdef str system_get_driver_branch():
 
 
 cpdef int device_get_temperature_v(intptr_t device, nvmlTemperatureSensors_t sensorType):
-    """Retrieves the current temperature readings (in degrees C) for the given device.
+    r"""Retrieves the current temperature readings (in degrees C) for the given device.
 
     Args:
         device (intptr_t): Target device identifier.
@@ -39625,7 +39625,7 @@ cpdef int device_get_temperature_v(intptr_t device, nvmlTemperatureSensors_t sen
 
 
 cpdef object device_get_supported_performance_states(intptr_t device):
-    """Get all supported Performance States (P-States) for the device.
+    r"""Get all supported Performance States (P-States) for the device.
 
     Args:
         device (Device): The identifier of the target device.
@@ -39646,7 +39646,7 @@ cpdef object device_get_supported_performance_states(intptr_t device):
 
 
 cpdef object device_get_running_process_detail_list(intptr_t device, unsigned int mode):
-    """Get information about running processes on a device for input context
+    r"""Get information about running processes on a device for input context
 
     Args:
         device (Device): The device handle or MIG handle
@@ -39678,7 +39678,7 @@ cpdef object device_get_running_process_detail_list(intptr_t device, unsigned in
 
 
 cpdef object device_get_processes_utilization_info(intptr_t device, unsigned long long last_seen_time_stamp):
-    """Retrieves the recent utilization and process ID for all running processes
+    r"""Retrieves the recent utilization and process ID for all running processes
 
     Args:
         device (Device): The identifier of the target device.
@@ -39719,7 +39719,7 @@ cpdef object device_get_processes_utilization_info(intptr_t device, unsigned lon
 
 
 cpdef device_set_hostname_v1(intptr_t device, str hostname):
-    """Set the hostname for the device.
+    r"""Set the hostname for the device.
 
     Args:
         device (Device): The identifier of the target device.
@@ -39738,7 +39738,7 @@ cpdef device_set_hostname_v1(intptr_t device, str hostname):
 
 
 cpdef str device_get_hostname_v1(intptr_t device):
-    """Get the hostname for the device.
+    r"""Get the hostname for the device.
 
     Args:
         device (Device): The identifier of the target device.
@@ -39776,7 +39776,7 @@ cdef FieldValue _cast_field_values(values):
 
 
 cpdef object device_get_field_values(intptr_t device, values):
-    """Request values for a list of fields for a device. This API allows multiple fields to be queried at once. If any of the underlying fieldIds are populated by the same driver call, the results for those field IDs will be populated from a single call rather than making a driver call for each fieldId.
+    r"""Request values for a list of fields for a device. This API allows multiple fields to be queried at once. If any of the underlying fieldIds are populated by the same driver call, the results for those field IDs will be populated from a single call rather than making a driver call for each fieldId.
 
     Args:
         device (intptr_t): The device handle of the GPU to request field values for.
@@ -39807,7 +39807,7 @@ cpdef object device_get_field_values(intptr_t device, values):
 
 
 cpdef object gpu_instance_get_creatable_vgpus(intptr_t gpu_instance):
-    """Query the currently creatable vGPU types on a specific GPU Instance.
+    r"""Query the currently creatable vGPU types on a specific GPU Instance.
 
     Args:
         gpu_instance (GpuInstance): The identifier of the target GPU Instance.
@@ -39841,7 +39841,7 @@ cpdef object gpu_instance_get_creatable_vgpus(intptr_t gpu_instance):
 
 
 cpdef object gpu_instance_get_active_vgpus(intptr_t gpu_instance):
-    """Retrieve the active vGPU instances within a GPU instance.
+    r"""Retrieve the active vGPU instances within a GPU instance.
 
     Args:
         gpu_instance (GpuInstance): The identifier of the target GPU Instance.
@@ -39873,7 +39873,7 @@ cpdef object gpu_instance_get_active_vgpus(intptr_t gpu_instance):
 
 
 cpdef object gpu_instance_get_vgpu_type_creatable_placements(intptr_t gpu_instance, unsigned int vgpu_type_id):
-    """Query the creatable vGPU placement ID of the vGPU type within a GPU instance.
+    r"""Query the creatable vGPU placement ID of the vGPU type within a GPU instance.
 
     Args:
         gpu_instance (GpuInstance): The identifier of the target GPU Instance.
@@ -39909,7 +39909,7 @@ cpdef object gpu_instance_get_vgpu_type_creatable_placements(intptr_t gpu_instan
 
 
 cpdef object device_get_vgpu_type_creatable_placements(intptr_t device, unsigned int vgpu_type_id, unsigned int mode):
-    """Query the creatable vGPU placement ID of the vGPU type within a GPU instance.
+    r"""Query the creatable vGPU placement ID of the vGPU type within a GPU instance.
 
     Args:
         device (Device): The identifier of the target device.
@@ -39946,7 +39946,7 @@ cpdef object device_get_vgpu_type_creatable_placements(intptr_t device, unsigned
 
 
 cpdef object vgpu_instance_get_metadata(unsigned int vgpu_instance):
-    """Returns vGPU metadata structure for a running vGPU. The structure contains information about the vGPU and its
+    r"""Returns vGPU metadata structure for a running vGPU. The structure contains information about the vGPU and its
     associated VM such as the currently installed NVIDIA guest driver version, together with host driver version and
     an opaque data section containing internal state.
 
@@ -39968,7 +39968,7 @@ cpdef object vgpu_instance_get_metadata(unsigned int vgpu_instance):
 
 
 cpdef object device_get_vgpu_metadata(intptr_t device):
-    """Returns a vGPU metadata structure for the physical GPU indicated by device. The structure contains
+    r"""Returns a vGPU metadata structure for the physical GPU indicated by device. The structure contains
     information about the GPU and the currently installed NVIDIA host driver version that's controlling it,
     together with an opaque data section containing internal state.
 
@@ -39990,7 +39990,7 @@ cpdef object device_get_vgpu_metadata(intptr_t device):
 
 
 cpdef object get_vgpu_compatibility(VgpuMetadata vgpu_metadata, VgpuPgpuMetadata pgpu_metadata):
-    """Takes a vGPU instance metadata structure read from vgpu_instance_get_metadata() and a vGPU metadata structure
+    r"""Takes a vGPU instance metadata structure read from vgpu_instance_get_metadata() and a vGPU metadata structure
     for a physical GPU read from device_get_vgpu_metadata, and returns compatibility information of the vGPU instance
     and the physical GPU.
 
@@ -40014,7 +40014,7 @@ cpdef object get_vgpu_compatibility(VgpuMetadata vgpu_metadata, VgpuPgpuMetadata
 
 
 cpdef object device_get_vgpu_instances_utilization_info(intptr_t device):
-    """
+    r"""
     Retrieves recent utilization for vGPU instances running on a physical GPU (device).
 
     Args:
@@ -40047,7 +40047,7 @@ cpdef object device_get_vgpu_instances_utilization_info(intptr_t device):
 
 
 cpdef object device_get_vgpu_processes_utilization_info(intptr_t device, unsigned int last_seen_time_stamp):
-    """
+    r"""
     Retrieves recent utilization for processes running on vGPU instances on a physical GPU (device).
 
     Args:
@@ -40081,7 +40081,7 @@ cpdef object device_get_vgpu_processes_utilization_info(intptr_t device, unsigne
 
 
 cpdef object device_get_sram_unique_uncorrected_ecc_error_counts(intptr_t device):
-    """Retrieves the counts of SRAM unique uncorrected ECC errors
+    r"""Retrieves the counts of SRAM unique uncorrected ECC errors
 
     Args:
         device (Device): The identifier of the target device.
@@ -40114,7 +40114,7 @@ cpdef object device_get_sram_unique_uncorrected_ecc_error_counts(intptr_t device
 
 
 cpdef object device_get_gpu_fabric_info_v(intptr_t device):
-    """Versioned wrapper around nvmlDeviceGetGpuFabricInfo that accepts a versioned ``nvmlGpuFabricInfo_v2_t`` or later output structure.
+    r"""Versioned wrapper around nvmlDeviceGetGpuFabricInfo that accepts a versioned ``nvmlGpuFabricInfo_v2_t`` or later output structure.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40147,7 +40147,7 @@ cpdef object device_get_gpu_fabric_info_v(intptr_t device):
 
 
 cpdef object device_get_platform_info(intptr_t device):
-    """Get platform information of this device.
+    r"""Get platform information of this device.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40181,7 +40181,7 @@ cpdef object device_get_platform_info(intptr_t device):
 
 
 cpdef object device_get_nvlink_info(intptr_t device):
-    """Query NVLINK information associated with this device.
+    r"""Query NVLINK information associated with this device.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40215,7 +40215,7 @@ cpdef object device_get_nvlink_info(intptr_t device):
 
 
 cpdef intptr_t system_event_set_create():
-    """Create an empty set of system events. Event set should be freed by ``nvmlSystemEventSetFree``."""
+    r"""Create an empty set of system events. Event set should be freed by ``nvmlSystemEventSetFree``."""
     cdef nvmlSystemEventSetCreateRequest_v1_t[1] request
     with nogil:
         request[0].version = NVML_VERSION_STRUCT(sizeof(nvmlSystemEventSetCreateRequest_v1_t), 1)
@@ -40225,7 +40225,7 @@ cpdef intptr_t system_event_set_create():
 
 
 cpdef system_event_set_free(intptr_t event_set):
-    """Frees an event set."""
+    r"""Frees an event set."""
     cdef nvmlSystemEventSetFreeRequest_v1_t[1] request
     request[0].set = <SystemEventSet>event_set
     with nogil:
@@ -40235,7 +40235,7 @@ cpdef system_event_set_free(intptr_t event_set):
 
 
 cpdef system_register_events(unsigned long long event_types, intptr_t event_set):
-    """Starts recording of events on system and add the events to specified ``nvmlSystemEventSet_t``.
+    r"""Starts recording of events on system and add the events to specified ``nvmlSystemEventSet_t``.
 
     Args:
         event_types (unsigned long long): Bitmask of nvmlSystemEventType_t values representing the events to register.
@@ -40251,7 +40251,7 @@ cpdef system_register_events(unsigned long long event_types, intptr_t event_set)
 
 
 cpdef object system_event_set_wait(intptr_t event_set, unsigned int timeout_ms, unsigned int buffer_size):
-    """Waits for events to occur on the system event set.
+    r"""Waits for events to occur on the system event set.
 
     Args:
         event_set (intptr_t): The system event set handle.
@@ -40276,7 +40276,7 @@ cpdef object system_event_set_wait(intptr_t event_set, unsigned int timeout_ms, 
 
 
 cpdef unsigned int device_get_fan_speed_rpm(intptr_t device, unsigned int fan):
-    """Retrieves the intended operating speed in rotations per minute (RPM) of the device's specified fan.
+    r"""Retrieves the intended operating speed in rotations per minute (RPM) of the device's specified fan.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40297,7 +40297,7 @@ cpdef unsigned int device_get_fan_speed_rpm(intptr_t device, unsigned int fan):
 
 
 cpdef int device_get_margin_temperature(intptr_t device):
-    """Retrieves the thermal margin temperature (distance to nearest slowdown threshold).
+    r"""Retrieves the thermal margin temperature (distance to nearest slowdown threshold).
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40316,7 +40316,7 @@ cpdef int device_get_margin_temperature(intptr_t device):
 
 
 cpdef object device_get_clock_offsets(intptr_t device, nvmlClockType_t clock_type, nvmlPstates_t pstate):
-    """Retrieve min, max and current clock offset of some clock domain for a given PState.
+    r"""Retrieve min, max and current clock offset of some clock domain for a given PState.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40338,7 +40338,7 @@ cpdef object device_get_clock_offsets(intptr_t device, nvmlClockType_t clock_typ
 
 
 cpdef object device_get_vgpu_type_supported_placements(intptr_t device, unsigned int vgpu_type_id, unsigned int mode):
-    """Query the supported vGPU placement ID of the vGPU type.
+    r"""Query the supported vGPU placement ID of the vGPU type.
 
     Args:
         device (intptr_t): Identifier of the target device.
@@ -40373,7 +40373,7 @@ cpdef object device_get_vgpu_type_supported_placements(intptr_t device, unsigned
 
 
 cpdef unsigned int vgpu_instance_get_placement_id(unsigned int vgpu_instance):
-    """Query the placement ID of active vGPU instance.
+    r"""Query the placement ID of active vGPU instance.
 
     Args:
         vgpu_instance (unsigned int): Identifier of the target vGPU instance.
@@ -40392,7 +40392,7 @@ cpdef unsigned int vgpu_instance_get_placement_id(unsigned int vgpu_instance):
 
 
 cpdef object device_get_capabilities(intptr_t device):
-    """Get device capabilities.
+    r"""Get device capabilities.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40411,7 +40411,7 @@ cpdef object device_get_capabilities(intptr_t device):
 
 
 cpdef object device_get_conf_compute_gpu_attestation_report(intptr_t device, char[32] nonce):
-    """Get Conf Computing GPU attestation report.
+    r"""Get Conf Computing GPU attestation report.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40431,7 +40431,7 @@ cpdef object device_get_conf_compute_gpu_attestation_report(intptr_t device, cha
 
 
 cpdef tuple device_get_dram_encryption_mode(intptr_t device):
-    """Retrieves the current and pending DRAM Encryption modes for the device.
+    r"""Retrieves the current and pending DRAM Encryption modes for the device.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40454,7 +40454,7 @@ cpdef tuple device_get_dram_encryption_mode(intptr_t device):
 
 
 cpdef device_set_dram_encryption_mode(intptr_t device, int dram_encryption):
-    """Set the DRAM Encryption mode for the device.
+    r"""Set the DRAM Encryption mode for the device.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40471,7 +40471,7 @@ cpdef device_set_dram_encryption_mode(intptr_t device, int dram_encryption):
 
 
 cpdef object device_get_gpu_instance_profile_info_by_id_v(intptr_t device, unsigned int profile_id):
-    """GPU instance profile query function that accepts profile ID, instead of profile name. It accepts a versioned ``nvmlGpuInstanceProfileInfo_v3_t`` or later output structure.
+    r"""GPU instance profile query function that accepts profile ID, instead of profile name. It accepts a versioned ``nvmlGpuInstanceProfileInfo_v3_t`` or later output structure.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40492,7 +40492,7 @@ cpdef object device_get_gpu_instance_profile_info_by_id_v(intptr_t device, unsig
 
 
 cpdef object device_get_gpu_instance_profile_info_v(intptr_t device, unsigned int profile):
-    """Versioned wrapper around ``nvmlDeviceGetGpuInstanceProfileInfo`` that accepts a versioned ``nvmlGpuInstanceProfileInfo_v3_t`` or later output structure.
+    r"""Versioned wrapper around ``nvmlDeviceGetGpuInstanceProfileInfo`` that accepts a versioned ``nvmlGpuInstanceProfileInfo_v3_t`` or later output structure.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40513,7 +40513,7 @@ cpdef object device_get_gpu_instance_profile_info_v(intptr_t device, unsigned in
 
 
 cpdef object device_get_gpu_instances(intptr_t device, unsigned int profile_id):
-    """Get GPU instances for given profile ID.
+    r"""Get GPU instances for given profile ID.
 
     Unlike most array-returning MIG APIs, ``nvmlDeviceGetGpuInstances`` does
     not accept a NULL buffer to discover the count; use the number of possible
@@ -40547,7 +40547,7 @@ cpdef object device_get_gpu_instances(intptr_t device, unsigned int profile_id):
 
 
 cpdef object gpu_instance_get_compute_instances(intptr_t gpu_instance, unsigned int profile_id):
-    """Get compute instances for given profile ID.
+    r"""Get compute instances for given profile ID.
 
     Unlike most array-returning MIG APIs, ``nvmlGpuInstanceGetComputeInstances``
     does not accept a NULL buffer to discover the count; use the number of
@@ -40581,7 +40581,7 @@ cpdef object gpu_instance_get_compute_instances(intptr_t gpu_instance, unsigned 
 
 
 cpdef intptr_t device_get_handle_by_uuidv(int type, bytes uuid) except? 0:
-    """Acquire the handle for a particular device, based on its globally unique immutable UUID (in either ASCII or binary format) associated with each device. See ``nvmlUUID_v1_t`` for more information on the UUID struct. The caller must set the appropriate version prior to calling this API.
+    r"""Acquire the handle for a particular device, based on its globally unique immutable UUID (in either ASCII or binary format) associated with each device. See ``nvmlUUID_v1_t`` for more information on the UUID struct. The caller must set the appropriate version prior to calling this API.
 
     Args:
         type (UUIDType): The format of the UUID being provided (ASCII or binary).
@@ -40618,7 +40618,7 @@ cpdef intptr_t device_get_handle_by_uuidv(int type, bytes uuid) except? 0:
 
 
 cpdef unsigned long long device_get_pdi(intptr_t device):
-    """Retrieves the Per Device Identifier (PDI) associated with this device.
+    r"""Retrieves the Per Device Identifier (PDI) associated with this device.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40637,7 +40637,7 @@ cpdef unsigned long long device_get_pdi(intptr_t device):
 
 
 cpdef str device_get_performance_modes(intptr_t device):
-    """Retrieves a performance mode string with all the performance modes defined for this device along with their associated GPU Clock and Memory Clock values. Not all tokens will be reported on all GPUs, and additional tokens may be added in the future. For backwards compatibility we still provide nvclock and memclock; those are the same as nvclockmin and memclockmin.
+    r"""Retrieves a performance mode string with all the performance modes defined for this device along with their associated GPU Clock and Memory Clock values. Not all tokens will be reported on all GPUs, and additional tokens may be added in the future. For backwards compatibility we still provide nvclock and memclock; those are the same as nvclockmin and memclockmin.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40656,7 +40656,7 @@ cpdef str device_get_performance_modes(intptr_t device):
 
 
 cpdef unsigned int device_get_unrepairable_memory_flag_v1(intptr_t device):
-    """Get the unrepairable memory flag for a given GPU.
+    r"""Get the unrepairable memory flag for a given GPU.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40674,7 +40674,7 @@ cpdef unsigned int device_get_unrepairable_memory_flag_v1(intptr_t device):
 
 
 cpdef unsigned int device_get_vgpu_heterogeneous_mode(intptr_t device):
-    """Get the vGPU heterogeneous mode for the device.
+    r"""Get the vGPU heterogeneous mode for the device.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40693,7 +40693,7 @@ cpdef unsigned int device_get_vgpu_heterogeneous_mode(intptr_t device):
 
 
 cpdef device_set_vgpu_heterogeneous_mode(intptr_t device, int mode):
-    """Enable or disable vGPU heterogeneous mode for the device.
+    r"""Enable or disable vGPU heterogeneous mode for the device.
 
     Args:
         device (intptr_t): Identifier of the target device.
@@ -40710,7 +40710,7 @@ cpdef device_set_vgpu_heterogeneous_mode(intptr_t device, int mode):
 
 
 cpdef object gpu_instance_get_vgpu_heterogeneous_mode(intptr_t gpu_instance):
-    """Get the vGPU heterogeneous mode for the GPU instance.
+    r"""Get the vGPU heterogeneous mode for the GPU instance.
 
     Args:
         gpu_instance (intptr_t): The GPU instance handle.
@@ -40729,7 +40729,7 @@ cpdef object gpu_instance_get_vgpu_heterogeneous_mode(intptr_t gpu_instance):
 
 
 cpdef gpu_instance_set_vgpu_heterogeneous_mode(intptr_t gpu_instance, unsigned int mode):
-    """Enable or disable vGPU heterogeneous mode for the GPU instance.
+    r"""Enable or disable vGPU heterogeneous mode for the GPU instance.
 
     Args:
         gpu_instance (intptr_t): The GPU instance handle.
@@ -40746,7 +40746,7 @@ cpdef gpu_instance_set_vgpu_heterogeneous_mode(intptr_t gpu_instance, unsigned i
 
 
 cpdef object device_read_prm_counters_v1(intptr_t device, PRMCounter_v1 counters):
-    """Read a list of GPU PRM Counters.
+    r"""Read a list of GPU PRM Counters.
 
     Args:
         device (intptr_t): Identifer of target GPU device.
@@ -40780,7 +40780,7 @@ ctypedef struct __nvmlPRMTLV_v1_t:
 
 
 cpdef tuple device_read_write_prm_v1(intptr_t device, bytes in_data):
-    """Read or write a GPU PRM register. The input is assumed to be in TLV format in network byte order.
+    r"""Read or write a GPU PRM register. The input is assumed to be in TLV format in network byte order.
 
     Args:
         device (intptr_t): Identifer of target GPU device.
@@ -40816,7 +40816,7 @@ cpdef tuple device_read_write_prm_v1(intptr_t device, bytes in_data):
 
 
 cpdef device_set_nvlink_device_low_power_threshold(intptr_t device, unsigned int threshold):
-    """Set NvLink Low Power Threshold for device.
+    r"""Set NvLink Low Power Threshold for device.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40833,7 +40833,7 @@ cpdef device_set_nvlink_device_low_power_threshold(intptr_t device, unsigned int
 
 
 cpdef device_set_power_management_limit_v2(intptr_t device, int power_scope, unsigned int power_value_mw):
-    """Set new power limit of this device.
+    r"""Set new power limit of this device.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40853,7 +40853,7 @@ cpdef device_set_power_management_limit_v2(intptr_t device, int power_scope, uns
 
 
 cpdef device_set_rusd_settings_v1(intptr_t device, unsigned long long poll_mask):
-    """Set Read-only user shared data (RUSD) settings for GPU. Requires root/admin permissions.
+    r"""Set Read-only user shared data (RUSD) settings for GPU. Requires root/admin permissions.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40870,7 +40870,7 @@ cpdef device_set_rusd_settings_v1(intptr_t device, unsigned long long poll_mask)
 
 
 cpdef device_set_temperature_threshold(intptr_t device, int threshold_type, int temp):
-    """Sets the temperature threshold for the GPU with the specified threshold type in degrees C.
+    r"""Sets the temperature threshold for the GPU with the specified threshold type in degrees C.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40885,7 +40885,7 @@ cpdef device_set_temperature_threshold(intptr_t device, int threshold_type, int 
 
 
 cpdef unsigned long long system_get_conf_compute_key_rotation_threshold_info():
-    """Get Conf Computing key rotation threshold detail.
+    r"""Get Conf Computing key rotation threshold detail.
 
     Returns:
         unsigned long long: The key rotation threshold data.
@@ -40901,7 +40901,7 @@ cpdef unsigned long long system_get_conf_compute_key_rotation_threshold_info():
 
 
 cpdef system_set_conf_compute_key_rotation_threshold_info(unsigned long long max_attacker_advantage):
-    """Set Conf Computing key rotation threshold.
+    r"""Set Conf Computing key rotation threshold.
 
     Args:
         max_attacker_advantage (unsigned long long): The key rotation threshold data.
@@ -40917,7 +40917,7 @@ cpdef system_set_conf_compute_key_rotation_threshold_info(unsigned long long max
 
 
 cpdef unsigned long long vgpu_instance_get_runtime_state_size(unsigned int vgpu_instance):
-    """Retrieve the currently used runtime state size of the vGPU instance.
+    r"""Retrieve the currently used runtime state size of the vGPU instance.
 
     Args:
         vgpu_instance (unsigned int): Identifier of the target vGPU instance.
@@ -40936,7 +40936,7 @@ cpdef unsigned long long vgpu_instance_get_runtime_state_size(unsigned int vgpu_
 
 
 cpdef unsigned int vgpu_type_get_max_instances_per_gpu_instance(unsigned int vgpu_type_id):
-    """Retrieve the maximum number of vGPU instances per GPU instance for given vGPU type.
+    r"""Retrieve the maximum number of vGPU instances per GPU instance for given vGPU type.
 
     Args:
         vgpu_type_id (VgpuTypeId): Handle to vGPU type.
@@ -40956,7 +40956,7 @@ cpdef unsigned int vgpu_type_get_max_instances_per_gpu_instance(unsigned int vgp
 
 
 cpdef str device_get_current_clock_freqs(intptr_t device):
-    """Retrieves a string with the associated current GPU Clock and Memory Clock values.
+    r"""Retrieves a string with the associated current GPU Clock and Memory Clock values.
 
     Args:
         device (intptr_t): The identifier of the target device.
@@ -40975,7 +40975,7 @@ cpdef str device_get_current_clock_freqs(intptr_t device):
 
 
 cpdef str vgpu_type_get_name(unsigned int vgpu_type_id):
-    """Retrieve the vGPU type name.
+    r"""Retrieve the vGPU type name.
 
     Args:
         vgpu_type_id (unsigned int): Handle to vGPU type.
@@ -40991,7 +40991,7 @@ cpdef str vgpu_type_get_name(unsigned int vgpu_type_id):
 
 
 cpdef object event_set_wait_v3(intptr_t set, unsigned int timeout_ms):
-    """Wait for events of the specified type to occur for any device in the set,
+    r"""Wait for events of the specified type to occur for any device in the set,
     returning a structured event record.
 
     For Turing™ or newer fully supported devices.
@@ -41017,7 +41017,7 @@ cpdef object event_set_wait_v3(intptr_t set, unsigned int timeout_ms):
 
 
 cpdef object event_set_get_context_info_v1(intptr_t set, unsigned int index):
-    """Retrieve context metadata for a context record from the most recent event
+    r"""Retrieve context metadata for a context record from the most recent event
     returned by :func:`event_set_wait_v3`.
 
     For Turing™ or newer fully supported devices.
@@ -41043,7 +41043,7 @@ cpdef object event_set_get_context_info_v1(intptr_t set, unsigned int index):
 
 
 cpdef object event_set_get_gpu_operational_event_context_legacy_xid_v1(intptr_t set, unsigned int index):
-    """Retrieve the decoded legacy-Xid context data for a context record from the
+    r"""Retrieve the decoded legacy-Xid context data for a context record from the
     most recent event returned by :func:`event_set_wait_v3`.
 
     For Turing™ or newer fully supported devices.
@@ -41069,7 +41069,7 @@ cpdef object event_set_get_gpu_operational_event_context_legacy_xid_v1(intptr_t 
 
 
 cpdef bytes event_set_get_context_data_v1(intptr_t set, unsigned int index):
-    """Copies the raw payload for a context record from the most recent event returned by
+    r"""Copies the raw payload for a context record from the most recent event returned by
     :func:`event_set_wait_v3`.
 
     For Turing™ or newer fully supported devices.
