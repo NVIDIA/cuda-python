@@ -36,7 +36,7 @@ def test_bridge_chip_hierarchy_t():
     assert isinstance(hierarchy.bridge_chip_info, nvml.BridgeChipInfo)
 
 
-@pytest.mark.never_run_in_ci
+@pytest.mark.known_to_never_run_in_ci
 def test_bridge_chip_info(all_devices, subtests):
     for device in all_devices:
         with subtests.test(device_index=nvml.device_get_index(device)):

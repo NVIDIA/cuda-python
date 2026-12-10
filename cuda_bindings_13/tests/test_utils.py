@@ -197,7 +197,7 @@ def test_check_nvvm_compiler_options_arch_detection():
     assert check_nvvm_compiler_options(["-arch=compute_99999"]) is False
 
 
-@pytest.mark.never_run_in_ci
+@pytest.mark.known_to_never_run_in_ci
 def test_check_nvvm_compiler_options_no_libnvvm():
     if _libnvvm_available:
         pytest.skip("libNVVM is available; this test targets the fallback path")

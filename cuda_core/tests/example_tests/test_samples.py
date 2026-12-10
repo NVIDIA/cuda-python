@@ -13,7 +13,7 @@ _SUITE = SampleSuite(DEFAULT_SAMPLES_DIR, SAMPLE_NAMESPACE, DEFAULT_CONFIG)
 
 # Samples launch full GPU workloads in their own subprocess, so keep them
 # serialized when the suite is run under pytest-run-parallel.
-@pytest.mark.never_run_in_ci(
+@pytest.mark.known_to_never_run_in_ci(
     cases=[
         "cuda_core/binarySearch",
         "cuda_core/cudaComputeLambdas",

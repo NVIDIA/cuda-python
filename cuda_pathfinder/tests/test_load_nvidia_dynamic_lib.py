@@ -194,7 +194,7 @@ def test_cupti_missing_msvc_runtime_failure_is_recognized(
         have_distribution.cache_clear()
 
 
-@pytest.mark.never_run_in_ci(cases=["nvcudla"])
+@pytest.mark.known_to_never_run_in_ci(cases=["nvcudla"])
 @pytest.mark.parametrize("libname", _LIBNAMES_WITH_FILENAMES_HERE)
 def test_load_nvidia_dynamic_lib(info_summary_append, libname):
     # Use a fresh Python subprocess for each load to isolate global dynamic

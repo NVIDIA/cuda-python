@@ -389,14 +389,14 @@ commit. It finds that CI run in the nightly's `find-wheels` log, which prints
 `Found run ID: <id> (sha <sha>)`. A test is never run when some configuration
 skipped it and none ran it.
 
-Mark a test that is deliberately never run with the `never_run_in_ci` pytest
+Mark a test that is deliberately never run with the `known_to_never_run_in_ci` pytest
 marker, on the test function or on its class. The script reads the marker from
 the source, so its arguments must be literals. Both are optional: `reason`
 says why the test does not run, and `cases` limits the marker to the parameter
 ids that match its `fnmatch` patterns:
 
 ```python
-@pytest.mark.never_run_in_ci(reason="needs the DLA driver", cases=["nvcudla"])
+@pytest.mark.known_to_never_run_in_ci(reason="needs the DLA driver", cases=["nvcudla"])
 @pytest.mark.parametrize("libname", LIBNAMES)
 def test_load(libname): ...
 ```

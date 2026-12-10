@@ -14,7 +14,7 @@ from urllib.request import url2pathname
 import pytest
 
 
-@pytest.mark.never_run_in_ci
+@pytest.mark.known_to_never_run_in_ci
 @pytest.mark.parametrize(
     ("distribution_name", "expected_source", "expected_version"),
     (

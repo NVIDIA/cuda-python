@@ -14,7 +14,7 @@ ids are qualified by the package directory pytest ran in (e.g.
 ``cuda_bindings_12/tests/...``), so the two bindings majors are tracked
 separately.
 
-The result is compared with the ``@pytest.mark.never_run_in_ci`` markers in
+The result is compared with the ``@pytest.mark.known_to_never_run_in_ci`` markers in
 the tested commit, giving two lists: never-run tests without a marker (new
 gaps) and markers on tests that ran (stale markers).
 
@@ -54,10 +54,10 @@ NIGHTLY_SOURCE_JOB = "find-wheels"
 NIGHTLY_SOURCE_LINE = re.compile(r"Found run ID: (?P<run_id>\d+) \(sha (?P<sha>[0-9a-f]+)\)")
 
 # The pytest marker for a test that no CI configuration runs, on a test
-# function or class: @pytest.mark.never_run_in_ci(reason=..., cases=[...]).
+# function or class: @pytest.mark.known_to_never_run_in_ci(reason=..., cases=[...]).
 # Both arguments are optional; cases are fnmatch patterns that limit the
 # marker to the parameter cases whose pytest id matches one of them.
-MARKER_NAME = "never_run_in_ci"
+MARKER_NAME = "known_to_never_run_in_ci"
 MARKER_ARGUMENTS = ("reason", "cases")
 
 SCOPE_NOTE = (
@@ -77,7 +77,7 @@ ISSUE_FINGERPRINT = "<!-- cuda-python-never-run-tests-fingerprint:{} -->"
 ISSUE_TITLE = "[CI] Tests that never run in CI"
 ISSUE_LABELS = ["CI/CD", "test"]
 ISSUE_INTRO = (
-    "This issue tracks tests that never run in CI, and `@pytest.mark.never_run_in_ci` markers on "
+    "This issue tracks tests that never run in CI, and `@pytest.mark.known_to_never_run_in_ci` markers on "
     "tests that do run. It is updated after each successful scheduled nightly by "
     "`ci-never-run-tests.yml`, gets a comment when its contents change, and is closed automatically "
     "when there is nothing left to act on. Background: #2077."
@@ -208,7 +208,7 @@ class ConfigSummary:
 
 @dataclasses.dataclass(frozen=True)
 class Marker:
-    """A never_run_in_ci marker and the test function or class it decorates."""
+    """A known_to_never_run_in_ci marker and the test function or class it decorates."""
 
     path: str
     line: int
@@ -536,7 +536,7 @@ def load_configs(repo: Repository, logs: LogFetcher, run: WorkflowRun) -> list[C
 
 
 def parse_markers(path: str, source: str) -> tuple[list[Marker], list[str]]:
-    """Find the never_run_in_ci markers in one test module, and any malformed ones."""
+    """Find the known_to_never_run_in_ci markers in one test module, and any malformed ones."""
     tree = ast.parse(source, filename=path)
     markers: list[Marker] = []
     errors: list[str] = []

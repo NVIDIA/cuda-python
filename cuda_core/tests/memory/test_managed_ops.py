@@ -380,7 +380,7 @@ class TestManagedBuffer:
         buf.preferred_location = None
         assert buf.preferred_location is None
 
-    @pytest.mark.never_run_in_ci
+    @pytest.mark.known_to_never_run_in_ci
     @pytest.mark.thread_unsafe(reason="external_managed_buffer is shared between threads")
     def test_preferred_location_roundtrip_host_numa(self, location_ops_device):
         """Host(numa_id=N) round-trips correctly on CUDA 13 builds."""

@@ -121,8 +121,8 @@ markers = [
     "agent_authored(model): agent-authored test not yet materially human-reviewed",
     "human_reviewed: agent-authored test materially reviewed or rewritten by a human",
     "human_authored: test authored primarily by a human",
-    # Search for "never_run_in_ci(reason, cases)" before editing; ci/tools/find_skipped_tests.py reads it.
-    "never_run_in_ci(reason, cases): test that no CI configuration runs; cases limits it to matching parameter ids",
+    # Search for "known_to_never_run_in_ci(reason, cases)" before editing; ci/tools/find_skipped_tests.py reads it.
+    "known_to_never_run_in_ci(reason, cases): test that no CI configuration runs; cases limits it to matching parameter ids",
 ]
 
 [tool.mypy]

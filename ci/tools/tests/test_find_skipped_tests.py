@@ -79,24 +79,24 @@ MODULE = textwrap.dedent(
     import pytest
 
 
-    @pytest.mark.never_run_in_ci
+    @pytest.mark.known_to_never_run_in_ci
     def test_unscoped():
         pass
 
 
-    @pytest.mark.never_run_in_ci(reason="needs two GPUs", cases=["b*", "c"])
+    @pytest.mark.known_to_never_run_in_ci(reason="needs two GPUs", cases=["b*", "c"])
     @pytest.mark.parametrize("x", ["a", "b1", "c"])
     def test_scoped(x):
         pass
 
 
-    @pytest.mark.never_run_in_ci
+    @pytest.mark.known_to_never_run_in_ci
     class TestGroup:
         def test_method(self):
             pass
 
 
-    @pytest.mark.never_run_in_ci
+    @pytest.mark.known_to_never_run_in_ci
     def test_renamed():
         pass
     """
@@ -135,30 +135,30 @@ def test_malformed_markers_are_errors():
         import pytest
 
         CASES = ["a"]
-        pytestmark = pytest.mark.never_run_in_ci
+        pytestmark = pytest.mark.known_to_never_run_in_ci
 
 
-        @pytest.mark.never_run_in_ci(cases=CASES)
+        @pytest.mark.known_to_never_run_in_ci(cases=CASES)
         def test_a():
             pass
 
 
-        @pytest.mark.never_run_in_ci("needs MIG")
+        @pytest.mark.known_to_never_run_in_ci("needs MIG")
         def test_b():
             pass
 
 
-        @pytest.mark.parametrize("x", [pytest.param(1, marks=pytest.mark.never_run_in_ci)])
+        @pytest.mark.parametrize("x", [pytest.param(1, marks=pytest.mark.known_to_never_run_in_ci)])
         def test_c(x):
             pass
 
 
-        @pytest.mark.never_run_in_ci(cases="nvcudla")
+        @pytest.mark.known_to_never_run_in_ci(cases="nvcudla")
         def test_d():
             pass
 
 
-        @pytest.mark.never_run_in_ci(cases=[])
+        @pytest.mark.known_to_never_run_in_ci(cases=[])
         def test_e():
             pass
         """

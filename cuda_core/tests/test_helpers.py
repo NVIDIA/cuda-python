@@ -321,7 +321,7 @@ def _deny_mkdir(self, *args, **kwargs):
 _CHMOD_CANNOT_DENY_TRAVERSAL = sys.platform == "win32" or (hasattr(os, "geteuid") and os.geteuid() == 0)
 
 
-@pytest.mark.never_run_in_ci(
+@pytest.mark.known_to_never_run_in_ci(
     reason="CI runs Linux tests as root and chmod cannot deny traversal on Windows", cases=["untraversable_dir"]
 )
 @pytest.mark.agent_authored(model="claude-opus-5-5")

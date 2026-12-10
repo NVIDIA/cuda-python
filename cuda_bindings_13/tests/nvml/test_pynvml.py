@@ -41,7 +41,7 @@ def test_system_get_driver_version(nvml_init):
     assert tuple(int(x) for x in vsn.split(".")[:2]) > (0, 0)
 
 
-@pytest.mark.never_run_in_ci
+@pytest.mark.known_to_never_run_in_ci
 def test_device_get_attributes(mig_handles):
     # nvmlDeviceGetAttributes requires MIG device handle
 
