@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: "CI: Check newest GPU drivers"
+
+# Test rows with AUTO_UPDATE: true in ci/test-matrix.yml pin a driver that
+# tracks the newest one NVIDIA publishes for their GPU. This updates those pins
+# with `python -m ci.tools.check_newest_drivers --write` and opens a pull
+# request, or refreshes the open one. A failure (e.g. NVIDIA's lookup is
+# unreachable) opens an issue through "CI: Track workflow health".
+
+on:
+  schedule:
+    - cron: '23 7 1 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update AUTO_UPDATE driver pins
+    if: github.repository == 'NVIDIA/cuda-python'
+    runs-on: ubuntu-latest
+    # --write downloads each new installer (up to ~1 GB) to hash it.
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: ci/update-gpu-drivers
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python for CI tools
+        uses: ./.github/actions/setup-hardened-python
+        with:
+          python-version: "3.11"
+
+      - name: Install CI tool dependencies
+        run: python3 -m pip install -e './ci'
+
+      - name: Update pins to NVIDIA's newest drivers
+        run: |
+          set -o pipefail
+          python3 -m ci.tools.check_newest_drivers --write | tee "$RUNNER_TEMP/drivers.txt"
+          {
+            echo '### AUTO_UPDATE driver pins'
+            echo '```'
+            cat "$RUNNER_TEMP/drivers.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or refresh the pull request
+        # Only main's pins are updated; a dispatch on another ref just reports.
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- ci/test-matrix.yml; then
+            echo "Every AUTO_UPDATE pin is current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git commit -m 'ci: update AUTO_UPDATE GPU driver pins' -- ci/test-matrix.yml
+          gh auth setup-git
+          git push --force origin "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            echo "Refreshed the open pull request for $BRANCH."
+            exit 0
+          fi
+          {
+            echo 'NVIDIA has published newer drivers for the GPUs of the `AUTO_UPDATE: true` rows in `ci/test-matrix.yml`.'
+            echo
+            echo '```'
+            grep -v '^CURRENT' "$RUNNER_TEMP/drivers.txt"
+            echo '```'
+            echo
+            echo 'The workflow computed these hashes from us.download.nvidia.com. Reviewers: recompute them with'
+            echo '`python -m ci.tools.check_newest_drivers --verify` before merging, and check that CI passes on the new drivers.'
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$BRANCH" --label 'CI/CD' \
+            --title 'ci: update AUTO_UPDATE GPU driver pins' --body-file "$RUNNER_TEMP/body.md"
