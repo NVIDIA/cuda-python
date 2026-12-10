@@ -256,9 +256,9 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     pip list
   else
     # Nightly optional-dependency testing: nightly-pytorch, nightly-numba-cuda,
-    # nightly-numba-cuda-mlir. Install ALL cuda-python wheels (pathfinder +
-    # bindings + core) and the optional dep in a single pip call so pip resolves
-    # version constraints in one shot.
+    # nightly-numba-cuda-mlir, nightly-samples. Install ALL cuda-python wheels
+    # (pathfinder + bindings + core) and the optional dep in a single pip call
+    # so pip resolves version constraints in one shot.
     pushd ./cuda_core
     PIP_ARGS=(
       "${PATHFINDER_WHL[@]}"
@@ -311,6 +311,26 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
         "cuda-toolkit[curand,cublas,cccl]==${TEST_CUDA_MAJOR_MINOR}.*"
         "cupy-cuda${TEST_CUDA_MAJOR}x"
       )
+    elif [[ "${test_module}" == "nightly-samples" ]]; then
+      # Third-party deps declared in the PEP 723 headers of the cuda.core
+      # samples (samples/cuda_core). No torch here: RAPIDS and torch pin
+      # incompatible nvidia-nvjitlink versions, and the torch samples run in
+      # nightly-pytorch. The sample runner skips any sample whose deps are unmet.
+      echo "Installing pathfinder + bindings + core + test deps + cuda.core sample deps"
+      PIP_ARGS+=(
+        "cuda-toolkit[cudart,cccl,curand]==${TEST_CUDA_MAJOR_MINOR}.*"
+        "cuda-cccl[cu${TEST_CUDA_MAJOR}]"
+        "nvmath-python[cu${TEST_CUDA_MAJOR}]"
+        "numba-cuda[cu${TEST_CUDA_MAJOR}]"
+        "numba<0.67"  # numba-cuda 0.30.4 supports Numba through 0.66. See NVIDIA/numba-cuda#940.
+        tensorflow
+        nvtx
+        pillow
+      )
+      # pageRank: RAPIDS publishes Linux wheels only.
+      if [[ "$(uname -s)" == Linux ]]; then
+        PIP_ARGS+=("cudf-cu${TEST_CUDA_MAJOR}" "cugraph-cu${TEST_CUDA_MAJOR}" dask-cuda)
+      fi
     fi
 
     pip install "${PIP_ARGS[@]}"

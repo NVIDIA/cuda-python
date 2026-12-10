@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6f4a88034a52575e440423a5ef64748e0870bfd61dabe66199c25893bf9d0767
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=44972636875f177a794a19d5f2568c91f371a78d80381a6a54399f47e15ddf1f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -79,7 +79,7 @@ from ._internal.utils cimport (get_nested_resource_ptr,
 ###############################################################################
 
 class Result(_cyb_FastEnum):
-    """
+    r"""
     NVVM API call result code.
 
     See `nvvmResult`.
@@ -126,7 +126,7 @@ cdef int check_status(int status) except 1 nogil:
 ###############################################################################
 
 cpdef destroy_program(intptr_t prog):
-    """Destroy a program.
+    r"""Destroy a program.
 
     Args:
         prog (intptr_t): nvvm prog.
@@ -140,7 +140,7 @@ cpdef destroy_program(intptr_t prog):
 
 
 cpdef str get_error_string(int result):
-    """Get the message string for the given ``nvvmResult`` code.
+    r"""Get the message string for the given ``nvvmResult`` code.
 
 
     Args:
@@ -157,7 +157,7 @@ cpdef str get_error_string(int result):
 
 
 cpdef tuple version():
-    """Get the NVVM version.
+    r"""Get the NVVM version.
 
 
     Returns:
@@ -176,7 +176,7 @@ cpdef tuple version():
 
 
 cpdef tuple ir_version():
-    """Get the NVVM IR version.
+    r"""Get the NVVM IR version.
 
 
     Returns:
@@ -199,7 +199,7 @@ cpdef tuple ir_version():
 
 
 cpdef intptr_t create_program() except? 0:
-    """Create a program, and set the value of its handle to ``*prog``.
+    r"""Create a program, and set the value of its handle to ``*prog``.
 
 
     Returns:
@@ -215,7 +215,7 @@ cpdef intptr_t create_program() except? 0:
 
 
 cpdef add_module_to_program(intptr_t prog, buffer, size_t size, name):
-    """Add a module level NVVM IR to a program.
+    r"""Add a module level NVVM IR to a program.
 
     The ``buffer`` should contain an NVVM IR module. The module should have NVVM IR
     either in the LLVM 7.0.1 bitcode representation or in the LLVM 7.0.1 text
@@ -244,7 +244,7 @@ cpdef add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
 
 cpdef lazy_add_module_to_program(intptr_t prog, buffer, size_t size, name):
-    """Add a module level NVVM IR to a program.
+    r"""Add a module level NVVM IR to a program.
 
     The ``buffer`` should contain an NVVM IR module. The module should have NVVM IR
     in the LLVM 7.0.1 bitcode representation.
@@ -277,7 +277,7 @@ cpdef lazy_add_module_to_program(intptr_t prog, buffer, size_t size, name):
 
 
 cpdef compile_program(intptr_t prog, int num_options, options):
-    """Compile the NVVM program.
+    r"""Compile the NVVM program.
 
     The NVVM IR modules in the program will be linked at the IR level. The linked
     IR program is compiled to PTX.
@@ -367,7 +367,7 @@ cpdef compile_program(intptr_t prog, int num_options, options):
 
 
 cpdef verify_program(intptr_t prog, int num_options, options):
-    """Verify the NVVM program.
+    r"""Verify the NVVM program.
 
     The valid compiler options are:.
     Same as for :func:`compile_program`.
@@ -392,7 +392,7 @@ cpdef verify_program(intptr_t prog, int num_options, options):
 
 
 cpdef size_t get_compiled_result_size(intptr_t prog) except? 0:
-    """Get the size of the compiled result.
+    r"""Get the size of the compiled result.
 
 
     Args:
@@ -411,7 +411,7 @@ cpdef size_t get_compiled_result_size(intptr_t prog) except? 0:
 
 
 cpdef get_compiled_result(intptr_t prog, buffer):
-    """Get the compiled result.
+    r"""Get the compiled result.
 
     The result is stored in the memory pointed to by ``buffer``.
 
@@ -429,7 +429,7 @@ cpdef get_compiled_result(intptr_t prog, buffer):
 
 
 cpdef size_t get_program_log_size(intptr_t prog) except? 0:
-    """Get the Size of Compiler/Verifier Message.
+    r"""Get the Size of Compiler/Verifier Message.
 
     The size of the message string (including the trailing NULL) is stored into
     ``buffer_size_ret`` when the return value is NVVM_SUCCESS.
@@ -451,7 +451,7 @@ cpdef size_t get_program_log_size(intptr_t prog) except? 0:
 
 
 cpdef get_program_log(intptr_t prog, buffer):
-    """Get the Compiler/Verifier Message.
+    r"""Get the Compiler/Verifier Message.
 
     The NULL terminated message string is stored in the memory pointed to by
     ``buffer`` when the return value is NVVM_SUCCESS.
@@ -470,7 +470,7 @@ cpdef get_program_log(intptr_t prog, buffer):
 
 
 cpdef int llvm_version(arch) except? 0:
-    """Get the LLVM IR version guaranteed to be supported by NVVM.
+    r"""Get the LLVM IR version guaranteed to be supported by NVVM.
 
     The valid arch strings are the ones supported by :func:`compile_program`.
 

@@ -1,4 +1,19 @@
 {
+  "cuda_core/cudaComputeLambdas": {
+    "skip_platforms": {
+      "win32": "cuda.compute temp storage calls cuDeviceGetDefaultMemPool, which returns CUDA_ERROR_NOT_SUPPORTED on Windows"
+    }
+  },
+  "cuda_core/parallelReduction": {
+    "skip_platforms": {
+      "win32": "cuda.compute temp storage calls cuDeviceGetDefaultMemPool, which returns CUDA_ERROR_NOT_SUPPORTED on Windows"
+    }
+  },
+  "cuda_core/prefixSum": {
+    "skip_platforms": {
+      "win32": "cuda.compute temp storage calls cuDeviceGetDefaultMemPool, which returns CUDA_ERROR_NOT_SUPPORTED on Windows"
+    }
+  },
   "cuda_core/simpleP2P": {
     "min_gpus": 2
   },
@@ -18,11 +33,6 @@
   "cuda_core/glInteropPlasma": {
     "python": {
       "args": ["--frames", "3"]
-    }
-  },
-  "cuda_core/reductionMultiBlockCG": {
-    "python": {
-      "args": ["--cuda-include-dir=$CUDA_HOME/include:$CUDA_HOME/include/cccl"]
     }
   },
   "cuda_core/multiGPUGradientAverage": {

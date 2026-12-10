@@ -111,7 +111,7 @@ class InvalidSampleConfig(ValueError):  # noqa: N818 - requested public exceptio
     """The sample runner configuration does not match its expected schema."""
 
 
-_ENTRY_FIELDS = frozenset({"skip", "min_gpus", "python"})
+_ENTRY_FIELDS = frozenset({"skip", "skip_platforms", "min_gpus", "python"})
 _PYTHON_FIELDS = frozenset({"args", "launcher"})
 
 
@@ -133,6 +133,14 @@ def _validate_config_entry(key: str, value: Any, *, source: str) -> dict[str, An
 
     if "skip" in value and not isinstance(value["skip"], bool):
         raise InvalidSampleConfig(f"{location}: 'skip' must be a boolean")
+
+    if not isinstance(skip_platforms := value.get("skip_platforms", {}), dict) or any(
+        not isinstance(platform, str) or not isinstance(reason, str) or not reason
+        for platform, reason in skip_platforms.items()
+    ):
+        raise InvalidSampleConfig(
+            f"{location}: 'skip_platforms' must map sys.platform values to non-empty reason strings"
+        )
 
     if "min_gpus" in value:
         min_gpus = value["min_gpus"]
@@ -492,6 +500,17 @@ def build_run_plan(
             [],
             timeout,
             skip_reason="skipped in test_args.json",
+            sample_key=sample_key,
+        )
+
+    platform_reason = sample_cfg.get("skip_platforms", {}).get(sys.platform)
+    if platform_reason is not None:
+        return RunPlan(
+            sample,
+            [],
+            [],
+            timeout,
+            skip_reason=f"skipped on {sys.platform} in test_args.json: {platform_reason}",
             sample_key=sample_key,
         )
 

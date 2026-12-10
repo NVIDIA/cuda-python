@@ -70,8 +70,7 @@ partition. The reference row lets you separate those two effects:
   context
 - `Context.create_stream()` - create a non-blocking stream that is
   tied to the green context's SM partition
-- `Context.close()` - destroy a green context (must not be the
-  thread's current context when closed)
+- `Context.close()` - release a green context
 - `Device.create_event(EventOptions(timing_enabled=True))` /
   `Stream.record(event)` / `event2 - event1` - measure elapsed time
   in milliseconds between two events on the device
