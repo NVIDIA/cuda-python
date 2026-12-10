@@ -117,9 +117,11 @@ cdef class GraphDefinition:
 
     Notes
     -----
-    Definitions that view the same root, child, or conditional graph hierarchy
-    share underlying graph state. Mutations anywhere in that hierarchy must be
-    externally synchronized.
+    Applications must serialize CUDA access to a shared graph hierarchy,
+    including read-only calls such as :meth:`clone` and calls
+    through different views of the hierarchy. :meth:`find_node` requires
+    synchronization for both the source and clone hierarchies.
+    See :ref:`cuda-core-graph-thread-safety`.
     """
 
     def __init__(self):

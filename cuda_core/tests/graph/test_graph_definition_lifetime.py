@@ -1900,6 +1900,7 @@ def test_memcpy_buffer_and_src_owner_rejected(init_cuda):
         g.memcpy(buf, buf, 4, src_owner=object())
 
 
+@pytest.mark.agent_authored(model="gpt-6")
 def test_public_clone_preserves_edges_and_can_change_them_independently(init_cuda):
     called = []
     source = GraphDefinition()
@@ -1929,6 +1930,7 @@ def test_public_clone_preserves_edges_and_can_change_them_independently(init_cud
             executable.close()
 
 
+@pytest.mark.agent_authored(model="gpt-6")
 def test_public_clone_find_node_rejects_invalid_sources(init_cuda):
     source = GraphDefinition()
     original = source.empty()
@@ -1945,9 +1947,22 @@ def test_public_clone_find_node_rejects_invalid_sources(init_cuda):
         clone.find_node(original)
 
 
+@pytest.mark.agent_authored(model="gpt-6")
+def test_public_clone_rejects_allocation_node_and_source_still_instantiates(mempool_device):
+    source = GraphDefinition()
+    source.allocate(64, device=mempool_device)
+
+    with pytest.raises(CUDAError):
+        source.clone()
+
+    executable = source.instantiate()
+    executable.close()
+
+
 @pytest.mark.parametrize("depth", [0, 2])
 @pytest.mark.parametrize("source_first", [False, True])
 @pytest.mark.thread_unsafe(reason="waits for deferred cleanup on the main thread")
+@pytest.mark.agent_authored(model="gpt-6")
 def test_public_clone_retains_attachment_until_last_executable(init_cuda, depth, source_first):
     """Cloned metadata releases each node's retain, including in nested graphs."""
     called = []
@@ -1996,6 +2011,7 @@ def test_public_clone_retains_attachment_until_last_executable(init_cuda, depth,
 
 
 @pytest.mark.thread_unsafe(reason="waits for deferred cleanup on the main thread")
+@pytest.mark.agent_authored(model="gpt-6")
 def test_public_clone_callback_update_has_independent_owners(init_cuda):
     if driver_version() < (12, 2, 0):
         pytest.skip("individual graph node updates require CUDA 12.2+")
@@ -2029,20 +2045,21 @@ def test_public_clone_callback_update_has_independent_owners(init_cuda):
 
 
 @pytest.mark.thread_unsafe(reason="waits for deferred cleanup on the main thread")
+@pytest.mark.agent_authored(model="gpt-6")
 def test_public_clone_kernel_and_arguments_outlive_source(init_cuda):
     """An executable retains the clone's kernel and arguments after both definitions die."""
     from cuda.core._utils.cuda_utils import driver, handle_return
 
     device = init_cuda
     stream = device.create_stream()
+    module = compile_common_kernels()
+    kernel = module.get_kernel("add_one")
     with closing(_device_memory_resource(device)) as mr:
         buffer = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=stream)
         buffer.fill(0, stream=stream)
         stream.sync()
         ptr = int(buffer.handle)
         buffer_weak = weakref.ref(buffer)
-        module = compile_common_kernels()
-        kernel = module.get_kernel("add_one")
         source = GraphDefinition()
         source.launch(LaunchConfig(grid=1, block=1), kernel, buffer)
         clone = source.clone()
