@@ -573,6 +573,10 @@ def parse_markers(path: str, source: str) -> tuple[list[Marker], list[str]]:
                 if not isinstance(cases, (list, tuple)) or not all(isinstance(case, str) for case in cases):
                     errors.append(f"`{path}:{decorator.lineno}`: `cases` must be a list of strings")
                     continue
+                # An empty list would cover every case; omitting `cases` says that.
+                if "cases" in arguments and not cases:
+                    errors.append(f"`{path}:{decorator.lineno}`: `cases` must not be empty; omit it to mark every case")
+                    continue
                 markers.append(
                     Marker(
                         path=path,

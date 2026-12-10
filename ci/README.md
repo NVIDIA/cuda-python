@@ -403,7 +403,8 @@ def test_load(libname): ...
 
 The marker is registered in each package's pytest configuration. A marker in
 `pytestmark` or on a single `pytest.param` is reported as an error, because the
-script does not read it there.
+script does not read it there. So is an empty `cases` list: remove the marker
+once no case is left.
 
 The workflow keeps one issue up to date with never-run tests that have no
 marker and markers on tests that ran. It comments only when the report

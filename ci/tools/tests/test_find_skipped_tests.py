@@ -156,13 +156,19 @@ def test_malformed_markers_are_errors():
         @pytest.mark.never_run_in_ci(cases="nvcudla")
         def test_d():
             pass
+
+
+        @pytest.mark.never_run_in_ci(cases=[])
+        def test_e():
+            pass
         """
     )
     markers, errors = parse_markers(PATH, source)
     assert markers == []
     # pytestmark, a non-literal argument, a positional argument, a mark on a
-    # parameter, and cases that is not a list are each reported, not ignored.
-    assert len(errors) == 5
+    # parameter, cases that is not a list, and an empty cases list (which would
+    # cover every case) are each reported, not ignored.
+    assert len(errors) == 6
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
