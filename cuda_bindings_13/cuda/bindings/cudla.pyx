@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c5692866845ef11312409a06a5c9f6c450bb1af42505c57bcf2efd78ae093af3
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e5cd399600fe94bc9edd7151e9968921158ed5385077879349aef5185e5a0385
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1416,7 +1416,7 @@ cdef class SignalEvents:
     def dev_ptrs(self):
         r"""int: """
         if self._ptr[0].devPtrs == NULL or self._ptr[0].numEvents == 0:
-            empty = memoryview(bytearray()).cast("n")
+            empty = memoryview(bytearray()).cast("q")
             if self._readonly:
                 return empty.toreadonly()
             return empty
@@ -1426,7 +1426,7 @@ cdef class SignalEvents:
             self._readonly,
             (self, self._refs.get("dev_ptrs")),
         )
-        return memoryview(buf).cast("n")
+        return memoryview(buf).cast("q")
 
     @dev_ptrs.setter
     def dev_ptrs(self, val):
@@ -1618,7 +1618,7 @@ cdef class Task:
     def output_tensor(self):
         r"""int: """
         if self._ptr[0].outputTensor == NULL or self._ptr[0].numOutputTensors == 0:
-            empty = memoryview(bytearray()).cast("n")
+            empty = memoryview(bytearray()).cast("q")
             if self._readonly:
                 return empty.toreadonly()
             return empty
@@ -1628,7 +1628,7 @@ cdef class Task:
             self._readonly,
             (self, self._refs.get("output_tensor")),
         )
-        return memoryview(buf).cast("n")
+        return memoryview(buf).cast("q")
 
     @output_tensor.setter
     def output_tensor(self, val):
@@ -1650,7 +1650,7 @@ cdef class Task:
     def input_tensor(self):
         r"""int: """
         if self._ptr[0].inputTensor == NULL or self._ptr[0].numInputTensors == 0:
-            empty = memoryview(bytearray()).cast("n")
+            empty = memoryview(bytearray()).cast("q")
             if self._readonly:
                 return empty.toreadonly()
             return empty
@@ -1660,7 +1660,7 @@ cdef class Task:
             self._readonly,
             (self, self._refs.get("input_tensor")),
         )
-        return memoryview(buf).cast("n")
+        return memoryview(buf).cast("q")
 
     @input_tensor.setter
     def input_tensor(self, val):
