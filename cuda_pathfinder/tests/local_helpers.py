@@ -23,7 +23,7 @@ def have_distribution(name_pattern: str, *, minimum_version: str | None = None) 
 
 
 def quote_for_shell(s: str) -> str:
-    if current_platform().is_windows:
+    if current_platform().os == "windows":
         from subprocess import list2cmdline
 
         return list2cmdline([s])

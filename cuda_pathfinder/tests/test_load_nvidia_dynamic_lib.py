@@ -39,7 +39,7 @@ _CTK_DESCRIPTORS = tuple(
 _LIBNAMES_WITH_FILENAMES_HERE = tuple(
     libname
     for libname, desc in load_nvidia_dynamic_lib_module.LIB_DESCRIPTORS.items()
-    if (desc.windows.dlls if current_platform().is_windows else desc.linux.sonames)
+    if desc.on(current_platform()).filenames
 )
 
 
@@ -150,7 +150,7 @@ def test_cutensor_mg_expected_failure_follows_installed_cutensor_version(
 def _is_cupti_missing_msvc_runtime_failure(libname, stderr, platform):
     # CUPTI 13.5.76 in CUDA 13.5.1 imports MSVCP140_ATOMIC_WAIT.dll.
     # Loading fails with Windows error 126 if the Visual C++ runtime is too old.
-    if not (platform.is_windows and libname == "cupti" and "Windows error 126" in stderr):
+    if not (platform.os == "windows" and libname == "cupti" and "Windows error 126" in stderr):
         return False
     return (
         os.environ.get("CUDA_PATHFINDER_TEST_LOCAL_CTK_VERSION") == "13.5.1"
@@ -192,7 +192,7 @@ def test_cupti_missing_msvc_runtime_failure_is_recognized(
 def test_load_nvidia_dynamic_lib(info_summary_append, libname):
     # Use a fresh Python subprocess for each load to isolate global dynamic
     # loader state and keep the tests aligned with the canary probe model.
-    timeout = 120 if current_platform().is_windows else 30
+    timeout = 120 if current_platform().os == "windows" else 30
     result = run_load_nvidia_dynamic_lib_in_subprocess(libname, timeout=timeout)
 
     def raise_child_process_failed():

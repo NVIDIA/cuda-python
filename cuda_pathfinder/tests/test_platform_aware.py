@@ -15,18 +15,18 @@ from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_
 def test_current_platform_matches_the_running_interpreter():
     platform = current_platform()
 
-    assert platform.is_windows == (sys.platform == "win32")
+    assert (platform.os == "windows") == (sys.platform == "win32")
     assert platform in (LINUX, WINDOWS_X64, WINDOWS_ARM64)
     assert current_platform() is platform
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
 @pytest.mark.parametrize(
-    ("platform", "is_windows", "windows_arch"),
-    [(LINUX, False, None), (WINDOWS_X64, True, "x64"), (WINDOWS_ARM64, True, "arm64")],
+    ("platform", "os_name", "windows_arch"),
+    [(LINUX, "linux", None), (WINDOWS_X64, "windows", "x64"), (WINDOWS_ARM64, "windows", "arm64")],
 )
-def test_named_platforms(platform, is_windows, windows_arch):
-    assert platform.is_windows == is_windows
+def test_named_platforms(platform, os_name, windows_arch):
+    assert platform.os == os_name
     assert platform.windows_arch == windows_arch
 
 

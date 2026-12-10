@@ -47,10 +47,6 @@ class Platform:
         if (self.os == "windows") != (self.windows_arch is not None):
             raise ValueError(f"windows_arch is required on Windows and only there: {self!r}")
 
-    @property
-    def is_windows(self) -> bool:
-        return self.os == "windows"
-
     def conda_root(self, conda_prefix: str) -> str:
         """Return the directory in a conda environment that holds ``bin``, ``lib`` and ``include``."""
         return os.path.join(conda_prefix, *self.conda_root_parts)

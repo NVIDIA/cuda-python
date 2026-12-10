@@ -181,7 +181,7 @@ def _create_ctk_header(ctk_root: Path, libname: str) -> str:
 
 
 def _fake_cudart_canary_abs_path(ctk_root: Path) -> str:
-    if current_platform().is_windows:
+    if current_platform().os == "windows":
         return str(ctk_root / "bin" / "x64" / "cudart64_13.dll")
     return str(ctk_root / "lib64" / "libcudart.so.13")
 

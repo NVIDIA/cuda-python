@@ -653,7 +653,7 @@ class TestResolveInTrustedDirs:
         with pytest.raises(AssertionError):
             binary_finder_module._resolve_names_in_trusted_dirs(("nvcc",), [""], current_platform())
 
-    @pytest.mark.skipif(current_platform().is_windows, reason="POSIX execute-bit semantics")
+    @pytest.mark.skipif(current_platform().os == "windows", reason="POSIX execute-bit semantics")
     def test_non_executable_file_rejected_on_posix(self, tmp_path):
         directory = tmp_path / "d"
         directory.mkdir()

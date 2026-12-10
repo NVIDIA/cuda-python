@@ -66,7 +66,7 @@ def _clear_canary_subprocess_probe_cache():
 
 def _create_nvvm_in_ctk(ctk_root):
     """Create a fake nvvm lib in the platform-appropriate CTK subdirectory."""
-    if current_platform().is_windows:
+    if current_platform().os == "windows":
         nvvm_dir = ctk_root / "nvvm" / "bin"
         nvvm_dir.mkdir(parents=True)
         nvvm_lib = nvvm_dir / "nvvm64.dll"
@@ -87,7 +87,7 @@ def _create_nvvm_in_ctk(ctk_root):
 
 def _create_cudart_in_ctk(ctk_root):
     """Create a fake cudart lib in the platform-appropriate CTK subdirectory."""
-    if current_platform().is_windows:
+    if current_platform().os == "windows":
         # Native ARM64 uses bin/arm64 only.
         if windows_python_arch() == "arm64":
             lib_dir = ctk_root / "bin" / "arm64"
@@ -105,7 +105,7 @@ def _create_cudart_in_ctk(ctk_root):
 
 def _fake_canary_path(ctk_root):
     """Return the path a system-loaded canary lib would resolve to."""
-    if current_platform().is_windows:
+    if current_platform().os == "windows":
         return str(ctk_root / "bin" / "cudart64_13.dll")
     return str(ctk_root / "lib64" / "libcudart.so.13")
 

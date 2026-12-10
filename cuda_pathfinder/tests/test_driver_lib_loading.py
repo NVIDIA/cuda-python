@@ -140,7 +140,7 @@ def test_real_load_driver_lib(info_summary_append, libname):
     This complements the mock tests above: it exercises the actual OS
     loader path and logs results via INFO for CI/QA inspection.
     """
-    timeout = 120 if current_platform().is_windows else 30
+    timeout = 120 if current_platform().os == "windows" else 30
     result = run_load_nvidia_dynamic_lib_in_subprocess(libname, timeout=timeout)
 
     def raise_child_process_failed():
