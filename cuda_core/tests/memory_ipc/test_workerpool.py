@@ -1,16 +1,19 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-import contextlib
 import multiprocessing as mp
 import pickle
 from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
-from helpers.memory import drain_on_exit
-
-from cuda.core import Buffer, Device
+from helpers.ipc_buffer_children import (
+    descriptor_pool_init_worker,
+    descriptor_pool_process_buffer,
+    pool_process_buffer,
+    registry_pool_init_worker,
+    registry_pool_process_buffer,
+)
 
 NBYTES = 64
 NWORKERS = 2
@@ -44,7 +47,7 @@ class TestIpcWorkerPool:
             stream.sync()
 
             with mp.Pool(NWORKERS) as pool:
-                pool.map(self.process_buffer, buffers)
+                pool.map(pool_process_buffer, buffers)
 
             pgen = PatternGen(device, NBYTES, stream=stream)
             for buffer in buffers:
@@ -54,17 +57,6 @@ class TestIpcWorkerPool:
                 buffer.close()
             stream.sync()
 
-    def process_buffer(self, buffer):
-        device = Device(buffer.memory_resource.device_id)
-        device.set_current()
-        stream = device.default_stream
-        # Drain the import's free after the buffer closes, also if the fill fails.
-        with contextlib.ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            stack.enter_context(buffer)
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            pgen.fill_buffer(buffer, seed=True)
-
 
 class TestIpcWorkerPoolUsingIPCDescriptors:
     """
@@ -73,11 +65,6 @@ class TestIpcWorkerPoolUsingIPCDescriptors:
     The memory resources are passed to subprocesses at startup. Buffers are
     passed by their handles and reconstructed using the corresponding resource.
     """
-
-    @staticmethod
-    def init_worker(mrs):
-        """Called during child process initialization to store received memory resources."""
-        TestIpcWorkerPoolUsingIPCDescriptors.mrs = mrs
 
     @pytest.mark.flaky(reruns=2)
     @pytest.mark.parametrize("nmrs", (1, NMRS))
@@ -91,9 +78,9 @@ class TestIpcWorkerPoolUsingIPCDescriptors:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
             stream.sync()
 
-            with mp.Pool(NWORKERS, initializer=self.init_worker, initargs=(mrs,)) as pool:
+            with mp.Pool(NWORKERS, initializer=descriptor_pool_init_worker, initargs=(mrs,)) as pool:
                 pool.starmap(
-                    self.process_buffer,
+                    descriptor_pool_process_buffer,
                     [(mrs.index(buffer.memory_resource), buffer.ipc_descriptor) for buffer in buffers],
                 )
 
@@ -104,17 +91,6 @@ class TestIpcWorkerPoolUsingIPCDescriptors:
             for buffer in buffers:
                 buffer.close()
             stream.sync()
-
-    def process_buffer(self, mr_idx, buffer_desc):
-        mr = self.mrs[mr_idx]
-        device = Device(mr.device_id)
-        device.set_current()
-        stream = device.default_stream
-        with contextlib.ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            buffer = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_desc, stream=stream))
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            pgen.fill_buffer(buffer, seed=True)
 
 
 class TestIpcWorkerPoolUsingRegistry:
@@ -127,11 +103,6 @@ class TestIpcWorkerPoolUsingRegistry:
     complicated than the simple example (first, above) but passes buffers more
     efficiently.
     """
-
-    @staticmethod
-    def init_worker(mrs):
-        # Passing mrs implicitly registers them.
-        pass
 
     # Pool-only: plain pickle cannot carry the file descriptors of a
     # VirtualMemoryResource buffer, and VMM has no registry.
@@ -147,8 +118,8 @@ class TestIpcWorkerPoolUsingRegistry:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
             stream.sync()
 
-            with mp.Pool(NWORKERS, initializer=self.init_worker, initargs=(mrs,)) as pool:
-                pool.starmap(self.process_buffer, [(device, pickle.dumps(buffer)) for buffer in buffers])
+            with mp.Pool(NWORKERS, initializer=registry_pool_init_worker, initargs=(mrs,)) as pool:
+                pool.starmap(registry_pool_process_buffer, [(device, pickle.dumps(buffer)) for buffer in buffers])
 
             pgen = PatternGen(device, NBYTES, stream=stream)
             for buffer in buffers:
@@ -157,12 +128,3 @@ class TestIpcWorkerPoolUsingRegistry:
             for buffer in buffers:
                 buffer.close()
             stream.sync()
-
-    def process_buffer(self, device, buffer_s):
-        device.set_current()
-        stream = device.default_stream
-        with contextlib.ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            buffer = stack.enter_context(pickle.loads(buffer_s))  # noqa: S301
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            pgen.fill_buffer(buffer, seed=True)

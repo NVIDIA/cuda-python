@@ -58,9 +58,17 @@ class Context:
     def close(self):
         """Release this context wrapper's underlying CUDA handles.
 
-        Raises if the context is current on the calling thread. A context that
-        is current on another thread stays alive until that thread switches
-        away from it.
+        The context may be current on any thread, including the calling one. A
+        context that :meth:`Device.set_current` made current stays alive until
+        that thread switches away from it. Streams and events created in the
+        context also keep it alive.
+
+        .. warning::
+            A context made current by other means, such as
+            ``cuCtxSetCurrent`` or another library, is not kept alive. Make it
+            non-current on every thread before its last reference is
+            released, or later calls on those threads fail with
+            ``CUDA_ERROR_CONTEXT_IS_DESTROYED``.
         """
     def __eq__(self, other: object) -> bool: ...
     def __hash__(self) -> int: ...

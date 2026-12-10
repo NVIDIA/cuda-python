@@ -12,8 +12,10 @@ leading to deadlock and wedging the test runner for hours.
 
 import contextlib
 import functools
+import gc
 import multiprocessing as mp
 import multiprocessing.process
+import os
 import weakref
 
 from cuda_python_test_helpers import under_compute_sanitizer
@@ -223,3 +225,19 @@ def track_child_processes():
                 if proc.is_alive():
                     proc.kill()
                     proc.join()
+
+
+def open_fds():
+    return len(os.listdir("/proc/self/fd"))
+
+
+def settled_open_fds():
+    """The open file descriptor count after a garbage collection.
+
+    Objects left by earlier tests may still hold file descriptors (child
+    pipes, queues, descriptors), and ``init_cuda`` no longer collects at
+    every teardown. Collecting here keeps a baseline stable against a
+    collection that the test itself triggers later.
+    """
+    gc.collect()
+    return open_fds()

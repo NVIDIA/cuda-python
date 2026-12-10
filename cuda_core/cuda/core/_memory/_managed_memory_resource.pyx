@@ -4,12 +4,11 @@
 
 from __future__ import annotations
 
-from cuda.bindings cimport cydriver
+from cuda.bindings cimport cydriver  # no-cython-lint
 
 from cuda.core._memory._memory_pool cimport _MemPool, _MP_allocate, MP_check_open
 from cuda.core._memory._memory_pool cimport MP_init_create_pool, MP_init_current_pool  # no-cython-lint
 from cuda.core._stream cimport Stream, Stream_accept
-from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
 from cuda.core._utils.cuda_utils cimport check_or_create_options  # no-cython-lint
 from cuda.core._utils.cuda_utils import CUDAError  # no-cython-lint
 
@@ -18,6 +17,7 @@ import threading
 from typing import TYPE_CHECKING
 import warnings
 
+from cuda.core._device import Device
 from cuda.core._memory._managed_buffer import ManagedBuffer
 from cuda.core.typing import ManagedMemoryLocationType
 
@@ -308,19 +308,13 @@ cdef inline _check_concurrent_managed_access():
     if _concurrent_access_warned:
         return
 
-    cdef int c_concurrent = 0
     with _concurrent_access_lock:
         if _concurrent_access_warned:
             return
 
         # concurrent_managed_access is a system-level attribute for sm_60 and
-        # later, so any device will do.
-        with nogil:
-            HANDLE_RETURN(cydriver.cuDeviceGetAttribute(
-                &c_concurrent,
-                cydriver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS,
-                0))
-        if not c_concurrent:
+        # later, so any device will do. This runs once per process.
+        if not Device(0).properties.concurrent_managed_access:
             warnings.warn(
                 "This platform does not support concurrent managed memory access "
                 "(Device.properties.concurrent_managed_access is False). Host access to any managed "

@@ -100,6 +100,18 @@ def test_context_dict_key(init_cuda):
     assert ctx_cache[context] == "context_data"
 
 
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_close_current_primary_context(init_cuda):
+    """Closing the current primary context leaves it current and usable."""
+    device = init_cuda
+    context = device.context
+    context.close()
+    assert context.is_closed
+    assert not device.context.is_closed
+    assert not device.context.is_green
+    device.create_stream().sync()
+
+
 # ============================================================================
 # Primary-context lifetime across threads (#3533)
 # ============================================================================

@@ -7,10 +7,9 @@ from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
-from helpers.child_processes import CHILD_TIMEOUT_SEC, ipc_send_scope, kill_subprocesses, receive_with_timeout
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
+from helpers.ipc_buffer_children import reexport_process_b, reexport_process_c, send_buffers_child
 from helpers.memory import drain_on_exit
-
-from cuda.core import Device
 
 NBYTES = 64
 NMRS = 3
@@ -41,7 +40,7 @@ class TestIpcSendBuffers:
             stream.sync()
 
             # Start the child process.
-            process = mp.Process(target=self.child_main, args=(device, buffers))
+            process = mp.Process(target=send_buffers_child, args=(device, buffers))
             process.start()
 
             # Wait for the child process, then kill any survivor so subsequent
@@ -60,18 +59,6 @@ class TestIpcSendBuffers:
             for buffer in buffers:
                 buffer.close()
             stream.sync()
-
-    def child_main(self, device, buffers):
-        device.set_current()
-        stream = device.default_stream
-        with contextlib.ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            for buffer in buffers:
-                stack.enter_context(buffer)
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            for buffer in buffers:
-                pgen.verify_buffer(buffer, seed=False)
-                pgen.fill_buffer(buffer, seed=True)
 
 
 class TestIpcReexport:
@@ -113,8 +100,8 @@ class TestIpcReexport:
             event_b, event_c = [mp.Event() for _ in range(2)]
 
             # Spawn B and C.
-            proc_b = mp.Process(target=self.process_b_main, args=(buffer, send_bc, event_b))
-            proc_c = mp.Process(target=self.process_c_main, args=(recv_bc, event_c))
+            proc_b = mp.Process(target=reexport_process_b, args=(buffer, send_bc, event_b))
+            proc_c = mp.Process(target=reexport_process_c, args=(recv_bc, event_c))
             children.callback(proc_b.close)
             children.callback(proc_c.close)
             children.callback(kill_subprocesses, proc_b, proc_c)
@@ -138,32 +125,3 @@ class TestIpcReexport:
 
             # Verify that C’s operations are visible.
             pgen.verify_buffer(buffer, seed=1)
-
-    def process_b_main(self, buffer, connection, event_b):
-        # Process B: receive buffer from A then forward it to C.
-        device = Device()
-        device.set_current()
-        stream = device.default_stream
-        with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc:
-            drain_on_exit(stack, stream)
-            stack.enter_context(buffer)
-            stack.enter_context(connection)
-            send_ipc(connection, buffer)
-
-            # Keep the exporter alive during the bounded wait for C.
-            event_b.wait(timeout=CHILD_TIMEOUT_SEC)
-
-    def process_c_main(self, connection, event_c):
-        # Process C: receive buffer from B then fill it.
-        device = Device()
-        device.set_current()
-        stream = device.default_stream
-        with contextlib.ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            stack.enter_context(connection)
-            buffer = stack.enter_context(receive_with_timeout(connection))
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            pgen.fill_buffer(buffer, seed=1)
-
-        # Signal A that the work is complete.
-        event_c.set()

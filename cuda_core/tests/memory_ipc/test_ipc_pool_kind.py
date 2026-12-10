@@ -17,7 +17,7 @@ import multiprocessing as mp
 import pytest
 from helpers.child_processes import run_child
 from helpers.constants import POOL_SIZE
-from helpers.ipc_pool_kind_children import (
+from helpers.ipc_pool_children import (
     child_concurrent_numa_ids_agree,
     child_import_with_numa_id_without_location_query,
     child_import_without_location_query,

@@ -5,24 +5,33 @@ import multiprocessing as mp
 from contextlib import ExitStack
 
 import pytest
-from helpers.buffers import PatternGen, prefix_view
-from helpers.child_processes import CHILD_TIMEOUT_SEC, ipc_send_scope, kill_subprocesses, receive_with_timeout
+from helpers.buffers import PatternGen
+from helpers.child_processes import CHILD_TIMEOUT_SEC, ipc_send_scope, kill_subprocesses
 from helpers.constants import POOL_SIZE
+from helpers.ipc_buffer_children import (
+    FILL_VALUE,
+    imported_buffer_access_child,
+    mempool_child,
+    mempool_multiple_child,
+    pinned_buffer_second_device_child,
+    pinned_pool_access_child,
+    shared_handle_buffer_child,
+    shared_handle_descriptor_child,
+)
 from helpers.memory import (
     close_ipc_descriptor_on_exit,
     drain_on_exit,
-    import_pool_resource,
     is_pool_resource,
-    pool_access_flags,
+    pool_access_by_device,
+    share_token,
     skip_if_host_numa_pinned_memory_unsupported,
 )
 
+from cuda.bindings import driver
 from cuda.core import (
-    Buffer,
     Device,
     PinnedMemoryResource,
     PinnedMemoryResourceOptions,
-    VirtualMemoryResource,
 )
 
 NBYTES = 64
@@ -32,19 +41,6 @@ NTASKS = 2
 # these tests spawn new processes and files which fails for very many threads;
 # child processes and IPC fixtures are shared across workers (#2784); cap at two threads
 pytestmark = pytest.mark.parallel_threads_limit(2)
-
-
-def _share_token(mr):
-    """What a child needs to rebuild ``mr``: a pool's class and allocation handle, or the VMM resource itself."""
-    return (type(mr), mr.allocation_handle) if is_pool_resource(mr) else mr
-
-
-def _import_token(device, token):
-    """Rebuild a memory resource in a child from :func:`_share_token`'s result."""
-    if isinstance(token, VirtualMemoryResource):
-        return token
-    cls, alloc_handle = token
-    return import_pool_resource(cls, device, alloc_handle)
 
 
 class TestIpcMempool:
@@ -64,7 +60,7 @@ class TestIpcMempool:
             drain_on_exit(stack, stream)
             # Start the child process.
             recv, send = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
-            process = mp.Process(target=self.child_main, args=(device, mr, recv))
+            process = mp.Process(target=mempool_child, args=(device, mr, recv))
             children.callback(process.close)
             children.callback(kill_subprocesses, process)
             process.start()
@@ -87,19 +83,6 @@ class TestIpcMempool:
 
             # Verify that the buffer was modified.
             pgen.verify_buffer(buffer, seed=True)
-
-    def child_main(self, device, mr, connection):
-        device.set_current()
-        if is_pool_resource(mr):
-            assert mr.is_mapped
-        stream = device.default_stream
-        with ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            buffer = stack.enter_context(receive_with_timeout(connection))
-            assert buffer.is_mapped
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            pgen.verify_buffer(buffer, seed=False)
-            pgen.fill_buffer(buffer, seed=True)
 
 
 class TestIPCMempoolMultiple:
@@ -124,8 +107,8 @@ class TestIPCMempoolMultiple:
             recv2, send2 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
 
             # Start the child processes.
-            p1 = mp.Process(target=self.child_main, args=(device, mr, 1, recv1))
-            p2 = mp.Process(target=self.child_main, args=(device, mr, 2, recv2))
+            p1 = mp.Process(target=mempool_multiple_child, args=(device, mr, 1, recv1))
+            p2 = mp.Process(target=mempool_multiple_child, args=(device, mr, 2, recv2))
             children.callback(p1.close)
             children.callback(p2.close)
             children.callback(kill_subprocesses, p1, p2)
@@ -152,21 +135,6 @@ class TestIPCMempoolMultiple:
             pgen.verify_buffer(buffer1, seed=1)
             pgen.verify_buffer(buffer2, seed=2)
 
-    def child_main(self, device, mr, seed, connection):
-        # Note: passing the mr registers it so that buffers can be passed
-        # directly.
-        device.set_current()
-        stream = device.default_stream
-        with ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            buffer1 = stack.enter_context(receive_with_timeout(connection))
-            buffer2 = stack.enter_context(receive_with_timeout(connection))
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            if seed == 1:
-                pgen.fill_buffer(buffer1, seed=1)
-            elif seed == 2:
-                pgen.fill_buffer(buffer2, seed=2)
-
 
 class TestIPCSharedAllocationHandleAndBufferDescriptors:
     @pytest.mark.flaky(reruns=2)
@@ -178,7 +146,7 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
         # Set up the IPC-enabled memory resource and share it using one token.
         device = ipc_device
         mr = ipc_memory_resource
-        token = _share_token(mr)
+        token = share_token(mr)
         stream = device.default_stream
 
         # Stop children before closing their shared buffers, including on failure.
@@ -187,8 +155,8 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
             # Start children.
             recv1, send1 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             recv2, send2 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
-            p1 = mp.Process(target=self.child_main, args=(device, token, False, recv1))
-            p2 = mp.Process(target=self.child_main, args=(device, token, True, recv2))
+            p1 = mp.Process(target=shared_handle_descriptor_child, args=(device, token, False, recv1))
+            p2 = mp.Process(target=shared_handle_descriptor_child, args=(device, token, True, recv2))
             children.callback(p1.close)
             children.callback(p2.close)
             children.callback(kill_subprocesses, p1, p2)
@@ -219,20 +187,6 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
             pgen.verify_buffer(buffer1, seed=False)
             pgen.verify_buffer(buffer2, seed=True)
 
-    def child_main(self, device, token, seed, connection):
-        """Fills a shared memory buffer."""
-        # In this case, the device needs to be set up (passing the mr does it
-        # implicitly in other tests).
-        device.set_current()
-        mr = _import_token(device, token)
-        buffer_descriptor = receive_with_timeout(connection)
-        stream = device.default_stream
-        with ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            buffer = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_descriptor, stream=stream))
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            pgen.fill_buffer(buffer, seed=seed)
-
 
 class TestIPCSharedAllocationHandleAndBufferObjects:
     @pytest.mark.flaky(reruns=2)
@@ -243,7 +197,7 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
         """
         device = ipc_device
         mr = ipc_memory_resource
-        token = _share_token(mr)
+        token = share_token(mr)
         stream = device.default_stream
 
         # Stop children before closing their shared buffers, including on failure.
@@ -252,8 +206,8 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
             # Start children.
             recv1, send1 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             recv2, send2 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
-            p1 = mp.Process(target=self.child_main, args=(device, token, False, recv1))
-            p2 = mp.Process(target=self.child_main, args=(device, token, True, recv2))
+            p1 = mp.Process(target=shared_handle_buffer_child, args=(device, token, False, recv1))
+            p2 = mp.Process(target=shared_handle_buffer_child, args=(device, token, True, recv2))
             children.callback(p1.close)
             children.callback(p2.close)
             children.callback(kill_subprocesses, p1, p2)
@@ -282,22 +236,6 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
             pgen.verify_buffer(buffer1, seed=False)
             pgen.verify_buffer(buffer2, seed=True)
 
-    def child_main(self, device, token, seed, connection):
-        """Fills a shared memory buffer."""
-        device.set_current()
-
-        # Register the memory resource (a pool); a VirtualMemoryResource needs
-        # no registration because a buffer carries it.
-        _import_token(device, token)
-
-        # Now get buffers.
-        stream = device.default_stream
-        with ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            buffer = stack.enter_context(receive_with_timeout(connection))
-            pgen = PatternGen(device, NBYTES, stream=stream)
-            pgen.fill_buffer(buffer, seed=seed)
-
 
 class TestIpcImportedBufferDeviceAccess:
     """
@@ -307,8 +245,6 @@ class TestIpcImportedBufferDeviceAccess:
     succeed even when the device cannot access the memory. A memset is executed
     by the device and fails in that case.
     """
-
-    FILL_VALUE = 7
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     @pytest.mark.flaky(reruns=2)
@@ -323,7 +259,7 @@ class TestIpcImportedBufferDeviceAccess:
             queue = mp.Queue()
             stack.callback(queue.join_thread)
             stack.callback(queue.close)
-            process = mp.Process(target=self.child_main, args=(device, mr, queue))
+            process = mp.Process(target=imported_buffer_access_child, args=(device, mr, queue))
             process.start()
             # The child must be gone before the buffer closes; it may still write to the allocation.
             stack.callback(kill_subprocesses, process)
@@ -334,30 +270,17 @@ class TestIpcImportedBufferDeviceAccess:
             assert process.exitcode == 0
 
             pgen = PatternGen(device, NBYTES, stream=stream)
-            pgen.verify_buffer(buffer, value=self.FILL_VALUE)
+            pgen.verify_buffer(buffer, value=FILL_VALUE)
         stream.sync()
-
-    def child_main(self, device, mr, queue):
-        device.set_current()
-        stream = device.default_stream
-        with ExitStack() as stack:
-            drain_on_exit(stack, stream)
-            buffer = stack.enter_context(queue.get(timeout=CHILD_TIMEOUT_SEC))
-            prefix_view(buffer, NBYTES).fill(self.FILL_VALUE, stream=stream)
-
-
-def _pinned_pool_access(mr):
-    """Map each device ID to the name of its access flags on the pinned pool of ``mr``."""
-    return {device.device_id: pool_access_flags(mr, device).name for device in Device.get_all_devices()}
 
 
 def _expected_pinned_pool_access():
     """The access that an IPC-enabled pinned pool, which is always NUMA-placed, grants each device."""
     return {
         device.device_id: (
-            "CU_MEM_ACCESS_FLAGS_PROT_READWRITE"
+            driver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
             if device.properties.host_numa_memory_pools_supported
-            else "CU_MEM_ACCESS_FLAGS_PROT_NONE"
+            else driver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_NONE
         )
         for device in Device.get_all_devices()
     }
@@ -380,14 +303,14 @@ class TestIpcPinnedPoolAccess:
         with ExitStack() as stack:
             mr = PinnedMemoryResource(PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True))
             stack.callback(mr.close)
-            assert _pinned_pool_access(mr) == expected
+            assert pool_access_by_device(mr) == expected
 
             queue = mp.Queue()
             stack.callback(queue.join_thread)
             stack.callback(queue.close)
             # A raw handle carries no UUID, so its import cannot hit the registry.
             source = mr if import_from == "resource" else mr.allocation_handle
-            process = mp.Process(target=self.child_main, args=(source, queue))
+            process = mp.Process(target=pinned_pool_access_child, args=(source, queue))
             process.start()
             stack.callback(kill_subprocesses, process)
             child_access = queue.get(timeout=CHILD_TIMEOUT_SEC)
@@ -396,14 +319,6 @@ class TestIpcPinnedPoolAccess:
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
         assert child_access == expected
-
-    def child_main(self, source, queue):
-        if isinstance(source, PinnedMemoryResource):
-            mr = source
-        else:
-            mr = PinnedMemoryResource.from_allocation_handle(int(source))
-        queue.put(_pinned_pool_access(mr))
-        mr.close()
 
 
 class TestIpcImportedPinnedBufferOnSecondDevice:
@@ -414,8 +329,6 @@ class TestIpcImportedPinnedBufferOnSecondDevice:
     current, so an import that granted only the current device covered
     device 0 but not device 1.
     """
-
-    FILL_VALUE = 7
 
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     @pytest.mark.flaky(reruns=2)
@@ -433,7 +346,7 @@ class TestIpcImportedPinnedBufferOnSecondDevice:
             buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             stream.sync()
 
-            process = mp.Process(target=self.child_main, args=(buffer,))
+            process = mp.Process(target=pinned_buffer_second_device_child, args=(buffer,))
             process.start()
             # The child must be gone before the buffer closes; it may still write to the allocation.
             stack.callback(kill_subprocesses, process)
@@ -442,16 +355,4 @@ class TestIpcImportedPinnedBufferOnSecondDevice:
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 
-            PatternGen(dev1, NBYTES, stream=stream).verify_buffer(buffer, value=self.FILL_VALUE)
-
-    def child_main(self, buffer):
-        with ExitStack() as stack:
-            # Unpickling bound the buffer's free to the default stream of device
-            # 0, current at the time, so drain device 0, not the stream used here.
-            drain_on_exit(stack, Device(0))
-            stack.enter_context(buffer)
-            device = Device(1)
-            device.set_current()
-            stream = device.default_stream
-            prefix_view(buffer, NBYTES).fill(self.FILL_VALUE, stream=stream)
-            stream.sync()
+            PatternGen(dev1, NBYTES, stream=stream).verify_buffer(buffer, value=FILL_VALUE)
