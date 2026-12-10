@@ -62,6 +62,12 @@ class Platform:
     lib_arch_checks: tuple[Callable[[str], bool], ...] = ()
     #: The not-found message when ``lib_arch_checks`` applied; takes ``lib``.
     lib_arch_miss_format: str = ""
+    #: Directories under a CUDA Toolkit root that hold binary utilities, in search order.
+    ctk_bin_subdirs: tuple[tuple[str, ...], ...]
+    #: Added to a utility name to get its file name.
+    executable_suffix: str
+    #: Whether a file must have the execute permission bit to count as a utility.
+    executables_need_execute_bit: bool
 
     def __post_init__(self) -> None:
         if (self.os == "windows") != (self.windows_arch is not None):
@@ -78,6 +84,9 @@ LINUX = Platform(
     conda_root_parts=(),
     conda_ctk_headers_in_targets=True,
     lib_searched_for_format="{filenames}",
+    ctk_bin_subdirs=(("bin",),),
+    executable_suffix="",
+    executables_need_execute_bit=True,
 )
 WINDOWS_X64 = Platform(
     os="windows",
@@ -89,6 +98,9 @@ WINDOWS_X64 = Platform(
     # The function is looked up at call time, so a test can replace it.
     lib_arch_checks=(lambda path: windows_arch.windows_pe_matches_arch(path, "x64"),),
     lib_arch_miss_format="No x64-compatible PE file: {lib}",
+    ctk_bin_subdirs=(("bin", "x64"), ("bin", "x86_64"), ("bin",)),
+    executable_suffix=".exe",
+    executables_need_execute_bit=False,
 )
 WINDOWS_ARM64 = dataclasses.replace(
     WINDOWS_X64,
