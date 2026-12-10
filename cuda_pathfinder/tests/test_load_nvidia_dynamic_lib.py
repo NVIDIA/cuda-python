@@ -27,6 +27,13 @@ STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICT
 assert STRICTNESS in ("see_what_works", "all_must_work")
 
 
+# Canary for ci/tools/find_skipped_tests.py: it must be reported as skipped in
+# every CI configuration, which shows that this suite ran. Do not remove.
+@pytest.mark.skipif(True, reason="Always skip!")
+def test_always_skip():
+    pass
+
+
 @pytest.mark.agent_authored(model="gpt-5")
 def test_loader_uses_all_available_libnames():
     assert supported_nvidia_libs.ALL_AVAILABLE_LIBNAMES == load_nvidia_dynamic_lib_module.ALL_AVAILABLE_LIBNAMES
@@ -187,8 +194,7 @@ def test_cupti_missing_msvc_runtime_failure_is_recognized(
         have_distribution.cache_clear()
 
 
-# For libname=nvcudla:
-# This test is not currently run in any CI job
+@pytest.mark.never_run_in_ci(cases=["nvcudla"])
 @pytest.mark.parametrize("libname", _LIBNAMES_WITH_FILENAMES_HERE)
 def test_load_nvidia_dynamic_lib(info_summary_append, libname):
     # Use a fresh Python subprocess for each load to isolate global dynamic

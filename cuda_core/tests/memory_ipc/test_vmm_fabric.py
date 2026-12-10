@@ -145,7 +145,7 @@ def test_cross_process(vmm_fabric_device, mode, send_buffer):
         assert open_fds() == before
 
 
-# This test is not currently run in any CI job
+@pytest.mark.never_run_in_ci
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_second_gpu_and_wrong_owner(vmm_fabric_device_x2):
     owner, peer = vmm_fabric_device_x2

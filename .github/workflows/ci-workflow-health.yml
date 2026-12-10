@@ -11,6 +11,7 @@ on:
     workflows:
       - "CI"
       - "CI: Coverage"
+      - "CI: Never-run tests report"
       - "CI: Nightly optional-deps"
       - "CI: pixi run test (source build)"
       - "CI: pixi lockfile refresh"
@@ -42,7 +43,10 @@ jobs:
       (
         github.event.workflow_run.event == 'schedule' ||
         (
-          github.event.workflow_run.event == 'push' &&
+          (
+            github.event.workflow_run.event == 'push' ||
+            github.event.workflow_run.event == 'workflow_run'
+          ) &&
           github.event.workflow_run.head_branch == github.event.repository.default_branch
         )
       ) &&
@@ -69,9 +73,14 @@ jobs:
           github-token: ${{ github.token }}
           script: |
             const run = context.payload.workflow_run;
-            const scheduled = run.event === "schedule";
-            const scopeKey = scheduled ? "schedule" : "push-main";
-            const scopeLabel = scheduled ? "scheduled runs" : "on main";
+            // Workflows triggered by another workflow's completion on main
+            // are unattended too, and get their own trigger scope.
+            const scopes = {
+              schedule: {key: "schedule", label: "scheduled runs"},
+              push: {key: "push-main", label: "on main"},
+              workflow_run: {key: "workflow-run", label: "after upstream workflows"},
+            };
+            const {key: scopeKey, label: scopeLabel} = scopes[run.event];
             const trackerMarker =
               `<!-- cuda-python-ci-health:${run.workflow_id}:${scopeKey} -->`;
             const eventMarker =

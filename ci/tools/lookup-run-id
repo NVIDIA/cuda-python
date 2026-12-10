@@ -210,6 +210,8 @@ if [[ "${MODE}" == "branch" ]]; then
         exit 1
     fi
 
+    # ci/tools/find_skipped_tests.py reads this line from ci-nightly.yml's
+    # find-wheels log to find the CI run a nightly tested; keep its format.
     echo "Found run ID: ${RUN_ID} (sha ${HEAD_SHA:0:12})" >&2
     echo "${RUN_ID}"
 

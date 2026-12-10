@@ -26,6 +26,13 @@ from cuda.core._utils.cuda_utils import ComputeCapability, CUDAError, handle_ret
 from cuda.core._utils.version import driver_version
 
 
+# Canary for ci/tools/find_skipped_tests.py: it must be reported as skipped in
+# every CI configuration, which shows that this suite ran. Do not remove.
+@pytest.mark.skipif(True, reason="Always skip!")
+def test_always_skip():
+    pass
+
+
 def test_device_init_disabled():
     with pytest.raises(RuntimeError, match=r"^DeviceProperties cannot be instantiated directly\."):
         cuda.core._device.DeviceProperties()  # Ensure back door is locked.
