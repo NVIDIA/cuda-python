@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=5c8f0cdf"></script>
+    <script src="../_static/documentation_options.js?v=913cccdd"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev117';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev179';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -791,6 +791,12 @@
 <section id="fixes-and-enhancements">
 <h2>Fixes and enhancements<a class="headerlink" href="#fixes-and-enhancements" title="Link to this heading">#</a></h2>
 <ul class="simple">
+<li><p><a class="reference internal" href="../generated/cuda.core.graph.GraphDefinition.html#cuda.core.graph.GraphDefinition.clone" title="cuda.core.graph.GraphDefinition.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">graph.GraphDefinition.clone()</span></code></a> creates an independent copy of a graph
+definition, including its nested child graphs. The source and clone retain
+referenced resources independently. Use <a class="reference internal" href="../generated/cuda.core.graph.GraphDefinition.html#cuda.core.graph.GraphDefinition.find_node" title="cuda.core.graph.GraphDefinition.find_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">graph.GraphDefinition.find_node()</span></code></a>
+on the clone to look up the counterpart of a source node. CUDA rejects
+cloning graphs with allocation, free, or conditional nodes.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3461">#3461</a>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">StridedMemoryView</span></code> now verifies the actual Tensor type before using the
 PyTorch native bridge. Protocol adapters with a <code class="docutils literal notranslate"><span class="pre">torch</span></code>-prefixed module
 name and a <code class="docutils literal notranslate"><span class="pre">data_ptr</span></code> attribute now use their declared data exchange
@@ -850,6 +856,41 @@ or one that differs from the pool’s known node. When the node can be neither q
 argument, <a class="reference internal" href="../generated/cuda.core.PinnedMemoryResource.html#cuda.core.PinnedMemoryResource.numa_id" title="cuda.core.PinnedMemoryResource.numa_id"><code class="xref py py-attr docutils literal notranslate"><span class="pre">PinnedMemoryResource.numa_id</span></code></a> now raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>
 instead of returning 0, which was not known to be the pool’s node.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3508">#3508</a>)</p></li>
+<li><p>A <a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context" title="cuda.core.Context"><code class="xref py py-class docutils literal notranslate"><span class="pre">Context</span></code></a>, <a class="reference internal" href="../generated/cuda.core.Stream.html#cuda.core.Stream" title="cuda.core.Stream"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stream</span></code></a> or <a class="reference internal" href="../generated/cuda.core.Event.html#cuda.core.Event" title="cuda.core.Event"><code class="xref py py-class docutils literal notranslate"><span class="pre">Event</span></code></a> no longer fails with
+<code class="docutils literal notranslate"><span class="pre">CUDA_ERROR_CONTEXT_IS_DESTROYED</span></code> after other threads that used the same
+device exit. Each thread that called <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> retained
+the primary context separately, and a thread’s exit could leave later
+lookups, such as <a class="reference internal" href="../generated/cuda.core.Stream.html#cuda.core.Stream.from_handle" title="cuda.core.Stream.from_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Stream.from_handle()</span></code></a> or recording an event on
+<a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.default_stream" title="cuda.core.Device.default_stream"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Device.default_stream</span></code></a>, with a <a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context" title="cuda.core.Context"><code class="xref py py-class docutils literal notranslate"><span class="pre">Context</span></code></a> that held no
+retain. Once the last retaining thread exited, the driver destroyed the
+primary context while the application still used it. All threads now
+share one retain per primary context, which <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> keeps until the
+process exits. A primary context therefore stays active after the threads
+and objects that used it are gone, where it used to be released. A context
+that <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> did not retain, for example one made current by another
+library, stays valid only as long as that library keeps it alive.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3533">#3533</a>)</p></li>
+<li><p><a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.create_context" title="cuda.core.Device.create_context"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.create_context()</span></code></a> no longer returns a destroyed context with
+<code class="docutils literal notranslate"><span class="pre">is_green</span> <span class="pre">==</span> <span class="pre">False</span></code> when the driver reuses the address of a context that
+<code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> saw earlier but did not create, for example as the previous
+context returned by <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a>.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3533">#3533</a>)</p></li>
+<li><p><a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context.close" title="cuda.core.Context.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Context.close()</span></code></a> on one thread no longer destroys a green context that
+is still current on another thread. <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> now keeps a
+reference of its own to the context it makes current, so the context stays
+alive until that thread switches away from it, instead of leaving the thread
+with a destroyed current context.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3534">#3534</a>)</p></li>
+<li><p><a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context.close" title="cuda.core.Context.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Context.close()</span></code></a> no longer raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> when the context is
+current on the calling thread. It now behaves the same on every thread: it
+releases the wrapper’s reference, and a context that
+<a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> made current stays alive until that thread
+switches away from it. A context made current by other means, such as
+<code class="docutils literal notranslate"><span class="pre">cuCtxSetCurrent</span></code> or another library, is not kept alive by <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code>
+on any thread. Make it non-current everywhere before releasing its last
+reference. The check used to catch this mistake only on the calling thread.
+Code that expected the <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> must be updated.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3721">#3721</a>)</p></li>
 </ul>
 </section>
 </section>
