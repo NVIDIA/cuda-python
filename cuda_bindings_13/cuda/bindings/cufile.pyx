@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=54b97fb1f39abb0b2102c95f954573371ff7f7d553051a52ed85ed0eed900348
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=1bb439e605b456585dff54ef0582f1b0dc0a4e0855e7b75cc0c42add8350b6dd
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -65,9 +65,6 @@ cdef class _cyb_MemoryHolder:
         buffer.shape = &self._size
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
-
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -282,6 +279,8 @@ cdef class _py_anon_pod1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod1):
+            obj._owner = (owner, (<_py_anon_pod1>owner)._owner)
         return obj
 
 
@@ -460,6 +459,8 @@ cdef class _py_anon_pod3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod3):
+            obj._owner = (owner, (<_py_anon_pod3>owner)._owner)
         return obj
 
 
@@ -800,6 +801,8 @@ cdef class OpCounter:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, OpCounter):
+            obj._owner = (owner, (<OpCounter>owner)._owner)
         return obj
 
 
@@ -1633,7 +1636,7 @@ cdef class _py_anon_pod2:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].batch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch.setter
@@ -1681,6 +1684,8 @@ cdef class _py_anon_pod2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod2):
+            obj._owner = (owner, (<_py_anon_pod2>owner)._owner)
         return obj
 
 
@@ -1834,7 +1839,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].read_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @read_ops.setter
@@ -1850,7 +1855,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].write_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @write_ops.setter
@@ -1866,7 +1871,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].hdl_register_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @hdl_register_ops.setter
@@ -1882,7 +1887,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].hdl_deregister_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @hdl_deregister_ops.setter
@@ -1898,7 +1903,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].buf_register_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @buf_register_ops.setter
@@ -1914,7 +1919,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].buf_deregister_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @buf_deregister_ops.setter
@@ -1930,7 +1935,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_submit_ops.setter
@@ -1946,7 +1951,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_complete_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_complete_ops.setter
@@ -1962,7 +1967,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_setup_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_setup_ops.setter
@@ -1978,7 +1983,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_cancel_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_cancel_ops.setter
@@ -1994,7 +1999,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_destroy_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_destroy_ops.setter
@@ -2010,7 +2015,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_enqueued_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_enqueued_ops.setter
@@ -2026,7 +2031,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_posix_enqueued_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_posix_enqueued_ops.setter
@@ -2042,7 +2047,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_processed_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_processed_ops.setter
@@ -2058,7 +2063,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_posix_processed_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_posix_processed_ops.setter
@@ -2074,7 +2079,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_nvfs_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_nvfs_submit_ops.setter
@@ -2090,7 +2095,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_p2p_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_p2p_submit_ops.setter
@@ -2106,7 +2111,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_aio_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_aio_submit_ops.setter
@@ -2122,7 +2127,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_iouring_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_iouring_submit_ops.setter
@@ -2138,7 +2143,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_mixed_io_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_mixed_io_submit_ops.setter
@@ -2154,7 +2159,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].batch_total_submit_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch_total_submit_ops.setter
@@ -2170,7 +2175,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].readv_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @readv_ops.setter
@@ -2186,7 +2191,7 @@ cdef class StatsLevel1:
         return OpCounter.from_ptr(
             <intptr_t>&(self._ptr[0].writev_ops),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @writev_ops.setter
@@ -2586,6 +2591,8 @@ cdef class StatsLevel1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StatsLevel1):
+            obj._owner = (owner, (<StatsLevel1>owner)._owner)
         return obj
 
 
@@ -3083,7 +3090,7 @@ cdef class StatsLevel2:
         return StatsLevel1.from_ptr(
             <intptr_t>&(self._ptr[0].basic),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @basic.setter
@@ -3096,9 +3103,13 @@ cdef class StatsLevel2:
     @property
     def read_size_kb_hist(self):
         r"""~_numpy.uint64: (array of length 32)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(uint64_t), format="Q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].read_size_kb_hist))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].read_size_kb_hist)),
+            sizeof(uint64_t) * 32,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint64)
 
     @read_size_kb_hist.setter
     def read_size_kb_hist(self, val):
@@ -3113,9 +3124,13 @@ cdef class StatsLevel2:
     @property
     def write_size_kb_hist(self):
         r"""~_numpy.uint64: (array of length 32)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(32,), itemsize=sizeof(uint64_t), format="Q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].write_size_kb_hist))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].write_size_kb_hist)),
+            sizeof(uint64_t) * 32,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint64)
 
     @write_size_kb_hist.setter
     def write_size_kb_hist(self, val):
@@ -3165,6 +3180,8 @@ cdef class StatsLevel2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StatsLevel2):
+            obj._owner = (owner, (<StatsLevel2>owner)._owner)
         return obj
 
 
@@ -3245,8 +3262,8 @@ cdef class StatsLevel3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUfileStatsLevel3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3258,7 +3275,7 @@ cdef class StatsLevel3:
         return StatsLevel2.from_ptr(
             <intptr_t>&(self._ptr[0].detailed),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @detailed.setter
@@ -3275,7 +3292,7 @@ cdef class StatsLevel3:
             <intptr_t>&(self._ptr[0].per_gpu_stats),
             16,
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @per_gpu_stats.setter
@@ -3332,6 +3349,8 @@ cdef class StatsLevel3:
             obj._ptr = <CUfileStatsLevel3_t *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StatsLevel3):
+            obj._owner = (owner, (<StatsLevel3>owner)._owner)
         return obj
 
 

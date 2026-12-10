@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated with version 12.9.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5cb0fcf3eb6b7b2d915054e5952b08a327c184c234041414fd2c705984fc8ab6
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=dea2874cf6e5375a198d95b054034e126e51d9257fe1b394d0ba0b85d20871c3
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -61,9 +61,6 @@ cdef class _cyb_MemoryHolder:
         buffer.shape = &self._size
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
-
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -278,6 +275,8 @@ cdef class _py_anon_pod1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod1):
+            obj._owner = (owner, (<_py_anon_pod1>owner)._owner)
         return obj
 
 
@@ -456,6 +455,8 @@ cdef class _py_anon_pod3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod3):
+            obj._owner = (owner, (<_py_anon_pod3>owner)._owner)
         return obj
 
 
@@ -741,7 +742,7 @@ cdef class _py_anon_pod2:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].batch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @batch.setter
@@ -789,6 +790,8 @@ cdef class _py_anon_pod2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod2):
+            obj._owner = (owner, (<_py_anon_pod2>owner)._owner)
         return obj
 
 
