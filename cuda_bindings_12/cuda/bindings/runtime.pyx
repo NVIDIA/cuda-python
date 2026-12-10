@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 12.9.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6cdfb6e995b09e71c45e50648e10391ab08615b531e56d8b2c1490555d5d0b30
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=db2c91bb1874801f6a1e3a0a5d3fde80aebbffe3aaa6c14072dc543128db5e97
 from typing import Any, Optional
 import cython
 import ctypes
@@ -350,7 +350,7 @@ __CUDART_API_VERSION = cyruntime.__CUDART_API_VERSION
 CUDA_EGL_MAX_PLANES = cyruntime.CUDA_EGL_MAX_PLANES
 
 class cudaError_t(_FastEnum):
-    """
+    r"""
     CUDA error types
     """
 
@@ -1412,7 +1412,7 @@ class cudaError_t(_FastEnum):
     cudaErrorApiFailureBase = cyruntime.cudaError.cudaErrorApiFailureBase
 
 class cudaGraphDependencyType(_FastEnum):
-    """
+    r"""
     Type annotations that can be applied to graph edges as part of
     :py:obj:`~.cudaGraphEdgeData`.
     """
@@ -1434,7 +1434,7 @@ class cudaGraphDependencyType(_FastEnum):
     )
 
 class cudaGraphInstantiateResult(_FastEnum):
-    """
+    r"""
     Graph instantiation results
     """
 
@@ -1478,7 +1478,7 @@ class cudaGraphInstantiateResult(_FastEnum):
     )
 
 class cudaLaunchMemSyncDomain(_FastEnum):
-    """
+    r"""
     Memory Synchronization Domain  A kernel can be launched in a
     specified memory synchronization domain that affects all memory
     operations issued by that kernel. A memory barrier issued in one
@@ -1512,7 +1512,7 @@ class cudaLaunchMemSyncDomain(_FastEnum):
     )
 
 class cudaLaunchAttributeID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.cudaLaunchAttribute`
     """
@@ -1718,7 +1718,7 @@ class cudaLaunchAttributeID(_FastEnum):
     )
 
 class cudaAsyncNotificationType(_FastEnum):
-    """
+    r"""
     Types of async notification that can occur
     """
 
@@ -1729,7 +1729,7 @@ class cudaAsyncNotificationType(_FastEnum):
     )
 
 class cudaDataType(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -1804,7 +1804,7 @@ class cudaDataType(_FastEnum):
     CUDA_R_4F_E2M1 = cyruntime.cudaDataType_t.CUDA_R_4F_E2M1
 
 class libraryPropertyType(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -1815,7 +1815,7 @@ class libraryPropertyType(_FastEnum):
     PATCH_LEVEL = cyruntime.libraryPropertyType_t.PATCH_LEVEL
 
 class cudaEglFrameType(_FastEnum):
-    """
+    r"""
     CUDA EglFrame type - array or pointer
     """
 
@@ -1832,7 +1832,7 @@ class cudaEglFrameType(_FastEnum):
     )
 
 class cudaEglResourceLocationFlags(_FastEnum):
-    """
+    r"""
     Resource location flags- sysmem or vidmem  For CUDA context on
     iGPU, since video and system memory are equivalent - these flags
     will not have an effect on the execution.  For CUDA context on
@@ -1859,7 +1859,7 @@ class cudaEglResourceLocationFlags(_FastEnum):
     )
 
 class cudaEglColorFormat(_FastEnum):
-    """
+    r"""
     CUDA EGL Color Format - The different planar and multiplanar
     formats currently supported for CUDA_EGL interops.
     """
@@ -2620,7 +2620,7 @@ class cudaEglColorFormat(_FastEnum):
     )
 
 class cudaChannelFormatKind(_FastEnum):
-    """
+    r"""
     Channel format kind
     """
 
@@ -2821,7 +2821,7 @@ class cudaChannelFormatKind(_FastEnum):
     )
 
 class cudaMemoryType(_FastEnum):
-    """
+    r"""
     CUDA memory types
     """
 
@@ -2850,7 +2850,7 @@ class cudaMemoryType(_FastEnum):
     )
 
 class cudaMemcpyKind(_FastEnum):
-    """
+    r"""
     CUDA memory copy types
     """
 
@@ -2886,7 +2886,7 @@ class cudaMemcpyKind(_FastEnum):
     )
 
 class cudaAccessProperty(_FastEnum):
-    """
+    r"""
     Specifies performance hint with :py:obj:`~.cudaAccessPolicyWindow`
     for hitProp and missProp members.
     """
@@ -2910,7 +2910,7 @@ class cudaAccessProperty(_FastEnum):
     )
 
 class cudaStreamCaptureStatus(_FastEnum):
-    """
+    r"""
     Possible stream capture statuses returned by
     :py:obj:`~.cudaStreamIsCapturing`
     """
@@ -2935,7 +2935,7 @@ class cudaStreamCaptureStatus(_FastEnum):
     )
 
 class cudaStreamCaptureMode(_FastEnum):
-    """
+    r"""
     Possible modes for stream capture thread interactions. For more
     details see :py:obj:`~.cudaStreamBeginCapture` and
     :py:obj:`~.cudaThreadExchangeStreamCaptureMode`
@@ -2948,7 +2948,7 @@ class cudaStreamCaptureMode(_FastEnum):
     cudaStreamCaptureModeRelaxed = cyruntime.cudaStreamCaptureMode.cudaStreamCaptureModeRelaxed
 
 class cudaSynchronizationPolicy(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -2961,7 +2961,7 @@ class cudaSynchronizationPolicy(_FastEnum):
     cudaSyncPolicyBlockingSync = cyruntime.cudaSynchronizationPolicy.cudaSyncPolicyBlockingSync
 
 class cudaClusterSchedulingPolicy(_FastEnum):
-    """
+    r"""
     Cluster scheduling policies. These may be passed to
     :py:obj:`~.cudaFuncSetAttribute`
     """
@@ -2985,7 +2985,7 @@ class cudaClusterSchedulingPolicy(_FastEnum):
     )
 
 class cudaStreamUpdateCaptureDependenciesFlags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.cudaStreamUpdateCaptureDependencies`
     """
 
@@ -3002,7 +3002,7 @@ class cudaStreamUpdateCaptureDependenciesFlags(_FastEnum):
     )
 
 class cudaUserObjectFlags(_FastEnum):
-    """
+    r"""
     Flags for user objects for graphs
     """
 
@@ -3013,7 +3013,7 @@ class cudaUserObjectFlags(_FastEnum):
     )
 
 class cudaUserObjectRetainFlags(_FastEnum):
-    """
+    r"""
     Flags for retaining user object references for graphs
     """
 
@@ -3024,7 +3024,7 @@ class cudaUserObjectRetainFlags(_FastEnum):
     )
 
 class cudaGraphicsRegisterFlags(_FastEnum):
-    """
+    r"""
     CUDA graphics interop register flags
     """
 
@@ -3059,7 +3059,7 @@ class cudaGraphicsRegisterFlags(_FastEnum):
     )
 
 class cudaGraphicsMapFlags(_FastEnum):
-    """
+    r"""
     CUDA graphics interop map flags
     """
 
@@ -3082,7 +3082,7 @@ class cudaGraphicsMapFlags(_FastEnum):
     )
 
 class cudaGraphicsCubeFace(_FastEnum):
-    """
+    r"""
     CUDA graphics interop array indices for cube maps
     """
 
@@ -3123,7 +3123,7 @@ class cudaGraphicsCubeFace(_FastEnum):
     )
 
 class cudaResourceType(_FastEnum):
-    """
+    r"""
     CUDA resource types
     """
 
@@ -3152,7 +3152,7 @@ class cudaResourceType(_FastEnum):
     )
 
 class cudaResourceViewFormat(_FastEnum):
-    """
+    r"""
     CUDA texture resource view formats
     """
 
@@ -3367,7 +3367,7 @@ class cudaResourceViewFormat(_FastEnum):
     )
 
 class cudaFuncAttribute(_FastEnum):
-    """
+    r"""
     CUDA function attributes that can be set using
     :py:obj:`~.cudaFuncSetAttribute`
     """
@@ -3423,7 +3423,7 @@ class cudaFuncAttribute(_FastEnum):
     cudaFuncAttributeMax = cyruntime.cudaFuncAttribute.cudaFuncAttributeMax
 
 class cudaFuncCache(_FastEnum):
-    """
+    r"""
     CUDA function cache configurations
     """
 
@@ -3452,7 +3452,7 @@ class cudaFuncCache(_FastEnum):
     )
 
 class cudaSharedMemConfig(_FastEnum):
-    """
+    r"""
     CUDA shared memory configuration [Deprecated]
     """
 
@@ -3463,7 +3463,7 @@ class cudaSharedMemConfig(_FastEnum):
     cudaSharedMemBankSizeEightByte = cyruntime.cudaSharedMemConfig.cudaSharedMemBankSizeEightByte
 
 class cudaSharedCarveout(_FastEnum):
-    """
+    r"""
     Shared memory carveout configurations. These may be passed to
     cudaFuncSetAttribute
     """
@@ -3487,7 +3487,7 @@ class cudaSharedCarveout(_FastEnum):
     )
 
 class cudaComputeMode(_FastEnum):
-    """
+    r"""
     CUDA device compute modes
     """
 
@@ -3520,7 +3520,7 @@ class cudaComputeMode(_FastEnum):
     )
 
 class cudaLimit(_FastEnum):
-    """
+    r"""
     CUDA Limits
     """
 
@@ -3568,7 +3568,7 @@ class cudaLimit(_FastEnum):
     )
 
 class cudaMemoryAdvise(_FastEnum):
-    """
+    r"""
     CUDA Memory Advise values
     """
 
@@ -3611,7 +3611,7 @@ class cudaMemoryAdvise(_FastEnum):
     )
 
 class cudaMemRangeAttribute(_FastEnum):
-    """
+    r"""
     CUDA range attributes
     """
 
@@ -3665,7 +3665,7 @@ class cudaMemRangeAttribute(_FastEnum):
     )
 
 class cudaFlushGPUDirectRDMAWritesOptions(_FastEnum):
-    """
+    r"""
     CUDA GPUDirect RDMA flush writes APIs supported on the device
     """
 
@@ -3685,7 +3685,7 @@ class cudaFlushGPUDirectRDMAWritesOptions(_FastEnum):
     )
 
 class cudaGPUDirectRDMAWritesOrdering(_FastEnum):
-    """
+    r"""
     CUDA GPUDirect RDMA flush writes ordering features of the device
     """
 
@@ -3711,7 +3711,7 @@ class cudaGPUDirectRDMAWritesOrdering(_FastEnum):
     )
 
 class cudaFlushGPUDirectRDMAWritesScope(_FastEnum):
-    """
+    r"""
     CUDA GPUDirect RDMA flush writes scopes
     """
 
@@ -3729,7 +3729,7 @@ class cudaFlushGPUDirectRDMAWritesScope(_FastEnum):
     )
 
 class cudaFlushGPUDirectRDMAWritesTarget(_FastEnum):
-    """
+    r"""
     CUDA GPUDirect RDMA flush writes targets
     """
 
@@ -3741,7 +3741,7 @@ class cudaFlushGPUDirectRDMAWritesTarget(_FastEnum):
     )
 
 class cudaDeviceAttr(_FastEnum):
-    """
+    r"""
     CUDA device attributes
     """
 
@@ -4510,7 +4510,7 @@ class cudaDeviceAttr(_FastEnum):
     cudaDevAttrMax = cyruntime.cudaDeviceAttr.cudaDevAttrMax
 
 class cudaMemPoolAttr(_FastEnum):
-    """
+    r"""
     CUDA memory pool attributes
     """
 
@@ -4580,7 +4580,7 @@ class cudaMemPoolAttr(_FastEnum):
     )
 
 class cudaMemLocationType(_FastEnum):
-    """
+    r"""
     Specifies the type of location
     """
 
@@ -4612,7 +4612,7 @@ class cudaMemLocationType(_FastEnum):
     )
 
 class cudaMemAccessFlags(_FastEnum):
-    """
+    r"""
     Specifies the memory protection flags for mapping.
     """
 
@@ -4635,7 +4635,7 @@ class cudaMemAccessFlags(_FastEnum):
     )
 
 class cudaMemAllocationType(_FastEnum):
-    """
+    r"""
     Defines the allocation types available
     """
 
@@ -4651,7 +4651,7 @@ class cudaMemAllocationType(_FastEnum):
     cudaMemAllocationTypeMax = cyruntime.cudaMemAllocationType.cudaMemAllocationTypeMax
 
 class cudaMemAllocationHandleType(_FastEnum):
-    """
+    r"""
     Flags for specifying particular handle types
     """
 
@@ -4688,7 +4688,7 @@ class cudaMemAllocationHandleType(_FastEnum):
     )
 
 class cudaGraphMemAttributeType(_FastEnum):
-    """
+    r"""
     Graph memory attributes
     """
 
@@ -4722,7 +4722,7 @@ class cudaGraphMemAttributeType(_FastEnum):
     )
 
 class cudaMemcpyFlags(_FastEnum):
-    """
+    r"""
     Flags to specify for copies within a batch. For more details see
     :py:obj:`~.cudaMemcpyBatchAsync`.
     """
@@ -4737,7 +4737,7 @@ class cudaMemcpyFlags(_FastEnum):
     )
 
 class cudaMemcpySrcAccessOrder(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -4780,7 +4780,7 @@ class cudaMemcpySrcAccessOrder(_FastEnum):
     cudaMemcpySrcAccessOrderMax = cyruntime.cudaMemcpySrcAccessOrder.cudaMemcpySrcAccessOrderMax
 
 class cudaMemcpy3DOperandType(_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the operand type for
     individual copies specified in :py:obj:`~.cudaMemcpy3DBatchAsync`.
     """
@@ -4800,7 +4800,7 @@ class cudaMemcpy3DOperandType(_FastEnum):
     cudaMemcpyOperandTypeMax = cyruntime.cudaMemcpy3DOperandType.cudaMemcpyOperandTypeMax
 
 class cudaDeviceP2PAttr(_FastEnum):
-    """
+    r"""
     CUDA device P2P attributes
     """
 
@@ -4829,7 +4829,7 @@ class cudaDeviceP2PAttr(_FastEnum):
     )
 
 class cudaExternalMemoryHandleType(_FastEnum):
-    """
+    r"""
     External memory handle types
     """
 
@@ -4882,7 +4882,7 @@ class cudaExternalMemoryHandleType(_FastEnum):
     )
 
 class cudaExternalSemaphoreHandleType(_FastEnum):
-    """
+    r"""
     External semaphore handle types
     """
 
@@ -4947,7 +4947,7 @@ class cudaExternalSemaphoreHandleType(_FastEnum):
     )
 
 class cudaJitOption(_FastEnum):
-    """
+    r"""
     Online compiler and linker options
     """
 
@@ -4988,7 +4988,7 @@ class cudaJitOption(_FastEnum):
         'Pointer to a buffer in which to print any log messages that are\n'
         'informational in nature (the buffer size is specified via option\n'
         ':py:obj:`~.cudaJitInfoLogBufferSizeBytes`)\n'
-        'Option type: char *\n'
+        'Option type: char \\*\n'
         'Applies to: compiler and linker\n'
     )
 
@@ -5008,7 +5008,7 @@ class cudaJitOption(_FastEnum):
         'Pointer to a buffer in which to print any log messages that reflect errors\n'
         '(the buffer size is specified via option\n'
         ':py:obj:`~.cudaJitErrorLogBufferSizeBytes`)\n'
-        'Option type: char *\n'
+        'Option type: char \\*\n'
         'Applies to: compiler and linker\n'
     )
 
@@ -5121,7 +5121,7 @@ class cudaJitOption(_FastEnum):
     )
 
 class cudaLibraryOption(_FastEnum):
-    """
+    r"""
     Library options to be specified with
     :py:obj:`~.cudaLibraryLoadData()` or
     :py:obj:`~.cudaLibraryLoadFromFile()`
@@ -5143,7 +5143,7 @@ class cudaLibraryOption(_FastEnum):
     )
 
 class cudaJit_CacheMode(_FastEnum):
-    """
+    r"""
     Caching modes for dlcm
     """
 
@@ -5166,7 +5166,7 @@ class cudaJit_CacheMode(_FastEnum):
     )
 
 class cudaJit_Fallback(_FastEnum):
-    """
+    r"""
     Cubin matching fallback strategies
     """
 
@@ -5183,7 +5183,7 @@ class cudaJit_Fallback(_FastEnum):
     )
 
 class cudaCGScope(_FastEnum):
-    """
+    r"""
     CUDA cooperative group scope
     """
 
@@ -5206,7 +5206,7 @@ class cudaCGScope(_FastEnum):
     )
 
 class cudaGraphConditionalHandleFlags(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -5217,7 +5217,7 @@ class cudaGraphConditionalHandleFlags(_FastEnum):
     )
 
 class cudaGraphConditionalNodeType(_FastEnum):
-    """
+    r"""
     CUDA conditional node types
     """
 
@@ -5245,7 +5245,7 @@ class cudaGraphConditionalNodeType(_FastEnum):
     )
 
 class cudaGraphNodeType(_FastEnum):
-    """
+    r"""
     CUDA Graph node types
     """
 
@@ -5351,7 +5351,7 @@ class cudaGraphNodeType(_FastEnum):
     cudaGraphNodeTypeCount = cyruntime.cudaGraphNodeType.cudaGraphNodeTypeCount
 
 class cudaGraphChildGraphNodeOwnership(_FastEnum):
-    """
+    r"""
     Child graph node ownership
     """
 
@@ -5376,7 +5376,7 @@ class cudaGraphChildGraphNodeOwnership(_FastEnum):
     )
 
 class cudaGraphExecUpdateResult(_FastEnum):
-    """
+    r"""
     CUDA Graph Update error types
     """
 
@@ -5440,7 +5440,7 @@ class cudaGraphExecUpdateResult(_FastEnum):
     )
 
 class cudaGraphKernelNodeField(_FastEnum):
-    """
+    r"""
     Specifies the field to update when performing multiple node updates
     from the device
     """
@@ -5470,7 +5470,7 @@ class cudaGraphKernelNodeField(_FastEnum):
     )
 
 class cudaGetDriverEntryPointFlags(_FastEnum):
-    """
+    r"""
     Flags to specify search options to be used with
     :py:obj:`~.cudaGetDriverEntryPoint` For more details see
     :py:obj:`~.cuGetProcAddress`
@@ -5495,7 +5495,7 @@ class cudaGetDriverEntryPointFlags(_FastEnum):
     )
 
 class cudaDriverEntryPointQueryResult(_FastEnum):
-    """
+    r"""
     Enum for status from obtaining driver entry points, used with
     :py:obj:`~.cudaApiGetDriverEntryPoint`
     """
@@ -5519,7 +5519,7 @@ class cudaDriverEntryPointQueryResult(_FastEnum):
     )
 
 class cudaGraphDebugDotFlags(_FastEnum):
-    """
+    r"""
     CUDA Graph debug write options
     """
 
@@ -5590,7 +5590,7 @@ class cudaGraphDebugDotFlags(_FastEnum):
     )
 
 class cudaGraphInstantiateFlags(_FastEnum):
-    """
+    r"""
     Flags for instantiating a graph
     """
 
@@ -5625,7 +5625,7 @@ class cudaGraphInstantiateFlags(_FastEnum):
     )
 
 class cudaDeviceNumaConfig(_FastEnum):
-    """
+    r"""
     CUDA device NUMA config
     """
 
@@ -5642,7 +5642,7 @@ class cudaDeviceNumaConfig(_FastEnum):
     )
 
 class cudaSurfaceBoundaryMode(_FastEnum):
-    """
+    r"""
     CUDA Surface boundary modes
     """
 
@@ -5665,7 +5665,7 @@ class cudaSurfaceBoundaryMode(_FastEnum):
     )
 
 class cudaSurfaceFormatMode(_FastEnum):
-    """
+    r"""
     CUDA Surface format modes
     """
 
@@ -5682,7 +5682,7 @@ class cudaSurfaceFormatMode(_FastEnum):
     )
 
 class cudaTextureAddressMode(_FastEnum):
-    """
+    r"""
     CUDA texture address modes
     """
 
@@ -5711,7 +5711,7 @@ class cudaTextureAddressMode(_FastEnum):
     )
 
 class cudaTextureFilterMode(_FastEnum):
-    """
+    r"""
     CUDA texture filter modes
     """
 
@@ -5728,7 +5728,7 @@ class cudaTextureFilterMode(_FastEnum):
     )
 
 class cudaTextureReadMode(_FastEnum):
-    """
+    r"""
     CUDA texture read modes
     """
 
@@ -5745,7 +5745,7 @@ class cudaTextureReadMode(_FastEnum):
     )
 
 class cudaRoundMode(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -5758,7 +5758,7 @@ class cudaRoundMode(_FastEnum):
     cudaRoundMinInf = cyruntime.cudaRoundMode.cudaRoundMinInf
 
 class cudaGLDeviceList(_FastEnum):
-    """
+    r"""
     CUDA devices corresponding to the current OpenGL context
     """
 
@@ -5783,7 +5783,7 @@ class cudaGLDeviceList(_FastEnum):
     )
 
 class cudaGLMapFlags(_FastEnum):
-    """
+    r"""
     CUDA GL Map Flags
     """
 
@@ -5809,7 +5809,7 @@ cdef object _cudaError_t = cudaError_t
 cdef object _cudaError_t_SUCCESS = cudaError_t.cudaSuccess
 
 class cudaStreamAttrID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.cudaLaunchAttribute`
     """
@@ -6015,7 +6015,7 @@ class cudaStreamAttrID(_FastEnum):
     )
 
 class cudaKernelNodeAttrID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.cudaLaunchAttribute`
     """
@@ -6221,7 +6221,7 @@ class cudaKernelNodeAttrID(_FastEnum):
     )
 
 cdef class cudaArray_t:
-    """
+    r"""
 
     CUDA array
 
@@ -6255,7 +6255,7 @@ cdef class cudaArray_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaArray_const_t:
-    """
+    r"""
 
     CUDA array (as source copy argument)
 
@@ -6289,7 +6289,7 @@ cdef class cudaArray_const_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaMipmappedArray_t:
-    """
+    r"""
 
     CUDA mipmapped array
 
@@ -6323,7 +6323,7 @@ cdef class cudaMipmappedArray_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaMipmappedArray_const_t:
-    """
+    r"""
 
     CUDA mipmapped array (as source argument)
 
@@ -6357,7 +6357,7 @@ cdef class cudaMipmappedArray_const_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaGraphicsResource_t:
-    """
+    r"""
 
     CUDA graphics resource types
 
@@ -6391,7 +6391,7 @@ cdef class cudaGraphicsResource_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaExternalMemory_t:
-    """
+    r"""
 
     CUDA external memory
 
@@ -6425,7 +6425,7 @@ cdef class cudaExternalMemory_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaExternalSemaphore_t:
-    """
+    r"""
 
     CUDA external semaphore
 
@@ -6459,7 +6459,7 @@ cdef class cudaExternalSemaphore_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaKernel_t:
-    """
+    r"""
 
     CUDA kernel
 
@@ -6493,7 +6493,7 @@ cdef class cudaKernel_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaLibrary_t:
-    """
+    r"""
 
     CUDA library
 
@@ -6527,7 +6527,7 @@ cdef class cudaLibrary_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaGraphDeviceNode_t:
-    """
+    r"""
 
     CUDA device node handle for device-side node update
 
@@ -6561,7 +6561,7 @@ cdef class cudaGraphDeviceNode_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaAsyncCallbackHandle_t:
-    """
+    r"""
 
     CUDA async callback handle
 
@@ -6595,7 +6595,7 @@ cdef class cudaAsyncCallbackHandle_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLImageKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -6627,7 +6627,7 @@ cdef class EGLImageKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLStreamKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -6659,7 +6659,7 @@ cdef class EGLStreamKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLSyncKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -6691,7 +6691,7 @@ cdef class EGLSyncKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaHostFn_t:
-    """
+    r"""
 
     Methods
     -------
@@ -6717,7 +6717,7 @@ cdef class cudaHostFn_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaAsyncCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -6743,7 +6743,7 @@ cdef class cudaAsyncCallback:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaStreamCallback_t:
-    """
+    r"""
 
     Methods
     -------
@@ -6769,7 +6769,7 @@ cdef class cudaStreamCallback_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class dim3:
-    """
+    r"""
     Attributes
     ----------
 
@@ -6851,7 +6851,7 @@ cdef class dim3:
 
 
 cdef class cudaChannelFormatDesc:
-    """
+    r"""
     CUDA Channel format descriptor
 
     Attributes
@@ -6971,7 +6971,7 @@ cdef class cudaChannelFormatDesc:
 
 
 cdef class anon_struct0:
-    """
+    r"""
     Attributes
     ----------
 
@@ -7051,7 +7051,7 @@ cdef class anon_struct0:
 
 
 cdef class cudaArraySparseProperties:
-    """
+    r"""
     Sparse CUDA array and CUDA mipmapped array properties
 
     Attributes
@@ -7154,7 +7154,7 @@ cdef class cudaArraySparseProperties:
 
 
 cdef class cudaArrayMemoryRequirements:
-    """
+    r"""
     CUDA array and CUDA mipmapped array memory requirements
 
     Attributes
@@ -7220,7 +7220,7 @@ cdef class cudaArrayMemoryRequirements:
 
 
 cdef class cudaPitchedPtr:
-    """
+    r"""
     CUDA Pitched memory pointer  make_cudaPitchedPtr
 
     Attributes
@@ -7323,7 +7323,7 @@ cdef class cudaPitchedPtr:
 
 
 cdef class cudaExtent:
-    """
+    r"""
     CUDA extent  make_cudaExtent
 
     Attributes
@@ -7408,7 +7408,7 @@ cdef class cudaExtent:
 
 
 cdef class cudaPos:
-    """
+    r"""
     CUDA 3D position  make_cudaPos
 
     Attributes
@@ -7492,7 +7492,7 @@ cdef class cudaPos:
 
 
 cdef class cudaMemcpy3DParms:
-    """
+    r"""
     CUDA 3D memory copying parameters
 
     Attributes
@@ -7699,7 +7699,7 @@ cdef class cudaMemcpy3DParms:
 
 
 cdef class cudaMemcpyNodeParams:
-    """
+    r"""
     Memcpy node parameters
 
     Attributes
@@ -7766,7 +7766,7 @@ cdef class cudaMemcpyNodeParams:
 
 
 cdef class cudaMemcpy3DPeerParms:
-    """
+    r"""
     CUDA 3D cross-device memory copying parameters
 
     Attributes
@@ -7991,7 +7991,7 @@ cdef class cudaMemcpy3DPeerParms:
 
 
 cdef class cudaMemsetParams:
-    """
+    r"""
     CUDA Memset node parameters
 
     Attributes
@@ -8130,7 +8130,7 @@ cdef class cudaMemsetParams:
 
 
 cdef class cudaMemsetParamsV2:
-    """
+    r"""
     CUDA Memset node parameters
 
     Attributes
@@ -8269,7 +8269,7 @@ cdef class cudaMemsetParamsV2:
 
 
 cdef class cudaAccessPolicyWindow:
-    """
+    r"""
     Specifies an access policy for a window, a contiguous extent of
     memory beginning at base_ptr and ending at base_ptr + num_bytes.
     Partition into many segments and assign segments such that. sum of
@@ -8401,7 +8401,7 @@ cdef class cudaAccessPolicyWindow:
 
 
 cdef class cudaHostNodeParams:
-    """
+    r"""
     CUDA host node parameters
 
     Attributes
@@ -8477,7 +8477,7 @@ cdef class cudaHostNodeParams:
 
 
 cdef class cudaHostNodeParamsV2:
-    """
+    r"""
     CUDA host node parameters
 
     Attributes
@@ -8553,7 +8553,7 @@ cdef class cudaHostNodeParamsV2:
 
 
 cdef class anon_struct1:
-    """
+    r"""
     Attributes
     ----------
 
@@ -8606,7 +8606,7 @@ cdef class anon_struct1:
 
 
 cdef class anon_struct2:
-    """
+    r"""
     Attributes
     ----------
 
@@ -8659,7 +8659,7 @@ cdef class anon_struct2:
 
 
 cdef class anon_struct3:
-    """
+    r"""
     Attributes
     ----------
 
@@ -8741,7 +8741,7 @@ cdef class anon_struct3:
 
 
 cdef class anon_struct4:
-    """
+    r"""
     Attributes
     ----------
 
@@ -8859,7 +8859,7 @@ cdef class anon_struct4:
 
 
 cdef class anon_union0:
-    """
+    r"""
     Attributes
     ----------
 
@@ -8967,7 +8967,7 @@ cdef class anon_union0:
 
 
 cdef class cudaResourceDesc:
-    """
+    r"""
     CUDA resource descriptor
 
     Attributes
@@ -9037,7 +9037,7 @@ cdef class cudaResourceDesc:
 
 
 cdef class cudaResourceViewDesc:
-    """
+    r"""
     CUDA resource view descriptor
 
     Attributes
@@ -9211,7 +9211,7 @@ cdef class cudaResourceViewDesc:
 
 
 cdef class cudaPointerAttributes:
-    """
+    r"""
     CUDA pointer attributes
 
     Attributes
@@ -9326,7 +9326,7 @@ cdef class cudaPointerAttributes:
 
 
 cdef class cudaFuncAttributes:
-    """
+    r"""
     CUDA function attributes
 
     Attributes
@@ -9360,13 +9360,13 @@ cdef class cudaFuncAttributes:
 
     ptxVersion : int
         The PTX virtual architecture version for which the function was
-        compiled. This value is the major PTX version * 10 + the minor PTX
+        compiled. This value is the major PTX version \* 10 + the minor PTX
         version, so a PTX version 1.3 function would return the value 13.
 
 
     binaryVersion : int
         The binary architecture version for which the function was
-        compiled. This value is the major binary version * 10 + the minor
+        compiled. This value is the major binary version \* 10 + the minor
         binary version, so a binary version 1.3 function would return the
         value 13.
 
@@ -9681,7 +9681,7 @@ cdef class cudaFuncAttributes:
 
 
 cdef class cudaMemLocation:
-    """
+    r"""
     Specifies a memory location.  To specify a gpu, set type =
     cudaMemLocationTypeDevice and set id = the gpu's device ordinal. To
     specify a cpu NUMA node, set type = cudaMemLocationTypeHostNuma and
@@ -9750,7 +9750,7 @@ cdef class cudaMemLocation:
 
 
 cdef class cudaMemAccessDesc:
-    """
+    r"""
     Memory access descriptor
 
     Attributes
@@ -9817,7 +9817,7 @@ cdef class cudaMemAccessDesc:
 
 
 cdef class cudaMemPoolProps:
-    """
+    r"""
     Specifies the properties of allocations made from the pool.
 
     Attributes
@@ -9963,7 +9963,7 @@ cdef class cudaMemPoolProps:
 
 
 cdef class cudaMemPoolPtrExportData:
-    """
+    r"""
     Opaque data for exporting a pool allocation
 
     Methods
@@ -9991,7 +9991,7 @@ cdef class cudaMemPoolPtrExportData:
             return ''
 
 cdef class cudaMemAllocNodeParams:
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -10010,7 +10010,7 @@ cdef class cudaMemAllocNodeParams:
 
 
     accessDescCount : size_t
-        in: Number of `accessDescs`s
+        in: Number of `accessDescs`\s
 
 
     bytesize : size_t
@@ -10144,7 +10144,7 @@ cdef class cudaMemAllocNodeParams:
 
 
 cdef class cudaMemAllocNodeParamsV2:
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -10163,7 +10163,7 @@ cdef class cudaMemAllocNodeParamsV2:
 
 
     accessDescCount : size_t
-        in: Number of `accessDescs`s
+        in: Number of `accessDescs`\s
 
 
     bytesize : size_t
@@ -10297,7 +10297,7 @@ cdef class cudaMemAllocNodeParamsV2:
 
 
 cdef class cudaMemFreeNodeParams:
-    """
+    r"""
     Memory free node parameters
 
     Attributes
@@ -10346,7 +10346,7 @@ cdef class cudaMemFreeNodeParams:
 
 
 cdef class cudaMemcpyAttributes:
-    """
+    r"""
     Attributes specific to copies within a batch. For more details on
     usage see cudaMemcpyBatchAsync.
 
@@ -10457,7 +10457,7 @@ cdef class cudaMemcpyAttributes:
 
 
 cdef class cudaOffset3D:
-    """
+    r"""
     Struct representing offset into a cudaArray_t in elements
 
     Attributes
@@ -10541,7 +10541,7 @@ cdef class cudaOffset3D:
 
 
 cdef class anon_struct5:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10641,7 +10641,7 @@ cdef class anon_struct5:
 
 
 cdef class anon_struct6:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10714,7 +10714,7 @@ cdef class anon_struct6:
 
 
 cdef class anon_union1:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10780,7 +10780,7 @@ cdef class anon_union1:
 
 
 cdef class cudaMemcpy3DOperand:
-    """
+    r"""
     Struct representing an operand for copy with cudaMemcpy3DBatchAsync
 
     Attributes
@@ -10850,7 +10850,7 @@ cdef class cudaMemcpy3DOperand:
 
 
 cdef class cudaMemcpy3DBatchOp:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10976,7 +10976,7 @@ cdef class cudaMemcpy3DBatchOp:
 
 
 cdef class CUuuid_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -11019,7 +11019,7 @@ cdef class CUuuid_st:
 
 
 cdef class cudaDeviceProp:
-    """
+    r"""
     CUDA device properties
 
     Attributes
@@ -12758,7 +12758,7 @@ cdef class cudaDeviceProp:
 
 
 cdef class cudaIpcEventHandle_st:
-    """
+    r"""
     CUDA IPC event handle
 
     Methods
@@ -12786,7 +12786,7 @@ cdef class cudaIpcEventHandle_st:
             return ''
 
 cdef class cudaIpcMemHandle_st:
-    """
+    r"""
     CUDA IPC memory handle
 
     Methods
@@ -12814,7 +12814,7 @@ cdef class cudaIpcMemHandle_st:
             return ''
 
 cdef class cudaMemFabricHandle_st:
-    """
+    r"""
     Methods
     -------
     getPtr()
@@ -12840,7 +12840,7 @@ cdef class cudaMemFabricHandle_st:
             return ''
 
 cdef class anon_struct7:
-    """
+    r"""
     Attributes
     ----------
 
@@ -12904,7 +12904,7 @@ cdef class anon_struct7:
 
 
 cdef class anon_union2:
-    """
+    r"""
     Attributes
     ----------
 
@@ -12986,7 +12986,7 @@ cdef class anon_union2:
 
 
 cdef class cudaExternalMemoryHandleDesc:
-    """
+    r"""
     External memory handle descriptor
 
     Attributes
@@ -13092,7 +13092,7 @@ cdef class cudaExternalMemoryHandleDesc:
 
 
 cdef class cudaExternalMemoryBufferDesc:
-    """
+    r"""
     External memory buffer descriptor
 
     Attributes
@@ -13176,7 +13176,7 @@ cdef class cudaExternalMemoryBufferDesc:
 
 
 cdef class cudaExternalMemoryMipmappedArrayDesc:
-    """
+    r"""
     External memory mipmap descriptor
 
     Attributes
@@ -13302,7 +13302,7 @@ cdef class cudaExternalMemoryMipmappedArrayDesc:
 
 
 cdef class anon_struct8:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13366,7 +13366,7 @@ cdef class anon_struct8:
 
 
 cdef class anon_union3:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13448,7 +13448,7 @@ cdef class anon_union3:
 
 
 cdef class cudaExternalSemaphoreHandleDesc:
-    """
+    r"""
     External semaphore handle descriptor
 
     Attributes
@@ -13536,7 +13536,7 @@ cdef class cudaExternalSemaphoreHandleDesc:
 
 
 cdef class anon_struct15:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13580,7 +13580,7 @@ cdef class anon_struct15:
 
 
 cdef class anon_union6:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13625,7 +13625,7 @@ cdef class anon_union6:
 
 
 cdef class anon_struct16:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13669,7 +13669,7 @@ cdef class anon_struct16:
 
 
 cdef class anon_struct17:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13756,7 +13756,7 @@ cdef class anon_struct17:
 
 
 cdef class cudaExternalSemaphoreSignalParams:
-    """
+    r"""
     External semaphore signal parameters, compatible with driver type
 
     Attributes
@@ -13830,7 +13830,7 @@ cdef class cudaExternalSemaphoreSignalParams:
 
 
 cdef class anon_struct18:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13874,7 +13874,7 @@ cdef class anon_struct18:
 
 
 cdef class anon_union7:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13919,7 +13919,7 @@ cdef class anon_union7:
 
 
 cdef class anon_struct19:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13981,7 +13981,7 @@ cdef class anon_struct19:
 
 
 cdef class anon_struct20:
-    """
+    r"""
     Attributes
     ----------
 
@@ -14068,7 +14068,7 @@ cdef class anon_struct20:
 
 
 cdef class cudaExternalSemaphoreWaitParams:
-    """
+    r"""
     External semaphore wait parameters, compatible with driver type
 
     Attributes
@@ -14142,7 +14142,7 @@ cdef class cudaExternalSemaphoreWaitParams:
 
 
 cdef class cudalibraryHostUniversalFunctionAndDataTable:
-    """
+    r"""
     Attributes
     ----------
 
@@ -14244,7 +14244,7 @@ cdef class cudalibraryHostUniversalFunctionAndDataTable:
 
 
 cdef class cudaKernelNodeParams:
-    """
+    r"""
     CUDA GPU kernel node parameters
 
     Attributes
@@ -14388,7 +14388,7 @@ cdef class cudaKernelNodeParams:
 
 
 cdef class cudaKernelNodeParamsV2:
-    """
+    r"""
     CUDA GPU kernel node parameters
 
     Attributes
@@ -14532,7 +14532,7 @@ cdef class cudaKernelNodeParamsV2:
 
 
 cdef class cudaExternalSemaphoreSignalNodeParams:
-    """
+    r"""
     External semaphore signal node parameters
 
     Attributes
@@ -14662,7 +14662,7 @@ cdef class cudaExternalSemaphoreSignalNodeParams:
 
 
 cdef class cudaExternalSemaphoreSignalNodeParamsV2:
-    """
+    r"""
     External semaphore signal node parameters
 
     Attributes
@@ -14792,7 +14792,7 @@ cdef class cudaExternalSemaphoreSignalNodeParamsV2:
 
 
 cdef class cudaExternalSemaphoreWaitNodeParams:
-    """
+    r"""
     External semaphore wait node parameters
 
     Attributes
@@ -14922,7 +14922,7 @@ cdef class cudaExternalSemaphoreWaitNodeParams:
 
 
 cdef class cudaExternalSemaphoreWaitNodeParamsV2:
-    """
+    r"""
     External semaphore wait node parameters
 
     Attributes
@@ -15052,7 +15052,7 @@ cdef class cudaExternalSemaphoreWaitNodeParamsV2:
 
 
 cdef class cudaConditionalNodeParams:
-    """
+    r"""
     CUDA conditional node parameters
 
     Attributes
@@ -15180,7 +15180,7 @@ cdef class cudaConditionalNodeParams:
 
 
 cdef class cudaChildGraphNodeParams:
-    """
+    r"""
     Child graph node parameters
 
     Attributes
@@ -15259,7 +15259,7 @@ cdef class cudaChildGraphNodeParams:
 
 
 cdef class cudaEventRecordNodeParams:
-    """
+    r"""
     Event record node parameters
 
     Attributes
@@ -15316,7 +15316,7 @@ cdef class cudaEventRecordNodeParams:
 
 
 cdef class cudaEventWaitNodeParams:
-    """
+    r"""
     Event wait node parameters
 
     Attributes
@@ -15373,7 +15373,7 @@ cdef class cudaEventWaitNodeParams:
 
 
 cdef class cudaGraphNodeParams:
-    """
+    r"""
     Graph node parameters. See cudaGraphAddNode.
 
     Attributes
@@ -15674,7 +15674,7 @@ cdef class cudaGraphNodeParams:
 
 
 cdef class cudaGraphEdgeData_st:
-    """
+    r"""
     Optional annotation for edges in a CUDA graph. Note, all edges
     implicitly have annotations and default to a zero-initialized value
     if not specified. A zero-initialized struct indicates a standard
@@ -15776,7 +15776,7 @@ cdef class cudaGraphEdgeData_st:
 
 
 cdef class cudaGraphInstantiateParams_st:
-    """
+    r"""
     Graph instantiation parameters
 
     Attributes
@@ -15897,7 +15897,7 @@ cdef class cudaGraphInstantiateParams_st:
 
 
 cdef class cudaGraphExecUpdateResultInfo_st:
-    """
+    r"""
     Result information returned by cudaGraphExecUpdate
 
     Attributes
@@ -16003,7 +16003,7 @@ cdef class cudaGraphExecUpdateResultInfo_st:
 
 
 cdef class anon_struct21:
-    """
+    r"""
     Attributes
     ----------
 
@@ -16084,7 +16084,7 @@ cdef class anon_struct21:
 
 
 cdef class anon_union9:
-    """
+    r"""
     Attributes
     ----------
 
@@ -16168,7 +16168,7 @@ cdef class anon_union9:
 
 
 cdef class cudaGraphKernelNodeUpdate:
-    """
+    r"""
     Struct to specify a single node update to pass as part of a larger
     array to ::cudaGraphKernelNodeUpdatesApply
 
@@ -16268,7 +16268,7 @@ cdef class cudaGraphKernelNodeUpdate:
 
 
 cdef class cudaLaunchMemSyncDomainMap_st:
-    """
+    r"""
     Memory Synchronization Domain map  See cudaLaunchMemSyncDomain.  By
     default, kernels are launched in domain 0. Kernel launched with
     cudaLaunchMemSyncDomainRemote will have a different domain ID. User
@@ -16340,7 +16340,7 @@ cdef class cudaLaunchMemSyncDomainMap_st:
 
 
 cdef class anon_struct22:
-    """
+    r"""
     Attributes
     ----------
 
@@ -16420,7 +16420,7 @@ cdef class anon_struct22:
 
 
 cdef class anon_struct23:
-    """
+    r"""
     Attributes
     ----------
 
@@ -16509,7 +16509,7 @@ cdef class anon_struct23:
 
 
 cdef class anon_struct24:
-    """
+    r"""
     Attributes
     ----------
 
@@ -16589,7 +16589,7 @@ cdef class anon_struct24:
 
 
 cdef class anon_struct25:
-    """
+    r"""
     Attributes
     ----------
 
@@ -16660,7 +16660,7 @@ cdef class anon_struct25:
 
 
 cdef class anon_struct26:
-    """
+    r"""
     Attributes
     ----------
 
@@ -16731,7 +16731,7 @@ cdef class anon_struct26:
 
 
 cdef class cudaLaunchAttributeValue:
-    """
+    r"""
     Launch attributes union; used as value field of cudaLaunchAttribute
 
     Attributes
@@ -17101,7 +17101,7 @@ cdef class cudaLaunchAttributeValue:
 
 
 cdef class cudaLaunchAttribute_st:
-    """
+    r"""
     Launch attribute
 
     Attributes
@@ -17168,7 +17168,7 @@ cdef class cudaLaunchAttribute_st:
 
 
 cdef class anon_struct27:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17212,7 +17212,7 @@ cdef class anon_struct27:
 
 
 cdef class anon_union10:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17257,7 +17257,7 @@ cdef class anon_union10:
 
 
 cdef class cudaAsyncNotificationInfo:
-    """
+    r"""
     Information describing an async notification event
 
     Attributes
@@ -17328,7 +17328,7 @@ cdef class cudaAsyncNotificationInfo:
 
 
 cdef class cudaTextureDesc:
-    """
+    r"""
     CUDA texture descriptor
 
     Attributes
@@ -17592,7 +17592,7 @@ cdef class cudaTextureDesc:
 
 
 cdef class cudaEglPlaneDesc_st:
-    """
+    r"""
     CUDA EGL Plane Descriptor - structure defining each plane of a CUDA
     EGLFrame
 
@@ -17732,7 +17732,7 @@ cdef class cudaEglPlaneDesc_st:
 
 
 cdef class anon_union11:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17806,7 +17806,7 @@ cdef class anon_union11:
 
 
 cdef class cudaEglFrame_st:
-    """
+    r"""
     CUDA EGLFrame Descriptor - structure defining one frame of EGL.
     Each frame may contain one or more planes depending on whether the
     surface is Multiplanar or not. Each plane of EGLFrame is
@@ -17944,7 +17944,7 @@ cdef class cudaEglFrame_st:
 
 
 cdef class cudaGraphConditionalHandle:
-    """
+    r"""
 
     CUDA handle for conditional graph nodes
 
@@ -17971,7 +17971,7 @@ cdef class cudaGraphConditionalHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaSurfaceObject_t:
-    """
+    r"""
 
     An opaque value that represents a CUDA Surface object
 
@@ -17998,7 +17998,7 @@ cdef class cudaSurfaceObject_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cudaTextureObject_t:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -18025,7 +18025,7 @@ cdef class cudaTextureObject_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class GLenum:
-    """
+    r"""
 
     Methods
     -------
@@ -18050,7 +18050,7 @@ cdef class GLenum:
         return <void_ptr>self._pvt_ptr
 
 cdef class GLuint:
-    """
+    r"""
 
     Methods
     -------
@@ -18075,7 +18075,7 @@ cdef class GLuint:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLint:
-    """
+    r"""
 
     Methods
     -------
@@ -18100,7 +18100,7 @@ cdef class EGLint:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpDevice:
-    """
+    r"""
 
     Methods
     -------
@@ -18125,7 +18125,7 @@ cdef class VdpDevice:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpGetProcAddress:
-    """
+    r"""
 
     Methods
     -------
@@ -18150,7 +18150,7 @@ cdef class VdpGetProcAddress:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpVideoSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -18175,7 +18175,7 @@ cdef class VdpVideoSurface:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpOutputSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -18201,7 +18201,7 @@ cdef class VdpOutputSurface:
 
 @cython.embedsignature(True)
 def cudaDeviceReset():
-    """ Destroy all allocations and reset all state on the current device in the current process.
+    r""" Destroy all allocations and reset all state on the current device in the current process.
 
     Explicitly destroys and cleans up all resources associated with the
     current device in the current process. It is the caller's
@@ -18245,7 +18245,7 @@ def cudaDeviceReset():
 
 @cython.embedsignature(True)
 def cudaDeviceSynchronize():
-    """ Wait for compute device to finish.
+    r""" Wait for compute device to finish.
 
     Blocks until the device has completed all preceding requested tasks.
     :py:obj:`~.cudaDeviceSynchronize()` returns an error if one of the
@@ -18269,7 +18269,7 @@ def cudaDeviceSynchronize():
 
 @cython.embedsignature(True)
 def cudaDeviceSetLimit(limit not None : cudaLimit, size_t value):
-    """ Set resource limits.
+    r""" Set resource limits.
 
     Setting `limit` to `value` is a request by the application to update
     the current limit maintained by the device. The driver is free to
@@ -18369,7 +18369,7 @@ def cudaDeviceSetLimit(limit not None : cudaLimit, size_t value):
 
 @cython.embedsignature(True)
 def cudaDeviceGetLimit(limit not None : cudaLimit):
-    """ Return resource limits.
+    r""" Return resource limits.
 
     Returns in `*pValue` the current size of `limit`. The following
     :py:obj:`~.cudaLimit` values are supported.
@@ -18426,7 +18426,7 @@ def cudaDeviceGetLimit(limit not None : cudaLimit):
 
 @cython.embedsignature(True)
 def cudaDeviceGetTexture1DLinearMaxWidth(fmtDesc : Optional[cudaChannelFormatDesc], int device):
-    """ Returns the maximum number of elements allocatable in a 1D linear texture for a given element size.
+    r""" Returns the maximum number of elements allocatable in a 1D linear texture for a given element size.
 
     Returns in `maxWidthInElements` the maximum number of elements
     allocatable in a 1D linear texture for given format descriptor
@@ -18461,7 +18461,7 @@ def cudaDeviceGetTexture1DLinearMaxWidth(fmtDesc : Optional[cudaChannelFormatDes
 
 @cython.embedsignature(True)
 def cudaDeviceGetCacheConfig():
-    """ Returns the preferred cache configuration for the current device.
+    r""" Returns the preferred cache configuration for the current device.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this returns through `pCacheConfig` the preferred cache
@@ -18508,7 +18508,7 @@ def cudaDeviceGetCacheConfig():
 
 @cython.embedsignature(True)
 def cudaDeviceGetStreamPriorityRange():
-    """ Returns numerical values that correspond to the least and greatest stream priorities.
+    r""" Returns numerical values that correspond to the least and greatest stream priorities.
 
     Returns in `*leastPriority` and `*greatestPriority` the numerical
     values that correspond to the least and greatest stream priorities
@@ -18552,7 +18552,7 @@ def cudaDeviceGetStreamPriorityRange():
 
 @cython.embedsignature(True)
 def cudaDeviceSetCacheConfig(cacheConfig not None : cudaFuncCache):
-    """ Sets the preferred cache configuration for the current device.
+    r""" Sets the preferred cache configuration for the current device.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this sets through `cacheConfig` the preferred cache
@@ -18607,7 +18607,7 @@ def cudaDeviceSetCacheConfig(cacheConfig not None : cudaFuncCache):
 
 @cython.embedsignature(True)
 def cudaDeviceGetByPCIBusId(char* pciBusId):
-    """ Returns a handle to a compute device.
+    r""" Returns a handle to a compute device.
 
     Returns in `*device` a device ordinal given a PCI bus ID string.
 
@@ -18639,10 +18639,10 @@ def cudaDeviceGetByPCIBusId(char* pciBusId):
 
 @cython.embedsignature(True)
 def cudaDeviceGetPCIBusId(int length, int device):
-    """ Returns a PCI Bus Id string for the device.
+    r""" Returns a PCI Bus Id string for the device.
 
-    Returns an ASCII string identifying the device `dev` in the NULL-
-    terminated string pointed to by `pciBusId`. `length` specifies the
+    Returns an ASCII string identifying the device `dev` in the
+    NULL-terminated string pointed to by `pciBusId`. `length` specifies the
     maximum length of the string that may be returned.
 
     where `domain`, `bus`, `device`, and `function` are all hexadecimal
@@ -18677,7 +18677,7 @@ def cudaDeviceGetPCIBusId(int length, int device):
 
 @cython.embedsignature(True)
 def cudaIpcGetEventHandle(event):
-    """ Gets an interprocess handle for a previously allocated event.
+    r""" Gets an interprocess handle for a previously allocated event.
 
     Takes as input a previously allocated event. This event must have been
     created with the :py:obj:`~.cudaEventInterprocess` and
@@ -18735,7 +18735,7 @@ def cudaIpcGetEventHandle(event):
 
 @cython.embedsignature(True)
 def cudaIpcOpenEventHandle(handle not None : cudaIpcEventHandle_t):
-    """ Opens an interprocess event handle for use in the current process.
+    r""" Opens an interprocess event handle for use in the current process.
 
     Opens an interprocess event handle exported from another process with
     :py:obj:`~.cudaIpcGetEventHandle`. This function returns a
@@ -18779,7 +18779,7 @@ def cudaIpcOpenEventHandle(handle not None : cudaIpcEventHandle_t):
 
 @cython.embedsignature(True)
 def cudaIpcGetMemHandle(devPtr):
-    """ Gets an interprocess memory handle for an existing device memory allocation.
+    r""" Gets an interprocess memory handle for an existing device memory allocation.
 
     Takes a pointer to the base of an existing device memory allocation
     created with :py:obj:`~.cudaMalloc` and exports it for use in another
@@ -18827,7 +18827,7 @@ def cudaIpcGetMemHandle(devPtr):
 
 @cython.embedsignature(True)
 def cudaIpcOpenMemHandle(handle not None : cudaIpcMemHandle_t, unsigned int flags):
-    """ Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
+    r""" Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
 
     Maps memory exported from another process with
     :py:obj:`~.cudaIpcGetMemHandle` into the current device address space.
@@ -18897,7 +18897,7 @@ def cudaIpcOpenMemHandle(handle not None : cudaIpcMemHandle_t, unsigned int flag
 
 @cython.embedsignature(True)
 def cudaIpcCloseMemHandle(devPtr):
-    """ Attempts to close memory mapped with cudaIpcOpenMemHandle.
+    r""" Attempts to close memory mapped with cudaIpcOpenMemHandle.
 
     Decrements the reference count of the memory returnd by
     :py:obj:`~.cudaIpcOpenMemHandle` by 1. When the reference count reaches
@@ -18938,7 +18938,7 @@ def cudaIpcCloseMemHandle(devPtr):
 
 @cython.embedsignature(True)
 def cudaDeviceFlushGPUDirectRDMAWrites(target not None : cudaFlushGPUDirectRDMAWritesTarget, scope not None : cudaFlushGPUDirectRDMAWritesScope):
-    """ Blocks until remote writes are visible to the specified scope.
+    r""" Blocks until remote writes are visible to the specified scope.
 
     Blocks until remote writes to the target context via mappings created
     through GPUDirect RDMA APIs, like nvidia_p2p_get_pages (see
@@ -18992,7 +18992,7 @@ cdef void cudaAsyncNotificationCallbackWrapper(cyruntime.cudaAsyncNotificationIn
 
 @cython.embedsignature(True)
 def cudaDeviceRegisterAsyncNotification(int device, callbackFunc, userData):
-    """ Registers a callback function to receive async notifications.
+    r""" Registers a callback function to receive async notifications.
 
     Registers `callbackFunc` to receive async notifications.
 
@@ -19066,7 +19066,7 @@ def cudaDeviceRegisterAsyncNotification(int device, callbackFunc, userData):
 
 @cython.embedsignature(True)
 def cudaDeviceUnregisterAsyncNotification(int device, callback):
-    """ Unregisters an async notification callback.
+    r""" Unregisters an async notification callback.
 
     Unregisters `callback` so that the corresponding callback function will
     stop receiving async notifications.
@@ -19104,7 +19104,7 @@ def cudaDeviceUnregisterAsyncNotification(int device, callback):
 
 @cython.embedsignature(True)
 def cudaDeviceGetSharedMemConfig():
-    """ Returns the shared memory configuration for the current device.
+    r""" Returns the shared memory configuration for the current device.
 
     [Deprecated]
 
@@ -19145,7 +19145,7 @@ def cudaDeviceGetSharedMemConfig():
 
 @cython.embedsignature(True)
 def cudaDeviceSetSharedMemConfig(config not None : cudaSharedMemConfig):
-    """ Sets the shared memory configuration for the current device.
+    r""" Sets the shared memory configuration for the current device.
 
     [Deprecated]
 
@@ -19199,7 +19199,7 @@ def cudaDeviceSetSharedMemConfig(config not None : cudaSharedMemConfig):
 
 @cython.embedsignature(True)
 def cudaGetLastError():
-    """ Returns the last error from a runtime call.
+    r""" Returns the last error from a runtime call.
 
     Returns the last error that has been produced by any of the runtime
     calls in the same instance of the CUDA Runtime library in the host
@@ -19224,7 +19224,7 @@ def cudaGetLastError():
 
 @cython.embedsignature(True)
 def cudaPeekAtLastError():
-    """ Returns the last error from a runtime call.
+    r""" Returns the last error from a runtime call.
 
     Returns the last error that has been produced by any of the runtime
     calls in the same instance of the CUDA Runtime library in the host
@@ -19250,7 +19250,7 @@ def cudaPeekAtLastError():
 
 @cython.embedsignature(True)
 def cudaGetErrorName(error not None : cudaError_t):
-    """ Returns the string representation of an error code enum name.
+    r""" Returns the string representation of an error code enum name.
 
     Returns a string containing the name of an error code in the enum. If
     the error code is not recognized, "unrecognized error code" is
@@ -19279,7 +19279,7 @@ def cudaGetErrorName(error not None : cudaError_t):
 
 @cython.embedsignature(True)
 def cudaGetErrorString(error not None : cudaError_t):
-    """ Returns the description string for an error code.
+    r""" Returns the description string for an error code.
 
     Returns the description string for an error code. If the error code is
     not recognized, "unrecognized error code" is returned.
@@ -19307,7 +19307,7 @@ def cudaGetErrorString(error not None : cudaError_t):
 
 @cython.embedsignature(True)
 def cudaGetDeviceCount():
-    """ Returns the number of compute-capable devices.
+    r""" Returns the number of compute-capable devices.
 
     Returns in `*count` the number of devices with compute capability
     greater or equal to 2.0 that are available for execution.
@@ -19333,7 +19333,7 @@ def cudaGetDeviceCount():
 
 @cython.embedsignature(True)
 def cudaGetDeviceProperties(int device):
-    """ Returns information about the compute-device.
+    r""" Returns information about the compute-device.
 
     Returns in `*prop` the properties of device `dev`. The
     :py:obj:`~.cudaDeviceProp` structure is defined as:
@@ -19547,8 +19547,8 @@ def cudaGetDeviceProperties(int device):
       board (e.g. Gemini cards), and 0 if not;
 
     - :py:obj:`~.multiGpuBoardGroupID` is a unique identifier for a group
-      of devices associated with the same board. Devices on the same multi-
-      GPU board will share the same identifier.
+      of devices associated with the same board. Devices on the same
+      multi-GPU board will share the same identifier.
 
     - :py:obj:`~.hostNativeAtomicSupported` is 1 if the link between the
       device and the host supports native atomic operations, or 0 if it is
@@ -19663,7 +19663,7 @@ def cudaGetDeviceProperties(int device):
 
 @cython.embedsignature(True)
 def cudaDeviceGetAttribute(attr not None : cudaDeviceAttr, int device):
-    """ Returns information about the device.
+    r""" Returns information about the device.
 
     Returns in `*value` the integer value of the attribute `attr` on device
     `device`. The supported attributes are:
@@ -19836,9 +19836,9 @@ def cudaDeviceGetAttribute(attr not None : cudaDeviceAttr, int device):
       - :py:obj:`~.cudaComputeModeProhibited`: Compute-prohibited mode - No
         threads can use :py:obj:`~.cudaSetDevice()` with this device.
 
-      - :py:obj:`~.cudaComputeModeExclusiveProcess`: Compute-exclusive-
-        process mode - Many threads in one process will be able to use
-        :py:obj:`~.cudaSetDevice()` with this device.
+      - :py:obj:`~.cudaComputeModeExclusiveProcess`:
+        Compute-exclusive-process mode - Many threads in one process will
+        be able to use :py:obj:`~.cudaSetDevice()` with this device.
 
     - :py:obj:`~.cudaDevAttrConcurrentKernels`: 1 if the device supports
       executing multiple kernels within the same context simultaneously, or
@@ -20039,7 +20039,7 @@ def cudaDeviceGetAttribute(attr not None : cudaDeviceAttr, int device):
 
 @cython.embedsignature(True)
 def cudaDeviceGetDefaultMemPool(int device):
-    """ Returns the default mempool of a device.
+    r""" Returns the default mempool of a device.
 
     The default mempool of a device contains device memory from that
     device.
@@ -20069,7 +20069,7 @@ def cudaDeviceGetDefaultMemPool(int device):
 
 @cython.embedsignature(True)
 def cudaDeviceSetMemPool(int device, memPool):
-    """ Sets the current memory pool of a device.
+    r""" Sets the current memory pool of a device.
 
     The memory pool must be local to the specified device. Unless a mempool
     is specified in the :py:obj:`~.cudaMallocAsync` call,
@@ -20111,7 +20111,7 @@ def cudaDeviceSetMemPool(int device, memPool):
 
 @cython.embedsignature(True)
 def cudaDeviceGetMemPool(int device):
-    """ Gets the current mempool for a device.
+    r""" Gets the current mempool for a device.
 
     Returns the last pool provided to :py:obj:`~.cudaDeviceSetMemPool` for
     this device or the device's default memory pool if
@@ -20145,7 +20145,7 @@ def cudaDeviceGetMemPool(int device):
 
 @cython.embedsignature(True)
 def cudaDeviceGetNvSciSyncAttributes(nvSciSyncAttrList, int device, int flags):
-    """ Return NvSciSync attributes that this device can support.
+    r""" Return NvSciSync attributes that this device can support.
 
     Returns in `nvSciSyncAttrList`, the properties of NvSciSync that this
     CUDA device, `dev` can support. The returned `nvSciSyncAttrList` can be
@@ -20228,7 +20228,7 @@ def cudaDeviceGetNvSciSyncAttributes(nvSciSyncAttrList, int device, int flags):
 
 @cython.embedsignature(True)
 def cudaDeviceGetP2PAttribute(attr not None : cudaDeviceP2PAttr, int srcDevice, int dstDevice):
-    """ Queries attributes of the link between two devices.
+    r""" Queries attributes of the link between two devices.
 
     Returns in `*value` the value of the requested attribute `attrib` of
     the link between `srcDevice` and `dstDevice`. The supported attributes
@@ -20285,7 +20285,7 @@ def cudaDeviceGetP2PAttribute(attr not None : cudaDeviceP2PAttr, int srcDevice, 
 
 @cython.embedsignature(True)
 def cudaChooseDevice(prop : Optional[cudaDeviceProp]):
-    """ Select compute-device which best matches criteria.
+    r""" Select compute-device which best matches criteria.
 
     Returns in `*device` the device which has properties that best match
     `*prop`.
@@ -20316,7 +20316,7 @@ def cudaChooseDevice(prop : Optional[cudaDeviceProp]):
 
 @cython.embedsignature(True)
 def cudaInitDevice(int device, unsigned int deviceFlags, unsigned int flags):
-    """ Initialize device to be used for GPU executions.
+    r""" Initialize device to be used for GPU executions.
 
     This function will initialize the CUDA Runtime structures and primary
     context on `device` when called, but the context will not be made
@@ -20356,7 +20356,7 @@ def cudaInitDevice(int device, unsigned int deviceFlags, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaSetDevice(int device):
-    """ Set device to be used for GPU executions.
+    r""" Set device to be used for GPU executions.
 
     Sets `device` as the current device for the calling host thread. Valid
     device id's are 0 to (:py:obj:`~.cudaGetDeviceCount()` - 1).
@@ -20409,7 +20409,7 @@ def cudaSetDevice(int device):
 
 @cython.embedsignature(True)
 def cudaGetDevice():
-    """ Returns which device is currently being used.
+    r""" Returns which device is currently being used.
 
     Returns in `*device` the current device for the calling host thread.
 
@@ -20434,7 +20434,7 @@ def cudaGetDevice():
 
 @cython.embedsignature(True)
 def cudaSetDeviceFlags(unsigned int flags):
-    """ Sets flags to be used for device executions.
+    r""" Sets flags to be used for device executions.
 
     Records `flags` as the flags for the current device. If the current
     device has been set and that device has already been initialized, the
@@ -20518,7 +20518,7 @@ def cudaSetDeviceFlags(unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaGetDeviceFlags():
-    """ Gets the flags for the current device.
+    r""" Gets the flags for the current device.
 
     Returns in `flags` the flags for the current device. If there is a
     current device for the calling thread, the flags for the device are
@@ -20565,7 +20565,7 @@ def cudaGetDeviceFlags():
 
 @cython.embedsignature(True)
 def cudaStreamCreate():
-    """ Create an asynchronous stream.
+    r""" Create an asynchronous stream.
 
     Creates a new asynchronous stream on the context that is current to the
     calling host thread. If no context is current to the calling host
@@ -20592,7 +20592,7 @@ def cudaStreamCreate():
 
 @cython.embedsignature(True)
 def cudaStreamCreateWithFlags(unsigned int flags):
-    """ Create an asynchronous stream.
+    r""" Create an asynchronous stream.
 
     Creates a new asynchronous stream on the context that is current to the
     calling host thread. If no context is current to the calling host
@@ -20633,7 +20633,7 @@ def cudaStreamCreateWithFlags(unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaStreamCreateWithPriority(unsigned int flags, int priority):
-    """ Create an asynchronous stream with the specified priority.
+    r""" Create an asynchronous stream with the specified priority.
 
     Creates a stream with the specified priority and returns a handle in
     `pStream`. The stream is created on the context that is current to the
@@ -20691,7 +20691,7 @@ def cudaStreamCreateWithPriority(unsigned int flags, int priority):
 
 @cython.embedsignature(True)
 def cudaStreamGetPriority(hStream):
-    """ Query the priority of a stream.
+    r""" Query the priority of a stream.
 
     Query the priority of a stream. The priority is returned in in
     `priority`. Note that if the stream was created with a priority outside
@@ -20734,7 +20734,7 @@ def cudaStreamGetPriority(hStream):
 
 @cython.embedsignature(True)
 def cudaStreamGetFlags(hStream):
-    """ Query the flags of a stream.
+    r""" Query the flags of a stream.
 
     Query the flags of a stream. The flags are returned in `flags`. See
     :py:obj:`~.cudaStreamCreateWithFlags` for a list of valid flags.
@@ -20773,7 +20773,7 @@ def cudaStreamGetFlags(hStream):
 
 @cython.embedsignature(True)
 def cudaStreamGetId(hStream):
-    """ Query the Id of a stream.
+    r""" Query the Id of a stream.
 
     Query the Id of a stream. The Id is returned in `streamId`. The Id is
     unique for the life of the program.
@@ -20826,7 +20826,7 @@ def cudaStreamGetId(hStream):
 
 @cython.embedsignature(True)
 def cudaStreamGetDevice(hStream):
-    """ Query the device of a stream.
+    r""" Query the device of a stream.
 
     Returns in `*device` the device of the stream.
 
@@ -20863,7 +20863,7 @@ def cudaStreamGetDevice(hStream):
 
 @cython.embedsignature(True)
 def cudaCtxResetPersistingL2Cache():
-    """ Resets all persisting lines in cache to normal status.
+    r""" Resets all persisting lines in cache to normal status.
 
     Resets all persisting lines in cache to normal status. Takes effect on
     function return.
@@ -20883,7 +20883,7 @@ def cudaCtxResetPersistingL2Cache():
 
 @cython.embedsignature(True)
 def cudaStreamCopyAttributes(dst, src):
-    """ Copies attributes from source stream to destination stream.
+    r""" Copies attributes from source stream to destination stream.
 
     Copies attributes from source stream `src` to destination stream `dst`.
     Both streams must have the same context.
@@ -20926,7 +20926,7 @@ def cudaStreamCopyAttributes(dst, src):
 
 @cython.embedsignature(True)
 def cudaStreamGetAttribute(hStream, attr not None : cudaStreamAttrID):
-    """ Queries stream attribute.
+    r""" Queries stream attribute.
 
     Queries attribute `attr` from `hStream` and stores it in corresponding
     member of `value_out`.
@@ -20965,7 +20965,7 @@ def cudaStreamGetAttribute(hStream, attr not None : cudaStreamAttrID):
 
 @cython.embedsignature(True)
 def cudaStreamSetAttribute(hStream, attr not None : cudaStreamAttrID, value : Optional[cudaStreamAttrValue]):
-    """ Sets stream attribute.
+    r""" Sets stream attribute.
 
     Sets attribute `attr` on `hStream` from corresponding attribute of
     `value`. The updated attribute will be applied to subsequent work
@@ -21004,7 +21004,7 @@ def cudaStreamSetAttribute(hStream, attr not None : cudaStreamAttrID, value : Op
 
 @cython.embedsignature(True)
 def cudaStreamDestroy(stream):
-    """ Destroys and cleans up an asynchronous stream.
+    r""" Destroys and cleans up an asynchronous stream.
 
     Destroys and cleans up the asynchronous stream specified by `stream`.
 
@@ -21041,7 +21041,7 @@ def cudaStreamDestroy(stream):
 
 @cython.embedsignature(True)
 def cudaStreamWaitEvent(stream, event, unsigned int flags):
-    """ Make a compute stream wait on an event.
+    r""" Make a compute stream wait on an event.
 
     Makes all future work submitted to `stream` wait for all work captured
     in `event`. See :py:obj:`~.cudaEventRecord()` for details on what is
@@ -21109,7 +21109,7 @@ cdef void cudaStreamRtCallbackWrapper(cyruntime.cudaStream_t stream, cyruntime.c
 
 @cython.embedsignature(True)
 def cudaStreamAddCallback(stream, callback, userData, unsigned int flags):
-    """ Add a callback to a compute stream.
+    r""" Add a callback to a compute stream.
 
     Adds a callback to be called on the host after all currently enqueued
     items in the stream have completed. For each cudaStreamAddCallback
@@ -21212,7 +21212,7 @@ def cudaStreamAddCallback(stream, callback, userData, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaStreamSynchronize(stream):
-    """ Waits for stream tasks to complete.
+    r""" Waits for stream tasks to complete.
 
     Blocks until `stream` has completed all operations. If the
     :py:obj:`~.cudaDeviceScheduleBlockingSync` flag was set for this
@@ -21247,7 +21247,7 @@ def cudaStreamSynchronize(stream):
 
 @cython.embedsignature(True)
 def cudaStreamQuery(stream):
-    """ Queries an asynchronous stream for completion status.
+    r""" Queries an asynchronous stream for completion status.
 
     Returns :py:obj:`~.cudaSuccess` if all operations in `stream` have
     completed, or :py:obj:`~.cudaErrorNotReady` if not.
@@ -21284,7 +21284,7 @@ def cudaStreamQuery(stream):
 
 @cython.embedsignature(True)
 def cudaStreamAttachMemAsync(stream, devPtr, size_t length, unsigned int flags):
-    """ Attach memory to a stream asynchronously.
+    r""" Attach memory to a stream asynchronously.
 
     Enqueues an operation in `stream` to specify stream association of
     `length` bytes of memory starting from `devPtr`. This function is a
@@ -21393,7 +21393,7 @@ def cudaStreamAttachMemAsync(stream, devPtr, size_t length, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaStreamBeginCapture(stream, mode not None : cudaStreamCaptureMode):
-    """ Begins graph capture on a stream.
+    r""" Begins graph capture on a stream.
 
     Begin graph capture on `stream`. When a stream is in capture mode, all
     operations pushed into the stream will not be executed, but will
@@ -21447,7 +21447,7 @@ def cudaStreamBeginCapture(stream, mode not None : cudaStreamCaptureMode):
 
 @cython.embedsignature(True)
 def cudaStreamBeginCaptureToGraph(stream, graph, dependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], dependencyData : Optional[tuple[cudaGraphEdgeData] | list[cudaGraphEdgeData]], size_t numDependencies, mode not None : cudaStreamCaptureMode):
-    """ Begins graph capture on a stream to an existing graph.
+    r""" Begins graph capture on a stream to an existing graph.
 
     Begin graph capture on `stream`. When a stream is in capture mode, all
     operations pushed into the stream will not be executed, but will
@@ -21549,7 +21549,7 @@ def cudaStreamBeginCaptureToGraph(stream, graph, dependencies : Optional[tuple[c
 
 @cython.embedsignature(True)
 def cudaThreadExchangeStreamCaptureMode(mode not None : cudaStreamCaptureMode):
-    """ Swaps the stream capture interaction mode for a thread.
+    r""" Swaps the stream capture interaction mode for a thread.
 
     Sets the calling thread's stream capture interaction mode to the value
     contained in `*mode`, and overwrites `*mode` with the previous mode for
@@ -21620,7 +21620,7 @@ def cudaThreadExchangeStreamCaptureMode(mode not None : cudaStreamCaptureMode):
 
 @cython.embedsignature(True)
 def cudaStreamEndCapture(stream):
-    """ Ends capture on a stream, returning the captured graph.
+    r""" Ends capture on a stream, returning the captured graph.
 
     End capture on `stream`, returning the captured graph via `pGraph`.
     Capture must have been initiated on `stream` via a call to
@@ -21665,7 +21665,7 @@ def cudaStreamEndCapture(stream):
 
 @cython.embedsignature(True)
 def cudaStreamIsCapturing(stream):
-    """ Returns a stream's capture status.
+    r""" Returns a stream's capture status.
 
     Return the capture status of `stream` via `pCaptureStatus`. After a
     successful call, `*pCaptureStatus` will contain one of the following:
@@ -21724,7 +21724,7 @@ def cudaStreamIsCapturing(stream):
 
 @cython.embedsignature(True)
 def cudaStreamGetCaptureInfo(stream):
-    """ Query a stream's capture state.
+    r""" Query a stream's capture state.
 
     Query stream state related to stream capture.
 
@@ -21807,7 +21807,7 @@ def cudaStreamGetCaptureInfo(stream):
 
 @cython.embedsignature(True)
 def cudaStreamGetCaptureInfo_v3(stream):
-    """ Query a stream's capture state (12.3+).
+    r""" Query a stream's capture state (12.3+).
 
     Query stream state related to stream capture.
 
@@ -21864,8 +21864,8 @@ def cudaStreamGetCaptureInfo_v3(stream):
     edgeData_out : list[:py:obj:`~.cudaGraphEdgeData`]
         Optional location to store a pointer to an array of graph edge
         data. This array parallels `dependencies_out`; the next node to be
-        added has an edge to `dependencies_out`[i] with annotation
-        `edgeData_out`[i] for each `i`. The array pointer is valid until
+        added has an edge to `dependencies_out`\[i] with annotation
+        `edgeData_out`\[i] for each `i`. The array pointer is valid until
         the next API call which operates on the stream or until the capture
         is terminated.
     numDependencies_out : int
@@ -21908,7 +21908,7 @@ def cudaStreamGetCaptureInfo_v3(stream):
 
 @cython.embedsignature(True)
 def cudaStreamUpdateCaptureDependencies(stream, dependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, unsigned int flags):
-    """ Update the set of dependencies in a capturing stream (11.3+).
+    r""" Update the set of dependencies in a capturing stream (11.3+).
 
     Modifies the dependency set of a capturing stream. The dependency set
     is the set of nodes that the next captured node in the stream will
@@ -21981,7 +21981,7 @@ def cudaStreamUpdateCaptureDependencies(stream, dependencies : Optional[tuple[cu
 
 @cython.embedsignature(True)
 def cudaStreamUpdateCaptureDependencies_v2(stream, dependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], dependencyData : Optional[tuple[cudaGraphEdgeData] | list[cudaGraphEdgeData]], size_t numDependencies, unsigned int flags):
-    """ Update the set of dependencies in a capturing stream (12.3+).
+    r""" Update the set of dependencies in a capturing stream (12.3+).
 
     Modifies the dependency set of a capturing stream. The dependency set
     is the set of nodes that the next captured node in the stream will
@@ -22065,7 +22065,7 @@ def cudaStreamUpdateCaptureDependencies_v2(stream, dependencies : Optional[tuple
 
 @cython.embedsignature(True)
 def cudaEventCreate():
-    """ Creates an event object.
+    r""" Creates an event object.
 
     Creates an event object for the current device using
     :py:obj:`~.cudaEventDefault`.
@@ -22090,7 +22090,7 @@ def cudaEventCreate():
 
 @cython.embedsignature(True)
 def cudaEventCreateWithFlags(unsigned int flags):
-    """ Creates an event object with the specified flags.
+    r""" Creates an event object with the specified flags.
 
     Creates an event object for the current device with the specified
     flags. Valid flags include:
@@ -22139,7 +22139,7 @@ def cudaEventCreateWithFlags(unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaEventRecord(event, stream):
-    """ Records an event.
+    r""" Records an event.
 
     Captures in `event` the contents of `stream` at the time of this call.
     `event` and `stream` must be on the same CUDA context. Calls such as
@@ -22195,7 +22195,7 @@ def cudaEventRecord(event, stream):
 
 @cython.embedsignature(True)
 def cudaEventRecordWithFlags(event, stream, unsigned int flags):
-    """ Records an event.
+    r""" Records an event.
 
     Captures in `event` the contents of `stream` at the time of this call.
     `event` and `stream` must be on the same CUDA context. Calls such as
@@ -22260,7 +22260,7 @@ def cudaEventRecordWithFlags(event, stream, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaEventQuery(event):
-    """ Queries an event's status.
+    r""" Queries an event's status.
 
     Queries the status of all work currently captured by `event`. See
     :py:obj:`~.cudaEventRecord()` for details on what is captured by an
@@ -22302,7 +22302,7 @@ def cudaEventQuery(event):
 
 @cython.embedsignature(True)
 def cudaEventSynchronize(event):
-    """ Waits for an event to complete.
+    r""" Waits for an event to complete.
 
     Waits until the completion of all work currently captured in `event`.
     See :py:obj:`~.cudaEventRecord()` for details on what is captured by an
@@ -22343,7 +22343,7 @@ def cudaEventSynchronize(event):
 
 @cython.embedsignature(True)
 def cudaEventDestroy(event):
-    """ Destroys an event object.
+    r""" Destroys an event object.
 
     Destroys the event specified by `event`.
 
@@ -22381,7 +22381,7 @@ def cudaEventDestroy(event):
 
 @cython.embedsignature(True)
 def cudaEventElapsedTime(start, end):
-    """ Computes the elapsed time between events.
+    r""" Computes the elapsed time between events.
 
     Computes the elapsed time between two events (in milliseconds with a
     resolution of around 0.5 microseconds).
@@ -22447,7 +22447,7 @@ def cudaEventElapsedTime(start, end):
 
 @cython.embedsignature(True)
 def cudaEventElapsedTime_v2(start, end):
-    """ Computes the elapsed time between events.
+    r""" Computes the elapsed time between events.
 
     Computes the elapsed time between two events (in milliseconds with a
     resolution of around 0.5 microseconds). Note this API is not guaranteed
@@ -22517,7 +22517,7 @@ def cudaEventElapsedTime_v2(start, end):
 
 @cython.embedsignature(True)
 def cudaImportExternalMemory(memHandleDesc : Optional[cudaExternalMemoryHandleDesc]):
-    """ Imports an external memory object.
+    r""" Imports an external memory object.
 
     Imports an externally allocated memory object and returns a handle to
     that in `extMem_out`.
@@ -22664,7 +22664,7 @@ def cudaImportExternalMemory(memHandleDesc : Optional[cudaExternalMemoryHandleDe
 
 @cython.embedsignature(True)
 def cudaExternalMemoryGetMappedBuffer(extMem, bufferDesc : Optional[cudaExternalMemoryBufferDesc]):
-    """ Maps a buffer onto an imported memory object.
+    r""" Maps a buffer onto an imported memory object.
 
     Maps a buffer onto an imported memory object and returns a device
     pointer in `devPtr`.
@@ -22729,7 +22729,7 @@ def cudaExternalMemoryGetMappedBuffer(extMem, bufferDesc : Optional[cudaExternal
 
 @cython.embedsignature(True)
 def cudaExternalMemoryGetMappedMipmappedArray(extMem, mipmapDesc : Optional[cudaExternalMemoryMipmappedArrayDesc]):
-    """ Maps a CUDA mipmapped array onto an external memory object.
+    r""" Maps a CUDA mipmapped array onto an external memory object.
 
     Maps a CUDA mipmapped array onto an external object and returns a
     handle to it in `mipmap`.
@@ -22798,7 +22798,7 @@ def cudaExternalMemoryGetMappedMipmappedArray(extMem, mipmapDesc : Optional[cuda
 
 @cython.embedsignature(True)
 def cudaDestroyExternalMemory(extMem):
-    """ Destroys an external memory object.
+    r""" Destroys an external memory object.
 
     Destroys the specified external memory object. Any existing buffers and
     CUDA mipmapped arrays mapped onto this object must no longer be used
@@ -22833,7 +22833,7 @@ def cudaDestroyExternalMemory(extMem):
 
 @cython.embedsignature(True)
 def cudaImportExternalSemaphore(semHandleDesc : Optional[cudaExternalSemaphoreHandleDesc]):
-    """ Imports an external semaphore.
+    r""" Imports an external semaphore.
 
     Imports an externally allocated synchronization object and returns a
     handle to that in `extSem_out`.
@@ -22978,7 +22978,7 @@ def cudaImportExternalSemaphore(semHandleDesc : Optional[cudaExternalSemaphoreHa
 
 @cython.embedsignature(True)
 def cudaSignalExternalSemaphoresAsync(extSemArray : Optional[tuple[cudaExternalSemaphore_t] | list[cudaExternalSemaphore_t]], paramsArray : Optional[tuple[cudaExternalSemaphoreSignalParams] | list[cudaExternalSemaphoreSignalParams]], unsigned int numExtSems, stream):
-    """ Signals a set of external semaphore objects.
+    r""" Signals a set of external semaphore objects.
 
     Enqueues a signal operation on a set of externally allocated semaphore
     object in the specified stream. The operations will be executed when
@@ -23115,7 +23115,7 @@ def cudaSignalExternalSemaphoresAsync(extSemArray : Optional[tuple[cudaExternalS
 
 @cython.embedsignature(True)
 def cudaWaitExternalSemaphoresAsync(extSemArray : Optional[tuple[cudaExternalSemaphore_t] | list[cudaExternalSemaphore_t]], paramsArray : Optional[tuple[cudaExternalSemaphoreWaitParams] | list[cudaExternalSemaphoreWaitParams]], unsigned int numExtSems, stream):
-    """ Waits on a set of external semaphore objects.
+    r""" Waits on a set of external semaphore objects.
 
     Enqueues a wait operation on a set of externally allocated semaphore
     object in the specified stream. The operations will be executed when
@@ -23240,7 +23240,7 @@ def cudaWaitExternalSemaphoresAsync(extSemArray : Optional[tuple[cudaExternalSem
 
 @cython.embedsignature(True)
 def cudaDestroyExternalSemaphore(extSem):
-    """ Destroys an external semaphore.
+    r""" Destroys an external semaphore.
 
     Destroys an external semaphore object and releases any references to
     the underlying resource. Any outstanding signals or waits must have
@@ -23274,7 +23274,7 @@ def cudaDestroyExternalSemaphore(extSem):
 
 @cython.embedsignature(True)
 def cudaFuncSetCacheConfig(func, cacheConfig not None : cudaFuncCache):
-    """ Sets the preferred cache configuration for a device function.
+    r""" Sets the preferred cache configuration for a device function.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this sets through `cacheConfig` the preferred cache
@@ -23319,7 +23319,7 @@ def cudaFuncSetCacheConfig(func, cacheConfig not None : cudaFuncCache):
     Returns
     -------
     cudaError_t
-        :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidDeviceFunction`2
+        :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidDeviceFunction`
 
     See Also
     --------
@@ -23339,7 +23339,7 @@ def cudaFuncSetCacheConfig(func, cacheConfig not None : cudaFuncCache):
 
 @cython.embedsignature(True)
 def cudaFuncGetAttributes(func):
-    """ Find out attributes for a given function.
+    r""" Find out attributes for a given function.
 
     This function obtains the attributes of a function specified via
     `func`. `func` is a device function symbol and must be declared as a
@@ -23361,7 +23361,7 @@ def cudaFuncGetAttributes(func):
     Returns
     -------
     cudaError_t
-        :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidDeviceFunction`2
+        :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidDeviceFunction`
     attr : :py:obj:`~.cudaFuncAttributes`
         Return pointer to function's attributes
 
@@ -23381,7 +23381,7 @@ def cudaFuncGetAttributes(func):
 
 @cython.embedsignature(True)
 def cudaFuncSetAttribute(func, attr not None : cudaFuncAttribute, int value):
-    """ Set attributes for a given function.
+    r""" Set attributes for a given function.
 
     This function sets the attributes of a function specified via `func`.
     The parameter `func` must be a pointer to a function that executes on
@@ -23465,7 +23465,7 @@ def cudaFuncSetAttribute(func, attr not None : cudaFuncAttribute, int value):
 
 @cython.embedsignature(True)
 def cudaLaunchHostFunc(stream, fn, userData):
-    """ Enqueues a host function call in a stream.
+    r""" Enqueues a host function call in a stream.
 
     Enqueues a host function to run in a stream. The function will be
     called after currently enqueued work and will block work added after
@@ -23550,7 +23550,7 @@ def cudaLaunchHostFunc(stream, fn, userData):
 
 @cython.embedsignature(True)
 def cudaFuncSetSharedMemConfig(func, config not None : cudaSharedMemConfig):
-    """ Sets the shared memory configuration for a device function.
+    r""" Sets the shared memory configuration for a device function.
 
     [Deprecated]
 
@@ -23600,7 +23600,7 @@ def cudaFuncSetSharedMemConfig(func, config not None : cudaSharedMemConfig):
     Returns
     -------
     cudaError_t
-        :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidDeviceFunction`, :py:obj:`~.cudaErrorInvalidValue`,2
+        :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidDeviceFunction`, :py:obj:`~.cudaErrorInvalidValue`,
 
     See Also
     --------
@@ -23616,7 +23616,7 @@ def cudaFuncSetSharedMemConfig(func, config not None : cudaSharedMemConfig):
 
 @cython.embedsignature(True)
 def cudaOccupancyMaxActiveBlocksPerMultiprocessor(func, int blockSize, size_t dynamicSMemSize):
-    """ Returns occupancy for a device function.
+    r""" Returns occupancy for a device function.
 
     Returns in `*numBlocks` the maximum number of active blocks per
     streaming multiprocessor for the device function.
@@ -23653,7 +23653,7 @@ def cudaOccupancyMaxActiveBlocksPerMultiprocessor(func, int blockSize, size_t dy
 
 @cython.embedsignature(True)
 def cudaOccupancyAvailableDynamicSMemPerBlock(func, int numBlocks, int blockSize):
-    """ Returns dynamic shared memory available per block when launching `numBlocks` blocks on SM.
+    r""" Returns dynamic shared memory available per block when launching `numBlocks` blocks on SM.
 
     Returns in `*dynamicSmemSize` the maximum size of dynamic shared memory
     to allow `numBlocks` blocks per SM.
@@ -23690,7 +23690,7 @@ def cudaOccupancyAvailableDynamicSMemPerBlock(func, int numBlocks, int blockSize
 
 @cython.embedsignature(True)
 def cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(func, int blockSize, size_t dynamicSMemSize, unsigned int flags):
-    """ Returns occupancy for a device function with the specified flags.
+    r""" Returns occupancy for a device function with the specified flags.
 
     Returns in `*numBlocks` the maximum number of active blocks per
     streaming multiprocessor for the device function.
@@ -23744,7 +23744,7 @@ def cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(func, int blockSize, 
 
 @cython.embedsignature(True)
 def cudaMallocManaged(size_t size, unsigned int flags):
-    """ Allocates memory that will be automatically managed by the Unified Memory system.
+    r""" Allocates memory that will be automatically managed by the Unified Memory system.
 
     Allocates `size` bytes of managed memory on the device and returns in
     `*devPtr` a pointer to the allocated memory. If the device doesn't
@@ -23781,8 +23781,8 @@ def cudaMallocManaged(size_t size, unsigned int flags):
     Memory allocated with :py:obj:`~.cudaMallocManaged` should be released
     with :py:obj:`~.cudaFree`.
 
-    Device memory oversubscription is possible for GPUs that have a non-
-    zero value for the device attribute
+    Device memory oversubscription is possible for GPUs that have a
+    non-zero value for the device attribute
     :py:obj:`~.cudaDevAttrConcurrentManagedAccess`. Managed memory on such
     GPUs may be evicted from device memory to host memory at any time by
     the Unified Memory driver in order to make room for other allocations.
@@ -23813,8 +23813,8 @@ def cudaMallocManaged(size_t size, unsigned int flags):
     memory is system-dependent.
 
     - On Linux, the location chosen will be device memory as long as the
-      current set of active contexts are on devices that either have peer-
-      to-peer support with each other or have a non-zero value for the
+      current set of active contexts are on devices that either have
+      peer-to-peer support with each other or have a non-zero value for the
       device attribute :py:obj:`~.cudaDevAttrConcurrentManagedAccess`. If
       there is an active context on a GPU that does not have a non-zero
       value for that device attribute and it does not have peer-to-peer
@@ -23875,7 +23875,7 @@ def cudaMallocManaged(size_t size, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaMalloc(size_t size):
-    """ Allocate memory on the device.
+    r""" Allocate memory on the device.
 
     Allocates `size` bytes of linear memory on the device and returns in
     `*devPtr` a pointer to the allocated memory. The allocated memory is
@@ -23911,12 +23911,12 @@ def cudaMalloc(size_t size):
 
 @cython.embedsignature(True)
 def cudaMallocHost(size_t size):
-    """ Allocates page-locked memory on the host.
+    r""" Allocates page-locked memory on the host.
 
     Allocates `size` bytes of host memory that is page-locked and
     accessible to the device. The driver tracks the virtual memory ranges
     allocated with this function and automatically accelerates calls to
-    functions such as :py:obj:`~.cudaMemcpy`*(). Since the memory can be
+    functions such as :py:obj:`~.cudaMemcpy`\*(). Since the memory can be
     accessed directly by the device, it can be read or written with much
     higher bandwidth than pageable memory obtained with functions such as
     :py:obj:`~.malloc()`.
@@ -23956,11 +23956,11 @@ def cudaMallocHost(size_t size):
 
 @cython.embedsignature(True)
 def cudaMallocPitch(size_t width, size_t height):
-    """ Allocates pitched memory on the device.
+    r""" Allocates pitched memory on the device.
 
-    Allocates at least `width` (in bytes) * `height` bytes of linear memory
-    on the device and returns in `*devPtr` a pointer to the allocated
-    memory. The function may pad the allocation to ensure that
+    Allocates at least `width` (in bytes) \* `height` bytes of linear
+    memory on the device and returns in `*devPtr` a pointer to the
+    allocated memory. The function may pad the allocation to ensure that
     corresponding pointers in any given row will continue to meet the
     alignment requirements for coalescing as the address is updated from
     row to row. The pitch returned in `*pitch` by
@@ -24009,7 +24009,7 @@ def cudaMallocPitch(size_t width, size_t height):
 
 @cython.embedsignature(True)
 def cudaMallocArray(desc : Optional[cudaChannelFormatDesc], size_t width, size_t height, unsigned int flags):
-    """ Allocate an array on the device.
+    r""" Allocate an array on the device.
 
     Allocates a CUDA array according to the
     :py:obj:`~.cudaChannelFormatDesc` structure `desc` and returns a handle
@@ -24083,7 +24083,7 @@ def cudaMallocArray(desc : Optional[cudaChannelFormatDesc], size_t width, size_t
 
 @cython.embedsignature(True)
 def cudaFree(devPtr):
-    """ Frees memory on the device.
+    r""" Frees memory on the device.
 
     Frees the memory space pointed to by `devPtr`, which must have been
     returned by a previous call to one of the following memory allocation
@@ -24100,7 +24100,7 @@ def cudaFree(devPtr):
     stream ordered memory allocator. For all other pointers, this API may
     perform implicit synchronization.
 
-    If :py:obj:`~.cudaFree`(`devPtr`) has already been called before, an
+    If :py:obj:`~.cudaFree`\(`devPtr`) has already been called before, an
     error is returned. If `devPtr` is 0, no operation is performed.
     :py:obj:`~.cudaFree()` returns :py:obj:`~.cudaErrorValue` in case of
     failure.
@@ -24131,7 +24131,7 @@ def cudaFree(devPtr):
 
 @cython.embedsignature(True)
 def cudaFreeHost(ptr):
-    """ Frees page-locked memory.
+    r""" Frees page-locked memory.
 
     Frees the memory space pointed to by `hostPtr`, which must have been
     returned by a previous call to :py:obj:`~.cudaMallocHost()` or
@@ -24160,7 +24160,7 @@ def cudaFreeHost(ptr):
 
 @cython.embedsignature(True)
 def cudaFreeArray(array):
-    """ Frees an array on the device.
+    r""" Frees an array on the device.
 
     Frees the CUDA array `array`, which must have been returned by a
     previous call to :py:obj:`~.cudaMallocArray()`. If `devPtr` is 0, no
@@ -24194,7 +24194,7 @@ def cudaFreeArray(array):
 
 @cython.embedsignature(True)
 def cudaFreeMipmappedArray(mipmappedArray):
-    """ Frees a mipmapped array on the device.
+    r""" Frees a mipmapped array on the device.
 
     Frees the CUDA mipmapped array `mipmappedArray`, which must have been
     returned by a previous call to :py:obj:`~.cudaMallocMipmappedArray()`.
@@ -24228,7 +24228,7 @@ def cudaFreeMipmappedArray(mipmappedArray):
 
 @cython.embedsignature(True)
 def cudaHostAlloc(size_t size, unsigned int flags):
-    """ Allocates page-locked memory on the host.
+    r""" Allocates page-locked memory on the host.
 
     Allocates `size` bytes of host memory that is page-locked and
     accessible to the device. The driver tracks the virtual memory ranges
@@ -24310,7 +24310,7 @@ def cudaHostAlloc(size_t size, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaHostRegister(ptr, size_t size, unsigned int flags):
-    """ Registers an existing host memory range for use by CUDA.
+    r""" Registers an existing host memory range for use by CUDA.
 
     Page-locks the memory range specified by `ptr` and `size` and maps it
     for the device(s) as specified by `flags`. This memory range also is
@@ -24350,8 +24350,8 @@ def cudaHostRegister(ptr, size_t size, unsigned int flags):
 
     - :py:obj:`~.cudaHostRegisterIoMemory`: The passed memory pointer is
       treated as pointing to some memory-mapped I/O space, e.g. belonging
-      to a third-party PCIe device, and it will marked as non cache-
-      coherent and contiguous.
+      to a third-party PCIe device, and it will marked as non
+      cache-coherent and contiguous.
 
     - :py:obj:`~.cudaHostRegisterReadOnly`: The passed memory pointer is
       treated as pointing to memory that is considered read-only by the
@@ -24365,8 +24365,8 @@ def cudaHostRegister(ptr, size_t size, unsigned int flags):
       this attribute set will cause :py:obj:`~.cudaHostRegister` to error
       with cudaErrorNotSupported.
 
-    All of these flags are orthogonal to one another: a developer may page-
-    lock memory that is portable or mapped with no restrictions.
+    All of these flags are orthogonal to one another: a developer may
+    page-lock memory that is portable or mapped with no restrictions.
 
     The CUDA context must have been created with the
     :py:obj:`~.cudaMapHost` flag in order for the
@@ -24425,7 +24425,7 @@ def cudaHostRegister(ptr, size_t size, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaHostUnregister(ptr):
-    """ Unregisters a memory range that was registered with cudaHostRegister.
+    r""" Unregisters a memory range that was registered with cudaHostRegister.
 
     Unmaps the memory range whose base address is specified by `ptr`, and
     makes it pageable again.
@@ -24456,7 +24456,7 @@ def cudaHostUnregister(ptr):
 
 @cython.embedsignature(True)
 def cudaHostGetDevicePointer(pHost, unsigned int flags):
-    """ Passes back device pointer of mapped host memory allocated by cudaHostAlloc or registered by cudaHostRegister.
+    r""" Passes back device pointer of mapped host memory allocated by cudaHostAlloc or registered by cudaHostRegister.
 
     Passes back the device pointer corresponding to the mapped, pinned host
     buffer allocated by :py:obj:`~.cudaHostAlloc()` or registered by
@@ -24516,7 +24516,7 @@ def cudaHostGetDevicePointer(pHost, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaHostGetFlags(pHost):
-    """ Passes back flags used to allocate pinned host memory allocated by cudaHostAlloc.
+    r""" Passes back flags used to allocate pinned host memory allocated by cudaHostAlloc.
 
     :py:obj:`~.cudaHostGetFlags()` will fail if the input pointer does not
     reside in an address range allocated by :py:obj:`~.cudaHostAlloc()`.
@@ -24549,11 +24549,11 @@ def cudaHostGetFlags(pHost):
 
 @cython.embedsignature(True)
 def cudaMalloc3D(extent not None : cudaExtent):
-    """ Allocates logical 1D, 2D, or 3D memory objects on the device.
+    r""" Allocates logical 1D, 2D, or 3D memory objects on the device.
 
-    Allocates at least `width` * `height` * `depth` bytes of linear memory
-    on the device and returns a :py:obj:`~.cudaPitchedPtr` in which `ptr`
-    is a pointer to the allocated memory. The function may pad the
+    Allocates at least `width` \* `height` \* `depth` bytes of linear
+    memory on the device and returns a :py:obj:`~.cudaPitchedPtr` in which
+    `ptr` is a pointer to the allocated memory. The function may pad the
     allocation to ensure hardware alignment requirements are met. The pitch
     returned in the `pitch` field of `pitchedDevPtr` is the width in bytes
     of the allocation.
@@ -24595,7 +24595,7 @@ def cudaMalloc3D(extent not None : cudaExtent):
 
 @cython.embedsignature(True)
 def cudaMalloc3DArray(desc : Optional[cudaChannelFormatDesc], extent not None : cudaExtent, unsigned int flags):
-    """ Allocate an array on the device.
+    r""" Allocate an array on the device.
 
     Allocates a CUDA array according to the
     :py:obj:`~.cudaChannelFormatDesc` structure `desc` and returns a handle
@@ -24623,9 +24623,9 @@ def cudaMalloc3DArray(desc : Optional[cudaChannelFormatDesc], extent not None : 
       zero and the cudaArrayLayered flag is set. Each layer is a 1D array.
       The number of layers is determined by the depth extent.
 
-    - A 2D layered CUDA array is allocated if all three extents are non-
-      zero and the cudaArrayLayered flag is set. Each layer is a 2D array.
-      The number of layers is determined by the depth extent.
+    - A 2D layered CUDA array is allocated if all three extents are
+      non-zero and the cudaArrayLayered flag is set. Each layer is a 2D
+      array. The number of layers is determined by the depth extent.
 
     - A cubemap CUDA array is allocated if all three extents are non-zero
       and the cudaArrayCubemap flag is set. Width must be equal to height,
@@ -24715,7 +24715,7 @@ def cudaMalloc3DArray(desc : Optional[cudaChannelFormatDesc], extent not None : 
 
 @cython.embedsignature(True)
 def cudaMallocMipmappedArray(desc : Optional[cudaChannelFormatDesc], extent not None : cudaExtent, unsigned int numLevels, unsigned int flags):
-    """ Allocate a mipmapped array on the device.
+    r""" Allocate a mipmapped array on the device.
 
     Allocates a CUDA mipmapped array according to the
     :py:obj:`~.cudaChannelFormatDesc` structure `desc` and returns a handle
@@ -24838,7 +24838,7 @@ def cudaMallocMipmappedArray(desc : Optional[cudaChannelFormatDesc], extent not 
 
 @cython.embedsignature(True)
 def cudaGetMipmappedArrayLevel(mipmappedArray, unsigned int level):
-    """ Gets a mipmap level of a CUDA mipmapped array.
+    r""" Gets a mipmap level of a CUDA mipmapped array.
 
     Returns in `*levelArray` a CUDA array that represents a single mipmap
     level of the CUDA mipmapped array `mipmappedArray`.
@@ -24884,7 +24884,7 @@ def cudaGetMipmappedArrayLevel(mipmappedArray, unsigned int level):
 
 @cython.embedsignature(True)
 def cudaMemcpy3D(p : Optional[cudaMemcpy3DParms]):
-    """ Copies data between 3D objects.
+    r""" Copies data between 3D objects.
 
     **View CUDA Toolkit Documentation for a C++ code example**
 
@@ -24965,7 +24965,7 @@ def cudaMemcpy3D(p : Optional[cudaMemcpy3DParms]):
 
 @cython.embedsignature(True)
 def cudaMemcpy3DPeer(p : Optional[cudaMemcpy3DPeerParms]):
-    """ Copies memory between devices.
+    r""" Copies memory between devices.
 
     Perform a 3D memory copy according to the parameters specified in `p`.
     See the definition of the :py:obj:`~.cudaMemcpy3DPeerParms` structure
@@ -24999,7 +24999,7 @@ def cudaMemcpy3DPeer(p : Optional[cudaMemcpy3DPeerParms]):
 
 @cython.embedsignature(True)
 def cudaMemcpy3DAsync(p : Optional[cudaMemcpy3DParms], stream):
-    """ Copies data between 3D objects.
+    r""" Copies data between 3D objects.
 
     **View CUDA Toolkit Documentation for a C++ code example**
 
@@ -25101,7 +25101,7 @@ def cudaMemcpy3DAsync(p : Optional[cudaMemcpy3DParms], stream):
 
 @cython.embedsignature(True)
 def cudaMemcpy3DPeerAsync(p : Optional[cudaMemcpy3DPeerParms], stream):
-    """ Copies memory between devices asynchronously.
+    r""" Copies memory between devices asynchronously.
 
     Perform a 3D memory copy according to the parameters specified in `p`.
     See the definition of the :py:obj:`~.cudaMemcpy3DPeerParms` structure
@@ -25138,17 +25138,17 @@ def cudaMemcpy3DPeerAsync(p : Optional[cudaMemcpy3DPeerParms], stream):
 
 @cython.embedsignature(True)
 def cudaMemGetInfo():
-    """ Gets free and total device memory.
+    r""" Gets free and total device memory.
 
     Returns in `*total` the total amount of memory available to the the
     current context. Returns in `*free` the amount of memory on the device
     that is free according to the OS. CUDA is not guaranteed to be able to
-    allocate all of the memory that the OS reports as free. In a multi-
-    tenet situation, free estimate returned is prone to race condition
-    where a new allocation/free done by a different process or a different
-    thread in the same process between the time when free memory was
-    estimated and reported, will result in deviation in free value reported
-    and actual free memory.
+    allocate all of the memory that the OS reports as free. In a
+    multi-tenet situation, free estimate returned is prone to race
+    condition where a new allocation/free done by a different process or a
+    different thread in the same process between the time when free memory
+    was estimated and reported, will result in deviation in free value
+    reported and actual free memory.
 
     The integrated GPU on Tegra shares memory with CPU and other component
     of the SoC. The free and total values returned by the API excludes the
@@ -25180,7 +25180,7 @@ def cudaMemGetInfo():
 
 @cython.embedsignature(True)
 def cudaArrayGetInfo(array):
-    """ Gets info about the specified cudaArray.
+    r""" Gets info about the specified cudaArray.
 
     Returns in `*desc`, `*extent` and `*flags` respectively, the type,
     shape and flags of `array`.
@@ -25226,7 +25226,7 @@ def cudaArrayGetInfo(array):
 
 @cython.embedsignature(True)
 def cudaArrayGetPlane(hArray, unsigned int planeIdx):
-    """ Gets a CUDA array plane from a CUDA array.
+    r""" Gets a CUDA array plane from a CUDA array.
 
     Returns in `pPlaneArray` a CUDA array that represents a single format
     plane of the CUDA array `hArray`.
@@ -25279,7 +25279,7 @@ def cudaArrayGetPlane(hArray, unsigned int planeIdx):
 
 @cython.embedsignature(True)
 def cudaArrayGetMemoryRequirements(array, int device):
-    """ Returns the memory requirements of a CUDA array.
+    r""" Returns the memory requirements of a CUDA array.
 
     Returns the memory requirements of a CUDA array in `memoryRequirements`
     If the CUDA array is not allocated with flag
@@ -25326,7 +25326,7 @@ def cudaArrayGetMemoryRequirements(array, int device):
 
 @cython.embedsignature(True)
 def cudaMipmappedArrayGetMemoryRequirements(mipmap, int device):
-    """ Returns the memory requirements of a CUDA mipmapped array.
+    r""" Returns the memory requirements of a CUDA mipmapped array.
 
     Returns the memory requirements of a CUDA mipmapped array in
     `memoryRequirements` If the CUDA mipmapped array is not allocated with
@@ -25373,7 +25373,7 @@ def cudaMipmappedArrayGetMemoryRequirements(mipmap, int device):
 
 @cython.embedsignature(True)
 def cudaArrayGetSparseProperties(array):
-    """ Returns the layout properties of a sparse CUDA array.
+    r""" Returns the layout properties of a sparse CUDA array.
 
     Returns the layout properties of a sparse CUDA array in
     `sparseProperties`. If the CUDA array is not allocated with flag
@@ -25426,7 +25426,7 @@ def cudaArrayGetSparseProperties(array):
 
 @cython.embedsignature(True)
 def cudaMipmappedArrayGetSparseProperties(mipmap):
-    """ Returns the layout properties of a sparse CUDA mipmapped array.
+    r""" Returns the layout properties of a sparse CUDA mipmapped array.
 
     Returns the sparse array layout properties in `sparseProperties`. If
     the CUDA mipmapped array is not allocated with flag
@@ -25479,7 +25479,7 @@ def cudaMipmappedArrayGetSparseProperties(mipmap):
 
 @cython.embedsignature(True)
 def cudaMemcpy(dst, src, size_t count, kind not None : cudaMemcpyKind):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies `count` bytes from the memory area pointed to by `src` to the
     memory area pointed to by `dst`, where `kind` specifies the direction
@@ -25528,7 +25528,7 @@ def cudaMemcpy(dst, src, size_t count, kind not None : cudaMemcpyKind):
 
 @cython.embedsignature(True)
 def cudaMemcpyPeer(dst, int dstDevice, src, int srcDevice, size_t count):
-    """ Copies memory between two devices.
+    r""" Copies memory between two devices.
 
     Copies memory from one device to memory on another device. `dst` is the
     base device pointer of the destination memory and `dstDevice` is the
@@ -25575,7 +25575,7 @@ def cudaMemcpyPeer(dst, int dstDevice, src, int srcDevice, size_t count):
 
 @cython.embedsignature(True)
 def cudaMemcpy2D(dst, size_t dpitch, src, size_t spitch, size_t width, size_t height, kind not None : cudaMemcpyKind):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies a matrix (`height` rows of `width` bytes each) from the memory
     area pointed to by `src` to the memory area pointed to by `dst`, where
@@ -25634,7 +25634,7 @@ def cudaMemcpy2D(dst, size_t dpitch, src, size_t spitch, size_t width, size_t he
 
 @cython.embedsignature(True)
 def cudaMemcpy2DToArray(dst, size_t wOffset, size_t hOffset, src, size_t spitch, size_t width, size_t height, kind not None : cudaMemcpyKind):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies a matrix (`height` rows of `width` bytes each) from the memory
     area pointed to by `src` to the CUDA array `dst` starting at `hOffset`
@@ -25699,7 +25699,7 @@ def cudaMemcpy2DToArray(dst, size_t wOffset, size_t hOffset, src, size_t spitch,
 
 @cython.embedsignature(True)
 def cudaMemcpy2DFromArray(dst, size_t dpitch, src, size_t wOffset, size_t hOffset, size_t width, size_t height, kind not None : cudaMemcpyKind):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies a matrix (`height` rows of `width` bytes each) from the CUDA
     array `src` starting at `hOffset` rows and `wOffset` bytes from the
@@ -25764,7 +25764,7 @@ def cudaMemcpy2DFromArray(dst, size_t dpitch, src, size_t wOffset, size_t hOffse
 
 @cython.embedsignature(True)
 def cudaMemcpy2DArrayToArray(dst, size_t wOffsetDst, size_t hOffsetDst, src, size_t wOffsetSrc, size_t hOffsetSrc, size_t width, size_t height, kind not None : cudaMemcpyKind):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies a matrix (`height` rows of `width` bytes each) from the CUDA
     array `src` starting at `hOffsetSrc` rows and `wOffsetSrc` bytes from
@@ -25834,7 +25834,7 @@ def cudaMemcpy2DArrayToArray(dst, size_t wOffsetDst, size_t hOffsetDst, src, siz
 
 @cython.embedsignature(True)
 def cudaMemcpyAsync(dst, src, size_t count, kind not None : cudaMemcpyKind, stream):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies `count` bytes from the memory area pointed to by `src` to the
     memory area pointed to by `dst`, where `kind` specifies the direction
@@ -25903,7 +25903,7 @@ def cudaMemcpyAsync(dst, src, size_t count, kind not None : cudaMemcpyKind, stre
 
 @cython.embedsignature(True)
 def cudaMemcpyPeerAsync(dst, int dstDevice, src, int srcDevice, size_t count, stream):
-    """ Copies memory between two devices asynchronously.
+    r""" Copies memory between two devices asynchronously.
 
     Copies memory from one device to memory on another device. `dst` is the
     base device pointer of the destination memory and `dstDevice` is the
@@ -25958,7 +25958,7 @@ def cudaMemcpyPeerAsync(dst, int dstDevice, src, int srcDevice, size_t count, st
 
 @cython.embedsignature(True)
 def cudaMemcpyBatchAsync(dsts : Optional[tuple[Any] | list[Any]], srcs : Optional[tuple[Any] | list[Any]], sizes : tuple[int] | list[int], size_t count, attrs : Optional[tuple[cudaMemcpyAttributes] | list[cudaMemcpyAttributes]], attrsIdxs : tuple[int] | list[int], size_t numAttrs, stream):
-    """ Performs a batch of memory copies asynchronously.
+    r""" Performs a batch of memory copies asynchronously.
 
     Performs a batch of memory copies. The batch as a whole executes in
     stream order but copies within a batch are not guaranteed to execute in
@@ -26017,8 +26017,8 @@ def cudaMemcpyBatchAsync(dsts : Optional[tuple[Any] | list[Any]], srcs : Optiona
     specify hint locations for operands of a copy when the operand doesn't
     have a fixed location. That is, these hints are only applicable for
     managed memory pointers on devices where
-    :py:obj:`~.cudaDevAttrConcurrentManagedAccess` is true or system-
-    allocated pageable memory on devices where
+    :py:obj:`~.cudaDevAttrConcurrentManagedAccess` is true or
+    system-allocated pageable memory on devices where
     :py:obj:`~.cudaDevAttrPageableMemoryAccess` is true. For other cases,
     these hints are ignored.
 
@@ -26116,7 +26116,7 @@ def cudaMemcpyBatchAsync(dsts : Optional[tuple[Any] | list[Any]], srcs : Optiona
 
 @cython.embedsignature(True)
 def cudaMemcpy3DBatchAsync(size_t numOps, opList : Optional[tuple[cudaMemcpy3DBatchOp] | list[cudaMemcpy3DBatchOp]], unsigned long long flags, stream):
-    """ Performs a batch of 3D memory copies asynchronously.
+    r""" Performs a batch of 3D memory copies asynchronously.
 
     Performs a batch of memory copies. The batch as a whole executes in
     stream order but copies within a batch are not guaranteed to execute in
@@ -26132,11 +26132,11 @@ def cudaMemcpy3DBatchAsync(size_t numOps, opList : Optional[tuple[cudaMemcpy3DBa
     destination operands of a copy can either be a pointer or a CUDA array.
     The width, height and depth of a copy is specified in
     :py:obj:`~.cudaMemcpy3DBatchOp.extent`. The width, height and depth of
-    a copy are specified in elements and must not be zero. For pointer-to-
-    pointer copies, the element size is considered to be 1. For pointer to
-    CUDA array or vice versa copies, the element size is determined by the
-    CUDA array. For CUDA array to CUDA array copies, the element size of
-    the two CUDA arrays must match.
+    a copy are specified in elements and must not be zero. For
+    pointer-to-pointer copies, the element size is considered to be 1. For
+    pointer to CUDA array or vice versa copies, the element size is
+    determined by the CUDA array. For CUDA array to CUDA array copies, the
+    element size of the two CUDA arrays must match.
 
     For a given operand, if :py:obj:`~.cudaMemcpy3DOperand.type` is
     specified as :py:obj:`~.cudaMemcpyOperandTypePointer`, then
@@ -26254,7 +26254,7 @@ def cudaMemcpy3DBatchAsync(size_t numOps, opList : Optional[tuple[cudaMemcpy3DBa
 
 @cython.embedsignature(True)
 def cudaMemcpy2DAsync(dst, size_t dpitch, src, size_t spitch, size_t width, size_t height, kind not None : cudaMemcpyKind, stream):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies a matrix (`height` rows of `width` bytes each) from the memory
     area pointed to by `src` to the memory area pointed to by `dst`, where
@@ -26334,7 +26334,7 @@ def cudaMemcpy2DAsync(dst, size_t dpitch, src, size_t spitch, size_t width, size
 
 @cython.embedsignature(True)
 def cudaMemcpy2DToArrayAsync(dst, size_t wOffset, size_t hOffset, src, size_t spitch, size_t width, size_t height, kind not None : cudaMemcpyKind, stream):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies a matrix (`height` rows of `width` bytes each) from the memory
     area pointed to by `src` to the CUDA array `dst` starting at `hOffset`
@@ -26420,7 +26420,7 @@ def cudaMemcpy2DToArrayAsync(dst, size_t wOffset, size_t hOffset, src, size_t sp
 
 @cython.embedsignature(True)
 def cudaMemcpy2DFromArrayAsync(dst, size_t dpitch, src, size_t wOffset, size_t hOffset, size_t width, size_t height, kind not None : cudaMemcpyKind, stream):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     Copies a matrix (`height` rows of `width` bytes each) from the CUDA
     array `src` starting at `hOffset` rows and `wOffset` bytes from the
@@ -26505,7 +26505,7 @@ def cudaMemcpy2DFromArrayAsync(dst, size_t dpitch, src, size_t wOffset, size_t h
 
 @cython.embedsignature(True)
 def cudaMemset(devPtr, int value, size_t count):
-    """ Initializes or sets device memory to a value.
+    r""" Initializes or sets device memory to a value.
 
     Fills the first `count` bytes of the memory area pointed to by `devPtr`
     with the constant byte value `value`.
@@ -26540,7 +26540,7 @@ def cudaMemset(devPtr, int value, size_t count):
 
 @cython.embedsignature(True)
 def cudaMemset2D(devPtr, size_t pitch, int value, size_t width, size_t height):
-    """ Initializes or sets device memory to a value.
+    r""" Initializes or sets device memory to a value.
 
     Sets to the specified value `value` a matrix (`height` rows of `width`
     bytes each) pointed to by `dstPtr`. `pitch` is the width in bytes of
@@ -26582,7 +26582,7 @@ def cudaMemset2D(devPtr, size_t pitch, int value, size_t width, size_t height):
 
 @cython.embedsignature(True)
 def cudaMemset3D(pitchedDevPtr not None : cudaPitchedPtr, int value, extent not None : cudaExtent):
-    """ Initializes or sets device memory to a value.
+    r""" Initializes or sets device memory to a value.
 
     Initializes each element of a 3D array to the specified value `value`.
     The object to initialize is defined by `pitchedDevPtr`. The `pitch`
@@ -26633,7 +26633,7 @@ def cudaMemset3D(pitchedDevPtr not None : cudaPitchedPtr, int value, extent not 
 
 @cython.embedsignature(True)
 def cudaMemsetAsync(devPtr, int value, size_t count, stream):
-    """ Initializes or sets device memory to a value.
+    r""" Initializes or sets device memory to a value.
 
     Fills the first `count` bytes of the memory area pointed to by `devPtr`
     with the constant byte value `value`.
@@ -26684,7 +26684,7 @@ def cudaMemsetAsync(devPtr, int value, size_t count, stream):
 
 @cython.embedsignature(True)
 def cudaMemset2DAsync(devPtr, size_t pitch, int value, size_t width, size_t height, stream):
-    """ Initializes or sets device memory to a value.
+    r""" Initializes or sets device memory to a value.
 
     Sets to the specified value `value` a matrix (`height` rows of `width`
     bytes each) pointed to by `dstPtr`. `pitch` is the width in bytes of
@@ -26694,8 +26694,8 @@ def cudaMemset2DAsync(devPtr, size_t pitch, int value, size_t width, size_t heig
 
     :py:obj:`~.cudaMemset2DAsync()` is asynchronous with respect to the
     host, so the call may return before the memset is complete. The
-    operation can optionally be associated to a stream by passing a non-
-    zero `stream` argument. If `stream` is non-zero, the operation may
+    operation can optionally be associated to a stream by passing a
+    non-zero `stream` argument. If `stream` is non-zero, the operation may
     overlap with operations in other streams.
 
     The device version of this function only handles device to device
@@ -26742,7 +26742,7 @@ def cudaMemset2DAsync(devPtr, size_t pitch, int value, size_t width, size_t heig
 
 @cython.embedsignature(True)
 def cudaMemset3DAsync(pitchedDevPtr not None : cudaPitchedPtr, int value, extent not None : cudaExtent, stream):
-    """ Initializes or sets device memory to a value.
+    r""" Initializes or sets device memory to a value.
 
     Initializes each element of a 3D array to the specified value `value`.
     The object to initialize is defined by `pitchedDevPtr`. The `pitch`
@@ -26767,8 +26767,8 @@ def cudaMemset3DAsync(pitchedDevPtr not None : cudaPitchedPtr, int value, extent
 
     :py:obj:`~.cudaMemset3DAsync()` is asynchronous with respect to the
     host, so the call may return before the memset is complete. The
-    operation can optionally be associated to a stream by passing a non-
-    zero `stream` argument. If `stream` is non-zero, the operation may
+    operation can optionally be associated to a stream by passing a
+    non-zero `stream` argument. If `stream` is non-zero, the operation may
     overlap with operations in other streams.
 
     The device version of this function only handles device to device
@@ -26809,7 +26809,7 @@ def cudaMemset3DAsync(pitchedDevPtr not None : cudaPitchedPtr, int value, extent
 
 @cython.embedsignature(True)
 def cudaMemPrefetchAsync(devPtr, size_t count, int dstDevice, stream):
-    """ Prefetches memory to the specified destination device.
+    r""" Prefetches memory to the specified destination device.
 
     Prefetches memory to the specified destination device. `devPtr` is the
     base device pointer of the memory to be prefetched and `dstDevice` is
@@ -26823,8 +26823,8 @@ def cudaMemPrefetchAsync(devPtr, size_t count, int dstDevice, stream):
     Passing in cudaCpuDeviceId for `dstDevice` will prefetch the data to
     host memory. If `dstDevice` is a GPU, then the device attribute
     :py:obj:`~.cudaDevAttrConcurrentManagedAccess` must be non-zero.
-    Additionally, `stream` must be associated with a device that has a non-
-    zero value for the device attribute
+    Additionally, `stream` must be associated with a device that has a
+    non-zero value for the device attribute
     :py:obj:`~.cudaDevAttrConcurrentManagedAccess`.
 
     The start address and end address of the memory range will be rounded
@@ -26906,7 +26906,7 @@ def cudaMemPrefetchAsync(devPtr, size_t count, int dstDevice, stream):
 
 @cython.embedsignature(True)
 def cudaMemPrefetchAsync_v2(devPtr, size_t count, location not None : cudaMemLocation, unsigned int flags, stream):
-    """ Prefetches memory to the specified destination location.
+    r""" Prefetches memory to the specified destination location.
 
     Prefetches memory to the specified destination location. `devPtr` is
     the base device pointer of the memory to be prefetched and `location`
@@ -26919,8 +26919,8 @@ def cudaMemPrefetchAsync_v2(devPtr, size_t count, location not None : cudaMemLoc
 
     Specifying :py:obj:`~.cudaMemLocationTypeDevice` for
     :py:obj:`~.cudaMemLocation.type` will prefetch memory to GPU specified
-    by device ordinal :py:obj:`~.cudaMemLocation.id` which must have non-
-    zero value for the device attribute
+    by device ordinal :py:obj:`~.cudaMemLocation.id` which must have
+    non-zero value for the device attribute
     :py:obj:`~.concurrentManagedAccess`. Additionally, `stream` must be
     associated with a device that has a non-zero value for the device
     attribute :py:obj:`~.concurrentManagedAccess`. Specifying
@@ -27021,7 +27021,7 @@ def cudaMemPrefetchAsync_v2(devPtr, size_t count, location not None : cudaMemLoc
 
 @cython.embedsignature(True)
 def cudaMemAdvise(devPtr, size_t count, advice not None : cudaMemoryAdvise, int device):
-    """ Advise about the usage of a given memory range.
+    r""" Advise about the usage of a given memory range.
 
     Advise the Unified Memory subsystem about the usage pattern for the
     memory range starting at `devPtr` with a size of `count` bytes. The
@@ -27032,32 +27032,34 @@ def cudaMemAdvise(devPtr, size_t count, advice not None : cudaMemoryAdvise, int 
     variables. The memory range could also refer to system-allocated
     pageable memory provided it represents a valid, host-accessible region
     of memory and all additional constraints imposed by `advice` as
-    outlined below are also satisfied. Specifying an invalid system-
-    allocated pageable memory range results in an error being returned.
+    outlined below are also satisfied. Specifying an invalid
+    system-allocated pageable memory range results in an error being
+    returned.
 
     The `advice` parameter can take the following values:
 
     - :py:obj:`~.cudaMemAdviseSetReadMostly`: This implies that the data is
       mostly going to be read from and only occasionally written to. Any
-      read accesses from any processor to this region will create a read-
-      only copy of at least the accessed pages in that processor's memory.
-      Additionally, if :py:obj:`~.cudaMemPrefetchAsync` is called on this
-      region, it will create a read-only copy of the data on the
+      read accesses from any processor to this region will create a
+      read-only copy of at least the accessed pages in that processor's
+      memory. Additionally, if :py:obj:`~.cudaMemPrefetchAsync` is called
+      on this region, it will create a read-only copy of the data on the
       destination processor. If any processor writes to this region, all
       copies of the corresponding page will be invalidated except for the
       one where the write occurred. The `device` argument is ignored for
       this advice. Note that for a page to be read-duplicated, the
-      accessing processor must either be the CPU or a GPU that has a non-
-      zero value for the device attribute
+      accessing processor must either be the CPU or a GPU that has a
+      non-zero value for the device attribute
       :py:obj:`~.cudaDevAttrConcurrentManagedAccess`. Also, if a context is
       created on a device that does not have the device attribute
-      :py:obj:`~.cudaDevAttrConcurrentManagedAccess` set, then read-
-      duplication will not occur until all such contexts are destroyed. If
-      the memory region refers to valid system-allocated pageable memory,
-      then the accessing device must have a non-zero value for the device
-      attribute :py:obj:`~.cudaDevAttrPageableMemoryAccess` for a read-only
-      copy to be created on that device. Note however that if the accessing
-      device also has a non-zero value for the device attribute
+      :py:obj:`~.cudaDevAttrConcurrentManagedAccess` set, then
+      read-duplication will not occur until all such contexts are
+      destroyed. If the memory region refers to valid system-allocated
+      pageable memory, then the accessing device must have a non-zero value
+      for the device attribute :py:obj:`~.cudaDevAttrPageableMemoryAccess`
+      for a read-only copy to be created on that device. Note however that
+      if the accessing device also has a non-zero value for the device
+      attribute
       :py:obj:`~.cudaDevAttrPageableMemoryAccessUsesHostPageTables`, then
       setting this advice will not create a read-only copy when that device
       accesses this memory region.
@@ -27136,22 +27138,22 @@ def cudaMemAdvise(devPtr, size_t count, advice not None : cudaMemoryAdvise, int 
       the preferred location of this memory region or any subset of it is
       also `device`, then the policies associated with
       :py:obj:`~.cudaMemAdviseSetPreferredLocation` will override the
-      policies of this advice. If the memory region refers to valid system-
-      allocated pageable memory, then `device` must have a non-zero value
-      for the device attribute :py:obj:`~.cudaDevAttrPageableMemoryAccess`.
-      Additionally, if `device` has a non-zero value for the device
-      attribute
+      policies of this advice. If the memory region refers to valid
+      system-allocated pageable memory, then `device` must have a non-zero
+      value for the device attribute
+      :py:obj:`~.cudaDevAttrPageableMemoryAccess`. Additionally, if
+      `device` has a non-zero value for the device attribute
       :py:obj:`~.cudaDevAttrPageableMemoryAccessUsesHostPageTables`, then
       this call has no effect.
 
     - :py:obj:`~.cudaMemAdviseUnsetAccessedBy`: Undoes the effect of
       :py:obj:`~.cudaMemAdviseSetAccessedBy`. Any mappings to the data from
       `device` may be removed at any time causing accesses to result in
-      non-fatal page faults. If the memory region refers to valid system-
-      allocated pageable memory, then `device` must have a non-zero value
-      for the device attribute :py:obj:`~.cudaDevAttrPageableMemoryAccess`.
-      Additionally, if `device` has a non-zero value for the device
-      attribute
+      non-fatal page faults. If the memory region refers to valid
+      system-allocated pageable memory, then `device` must have a non-zero
+      value for the device attribute
+      :py:obj:`~.cudaDevAttrPageableMemoryAccess`. Additionally, if
+      `device` has a non-zero value for the device attribute
       :py:obj:`~.cudaDevAttrPageableMemoryAccessUsesHostPageTables`, then
       this call has no effect.
 
@@ -27185,7 +27187,7 @@ def cudaMemAdvise(devPtr, size_t count, advice not None : cudaMemoryAdvise, int 
 
 @cython.embedsignature(True)
 def cudaMemAdvise_v2(devPtr, size_t count, advice not None : cudaMemoryAdvise, location not None : cudaMemLocation):
-    """ Advise about the usage of a given memory range.
+    r""" Advise about the usage of a given memory range.
 
     Advise the Unified Memory subsystem about the usage pattern for the
     memory range starting at `devPtr` with a size of `count` bytes. The
@@ -27196,16 +27198,17 @@ def cudaMemAdvise_v2(devPtr, size_t count, advice not None : cudaMemoryAdvise, l
     variables. The memory range could also refer to system-allocated
     pageable memory provided it represents a valid, host-accessible region
     of memory and all additional constraints imposed by `advice` as
-    outlined below are also satisfied. Specifying an invalid system-
-    allocated pageable memory range results in an error being returned.
+    outlined below are also satisfied. Specifying an invalid
+    system-allocated pageable memory range results in an error being
+    returned.
 
     The `advice` parameter can take the following values:
 
     - :py:obj:`~.cudaMemAdviseSetReadMostly`: This implies that the data is
       mostly going to be read from and only occasionally written to. Any
-      read accesses from any processor to this region will create a read-
-      only copy of at least the accessed pages in that processor's memory.
-      Additionally, if :py:obj:`~.cudaMemPrefetchAsync` or
+      read accesses from any processor to this region will create a
+      read-only copy of at least the accessed pages in that processor's
+      memory. Additionally, if :py:obj:`~.cudaMemPrefetchAsync` or
       :py:obj:`~.cudaMemPrefetchAsync_v2` is called on this region, it will
       create a read-only copy of the data on the destination processor. If
       the target location for :py:obj:`~.cudaMemPrefetchAsync_v2` is a host
@@ -27285,8 +27288,8 @@ def cudaMemAdvise_v2(devPtr, size_t count, advice not None : cudaMemoryAdvise, l
       to valid system-allocated pageable memory, and
       :py:obj:`~.cudaMemLocation.type` is
       :py:obj:`~.cudaMemLocationTypeDevice` then
-      :py:obj:`~.cudaMemLocation.id` must be a valid device that has a non-
-      zero alue for the device attribute
+      :py:obj:`~.cudaMemLocation.id` must be a valid device that has a
+      non-zero alue for the device attribute
       :py:obj:`~.cudaDevAttrPageableMemoryAccess`.
 
     - :py:obj:`~.cudaMemAdviseUnsetPreferredLocation`: Undoes the effect of
@@ -27327,8 +27330,9 @@ def cudaMemAdvise_v2(devPtr, size_t count, advice not None : cudaMemoryAdvise, l
       the preferred location of this memory region or any subset of it is
       also `location`, then the policies associated with
       :py:obj:`~.CU_MEM_ADVISE_SET_PREFERRED_LOCATION` will override the
-      policies of this advice. If the memory region refers to valid system-
-      allocated pageable memory, and :py:obj:`~.cudaMemLocation.type` is
+      policies of this advice. If the memory region refers to valid
+      system-allocated pageable memory, and
+      :py:obj:`~.cudaMemLocation.type` is
       :py:obj:`~.cudaMemLocationTypeDevice` then device in
       :py:obj:`~.cudaMemLocation.id` must have a non-zero value for the
       device attribute :py:obj:`~.cudaDevAttrPageableMemoryAccess`.
@@ -27340,8 +27344,9 @@ def cudaMemAdvise_v2(devPtr, size_t count, advice not None : cudaMemoryAdvise, l
     - :py:obj:`~.CU_MEM_ADVISE_UNSET_ACCESSED_BY`: Undoes the effect of
       :py:obj:`~.cudaMemAdviseSetAccessedBy`. Any mappings to the data from
       `location` may be removed at any time causing accesses to result in
-      non-fatal page faults. If the memory region refers to valid system-
-      allocated pageable memory, and :py:obj:`~.cudaMemLocation.type` is
+      non-fatal page faults. If the memory region refers to valid
+      system-allocated pageable memory, and
+      :py:obj:`~.cudaMemLocation.type` is
       :py:obj:`~.cudaMemLocationTypeDevice` then device in
       :py:obj:`~.cudaMemLocation.id` must have a non-zero value for the
       device attribute :py:obj:`~.cudaDevAttrPageableMemoryAccess`.
@@ -27380,7 +27385,7 @@ def cudaMemAdvise_v2(devPtr, size_t count, advice not None : cudaMemoryAdvise, l
 
 @cython.embedsignature(True)
 def cudaMemRangeGetAttribute(size_t dataSize, attribute not None : cudaMemRangeAttribute, devPtr, size_t count):
-    """ Query an attribute of a given memory range.
+    r""" Query an attribute of a given memory range.
 
     Query an attribute about the memory range starting at `devPtr` with a
     size of `count` bytes. The memory range must refer to managed memory
@@ -27528,7 +27533,7 @@ def cudaMemRangeGetAttribute(size_t dataSize, attribute not None : cudaMemRangeA
 
 @cython.embedsignature(True)
 def cudaMemRangeGetAttributes(dataSizes : tuple[int] | list[int], attributes : Optional[tuple[cudaMemRangeAttribute] | list[cudaMemRangeAttribute]], size_t numAttributes, devPtr, size_t count):
-    """ Query attributes of a given memory range.
+    r""" Query attributes of a given memory range.
 
     Query attributes of the memory range starting at `devPtr` with a size
     of `count` bytes. The memory range must refer to managed memory
@@ -27607,7 +27612,7 @@ def cudaMemRangeGetAttributes(dataSizes : tuple[int] | list[int], attributes : O
 
 @cython.embedsignature(True)
 def cudaMemcpyToArray(dst, size_t wOffset, size_t hOffset, src, size_t count, kind not None : cudaMemcpyKind):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     [Deprecated]
 
@@ -27664,7 +27669,7 @@ def cudaMemcpyToArray(dst, size_t wOffset, size_t hOffset, src, size_t count, ki
 
 @cython.embedsignature(True)
 def cudaMemcpyFromArray(dst, src, size_t wOffset, size_t hOffset, size_t count, kind not None : cudaMemcpyKind):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     [Deprecated]
 
@@ -27721,7 +27726,7 @@ def cudaMemcpyFromArray(dst, src, size_t wOffset, size_t hOffset, size_t count, 
 
 @cython.embedsignature(True)
 def cudaMemcpyArrayToArray(dst, size_t wOffsetDst, size_t hOffsetDst, src, size_t wOffsetSrc, size_t hOffsetSrc, size_t count, kind not None : cudaMemcpyKind):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     [Deprecated]
 
@@ -27788,7 +27793,7 @@ def cudaMemcpyArrayToArray(dst, size_t wOffsetDst, size_t hOffsetDst, src, size_
 
 @cython.embedsignature(True)
 def cudaMemcpyToArrayAsync(dst, size_t wOffset, size_t hOffset, src, size_t count, kind not None : cudaMemcpyKind, stream):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     [Deprecated]
 
@@ -27862,7 +27867,7 @@ def cudaMemcpyToArrayAsync(dst, size_t wOffset, size_t hOffset, src, size_t coun
 
 @cython.embedsignature(True)
 def cudaMemcpyFromArrayAsync(dst, src, size_t wOffset, size_t hOffset, size_t count, kind not None : cudaMemcpyKind, stream):
-    """ Copies data between host and device.
+    r""" Copies data between host and device.
 
     [Deprecated]
 
@@ -27936,10 +27941,10 @@ def cudaMemcpyFromArrayAsync(dst, src, size_t wOffset, size_t hOffset, size_t co
 
 @cython.embedsignature(True)
 def cudaMallocAsync(size_t size, hStream):
-    """ Allocates memory with stream ordered semantics.
+    r""" Allocates memory with stream ordered semantics.
 
     Inserts an allocation operation into `hStream`. A pointer to the
-    allocated memory is returned immediately in *dptr. The allocation must
+    allocated memory is returned immediately in \*dptr. The allocation must
     not be accessed until the the allocation operation completes. The
     allocation comes from the memory pool associated with the stream's
     device.
@@ -27988,7 +27993,7 @@ def cudaMallocAsync(size_t size, hStream):
 
 @cython.embedsignature(True)
 def cudaFreeAsync(devPtr, hStream):
-    """ Frees memory with stream ordered semantics.
+    r""" Frees memory with stream ordered semantics.
 
     Inserts a free operation into `hStream`. The allocation must not be
     accessed after stream execution reaches the free. After this API
@@ -28032,7 +28037,7 @@ def cudaFreeAsync(devPtr, hStream):
 
 @cython.embedsignature(True)
 def cudaMemPoolTrimTo(memPool, size_t minBytesToKeep):
-    """ Tries to release memory back to the OS.
+    r""" Tries to release memory back to the OS.
 
     Releases memory back to the OS until the pool contains fewer than
     minBytesToKeep reserved bytes, or there is no more memory that the
@@ -28079,7 +28084,7 @@ def cudaMemPoolTrimTo(memPool, size_t minBytesToKeep):
 
 @cython.embedsignature(True)
 def cudaMemPoolSetAttribute(memPool, attr not None : cudaMemPoolAttr, value):
-    """ Sets attributes of a memory pool.
+    r""" Sets attributes of a memory pool.
 
     Supported attributes are:
 
@@ -28152,7 +28157,7 @@ def cudaMemPoolSetAttribute(memPool, attr not None : cudaMemPoolAttr, value):
 
 @cython.embedsignature(True)
 def cudaMemPoolGetAttribute(memPool, attr not None : cudaMemPoolAttr):
-    """ Gets attributes of a memory pool.
+    r""" Gets attributes of a memory pool.
 
     Supported attributes are:
 
@@ -28233,7 +28238,7 @@ def cudaMemPoolGetAttribute(memPool, attr not None : cudaMemPoolAttr):
 
 @cython.embedsignature(True)
 def cudaMemPoolSetAccess(memPool, descList : Optional[tuple[cudaMemAccessDesc] | list[cudaMemAccessDesc]], size_t count):
-    """ Controls visibility of pools between devices.
+    r""" Controls visibility of pools between devices.
 
     Parameters
     ----------
@@ -28283,7 +28288,7 @@ def cudaMemPoolSetAccess(memPool, descList : Optional[tuple[cudaMemAccessDesc] |
 
 @cython.embedsignature(True)
 def cudaMemPoolGetAccess(memPool, location : Optional[cudaMemLocation]):
-    """ Returns the accessibility of a pool from a device.
+    r""" Returns the accessibility of a pool from a device.
 
     Returns the accessibility of the pool's memory from the specified
     location.
@@ -28324,7 +28329,7 @@ def cudaMemPoolGetAccess(memPool, location : Optional[cudaMemLocation]):
 
 @cython.embedsignature(True)
 def cudaMemPoolCreate(poolProps : Optional[cudaMemPoolProps]):
-    """ Creates a memory pool.
+    r""" Creates a memory pool.
 
     Creates a CUDA memory pool and returns the handle in `pool`. The
     `poolProps` determines the properties of the pool such as the backing
@@ -28396,7 +28401,7 @@ def cudaMemPoolCreate(poolProps : Optional[cudaMemPoolProps]):
 
 @cython.embedsignature(True)
 def cudaMemPoolDestroy(memPool):
-    """ Destroys the specified memory pool.
+    r""" Destroys the specified memory pool.
 
     If any pointers obtained from this pool haven't been freed or the pool
     has free operations that haven't completed when
@@ -28439,10 +28444,10 @@ def cudaMemPoolDestroy(memPool):
 
 @cython.embedsignature(True)
 def cudaMallocFromPoolAsync(size_t size, memPool, stream):
-    """ Allocates memory from a specified pool with stream ordered semantics.
+    r""" Allocates memory from a specified pool with stream ordered semantics.
 
     Inserts an allocation operation into `hStream`. A pointer to the
-    allocated memory is returned immediately in *dptr. The allocation must
+    allocated memory is returned immediately in \*dptr. The allocation must
     not be accessed until the the allocation operation completes. The
     allocation comes from the specified memory pool.
 
@@ -28495,7 +28500,7 @@ def cudaMallocFromPoolAsync(size_t size, memPool, stream):
 
 @cython.embedsignature(True)
 def cudaMemPoolExportToShareableHandle(memPool, handleType not None : cudaMemAllocationHandleType, unsigned int flags):
-    """ Exports a memory pool to the requested handle type.
+    r""" Exports a memory pool to the requested handle type.
 
     Given an IPC capable mempool, create an OS handle to share the pool
     with another process. A recipient process can convert the shareable
@@ -28549,7 +28554,7 @@ def cudaMemPoolExportToShareableHandle(memPool, handleType not None : cudaMemAll
 
 @cython.embedsignature(True)
 def cudaMemPoolImportFromShareableHandle(shareableHandle, handleType not None : cudaMemAllocationHandleType, unsigned int flags):
-    """ imports a memory pool from a shared handle.
+    r""" imports a memory pool from a shared handle.
 
     Specific allocations can be imported from the imported pool with
     :py:obj:`~.cudaMemPoolImportPointer`.
@@ -28591,7 +28596,7 @@ def cudaMemPoolImportFromShareableHandle(shareableHandle, handleType not None : 
 
 @cython.embedsignature(True)
 def cudaMemPoolExportPointer(ptr):
-    """ Export data to share a memory pool allocation between processes.
+    r""" Export data to share a memory pool allocation between processes.
 
     Constructs `shareData_out` for sharing a specific allocation from an
     already shared memory pool. The recipient process can import the
@@ -28626,7 +28631,7 @@ def cudaMemPoolExportPointer(ptr):
 
 @cython.embedsignature(True)
 def cudaMemPoolImportPointer(memPool, exportData : Optional[cudaMemPoolPtrExportData]):
-    """ Import a memory pool allocation from another process.
+    r""" Import a memory pool allocation from another process.
 
     Returns in `ptr_out` a pointer to the imported memory. The imported
     memory must not be accessed before the allocation operation completes
@@ -28676,7 +28681,7 @@ def cudaMemPoolImportPointer(memPool, exportData : Optional[cudaMemPoolPtrExport
 
 @cython.embedsignature(True)
 def cudaPointerGetAttributes(ptr):
-    """ Returns attributes about a specified pointer.
+    r""" Returns attributes about a specified pointer.
 
     Returns in `*attributes` the attributes of the pointer `ptr`. If
     pointer was not allocated in, mapped by or registered with context
@@ -28746,7 +28751,7 @@ def cudaPointerGetAttributes(ptr):
 
 @cython.embedsignature(True)
 def cudaDeviceCanAccessPeer(int device, int peerDevice):
-    """ Queries if a device may directly access a peer device's memory.
+    r""" Queries if a device may directly access a peer device's memory.
 
     Returns in `*canAccessPeer` a value of 1 if device `device` is capable
     of directly accessing memory from `peerDevice` and 0 otherwise. If
@@ -28782,7 +28787,7 @@ def cudaDeviceCanAccessPeer(int device, int peerDevice):
 
 @cython.embedsignature(True)
 def cudaDeviceEnablePeerAccess(int peerDevice, unsigned int flags):
-    """ Enables direct access to memory allocations on a peer device.
+    r""" Enables direct access to memory allocations on a peer device.
 
     On success, all allocations from `peerDevice` will immediately be
     accessible by the current device. They will remain accessible until
@@ -28830,7 +28835,7 @@ def cudaDeviceEnablePeerAccess(int peerDevice, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaDeviceDisablePeerAccess(int peerDevice):
-    """ Disables direct access to memory allocations on a peer device.
+    r""" Disables direct access to memory allocations on a peer device.
 
     Returns :py:obj:`~.cudaErrorPeerAccessNotEnabled` if direct access to
     memory on `peerDevice` has not yet been enabled from the current
@@ -28856,7 +28861,7 @@ def cudaDeviceDisablePeerAccess(int peerDevice):
 
 @cython.embedsignature(True)
 def cudaGraphicsUnregisterResource(resource):
-    """ Unregisters a graphics resource for access by CUDA.
+    r""" Unregisters a graphics resource for access by CUDA.
 
     Unregisters the graphics resource `resource` so it is not accessible by
     CUDA unless registered again.
@@ -28892,7 +28897,7 @@ def cudaGraphicsUnregisterResource(resource):
 
 @cython.embedsignature(True)
 def cudaGraphicsResourceSetMapFlags(resource, unsigned int flags):
-    """ Set usage flags for mapping a graphics resource.
+    r""" Set usage flags for mapping a graphics resource.
 
     Set `flags` for mapping the graphics resource `resource`.
 
@@ -28945,7 +28950,7 @@ def cudaGraphicsResourceSetMapFlags(resource, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaGraphicsMapResources(int count, resources, stream):
-    """ Map graphics resources for access by CUDA.
+    r""" Map graphics resources for access by CUDA.
 
     Maps the `count` graphics resources in `resources` for access by CUDA.
 
@@ -29005,7 +29010,7 @@ def cudaGraphicsMapResources(int count, resources, stream):
 
 @cython.embedsignature(True)
 def cudaGraphicsUnmapResources(int count, resources, stream):
-    """ Unmap graphics resources.
+    r""" Unmap graphics resources.
 
     Unmaps the `count` graphics resources in `resources`.
 
@@ -29063,7 +29068,7 @@ def cudaGraphicsUnmapResources(int count, resources, stream):
 
 @cython.embedsignature(True)
 def cudaGraphicsResourceGetMappedPointer(resource):
-    """ Get an device pointer through which to access a mapped graphics resource.
+    r""" Get an device pointer through which to access a mapped graphics resource.
 
     Returns in `*devPtr` a pointer through which the mapped graphics
     resource `resource` may be accessed. Returns in `*size` the size of the
@@ -29110,7 +29115,7 @@ def cudaGraphicsResourceGetMappedPointer(resource):
 
 @cython.embedsignature(True)
 def cudaGraphicsSubResourceGetMappedArray(resource, unsigned int arrayIndex, unsigned int mipLevel):
-    """ Get an array through which to access a subresource of a mapped graphics resource.
+    r""" Get an array through which to access a subresource of a mapped graphics resource.
 
     Returns in `*array` an array through which the subresource of the
     mapped graphics resource `resource` which corresponds to array index
@@ -29164,7 +29169,7 @@ def cudaGraphicsSubResourceGetMappedArray(resource, unsigned int arrayIndex, uns
 
 @cython.embedsignature(True)
 def cudaGraphicsResourceGetMappedMipmappedArray(resource):
-    """ Get a mipmapped array through which to access a mapped graphics resource.
+    r""" Get a mipmapped array through which to access a mapped graphics resource.
 
     Returns in `*mipmappedArray` a mipmapped array through which the mapped
     graphics resource `resource` may be accessed. The value set in
@@ -29207,7 +29212,7 @@ def cudaGraphicsResourceGetMappedMipmappedArray(resource):
 
 @cython.embedsignature(True)
 def cudaGetChannelDesc(array):
-    """ Get the channel descriptor of an array.
+    r""" Get the channel descriptor of an array.
 
     Returns in `*desc` the channel descriptor of the CUDA array `array`.
 
@@ -29244,7 +29249,7 @@ def cudaGetChannelDesc(array):
 
 @cython.embedsignature(True)
 def cudaCreateChannelDesc(int x, int y, int z, int w, f not None : cudaChannelFormatKind):
-    """ Returns a channel descriptor using the specified format.
+    r""" Returns a channel descriptor using the specified format.
 
     Returns a channel descriptor with format `f` and number of bits of each
     component `x`, `y`, `z`, and `w`. The :py:obj:`~.cudaChannelFormatDesc`
@@ -29290,7 +29295,7 @@ def cudaCreateChannelDesc(int x, int y, int z, int w, f not None : cudaChannelFo
 
 @cython.embedsignature(True)
 def cudaCreateTextureObject(pResDesc : Optional[cudaResourceDesc], pTexDesc : Optional[cudaTextureDesc], pResViewDesc : Optional[cudaResourceViewDesc]):
-    """ Creates a texture object.
+    r""" Creates a texture object.
 
     Creates a texture object and returns it in `pTexObject`. `pResDesc`
     describes the data to texture from. `pTexDesc` describes how the data
@@ -29350,12 +29355,12 @@ def cudaCreateTextureObject(pResDesc : Optional[cudaResourceDesc], pTexDesc : Op
     :py:obj:`~.cudaResourceDesc.res.pitch2D.width` and
     :py:obj:`~.cudaResourceDesc.res.pitch2D.height` specify the width and
     height of the array in elements, and cannot exceed
-    :py:obj:`~.cudaDeviceProp.maxTexture2DLinear`[0] and
-    :py:obj:`~.cudaDeviceProp.maxTexture2DLinear`[1] respectively.
+    :py:obj:`~.cudaDeviceProp.maxTexture2DLinear`\[0] and
+    :py:obj:`~.cudaDeviceProp.maxTexture2DLinear`\[1] respectively.
     :py:obj:`~.cudaResourceDesc.res.pitch2D.pitchInBytes` specifies the
     pitch between two rows in bytes and has to be aligned to
     :py:obj:`~.cudaDeviceProp.texturePitchAlignment`. Pitch cannot exceed
-    :py:obj:`~.cudaDeviceProp.maxTexture2DLinear`[2].
+    :py:obj:`~.cudaDeviceProp.maxTexture2DLinear`\[2].
 
     The :py:obj:`~.cudaTextureDesc` struct is defined as
 
@@ -29400,10 +29405,10 @@ def cudaCreateTextureObject(pResDesc : Optional[cudaResourceDesc], pTexDesc : Op
       conversion should be performed during texture fetch.
 
     - :py:obj:`~.cudaTextureDesc.borderColor` specifies the float values of
-      color. where: :py:obj:`~.cudaTextureDesc.borderColor`[0] contains
-      value of 'R', :py:obj:`~.cudaTextureDesc.borderColor`[1] contains
-      value of 'G', :py:obj:`~.cudaTextureDesc.borderColor`[2] contains
-      value of 'B', :py:obj:`~.cudaTextureDesc.borderColor`[3] contains
+      color. where: :py:obj:`~.cudaTextureDesc.borderColor`\[0] contains
+      value of 'R', :py:obj:`~.cudaTextureDesc.borderColor`\[1] contains
+      value of 'G', :py:obj:`~.cudaTextureDesc.borderColor`\[2] contains
+      value of 'B', :py:obj:`~.cudaTextureDesc.borderColor`\[3] contains
       value of 'A' Note that application using integer border color values
       will need to <reinterpret_cast> these values to float. The values are
       set only when the addressing mode specified by
@@ -29493,8 +29498,8 @@ def cudaCreateTextureObject(pResDesc : Optional[cudaResourceDesc], pTexDesc : Op
       be zero.
 
     - :py:obj:`~.cudaResourceViewDesc.firstLayer` specifies the first layer
-      index for layered textures. This will be the new layer zero. For non-
-      layered resources, this value has to be zero.
+      index for layered textures. This will be the new layer zero. For
+      non-layered resources, this value has to be zero.
 
     - :py:obj:`~.cudaResourceViewDesc.lastLayer` specifies the last layer
       index for layered textures. For non-layered resources, this value has
@@ -29532,7 +29537,7 @@ def cudaCreateTextureObject(pResDesc : Optional[cudaResourceDesc], pTexDesc : Op
 
 @cython.embedsignature(True)
 def cudaDestroyTextureObject(texObject):
-    """ Destroys a texture object.
+    r""" Destroys a texture object.
 
     Destroys the texture object specified by `texObject`.
 
@@ -29564,7 +29569,7 @@ def cudaDestroyTextureObject(texObject):
 
 @cython.embedsignature(True)
 def cudaGetTextureObjectResourceDesc(texObject):
-    """ Returns a texture object's resource descriptor.
+    r""" Returns a texture object's resource descriptor.
 
     Returns the resource descriptor for the texture object specified by
     `texObject`.
@@ -29602,7 +29607,7 @@ def cudaGetTextureObjectResourceDesc(texObject):
 
 @cython.embedsignature(True)
 def cudaGetTextureObjectTextureDesc(texObject):
-    """ Returns a texture object's texture descriptor.
+    r""" Returns a texture object's texture descriptor.
 
     Returns the texture descriptor for the texture object specified by
     `texObject`.
@@ -29640,7 +29645,7 @@ def cudaGetTextureObjectTextureDesc(texObject):
 
 @cython.embedsignature(True)
 def cudaGetTextureObjectResourceViewDesc(texObject):
-    """ Returns a texture object's resource view descriptor.
+    r""" Returns a texture object's resource view descriptor.
 
     Returns the resource view descriptor for the texture object specified
     by `texObject`. If no resource view was specified,
@@ -29679,7 +29684,7 @@ def cudaGetTextureObjectResourceViewDesc(texObject):
 
 @cython.embedsignature(True)
 def cudaCreateSurfaceObject(pResDesc : Optional[cudaResourceDesc]):
-    """ Creates a surface object.
+    r""" Creates a surface object.
 
     Creates a surface object and returns it in `pSurfObject`. `pResDesc`
     describes the data to perform surface load/stores on.
@@ -29718,7 +29723,7 @@ def cudaCreateSurfaceObject(pResDesc : Optional[cudaResourceDesc]):
 
 @cython.embedsignature(True)
 def cudaDestroySurfaceObject(surfObject):
-    """ Destroys a surface object.
+    r""" Destroys a surface object.
 
     Destroys the surface object specified by `surfObject`.
 
@@ -29750,7 +29755,7 @@ def cudaDestroySurfaceObject(surfObject):
 
 @cython.embedsignature(True)
 def cudaGetSurfaceObjectResourceDesc(surfObject):
-    """ Returns a surface object's resource descriptor Returns the resource descriptor for the surface object specified by `surfObject`.
+    r""" Returns a surface object's resource descriptor Returns the resource descriptor for the surface object specified by `surfObject`.
 
     Parameters
     ----------
@@ -29785,10 +29790,10 @@ def cudaGetSurfaceObjectResourceDesc(surfObject):
 
 @cython.embedsignature(True)
 def cudaDriverGetVersion():
-    """ Returns the latest version of CUDA supported by the driver.
+    r""" Returns the latest version of CUDA supported by the driver.
 
     Returns in `*driverVersion` the latest version of CUDA supported by the
-    driver. The version is returned as (1000 * major + 10 * minor). For
+    driver. The version is returned as (1000 \* major + 10 \* minor). For
     example, CUDA 9.2 would be represented by 9020. If no driver is
     installed, then 0 is returned as the driver version.
 
@@ -29815,10 +29820,10 @@ def cudaDriverGetVersion():
 
 @cython.embedsignature(True)
 def cudaRuntimeGetVersion():
-    """ Returns the CUDA Runtime version.
+    r""" Returns the CUDA Runtime version.
 
     Returns in `*runtimeVersion` the version number of the current CUDA
-    Runtime instance. The version is returned as (1000 * major + 10 *
+    Runtime instance. The version is returned as (1000 \* major + 10 \*
     minor). For example, CUDA 9.2 would be represented by 9020.
 
     As of CUDA 12.0, this function no longer initializes CUDA. The purpose
@@ -29848,7 +29853,7 @@ def cudaRuntimeGetVersion():
 
 @cython.embedsignature(True)
 def cudaGraphCreate(unsigned int flags):
-    """ Creates a graph.
+    r""" Creates a graph.
 
     Creates an empty graph, which is returned via `pGraph`.
 
@@ -29877,7 +29882,7 @@ def cudaGraphCreate(unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaGraphAddKernelNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, pNodeParams : Optional[cudaKernelNodeParams]):
-    """ Creates a kernel execution node and adds it to a graph.
+    r""" Creates a kernel execution node and adds it to a graph.
 
     Creates a new kernel execution node and adds it to `graph` with
     `numDependencies` dependencies specified via `pDependencies` and
@@ -29901,11 +29906,11 @@ def cudaGraphAddKernelNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t
 
     1) Kernel parameters can be specified via `kernelParams`. If the kernel
     has N parameters, then `kernelParams` needs to be an array of N
-    pointers. Each pointer, from `kernelParams`[0] to `kernelParams`[N-1],
-    points to the region of memory from which the actual parameter will be
-    copied. The number of kernel parameters and their offsets and sizes do
-    not need to be specified as that information is retrieved directly from
-    the kernel's image.
+    pointers. Each pointer, from `kernelParams`\[0] to
+    `kernelParams`\[N-1], points to the region of memory from which the
+    actual parameter will be copied. The number of kernel parameters and
+    their offsets and sizes do not need to be specified as that information
+    is retrieved directly from the kernel's image.
 
     2) Kernel parameters can also be packaged by the application into a
     single buffer that is passed in via `extra`. This places the burden on
@@ -29996,7 +30001,7 @@ def cudaGraphAddKernelNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t
 
 @cython.embedsignature(True)
 def cudaGraphKernelNodeGetParams(node):
-    """ Returns a kernel node's parameters.
+    r""" Returns a kernel node's parameters.
 
     Returns the parameters of kernel node `node` in `pNodeParams`. The
     `kernelParams` or `extra` array returned in `pNodeParams`, as well as
@@ -30042,7 +30047,7 @@ def cudaGraphKernelNodeGetParams(node):
 
 @cython.embedsignature(True)
 def cudaGraphKernelNodeSetParams(node, pNodeParams : Optional[cudaKernelNodeParams]):
-    """ Sets a kernel node's parameters.
+    r""" Sets a kernel node's parameters.
 
     Sets the parameters of kernel node `node` to `pNodeParams`.
 
@@ -30077,7 +30082,7 @@ def cudaGraphKernelNodeSetParams(node, pNodeParams : Optional[cudaKernelNodePara
 
 @cython.embedsignature(True)
 def cudaGraphKernelNodeCopyAttributes(hSrc, hDst):
-    """ Copies attributes from source node to destination node.
+    r""" Copies attributes from source node to destination node.
 
     Copies attributes from source node `src` to destination node `dst`.
     Both node must have the same context.
@@ -30121,7 +30126,7 @@ def cudaGraphKernelNodeCopyAttributes(hSrc, hDst):
 
 @cython.embedsignature(True)
 def cudaGraphKernelNodeGetAttribute(hNode, attr not None : cudaKernelNodeAttrID):
-    """ Queries node attribute.
+    r""" Queries node attribute.
 
     Queries attribute `attr` from node `hNode` and stores it in
     corresponding member of `value_out`.
@@ -30160,7 +30165,7 @@ def cudaGraphKernelNodeGetAttribute(hNode, attr not None : cudaKernelNodeAttrID)
 
 @cython.embedsignature(True)
 def cudaGraphKernelNodeSetAttribute(hNode, attr not None : cudaKernelNodeAttrID, value : Optional[cudaKernelNodeAttrValue]):
-    """ Sets node attribute.
+    r""" Sets node attribute.
 
     Sets attribute `attr` on node `hNode` from corresponding attribute of
     `value`.
@@ -30198,7 +30203,7 @@ def cudaGraphKernelNodeSetAttribute(hNode, attr not None : cudaKernelNodeAttrID,
 
 @cython.embedsignature(True)
 def cudaGraphAddMemcpyNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, pCopyParams : Optional[cudaMemcpy3DParms]):
-    """ Creates a memcpy node and adds it to a graph.
+    r""" Creates a memcpy node and adds it to a graph.
 
     Creates a new memcpy node and adds it to `graph` with `numDependencies`
     dependencies specified via `pDependencies`. It is possible for
@@ -30271,7 +30276,7 @@ def cudaGraphAddMemcpyNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t
 
 @cython.embedsignature(True)
 def cudaGraphAddMemcpyNode1D(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, dst, src, size_t count, kind not None : cudaMemcpyKind):
-    """ Creates a 1D memcpy node and adds it to a graph.
+    r""" Creates a 1D memcpy node and adds it to a graph.
 
     Creates a new 1D memcpy node and adds it to `graph` with
     `numDependencies` dependencies specified via `pDependencies`. It is
@@ -30365,7 +30370,7 @@ def cudaGraphAddMemcpyNode1D(graph, pDependencies : Optional[tuple[cudaGraphNode
 
 @cython.embedsignature(True)
 def cudaGraphMemcpyNodeGetParams(node):
-    """ Returns a memcpy node's parameters.
+    r""" Returns a memcpy node's parameters.
 
     Returns the parameters of memcpy node `node` in `pNodeParams`.
 
@@ -30402,7 +30407,7 @@ def cudaGraphMemcpyNodeGetParams(node):
 
 @cython.embedsignature(True)
 def cudaGraphMemcpyNodeSetParams(node, pNodeParams : Optional[cudaMemcpy3DParms]):
-    """ Sets a memcpy node's parameters.
+    r""" Sets a memcpy node's parameters.
 
     Sets the parameters of memcpy node `node` to `pNodeParams`.
 
@@ -30437,7 +30442,7 @@ def cudaGraphMemcpyNodeSetParams(node, pNodeParams : Optional[cudaMemcpy3DParms]
 
 @cython.embedsignature(True)
 def cudaGraphMemcpyNodeSetParams1D(node, dst, src, size_t count, kind not None : cudaMemcpyKind):
-    """ Sets a memcpy node's parameters to perform a 1-dimensional copy.
+    r""" Sets a memcpy node's parameters to perform a 1-dimensional copy.
 
     Sets the parameters of memcpy node `node` to the copy described by the
     provided parameters.
@@ -30498,7 +30503,7 @@ def cudaGraphMemcpyNodeSetParams1D(node, dst, src, size_t count, kind not None :
 
 @cython.embedsignature(True)
 def cudaGraphAddMemsetNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, pMemsetParams : Optional[cudaMemsetParams]):
-    """ Creates a memset node and adds it to a graph.
+    r""" Creates a memset node and adds it to a graph.
 
     Creates a new memset node and adds it to `graph` with `numDependencies`
     dependencies specified via `pDependencies`. It is possible for
@@ -30565,7 +30570,7 @@ def cudaGraphAddMemsetNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t
 
 @cython.embedsignature(True)
 def cudaGraphMemsetNodeGetParams(node):
-    """ Returns a memset node's parameters.
+    r""" Returns a memset node's parameters.
 
     Returns the parameters of memset node `node` in `pNodeParams`.
 
@@ -30602,7 +30607,7 @@ def cudaGraphMemsetNodeGetParams(node):
 
 @cython.embedsignature(True)
 def cudaGraphMemsetNodeSetParams(node, pNodeParams : Optional[cudaMemsetParams]):
-    """ Sets a memset node's parameters.
+    r""" Sets a memset node's parameters.
 
     Sets the parameters of memset node `node` to `pNodeParams`.
 
@@ -30637,7 +30642,7 @@ def cudaGraphMemsetNodeSetParams(node, pNodeParams : Optional[cudaMemsetParams])
 
 @cython.embedsignature(True)
 def cudaGraphAddHostNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, pNodeParams : Optional[cudaHostNodeParams]):
-    """ Creates a host execution node and adds it to a graph.
+    r""" Creates a host execution node and adds it to a graph.
 
     Creates a new CPU execution node and adds it to `graph` with
     `numDependencies` dependencies specified via `pDependencies` and
@@ -30705,7 +30710,7 @@ def cudaGraphAddHostNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] 
 
 @cython.embedsignature(True)
 def cudaGraphHostNodeGetParams(node):
-    """ Returns a host node's parameters.
+    r""" Returns a host node's parameters.
 
     Returns the parameters of host node `node` in `pNodeParams`.
 
@@ -30742,7 +30747,7 @@ def cudaGraphHostNodeGetParams(node):
 
 @cython.embedsignature(True)
 def cudaGraphHostNodeSetParams(node, pNodeParams : Optional[cudaHostNodeParams]):
-    """ Sets a host node's parameters.
+    r""" Sets a host node's parameters.
 
     Sets the parameters of host node `node` to `nodeParams`.
 
@@ -30777,7 +30782,7 @@ def cudaGraphHostNodeSetParams(node, pNodeParams : Optional[cudaHostNodeParams])
 
 @cython.embedsignature(True)
 def cudaGraphAddChildGraphNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, childGraph):
-    """ Creates a child graph node and adds it to a graph.
+    r""" Creates a child graph node and adds it to a graph.
 
     Creates a new node which executes an embedded graph, and adds it to
     `graph` with `numDependencies` dependencies specified via
@@ -30855,7 +30860,7 @@ def cudaGraphAddChildGraphNode(graph, pDependencies : Optional[tuple[cudaGraphNo
 
 @cython.embedsignature(True)
 def cudaGraphChildGraphNodeGetGraph(node):
-    """ Gets a handle to the embedded graph of a child graph node.
+    r""" Gets a handle to the embedded graph of a child graph node.
 
     Gets a handle to the embedded graph in a child graph node. This call
     does not clone the graph. Changes to the graph will be reflected in the
@@ -30897,7 +30902,7 @@ def cudaGraphChildGraphNodeGetGraph(node):
 
 @cython.embedsignature(True)
 def cudaGraphAddEmptyNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies):
-    """ Creates an empty node and adds it to a graph.
+    r""" Creates an empty node and adds it to a graph.
 
     Creates a new node which performs no operation, and adds it to `graph`
     with `numDependencies` dependencies specified via `pDependencies`. It
@@ -30965,7 +30970,7 @@ def cudaGraphAddEmptyNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t]
 
 @cython.embedsignature(True)
 def cudaGraphAddEventRecordNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, event):
-    """ Creates an event record node and adds it to a graph.
+    r""" Creates an event record node and adds it to a graph.
 
     Creates a new event record node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and event
@@ -31042,7 +31047,7 @@ def cudaGraphAddEventRecordNode(graph, pDependencies : Optional[tuple[cudaGraphN
 
 @cython.embedsignature(True)
 def cudaGraphEventRecordNodeGetEvent(node):
-    """ Returns the event associated with an event record node.
+    r""" Returns the event associated with an event record node.
 
     Returns the event of event record node `hNode` in `event_out`.
 
@@ -31079,7 +31084,7 @@ def cudaGraphEventRecordNodeGetEvent(node):
 
 @cython.embedsignature(True)
 def cudaGraphEventRecordNodeSetEvent(node, event):
-    """ Sets an event record node's event.
+    r""" Sets an event record node's event.
 
     Sets the event of event record node `hNode` to `event`.
 
@@ -31121,7 +31126,7 @@ def cudaGraphEventRecordNodeSetEvent(node, event):
 
 @cython.embedsignature(True)
 def cudaGraphAddEventWaitNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, event):
-    """ Creates an event wait node and adds it to a graph.
+    r""" Creates an event wait node and adds it to a graph.
 
     Creates a new event wait node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and event
@@ -31201,7 +31206,7 @@ def cudaGraphAddEventWaitNode(graph, pDependencies : Optional[tuple[cudaGraphNod
 
 @cython.embedsignature(True)
 def cudaGraphEventWaitNodeGetEvent(node):
-    """ Returns the event associated with an event wait node.
+    r""" Returns the event associated with an event wait node.
 
     Returns the event of event wait node `hNode` in `event_out`.
 
@@ -31238,7 +31243,7 @@ def cudaGraphEventWaitNodeGetEvent(node):
 
 @cython.embedsignature(True)
 def cudaGraphEventWaitNodeSetEvent(node, event):
-    """ Sets an event wait node's event.
+    r""" Sets an event wait node's event.
 
     Sets the event of event wait node `hNode` to `event`.
 
@@ -31280,7 +31285,7 @@ def cudaGraphEventWaitNodeSetEvent(node, event):
 
 @cython.embedsignature(True)
 def cudaGraphAddExternalSemaphoresSignalNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, nodeParams : Optional[cudaExternalSemaphoreSignalNodeParams]):
-    """ Creates an external semaphore signal node and adds it to a graph.
+    r""" Creates an external semaphore signal node and adds it to a graph.
 
     Creates a new external semaphore signal node and adds it to `graph`
     with `numDependencies` dependencies specified via `dependencies` and
@@ -31349,7 +31354,7 @@ def cudaGraphAddExternalSemaphoresSignalNode(graph, pDependencies : Optional[tup
 
 @cython.embedsignature(True)
 def cudaGraphExternalSemaphoresSignalNodeGetParams(hNode):
-    """ Returns an external semaphore signal node's parameters.
+    r""" Returns an external semaphore signal node's parameters.
 
     Returns the parameters of an external semaphore signal node `hNode` in
     `params_out`. The `extSemArray` and `paramsArray` returned in
@@ -31392,7 +31397,7 @@ def cudaGraphExternalSemaphoresSignalNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cudaGraphExternalSemaphoresSignalNodeSetParams(hNode, nodeParams : Optional[cudaExternalSemaphoreSignalNodeParams]):
-    """ Sets an external semaphore signal node's parameters.
+    r""" Sets an external semaphore signal node's parameters.
 
     Sets the parameters of an external semaphore signal node `hNode` to
     `nodeParams`.
@@ -31428,7 +31433,7 @@ def cudaGraphExternalSemaphoresSignalNodeSetParams(hNode, nodeParams : Optional[
 
 @cython.embedsignature(True)
 def cudaGraphAddExternalSemaphoresWaitNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, nodeParams : Optional[cudaExternalSemaphoreWaitNodeParams]):
-    """ Creates an external semaphore wait node and adds it to a graph.
+    r""" Creates an external semaphore wait node and adds it to a graph.
 
     Creates a new external semaphore wait node and adds it to `graph` with
     `numDependencies` dependencies specified via `dependencies` and
@@ -31497,7 +31502,7 @@ def cudaGraphAddExternalSemaphoresWaitNode(graph, pDependencies : Optional[tuple
 
 @cython.embedsignature(True)
 def cudaGraphExternalSemaphoresWaitNodeGetParams(hNode):
-    """ Returns an external semaphore wait node's parameters.
+    r""" Returns an external semaphore wait node's parameters.
 
     Returns the parameters of an external semaphore wait node `hNode` in
     `params_out`. The `extSemArray` and `paramsArray` returned in
@@ -31540,7 +31545,7 @@ def cudaGraphExternalSemaphoresWaitNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cudaGraphExternalSemaphoresWaitNodeSetParams(hNode, nodeParams : Optional[cudaExternalSemaphoreWaitNodeParams]):
-    """ Sets an external semaphore wait node's parameters.
+    r""" Sets an external semaphore wait node's parameters.
 
     Sets the parameters of an external semaphore wait node `hNode` to
     `nodeParams`.
@@ -31576,7 +31581,7 @@ def cudaGraphExternalSemaphoresWaitNodeSetParams(hNode, nodeParams : Optional[cu
 
 @cython.embedsignature(True)
 def cudaGraphAddMemAllocNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, nodeParams : Optional[cudaMemAllocNodeParams]):
-    """ Creates an allocation node and adds it to a graph.
+    r""" Creates an allocation node and adds it to a graph.
 
     Creates a new allocation node and adds it to `graph` with
     `numDependencies` dependencies specified via `pDependencies` and
@@ -31684,7 +31689,7 @@ def cudaGraphAddMemAllocNode(graph, pDependencies : Optional[tuple[cudaGraphNode
 
 @cython.embedsignature(True)
 def cudaGraphMemAllocNodeGetParams(node):
-    """ Returns a memory alloc node's parameters.
+    r""" Returns a memory alloc node's parameters.
 
     Returns the parameters of a memory alloc node `hNode` in `params_out`.
     The `poolProps` and `accessDescs` returned in `params_out`, are owned
@@ -31724,7 +31729,7 @@ def cudaGraphMemAllocNodeGetParams(node):
 
 @cython.embedsignature(True)
 def cudaGraphAddMemFreeNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, dptr):
-    """ Creates a memory free node and adds it to a graph.
+    r""" Creates a memory free node and adds it to a graph.
 
     Creates a new memory free node and adds it to `graph` with
     `numDependencies` dependencies specified via `pDependencies` and
@@ -31812,7 +31817,7 @@ def cudaGraphAddMemFreeNode(graph, pDependencies : Optional[tuple[cudaGraphNode_
 
 @cython.embedsignature(True)
 def cudaGraphMemFreeNodeGetParams(node):
-    """ Returns a memory free node's parameters.
+    r""" Returns a memory free node's parameters.
 
     Returns the address of a memory free node `hNode` in `dptr_out`.
 
@@ -31850,7 +31855,7 @@ def cudaGraphMemFreeNodeGetParams(node):
 
 @cython.embedsignature(True)
 def cudaDeviceGraphMemTrim(int device):
-    """ Free unused memory that was cached on the specified device for use with graphs back to the OS.
+    r""" Free unused memory that was cached on the specified device for use with graphs back to the OS.
 
     Blocks which are not in use by a graph that is either currently
     executing or scheduled to execute are freed back to the operating
@@ -31876,7 +31881,7 @@ def cudaDeviceGraphMemTrim(int device):
 
 @cython.embedsignature(True)
 def cudaDeviceGetGraphMemAttribute(int device, attr not None : cudaGraphMemAttributeType):
-    """ Query asynchronous allocation attributes related to graphs.
+    r""" Query asynchronous allocation attributes related to graphs.
 
     Valid attributes are:
 
@@ -31924,7 +31929,7 @@ def cudaDeviceGetGraphMemAttribute(int device, attr not None : cudaGraphMemAttri
 
 @cython.embedsignature(True)
 def cudaDeviceSetGraphMemAttribute(int device, attr not None : cudaGraphMemAttributeType, value):
-    """ Set asynchronous allocation attributes related to graphs.
+    r""" Set asynchronous allocation attributes related to graphs.
 
     Valid attributes are:
 
@@ -31963,7 +31968,7 @@ def cudaDeviceSetGraphMemAttribute(int device, attr not None : cudaGraphMemAttri
 
 @cython.embedsignature(True)
 def cudaGraphClone(originalGraph):
-    """ Clones a graph.
+    r""" Clones a graph.
 
     This function creates a copy of `originalGraph` and returns it in
     `pGraphClone`. All parameters are copied into the cloned graph. The
@@ -32010,7 +32015,7 @@ def cudaGraphClone(originalGraph):
 
 @cython.embedsignature(True)
 def cudaGraphNodeFindInClone(originalNode, clonedGraph):
-    """ Finds a cloned version of a node.
+    r""" Finds a cloned version of a node.
 
     This function returns the node in `clonedGraph` corresponding to
     `originalNode` in the original graph.
@@ -32064,7 +32069,7 @@ def cudaGraphNodeFindInClone(originalNode, clonedGraph):
 
 @cython.embedsignature(True)
 def cudaGraphNodeGetType(node):
-    """ Returns a node's type.
+    r""" Returns a node's type.
 
     Returns the node type of `node` in `pType`.
 
@@ -32101,7 +32106,7 @@ def cudaGraphNodeGetType(node):
 
 @cython.embedsignature(True)
 def cudaGraphGetNodes(graph, size_t numNodes = 0):
-    """ Returns a graph's nodes.
+    r""" Returns a graph's nodes.
 
     Returns a list of `graph's` nodes. `nodes` may be NULL, in which case
     this function will return the number of nodes in `numNodes`. Otherwise,
@@ -32159,7 +32164,7 @@ def cudaGraphGetNodes(graph, size_t numNodes = 0):
 
 @cython.embedsignature(True)
 def cudaGraphGetRootNodes(graph, size_t pNumRootNodes = 0):
-    """ Returns a graph's root nodes.
+    r""" Returns a graph's root nodes.
 
     Returns a list of `graph's` root nodes. `pRootNodes` may be NULL, in
     which case this function will return the number of root nodes in
@@ -32217,11 +32222,11 @@ def cudaGraphGetRootNodes(graph, size_t pNumRootNodes = 0):
 
 @cython.embedsignature(True)
 def cudaGraphGetEdges(graph, size_t numEdges = 0):
-    """ Returns a graph's dependency edges.
+    r""" Returns a graph's dependency edges.
 
     Returns a list of `graph's` dependency edges. Edges are returned via
-    corresponding indices in `from` and `to`; that is, the node in `to`[i]
-    has a dependency on the node in `from`[i]. `from` and `to` may both be
+    corresponding indices in `from` and `to`; that is, the node in `to`\[i]
+    has a dependency on the node in `from`\[i]. `from` and `to` may both be
     NULL, in which case this function only returns the number of edges in
     `numEdges`. Otherwise, `numEdges` entries will be filled in. If
     `numEdges` is higher than the actual number of edges, the remaining
@@ -32291,12 +32296,12 @@ def cudaGraphGetEdges(graph, size_t numEdges = 0):
 
 @cython.embedsignature(True)
 def cudaGraphGetEdges_v2(graph, size_t numEdges = 0):
-    """ Returns a graph's dependency edges (12.3+).
+    r""" Returns a graph's dependency edges (12.3+).
 
     Returns a list of `graph's` dependency edges. Edges are returned via
     corresponding indices in `from`, `to` and `edgeData`; that is, the node
-    in `to`[i] has a dependency on the node in `from`[i] with data
-    `edgeData`[i]. `from` and `to` may both be NULL, in which case this
+    in `to`\[i] has a dependency on the node in `from`\[i] with data
+    `edgeData`\[i]. `from` and `to` may both be NULL, in which case this
     function only returns the number of edges in `numEdges`. Otherwise,
     `numEdges` entries will be filled in. If `numEdges` is higher than the
     actual number of edges, the remaining entries in `from` and `to` will
@@ -32384,7 +32389,7 @@ def cudaGraphGetEdges_v2(graph, size_t numEdges = 0):
 
 @cython.embedsignature(True)
 def cudaGraphNodeGetDependencies(node, size_t pNumDependencies = 0):
-    """ Returns a node's dependencies.
+    r""" Returns a node's dependencies.
 
     Returns a list of `node's` dependencies. `pDependencies` may be NULL,
     in which case this function will return the number of dependencies in
@@ -32443,7 +32448,7 @@ def cudaGraphNodeGetDependencies(node, size_t pNumDependencies = 0):
 
 @cython.embedsignature(True)
 def cudaGraphNodeGetDependencies_v2(node, size_t pNumDependencies = 0):
-    """ Returns a node's dependencies (12.3+).
+    r""" Returns a node's dependencies (12.3+).
 
     Returns a list of `node's` dependencies. `pDependencies` may be NULL,
     in which case this function will return the number of dependencies in
@@ -32521,7 +32526,7 @@ def cudaGraphNodeGetDependencies_v2(node, size_t pNumDependencies = 0):
 
 @cython.embedsignature(True)
 def cudaGraphNodeGetDependentNodes(node, size_t pNumDependentNodes = 0):
-    """ Returns a node's dependent nodes.
+    r""" Returns a node's dependent nodes.
 
     Returns a list of `node's` dependent nodes. `pDependentNodes` may be
     NULL, in which case this function will return the number of dependent
@@ -32580,7 +32585,7 @@ def cudaGraphNodeGetDependentNodes(node, size_t pNumDependentNodes = 0):
 
 @cython.embedsignature(True)
 def cudaGraphNodeGetDependentNodes_v2(node, size_t pNumDependentNodes = 0):
-    """ Returns a node's dependent nodes (12.3+).
+    r""" Returns a node's dependent nodes (12.3+).
 
     Returns a list of `node's` dependent nodes. `pDependentNodes` may be
     NULL, in which case this function will return the number of dependent
@@ -32658,7 +32663,7 @@ def cudaGraphNodeGetDependentNodes_v2(node, size_t pNumDependentNodes = 0):
 
 @cython.embedsignature(True)
 def cudaGraphAddDependencies(graph, from_ : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], to : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies):
-    """ Adds dependency edges to a graph.
+    r""" Adds dependency edges to a graph.
 
     The number of dependencies to be added is defined by `numDependencies`
     Elements in `pFrom` and `pTo` at corresponding indices define a
@@ -32733,7 +32738,7 @@ def cudaGraphAddDependencies(graph, from_ : Optional[tuple[cudaGraphNode_t] | li
 
 @cython.embedsignature(True)
 def cudaGraphAddDependencies_v2(graph, from_ : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], to : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], edgeData : Optional[tuple[cudaGraphEdgeData] | list[cudaGraphEdgeData]], size_t numDependencies):
-    """ Adds dependency edges to a graph. (12.3+).
+    r""" Adds dependency edges to a graph. (12.3+).
 
     The number of dependencies to be added is defined by `numDependencies`
     Elements in `pFrom` and `pTo` at corresponding indices define a
@@ -32823,7 +32828,7 @@ def cudaGraphAddDependencies_v2(graph, from_ : Optional[tuple[cudaGraphNode_t] |
 
 @cython.embedsignature(True)
 def cudaGraphRemoveDependencies(graph, from_ : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], to : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies):
-    """ Removes dependency edges from a graph.
+    r""" Removes dependency edges from a graph.
 
     The number of `pDependencies` to be removed is defined by
     `numDependencies`. Elements in `pFrom` and `pTo` at corresponding
@@ -32899,7 +32904,7 @@ def cudaGraphRemoveDependencies(graph, from_ : Optional[tuple[cudaGraphNode_t] |
 
 @cython.embedsignature(True)
 def cudaGraphRemoveDependencies_v2(graph, from_ : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], to : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], edgeData : Optional[tuple[cudaGraphEdgeData] | list[cudaGraphEdgeData]], size_t numDependencies):
-    """ Removes dependency edges from a graph. (12.3+).
+    r""" Removes dependency edges from a graph. (12.3+).
 
     The number of `pDependencies` to be removed is defined by
     `numDependencies`. Elements in `pFrom` and `pTo` at corresponding
@@ -32992,7 +32997,7 @@ def cudaGraphRemoveDependencies_v2(graph, from_ : Optional[tuple[cudaGraphNode_t
 
 @cython.embedsignature(True)
 def cudaGraphDestroyNode(node):
-    """ Remove a node from the graph.
+    r""" Remove a node from the graph.
 
     Removes `node` from its graph. This operation also severs any
     dependencies of other nodes on `node` and vice versa.
@@ -33028,7 +33033,7 @@ def cudaGraphDestroyNode(node):
 
 @cython.embedsignature(True)
 def cudaGraphInstantiate(graph, unsigned long long flags):
-    """ Creates an executable graph from a graph.
+    r""" Creates an executable graph from a graph.
 
     Instantiates `graph` as an executable graph. The graph is validated for
     any structural constraints or intra-node constraints which were not
@@ -33129,7 +33134,7 @@ def cudaGraphInstantiate(graph, unsigned long long flags):
 
 @cython.embedsignature(True)
 def cudaGraphInstantiateWithFlags(graph, unsigned long long flags):
-    """ Creates an executable graph from a graph.
+    r""" Creates an executable graph from a graph.
 
     Instantiates `graph` as an executable graph. The graph is validated for
     any structural constraints or intra-node constraints which were not
@@ -33232,7 +33237,7 @@ def cudaGraphInstantiateWithFlags(graph, unsigned long long flags):
 
 @cython.embedsignature(True)
 def cudaGraphInstantiateWithParams(graph, instantiateParams : Optional[cudaGraphInstantiateParams]):
-    """ Creates an executable graph from a graph.
+    r""" Creates an executable graph from a graph.
 
     Instantiates `graph` as an executable graph according to the
     `instantiateParams` structure. The graph is validated for any
@@ -33376,7 +33381,7 @@ def cudaGraphInstantiateWithParams(graph, instantiateParams : Optional[cudaGraph
 
 @cython.embedsignature(True)
 def cudaGraphExecGetFlags(graphExec):
-    """ Query the instantiation flags of an executable graph.
+    r""" Query the instantiation flags of an executable graph.
 
     Returns the flags that were passed to instantiation for the given
     executable graph. :py:obj:`~.cudaGraphInstantiateFlagUpload` will not
@@ -33416,7 +33421,7 @@ def cudaGraphExecGetFlags(graphExec):
 
 @cython.embedsignature(True)
 def cudaGraphExecKernelNodeSetParams(hGraphExec, node, pNodeParams : Optional[cudaKernelNodeParams]):
-    """ Sets the parameters for a kernel node in the given graphExec.
+    r""" Sets the parameters for a kernel node in the given graphExec.
 
     Sets the parameters of a kernel node in an executable graph
     `hGraphExec`. The node is identified by the corresponding node `node`
@@ -33495,7 +33500,7 @@ def cudaGraphExecKernelNodeSetParams(hGraphExec, node, pNodeParams : Optional[cu
 
 @cython.embedsignature(True)
 def cudaGraphExecMemcpyNodeSetParams(hGraphExec, node, pNodeParams : Optional[cudaMemcpy3DParms]):
-    """ Sets the parameters for a memcpy node in the given graphExec.
+    r""" Sets the parameters for a memcpy node in the given graphExec.
 
     Updates the work represented by `node` in `hGraphExec` as though `node`
     had contained `pNodeParams` at instantiation. `node` must remain in the
@@ -33557,7 +33562,7 @@ def cudaGraphExecMemcpyNodeSetParams(hGraphExec, node, pNodeParams : Optional[cu
 
 @cython.embedsignature(True)
 def cudaGraphExecMemcpyNodeSetParams1D(hGraphExec, node, dst, src, size_t count, kind not None : cudaMemcpyKind):
-    """ Sets the parameters for a memcpy node in the given graphExec to perform a 1-dimensional copy.
+    r""" Sets the parameters for a memcpy node in the given graphExec to perform a 1-dimensional copy.
 
     Updates the work represented by `node` in `hGraphExec` as though `node`
     had contained the given params at instantiation. `node` must remain in
@@ -33629,7 +33634,7 @@ def cudaGraphExecMemcpyNodeSetParams1D(hGraphExec, node, dst, src, size_t count,
 
 @cython.embedsignature(True)
 def cudaGraphExecMemsetNodeSetParams(hGraphExec, node, pNodeParams : Optional[cudaMemsetParams]):
-    """ Sets the parameters for a memset node in the given graphExec.
+    r""" Sets the parameters for a memset node in the given graphExec.
 
     Updates the work represented by `node` in `hGraphExec` as though `node`
     had contained `pNodeParams` at instantiation. `node` must remain in the
@@ -33696,7 +33701,7 @@ def cudaGraphExecMemsetNodeSetParams(hGraphExec, node, pNodeParams : Optional[cu
 
 @cython.embedsignature(True)
 def cudaGraphExecHostNodeSetParams(hGraphExec, node, pNodeParams : Optional[cudaHostNodeParams]):
-    """ Sets the parameters for a host node in the given graphExec.
+    r""" Sets the parameters for a host node in the given graphExec.
 
     Updates the work represented by `node` in `hGraphExec` as though `node`
     had contained `pNodeParams` at instantiation. `node` must remain in the
@@ -33748,7 +33753,7 @@ def cudaGraphExecHostNodeSetParams(hGraphExec, node, pNodeParams : Optional[cuda
 
 @cython.embedsignature(True)
 def cudaGraphExecChildGraphNodeSetParams(hGraphExec, node, childGraph):
-    """ Updates node parameters in the child graph node in the given graphExec.
+    r""" Updates node parameters in the child graph node in the given graphExec.
 
     Updates the work represented by `node` in `hGraphExec` as though the
     nodes contained in `node's` graph had the parameters contained in
@@ -33815,7 +33820,7 @@ def cudaGraphExecChildGraphNodeSetParams(hGraphExec, node, childGraph):
 
 @cython.embedsignature(True)
 def cudaGraphExecEventRecordNodeSetEvent(hGraphExec, hNode, event):
-    """ Sets the event for an event record node in the given graphExec.
+    r""" Sets the event for an event record node in the given graphExec.
 
     Sets the event of an event record node in an executable graph
     `hGraphExec`. The node is identified by the corresponding node `hNode`
@@ -33875,7 +33880,7 @@ def cudaGraphExecEventRecordNodeSetEvent(hGraphExec, hNode, event):
 
 @cython.embedsignature(True)
 def cudaGraphExecEventWaitNodeSetEvent(hGraphExec, hNode, event):
-    """ Sets the event for an event wait node in the given graphExec.
+    r""" Sets the event for an event wait node in the given graphExec.
 
     Sets the event of an event wait node in an executable graph
     `hGraphExec`. The node is identified by the corresponding node `hNode`
@@ -33935,7 +33940,7 @@ def cudaGraphExecEventWaitNodeSetEvent(hGraphExec, hNode, event):
 
 @cython.embedsignature(True)
 def cudaGraphExecExternalSemaphoresSignalNodeSetParams(hGraphExec, hNode, nodeParams : Optional[cudaExternalSemaphoreSignalNodeParams]):
-    """ Sets the parameters for an external semaphore signal node in the given graphExec.
+    r""" Sets the parameters for an external semaphore signal node in the given graphExec.
 
     Sets the parameters of an external semaphore signal node in an
     executable graph `hGraphExec`. The node is identified by the
@@ -33992,7 +33997,7 @@ def cudaGraphExecExternalSemaphoresSignalNodeSetParams(hGraphExec, hNode, nodePa
 
 @cython.embedsignature(True)
 def cudaGraphExecExternalSemaphoresWaitNodeSetParams(hGraphExec, hNode, nodeParams : Optional[cudaExternalSemaphoreWaitNodeParams]):
-    """ Sets the parameters for an external semaphore wait node in the given graphExec.
+    r""" Sets the parameters for an external semaphore wait node in the given graphExec.
 
     Sets the parameters of an external semaphore wait node in an executable
     graph `hGraphExec`. The node is identified by the corresponding node
@@ -34049,15 +34054,15 @@ def cudaGraphExecExternalSemaphoresWaitNodeSetParams(hGraphExec, hNode, nodePara
 
 @cython.embedsignature(True)
 def cudaGraphNodeSetEnabled(hGraphExec, hNode, unsigned int isEnabled):
-    """ Enables or disables the specified node in the given graphExec.
+    r""" Enables or disables the specified node in the given graphExec.
 
     Sets `hNode` to be either enabled or disabled. Disabled nodes are
     functionally equivalent to empty nodes until they are reenabled.
     Existing node parameters are not affected by disabling/enabling the
     node.
 
-    The node is identified by the corresponding node `hNode` in the non-
-    executable graph, from which the executable graph was instantiated.
+    The node is identified by the corresponding node `hNode` in the
+    non-executable graph, from which the executable graph was instantiated.
 
     `hNode` must not have been removed from the original graph.
 
@@ -34109,12 +34114,12 @@ def cudaGraphNodeSetEnabled(hGraphExec, hNode, unsigned int isEnabled):
 
 @cython.embedsignature(True)
 def cudaGraphNodeGetEnabled(hGraphExec, hNode):
-    """ Query whether a node in the given graphExec is enabled.
+    r""" Query whether a node in the given graphExec is enabled.
 
     Sets isEnabled to 1 if `hNode` is enabled, or 0 if `hNode` is disabled.
 
-    The node is identified by the corresponding node `hNode` in the non-
-    executable graph, from which the executable graph was instantiated.
+    The node is identified by the corresponding node `hNode` in the
+    non-executable graph, from which the executable graph was instantiated.
 
     `hNode` must not have been removed from the original graph.
 
@@ -34165,7 +34170,7 @@ def cudaGraphNodeGetEnabled(hGraphExec, hNode):
 
 @cython.embedsignature(True)
 def cudaGraphExecUpdate(hGraphExec, hGraph):
-    """ Check whether an executable graph can be updated with a graph and perform the update if possible.
+    r""" Check whether an executable graph can be updated with a graph and perform the update if possible.
 
     Updates the node parameters in the instantiated graph specified by
     `hGraphExec` with the node parameters in a topologically identical
@@ -34338,7 +34343,7 @@ def cudaGraphExecUpdate(hGraphExec, hGraph):
 
 @cython.embedsignature(True)
 def cudaGraphUpload(graphExec, stream):
-    """ Uploads an executable graph in a stream.
+    r""" Uploads an executable graph in a stream.
 
     Uploads `hGraphExec` to the device in `hStream` without executing it.
     Uploads of the same `hGraphExec` will be serialized. Each upload is
@@ -34384,7 +34389,7 @@ def cudaGraphUpload(graphExec, stream):
 
 @cython.embedsignature(True)
 def cudaGraphLaunch(graphExec, stream):
-    """ Launches an executable graph in a stream.
+    r""" Launches an executable graph in a stream.
 
     Executes `graphExec` in `stream`. Only one instance of `graphExec` may
     be executing at a time. Each launch is ordered behind both any previous
@@ -34435,7 +34440,7 @@ def cudaGraphLaunch(graphExec, stream):
 
 @cython.embedsignature(True)
 def cudaGraphExecDestroy(graphExec):
-    """ Destroys an executable graph.
+    r""" Destroys an executable graph.
 
     Destroys the executable graph specified by `graphExec`.
 
@@ -34467,7 +34472,7 @@ def cudaGraphExecDestroy(graphExec):
 
 @cython.embedsignature(True)
 def cudaGraphDestroy(graph):
-    """ Destroys a graph.
+    r""" Destroys a graph.
 
     Destroys the graph specified by `graph`, as well as all of its nodes.
 
@@ -34499,7 +34504,7 @@ def cudaGraphDestroy(graph):
 
 @cython.embedsignature(True)
 def cudaGraphDebugDotPrint(graph, char* path, unsigned int flags):
-    """ Write a DOT file describing graph structure.
+    r""" Write a DOT file describing graph structure.
 
     Using the provided `graph`, write to `path` a DOT formatted description
     of the graph. By default this includes the graph topology, node types,
@@ -34536,7 +34541,7 @@ def cudaGraphDebugDotPrint(graph, char* path, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaUserObjectCreate(ptr, destroy, unsigned int initialRefcount, unsigned int flags):
-    """ Create a user object.
+    r""" Create a user object.
 
     Create a user object with the specified destructor callback and initial
     reference count. The initial references are owned by the caller.
@@ -34596,7 +34601,7 @@ def cudaUserObjectCreate(ptr, destroy, unsigned int initialRefcount, unsigned in
 
 @cython.embedsignature(True)
 def cudaUserObjectRetain(object, unsigned int count):
-    """ Retain a reference to a user object.
+    r""" Retain a reference to a user object.
 
     Retains new references to a user object. The new references are owned
     by the caller.
@@ -34635,7 +34640,7 @@ def cudaUserObjectRetain(object, unsigned int count):
 
 @cython.embedsignature(True)
 def cudaUserObjectRelease(object, unsigned int count):
-    """ Release a reference to a user object.
+    r""" Release a reference to a user object.
 
     Releases user object references owned by the caller. The object's
     destructor is invoked if the reference count reaches zero.
@@ -34677,7 +34682,7 @@ def cudaUserObjectRelease(object, unsigned int count):
 
 @cython.embedsignature(True)
 def cudaGraphRetainUserObject(graph, object, unsigned int count, unsigned int flags):
-    """ Retain a reference to a user object from a graph.
+    r""" Retain a reference to a user object from a graph.
 
     Creates or moves user object references that will be owned by a CUDA
     graph.
@@ -34730,7 +34735,7 @@ def cudaGraphRetainUserObject(graph, object, unsigned int count, unsigned int fl
 
 @cython.embedsignature(True)
 def cudaGraphReleaseUserObject(graph, object, unsigned int count):
-    """ Release a user object reference from a graph.
+    r""" Release a user object reference from a graph.
 
     Releases user object references owned by a graph.
 
@@ -34778,7 +34783,7 @@ def cudaGraphReleaseUserObject(graph, object, unsigned int count):
 
 @cython.embedsignature(True)
 def cudaGraphAddNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], size_t numDependencies, nodeParams : Optional[cudaGraphNodeParams]):
-    """ Adds a node of arbitrary type to a graph.
+    r""" Adds a node of arbitrary type to a graph.
 
     Creates a new node in `graph` described by `nodeParams` with
     `numDependencies` dependencies specified via `pDependencies`.
@@ -34855,7 +34860,7 @@ def cudaGraphAddNode(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | li
 
 @cython.embedsignature(True)
 def cudaGraphAddNode_v2(graph, pDependencies : Optional[tuple[cudaGraphNode_t] | list[cudaGraphNode_t]], dependencyData : Optional[tuple[cudaGraphEdgeData] | list[cudaGraphEdgeData]], size_t numDependencies, nodeParams : Optional[cudaGraphNodeParams]):
-    """ Adds a node of arbitrary type to a graph (12.3+).
+    r""" Adds a node of arbitrary type to a graph (12.3+).
 
     Creates a new node in `graph` described by `nodeParams` with
     `numDependencies` dependencies specified via `pDependencies`.
@@ -34950,7 +34955,7 @@ def cudaGraphAddNode_v2(graph, pDependencies : Optional[tuple[cudaGraphNode_t] |
 
 @cython.embedsignature(True)
 def cudaGraphNodeSetParams(node, nodeParams : Optional[cudaGraphNodeParams]):
-    """ Update's a graph node's parameters.
+    r""" Update's a graph node's parameters.
 
     Sets the parameters of graph node `node` to `nodeParams`. The node type
     specified by `nodeParams->type` must match the type of `node`.
@@ -34991,11 +34996,11 @@ def cudaGraphNodeSetParams(node, nodeParams : Optional[cudaGraphNodeParams]):
 
 @cython.embedsignature(True)
 def cudaGraphExecNodeSetParams(graphExec, node, nodeParams : Optional[cudaGraphNodeParams]):
-    """ Update's a graph node's parameters in an instantiated graph.
+    r""" Update's a graph node's parameters in an instantiated graph.
 
     Sets the parameters of a node in an executable graph `graphExec`. The
-    node is identified by the corresponding node `node` in the non-
-    executable graph from which the executable graph was instantiated.
+    node is identified by the corresponding node `node` in the
+    non-executable graph from which the executable graph was instantiated.
     `node` must not have been removed from the original graph.
 
     The modifications only affect future launches of `graphExec`. Already
@@ -35048,7 +35053,7 @@ def cudaGraphExecNodeSetParams(graphExec, node, nodeParams : Optional[cudaGraphN
 
 @cython.embedsignature(True)
 def cudaGraphConditionalHandleCreate(graph, unsigned int defaultLaunchValue, unsigned int flags):
-    """ Create a conditional handle.
+    r""" Create a conditional handle.
 
     Creates a conditional handle associated with `hGraph`.
 
@@ -35097,7 +35102,7 @@ def cudaGraphConditionalHandleCreate(graph, unsigned int defaultLaunchValue, uns
 
 @cython.embedsignature(True)
 def cudaGetDriverEntryPoint(char* symbol, unsigned long long flags):
-    """ Returns the requested driver API function pointer.
+    r""" Returns the requested driver API function pointer.
 
     Returns in `**funcPtr` the address of the CUDA driver function for the
     requested flags.
@@ -35192,12 +35197,12 @@ def cudaGetDriverEntryPoint(char* symbol, unsigned long long flags):
 
 @cython.embedsignature(True)
 def cudaGetDriverEntryPointByVersion(char* symbol, unsigned int cudaVersion, unsigned long long flags):
-    """ Returns the requested driver API function pointer by CUDA version.
+    r""" Returns the requested driver API function pointer by CUDA version.
 
     Returns in `**funcPtr` the address of the CUDA driver function for the
     requested flags and CUDA driver version.
 
-    The CUDA version is specified as (1000 * major + 10 * minor), so CUDA
+    The CUDA version is specified as (1000 \* major + 10 \* minor), so CUDA
     11.2 should be specified as 11020. For a requested driver symbol, if
     the specified CUDA version is greater than or equal to the CUDA version
     in which the driver symbol was introduced, this API will return the
@@ -35295,7 +35300,7 @@ def cudaGetDriverEntryPointByVersion(char* symbol, unsigned int cudaVersion, uns
 
 @cython.embedsignature(True)
 def cudaLibraryLoadData(code, jitOptions : Optional[tuple[cudaJitOption] | list[cudaJitOption]], jitOptionsValues : Optional[tuple[Any] | list[Any]], unsigned int numJitOptions, libraryOptions : Optional[tuple[cudaLibraryOption] | list[cudaLibraryOption]], libraryOptionValues : Optional[tuple[Any] | list[Any]], unsigned int numLibraryOptions):
-    """ Load a library with specified code and options.
+    r""" Load a library with specified code and options.
 
     Takes a pointer `code` and loads the corresponding library `library`
     based on the application defined library loading mode:
@@ -35313,10 +35318,10 @@ def cudaLibraryLoadData(code, jitOptions : Optional[tuple[cudaJitOption] | list[
     These environment variables are described in the CUDA programming guide
     under the "CUDA environment variables" section.
 
-    The `code` may be a `cubin` or `fatbin` as output by nvcc, or a NULL-
-    terminated `PTX`, either as output by nvcc or hand-written. A fatbin
-    should also contain relocatable code when doing separate compilation.
-    Please also see the documentation for nvrtc
+    The `code` may be a `cubin` or `fatbin` as output by nvcc, or a
+    NULL-terminated `PTX`, either as output by nvcc or hand-written. A
+    fatbin should also contain relocatable code when doing separate
+    compilation. Please also see the documentation for nvrtc
     (https://docs.nvidia.com/cuda/nvrtc/index.html), nvjitlink
     (https://docs.nvidia.com/cuda/nvjitlink/index.html), and nvfatbin
     (https://docs.nvidia.com/cuda/nvfatbin/index.html) for more information
@@ -35392,7 +35397,7 @@ def cudaLibraryLoadData(code, jitOptions : Optional[tuple[cudaJitOption] | list[
 
 @cython.embedsignature(True)
 def cudaLibraryLoadFromFile(char* fileName, jitOptions : Optional[tuple[cudaJitOption] | list[cudaJitOption]], jitOptionsValues : Optional[tuple[Any] | list[Any]], unsigned int numJitOptions, libraryOptions : Optional[tuple[cudaLibraryOption] | list[cudaLibraryOption]], libraryOptionValues : Optional[tuple[Any] | list[Any]], unsigned int numLibraryOptions):
-    """ Load a library with specified file and options.
+    r""" Load a library with specified file and options.
 
     Takes a pointer `code` and loads the corresponding library `library`
     based on the application defined library loading mode:
@@ -35486,7 +35491,7 @@ def cudaLibraryLoadFromFile(char* fileName, jitOptions : Optional[tuple[cudaJitO
 
 @cython.embedsignature(True)
 def cudaLibraryUnload(library):
-    """ Unloads a library.
+    r""" Unloads a library.
 
     Unloads the library specified with `library`
 
@@ -35518,7 +35523,7 @@ def cudaLibraryUnload(library):
 
 @cython.embedsignature(True)
 def cudaLibraryGetKernel(library, char* name):
-    """ Returns a kernel handle.
+    r""" Returns a kernel handle.
 
     Returns in `pKernel` the handle of the kernel with name `name` located
     in library `library`. If kernel handle is not found, the call returns
@@ -35559,7 +35564,7 @@ def cudaLibraryGetKernel(library, char* name):
 
 @cython.embedsignature(True)
 def cudaLibraryGetGlobal(library, char* name):
-    """ Returns a global device pointer.
+    r""" Returns a global device pointer.
 
     Returns in `*dptr` and `*bytes` the base pointer and size of the global
     with name `name` for the requested library `library` and the current
@@ -35608,7 +35613,7 @@ def cudaLibraryGetGlobal(library, char* name):
 
 @cython.embedsignature(True)
 def cudaLibraryGetManaged(library, char* name):
-    """ Returns a pointer to managed memory.
+    r""" Returns a pointer to managed memory.
 
     Returns in `*dptr` and `*bytes` the base pointer and size of the
     managed memory with name `name` for the requested library `library`. If
@@ -35659,7 +35664,7 @@ def cudaLibraryGetManaged(library, char* name):
 
 @cython.embedsignature(True)
 def cudaLibraryGetUnifiedFunction(library, char* symbol):
-    """ Returns a pointer to a unified function.
+    r""" Returns a pointer to a unified function.
 
     Returns in `*fptr` the function pointer to a unified function denoted
     by `symbol`. If no unified function with name `symbol` exists, the call
@@ -35702,7 +35707,7 @@ def cudaLibraryGetUnifiedFunction(library, char* symbol):
 
 @cython.embedsignature(True)
 def cudaLibraryGetKernelCount(lib):
-    """ Returns the number of kernels within a library.
+    r""" Returns the number of kernels within a library.
 
     Returns in `count` the number of kernels in `lib`.
 
@@ -35739,7 +35744,7 @@ def cudaLibraryGetKernelCount(lib):
 
 @cython.embedsignature(True)
 def cudaLibraryEnumerateKernels(unsigned int numKernels, lib):
-    """ Retrieve the kernel handles within a library.
+    r""" Retrieve the kernel handles within a library.
 
     Returns in `kernels` a maximum number of `numKernels` kernel handles
     within `lib`. The returned kernel handle becomes invalid when the
@@ -35789,7 +35794,7 @@ def cudaLibraryEnumerateKernels(unsigned int numKernels, lib):
 
 @cython.embedsignature(True)
 def cudaKernelSetAttributeForDevice(kernel, attr not None : cudaFuncAttribute, int value, int device):
-    """ Sets information about a kernel.
+    r""" Sets information about a kernel.
 
     This call sets the value of a specified attribute `attr` on the kernel
     `kernel` for the requested device `device` to an integer value
@@ -35892,7 +35897,7 @@ def cudaKernelSetAttributeForDevice(kernel, attr not None : cudaFuncAttribute, i
 
 @cython.embedsignature(True)
 def cudaGetExportTable(pExportTableId : Optional[cudaUUID_t]):
-    """ Gets an internal export table.
+    r""" Gets an internal export table.
 
     Intended for use by CUDA libraries, not by applications.
 
@@ -35918,7 +35923,7 @@ def cudaGetExportTable(pExportTableId : Optional[cudaUUID_t]):
 
 @cython.embedsignature(True)
 def cudaGetKernel(entryFuncAddr):
-    """ Get pointer to device kernel that matches entry function `entryFuncAddr`.
+    r""" Get pointer to device kernel that matches entry function `entryFuncAddr`.
 
     Returns in `kernelPtr` the device kernel corresponding to the entry
     function `entryFuncAddr`.
@@ -35960,7 +35965,7 @@ def cudaGetKernel(entryFuncAddr):
 
 @cython.embedsignature(True)
 def make_cudaPitchedPtr(d, size_t p, size_t xsz, size_t ysz):
-    """ Returns a :py:obj:`~.cudaPitchedPtr` based on input parameters.
+    r""" Returns a :py:obj:`~.cudaPitchedPtr` based on input parameters.
 
     Returns a :py:obj:`~.cudaPitchedPtr` based on the specified input
     parameters `d`, `p`, `xsz`, and `ysz`.
@@ -35998,7 +36003,7 @@ def make_cudaPitchedPtr(d, size_t p, size_t xsz, size_t ysz):
 
 @cython.embedsignature(True)
 def make_cudaPos(size_t x, size_t y, size_t z):
-    """ Returns a :py:obj:`~.cudaPos` based on input parameters.
+    r""" Returns a :py:obj:`~.cudaPos` based on input parameters.
 
     Returns a :py:obj:`~.cudaPos` based on the specified input parameters
     `x`, `y`, and `z`.
@@ -36031,7 +36036,7 @@ def make_cudaPos(size_t x, size_t y, size_t z):
 
 @cython.embedsignature(True)
 def make_cudaExtent(size_t w, size_t h, size_t d):
-    """ Returns a :py:obj:`~.cudaExtent` based on input parameters.
+    r""" Returns a :py:obj:`~.cudaExtent` based on input parameters.
 
     Returns a :py:obj:`~.cudaExtent` based on the specified input
     parameters `w`, `h`, and `d`.
@@ -36065,7 +36070,7 @@ def make_cudaExtent(size_t w, size_t h, size_t d):
 
 @cython.embedsignature(True)
 def cudaGraphicsEGLRegisterImage(image, unsigned int flags):
-    """ Registers an EGL image.
+    r""" Registers an EGL image.
 
     Registers the :py:obj:`~.EGLImageKHR` specified by `image` for access
     by CUDA. A handle to the registered object is returned as
@@ -36140,7 +36145,7 @@ def cudaGraphicsEGLRegisterImage(image, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaEGLStreamConsumerConnect(eglStream):
-    """ Connect CUDA to EGLStream as a consumer.
+    r""" Connect CUDA to EGLStream as a consumer.
 
     Connect CUDA as a consumer to :py:obj:`~.EGLStreamKHR` specified by
     `eglStream`.
@@ -36181,7 +36186,7 @@ def cudaEGLStreamConsumerConnect(eglStream):
 
 @cython.embedsignature(True)
 def cudaEGLStreamConsumerConnectWithFlags(eglStream, unsigned int flags):
-    """ Connect CUDA to EGLStream as a consumer with given flags.
+    r""" Connect CUDA to EGLStream as a consumer with given flags.
 
     Connect CUDA as a consumer to :py:obj:`~.EGLStreamKHR` specified by
     `stream` with specified `flags` defined by
@@ -36226,7 +36231,7 @@ def cudaEGLStreamConsumerConnectWithFlags(eglStream, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaEGLStreamConsumerDisconnect(conn):
-    """ Disconnect CUDA as a consumer to EGLStream .
+    r""" Disconnect CUDA as a consumer to EGLStream .
 
     Disconnect CUDA as a consumer to :py:obj:`~.EGLStreamKHR`.
 
@@ -36260,7 +36265,7 @@ def cudaEGLStreamConsumerDisconnect(conn):
 
 @cython.embedsignature(True)
 def cudaEGLStreamConsumerAcquireFrame(conn, pCudaResource, pStream, unsigned int timeout):
-    """ Acquire an image frame from the EGLStream with CUDA as a consumer.
+    r""" Acquire an image frame from the EGLStream with CUDA as a consumer.
 
     Acquire an image frame from :py:obj:`~.EGLStreamKHR`.
     :py:obj:`~.cudaGraphicsResourceGetMappedEglFrame` can be called on
@@ -36323,7 +36328,7 @@ def cudaEGLStreamConsumerAcquireFrame(conn, pCudaResource, pStream, unsigned int
 
 @cython.embedsignature(True)
 def cudaEGLStreamConsumerReleaseFrame(conn, pCudaResource, pStream):
-    """ Releases the last frame acquired from the EGLStream.
+    r""" Releases the last frame acquired from the EGLStream.
 
     Release the acquired image frame specified by `pCudaResource` to
     :py:obj:`~.EGLStreamKHR`.
@@ -36380,7 +36385,7 @@ def cudaEGLStreamConsumerReleaseFrame(conn, pCudaResource, pStream):
 
 @cython.embedsignature(True)
 def cudaEGLStreamProducerConnect(eglStream, width, height):
-    """ Connect CUDA to EGLStream as a producer.
+    r""" Connect CUDA to EGLStream as a producer.
 
     Connect CUDA as a producer to :py:obj:`~.EGLStreamKHR` specified by
     `stream`.
@@ -36441,7 +36446,7 @@ def cudaEGLStreamProducerConnect(eglStream, width, height):
 
 @cython.embedsignature(True)
 def cudaEGLStreamProducerDisconnect(conn):
-    """ Disconnect CUDA as a producer to EGLStream .
+    r""" Disconnect CUDA as a producer to EGLStream .
 
     Disconnect CUDA as a producer to :py:obj:`~.EGLStreamKHR`.
 
@@ -36475,7 +36480,7 @@ def cudaEGLStreamProducerDisconnect(conn):
 
 @cython.embedsignature(True)
 def cudaEGLStreamProducerPresentFrame(conn, eglframe not None : cudaEglFrame, pStream):
-    """ Present a CUDA eglFrame to the EGLStream with CUDA as a producer.
+    r""" Present a CUDA eglFrame to the EGLStream with CUDA as a producer.
 
     The :py:obj:`~.cudaEglFrame` is defined as:
 
@@ -36532,7 +36537,7 @@ def cudaEGLStreamProducerPresentFrame(conn, eglframe not None : cudaEglFrame, pS
 
 @cython.embedsignature(True)
 def cudaEGLStreamProducerReturnFrame(conn, eglframe : Optional[cudaEglFrame], pStream):
-    """ Return the CUDA eglFrame to the EGLStream last released by the consumer.
+    r""" Return the CUDA eglFrame to the EGLStream last released by the consumer.
 
     This API can potentially return cudaErrorLaunchTimeout if the consumer
     has not returned a frame to EGL stream. If timeout is returned the
@@ -36584,7 +36589,7 @@ def cudaEGLStreamProducerReturnFrame(conn, eglframe : Optional[cudaEglFrame], pS
 
 @cython.embedsignature(True)
 def cudaGraphicsResourceGetMappedEglFrame(resource, unsigned int index, unsigned int mipLevel):
-    """ Get an eglFrame through which to access a registered EGL graphics resource.
+    r""" Get an eglFrame through which to access a registered EGL graphics resource.
 
     Returns in `*eglFrame` an eglFrame pointer through which the registered
     graphics resource `resource` may be accessed. This API can only be
@@ -36635,9 +36640,9 @@ def cudaGraphicsResourceGetMappedEglFrame(resource, unsigned int index, unsigned
 
 @cython.embedsignature(True)
 def cudaEventCreateFromEGLSync(eglSync, unsigned int flags):
-    """ Creates an event from EGLSync object.
+    r""" Creates an event from EGLSync object.
 
-    Creates an event *phEvent from an :py:obj:`~.EGLSyncKHR` eglSync with
+    Creates an event \*phEvent from an :py:obj:`~.EGLSyncKHR` eglSync with
     the flages specified via `flags`. Valid flags include:
 
     - :py:obj:`~.cudaEventDefault`: Default event creation flag.
@@ -36688,7 +36693,7 @@ def cudaEventCreateFromEGLSync(eglSync, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaProfilerStart():
-    """ Enable profiling.
+    r""" Enable profiling.
 
     Enables profile collection by the active profiling tool for the current
     context. If profiling is already enabled, then
@@ -36713,7 +36718,7 @@ def cudaProfilerStart():
 
 @cython.embedsignature(True)
 def cudaProfilerStop():
-    """ Disable profiling.
+    r""" Disable profiling.
 
     Disables profile collection by the active profiling tool for the
     current context. If profiling is already disabled, then
@@ -36738,7 +36743,7 @@ def cudaProfilerStop():
 
 @cython.embedsignature(True)
 def cudaGraphicsGLRegisterImage(image, target, unsigned int flags):
-    """ Register an OpenGL texture or renderbuffer object.
+    r""" Register an OpenGL texture or renderbuffer object.
 
     Registers the texture or renderbuffer object specified by `image` for
     access by CUDA. A handle to the registered object is returned as
@@ -36835,7 +36840,7 @@ def cudaGraphicsGLRegisterImage(image, target, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaGraphicsGLRegisterBuffer(buffer, unsigned int flags):
-    """ Registers an OpenGL buffer object.
+    r""" Registers an OpenGL buffer object.
 
     Registers the buffer object specified by `buffer` for access by CUDA. A
     handle to the registered object is returned as `resource`. The register
@@ -36889,7 +36894,7 @@ def cudaGraphicsGLRegisterBuffer(buffer, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaVDPAUGetDevice(vdpDevice, vdpGetProcAddress):
-    """ Gets the CUDA device associated with a :py:obj:`~.VdpDevice`.
+    r""" Gets the CUDA device associated with a :py:obj:`~.VdpDevice`.
 
     Returns the CUDA device associated with a :py:obj:`~.VdpDevice`, if
     applicable.
@@ -36940,7 +36945,7 @@ def cudaVDPAUGetDevice(vdpDevice, vdpGetProcAddress):
 
 @cython.embedsignature(True)
 def cudaVDPAUSetVDPAUDevice(int device, vdpDevice, vdpGetProcAddress):
-    """ Sets a CUDA device to use VDPAU interoperability.
+    r""" Sets a CUDA device to use VDPAU interoperability.
 
     Records `vdpDevice` as the :py:obj:`~.VdpDevice` for VDPAU
     interoperability with the CUDA device `device` and sets `device` as the
@@ -36996,7 +37001,7 @@ def cudaVDPAUSetVDPAUDevice(int device, vdpDevice, vdpGetProcAddress):
 
 @cython.embedsignature(True)
 def cudaGraphicsVDPAURegisterVideoSurface(vdpSurface, unsigned int flags):
-    """ Register a :py:obj:`~.VdpVideoSurface` object.
+    r""" Register a :py:obj:`~.VdpVideoSurface` object.
 
     Registers the :py:obj:`~.VdpVideoSurface` specified by `vdpSurface` for
     access by CUDA. A handle to the registered object is returned as
@@ -37051,7 +37056,7 @@ def cudaGraphicsVDPAURegisterVideoSurface(vdpSurface, unsigned int flags):
 
 @cython.embedsignature(True)
 def cudaGraphicsVDPAURegisterOutputSurface(vdpSurface, unsigned int flags):
-    """ Register a :py:obj:`~.VdpOutputSurface` object.
+    r""" Register a :py:obj:`~.VdpOutputSurface` object.
 
     Registers the :py:obj:`~.VdpOutputSurface` specified by `vdpSurface`
     for access by CUDA. A handle to the registered object is returned as
@@ -37106,7 +37111,7 @@ def cudaGraphicsVDPAURegisterOutputSurface(vdpSurface, unsigned int flags):
 
 @cython.embedsignature(True)
 def getLocalRuntimeVersion():
-    """ Returns the CUDA Runtime version of local shared library.
+    r""" Returns the CUDA Runtime version of local shared library.
 
     Returns in `*runtimeVersion` the version number of the current CUDA
     Runtime instance. The version is returned as (1000 * major + 10 *
@@ -37228,7 +37233,7 @@ cdef cudaBindingsRuntimeGlobal m_global = cudaBindingsRuntimeGlobal()
 
 @cython.embedsignature(True)
 def sizeof(objType):
-    """ Returns the size of provided CUDA Python structure in bytes
+    r""" Returns the size of provided CUDA Python structure in bytes
 
     Parameters
     ----------

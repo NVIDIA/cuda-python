@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8ad84b49c2cbb566576d460ae436469e20537c0c227fcfae0b9db7d262b2203e
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=07fbd9ae8415a0d0c01d04f27088bb0b7e3404a554e618651f2a8fd709a7558d
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -84,7 +84,7 @@ from cuda.bindings._internal._fast_enum import FastEnum as _FastEnum
 ###############################################################################
 
 class Result(_cyb_FastEnum):
-    """
+    r"""
     The enumerated type `nvrtcResult` defines API call result codes. NVRTC
     API functions return `nvrtcResult` to indicate the call result.
 
@@ -112,7 +112,7 @@ class Result(_cyb_FastEnum):
 
 
 class InstallHeadersFlag(_FastEnum):
-    """Flags for :func:`install_bundled_headers`."""
+    r"""Flags for :func:`install_bundled_headers`."""
     SKIP_IF_EXISTS = (
         0x0,
         "Skip installation if version marker exists and version matches. "
@@ -259,7 +259,7 @@ cdef _get_bundled_headers_info_dtype_offsets():
 bundled_headers_info_dtype = _get_bundled_headers_info_dtype_offsets()
 
 cdef class BundledHeadersInfo:
-    """Empty-initialize an instance of `nvrtcBundledHeadersInfo`.
+    r"""Empty-initialize an instance of `nvrtcBundledHeadersInfo`.
 
 
     .. seealso:: `nvrtcBundledHeadersInfo`
@@ -280,7 +280,7 @@ cdef class BundledHeadersInfo:
 
     @property
     def ptr(self):
-        """Get the pointer address to the data as Python :class:`int`."""
+        r"""Get the pointer address to the data as Python :class:`int`."""
         return <intptr_t>(self._ptr)
 
     cdef intptr_t _get_ptr(self):
@@ -324,7 +324,7 @@ cdef class BundledHeadersInfo:
 
     @property
     def available(self):
-        """int: Non-zero if bundled headers are available"""
+        r"""int: Non-zero if bundled headers are available"""
         return self._ptr[0].available
 
     @available.setter
@@ -335,7 +335,7 @@ cdef class BundledHeadersInfo:
 
     @property
     def compressed_size(self):
-        """int: Size of compressed archive in bytes"""
+        r"""int: Size of compressed archive in bytes"""
         return self._ptr[0].compressedSize
 
     @compressed_size.setter
@@ -346,7 +346,7 @@ cdef class BundledHeadersInfo:
 
     @property
     def uncompressed_size(self):
-        """int: Estimated size when extracted in bytes"""
+        r"""int: Estimated size when extracted in bytes"""
         return self._ptr[0].uncompressedSize
 
     @uncompressed_size.setter
@@ -357,7 +357,7 @@ cdef class BundledHeadersInfo:
 
     @property
     def cuda_version_major(self):
-        """int: CUDA major version of bundled headers"""
+        r"""int: CUDA major version of bundled headers"""
         return self._ptr[0].cudaVersionMajor
 
     @cuda_version_major.setter
@@ -368,7 +368,7 @@ cdef class BundledHeadersInfo:
 
     @property
     def cuda_version_minor(self):
-        """int: CUDA minor version of bundled headers"""
+        r"""int: CUDA minor version of bundled headers"""
         return self._ptr[0].cudaVersionMinor
 
     @cuda_version_minor.setter
@@ -379,7 +379,7 @@ cdef class BundledHeadersInfo:
 
     @property
     def num_files(self):
-        """int: Number of header files in the bundle"""
+        r"""int: Number of header files in the bundle"""
         return self._ptr[0].numFiles
 
     @num_files.setter
@@ -390,12 +390,12 @@ cdef class BundledHeadersInfo:
 
     @staticmethod
     def from_buffer(buffer):
-        """Create an BundledHeadersInfo instance with the memory from the given buffer."""
+        r"""Create an BundledHeadersInfo instance with the memory from the given buffer."""
         return _cyb_from_buffer(buffer, sizeof(nvrtcBundledHeadersInfo), BundledHeadersInfo)
 
     @staticmethod
     def from_data(data):
-        """Create an BundledHeadersInfo instance wrapping the given NumPy array.
+        r"""Create an BundledHeadersInfo instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `bundled_headers_info_dtype` holding the data.
@@ -404,7 +404,7 @@ cdef class BundledHeadersInfo:
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        """Create an BundledHeadersInfo instance wrapping the given pointer.
+        r"""Create an BundledHeadersInfo instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -422,6 +422,8 @@ cdef class BundledHeadersInfo:
             obj._ptr = <nvrtcBundledHeadersInfo *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BundledHeadersInfo):
+            obj._owner = (owner, (<BundledHeadersInfo>owner)._owner)
         return obj
 
 
@@ -430,7 +432,7 @@ cdef class BundledHeadersInfo:
 ###############################################################################
 
 cpdef intptr_t create_program(bytes src, name, headers=None, include_names=None) except? 0:
-    """nvrtcCreateProgram creates an instance of nvrtcProgram with the given input parameters.
+    r"""nvrtcCreateProgram creates an instance of nvrtcProgram with the given input parameters.
 
     Args:
         src (bytes): CUDA program source.
@@ -478,7 +480,7 @@ cpdef intptr_t create_program(bytes src, name, headers=None, include_names=None)
 
 
 cpdef compile_program(intptr_t prog, options=None):
-    """nvrtcCompileProgram compiles the given program.
+    r"""nvrtcCompileProgram compiles the given program.
 
     It supports compile options listed in Supported Compile Options.
 
@@ -502,7 +504,7 @@ cpdef compile_program(intptr_t prog, options=None):
 
 
 cpdef set_flow_callback(intptr_t prog, intptr_t callback, intptr_t payload):
-    """nvrtcSetFlowCallback registers a callback that the compiler invokes during :func:`compile_program`.
+    r"""nvrtcSetFlowCallback registers a callback that the compiler invokes during :func:`compile_program`.
 
     The callback signature must be ``int callback(void *param1, void *param2)``.
     The compiler passes *payload* as *param1* and ``NULL`` as *param2* (reserved).
@@ -526,7 +528,7 @@ cpdef set_flow_callback(intptr_t prog, intptr_t callback, intptr_t payload):
 
 
 cpdef str get_error_string(int result):
-    """nvrtcGetErrorString is a helper function that returns a string describing the given ``nvrtcResult`` code, e.g., NVRTC_SUCCESS to ``"NVRTC_SUCCESS"``. For unrecognized enumeration values, it returns ``"NVRTC_ERROR unknown"``.
+    r"""nvrtcGetErrorString is a helper function that returns a string describing the given ``nvrtcResult`` code, e.g., NVRTC_SUCCESS to ``"NVRTC_SUCCESS"``. For unrecognized enumeration values, it returns ``"NVRTC_ERROR unknown"``.
 
 
     Args:
@@ -543,7 +545,7 @@ cpdef str get_error_string(int result):
 
 
 cpdef tuple version():
-    """nvrtcVersion sets the output parameters ``major`` and ``minor`` with the CUDA Runtime Compilation version number.
+    r"""nvrtcVersion sets the output parameters ``major`` and ``minor`` with the CUDA Runtime Compilation version number.
 
 
     Returns:
@@ -562,7 +564,7 @@ cpdef tuple version():
 
 
 cpdef int get_num_supported_archs() except? -1:
-    """nvrtcGetNumSupportedArchs sets the output parameter ``num_archs`` with the number of architectures supported by NVRTC. This can then be used to pass an array to ``nvrtcGetSupportedArchs`` to get the supported architectures.
+    r"""nvrtcGetNumSupportedArchs sets the output parameter ``num_archs`` with the number of architectures supported by NVRTC. This can then be used to pass an array to ``nvrtcGetSupportedArchs`` to get the supported architectures.
 
     see ``nvrtcGetSupportedArchs``.
 
@@ -579,7 +581,7 @@ cpdef int get_num_supported_archs() except? -1:
 
 
 cpdef object get_supported_archs():
-    """nvrtcGetSupportedArchs populates the array passed via the output parameter ``supported_archs`` with the architectures supported by NVRTC. The array is sorted in the ascending order. The size of the array to be passed can be determined using ``nvrtcGetNumSupportedArchs``.
+    r"""nvrtcGetSupportedArchs populates the array passed via the output parameter ``supported_archs`` with the architectures supported by NVRTC. The array is sorted in the ascending order. The size of the array to be passed can be determined using ``nvrtcGetNumSupportedArchs``.
 
     see ``nvrtcGetNumSupportedArchs``.
 
@@ -603,7 +605,7 @@ cpdef object get_supported_archs():
 
 
 cpdef destroy_program(intptr_t prog):
-    """nvrtcDestroyProgram destroys the given program.
+    r"""nvrtcDestroyProgram destroys the given program.
 
 
     Args:
@@ -618,7 +620,7 @@ cpdef destroy_program(intptr_t prog):
 
 
 cpdef size_t get_ptx_size(intptr_t prog) except? 0:
-    """nvrtcGetPTXSize sets the value of ``ptx_size_ret`` with the size of the PTX generated by the previous compilation of ``prog`` (including the trailing ``NULL``).
+    r"""nvrtcGetPTXSize sets the value of ``ptx_size_ret`` with the size of the PTX generated by the previous compilation of ``prog`` (including the trailing ``NULL``).
 
 
     Args:
@@ -638,7 +640,7 @@ cpdef size_t get_ptx_size(intptr_t prog) except? 0:
 
 
 cpdef bytes get_ptx(intptr_t prog):
-    """nvrtcGetPTX stores the PTX generated by the previous compilation of ``prog`` in the memory pointed by ``ptx``.
+    r"""nvrtcGetPTX stores the PTX generated by the previous compilation of ``prog`` in the memory pointed by ``ptx``.
 
 
     Args:
@@ -663,7 +665,7 @@ cpdef bytes get_ptx(intptr_t prog):
 
 
 cpdef size_t get_cubin_size(intptr_t prog) except? 0:
-    """nvrtcGetCUBINSize sets the value of ``cubin_size_ret`` with the size of the cubin generated by the previous compilation of ``prog``. The value of cubin_size_ret is set to 0 if the value specified to ``-arch`` is a virtual architecture instead of an actual architecture.
+    r"""nvrtcGetCUBINSize sets the value of ``cubin_size_ret`` with the size of the cubin generated by the previous compilation of ``prog``. The value of cubin_size_ret is set to 0 if the value specified to ``-arch`` is a virtual architecture instead of an actual architecture.
 
 
     Args:
@@ -682,7 +684,7 @@ cpdef size_t get_cubin_size(intptr_t prog) except? 0:
 
 
 cpdef bytes get_cubin(intptr_t prog):
-    """nvrtcGetCUBIN stores the cubin generated by the previous compilation of ``prog`` in the memory pointed by ``cubin``. No cubin is available if the value specified to ``-arch`` is a virtual architecture instead of an actual architecture. The cubin does not contain code for the Tile functions (``__tile__`` / ``__tile_global__``) or variables (``__tile__``); use :func:`get_tile_ir` to extract the cuda_tile IR generated for Tile code.
+    r"""nvrtcGetCUBIN stores the cubin generated by the previous compilation of ``prog`` in the memory pointed by ``cubin``. No cubin is available if the value specified to ``-arch`` is a virtual architecture instead of an actual architecture. The cubin does not contain code for the Tile functions (``__tile__`` / ``__tile_global__``) or variables (``__tile__``); use :func:`get_tile_ir` to extract the cuda_tile IR generated for Tile code.
 
 
     Args:
@@ -707,7 +709,7 @@ cpdef bytes get_cubin(intptr_t prog):
 
 
 cpdef size_t get_ltoir_size(intptr_t prog) except? 0:
-    """nvrtcGetLTOIRSize sets the value of ``ltoir_size_ret`` with the size of the LTO IR generated by the previous compilation of ``prog``. The value of ltoir_size_ret is set to 0 if the program was not compiled with ``-dlto``.
+    r"""nvrtcGetLTOIRSize sets the value of ``ltoir_size_ret`` with the size of the LTO IR generated by the previous compilation of ``prog``. The value of ltoir_size_ret is set to 0 if the program was not compiled with ``-dlto``.
 
 
     Args:
@@ -726,7 +728,7 @@ cpdef size_t get_ltoir_size(intptr_t prog) except? 0:
 
 
 cpdef bytes get_ltoir(intptr_t prog):
-    """nvrtcGetltoir stores the LTO IR generated by the previous compilation of ``prog`` in the memory pointed by ``ltoir``. No LTO IR is available if the program was compiled without ``-dlto``.
+    r"""nvrtcGetltoir stores the LTO IR generated by the previous compilation of ``prog`` in the memory pointed by ``ltoir``. No LTO IR is available if the program was compiled without ``-dlto``.
 
 
     Args:
@@ -751,7 +753,7 @@ cpdef bytes get_ltoir(intptr_t prog):
 
 
 cpdef size_t get_optix_ir_size(intptr_t prog) except? 0:
-    """nvrtcGetOptiXIRSize sets the value of ``optixir_size_ret`` with the size of the OptiX IR generated by the previous compilation of ``prog``. The value of nvrtcGetOptiXIRSize is set to 0 if the program was compiled with options incompatible with OptiX IR generation.
+    r"""nvrtcGetOptiXIRSize sets the value of ``optixir_size_ret`` with the size of the OptiX IR generated by the previous compilation of ``prog``. The value of nvrtcGetOptiXIRSize is set to 0 if the program was compiled with options incompatible with OptiX IR generation.
 
 
     Args:
@@ -770,7 +772,7 @@ cpdef size_t get_optix_ir_size(intptr_t prog) except? 0:
 
 
 cpdef bytes get_optix_ir(intptr_t prog):
-    """nvrtcGetOptiXIR stores the OptiX IR generated by the previous compilation of ``prog`` in the memory pointed by ``optixir``. No OptiX IR is available if the program was compiled with options incompatible with OptiX IR generation.
+    r"""nvrtcGetOptiXIR stores the OptiX IR generated by the previous compilation of ``prog`` in the memory pointed by ``optixir``. No OptiX IR is available if the program was compiled with options incompatible with OptiX IR generation.
 
 
     Args:
@@ -795,7 +797,7 @@ cpdef bytes get_optix_ir(intptr_t prog):
 
 
 cpdef size_t get_program_log_size(intptr_t prog) except? 0:
-    """nvrtcGetProgramLogSize sets ``log_size_ret`` with the size of the log generated by the previous compilation of ``prog`` (including the trailing ``NULL``).
+    r"""nvrtcGetProgramLogSize sets ``log_size_ret`` with the size of the log generated by the previous compilation of ``prog`` (including the trailing ``NULL``).
 
     Note that compilation log may be generated with warnings and informative
     messages, even when the compilation of ``prog`` succeeds.
@@ -817,7 +819,7 @@ cpdef size_t get_program_log_size(intptr_t prog) except? 0:
 
 
 cpdef bytes get_program_log(intptr_t prog):
-    """nvrtcGetProgramLog stores the log generated by the previous compilation of ``prog`` in the memory pointed by ``log``.
+    r"""nvrtcGetProgramLog stores the log generated by the previous compilation of ``prog`` in the memory pointed by ``log``.
 
 
     Args:
@@ -842,7 +844,7 @@ cpdef bytes get_program_log(intptr_t prog):
 
 
 cpdef add_name_expression(intptr_t prog, name_expression):
-    """nvrtcAddNameExpression notes the given name expression denoting the address of a global function or device/__constant__ variable.
+    r"""nvrtcAddNameExpression notes the given name expression denoting the address of a global function or device/__constant__ variable.
 
     The identical name expression string must be provided on a subsequent call to
     nvrtcGetLoweredName to extract the lowered name.
@@ -864,7 +866,7 @@ cpdef add_name_expression(intptr_t prog, name_expression):
 
 
 cpdef bytes get_lowered_name(intptr_t prog, name_expression):
-    """nvrtcGetLoweredName extracts the lowered (mangled) name for a global function or device/__constant__ variable, and updates \*lowered_name to point to it. The memory containing the name is released when the NVRTC program is destroyed by nvrtcDestroyProgram. The identical name expression must have been previously provided to nvrtcAddNameExpression.
+    r"""nvrtcGetLoweredName extracts the lowered (mangled) name for a global function or device/__constant__ variable, and updates \*lowered_name to point to it. The memory containing the name is released when the NVRTC program is destroyed by nvrtcDestroyProgram. The identical name expression must have been previously provided to nvrtcAddNameExpression.
 
 
     Args:
@@ -891,7 +893,7 @@ cpdef bytes get_lowered_name(intptr_t prog, name_expression):
 
 
 cpdef size_t get_pch_heap_size() except? 0:
-    """retrieve the current size of the PCH Heap.
+    r"""retrieve the current size of the PCH Heap.
 
 
     Returns:
@@ -908,7 +910,7 @@ cpdef size_t get_pch_heap_size() except? 0:
 
 
 cpdef set_pch_heap_size(size_t size):
-    """set the size of the PCH Heap.
+    r"""set the size of the PCH Heap.
 
     The requested size may be rounded up to a platform dependent alignment (e.g.
     page size). If the PCH Heap has already been allocated, the heap memory will be
@@ -925,7 +927,7 @@ cpdef set_pch_heap_size(size_t size):
 
 
 cpdef int get_pch_create_status(intptr_t prog) except? -1:
-    """returns the PCH creation status.
+    r"""returns the PCH creation status.
 
     NVRTC_SUCCESS indicates that the PCH was successfully created.
     NVRTC_ERROR_NO_PCH_CREATE_ATTEMPTED indicates that no PCH creation was
@@ -953,7 +955,7 @@ cpdef int get_pch_create_status(intptr_t prog) except? -1:
 
 
 cpdef size_t get_pch_heap_size_required(intptr_t prog) except? 0:
-    """retrieve the required size of the PCH heap required to compile the given program.
+    r"""retrieve the required size of the PCH heap required to compile the given program.
 
 
     Args:
@@ -973,7 +975,7 @@ cpdef size_t get_pch_heap_size_required(intptr_t prog) except? 0:
 
 
 cpdef size_t get_tile_ir_size(intptr_t prog) except? 0:
-    """nvrtcGetTileIRSize sets the value of ``tile_ir_size_ret`` with the size of the cuda_tile IR generated by the previous compilation of ``prog``.
+    r"""nvrtcGetTileIRSize sets the value of ``tile_ir_size_ret`` with the size of the cuda_tile IR generated by the previous compilation of ``prog``.
 
 
     Args:
@@ -992,7 +994,7 @@ cpdef size_t get_tile_ir_size(intptr_t prog) except? 0:
 
 
 cpdef bytes get_tile_ir(intptr_t prog):
-    """nvrtcGettile_ir stores the cuda_tile IR generated by the previous compilation of ``prog`` in the memory pointed by ``tile_ir``.
+    r"""nvrtcGettile_ir stores the cuda_tile IR generated by the previous compilation of ``prog`` in the memory pointed by ``tile_ir``.
 
 
     Args:
@@ -1017,7 +1019,7 @@ cpdef bytes get_tile_ir(intptr_t prog):
 
 
 cpdef bytes install_bundled_headers(install_path, unsigned int flags):
-    """nvrtcInstallBundledHeaders extracts CUDA headers bundled with NVRTC to a specified directory for use during compilation.
+    r"""nvrtcInstallBundledHeaders extracts CUDA headers bundled with NVRTC to a specified directory for use during compilation.
 
     NVRTC bundles a set of CUDA Toolkit headers and CUDA C++ Core Libraries (CCCL)
     within libnvrtc-builtins. This function extracts these headers to the specified
@@ -1064,7 +1066,7 @@ cpdef bytes install_bundled_headers(install_path, unsigned int flags):
 
 
 cpdef tuple get_bundled_headers_info():
-    """nvrtcGetBundledHeadersInfo queries information about the bundled headers without extracting them.
+    r"""nvrtcGetBundledHeadersInfo queries information about the bundled headers without extracting them.
 
     This function allows users to determine if bundled headers are available and
     get size estimates before calling nvrtcInstallBundledHeaders.
@@ -1091,7 +1093,7 @@ cpdef tuple get_bundled_headers_info():
 
 
 cpdef bytes remove_bundled_headers(install_path):
-    """nvrtcRemoveBundledHeaders removes previously installed bundled headers.
+    r"""nvrtcRemoveBundledHeaders removes previously installed bundled headers.
 
     This function removes the headers installed by nvrtcInstallBundledHeaders,
     helping users manage disk space. It recursively removes all files and
