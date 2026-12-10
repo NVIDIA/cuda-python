@@ -23,9 +23,7 @@ from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import (
     _try_ctk_root_canary,
 )
 from cuda.pathfinder._dynamic_libs.search_platform import (
-    linux_search_context,
     search_context,
-    windows_search_context,
 )
 from cuda.pathfinder._dynamic_libs.search_steps import (
     FindResult,
@@ -41,7 +39,7 @@ from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     DYNAMIC_LIB_SUBPROCESS_MODULE,
     MODE_CANARY,
 )
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, current_platform
 from cuda.pathfinder._utils.windows_arch import windows_python_arch
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
@@ -51,7 +49,7 @@ _PACKAGE_ROOT = DYNAMIC_LIB_SUBPROCESS_CWD
 
 
 def _ctx(libname: str = "nvvm") -> SearchContext:
-    return search_context(LIB_DESCRIPTORS[libname])
+    return search_context(LIB_DESCRIPTORS[libname], current_platform())
 
 
 @pytest.fixture(autouse=True)
@@ -68,7 +66,7 @@ def _clear_canary_subprocess_probe_cache():
 
 def _create_nvvm_in_ctk(ctk_root):
     """Create a fake nvvm lib in the platform-appropriate CTK subdirectory."""
-    if IS_WINDOWS:
+    if current_platform().os == "windows":
         nvvm_dir = ctk_root / "nvvm" / "bin"
         nvvm_dir.mkdir(parents=True)
         nvvm_lib = nvvm_dir / "nvvm64.dll"
@@ -89,7 +87,7 @@ def _create_nvvm_in_ctk(ctk_root):
 
 def _create_cudart_in_ctk(ctk_root):
     """Create a fake cudart lib in the platform-appropriate CTK subdirectory."""
-    if IS_WINDOWS:
+    if current_platform().os == "windows":
         # Native ARM64 uses bin/arm64 only.
         if windows_python_arch() == "arm64":
             lib_dir = ctk_root / "bin" / "arm64"
@@ -107,7 +105,7 @@ def _create_cudart_in_ctk(ctk_root):
 
 def _fake_canary_path(ctk_root):
     """Return the path a system-loaded canary lib would resolve to."""
-    if IS_WINDOWS:
+    if current_platform().os == "windows":
         return str(ctk_root / "bin" / "cudart64_13.dll")
     return str(ctk_root / "lib64" / "libcudart.so.13")
 
@@ -230,7 +228,7 @@ def test_try_via_ctk_root_windows_arm64_prefers_arch_dir(tmp_path):
     arm64_lib = arm64_dir / "cudart64_13.dll"
     arm64_lib.write_bytes(b"fake")
 
-    ctx = windows_search_context(LIB_DESCRIPTORS["cudart"], "arm64")
+    ctx = search_context(LIB_DESCRIPTORS["cudart"], WINDOWS_ARM64)
     result = find_via_ctk_root(ctx, str(ctk_root))
     assert result.found
     assert result.abs_path == str(arm64_lib)
@@ -574,7 +572,7 @@ def test_not_found_error_lists_every_miss_in_search_order(tmp_path, mocker):
         "cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages",
         side_effect=find_wheel_dirs,
     )
-    mocker.patch(f"{_MODULE}.search_context", return_value=linux_search_context(desc))
+    mocker.patch(f"{_MODULE}.search_context", return_value=search_context(desc, LINUX))
     mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(tmp_path / "conda")})
     mocker.patch(f"{_STEPS_MODULE}.get_cuda_path_or_home", return_value=str(tmp_path / "cuda"))
     mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=None)

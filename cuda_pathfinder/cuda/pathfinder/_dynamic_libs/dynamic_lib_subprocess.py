@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError, LoadedDL
 from cuda.pathfinder._dynamic_libs.platform_loader import LOADER
+from cuda.pathfinder._dynamic_libs.search_platform import search_context
 from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     MODE_CANARY,
     MODE_LOAD,
@@ -54,7 +55,7 @@ def _load_nvidia_dynamic_lib_for_test(libname: str) -> str:
     # code under test rather than the parent test module.
     from cuda.pathfinder import load_nvidia_dynamic_lib
     from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import _load_lib_no_cache
-    from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+    from cuda.pathfinder._utils.platform_aware import current_platform
 
     loaded_dl_fresh = load_nvidia_dynamic_lib(libname)
     if loaded_dl_fresh.was_already_loaded_from_elsewhere:
@@ -72,7 +73,7 @@ def _load_nvidia_dynamic_lib_for_test(libname: str) -> str:
 
     loaded_dl_no_cache = _load_lib_no_cache(libname)
     desc = LIB_DESCRIPTORS[libname]
-    has_filenames = desc.windows_dlls if IS_WINDOWS else desc.linux_sonames
+    has_filenames = search_context(desc, current_platform()).lib_filenames
     if not loaded_dl_no_cache.was_already_loaded_from_elsewhere and has_filenames:
         raise RuntimeError("not loaded_dl_no_cache.was_already_loaded_from_elsewhere")
     abs_path_no_cache = loaded_dl_no_cache.abs_path

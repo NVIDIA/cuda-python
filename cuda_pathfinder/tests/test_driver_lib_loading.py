@@ -28,7 +28,7 @@ from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import (
 from cuda.pathfinder._dynamic_libs.search_steps import NotFound
 from cuda.pathfinder._dynamic_libs.subprocess_protocol import STATUS_NOT_FOUND, parse_dynamic_lib_subprocess_payload
 from cuda.pathfinder._utils import driver_info
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import current_platform
 
 _DRIVER_LIBNAMES = sorted(name for name, desc in LIB_DESCRIPTORS.items() if desc.packaged_with == "driver")
 
@@ -140,7 +140,7 @@ def test_real_load_driver_lib(info_summary_append, libname):
     This complements the mock tests above: it exercises the actual OS
     loader path and logs results via INFO for CI/QA inspection.
     """
-    timeout = 120 if IS_WINDOWS else 30
+    timeout = 120 if current_platform().os == "windows" else 30
     result = run_load_nvidia_dynamic_lib_in_subprocess(libname, timeout=timeout)
 
     def raise_child_process_failed():

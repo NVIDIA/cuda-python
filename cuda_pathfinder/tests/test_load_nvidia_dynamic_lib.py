@@ -21,7 +21,7 @@ from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     STATUS_NOT_FOUND,
     parse_dynamic_lib_subprocess_payload,
 )
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_X64, current_platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -39,7 +39,7 @@ _CTK_DESCRIPTORS = tuple(
 _LIBNAMES_WITH_FILENAMES_HERE = tuple(
     libname
     for libname, desc in load_nvidia_dynamic_lib_module.LIB_DESCRIPTORS.items()
-    if (desc.windows_dlls if IS_WINDOWS else desc.linux_sonames)
+    if (desc.windows_dlls if current_platform().os == "windows" else desc.linux_sonames)
 )
 
 
@@ -147,10 +147,10 @@ def test_cutensor_mg_expected_failure_follows_installed_cutensor_version(
         have_distribution.cache_clear()
 
 
-def _is_cupti_missing_msvc_runtime_failure(libname, stderr):
+def _is_cupti_missing_msvc_runtime_failure(libname, stderr, platform):
     # CUPTI 13.5.76 in CUDA 13.5.1 imports MSVCP140_ATOMIC_WAIT.dll.
     # Loading fails with Windows error 126 if the Visual C++ runtime is too old.
-    if not (IS_WINDOWS and libname == "cupti" and "Windows error 126" in stderr):
+    if not (platform.os == "windows" and libname == "cupti" and "Windows error 126" in stderr):
         return False
     return (
         os.environ.get("CUDA_PATHFINDER_TEST_LOCAL_CTK_VERSION") == "13.5.1"
@@ -159,21 +159,20 @@ def _is_cupti_missing_msvc_runtime_failure(libname, stderr):
 
 
 @pytest.mark.parametrize(
-    ("is_windows", "libname", "stderr", "installed_distributions", "expected"),
+    ("platform", "libname", "stderr", "installed_distributions", "expected"),
     [
-        (True, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], True),
-        (True, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.25")], False),
-        (True, "cupti", "Windows error 126", [], False),
-        (True, "cupti", "Windows error 193", [("nvidia-cuda-cupti", "13.5.76")], False),
-        (True, "nvrtc", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], False),
-        (False, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], False),
+        (WINDOWS_X64, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], True),
+        (WINDOWS_X64, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.25")], False),
+        (WINDOWS_X64, "cupti", "Windows error 126", [], False),
+        (WINDOWS_X64, "cupti", "Windows error 193", [("nvidia-cuda-cupti", "13.5.76")], False),
+        (WINDOWS_X64, "nvrtc", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], False),
+        (LINUX, "cupti", "Windows error 126", [("nvidia-cuda-cupti", "13.5.76")], False),
     ],
 )
 @pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_cupti_missing_msvc_runtime_failure_is_recognized(
-    mocker, monkeypatch, is_windows, libname, stderr, installed_distributions, expected
+    mocker, platform, libname, stderr, installed_distributions, expected
 ):
-    monkeypatch.setattr(f"{__name__}.IS_WINDOWS", is_windows)
     mocker.patch(
         "local_helpers.importlib.metadata.distributions",
         return_value=[
@@ -182,7 +181,7 @@ def test_cupti_missing_msvc_runtime_failure_is_recognized(
     )
     have_distribution.cache_clear()
     try:
-        assert _is_cupti_missing_msvc_runtime_failure(libname, stderr) is expected
+        assert _is_cupti_missing_msvc_runtime_failure(libname, stderr, platform) is expected
     finally:
         have_distribution.cache_clear()
 
@@ -193,7 +192,7 @@ def test_cupti_missing_msvc_runtime_failure_is_recognized(
 def test_load_nvidia_dynamic_lib(info_summary_append, libname):
     # Use a fresh Python subprocess for each load to isolate global dynamic
     # loader state and keep the tests aligned with the canary probe model.
-    timeout = 120 if IS_WINDOWS else 30
+    timeout = 120 if current_platform().os == "windows" else 30
     result = run_load_nvidia_dynamic_lib_in_subprocess(libname, timeout=timeout)
 
     def raise_child_process_failed():
@@ -201,7 +200,7 @@ def test_load_nvidia_dynamic_lib(info_summary_append, libname):
 
     if result.returncode != 0:
         skip_if_missing_libnvcudla_so(libname, timeout=timeout)
-        if _is_cupti_missing_msvc_runtime_failure(libname, result.stderr):
+        if _is_cupti_missing_msvc_runtime_failure(libname, result.stderr, current_platform()):
             pytest.xfail("CUPTI 13.5.76 requires MSVCP140_ATOMIC_WAIT.dll on Windows")
         raise_child_process_failed()
     assert not result.stderr

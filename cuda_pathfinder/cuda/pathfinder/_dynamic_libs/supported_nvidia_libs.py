@@ -9,35 +9,35 @@ only the projections that the package itself reads.
 
 from __future__ import annotations
 
-from cuda.pathfinder._dynamic_libs.descriptor_catalog import DESCRIPTOR_CATALOG
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS, IS_WINDOWS_ARM64, IS_WINDOWS_X64
+from cuda.pathfinder._dynamic_libs.descriptor_catalog import DESCRIPTOR_CATALOG, DescriptorSpec
+from cuda.pathfinder._dynamic_libs.search_platform import search_context
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, Platform, current_platform
 
 _CTK_DESCRIPTORS = tuple(desc for desc in DESCRIPTOR_CATALOG if desc.packaged_with == "ctk")
+
+
+def _is_available(desc: DescriptorSpec, platform: Platform) -> bool:
+    return search_context(desc, platform).is_available
+
+
+def available_libnames(platform: Platform) -> frozenset[str]:
+    """Every library name (CTK, third-party, driver) that *platform* can load."""
+    return frozenset(desc.name for desc in DESCRIPTOR_CATALOG if _is_available(desc, platform))
 
 
 SUPPORTED_LIBNAMES_COMMON = tuple(desc.name for desc in _CTK_DESCRIPTORS if desc.linux_sonames and desc.windows_dlls)
 SUPPORTED_LIBNAMES_LINUX_ONLY = tuple(
     desc.name for desc in _CTK_DESCRIPTORS if desc.linux_sonames and not desc.windows_dlls
 )
-
-if not IS_WINDOWS:
-    ALL_AVAILABLE_LIBNAMES = frozenset(desc.name for desc in DESCRIPTOR_CATALOG if desc.linux_sonames)
-else:
-    assert IS_WINDOWS_X64 != IS_WINDOWS_ARM64
-    _current_windows_arch = "x64" if IS_WINDOWS_X64 else "arm64"
-    ALL_AVAILABLE_LIBNAMES = frozenset(
-        desc.name for desc in DESCRIPTOR_CATALOG if _current_windows_arch in desc.supported_windows_arch
-    )
-
 SUPPORTED_LIBNAMES_LINUX = SUPPORTED_LIBNAMES_COMMON + SUPPORTED_LIBNAMES_LINUX_ONLY
-SUPPORTED_LIBNAMES_WINDOWS_X64 = tuple(desc.name for desc in _CTK_DESCRIPTORS if "x64" in desc.supported_windows_arch)
-SUPPORTED_LIBNAMES_WINDOWS_ARM64 = tuple(
-    desc.name for desc in _CTK_DESCRIPTORS if "arm64" in desc.supported_windows_arch
-)
-if not IS_WINDOWS:
-    SUPPORTED_LIBNAMES = SUPPORTED_LIBNAMES_LINUX
-elif IS_WINDOWS_X64:
-    SUPPORTED_LIBNAMES = SUPPORTED_LIBNAMES_WINDOWS_X64
-else:
-    assert IS_WINDOWS_ARM64
-    SUPPORTED_LIBNAMES = SUPPORTED_LIBNAMES_WINDOWS_ARM64
+SUPPORTED_LIBNAMES_WINDOWS_X64 = tuple(desc.name for desc in _CTK_DESCRIPTORS if _is_available(desc, WINDOWS_X64))
+SUPPORTED_LIBNAMES_WINDOWS_ARM64 = tuple(desc.name for desc in _CTK_DESCRIPTORS if _is_available(desc, WINDOWS_ARM64))
+
+_SUPPORTED_LIBNAMES_BY_PLATFORM = {
+    LINUX: SUPPORTED_LIBNAMES_LINUX,
+    WINDOWS_X64: SUPPORTED_LIBNAMES_WINDOWS_X64,
+    WINDOWS_ARM64: SUPPORTED_LIBNAMES_WINDOWS_ARM64,
+}
+
+ALL_AVAILABLE_LIBNAMES = available_libnames(current_platform())
+SUPPORTED_LIBNAMES = _SUPPORTED_LIBNAMES_BY_PLATFORM[current_platform()]
