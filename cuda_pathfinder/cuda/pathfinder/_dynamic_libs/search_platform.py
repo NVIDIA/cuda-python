@@ -20,8 +20,7 @@ from cuda.pathfinder._dynamic_libs.lib_descriptor import LibDescriptor
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.found_via import FOUND_VIA_SITE_PACKAGES
-from cuda.pathfinder._utils.platform_aware import Platform
-from cuda.pathfinder._utils.windows_arch import windows_pe_matches_arch
+from cuda.pathfinder._utils.platform_aware import ANY_LIB_FILE, LibFileCheck, Platform
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,8 +69,8 @@ class SearchContext:
     install_root_env_rel_dirs: tuple[str, ...]
     #: Globs relative to the Windows Program Files directory.
     program_files_rel_globs: tuple[str, ...]
-    #: Windows architecture that a candidate DLL must match; ``None`` means no check.
-    pe_arch_to_check: str | None
+    #: An extra test that a candidate file must pass.
+    file_check: LibFileCheck
 
     def conda_anchor_point(self, conda_prefix: str) -> str:
         return os.path.join(conda_prefix, *self.conda_anchor_parts)
@@ -105,7 +104,7 @@ def search_context(desc: LibDescriptor, platform: Platform) -> SearchContext:
         install_root_env_vars=rules.install_root_env_vars,
         install_root_env_rel_dirs=rules.install_root_env_rel_dirs,
         program_files_rel_globs=rules.program_files_rel_globs,
-        pe_arch_to_check=platform.windows_arch if rules.check_binary_arch else None,
+        file_check=platform.lib_arch_check if rules.check_binary_arch else ANY_LIB_FILE,
     )
 
 
@@ -130,9 +129,7 @@ def _find_lib_file(ctx: SearchContext, dirpath: str) -> str | None:
     """Return the first library file under *dirpath* that the target platform accepts."""
     for filename in ctx.lib_filenames:
         path = os.path.join(dirpath, filename)
-        if os.path.isfile(path) and (
-            ctx.pe_arch_to_check is None or windows_pe_matches_arch(path, ctx.pe_arch_to_check)
-        ):
+        if os.path.isfile(path) and ctx.file_check.accepts(path):
             return path
     return None
 
@@ -156,10 +153,7 @@ def find_lib_in_dir(ctx: SearchContext, lib_dir: str, found_via: str) -> FindRes
     lib_path = _find_lib_file(ctx, lib_dir)
     if lib_path is not None:
         return FindResult(lib_path, found_via)
-    if ctx.pe_arch_to_check is None:
-        error_message = f"No such file: {ctx.lib_searched_for}"
-    else:
-        error_message = f"No {ctx.pe_arch_to_check}-compatible PE file: {ctx.lib_searched_for}"
+    error_message = ctx.file_check.miss_format.format(lib=ctx.lib_searched_for)
     if not os.path.isdir(lib_dir):
         attachments: tuple[str, ...] = (f'  listdir("{lib_dir}"):', "    DIRECTORY DOES NOT EXIST")
     else:

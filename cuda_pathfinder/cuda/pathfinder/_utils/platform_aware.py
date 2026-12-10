@@ -11,8 +11,36 @@ any platform it likes, so Windows search rules can be tested on Linux.
 import dataclasses
 import os
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
+
+from cuda.pathfinder._utils import windows_arch
+
+
+@dataclass(frozen=True, slots=True)
+class LibFileCheck:
+    """An extra test that a library file must pass, and how a miss is worded."""
+
+    accepts: Callable[[str], bool]
+    #: Takes ``lib``: the wording that names the library.
+    miss_format: str
+
+
+def _accept_any_file(_path: str) -> bool:
+    return True
+
+
+#: No extra test: any file with the right name is accepted.
+ANY_LIB_FILE = LibFileCheck(accepts=_accept_any_file, miss_format="No such file: {lib}")
+
+
+def _windows_arch_check(arch: str) -> LibFileCheck:
+    return LibFileCheck(
+        # Looked up at call time, so a test can replace the function.
+        accepts=lambda path: windows_arch.windows_pe_matches_arch(path, arch),
+        miss_format=f"No {arch}-compatible PE file: {{lib}}",
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -34,6 +62,9 @@ class Platform:
     conda_ctk_headers_in_targets: bool
     #: How a not-found message names a dynamic library; takes ``name`` and ``filenames``.
     lib_searched_for_format: str
+    #: Tells whether a library file is built for this platform's architecture.
+    #: Applied to the libraries whose catalog entry asks for it.
+    lib_arch_check: LibFileCheck
     #: Directories under a CUDA Toolkit root that hold binary utilities, in search order.
     ctk_bin_subdirs: tuple[tuple[str, ...], ...]
     #: A utility name that ends in one of these is used as given.
@@ -58,6 +89,7 @@ LINUX = Platform(
     conda_root_parts=(),
     conda_ctk_headers_in_targets=True,
     lib_searched_for_format="{filenames}",
+    lib_arch_check=ANY_LIB_FILE,
     ctk_bin_subdirs=(("bin",),),
     executable_suffixes=(),
     default_executable_suffix="",
@@ -70,12 +102,13 @@ WINDOWS_X64 = Platform(
     conda_root_parts=("Library",),
     conda_ctk_headers_in_targets=False,
     lib_searched_for_format="known {name} DLL",
+    lib_arch_check=_windows_arch_check("x64"),
     ctk_bin_subdirs=(("bin", "x64"), ("bin", "x86_64"), ("bin",)),
     executable_suffixes=(".exe", ".bat", ".cmd"),
     default_executable_suffix=".exe",
     executables_need_execute_bit=False,
 )
-WINDOWS_ARM64 = dataclasses.replace(WINDOWS_X64, windows_arch="arm64")
+WINDOWS_ARM64 = dataclasses.replace(WINDOWS_X64, windows_arch="arm64", lib_arch_check=_windows_arch_check("arm64"))
 
 #: The Windows platform for each Python process architecture.
 WINDOWS_PLATFORM_BY_ARCH = {"x64": WINDOWS_X64, "arm64": WINDOWS_ARM64}
@@ -84,9 +117,7 @@ WINDOWS_PLATFORM_BY_ARCH = {"x64": WINDOWS_X64, "arm64": WINDOWS_ARM64}
 def _detect_current_platform() -> Platform:
     if sys.platform != "win32":
         return LINUX
-    from cuda.pathfinder._utils.windows_arch import windows_python_arch
-
-    return WINDOWS_PLATFORM_BY_ARCH[windows_python_arch()]
+    return WINDOWS_PLATFORM_BY_ARCH[windows_arch.windows_python_arch()]
 
 
 # Detected at import, so an unsupported Windows Python fails when the package loads.

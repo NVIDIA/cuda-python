@@ -65,7 +65,7 @@ def test_cudnn_arm64_archive_layout_reaches_loader(tmp_path, mocker, monkeypatch
     monkeypatch.delenv("CONDA_PREFIX", raising=False)
     monkeypatch.setenv("CUDNN_PATH", str(tmp_path))
     mocker.patch("cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages", return_value=[])
-    mocker.patch("cuda.pathfinder._dynamic_libs.search_platform.windows_pe_matches_arch", return_value=True)
+    mocker.patch("cuda.pathfinder._utils.windows_arch.windows_pe_matches_arch", return_value=True)
 
     desc = load_mod.LIB_DESCRIPTORS["cudnn"]
     ctx = search_context(desc, WINDOWS_ARM64)

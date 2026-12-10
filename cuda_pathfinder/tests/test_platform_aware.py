@@ -39,7 +39,12 @@ def test_platform_rejects_an_architecture_that_does_not_fit_the_os(platform, win
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_the_two_windows_platforms_differ_only_in_architecture():
-    assert dataclasses.replace(WINDOWS_ARM64, windows_arch="x64") == WINDOWS_X64
+    differing = {
+        field.name
+        for field in dataclasses.fields(WINDOWS_X64)
+        if getattr(WINDOWS_X64, field.name) != getattr(WINDOWS_ARM64, field.name)
+    }
+    assert differing == {"windows_arch", "lib_arch_check"}
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")

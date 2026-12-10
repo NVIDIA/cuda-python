@@ -18,6 +18,7 @@ from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS, LibDes
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._dynamic_libs.search_platform import (
     _find_lib_file,
+    find_lib_in_dir,
     search_context,
 )
 from cuda.pathfinder._dynamic_libs.search_steps import (
@@ -1138,3 +1139,33 @@ def test_library_rules_say_when_a_library_does_not_ship_for_a_platform():
     assert not LIB_DESCRIPTORS["cudla"].on(WINDOWS_X64).is_available
     assert LIB_DESCRIPTORS["cudla"].on(WINDOWS_ARM64).is_available
     assert LIB_DESCRIPTORS["cudla"].on(LINUX).is_available
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+@pytest.mark.parametrize(
+    ("libname", "platform", "miss"),
+    [
+        ("cudart", LINUX, "No such file: libcudart.so.13 or libcudart.so.12"),
+        ("cudart", WINDOWS_X64, "No such file: known cudart DLL"),
+        ("nvvm", LINUX, "No such file: libnvvm.so.4 or libnvvm.so"),
+        ("nvvm", WINDOWS_X64, "No x64-compatible PE file: known nvvm DLL"),
+        ("nvvm", WINDOWS_ARM64, "No arm64-compatible PE file: known nvvm DLL"),
+    ],
+)
+def test_only_flagged_libraries_get_the_platform_file_check(tmp_path, libname, platform, miss):
+    ctx = search_context(LIB_DESCRIPTORS[libname], platform)
+    assert find_lib_in_dir(ctx, str(tmp_path), "conda").error_messages == (miss,)
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_file_check_rejects_a_library_file_of_the_wrong_architecture(tmp_path, mocker):
+    ctx = search_context(LIB_DESCRIPTORS["nvvm"], WINDOWS_ARM64)
+    dll = tmp_path / ctx.lib_filenames[0]
+    dll.touch()
+    matches = mocker.patch("cuda.pathfinder._utils.windows_arch.windows_pe_matches_arch", return_value=False)
+
+    assert _find_lib_file(ctx, str(tmp_path)) is None
+    matches.assert_called_once_with(str(dll), "arm64")
+
+    matches.return_value = True
+    assert _find_lib_file(ctx, str(tmp_path)) == str(dll)
