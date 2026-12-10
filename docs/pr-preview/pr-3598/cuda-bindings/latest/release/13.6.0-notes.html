@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=53e59950"></script>
+    <script src="../_static/documentation_options.js?v=5fda2b00"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev94';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev197';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -65,7 +65,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Installation" href="../install.html" />
-    <link rel="prev" title="cuda-bindings 13.5.0 Release notes" href="13.5.0-notes.html" />
+    <link rel="prev" title="cuda-bindings 13.5.1 Release notes" href="13.5.1-notes.html" />
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -538,12 +538,14 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../release.html">Release Notes</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">13.6.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="13.5.1-notes.html">13.5.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.4.3-notes.html">13.4.3</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.4.2-notes.html">13.4.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.4.1-notes.html">13.4.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.4.0-notes.html">13.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="13.4.0b1-notes.html">13.4.0b1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.3.1-notes.html">13.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.3.0-notes.html">13.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.2.0-notes.html">13.2.0</a></li>
@@ -553,6 +555,8 @@
 <li class="toctree-l2"><a class="reference internal" href="13.0.2-notes.html">13.0.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.0.1-notes.html">13.0.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.0.0-notes.html">13.0.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="12.9.11-notes.html">12.9.11</a></li>
+<li class="toctree-l2"><a class="reference internal" href="12.9.10-notes.html">12.9.10</a></li>
 <li class="toctree-l2"><a class="reference internal" href="12.9.9-notes.html">12.9.9</a></li>
 <li class="toctree-l2"><a class="reference internal" href="12.9.8-notes.html">12.9.8</a></li>
 <li class="toctree-l2"><a class="reference internal" href="12.9.7-notes.html">12.9.7</a></li>
@@ -672,6 +676,31 @@
                   
   <section id="cuda-bindings-13-6-0-release-notes">
 <h1><code class="docutils literal notranslate"><span class="pre">cuda-bindings</span></code> 13.6.0 Release notes<a class="headerlink" href="#cuda-bindings-13-6-0-release-notes" title="Link to this heading">#</a></h1>
+<section id="changes">
+<h2>Changes<a class="headerlink" href="#changes" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The modules whose bindings take pointers to arrays now accept more kinds of arguments, and in some places
+treat them differently:</p>
+<ul>
+<li><p>An array of pointers (for example, the <code class="docutils literal notranslate"><span class="pre">options</span></code> of <code class="docutils literal notranslate"><span class="pre">nvjitlink.create</span></code> or <code class="docutils literal notranslate"><span class="pre">nvvm.compile_program</span></code>) may
+contain NumPy integers, which were rejected before. The elements are converted with <code class="docutils literal notranslate"><span class="pre">__index__</span></code>, so a float
+or a string is still a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> is accepted for an array of pointers or an array of values, and is passed to the C function as
+<code class="docutils literal notranslate"><span class="pre">NULL</span></code>. Before, it was a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. Where the number of elements is a separate argument, as in
+<code class="docutils literal notranslate"><span class="pre">nvjitlink.create</span></code>, <code class="docutils literal notranslate"><span class="pre">nvvm.compile_program</span></code>, <code class="docutils literal notranslate"><span class="pre">nvvm.verify_program</span></code> and <code class="docutils literal notranslate"><span class="pre">nvfatbin.create</span></code>, passing
+<code class="docutils literal notranslate"><span class="pre">None</span></code> together with a nonzero count now reaches the C library as <code class="docutils literal notranslate"><span class="pre">NULL</span></code>, instead of raising an
+exception in Python.</p></li>
+</ul>
+</li>
+<li><p>A buffer argument (<code class="docutils literal notranslate"><span class="pre">bytes</span></code>, a NumPy array, <code class="docutils literal notranslate"><span class="pre">bytearray</span></code>, …) is now held for the whole call into the C
+library, and released when the function returns. Before, the buffer was released before the call, so another
+thread could resize a <code class="docutils literal notranslate"><span class="pre">bytearray</span></code> and free its memory during the call. This applies to all the bindings
+that take a buffer, such as those of <code class="docutils literal notranslate"><span class="pre">nvfatbin</span></code>, <code class="docutils literal notranslate"><span class="pre">nvjitlink</span></code>, <code class="docutils literal notranslate"><span class="pre">nvvm</span></code> and <code class="docutils literal notranslate"><span class="pre">cudla</span></code>. The accepted
+arguments and the errors are unchanged.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_clear_field_values</span></code> has some bugfixes: It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for
+an empty <code class="docutils literal notranslate"><span class="pre">values</span></code>. Before, it returned the <code class="docutils literal notranslate"><span class="pre">FieldValue</span></code> that it built.</p></li>
+</ul>
+</section>
 <section id="behavior-changes">
 <h2>Behavior changes<a class="headerlink" href="#behavior-changes" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -693,12 +722,12 @@ cannot be found. Previously it raised <code class="docutils literal notranslate"
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="13.5.0-notes.html"
+       href="13.5.1-notes.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title"><code class="docutils literal notranslate"><span class="pre">cuda-bindings</span></code> 13.5.0 Release notes</p>
+        <p class="prev-next-title"><code class="docutils literal notranslate"><span class="pre">cuda-bindings</span></code> 13.5.1 Release notes</p>
       </div>
     </a>
     <a class="right-next"
@@ -731,6 +760,7 @@ cannot be found. Previously it raised <code class="docutils literal notranslate"
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changes">Changes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior-changes">Behavior changes</a></li>
 </ul>
   </nav></div>
