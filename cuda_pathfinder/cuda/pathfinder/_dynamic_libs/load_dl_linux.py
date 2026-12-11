@@ -174,23 +174,28 @@ def _load_cublasmp(filename: str, mode: int) -> ctypes.CDLL:
 
     # cuBLASMp 0.8 dropped NVSHMEM but kept the same SONAME. Let the linker
     # resolve the selected binary's dependencies first, including wheel RPATHs.
-    remaining = {"libnccl.so.2": "nccl", "libnvshmem_host.so.3": "nvshmem_host"}
+    remaining = {"libnccl.so": "nccl", "libnvshmem_host.so": "nvshmem_host"}
     missing_file = f": {os.strerror(errno.ENOENT)}"
     while True:
         try:
             return ctypes.CDLL(filename, mode)
         except OSError as error:
-            soname, _, detail = str(error).partition(": ")
+            missing_soname, _, detail = str(error).partition(": ")
             if not detail.endswith(missing_file):
                 raise
-            dependency = remaining.pop(soname, None)
+            stem, extension, suffix = missing_soname.partition(".so")
+            if suffix and not suffix.startswith("."):
+                raise
+            dependency = remaining.pop(stem + extension, None)
             if dependency is None:
                 raise
             try:
                 load_nvidia_dynamic_lib(dependency)
             except DynamicLibNotFoundError as dependency_error:
                 # A native-search miss must still allow the later search steps.
-                raise OSError(f"Could not resolve {soname} for {filename}: {dependency_error}") from dependency_error
+                raise OSError(
+                    f"Could not resolve {missing_soname} for {filename}: {dependency_error}"
+                ) from dependency_error
 
 
 def load_with_system_search(desc: LibDescriptor) -> LoadedDL | None:

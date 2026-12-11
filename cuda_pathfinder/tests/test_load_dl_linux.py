@@ -9,6 +9,7 @@ import site
 import subprocess
 import sys
 import warnings
+from errno import ENOENT
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -118,7 +119,7 @@ def test_cublasmp_loads_only_dependencies_that_the_linker_cannot_find(
             attempted_cublasmp.append(filename)
             for dependency in missing_dependencies:
                 if dependency not in loaded_dependencies:
-                    raise OSError(f"{dependency}: cannot open shared object file: No such file or directory")
+                    raise OSError(f"{dependency}: cannot open shared object file: {os.strerror(ENOENT)}")
         else:
             if soname == "libnvshmem_host.so.3" and soname not in missing_dependencies:
                 raise OSError(f"{filename}: file too short")
@@ -138,12 +139,48 @@ def test_cublasmp_loads_only_dependencies_that_the_linker_cannot_find(
     assert attempted_cublasmp == [expected_cublasmp_arg] * (len(missing_dependencies) + 1)
 
 
+@pytest.mark.parametrize(
+    ("dependency", "first_soname", "second_soname"),
+    [
+        ("nccl", "libnccl.so.2.30.0", "libnccl.so.2"),
+        ("nvshmem_host", "libnvshmem_host.so", "libnvshmem_host.so.3"),
+    ],
+)
 @pytest.mark.agent_authored(model="gpt-6")
-def test_cublasmp_does_not_retry_an_invalid_dependency(mocker, tmp_path):
+def test_cublasmp_retries_each_communication_library_family_once(
+    mocker, tmp_path, dependency, first_soname, second_soname
+):
     cublasmp_path = str(tmp_path / "libcublasmp.so.0")
-    cdll = mocker.patch.object(load_dl_linux.ctypes, "CDLL", side_effect=OSError("libnccl.so.2: invalid ELF header"))
+    cdll = mocker.patch.object(
+        load_dl_linux.ctypes,
+        "CDLL",
+        side_effect=[
+            OSError(f"{soname}: cannot open shared object file: {os.strerror(ENOENT)}")
+            for soname in (first_soname, second_soname)
+        ],
+    )
+    load_dependency = mocker.patch("cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib.load_nvidia_dynamic_lib")
 
-    with pytest.raises(RuntimeError, match="invalid ELF header"):
+    with pytest.raises(RuntimeError, match=re.escape(f"{second_soname}:")):
+        load_dl_linux.load_with_abs_path(LIB_DESCRIPTORS["cublasmp"], cublasmp_path, "site-packages")
+
+    load_dependency.assert_called_once_with(dependency)
+    assert cdll.call_args_list == [mocker.call(cublasmp_path, load_dl_linux.CDLL_MODE)] * 2
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "libnccl.so.2: invalid ELF header",
+        f"libnccl.software: cannot open shared object file: {os.strerror(ENOENT)}",
+    ],
+)
+@pytest.mark.agent_authored(model="gpt-6")
+def test_cublasmp_does_not_retry_other_linker_errors(mocker, tmp_path, message):
+    cublasmp_path = str(tmp_path / "libcublasmp.so.0")
+    cdll = mocker.patch.object(load_dl_linux.ctypes, "CDLL", side_effect=OSError(message))
+
+    with pytest.raises(RuntimeError, match=re.escape(message)):
         load_dl_linux.load_with_abs_path(LIB_DESCRIPTORS["cublasmp"], cublasmp_path, "site-packages")
 
     cdll.assert_called_once_with(cublasmp_path, load_dl_linux.CDLL_MODE)
