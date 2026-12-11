@@ -161,6 +161,17 @@ jobs:
         with:
           arch: ${{ (inputs.host-platform == 'win-arm64' && 'arm64') || 'x64' }}
 
+      # Git for Windows ships GNU coreutils' link.exe, which shadows MSVC's for setuptools
+      # (DISTUTILS_USE_SDK=1) and Meson. Images may put more than one Git on PATH.
+      - name: Hide GNU link.exe so builds find MSVC link.exe
+        if: ${{ startsWith(inputs.host-platform, 'win') && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' || env.TEST_BINDINGS == 'true' || env.TEST_CORE == 'true') }}
+        run: |
+          while IFS= read -r exe; do
+            if [[ "$("${exe}" --version 2>/dev/null || true)" == *"GNU coreutils"* ]]; then
+              mv "${exe}" "${exe}.bak"
+            fi
+          done < <(which -a link.exe 2>/dev/null || true)
+
       - name: Dump environment
         run: |
           env
@@ -527,13 +538,6 @@ jobs:
           else
             echo "Unknown cuda.pathfinder source: $PATHFINDER_SOURCE" >&2
             exit 1
-          fi
-
-      - name: Hide GNU link.exe so Meson finds MSVC link.exe
-        if: ${{ startsWith(inputs.host-platform, 'win') && (env.TEST_BINDINGS == 'true' || env.TEST_CORE == 'true') }}
-        run: |
-          if [ -f "/c/Program Files/Git/usr/bin/link.exe" ]; then
-            mv "/c/Program Files/Git/usr/bin/link.exe" "/c/Program Files/Git/usr/bin/link.exe.bak"
           fi
 
       - name: Build cuda.bindings ${{ env.CURRENT_CUDA_MAJOR }} Cython tests
