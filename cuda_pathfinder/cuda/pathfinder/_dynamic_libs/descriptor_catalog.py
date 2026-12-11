@@ -411,6 +411,8 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
         packaged_with="other",
         linux_sonames=("libcublasmp.so.0",),
         site_packages_linux=("nvidia/cublasmp/cu13/lib", "nvidia/cublasmp/cu12/lib"),
+        # Let the dynamic linker resolve cuBLASMp's NCCL and NVSHMEM requirements.
+        # See https://github.com/NVIDIA/cuda-python/pull/3783 for full background.
         dependencies=("cublas", "cublasLt"),
     ),
     DescriptorSpec(
