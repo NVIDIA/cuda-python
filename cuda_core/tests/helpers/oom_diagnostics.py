@@ -231,7 +231,7 @@ def probe_basics():
 
 
 def _is_context(ctx_values):
-    # cuCtxGetCurrent succeeds even with no bound context and returns a null
+    # cuCtxGetCurrent succeeds even with no current context and returns a null
     # CUcontext rather than None.
     return bool(ctx_values and ctx_values[0] is not None and int(ctx_values[0]) != 0)
 

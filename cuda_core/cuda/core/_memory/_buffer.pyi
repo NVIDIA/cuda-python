@@ -151,7 +151,7 @@ class Buffer:
         ------
         RuntimeError
             If the buffer is already closed, or if a default-stream token
-            cannot be bound because no CUDA context is current.
+            cannot be assigned a context because no CUDA context is current.
         TypeError
             If ``stream`` is ``None`` or is not an accepted stream object.
 

@@ -871,7 +871,7 @@ def test_tensor_map_replace_address_context_error_preserves_ownership(dev, skip_
             green_context = dev.create_context(ContextOptions(resources=[groups[0]]))
             other_context = use_context(dev, green_context)
         error_match = (
-            "requires an active CUDA context"
+            "requires a current CUDA context"
             if context_kind == "missing"
             else "was created in a different CUDA context"
         )

@@ -28,8 +28,9 @@ is_default_stream(CUstream stream) noexcept
 
 namespace detail {
 // Return the context a deallocation-stream token must run under. Real streams
-// resolve their own context; default-stream tokens use the context bound at
-// allocation time. Warn when PTDS deallocation crosses host threads.
+// resolve their owning context; default-stream tokens use the context assigned
+// to them.
+// Warn when PTDS deallocation crosses host threads.
 ContextHandle
 deallocation_context(const DeallocationStream &stream) noexcept
 {
@@ -199,7 +200,7 @@ get_per_thread_stream()
 }
 
 StreamHandle
-create_context_bound_legacy_stream(const ContextHandle &h_context)
+create_legacy_stream_for_context(const ContextHandle &h_context)
 {
     if (!h_context) {
         return {};
@@ -216,7 +217,7 @@ create_context_bound_legacy_stream(const ContextHandle &h_context)
 // A DeallocationStream is a StreamHandle used for ordering frees. It differs
 // from an ordinary StreamHandle only for default-stream tokens, for which it
 // stores the (de)allocation context. Ordinarily, the LEGACY and PER_THREAD
-// default streams resolve to whichever context is active at the time they are
+// default streams resolve to whichever context is current at the time they are
 // used, but for storing deallocation recipes we need to pin the context. With
 // the PER_THREAD token, it is not possible to restore the original stream when
 // deallocation runs on a different thread. Therefore, in that case the
@@ -225,11 +226,11 @@ create_context_bound_legacy_stream(const ContextHandle &h_context)
 // ============================================================================
 
 namespace detail {
-// Real streams are copied unchanged. Default-stream tokens without an embedded
-// context are bound to the current context. Returns false (and sets err) when a
-// default-stream token cannot be bound because no context is current. Binding
-// a default-stream token allocates (the bound StreamBox and the current-context
-// handle), so this may throw std::bad_alloc and must not be noexcept.
+// Real streams are copied unchanged. Default-stream tokens without an assigned
+// context are assigned the current context. Returns false (and sets err) when
+// no context is current to assign. Assigning a context to a default-stream
+// token allocates (the new StreamBox and the current-context handle), so this
+// may throw std::bad_alloc and must not be noexcept.
 bool
 make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
 {
@@ -244,7 +245,7 @@ make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
         return true;
     }
 
-    StreamHandle h_bound = h;
+    StreamHandle h_assigned = h;
     if (!get_stream_context(h)) {
         ContextHandle h_ctx = get_current_context();
         if (!h_ctx) {
@@ -256,14 +257,14 @@ make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
         // Do not register in stream_registry: the token value alone is not
         // a unique stream identity (context is part of the meaning).
         auto box = std::make_shared<const StreamBox>(StreamBox{stream, h_ctx});
-        h_bound = StreamHandle(box, &box->resource);
+        h_assigned = StreamHandle(box, &box->resource);
     }
 
     std::thread::id ptds_tid{};
     if (stream == CU_STREAM_PER_THREAD) {
         ptds_tid = std::this_thread::get_id();
     }
-    out = DeallocationStream{std::move(h_bound), ptds_tid};
+    out = DeallocationStream{std::move(h_assigned), ptds_tid};
     return true;
 }
 }  // namespace detail

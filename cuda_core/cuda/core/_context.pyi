@@ -40,7 +40,7 @@ class Context:
         Raises :class:`RuntimeError` if the context has been closed.
         """
     def create_stream(self, options: StreamOptions | None=None) -> Stream:
-        """Create a new stream bound to this green context.
+        """Create a new stream in this green context.
 
         This method is only available on green contexts. For primary
         contexts, use :meth:`Device.create_stream` instead.

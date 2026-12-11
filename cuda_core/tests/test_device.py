@@ -278,7 +278,7 @@ def test_set_current_round_trips_through_a_different_device(device_x2):
 @pytest.mark.agent_authored(model="claude-sonnet-5")
 def test_device_sync_waits_for_bound_context_work(device_x2):
     """dev0.sync() must wait for work queued on dev0's bound context even
-    while dev1 is ambient, not just preserve the ambient context (#2311)."""
+    while dev1's context is current, not just preserve the current context (#2311)."""
     dev0, dev1 = device_x2
     if dev0.compute_capability.major < 7:
         pytest.skip("__nanosleep is only available starting Volta (sm70)")
@@ -291,11 +291,11 @@ def test_device_sync_waits_for_bound_context_work(device_x2):
         event = stream.record()
 
         dev1.set_current()
-        ambient_context_handle = current_context_handle()
+        original_context_handle = current_context_handle()
 
         dev0.sync()
         assert event.is_done
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
     finally:
         if event is not None:
             event.close()

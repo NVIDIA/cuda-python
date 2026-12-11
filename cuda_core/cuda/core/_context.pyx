@@ -53,7 +53,7 @@ cdef class Context:
 
     @staticmethod
     cdef Context _from_green_ctx(type cls, GreenCtxHandle h_green_ctx, int device_id):
-        """Create Context from an owning green context handle."""
+        """Create Context from an owning handle to a green context."""
         cdef ContextHandle h_context = create_context_handle_from_green_ctx(h_green_ctx)
         if not h_context:
             HANDLE_RETURN(get_last_error())
@@ -99,7 +99,7 @@ cdef class Context:
         return DeviceResources._init_from_ctx(self._h_context, self._device_id)
 
     def create_stream(self, options: StreamOptions | None = None) -> Stream:
-        """Create a new stream bound to this green context.
+        """Create a new stream in this green context.
 
         This method is only available on green contexts. For primary
         contexts, use :meth:`Device.create_stream` instead.

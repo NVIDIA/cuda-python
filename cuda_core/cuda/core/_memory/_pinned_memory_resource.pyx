@@ -119,7 +119,7 @@ cdef class PinnedMemoryResource(_MemPool):
     allocations between processes, specify ``ipc_enabled=True`` in the initializer
     option. When IPC is enabled and ``numa_id`` is not specified, the NUMA node
     is automatically derived from the current CUDA device's ``host_numa_id``
-    attribute, which requires an active CUDA context. If ``numa_id`` is
+    attribute, which requires a current CUDA context. If ``numa_id`` is
     explicitly set, that value is used regardless of ``ipc_enabled``.
 
     See :class:`DeviceMemoryResource` for more details on IPC usage patterns.
@@ -357,7 +357,7 @@ cdef inline _PMR_init(PinnedMemoryResource self, options):
                 raise RuntimeError(
                     "Cannot determine host NUMA ID for IPC-enabled pinned "
                     "memory pool. The system may not support NUMA, or no "
-                    "CUDA context is active. Set numa_id explicitly or "
+                    "CUDA context is current. Set numa_id explicitly or "
                     "call Device.set_current() first.")
 
     if numa_id >= 0:

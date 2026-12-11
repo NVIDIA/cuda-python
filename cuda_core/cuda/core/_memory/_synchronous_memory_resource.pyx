@@ -11,7 +11,7 @@ from cuda.core._context cimport Context
 from cuda.core._memory._buffer cimport Buffer, MemoryResource
 from cuda.core._rt cimport (
     ContextHandle,
-    create_context_bound_legacy_stream,
+    create_legacy_stream_for_context,
     deviceptr_alloc_raw,
     get_last_error,
     get_primary_context,
@@ -64,15 +64,15 @@ class _SynchronousMemoryResource(MemoryResource):
         if stream is not None:
             dealloc_stream = Stream_accept(stream)
         if dealloc_stream is None or Stream_is_default_token(dealloc_stream):
-            # A default-stream token carries no context of its own; Buffer._init
-            # would bind it to whichever context is current when it records the
-            # deallocation stream (and fail if none is). Bind it to this
+            # A default-stream token has no owning context; Buffer._init would
+            # assign it whichever context is current when it records the
+            # deallocation stream (and fail if none is). Assign it this
             # resource's context instead, so Buffer teardown frees in the right
             # context no matter what is current then. Always the legacy token:
             # a per-thread token would also arm the cross-thread PTDS warning,
             # which is noise for a synchronous resource.
             dealloc_stream = Stream._from_handle(
-                Stream, create_context_bound_legacy_stream(context._h_context))
+                Stream, create_legacy_stream_for_context(context._h_context))
 
         cdef cydriver.CUdeviceptr ptr = 0
         if size:
@@ -95,7 +95,7 @@ class _SynchronousMemoryResource(MemoryResource):
         # addressing and frees it there (cuapiMemFree_common: "a current
         # context is not required to free the device memory"). On the Buffer
         # teardown path the C++ deleter has additionally already made the
-        # recorded deallocation context, bound by allocate() above, current.
+        # recorded deallocation context, assigned by allocate() above, current.
         cdef cydriver.CUdeviceptr devptr
         if size:
             devptr = <cydriver.CUdeviceptr><uintptr_t>int(ptr)

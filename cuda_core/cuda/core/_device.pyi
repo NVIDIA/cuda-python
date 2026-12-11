@@ -472,9 +472,11 @@ class Device:
     and use the same GPU device.
 
     While acting as the entry point, many other CUDA resources can be
-    allocated such as streams and buffers. Any :obj:`~_context.Context` dependent
-    resource created through this device, will continue to refer to
-    this device's context.
+    allocated such as streams and buffers. Context-dependent resources
+    created through this device, such as streams and events, are created in
+    the device's bound context (see :attr:`context`), not in whichever
+    context is current on the calling thread. The exception is
+    :meth:`allocate`, which delegates to :attr:`memory_resource`.
 
     Newly returned :obj:`~_device.Device` objects are thread-local singletons
     for a specified device.
@@ -574,7 +576,18 @@ class Device:
         """Return compute capability as a string (e.g., '75' for CC 7.5)."""
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this device.
+        """Return this device's bound :obj:`~_context.Context`.
+
+        The bound context is the context that :meth:`set_current` most
+        recently made current for this device on the calling thread: the
+        primary context, or the ``ctx`` passed to it, such as a green context.
+        Device methods that create resources or synchronize use the bound
+        context even when a different context is current, and do not change
+        which context is current. The exception is :meth:`allocate`, which
+        delegates to :attr:`memory_resource`; the memory resource and the
+        stream passed to it determine where memory is allocated. Changes to
+        the current context made other than through :meth:`set_current` do
+        not change the bound context.
 
         Note
         ----
@@ -611,14 +624,16 @@ class Device:
 
         If ``ctx`` is omitted or ``None``, this method makes the device's
         primary context current, even if a different context on the same
-        device is already current. Otherwise, it makes the supplied context
-        current. In either case, it replaces the top of the calling thread's
-        context stack if the stack is not empty.
+        device is already current. Otherwise, it makes the supplied context,
+        such as a green context, current. In either case, it replaces the top
+        of the calling thread's context stack if the stack is not empty. The
+        context made current also becomes the device's bound context (see
+        :attr:`context`).
 
         If ``ctx`` was created on a different device than this receiver, the call
-        is delegated to that device's own :meth:`set_current`. This keeps the
-        owning device's bookkeeping consistent and lets a context this method
-        handed out for a different device be restored through any ``Device``
+        is delegated to that device's own :meth:`set_current`. This keeps that
+        device's bookkeeping consistent and lets a context this method handed
+        out for a different device be made current again through any ``Device``
         object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters

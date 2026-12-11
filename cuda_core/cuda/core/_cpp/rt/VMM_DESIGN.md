@@ -120,7 +120,7 @@ Deleter of a `VmmDevicePtrBox`: release the GIL; unless the
 interpreter is finalizing or no stream was recorded, check the capture status of the recorded
 stream and skip it with one report when a sync would disturb a capture (the stream is capturing,
 or it is the legacy stream while a blocking stream in its context is capturing), otherwise
-synchronize it under its bound context with the thread's capture mode switched to relaxed for
+synchronize it under the stream's context with the thread's capture mode switched to relaxed for
 the call, so a capture on an unrelated stream is not invalidated. Then drop the range: each
 mapping this buffer was the last to hold unmaps, and its reservation frees and its allocation
 releases as their last references go. This is the same model as every other `Buffer`: the
@@ -151,7 +151,7 @@ what makes that safe: the allocation is released exactly once, when its last map
   `Buffer_from_deviceptr_handle(h_ptr, size, self, cls=VirtualMemoryBuffer)` and documented in
   `api.rst` like `ManagedBuffer`. It overrides `close(stream=None)` to reject a capturing stream
   other than a default stream, since VMM deallocation is synchronous and cannot be captured; a
-  default stream is checked by the range deleter under its bound context, which reports and skips
+  default stream is checked by the range deleter under its assigned context, which reports and skips
   the sync instead of raising. `allocate(0)` returns one with no mapping.
 - `allocate(size, *, stream=None)`:
   1. `size == 0` returns an empty buffer without a driver call, like the other resources.
@@ -161,7 +161,7 @@ what makes that safe: the allocation is released exactly once, when its last map
      `HANDLE_RETURN(get_last_error())`. The locals unwind everything.
   4. Build the range and the device pointer handle.
   5. Record the deallocation stream: the caller's stream if it is a real stream, otherwise the
-     legacy default token bound to the device's primary context, as `_SynchronousMemoryResource`
+     legacy default token assigned the device's primary context, as `_SynchronousMemoryResource`
      does. `allocate()` therefore never needs a current context. Host-located resources record no
      stream and close without a sync.
   6. Return a `VirtualMemoryBuffer` whose `size` is the aligned size.
@@ -399,8 +399,8 @@ the whole layer; see [DESIGN.md](DESIGN.md).
     mappings; a size-zero buffer's range is empty.
 13. Buffers from `allocate()` free themselves and never call `deallocate()`. `deallocate()` serves
     only pointers wrapped with `Buffer.from_handle`.
-14. No operation needs a current context. A default-stream token is bound to the resource's
-    device context when it is recorded, and the release runs under that context. A host-located
+14. No operation needs a current context. A recorded default-stream token is assigned the
+    device's primary context, and the release runs under that context. A host-located
     resource records no default stream, so its release is ordered only on a stream the caller
     passes.
 15. Buffers alive at interpreter shutdown are freed without a warning or an error.
