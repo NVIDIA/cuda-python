@@ -15,13 +15,13 @@ dependencies:
   - pydata-sphinx-theme
   - pytest
   - scipy
-  - sphinx <8.2.0
+  - sphinx >=9,<10
   - sphinx-copybutton
   - myst-nb
   - enum_tools
   # cuda_bindings_12/docs/source/conf.py uses the Furo theme.
   - furo
-  - sphinx-toolbox
   - pyclibrary
   - pip:
     - nvidia-sphinx-theme
+    - sphinx-toolbox>=4.2.0
