@@ -112,3 +112,16 @@ Fixes and enhancements
   reference. The check used to catch this mistake only on the calling thread.
   Code that expected the ``RuntimeError`` must be updated.
   (`#3721 <https://github.com/NVIDIA/cuda-python/pull/3721>`__)
+
+- A :class:`Stream` over the NULL stream (handle 0), such as
+  ``Stream.from_handle(0)``, no longer caches the first context and device it
+  observes. Like ``LEGACY_DEFAULT_STREAM`` and ``PER_THREAD_DEFAULT_STREAM``
+  since 1.2.0, it now resolves ``Stream.context``, ``Stream.device``,
+  ``Stream.resources`` and ``Stream.record()`` against the current context.
+  :class:`VirtualMemoryResource`, and the synchronous memory resource that
+  :attr:`Device.memory_resource` returns on a device without memory pool
+  support, now also treat a NULL stream like ``LEGACY_DEFAULT_STREAM`` when
+  they record a buffer's deallocation stream. On a host-located resource,
+  :meth:`VirtualMemoryResource.deallocate` no longer synchronizes a NULL
+  stream before unmapping.
+  (`#3242 <https://github.com/NVIDIA/cuda-python/issues/3242>`__)
