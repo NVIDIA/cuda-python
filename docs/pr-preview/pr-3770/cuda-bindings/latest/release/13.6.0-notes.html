@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=fba2af19"></script>
+    <script src="../_static/documentation_options.js?v=5607bfd9"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev196';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev201';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -699,6 +699,51 @@ that take a buffer, such as those of <code class="docutils literal notranslate">
 arguments and the errors are unchanged.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_clear_field_values</span></code> has some bugfixes: It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for
 an empty <code class="docutils literal notranslate"><span class="pre">values</span></code>. Before, it returned the <code class="docutils literal notranslate"><span class="pre">FieldValue</span></code> that it built.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">cudla</span></code> getters of pointer-array members (<code class="docutils literal notranslate"><span class="pre">SignalEvents.dev_ptrs</span></code>, <code class="docutils literal notranslate"><span class="pre">Task.input_tensor</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Task.output_tensor</span></code>) now return a <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> of <code class="docutils literal notranslate"><span class="pre">int</span></code> instead of a <code class="docutils literal notranslate"><span class="pre">cython.view.array</span></code>, so that they can
+keep the memory alive too. Indexing, slicing, <code class="docutils literal notranslate"><span class="pre">len()</span></code> and conversion with <code class="docutils literal notranslate"><span class="pre">numpy.asarray</span></code> work as before, but
+the other attributes of <code class="docutils literal notranslate"><span class="pre">cython.view.array</span></code>, such as <code class="docutils literal notranslate"><span class="pre">.memview</span></code>, are not available.</p></li>
+</ul>
+</section>
+<section id="bug-fixes">
+<h2>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>NumPy arrays returned by the getters of array members of <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code>, <code class="docutils literal notranslate"><span class="pre">cudla</span></code> and <code class="docutils literal notranslate"><span class="pre">_v2.driver</span></code>
+struct wrappers (for example <code class="docutils literal notranslate"><span class="pre">nvml.PlatformInfo_v2.ib_guid</span></code> or <code class="docutils literal notranslate"><span class="pre">nvml.VgpuPlacementList_v2.placement_ids</span></code>)
+used to alias memory without keeping its owner alive, so reading or writing them after the wrapper was
+garbage-collected or the member was reassigned was a use-after-free. They now keep the memory alive, so such an
+array stays valid for as long as it is referenced. In addition, an array obtained from a read-only wrapper is now
+read-only; before, it was writable. The element types and shapes, and write-through to the struct, are unchanged.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
+<li><p>Empty array members of <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code>, <code class="docutils literal notranslate"><span class="pre">cudla</span></code> and <code class="docutils literal notranslate"><span class="pre">_v2.driver</span></code> struct wrappers now return the same kind of object as non-empty ones.
+Previously a NULL numeric pointer member returned <code class="docutils literal notranslate"><span class="pre">[]</span></code>, a zero-length fixed array with a size member returned a
+float64 <code class="docutils literal notranslate"><span class="pre">numpy.array([])</span></code>, and a NULL struct-pointer member (or one of size 0) returned <code class="docutils literal notranslate"><span class="pre">[]</span></code>. They now return an empty
+NumPy array of the element dtype, or an empty struct array wrapper. Pointer-to-pointer members are now returned as a
+<code class="docutils literal notranslate"><span class="pre">memoryview</span></code> of pointer-sized integers (before, a <code class="docutils literal notranslate"><span class="pre">cython.view.array</span></code>); elements are still <code class="docutils literal notranslate"><span class="pre">int</span></code>. Code that
+compared such a value to <code class="docutils literal notranslate"><span class="pre">[]</span></code> should test <code class="docutils literal notranslate"><span class="pre">len(x)</span> <span class="pre">==</span> <span class="pre">0</span></code> instead.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
+<li><p>Wrappers of the <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code>, <code class="docutils literal notranslate"><span class="pre">cudla</span></code> structs that point into the memory of another
+wrapper (a nested struct member, or one made with <code class="docutils literal notranslate"><span class="pre">from_ptr(...,</span> <span class="pre">owner=...)</span></code>) now keep alive what backs that
+wrapper. Before, assigning to the
+whole parent (<code class="docutils literal notranslate"><span class="pre">parent[0]</span> <span class="pre">=</span> <span class="pre">...</span></code>) released that memory while the nested wrapper still pointed into it, which was
+a use-after-free. Assigning a whole struct from a wrapper of the same type (<code class="docutils literal notranslate"><span class="pre">obj[0]</span> <span class="pre">=</span> <span class="pre">other</span></code>) now also keeps
+alive what the pointer members of <code class="docutils literal notranslate"><span class="pre">other</span></code> refer to: the buffers that were assigned to them, and the owner of
+<code class="docutils literal notranslate"><span class="pre">other</span></code> (for example, the object that a wrapper made with <code class="docutils literal notranslate"><span class="pre">from_ptr(...,</span> <span class="pre">owner=...)</span></code> keeps alive). Before,
+they were freed when <code class="docutils literal notranslate"><span class="pre">other</span></code> was, and the arrays and wrappers that read them used freed memory.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
+<li><p>Assigning a sequence to a pointer-array member of a <code class="docutils literal notranslate"><span class="pre">cudla</span></code> struct (<code class="docutils literal notranslate"><span class="pre">SignalEvents.dev_ptrs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Task.input_tensor</span></code> or <code class="docutils literal notranslate"><span class="pre">Task.output_tensor</span></code>) that has an element that is not an integer now raises and
+leaves the member as it was. Before, the size was stored first, so the getter could read past the end of the
+previous buffer.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nvml.value_dtype</span></code>, and so the <code class="docutils literal notranslate"><span class="pre">ul_val</span></code> field of the arrays of <code class="docutils literal notranslate"><span class="pre">nvml.Value</span></code>, now has the width of the C
+<code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">long</span></code> (8 bytes on Linux, 4 on Windows) that <code class="docutils literal notranslate"><span class="pre">nvmlValue_t.ulVal</span></code> has. Before, it was always 32 bits
+wide, so on Linux a value above 2**32 - 1 was truncated when read.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
+<li><p>Assigning an empty sequence to an array member of <code class="docutils literal notranslate"><span class="pre">nvml</span></code> structs that has a separate size (such as
+<code class="docutils literal notranslate"><span class="pre">VgpuPlacementList_v2.placement_ids</span></code>) now sets the member to <code class="docutils literal notranslate"><span class="pre">NULL</span></code> with size 0. Before, it raised a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. A value that cannot be converted still raises, and leaves the member as it was.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
 </ul>
 </section>
 </section>
@@ -753,6 +798,7 @@ an empty <code class="docutils literal notranslate"><span class="pre">values</sp
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changes">Changes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-fixes">Bug Fixes</a></li>
 </ul>
   </nav></div>
 
