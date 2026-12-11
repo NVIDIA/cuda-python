@@ -140,7 +140,10 @@ namespace cuda_core::rt {
     X(cuStreamSynchronize, 7000)                                                \
     X(cuStreamIsCapturing, 10000)                                               \
     X(cuLaunchHostFunc, 10000)                                                  \
-    X(cuThreadExchangeStreamCaptureMode, 10010)
+    X(cuThreadExchangeStreamCaptureMode, 10010)                                 \
+    /* Driver log (driver_log.hpp) */                                           \
+    X(cuLogsRegisterCallback, 12090)                                            \
+    X(cuLogsUnregisterCallback, 12090)
 
 #define CUDA_CORE_DECLARE_DRIVER_FN(name, introduced) extern decltype(&(name)) p_##name;
 CUDA_CORE_DRIVER_FUNCTIONS(CUDA_CORE_DECLARE_DRIVER_FN)

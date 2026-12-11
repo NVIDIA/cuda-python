@@ -8,6 +8,7 @@ from libc.stdint cimport intptr_t
 
 from libcpp cimport bool as cpp_bool
 from libcpp.memory cimport shared_ptr, unique_ptr
+from libcpp.string cimport string
 from libcpp.vector cimport vector
 
 from cuda.bindings cimport cydriver
@@ -213,6 +214,14 @@ cdef void attach_rollback_failure(
     const char* operation, cydriver.CUresult status, const char* detail) noexcept nogil
 cdef const char* take_last_error_detail(cydriver.CUresult status) noexcept nogil
 cdef void clear_last_error_detail() noexcept nogil
+
+# Driver log error notes (see _cpp/rt/driver_log.hpp)
+cdef cydriver.CUresult error_note_register() noexcept nogil
+cdef cydriver.CUresult error_note_unregister() noexcept nogil
+cdef cpp_bool error_note_is_registered() noexcept nogil
+cdef int error_note_get_buffer_size() noexcept nogil
+cdef void error_note_set_buffer_size(int n) noexcept nogil
+cdef void error_note_drain(vector[string]& out) noexcept nogil
 
 # Context handles
 cdef ContextHandle create_context_handle_ref(cydriver.CUcontext ctx) except+ nogil

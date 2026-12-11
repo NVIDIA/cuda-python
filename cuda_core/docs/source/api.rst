@@ -455,3 +455,15 @@ Data transfer options
 
    utils.MemcpySrcAccessOrder
    utils.MemcpyOverlapMode
+
+Driver log
+``````````
+
+.. currentmodule:: cuda.core
+
+.. autosummary::
+   :toctree: generated/
+
+   :template: class.rst
+
+   utils.DriverLog
