@@ -7,6 +7,7 @@ from collections.abc import Callable
 from typing import TypeVar
 
 cimport cython
+from cpython.buffer cimport Py_buffer, PyBUF_C_CONTIGUOUS, PyBUF_WRITABLE, PyBuffer_Release, PyObject_GetBuffer
 from cpython.ref cimport Py_DECREF, Py_INCREF
 from libc.stdint cimport int64_t, intptr_t
 from libcpp.vector cimport vector
@@ -14,22 +15,19 @@ from libcpp.vector cimport vector
 from cuda.bindings cimport cydriver
 from cuda.core._context cimport Context, Context_check_open
 from cuda.core._event cimport Event
-from cuda.core._memory._buffer cimport Buffer, Buffer_check_open, Buffer_from_deviceptr_handle
+from cuda.core._memory._buffer cimport Buffer, Buffer_check_open
 from cuda.core._rt cimport (
     ContextHandle,
     DevicePtrHandle,
     EventHandle,
-    MemoryPoolHandle,
     StreamHandle,
     as_cu,
     attach_rollback_failure,
     clear_last_error_detail,
     create_event_handle,
-    deviceptr_alloc_from_pool,
     deviceptr_alloc_host,
     enter_context,
     exit_context,
-    get_device_mempool,
     get_last_error,
     get_primary_context,
 )
@@ -57,13 +55,6 @@ def _file_context(device) -> Context:
     return Context._from_handle(Context, handle, device_id)
 
 
-def _allocate_sync(size_t size, Context context not None) -> Buffer:
-    from cuda.core._memory._synchronous_memory_resource import _SynchronousMemoryResource
-
-    resource = _SynchronousMemoryResource(context._device_id, context)
-    return resource.allocate(size)
-
-
 def _call_in_context(Context context not None, operation: Callable[..., _T], *args: object) -> _T:
     cdef cydriver.CUcontext previous
     cdef int changed
@@ -85,23 +76,60 @@ def _call_in_context(Context context not None, operation: Callable[..., _T], *ar
     return result
 
 
+cdef class _HostBuffer:
+    """A contiguous host buffer export retained for the lifetime of the I/O."""
+
+    cdef Py_buffer _view
+
+    def __cinit__(self, buffer, *, bint writable):
+        cdef int flags = PyBUF_C_CONTIGUOUS
+        if writable:
+            flags |= PyBUF_WRITABLE
+        PyObject_GetBuffer(buffer, &self._view, flags)
+
+    def __dealloc__(self):
+        PyBuffer_Release(&self._view)
+
+    @property
+    def handle(self) -> int:
+        return <intptr_t>self._view.buf
+
+    @property
+    def size(self) -> int:
+        return self._view.len
+
+
 cdef class _BatchOwners:
     cdef vector[DevicePtrHandle] _buffers
     cdef object _owners
 
     def __init__(self, entries, params, events):
-        cdef Buffer buffer
         self._owners = entries, params, events
         for entry in entries:
-            buffer = entry[1]
-            self._buffers.push_back(buffer._h_ptr)
+            if isinstance(entry[1], Buffer):
+                self._buffers.push_back((<Buffer>entry[1])._h_ptr)
 
     def abandon(self):
         # Completion and destruction both failed. Preserve the live native pointers.
         Py_INCREF(self)
 
 
-def _validate_stream(Stream stream not None, int expected_device=-1):
+cdef class _RingOwner:
+    cdef DevicePtrHandle _buffer
+
+    def __cinit__(self, Buffer buffer not None):
+        Buffer_check_open(buffer)
+        self._buffer = buffer._h_ptr
+
+    def view(self, size_t offset, size_t size) -> Buffer:
+        return Buffer.from_handle(<intptr_t>as_cu(self._buffer) + offset, size, owner=self)
+
+    def abandon(self):
+        # Stream completion failed. A consumer may still be using this memory.
+        Py_INCREF(self)
+
+
+def _validate_stream(Stream stream not None, int expected_device=-1, *, bint check_capture=False):
     Stream_check_open(stream)
     # Default stream tokens cannot identify the same queue from every thread.
     if Stream_is_default_token(stream):
@@ -111,6 +139,8 @@ def _validate_stream(Stream stream not None, int expected_device=-1):
         context = stream.context
         if context._device_id != expected_device:
             raise ValueError("cuFile file and stream must be on the same CUDA device")
+    if check_capture:
+        _check_capture(as_cu(stream._h_stream))
 
 
 cdef void _check_capture(cydriver.CUstream stream) except *:
@@ -119,31 +149,6 @@ cdef void _check_capture(cydriver.CUstream stream) except *:
         HANDLE_RETURN(cydriver.cuStreamIsCapturing(stream, &status))
     if status != cydriver.CUstreamCaptureStatus.CU_STREAM_CAPTURE_STATUS_NONE:
         raise RuntimeError("cuFile I/O is unavailable during CUDA stream capture")
-
-
-def _allocate(size_t size, Stream stream not None):
-    _validate_stream(stream)
-    _check_capture(as_cu(stream._h_stream))
-    cdef MemoryPoolHandle pool
-    cdef DevicePtrHandle allocation
-    cdef Context context = stream.context
-    with nogil:
-        pool = get_device_mempool(context._device_id)
-        if not pool:
-            HANDLE_RETURN(get_last_error())
-    if not pool:
-        raise RuntimeError("internal cuda.core error, please report: missing device memory pool")
-    with nogil:
-        allocation = deviceptr_alloc_from_pool(size, pool, stream._h_stream)
-    if not allocation:
-        HANDLE_RETURN(get_last_error())
-        raise RuntimeError("internal cuda.core error, please report: missing allocation handle")
-    return Buffer_from_deviceptr_handle(allocation, size, None)
-
-
-def _resize_output(Buffer buffer not None, size_t size):
-    # This buffer was freshly allocated by the reader and has never been published.
-    buffer._size = size
 
 
 cdef class _CountSlab:
@@ -225,7 +230,7 @@ cdef class _Transfer:
 
     def submit(self, cufile, intptr_t file, Buffer buffer not None,
                size_t size, int64_t offset, Stream stream not None, bint writing,
-               _CountPool count_pool not None):
+               _CountPool count_pool not None, int64_t buffer_offset=0):
         _validate_stream(stream)
         Buffer_check_open(buffer)
         cdef Context stream_context = stream.context
@@ -233,6 +238,9 @@ cdef class _Transfer:
         self._stream = stream._h_stream
         self._size = size
         self._file_offset = offset
+        # cuFile can implicitly register only the transfer size. Give each
+        # unregistered ring slot its own base address and a zero I/O offset.
+        cdef intptr_t buffer_address = <intptr_t>as_cu(self._buffer) + buffer_offset
         cdef ContextHandle context = stream_context._h_context
         cdef cydriver.CUstream raw_stream = as_cu(self._stream)
         cdef cydriver.CUcontext previous
@@ -245,10 +253,6 @@ cdef class _Transfer:
         with nogil:
             HANDLE_RETURN(enter_context(context, &previous, &changed))
         try:
-            if not buffer.is_device_accessible or buffer.is_host_accessible:
-                raise ValueError("cuFile I/O requires device-resident GPU memory")
-            if buffer.device_id != stream_context._device_id:
-                raise ValueError("buffer and cuFile stream must be on the same CUDA device")
             with nogil:
                 event = create_event_handle(
                     context,
@@ -281,7 +285,7 @@ cdef class _Transfer:
             Py_INCREF(self)
             self._submitted = True
             try:
-                submit(file, <intptr_t>as_cu(self._buffer), <intptr_t>&self._size,
+                submit(file, buffer_address, <intptr_t>&self._size,
                        <intptr_t>&self._file_offset, <intptr_t>&self._buffer_offset,
                        <intptr_t>self._count, <intptr_t>raw_stream)
             except submission_error:

@@ -79,7 +79,7 @@ GPU file I/O
    :toctree: generated/
 
    storage._file._File
-   storage._file._StreamFile
+   storage._iterator._ReadIterator
    storage._file._Request
 
 NVML

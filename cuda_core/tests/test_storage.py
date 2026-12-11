@@ -9,11 +9,12 @@ from contextlib import ExitStack, closing
 from types import SimpleNamespace
 
 import pytest
+from helpers.contexts import current_context_handle, no_current_context
 
 from cuda import bindings
 from cuda.bindings import driver
-from cuda.core import Device, storage
-from cuda.core.storage import _file, open_file
+from cuda.core import Buffer, Device, LegacyPinnedMemoryResource, storage
+from cuda.core.storage import _file, _iterator, open_file
 
 pytestmark = [
     pytest.mark.skipif(sys.platform != "linux", reason="cuFile requires Linux"),
@@ -30,12 +31,14 @@ def file_device():
 
 @pytest.fixture
 def fake_cufile(monkeypatch):
-    """Use ordinary file descriptors to exercise the Python file and cursor contract."""
+    """Use ordinary file descriptors to exercise the positional file contract."""
 
     class FakeBuffer:
         is_closed = False
         is_device_accessible = True
         is_host_accessible = False
+        memory_resource = None
+        is_managed = False
         device_id = 0
 
         def __init__(self, size):
@@ -44,18 +47,22 @@ def fake_cufile(monkeypatch):
 
     def read(fd, dst, size, offset, _):
         data = os.pread(fd, size, offset)
-        dst[: len(data)] = data
+        if isinstance(dst, int):
+            ctypes.memmove(dst, data, len(data))
+        else:
+            dst[: len(data)] = data
         return len(data)
 
     def write(fd, src, size, offset, _):
-        return os.pwrite(fd, src[:size], offset)
+        data = ctypes.string_at(src, size) if isinstance(src, int) else src[:size]
+        return os.pwrite(fd, data, offset)
 
     class Transfer:
-        def submit(self, cufile, fd, buffer, size, offset, stream, writing, count_pool):
-            if buffer.is_host_accessible:
-                raise ValueError("cuFile I/O requires device-resident GPU memory")
+        def submit(self, cufile, fd, buffer, size, offset, stream, writing, count_pool, buffer_offset=0):
             io = cufile.write if writing else cufile.read
-            self.count = io(fd, buffer.handle, size, offset, 0)
+            if hasattr(stream, "sync"):
+                stream.sync()
+            self.count = io(fd, memoryview(buffer.handle)[buffer_offset:], size, offset, 0)
 
         def complete(self, wait):
             return getattr(self, "count", 0) if wait else None
@@ -78,52 +85,23 @@ def fake_cufile(monkeypatch):
     monkeypatch.setattr(_file, "Buffer", FakeBuffer)
     monkeypatch.setattr(_file, "_Transfer", Transfer)
 
-    def validate_stream(stream, expected_device):
-        if stream.device_id != expected_device:
+    def validate_stream(stream, expected_device=-1, **kwargs):
+        if expected_device >= 0 and stream.device_id != expected_device:
             raise ValueError("cuFile file and stream must be on the same CUDA device")
 
     monkeypatch.setattr(_file, "_validate_stream", validate_stream)
     monkeypatch.setattr(_file, "_file_context", lambda device: device)
     monkeypatch.setattr(_file, "_call_in_context", lambda _context, call, *args: call(*args))
-    monkeypatch.setattr(_file, "_allocate", lambda size, _stream: FakeBuffer(size))
-    monkeypatch.setattr(_file, "_allocate_sync", lambda size, _context: FakeBuffer(size))
-    monkeypatch.setattr(_file, "_resize_output", lambda buffer, size: setattr(buffer, "size", size))
     return backend, FakeBuffer
 
 
-def test_cursor_reads_and_independent_views(fake_cufile, file_device, tmp_path):
-    path = tmp_path / "data.bin"
-    path.write_bytes(b"012345")
-    stream = SimpleNamespace(device_id=0)
-    with file_device.open(path, stream=stream) as reader:
-        backing_file = reader._file
-        assert reader.stream is stream
-        assert reader.read(2).handle == b"01"
-        assert reader.readuntil(4).handle == b"23"
-        tail = reader.read(8)
-        assert tail.size == 2
-        assert tail.handle[: tail.size] == b"45"
-        assert reader.tell() == 6
-        assert reader.readuntil().size == 0
-        assert reader.seek(-3, os.SEEK_END) == 3
-        assert reader.read().handle == b"345"
-    assert reader.closed
-    assert backing_file.closed
-
-    with open_file(path, device=file_device) as file:
-        with file.streaming(stream) as first, file.streaming(stream) as second:
-            first.read(3)
-            assert second.tell() == 0
-        assert first.closed
-        assert not file.closed
-
-
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
 def test_positional_operations_and_close(fake_cufile, file_device, tmp_path):
     _, Buffer = fake_cufile
     path = tmp_path / "data.bin"
     src = Buffer(4)
     src.handle[:] = b"cuda"
-    stream = SimpleNamespace(device_id=0)
+    stream = SimpleNamespace(device_id=0, context=file_device)
     with open_file(path, "w+b", device=file_device) as file:
         assert file.write_async(src, stream=stream).result() == 4
         request = file.write_async(src, offset=4, stream=stream, size=2)
@@ -132,42 +110,39 @@ def test_positional_operations_and_close(fake_cufile, file_device, tmp_path):
         dst = Buffer(4)
         assert file.readinto_async(dst, offset=3, stream=stream).result() == 3
         assert dst.handle[:3] == b"acu"
-        allocated, suffix = file.read_async(offset=3, stream=stream)
-        assert allocated.size == suffix.result() == 3
-        oversized, short = file.read_async(8, offset=3, stream=stream)
-        assert oversized.size == 8
-        assert short.result() == 3
-        empty, eof = file.read_async(offset=9, stream=stream)
-        assert empty.size == eof.result() == 0
+        assert file.readinto_async(dst, offset=9, stream=stream).result() == 0
         with pytest.raises(ValueError, match="buffer size"):
             file.readinto_async(dst, stream=stream, size=5)
         with pytest.raises(TypeError, match="cuda.core.Buffer"):
             file.readinto_async(bytearray(4), stream=stream)
-        with pytest.raises(ValueError, match="device-resident"):
-            dst.is_host_accessible = True
+        dst.is_host_accessible = True
+        assert file.readinto_async(dst, stream=stream).result() == 4
+        dst.is_device_accessible = False
+        with pytest.raises(ValueError, match="pinned host memory"):
             file.readinto_async(dst, stream=stream)
     assert request.is_done
     assert request.result() == 2
     assert path.read_bytes() == b"cudacu"
 
 
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
 def test_positional_sync_io(fake_cufile, file_device, tmp_path):
     _, Buffer = fake_cufile
     path = tmp_path / "data.bin"
-    src = Buffer(4)
-    src.handle[:] = b"cuda"
-    with file_device.open_file(path, "w+b") as file, file.streaming() as view:
-        assert file.write(src) == 4
-        assert file.write(src, offset=4, size=2) == 2
+    with file_device.open_file(path, "w+b") as file:
+        assert file.write(b"cuda") == 4
+        assert file.write(memoryview(b"cuda"), offset=4, size=2) == 2
         dst = Buffer(4)
         assert file.readinto(dst, offset=3) == 3
         assert dst.handle[:3] == b"acu"
-        assert file.read(offset=3).handle == b"acu"
-        tail = file.read(8, offset=4)
-        assert tail.size == 2
-        assert tail.handle[: tail.size] == b"cu"
-        assert file.read(offset=9).size == 0
-        assert view.tell() == 0
+        host = bytearray(b"----")
+        assert file.readinto(memoryview(host), offset=4) == 2
+        assert host == b"cu--"
+        assert file.readinto(host, offset=9) == 0
+        with pytest.raises(BufferError):
+            file.readinto(b"immutable")
+        with pytest.raises(BufferError):
+            file.readinto(memoryview(host)[::2])
     assert path.read_bytes() == b"cudacu"
 
 
@@ -194,55 +169,21 @@ def test_binary_modes(fake_cufile, file_device, tmp_path):
         open_file(tmp_path / "data", "r", device=file_device)
 
 
-def test_optional_stream_and_cursor_io(fake_cufile, file_device, tmp_path):
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_positional_stream_validation(fake_cufile, file_device, tmp_path):
     _, Buffer = fake_cufile
     path = tmp_path / "data"
-    stream = SimpleNamespace(device_id=0)
     src = Buffer(4)
-    src.handle[:] = b"cuda"
-    foreign_stream = SimpleNamespace(device_id=1)
-    with pytest.raises(TypeError, match="device"):
-        storage.open(path, "w+b")
-    with pytest.raises(TypeError, match="device"):
-        open_file(path, "w+b")
-    with pytest.raises(ValueError, match="same CUDA device"):
-        storage.open(path, "w+b", device=file_device, stream=foreign_stream)
-    assert not path.exists()
-    with storage.open(path, "w+b", device=file_device) as file:
-        assert file.stream is None
-        with pytest.raises(ValueError, match="requires a CUDA stream"):
+    with file_device.open_file(path, "w+b") as file:
+        with pytest.raises(TypeError, match="stream"):
             file.write_async(src)
         with pytest.raises(ValueError, match="same CUDA device"):
-            file.write_async(src, stream=foreign_stream)
-        foreign_buffer = Buffer(4)
-        foreign_buffer.device_id = 1
+            file.write_async(src, stream=SimpleNamespace(device_id=1))
+        with pytest.raises(ValueError, match="same CUDA context"):
+            file.write_async(src, stream=SimpleNamespace(device_id=0, context=object()))
+        src.device_id = 1
         with pytest.raises(ValueError, match="same CUDA device"):
-            file.write(foreign_buffer)
-        assert file.tell() == 0
-        assert file.write(src, 3) == 3
-        pending = file.write_async(src, size=2, stream=stream)
-        assert file.tell() == 5
-        assert not pending.is_done
-        assert pending.result() == 2
-        file.seek(0)
-        dst = Buffer(3)
-        assert file.readinto(dst) == 3
-        assert dst.handle == b"cud"
-    with open_file(path, device=file_device) as file:
-        with file.streaming() as reader:
-            assert reader.stream is None
-        with file.streaming(stream) as reader:
-            dst = Buffer(3)
-            first = reader.readinto_async(dst)
-            last, second = reader.readuntil_async(8)
-            assert reader.tell() == 8
-            assert last.size == 5
-            assert not second.is_done
-            assert first.result() == 3
-            assert dst.handle == b"cud"
-            assert second.result() == 2
-            assert last.handle[:2] == b"cu"
-        assert not file.closed
+            file.write(src)
 
 
 def test_close_waits_after_submission_error(fake_cufile, file_device, monkeypatch, tmp_path):
@@ -265,7 +206,7 @@ def test_close_waits_after_submission_error(fake_cufile, file_device, monkeypatc
         open_file(tmp_path / "data", "wb", device=file_device) as file,
         pytest.raises(RuntimeError, match="event record failed"),
     ):
-        file.write_async(Buffer(4), offset=0, stream=SimpleNamespace(device_id=0))
+        file.write_async(Buffer(4), offset=0, stream=SimpleNamespace(device_id=0, context=file_device))
     assert steps == ["submitted", "completed", "deregistered"]
 
 
@@ -300,38 +241,38 @@ def cufile_device(tmp_path):
     return device
 
 
-def test_stream_ordered_cufile(tmp_path, cufile_device):
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_stream_ordered_cufile(tmp_path, cufile_device, init_cuda):
     device = cufile_device
     path = tmp_path / "data.bin"
     other = tmp_path / "other.bin"
     with (
         closing(device.create_stream()) as stream,
-        device.open(path, "w+b", stream=stream) as file,
+        device.open_file(path, "w+b") as file,
         device.allocate(4096, stream=stream) as src,
     ):
         src.fill(ord("a"), stream=stream)
-        first = file.write_async(src)
+        first = file.write_async(src, stream=stream)
         src.fill(ord("b"), stream=stream)
-        second = file.write_async(src)
+        second = file.write_async(src, offset=4096, stream=stream)
         assert first.result() == second.result() == 4096
 
-    assert driver.cuCtxSetCurrent(driver.CUcontext(0)) == (driver.CUresult.CUDA_SUCCESS,)
-    try:
-        with storage.open(path, device=device.device_id) as reader, device.open(other, "wb") as writer:
-            assert reader.stream is None
-            with reader.readuntil() as data:
-                assert writer.write(data) == 8192
-            with reader.read() as eof:
-                assert eof.size == 0
-            status, context = driver.cuCtxGetCurrent()
-            assert status == driver.CUresult.CUDA_SUCCESS
-            assert int(context) == 0
-    finally:
-        device.set_current()
+    with closing(device.create_stream()) as stream, device.allocate(8192, stream=stream) as data:
+        stream.sync()
+        with (
+            no_current_context(),
+            storage.open_file(path, device=device.device_id) as reader,
+            device.open_file(other, "wb") as writer,
+        ):
+            assert reader.readinto(data) == 8192
+            assert writer.write(data) == 8192
+            assert reader.readinto(data, offset=8192) == 0
+            assert current_context_handle() == 0
     assert other.read_bytes() == b"a" * 4096 + b"b" * 4096
 
 
-def test_cufile_batch_across_files(tmp_path, cufile_device):
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_cufile_batch_across_files(tmp_path, cufile_device, init_cuda):
     device = cufile_device
     stream = device.create_stream()
     first_path = tmp_path / "first.bin"
@@ -347,7 +288,9 @@ def test_cufile_batch_across_files(tmp_path, cufile_device):
         assert storage.write_batch([(first, src, 0), (second, src, 4096)]) == [4096, 4096]
         assert storage.read_batch([(second, b, 4096), (first, a, 0, 0), (first, a, 0)]) == [4096, 0, 4096]
         assert first.write_batch([(b, 4096), (a, 8192)]) == [4096, 4096]
-        assert first.read_batch([(a, 8192), (b, 4096)]) == [4096, 4096]
+        host = bytearray(4096)
+        assert first.read_batch([(a, 8192), (host, 4096)]) == [4096, 4096]
+        assert host == b"x" * 4096
     assert first_path.read_bytes() == b"x" * 12288
     assert second_path.read_bytes() == b"\0" * 4096 + b"x" * 4096
 
@@ -457,3 +400,276 @@ def test_cufile_batch_paths_preserve_existing_data(tmp_path, cufile_device):
         assert not file.closed
     assert existing.read_bytes() == b"a" * 4096 + b"b" * 4096 + b"a" * 4096
     assert missing.read_bytes() == b"b" * 4096
+
+
+@pytest.fixture
+def ring_streams(fake_cufile, file_device, monkeypatch):
+    """Model event dependencies without CUDA or timing assumptions."""
+    from collections import deque
+
+    _, Buffer = fake_cufile
+
+    class Stream:
+        device_id = 0
+        context = file_device
+
+        def __init__(self):
+            self.commands = deque()
+
+        def sync(self):
+            while self.commands:
+                self.commands.popleft()()
+
+        def record(self):
+            def done():
+                pass
+
+            self.commands.append(done)
+
+            def wait():
+                while (command := self.commands.popleft()) is not done:
+                    command()
+
+            return SimpleNamespace(wait=wait, close=lambda: None)
+
+        def wait(self, event):
+            self.commands.append(event.wait)
+
+    class Owner:
+        def __init__(self, buffer):
+            self.buffer = buffer
+
+        def view(self, offset, size):
+            buffer = Buffer(size)
+            buffer.handle = memoryview(self.buffer.handle)[offset : offset + size]
+            return buffer
+
+    monkeypatch.setattr(_iterator, "Buffer", Buffer)
+    monkeypatch.setattr(_iterator, "_RingOwner", Owner)
+    monkeypatch.setattr(_iterator, "_validate_stream", _file._validate_stream)
+    monkeypatch.setattr(_iterator, "_file_context", _file._file_context)
+    monkeypatch.setattr(_iterator, "_call_in_context", _file._call_in_context)
+    return Buffer, Stream(), Stream()
+
+
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+@pytest.mark.parametrize("depth", [None, 1, 2])
+def test_iter_chunks_wraps_and_drains(ring_streams, file_device, tmp_path, depth):
+    Buffer, io, consumer = ring_streams
+    block_size = 4
+    ring = Buffer((3 if depth is None else depth) * block_size)
+    path = tmp_path / "data"
+    path.write_bytes(b"ignoredabcdefghijklmno")
+    options = {} if depth is None else {"depth": depth}
+    chunks = []
+    with (
+        file_device.open_file(path) as file,
+        file.iter_chunks(
+            ring, block_size=block_size, io_stream=io, consumer_stream=consumer, offset=7, size=15, **options
+        ) as iterator,
+    ):
+        for offset, block, count in iterator:
+            if offset == 7 and depth is None:
+                assert ring.handle == b"abcdefghijkl"
+            assert block.size == count
+            consumer.commands.append(lambda offset=offset, block=block: chunks.append((offset, bytes(block.handle))))
+    assert chunks == [(7, b"abcd"), (11, b"efgh"), (15, b"ijkl"), (19, b"mno")]
+
+
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_iter_files_prefetches_and_drains_on_break(ring_streams, file_device, monkeypatch, tmp_path):
+    Buffer, io, consumer = ring_streams
+    ring = Buffer(12)
+    contents = [b"abcdefghij", b"", b"klmnop", b"q"]
+    paths = [tmp_path / str(i) for i in range(len(contents))]
+    for path, data in zip(paths, contents):
+        path.write_bytes(data)
+
+    opened = {}
+    open_file = _iterator._open_file
+
+    def track_open(path, *args, **kwargs):
+        file = open_file(path, *args, **kwargs)
+        opened[path] = file
+        return file
+
+    monkeypatch.setattr(_iterator, "_open_file", track_open)
+    consumed = []
+    with storage.iter_files(
+        iter(paths), ring, block_size=4, device=file_device, io_stream=io, consumer_stream=consumer
+    ) as iterator:
+        for path, offset, block, count in iterator:
+            assert block.size == count
+            consumer.commands.append(
+                lambda path=path, offset=offset, block=block: consumed.append((path, offset, bytes(block.handle)))
+            )
+            if path == paths[2]:
+                assert opened[paths[0]].closed
+                assert opened[paths[1]].closed
+                assert not opened[paths[3]].closed
+                break
+    assert consumed == [
+        (paths[0], 0, b"abcd"),
+        (paths[0], 4, b"efgh"),
+        (paths[0], 8, b"ij"),
+        (paths[2], 0, b"klmn"),
+    ]
+    assert all(file.closed for file in opened.values())
+
+    with storage.iter_files(
+        [paths[1]], ring, block_size=4, device=file_device, io_stream=io, consumer_stream=consumer
+    ) as iterator:
+        assert list(iterator) == []
+
+
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_ring_rejects_undersized_inputs_and_short_reads(ring_streams, fake_cufile, file_device, monkeypatch, tmp_path):
+    Buffer, io, consumer = ring_streams
+    backend, _ = fake_cufile
+    path = tmp_path / "data"
+    path.write_bytes(b"abcdef")
+    streams = {"io_stream": io, "consumer_stream": consumer}
+    with file_device.open_file(path) as file:
+        with pytest.raises(ValueError, match="depth"):
+            file.iter_chunks(Buffer(4), block_size=4, **streams)
+        with (
+            pytest.raises(ValueError, match="extends past"),
+            file.iter_chunks(Buffer(12), block_size=4, size=7, **streams),
+        ):
+            pass
+        with file.iter_chunks(Buffer(12), block_size=4, offset=7, **streams) as chunks:
+            assert list(chunks) == []
+        read = backend.read
+        monkeypatch.setattr(
+            backend, "read", lambda fd, dst, size, offset, buf_offset: read(fd, dst, size - 1, offset, buf_offset)
+        )
+        with (
+            pytest.raises(EOFError, match="short cuFile read"),
+            file.iter_chunks(Buffer(12), block_size=4, **streams) as chunks,
+        ):
+            next(chunks)
+    with (
+        pytest.raises(EOFError, match="short cuFile read"),
+        storage.iter_files([path], Buffer(12), block_size=4, device=file_device, **streams) as files,
+    ):
+        next(files)
+
+
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_compat_mode_configuration(fake_cufile, monkeypatch):
+    backend, _ = fake_cufile
+    settings = {}
+    monkeypatch.setattr(backend, "BoolConfigParameter", SimpleNamespace(PROPERTIES_ALLOW_COMPAT_MODE=1), raising=False)
+    monkeypatch.setattr(backend, "set_parameter_bool", settings.__setitem__, raising=False)
+    storage.configure(allow_compat_mode=False)
+    assert settings == {1: False}
+
+
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+@pytest.mark.parametrize("multiple_files", [False, True], ids=["device-chunks", "pinned-files"])
+def test_cufile_ring_reuses_slots_on_gpu(tmp_path, cufile_device, init_cuda, multiple_files):
+    device = cufile_device
+    block_size = 4096
+    pieces = [bytes([i]) * block_size for i in range(1, 6)] + [b"tail"]
+    expected = b"".join(pieces)
+    pinned = LegacyPinnedMemoryResource()
+    with ExitStack() as stack:
+        io = stack.enter_context(closing(device.create_stream()))
+        consumer = stack.enter_context(closing(device.create_stream()))
+        output = stack.enter_context(device.allocate(len(expected), stream=consumer))
+        host_output = stack.enter_context(pinned.allocate(len(expected)))
+        streams = {"io_stream": io, "consumer_stream": consumer}
+        if multiple_files:
+            groups = [b"".join(pieces[:4]), b"", b"".join(pieces[4:])]
+            paths = [tmp_path / str(i) for i in range(len(groups))]
+            for path, data in zip(paths, groups):
+                path.write_bytes(data)
+            ring = stack.enter_context(pinned.allocate(3 * block_size))
+            iterator = storage.iter_files(paths, ring, block_size=block_size, device=device, **streams)
+        else:
+            path = tmp_path / "chunks.bin"
+            path.write_bytes(expected)
+            ring = stack.enter_context(device.allocate(3 * block_size, stream=io))
+            file = stack.enter_context(device.open_file(path))
+            iterator = file.iter_chunks(ring, block_size=block_size, **streams)
+        offset = 0
+        observed = []
+        with iterator as blocks:
+            for *key, block, count in blocks:
+                observed.append((*key, count))
+                destination = Buffer.from_handle(output.handle + offset, count, owner=output)
+                block.copy_to(destination, stream=consumer)
+                offset += count
+        if multiple_files:
+            assert observed == [
+                (paths[0], 0, block_size),
+                (paths[0], block_size, block_size),
+                (paths[0], 2 * block_size, block_size),
+                (paths[0], 3 * block_size, block_size),
+                (paths[2], 0, block_size),
+                (paths[2], block_size, len(pieces[-1])),
+            ]
+        assert offset == len(expected)
+        output.copy_to(host_output, stream=consumer)
+        consumer.sync()
+        assert ctypes.string_at(host_output.handle, host_output.size) == expected
+
+
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_batch_holds_host_buffer_exports(fake_cufile, file_device, monkeypatch, tmp_path):
+    from importlib import import_module
+
+    backend, _ = fake_cufile
+    cufile = import_module("cuda.bindings.cufile")
+    batch = SimpleNamespace()
+    source = b"abcd"
+    target = bytearray(len(source))
+    path = tmp_path / "data"
+
+    def make_params(count):
+        batch.params = cufile.IOParams(count)
+        return batch.params
+
+    def make_events(count):
+        batch.events = cufile.IOEvents(count)
+        return batch.events
+
+    def scalar(value):
+        return int(value.item()) if hasattr(value, "item") else int(value)
+
+    def submit(_handle, count, _params, _flags):
+        for index in range(count):
+            request = batch.params[index]
+            args = request.u.batch
+            if request.opcode == cufile.Opcode.READ:
+                with pytest.raises(BufferError):
+                    target.extend(b"x")
+                operation = backend.read
+            else:
+                operation = backend.write
+            event = batch.events[index]
+            event.status = cufile.Status.COMPLETE
+            event.cookie = request.cookie
+            event.ret = operation(
+                request.fh,
+                scalar(args.dev_ptr_base),
+                scalar(args.size_),
+                scalar(args.file_offset),
+                scalar(args.dev_ptr_offset),
+            )
+
+    monkeypatch.setattr(backend, "IOParams", make_params, raising=False)
+    monkeypatch.setattr(backend, "IOEvents", make_events, raising=False)
+    for name in ("Opcode", "BatchMode", "Status"):
+        monkeypatch.setattr(backend, name, getattr(cufile, name), raising=False)
+    monkeypatch.setattr(backend, "batch_io_set_up", lambda _count: 1, raising=False)
+    monkeypatch.setattr(backend, "batch_io_submit", submit, raising=False)
+    monkeypatch.setattr(backend, "batch_io_get_status", lambda *_args: None, raising=False)
+    monkeypatch.setattr(backend, "batch_io_destroy", lambda _handle: None, raising=False)
+
+    with file_device.open_file(path, "w+b") as file:
+        assert file.write_batch([(source, 0)]) == [4]
+        assert file.read_batch([(target, 0)]) == [4]
+    assert target == source
+    target.extend(b"x")
+    assert target == b"abcdx"
