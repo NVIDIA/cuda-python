@@ -232,7 +232,24 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     echo "Installed packages before core tests:"
     pip list
     echo "Running core tests"
-    run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" tests/
+    case "${CUDA_CORE_TEST_IMPORT_MODE:-}" in
+      "")
+        run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" tests/
+        ;;
+      importlib)
+        # Run from the checkout root, where spawned children cannot import test modules,
+        # so spawn targets left outside tests/helpers/ fail. example_tests/ imports its
+        # sibling run_samples module, which only resolves in the default import mode.
+        pushd ..
+        run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" \
+          --import-mode=importlib --rootdir cuda_core --ignore=cuda_core/tests/example_tests cuda_core/tests/
+        popd
+        ;;
+      *)
+        echo "Error: unsupported CUDA_CORE_TEST_IMPORT_MODE '${CUDA_CORE_TEST_IMPORT_MODE}' (expected 'importlib' or unset)" >&2
+        exit 1
+        ;;
+    esac
     # Compiled Cython tests require the bindings used to build them. Older
     # toolkit rows intentionally exercise published floor bindings instead.
     if [[ "${SKIP_CYTHON_TEST}" == 0 ]]; then
