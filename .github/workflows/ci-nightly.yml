@@ -78,6 +78,7 @@ jobs:
       RUN_ID: ${{ steps.find.outputs.run_id }}
       HEAD_SHA: ${{ steps.find.outputs.head_sha }}
       BINDINGS_CONFIG: ${{ steps.find.outputs.bindings_config }}
+      WOA_NIGHTLY: ${{ steps.find.outputs.woa_nightly }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -125,9 +126,13 @@ jobs:
           git fetch --depth=1 origin "$HEAD_SHA"
           snapshot=$(mktemp -d)
           trap 'rm -rf -- "$snapshot"' EXIT
-          git archive "$HEAD_SHA" ci/versions.yml | tar -x -C "$snapshot"
+          git archive "$HEAD_SHA" ci/versions.yml ci/test-matrix.yml | tar -x -C "$snapshot"
           BINDINGS_CONFIG=$(python -m ci.tools.bindings_config --config "$snapshot/ci/versions.yml")
           echo "bindings_config=$BINDINGS_CONFIG" >> "$GITHUB_OUTPUT"
+
+          # Historical runs predate the WoA matrix and its test binaries.
+          yq -o=json '.windows.nightly' "$snapshot/ci/test-matrix.yml" \
+            | jq -r '"woa_nightly=\(any(.[]; .ARCH == "arm64" and .ENV.MODE == "nightly-standard"))"' >> "$GITHUB_OUTPUT"
 
           echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
           echo "head_sha=$HEAD_SHA" >> $GITHUB_OUTPUT
@@ -378,6 +383,23 @@ jobs:
       test-mode: standard
       matrix_filter: 'map(select(.ENV.MODE == "nightly-standard"))'
 
+  test-standard-windows-arm64:
+    name: "Nightly standard (win-arm64)"
+    if: ${{ needs.find-wheels.outputs.WOA_NIGHTLY == 'true' }}
+    needs: find-wheels
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/test-wheel-windows.yml
+    with:
+      build-type: nightly
+      host-platform: win-arm64
+      bindings-config: ${{ needs.find-wheels.outputs.BINDINGS_CONFIG }}
+      run-id: ${{ needs.find-wheels.outputs.RUN_ID }}
+      sha: ${{ needs.find-wheels.outputs.HEAD_SHA }}
+      test-mode: standard
+      matrix_filter: 'map(select(.ENV.MODE == "nightly-standard"))'
+
   # ── Status check ──
 
   checks:
@@ -399,6 +421,7 @@ jobs:
       - test-cuda-core-linux-64
       - test-cuda-core-windows
       - test-standard-linux-aarch64
+      - test-standard-windows-arm64
     steps:
       - name: Exit
         env:
@@ -447,7 +470,8 @@ jobs:
                  needs.test-cuda-core-windows.result == 'cancelled' ||
                  needs.test-cuda-core-windows.result == 'failure' ||
                  needs.test-standard-linux-aarch64.result == 'cancelled' ||
-                 needs.test-standard-linux-aarch64.result == 'failure' }}; then
+                 needs.test-standard-linux-aarch64.result == 'failure' ||
+                 (needs.find-wheels.outputs.WOA_NIGHTLY == 'true' && needs.test-standard-windows-arm64.result != 'success') }}; then
             exit 1
           fi
           exit 0

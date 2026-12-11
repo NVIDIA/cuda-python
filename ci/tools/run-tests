@@ -218,7 +218,12 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     if [[ "${LOCAL_CTK}" == 1 && "${TEST_CUDA_MAJOR}" == "${BUILD_CUDA_MAJOR}" && "${TEST_CUDA_MINOR}" == "${BUILD_CUDA_MINOR}" ]]; then
       TOOLKIT_PIN=()
     fi
-    pip install "${CORE_WHL[@]}" --group "test-cu${TEST_CUDA_MAJOR}" "${TEST_FT_GROUP[@]}" "${TOOLKIT_PIN[@]}"
+    CORE_TEST_GROUP="test-cu${TEST_CUDA_MAJOR}"
+    if [[ "${RUNNER_OS:-}" == Windows && "${RUNNER_ARCH:-}" == ARM64 && "${LOCAL_CTK}" == 1 ]]; then
+      # Use the mini CTK on WoA. The extra CUDA wheels are optional here.
+      CORE_TEST_GROUP=test
+    fi
+    pip install "${CORE_WHL[@]}" --group "${CORE_TEST_GROUP}" "${TEST_FT_GROUP[@]}" "${TOOLKIT_PIN[@]}"
     # Optional deps needed by some cuda.core samples exercised in this suite.
     # CuPy already comes from the
     # test-cuXX group; install the rest best-effort so those samples run

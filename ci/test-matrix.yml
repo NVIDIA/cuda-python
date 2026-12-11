@@ -164,3 +164,5 @@ windows:
     - { ARCH: 'amd64', PY_VER: '3.14',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'a100',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-cuda-core' } }
     # nightly-samples (cuda.core samples with all third-party deps; RTX PRO 6000 for tmaTensorMap's sm_90+)
     - { ARCH: 'amd64', PY_VER: '3.12',  CUDA_VER: '13.5.1', LOCAL_CTK: '0', GPU: 'rtxpro6000', GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-samples' } }
+    # nightly-standard (win-arm64)
+    - { ARCH: 'arm64', PY_VER: '3.15',  CUDA_VER: '13.5.1', LOCAL_CTK: '1', GPU: 'gb300',       GPU_COUNT: '1', DRIVER: 'latest',  DRIVER_MODE: 'MCDM', ENV: { MODE: 'nightly-standard' } }
