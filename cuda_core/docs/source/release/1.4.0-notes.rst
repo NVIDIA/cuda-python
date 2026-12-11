@@ -9,6 +9,9 @@
 Fixes and enhancements
 ----------------------
 
+- ``EventData.device`` now returns the device from the NVML event payload,
+  instead of raising ``AttributeError`` because it read the wrong bindings field.
+
 - ``StridedMemoryView`` now verifies the actual Tensor type before using the
   PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
   name and a ``data_ptr`` attribute now use their declared data exchange
