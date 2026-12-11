@@ -72,6 +72,16 @@ CUDA protocols
 
    typing.IsStreamType
 
+GPU file I/O
+------------
+
+.. autosummary::
+   :toctree: generated/
+
+   storage._file._File
+   storage._iterator._ReadIterator
+   storage._file._Request
+
 NVML
 ----
 

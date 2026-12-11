@@ -46,6 +46,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import cuda.core.system  # no-cython-lint
     from cuda.core.graph import GraphBuilder
+    from cuda.core.storage._file import _File, _Path
     from cuda.core.texture import (
         MipmappedArray,
         MipmappedArrayOptions,
@@ -1442,6 +1443,15 @@ class Device:
         """
         self._check_context_initialized()
         return Stream._init(obj=obj, options=options, device_id=self._device_id, ctx=self._context)
+
+    def open_file(self, path: _Path, mode: str = "rb", *, direct: bool = False) -> _File:
+        """Open a binary file for positional I/O using this device's CUDA context.
+
+        See :func:`cuda.core.storage.open_file` for the mode and direct I/O options.
+        """
+        from cuda.core.storage import open_file
+
+        return open_file(path, mode, device=self, direct=direct)
 
     def create_event(self, options: EventOptions | None = None) -> Event:
         """Create an :obj:`~_event.Event` on this device without recording it to a :obj:`~_stream.Stream`.
