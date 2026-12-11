@@ -5,12 +5,13 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.util
+import errno
 import os
 import sys
 import warnings
 from typing import TYPE_CHECKING, cast
 
-from cuda.pathfinder._dynamic_libs.load_dl_common import LoadedDL
+from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError, LoadedDL
 from cuda.pathfinder._utils.found_via import (
     FOUND_VIA_CONDA,
     FOUND_VIA_SITE_PACKAGES,
@@ -156,6 +157,8 @@ if sys.platform == "linux":
         cdll_mode = CDLL_MODE
         if desc.requires_rtld_deepbind:
             cdll_mode |= os.RTLD_DEEPBIND
+        if desc.name == "cublasmp":
+            return _load_cublasmp(filename, cdll_mode)
         return ctypes.CDLL(filename, cdll_mode)
 else:
 
@@ -164,6 +167,30 @@ else:
 
     def _load_lib(_desc: LibDescriptor, _filename: str) -> ctypes.CDLL:
         raise RuntimeError(f"_load_lib() is not supported on platform {sys.platform!r}")
+
+
+def _load_cublasmp(filename: str, mode: int) -> ctypes.CDLL:
+    from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import load_nvidia_dynamic_lib
+
+    # cuBLASMp 0.8 dropped NVSHMEM but kept the same SONAME. Let the linker
+    # resolve the selected binary's dependencies first, including wheel RPATHs.
+    remaining = {"libnccl.so.2": "nccl", "libnvshmem_host.so.3": "nvshmem_host"}
+    missing_file = f": {os.strerror(errno.ENOENT)}"
+    while True:
+        try:
+            return ctypes.CDLL(filename, mode)
+        except OSError as error:
+            soname, _, detail = str(error).partition(": ")
+            if not detail.endswith(missing_file):
+                raise
+            dependency = remaining.pop(soname, None)
+            if dependency is None:
+                raise
+            try:
+                load_nvidia_dynamic_lib(dependency)
+            except DynamicLibNotFoundError as dependency_error:
+                # A native-search miss must still allow the later search steps.
+                raise OSError(f"Could not resolve {soname} for {filename}: {dependency_error}") from dependency_error
 
 
 def load_with_system_search(desc: LibDescriptor) -> LoadedDL | None:

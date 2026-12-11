@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import site
 import subprocess
 import sys
 import warnings
@@ -22,6 +23,7 @@ from child_load_nvidia_dynamic_lib_helper import (
     run_load_nvidia_dynamic_lib_in_subprocess,
 )
 
+from cuda.pathfinder import load_nvidia_dynamic_lib
 from cuda.pathfinder._dynamic_libs import load_dl_linux
 from cuda.pathfinder._dynamic_libs.descriptor_catalog import DescriptorSpec
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS
@@ -74,6 +76,77 @@ def test_system_search_checks_declared_sonames_in_preference_order(mocker):
 
     assert loaded is None
     assert queried_sonames == ["libprobe.so.13", "libprobe.so.12"]
+
+
+@pytest.mark.parametrize(
+    ("found_via", "missing_dependencies"),
+    [
+        pytest.param("site-packages", ("libnccl.so.2",), id="modern-wheel"),
+        pytest.param("system-search", ("libnvshmem_host.so.3", "libnccl.so.2"), id="legacy-native"),
+    ],
+)
+@pytest.mark.agent_authored(model="gpt-6")
+def test_cublasmp_loads_only_dependencies_that_the_linker_cannot_find(
+    mocker, monkeypatch, tmp_path, found_via, missing_dependencies
+):
+    lib_dirs = {
+        "libcublas.so.13": "nvidia/cu13/lib",
+        "libcublasLt.so.13": "nvidia/cu13/lib",
+        "libnccl.so.2": "nvidia/nccl/lib",
+        "libnvshmem_host.so.3": "nvidia/nvshmem/lib",
+        "libcublasmp.so.0": "nvidia/cublasmp/cu13/lib" if found_via == "site-packages" else "native",
+    }
+    for soname, directory in lib_dirs.items():
+        lib_file = tmp_path / directory / soname
+        lib_file.parent.mkdir(parents=True, exist_ok=True)
+        lib_file.touch()
+
+    monkeypatch.setattr(site, "getsitepackages", lambda: [str(tmp_path)])
+    monkeypatch.setattr(site, "ENABLE_USER_SITE", False)
+    monkeypatch.delenv("CONDA_PREFIX", raising=False)
+    cublasmp_path = tmp_path / lib_dirs["libcublasmp.so.0"] / "libcublasmp.so.0"
+    expected_cublasmp_arg = str(cublasmp_path) if found_via == "site-packages" else cublasmp_path.name
+    mocker.patch.object(load_dl_linux, "abs_path_for_dynamic_library", return_value=str(cublasmp_path))
+    loaded_dependencies = []
+    attempted_cublasmp = []
+
+    def cdll(filename, mode):
+        if mode == os.RTLD_NOLOAD:
+            raise OSError
+        soname = Path(filename).name
+        if soname == cublasmp_path.name:
+            attempted_cublasmp.append(filename)
+            for dependency in missing_dependencies:
+                if dependency not in loaded_dependencies:
+                    raise OSError(f"{dependency}: cannot open shared object file: No such file or directory")
+        else:
+            if soname == "libnvshmem_host.so.3" and soname not in missing_dependencies:
+                raise OSError(f"{filename}: file too short")
+            loaded_dependencies.append(soname)
+        return SimpleNamespace(_handle=1234)
+
+    mocker.patch.object(load_dl_linux.ctypes, "CDLL", side_effect=cdll)
+    load_nvidia_dynamic_lib.cache_clear()
+    try:
+        result = load_nvidia_dynamic_lib("cublasmp")
+    finally:
+        load_nvidia_dynamic_lib.cache_clear()
+
+    assert result.abs_path == str(cublasmp_path)
+    assert result.found_via == found_via
+    assert loaded_dependencies == ["libcublasLt.so.13", "libcublas.so.13", *missing_dependencies]
+    assert attempted_cublasmp == [expected_cublasmp_arg] * (len(missing_dependencies) + 1)
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_cublasmp_does_not_retry_an_invalid_dependency(mocker, tmp_path):
+    cublasmp_path = str(tmp_path / "libcublasmp.so.0")
+    cdll = mocker.patch.object(load_dl_linux.ctypes, "CDLL", side_effect=OSError("libnccl.so.2: invalid ELF header"))
+
+    with pytest.raises(RuntimeError, match="invalid ELF header"):
+        load_dl_linux.load_with_abs_path(LIB_DESCRIPTORS["cublasmp"], cublasmp_path, "site-packages")
+
+    cdll.assert_called_once_with(cublasmp_path, load_dl_linux.CDLL_MODE)
 
 
 def _make_nvrtc_dir(tmp_path, nvrtc_file, *builtins_files):

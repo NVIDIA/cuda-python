@@ -411,7 +411,8 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
         packaged_with="other",
         linux_sonames=("libcublasmp.so.0",),
         site_packages_linux=("nvidia/cublasmp/cu13/lib", "nvidia/cublasmp/cu12/lib"),
-        dependencies=("cublas", "cublasLt", "nvshmem_host"),
+        # The Linux loader resolves the communication dependencies of the selected binary.
+        dependencies=("cublas", "cublasLt"),
     ),
     DescriptorSpec(
         name="cufftMp",
