@@ -330,6 +330,8 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
         ),
         dependencies=("nvJitLink",),
     ),
+    # Prefer the standard NPP 13 names, with fallbacks for CUDA 13.5.1
+    # and the Windows ARM64 build of CUDA 13.5.0.
     DescriptorSpec(
         name="nppc",
         packaged_with="ctk",
@@ -338,7 +340,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppc64_133_0.dll", "nppc64_13.dll", "nppc64_12.dll"),
+            dlls=("nppc64_13.dll", "nppc64_133_0.dll", "nppc64_132_0.dll", "nppc64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -351,7 +353,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppial64_133_0.dll", "nppial64_13.dll", "nppial64_12.dll"),
+            dlls=("nppial64_13.dll", "nppial64_133_0.dll", "nppial64_132_0.dll", "nppial64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -365,7 +367,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppicc64_133_0.dll", "nppicc64_13.dll", "nppicc64_12.dll"),
+            dlls=("nppicc64_13.dll", "nppicc64_133_0.dll", "nppicc64_132_0.dll", "nppicc64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -379,7 +381,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppidei64_133_0.dll", "nppidei64_13.dll", "nppidei64_12.dll"),
+            dlls=("nppidei64_13.dll", "nppidei64_133_0.dll", "nppidei64_132_0.dll", "nppidei64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -393,7 +395,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppif64_133_0.dll", "nppif64_13.dll", "nppif64_12.dll"),
+            dlls=("nppif64_13.dll", "nppif64_133_0.dll", "nppif64_132_0.dll", "nppif64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -407,7 +409,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppig64_133_0.dll", "nppig64_13.dll", "nppig64_12.dll"),
+            dlls=("nppig64_13.dll", "nppig64_133_0.dll", "nppig64_132_0.dll", "nppig64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -421,7 +423,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppim64_133_0.dll", "nppim64_13.dll", "nppim64_12.dll"),
+            dlls=("nppim64_13.dll", "nppim64_133_0.dll", "nppim64_132_0.dll", "nppim64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -435,7 +437,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppist64_133_0.dll", "nppist64_13.dll", "nppist64_12.dll"),
+            dlls=("nppist64_13.dll", "nppist64_133_0.dll", "nppist64_132_0.dll", "nppist64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -449,7 +451,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppisu64_133_0.dll", "nppisu64_13.dll", "nppisu64_12.dll"),
+            dlls=("nppisu64_13.dll", "nppisu64_133_0.dll", "nppisu64_132_0.dll", "nppisu64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -463,7 +465,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("nppitc64_133_0.dll", "nppitc64_13.dll", "nppitc64_12.dll"),
+            dlls=("nppitc64_13.dll", "nppitc64_133_0.dll", "nppitc64_132_0.dll", "nppitc64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
@@ -477,7 +479,7 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             site_packages=("nvidia/cu13/lib", "nvidia/npp/lib"),
         ),
         windows=WindowsLib(
-            dlls=("npps64_133_0.dll", "npps64_13.dll", "npps64_12.dll"),
+            dlls=("npps64_13.dll", "npps64_133_0.dll", "npps64_132_0.dll", "npps64_12.dll"),
             arches=("x64", "arm64"),
             site_packages=_ctk_windows_wheel_dirs("nvidia/npp/bin"),
         ),
