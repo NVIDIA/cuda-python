@@ -20,6 +20,51 @@ fold_pytest_log() {
   python "${CI_TOOLS_DIR}/fold_pytest_sections.py"
 }
 
+# Windows drivers can get stuck in CUDA_ERROR_OUT_OF_MEMORY for the rest of a process
+# (NVBugs 7092346, NVIDIA/cuda-python#3472). cuda_core/tests/conftest.py then stops pytest
+# with this exit code; run_pytest_with_restarts reruns the unfinished tests in a fresh
+# process. Mirrors STICKY_OOM_EXIT_CODE in cuda_core/tests/helpers/sticky_oom.py.
+STICKY_OOM_EXIT_CODE=75
+MAX_STICKY_OOM_RESTARTS=3
+
+# Usage: run_pytest_with_restarts <junit-basename> <pytest command...>
+# Each attempt writes its own JUnit file; a restart skips tests completed without failure.
+# Other pytest exit codes are returned unchanged unless pytest passed and log folding failed.
+run_pytest_with_restarts() {
+  local junit_base="${1}"
+  shift
+  local done_file="${TEST_RESULTS_DIR}/${junit_base}-finished.txt"
+  local attempt=0 junit rc fold_rc fold_failed=0
+  rm -f "${done_file}"
+  while true; do
+    junit="${TEST_RESULTS_DIR}/${junit_base}.xml"
+    if [[ ${attempt} -gt 0 ]]; then
+      junit="${TEST_RESULTS_DIR}/${junit_base}-restart${attempt}.xml"
+    fi
+    set +e
+    CUDA_CORE_TEST_DONE_FILE="${done_file}" "$@" --junitxml "${junit}" | fold_pytest_log
+    rc=${PIPESTATUS[0]} fold_rc=${PIPESTATUS[1]}
+    set -e
+    if [[ ${fold_rc} -ne 0 ]]; then
+      fold_failed=${fold_rc}
+    fi
+    if [[ ${rc} -ne ${STICKY_OOM_EXIT_CODE} ]]; then
+      # A fold failure in any attempt fails the run, as the old pipefail pipeline did.
+      if [[ ${rc} -eq 0 && ${fold_failed} -ne 0 ]]; then
+        echo "Folding the pytest log failed (exit ${fold_failed})" >&2
+        return "${fold_failed}"
+      fi
+      return "${rc}"
+    fi
+    attempt=$((attempt + 1))
+    if [[ ${attempt} -gt ${MAX_STICKY_OOM_RESTARTS} ]]; then
+      echo "Driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346); giving up after ${MAX_STICKY_OOM_RESTARTS} restarts" >&2
+      return "${rc}"
+    fi
+    echo "Driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346); restarting pytest (${attempt}/${MAX_STICKY_OOM_RESTARTS}) to run the unfinished tests"
+  done
+}
+
 # JUnit XML, one file per suite. The test workflows upload this directory as an
 # artifact: a machine-readable record of the run for follow-up tooling.
 TEST_RESULTS_DIR="$(pwd)/test-results"
@@ -187,7 +232,7 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     echo "Installed packages before core tests:"
     pip list
     echo "Running core tests"
-    ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-core.xml" tests/ | fold_pytest_log
+    run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" tests/
     # Compiled Cython tests require the bindings used to build them. Older
     # toolkit rows intentionally exercise published floor bindings instead.
     if [[ "${SKIP_CYTHON_TEST}" == 0 ]]; then
@@ -211,9 +256,9 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     pip list
   else
     # Nightly optional-dependency testing: nightly-pytorch, nightly-numba-cuda,
-    # nightly-numba-cuda-mlir. Install ALL cuda-python wheels (pathfinder +
-    # bindings + core) and the optional dep in a single pip call so pip resolves
-    # version constraints in one shot.
+    # nightly-numba-cuda-mlir, nightly-samples. Install ALL cuda-python wheels
+    # (pathfinder + bindings + core) and the optional dep in a single pip call
+    # so pip resolves version constraints in one shot.
     pushd ./cuda_core
     PIP_ARGS=(
       "${PATHFINDER_WHL[@]}"
@@ -266,6 +311,26 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
         "cuda-toolkit[curand,cublas,cccl]==${TEST_CUDA_MAJOR_MINOR}.*"
         "cupy-cuda${TEST_CUDA_MAJOR}x"
       )
+    elif [[ "${test_module}" == "nightly-samples" ]]; then
+      # Third-party deps declared in the PEP 723 headers of the cuda.core
+      # samples (samples/cuda_core). No torch here: RAPIDS and torch pin
+      # incompatible nvidia-nvjitlink versions, and the torch samples run in
+      # nightly-pytorch. The sample runner skips any sample whose deps are unmet.
+      echo "Installing pathfinder + bindings + core + test deps + cuda.core sample deps"
+      PIP_ARGS+=(
+        "cuda-toolkit[cudart,cccl,curand]==${TEST_CUDA_MAJOR_MINOR}.*"
+        "cuda-cccl[cu${TEST_CUDA_MAJOR}]"
+        "nvmath-python[cu${TEST_CUDA_MAJOR}]"
+        "numba-cuda[cu${TEST_CUDA_MAJOR}]"
+        "numba<0.67"  # numba-cuda 0.30.4 supports Numba through 0.66. See NVIDIA/numba-cuda#940.
+        tensorflow
+        nvtx
+        pillow
+      )
+      # pageRank: RAPIDS publishes Linux wheels only.
+      if [[ "$(uname -s)" == Linux ]]; then
+        PIP_ARGS+=("cudf-cu${TEST_CUDA_MAJOR}" "cugraph-cu${TEST_CUDA_MAJOR}" dask-cuda)
+      fi
     fi
 
     pip install "${PIP_ARGS[@]}"

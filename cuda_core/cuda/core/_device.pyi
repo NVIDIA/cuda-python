@@ -8,7 +8,7 @@ from cuda.core._device_resources import DeviceResources
 from cuda.core._event import Event, EventOptions
 from cuda.core._memory._buffer import Buffer, MemoryResource
 from cuda.core._stream import IsStreamType, Stream, StreamOptions
-from cuda.core._utils.cuda_utils import ComputeCapability, driver
+from cuda.core._utils.cuda_utils import ComputeCapability
 from cuda.core.graph import GraphBuilder
 from cuda.core.storage._file import _File, _Path, _StreamFile
 from cuda.core.texture import (MipmappedArray, MipmappedArrayOptions,
@@ -608,31 +608,31 @@ class Device:
     def __eq__(self, other: object) -> bool: ...
     def __reduce__(self) -> tuple[object, ...]: ...
     def set_current(self, ctx: Context | None=None) -> Context | None:
-        """Set device to be used for GPU executions.
+        """Make a CUDA context current on the calling host thread.
 
-        Initializes CUDA and sets the calling thread to a valid CUDA
-        context. By default the primary context is used, but optional `ctx`
-        parameter can be used to explicitly supply a :obj:`~_context.Context` object.
+        If ``ctx`` is omitted or ``None``, this method makes the device's
+        primary context current, even if a different context on the same
+        device is already current. Otherwise, it makes the supplied context
+        current. In either case, it replaces the top of the calling thread's
+        context stack if the stack is not empty.
 
-        Providing a `ctx` causes the previous set context to be popped and returned.
-
-        If `ctx` was created on a different device than this receiver, the call
+        If ``ctx`` was created on a different device than this receiver, the call
         is delegated to that device's own :meth:`set_current`. This keeps the
         owning device's bookkeeping consistent and lets a context this method
-        handed out for a foreign device be pushed back through any ``Device``
+        handed out for a different device be restored through any ``Device``
         object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters
         ----------
         ctx : :obj:`~_context.Context`, optional
-            Optional context to push onto this device's current thread stack.
+            Context to make current instead of the primary context.
 
         Returns
         -------
         :obj:`~_context.Context`, optional
-            The previous context, or ``None`` if no context was current. When
-            returned, its ``device_id`` identifies the device that was
-            previously current.
+            If ``ctx`` is a :obj:`~_context.Context` and the calling thread
+            already had a current context, return that previous context.
+            Otherwise, return ``None``.
 
         Examples
         --------
@@ -875,10 +875,4 @@ def _device_from_uuid(device_uuid: str) -> Device:
     ------
     RuntimeError
         If no device visible to this process has the UUID.
-    """
-def _set_device_attribute_for_testing(device: Device | int, attribute: driver.CUdevice_attribute, value: int | None) -> None:
-    """Make ``Device(device).properties`` report ``value`` for ``attribute``, or read the driver again for ``None``.
-
-    Test hook: seeds the attribute cache of the device's properties. Devices
-    are per thread, so the override is visible only to the calling thread.
     """

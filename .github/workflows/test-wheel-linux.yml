@@ -36,8 +36,8 @@ on:
       test-mode:
         description: >
           Test mode: 'standard' (default), 'nightly-pytorch',
-          'nightly-numba-cuda', 'nightly-numba-cuda-mlir', or
-          'nightly-cuda-core'.
+          'nightly-numba-cuda', 'nightly-numba-cuda-mlir',
+          'nightly-cuda-core', or 'nightly-samples'.
         type: string
         default: 'standard'
       sha:
@@ -170,6 +170,27 @@ jobs:
 
       - name: Ensure GPU is working
         run: nvidia-smi
+
+      # Fabric (VMM IPC) allocations fail with CUDA_ERROR_NOT_PERMITTED without
+      # an IMEX channel (#3580). The kernel module registers the
+      # nvidia-caps-imex-channels character device, but the runners never create
+      # a channel node. Custom-DRIVER rows run --privileged, so the container
+      # creates channel 0 in its own /dev (the host's /dev is untouched), and
+      # cuda_core/tests/memory_ipc/test_vmm_fabric.py runs on these rows.
+      - name: Create IMEX channel 0 (custom-DRIVER rows)
+        if: ${{ matrix.DRIVER != 'latest' && matrix.DRIVER != 'earliest' }}
+        run: |
+          major=$(awk '$2 == "nvidia-caps-imex-channels" { print $1 }' /proc/devices)
+          if [ -z "$major" ]; then
+            echo "::warning::The NVIDIA driver does not register nvidia-caps-imex-channels; no IMEX channel created"
+            exit 0
+          fi
+          mkdir -p /dev/nvidia-caps-imex-channels
+          if [ ! -e /dev/nvidia-caps-imex-channels/channel0 ]; then
+            mknod -m 666 /dev/nvidia-caps-imex-channels/channel0 c "$major" 0
+          fi
+          ls -l /dev/nvidia-caps-imex-channels
+          echo "::notice::IMEX channel 0 available (char major $major)"
 
       - name: Set up Python ${{ matrix.PY_VER }}
         # $/ resolves at the workflow's commit. ./ would resolve against the
@@ -454,12 +475,26 @@ jobs:
           LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
         run: run-tests nightly-cuda-core
 
+      - name: Install cuda-python wheels + cuda.core sample deps
+        if: ${{ inputs.test-mode == 'nightly-samples' }}
+        env:
+          CUDA_VER: ${{ matrix.CUDA_VER }}
+          LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
+        run: run-tests nightly-samples
+
       # ── Nightly: run tests ──
       - name: Run PyTorch interop tests
         if: ${{ inputs.test-mode == 'nightly-pytorch' }}
         run: |
           pushd cuda_core
           pytest -rsxXfE -v --exclude-warning-annotations --junitxml "${GITHUB_WORKSPACE}/test-results/junit-pytorch-interop.xml" -m "torch or samples" tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
+          popd
+
+      - name: Run cuda.core sample tests
+        if: ${{ inputs.test-mode == 'nightly-samples' }}
+        run: |
+          pushd cuda_core
+          pytest -rsxXfE -v --exclude-warning-annotations --junitxml "${GITHUB_WORKSPACE}/test-results/junit-samples.xml" -m samples tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
           popd
 
       - name: Checkout numba-cuda tests at matching tag

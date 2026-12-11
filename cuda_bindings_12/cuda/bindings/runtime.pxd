@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 12.9.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=bf16804e891bbf22b888caa1177522fff40a8717c3b3839edb3710f421469c23
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e25c16c529bef64a2795b931e89d811e2db72ae15c08db6d0e95f17ea16f398e
 cimport cuda.bindings.cyruntime as cyruntime
 
 include "_lib/utils.pxd"
 cimport cuda.bindings.driver as driver
 
 cdef class cudaArray_t:
-    """
+    r"""
 
     CUDA array
 
@@ -23,7 +23,7 @@ cdef class cudaArray_t:
     cdef cyruntime.cudaArray_t* _pvt_ptr
 
 cdef class cudaArray_const_t:
-    """
+    r"""
 
     CUDA array (as source copy argument)
 
@@ -37,7 +37,7 @@ cdef class cudaArray_const_t:
     cdef cyruntime.cudaArray_const_t* _pvt_ptr
 
 cdef class cudaMipmappedArray_t:
-    """
+    r"""
 
     CUDA mipmapped array
 
@@ -51,7 +51,7 @@ cdef class cudaMipmappedArray_t:
     cdef cyruntime.cudaMipmappedArray_t* _pvt_ptr
 
 cdef class cudaMipmappedArray_const_t:
-    """
+    r"""
 
     CUDA mipmapped array (as source argument)
 
@@ -65,7 +65,7 @@ cdef class cudaMipmappedArray_const_t:
     cdef cyruntime.cudaMipmappedArray_const_t* _pvt_ptr
 
 cdef class cudaGraphicsResource_t:
-    """
+    r"""
 
     CUDA graphics resource types
 
@@ -79,7 +79,7 @@ cdef class cudaGraphicsResource_t:
     cdef cyruntime.cudaGraphicsResource_t* _pvt_ptr
 
 cdef class cudaExternalMemory_t:
-    """
+    r"""
 
     CUDA external memory
 
@@ -93,7 +93,7 @@ cdef class cudaExternalMemory_t:
     cdef cyruntime.cudaExternalMemory_t* _pvt_ptr
 
 cdef class cudaExternalSemaphore_t:
-    """
+    r"""
 
     CUDA external semaphore
 
@@ -107,7 +107,7 @@ cdef class cudaExternalSemaphore_t:
     cdef cyruntime.cudaExternalSemaphore_t* _pvt_ptr
 
 cdef class cudaKernel_t:
-    """
+    r"""
 
     CUDA kernel
 
@@ -121,7 +121,7 @@ cdef class cudaKernel_t:
     cdef cyruntime.cudaKernel_t* _pvt_ptr
 
 cdef class cudaLibrary_t:
-    """
+    r"""
 
     CUDA library
 
@@ -135,7 +135,7 @@ cdef class cudaLibrary_t:
     cdef cyruntime.cudaLibrary_t* _pvt_ptr
 
 cdef class cudaGraphDeviceNode_t:
-    """
+    r"""
 
     CUDA device node handle for device-side node update
 
@@ -149,7 +149,7 @@ cdef class cudaGraphDeviceNode_t:
     cdef cyruntime.cudaGraphDeviceNode_t* _pvt_ptr
 
 cdef class cudaAsyncCallbackHandle_t:
-    """
+    r"""
 
     CUDA async callback handle
 
@@ -163,7 +163,7 @@ cdef class cudaAsyncCallbackHandle_t:
     cdef cyruntime.cudaAsyncCallbackHandle_t* _pvt_ptr
 
 cdef class EGLImageKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -175,7 +175,7 @@ cdef class EGLImageKHR:
     cdef cyruntime.EGLImageKHR* _pvt_ptr
 
 cdef class EGLStreamKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -187,7 +187,7 @@ cdef class EGLStreamKHR:
     cdef cyruntime.EGLStreamKHR* _pvt_ptr
 
 cdef class EGLSyncKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -199,7 +199,7 @@ cdef class EGLSyncKHR:
     cdef cyruntime.EGLSyncKHR* _pvt_ptr
 
 cdef class cudaHostFn_t:
-    """
+    r"""
 
     Methods
     -------
@@ -211,7 +211,7 @@ cdef class cudaHostFn_t:
     cdef cyruntime.cudaHostFn_t* _pvt_ptr
 
 cdef class cudaAsyncCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -223,7 +223,7 @@ cdef class cudaAsyncCallback:
     cdef cyruntime.cudaAsyncCallback* _pvt_ptr
 
 cdef class cudaStreamCallback_t:
-    """
+    r"""
 
     Methods
     -------
@@ -235,7 +235,7 @@ cdef class cudaStreamCallback_t:
     cdef cyruntime.cudaStreamCallback_t* _pvt_ptr
 
 cdef class dim3:
-    """
+    r"""
     Attributes
     ----------
 
@@ -261,7 +261,7 @@ cdef class dim3:
     cdef cyruntime.dim3* _pvt_ptr
 
 cdef class cudaChannelFormatDesc:
-    """
+    r"""
     CUDA Channel format descriptor
 
     Attributes
@@ -297,7 +297,7 @@ cdef class cudaChannelFormatDesc:
     cdef cyruntime.cudaChannelFormatDesc* _pvt_ptr
 
 cdef class anon_struct0:
-    """
+    r"""
     Attributes
     ----------
 
@@ -322,7 +322,7 @@ cdef class anon_struct0:
     cdef cyruntime.cudaArraySparseProperties* _pvt_ptr
 
 cdef class cudaArraySparseProperties:
-    """
+    r"""
     Sparse CUDA array and CUDA mipmapped array properties
 
     Attributes
@@ -357,7 +357,7 @@ cdef class cudaArraySparseProperties:
 
 
 cdef class cudaArrayMemoryRequirements:
-    """
+    r"""
     CUDA array and CUDA mipmapped array memory requirements
 
     Attributes
@@ -381,7 +381,7 @@ cdef class cudaArrayMemoryRequirements:
     cdef cyruntime.cudaArrayMemoryRequirements* _pvt_ptr
 
 cdef class cudaPitchedPtr:
-    """
+    r"""
     CUDA Pitched memory pointer  make_cudaPitchedPtr
 
     Attributes
@@ -416,7 +416,7 @@ cdef class cudaPitchedPtr:
 
 
 cdef class cudaExtent:
-    """
+    r"""
     CUDA extent  make_cudaExtent
 
     Attributes
@@ -445,7 +445,7 @@ cdef class cudaExtent:
     cdef cyruntime.cudaExtent* _pvt_ptr
 
 cdef class cudaPos:
-    """
+    r"""
     CUDA 3D position  make_cudaPos
 
     Attributes
@@ -473,7 +473,7 @@ cdef class cudaPos:
     cdef cyruntime.cudaPos* _pvt_ptr
 
 cdef class cudaMemcpy3DParms:
-    """
+    r"""
     CUDA 3D memory copying parameters
 
     Attributes
@@ -542,7 +542,7 @@ cdef class cudaMemcpy3DParms:
 
 
 cdef class cudaMemcpyNodeParams:
-    """
+    r"""
     Memcpy node parameters
 
     Attributes
@@ -569,7 +569,7 @@ cdef class cudaMemcpyNodeParams:
 
 
 cdef class cudaMemcpy3DPeerParms:
-    """
+    r"""
     CUDA 3D cross-device memory copying parameters
 
     Attributes
@@ -642,7 +642,7 @@ cdef class cudaMemcpy3DPeerParms:
 
 
 cdef class cudaMemsetParams:
-    """
+    r"""
     CUDA Memset node parameters
 
     Attributes
@@ -685,7 +685,7 @@ cdef class cudaMemsetParams:
 
 
 cdef class cudaMemsetParamsV2:
-    """
+    r"""
     CUDA Memset node parameters
 
     Attributes
@@ -728,7 +728,7 @@ cdef class cudaMemsetParamsV2:
 
 
 cdef class cudaAccessPolicyWindow:
-    """
+    r"""
     Specifies an access policy for a window, a contiguous extent of
     memory beginning at base_ptr and ending at base_ptr + num_bytes.
     Partition into many segments and assign segments such that. sum of
@@ -778,7 +778,7 @@ cdef class cudaAccessPolicyWindow:
 
 
 cdef class cudaHostNodeParams:
-    """
+    r"""
     CUDA host node parameters
 
     Attributes
@@ -808,7 +808,7 @@ cdef class cudaHostNodeParams:
 
 
 cdef class cudaHostNodeParamsV2:
-    """
+    r"""
     CUDA host node parameters
 
     Attributes
@@ -838,7 +838,7 @@ cdef class cudaHostNodeParamsV2:
 
 
 cdef class anon_struct1:
-    """
+    r"""
     Attributes
     ----------
 
@@ -858,7 +858,7 @@ cdef class anon_struct1:
 
 
 cdef class anon_struct2:
-    """
+    r"""
     Attributes
     ----------
 
@@ -878,7 +878,7 @@ cdef class anon_struct2:
 
 
 cdef class anon_struct3:
-    """
+    r"""
     Attributes
     ----------
 
@@ -909,7 +909,7 @@ cdef class anon_struct3:
 
 
 cdef class anon_struct4:
-    """
+    r"""
     Attributes
     ----------
 
@@ -948,7 +948,7 @@ cdef class anon_struct4:
 
 
 cdef class anon_union0:
-    """
+    r"""
     Attributes
     ----------
 
@@ -989,7 +989,7 @@ cdef class anon_union0:
 
 
 cdef class cudaResourceDesc:
-    """
+    r"""
     CUDA resource descriptor
 
     Attributes
@@ -1016,7 +1016,7 @@ cdef class cudaResourceDesc:
 
 
 cdef class cudaResourceViewDesc:
-    """
+    r"""
     CUDA resource view descriptor
 
     Attributes
@@ -1064,7 +1064,7 @@ cdef class cudaResourceViewDesc:
     cdef cyruntime.cudaResourceViewDesc* _pvt_ptr
 
 cdef class cudaPointerAttributes:
-    """
+    r"""
     CUDA pointer attributes
 
     Attributes
@@ -1113,7 +1113,7 @@ cdef class cudaPointerAttributes:
 
 
 cdef class cudaFuncAttributes:
-    """
+    r"""
     CUDA function attributes
 
     Attributes
@@ -1147,13 +1147,13 @@ cdef class cudaFuncAttributes:
 
     ptxVersion : int
         The PTX virtual architecture version for which the function was
-        compiled. This value is the major PTX version * 10 + the minor PTX
+        compiled. This value is the major PTX version \* 10 + the minor PTX
         version, so a PTX version 1.3 function would return the value 13.
 
 
     binaryVersion : int
         The binary architecture version for which the function was
-        compiled. This value is the major binary version * 10 + the minor
+        compiled. This value is the major binary version \* 10 + the minor
         binary version, so a binary version 1.3 function would return the
         value 13.
 
@@ -1230,7 +1230,7 @@ cdef class cudaFuncAttributes:
     cdef cyruntime.cudaFuncAttributes* _pvt_ptr
 
 cdef class cudaMemLocation:
-    """
+    r"""
     Specifies a memory location.  To specify a gpu, set type =
     cudaMemLocationTypeDevice and set id = the gpu's device ordinal. To
     specify a cpu NUMA node, set type = cudaMemLocationTypeHostNuma and
@@ -1257,7 +1257,7 @@ cdef class cudaMemLocation:
     cdef cyruntime.cudaMemLocation* _pvt_ptr
 
 cdef class cudaMemAccessDesc:
-    """
+    r"""
     Memory access descriptor
 
     Attributes
@@ -1284,7 +1284,7 @@ cdef class cudaMemAccessDesc:
 
 
 cdef class cudaMemPoolProps:
-    """
+    r"""
     Specifies the properties of allocations made from the pool.
 
     Attributes
@@ -1336,7 +1336,7 @@ cdef class cudaMemPoolProps:
 
 
 cdef class cudaMemPoolPtrExportData:
-    """
+    r"""
     Opaque data for exporting a pool allocation
 
     Methods
@@ -1349,7 +1349,7 @@ cdef class cudaMemPoolPtrExportData:
     cdef cyruntime.cudaMemPoolPtrExportData* _pvt_ptr
 
 cdef class cudaMemAllocNodeParams:
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -1368,7 +1368,7 @@ cdef class cudaMemAllocNodeParams:
 
 
     accessDescCount : size_t
-        in: Number of `accessDescs`s
+        in: Number of `accessDescs`\s
 
 
     bytesize : size_t
@@ -1399,7 +1399,7 @@ cdef class cudaMemAllocNodeParams:
 
 
 cdef class cudaMemAllocNodeParamsV2:
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -1418,7 +1418,7 @@ cdef class cudaMemAllocNodeParamsV2:
 
 
     accessDescCount : size_t
-        in: Number of `accessDescs`s
+        in: Number of `accessDescs`\s
 
 
     bytesize : size_t
@@ -1449,7 +1449,7 @@ cdef class cudaMemAllocNodeParamsV2:
 
 
 cdef class cudaMemFreeNodeParams:
-    """
+    r"""
     Memory free node parameters
 
     Attributes
@@ -1472,7 +1472,7 @@ cdef class cudaMemFreeNodeParams:
 
 
 cdef class cudaMemcpyAttributes:
-    """
+    r"""
     Attributes specific to copies within a batch. For more details on
     usage see cudaMemcpyBatchAsync.
 
@@ -1515,7 +1515,7 @@ cdef class cudaMemcpyAttributes:
 
 
 cdef class cudaOffset3D:
-    """
+    r"""
     Struct representing offset into a cudaArray_t in elements
 
     Attributes
@@ -1543,7 +1543,7 @@ cdef class cudaOffset3D:
     cdef cyruntime.cudaOffset3D* _pvt_ptr
 
 cdef class anon_struct5:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1578,7 +1578,7 @@ cdef class anon_struct5:
 
 
 cdef class anon_struct6:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1605,7 +1605,7 @@ cdef class anon_struct6:
 
 
 cdef class anon_union1:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1632,7 +1632,7 @@ cdef class anon_union1:
 
 
 cdef class cudaMemcpy3DOperand:
-    """
+    r"""
     Struct representing an operand for copy with cudaMemcpy3DBatchAsync
 
     Attributes
@@ -1659,7 +1659,7 @@ cdef class cudaMemcpy3DOperand:
 
 
 cdef class cudaMemcpy3DBatchOp:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1703,7 +1703,7 @@ cdef class cudaMemcpy3DBatchOp:
 
 
 cdef class CUuuid_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -1721,7 +1721,7 @@ cdef class CUuuid_st:
     cdef cyruntime.CUuuid_st* _pvt_ptr
 
 cdef class cudaDeviceProp:
-    """
+    r"""
     CUDA device properties
 
     Attributes
@@ -2134,7 +2134,7 @@ cdef class cudaDeviceProp:
 
 
 cdef class cudaIpcEventHandle_st:
-    """
+    r"""
     CUDA IPC event handle
 
     Methods
@@ -2147,7 +2147,7 @@ cdef class cudaIpcEventHandle_st:
     cdef cyruntime.cudaIpcEventHandle_st* _pvt_ptr
 
 cdef class cudaIpcMemHandle_st:
-    """
+    r"""
     CUDA IPC memory handle
 
     Methods
@@ -2160,7 +2160,7 @@ cdef class cudaIpcMemHandle_st:
     cdef cyruntime.cudaIpcMemHandle_st* _pvt_ptr
 
 cdef class cudaMemFabricHandle_st:
-    """
+    r"""
     Methods
     -------
     getPtr()
@@ -2171,7 +2171,7 @@ cdef class cudaMemFabricHandle_st:
     cdef cyruntime.cudaMemFabricHandle_st* _pvt_ptr
 
 cdef class anon_struct7:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2198,7 +2198,7 @@ cdef class anon_struct7:
 
 
 cdef class anon_union2:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2229,7 +2229,7 @@ cdef class anon_union2:
 
 
 cdef class cudaExternalMemoryHandleDesc:
-    """
+    r"""
     External memory handle descriptor
 
     Attributes
@@ -2264,7 +2264,7 @@ cdef class cudaExternalMemoryHandleDesc:
 
 
 cdef class cudaExternalMemoryBufferDesc:
-    """
+    r"""
     External memory buffer descriptor
 
     Attributes
@@ -2292,7 +2292,7 @@ cdef class cudaExternalMemoryBufferDesc:
     cdef cyruntime.cudaExternalMemoryBufferDesc* _pvt_ptr
 
 cdef class cudaExternalMemoryMipmappedArrayDesc:
-    """
+    r"""
     External memory mipmap descriptor
 
     Attributes
@@ -2336,7 +2336,7 @@ cdef class cudaExternalMemoryMipmappedArrayDesc:
 
 
 cdef class anon_struct8:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2363,7 +2363,7 @@ cdef class anon_struct8:
 
 
 cdef class anon_union3:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2394,7 +2394,7 @@ cdef class anon_union3:
 
 
 cdef class cudaExternalSemaphoreHandleDesc:
-    """
+    r"""
     External semaphore handle descriptor
 
     Attributes
@@ -2425,7 +2425,7 @@ cdef class cudaExternalSemaphoreHandleDesc:
 
 
 cdef class anon_struct15:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2442,7 +2442,7 @@ cdef class anon_struct15:
     cdef cyruntime.cudaExternalSemaphoreSignalParams* _pvt_ptr
 
 cdef class anon_union6:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2462,7 +2462,7 @@ cdef class anon_union6:
 
 
 cdef class anon_struct16:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2479,7 +2479,7 @@ cdef class anon_struct16:
     cdef cyruntime.cudaExternalSemaphoreSignalParams* _pvt_ptr
 
 cdef class anon_struct17:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2513,7 +2513,7 @@ cdef class anon_struct17:
 
 
 cdef class cudaExternalSemaphoreSignalParams:
-    """
+    r"""
     External semaphore signal parameters, compatible with driver type
 
     Attributes
@@ -2547,7 +2547,7 @@ cdef class cudaExternalSemaphoreSignalParams:
 
 
 cdef class anon_struct18:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2564,7 +2564,7 @@ cdef class anon_struct18:
     cdef cyruntime.cudaExternalSemaphoreWaitParams* _pvt_ptr
 
 cdef class anon_union7:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2584,7 +2584,7 @@ cdef class anon_union7:
 
 
 cdef class anon_struct19:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2605,7 +2605,7 @@ cdef class anon_struct19:
     cdef cyruntime.cudaExternalSemaphoreWaitParams* _pvt_ptr
 
 cdef class anon_struct20:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2639,7 +2639,7 @@ cdef class anon_struct20:
 
 
 cdef class cudaExternalSemaphoreWaitParams:
-    """
+    r"""
     External semaphore wait parameters, compatible with driver type
 
     Attributes
@@ -2673,7 +2673,7 @@ cdef class cudaExternalSemaphoreWaitParams:
 
 
 cdef class cudalibraryHostUniversalFunctionAndDataTable:
-    """
+    r"""
     Attributes
     ----------
 
@@ -2709,7 +2709,7 @@ cdef class cudalibraryHostUniversalFunctionAndDataTable:
 
 
 cdef class cudaKernelNodeParams:
-    """
+    r"""
     CUDA GPU kernel node parameters
 
     Attributes
@@ -2761,7 +2761,7 @@ cdef class cudaKernelNodeParams:
 
 
 cdef class cudaKernelNodeParamsV2:
-    """
+    r"""
     CUDA GPU kernel node parameters
 
     Attributes
@@ -2813,7 +2813,7 @@ cdef class cudaKernelNodeParamsV2:
 
 
 cdef class cudaExternalSemaphoreSignalNodeParams:
-    """
+    r"""
     External semaphore signal node parameters
 
     Attributes
@@ -2850,7 +2850,7 @@ cdef class cudaExternalSemaphoreSignalNodeParams:
 
 
 cdef class cudaExternalSemaphoreSignalNodeParamsV2:
-    """
+    r"""
     External semaphore signal node parameters
 
     Attributes
@@ -2887,7 +2887,7 @@ cdef class cudaExternalSemaphoreSignalNodeParamsV2:
 
 
 cdef class cudaExternalSemaphoreWaitNodeParams:
-    """
+    r"""
     External semaphore wait node parameters
 
     Attributes
@@ -2924,7 +2924,7 @@ cdef class cudaExternalSemaphoreWaitNodeParams:
 
 
 cdef class cudaExternalSemaphoreWaitNodeParamsV2:
-    """
+    r"""
     External semaphore wait node parameters
 
     Attributes
@@ -2961,7 +2961,7 @@ cdef class cudaExternalSemaphoreWaitNodeParamsV2:
 
 
 cdef class cudaConditionalNodeParams:
-    """
+    r"""
     CUDA conditional node parameters
 
     Attributes
@@ -3018,7 +3018,7 @@ cdef class cudaConditionalNodeParams:
 
 
 cdef class cudaChildGraphNodeParams:
-    """
+    r"""
     Child graph node parameters
 
     Attributes
@@ -3049,7 +3049,7 @@ cdef class cudaChildGraphNodeParams:
 
 
 cdef class cudaEventRecordNodeParams:
-    """
+    r"""
     Event record node parameters
 
     Attributes
@@ -3072,7 +3072,7 @@ cdef class cudaEventRecordNodeParams:
 
 
 cdef class cudaEventWaitNodeParams:
-    """
+    r"""
     Event wait node parameters
 
     Attributes
@@ -3095,7 +3095,7 @@ cdef class cudaEventWaitNodeParams:
 
 
 cdef class cudaGraphNodeParams:
-    """
+    r"""
     Graph node parameters. See cudaGraphAddNode.
 
     Attributes
@@ -3199,7 +3199,7 @@ cdef class cudaGraphNodeParams:
 
 
 cdef class cudaGraphEdgeData_st:
-    """
+    r"""
     Optional annotation for edges in a CUDA graph. Note, all edges
     implicitly have annotations and default to a zero-initialized value
     if not specified. A zero-initialized struct indicates a standard
@@ -3245,7 +3245,7 @@ cdef class cudaGraphEdgeData_st:
     cdef cyruntime.cudaGraphEdgeData_st* _pvt_ptr
 
 cdef class cudaGraphInstantiateParams_st:
-    """
+    r"""
     Graph instantiation parameters
 
     Attributes
@@ -3283,7 +3283,7 @@ cdef class cudaGraphInstantiateParams_st:
 
 
 cdef class cudaGraphExecUpdateResultInfo_st:
-    """
+    r"""
     Result information returned by cudaGraphExecUpdate
 
     Attributes
@@ -3320,7 +3320,7 @@ cdef class cudaGraphExecUpdateResultInfo_st:
 
 
 cdef class anon_struct21:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3348,7 +3348,7 @@ cdef class anon_struct21:
 
 
 cdef class anon_union9:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3379,7 +3379,7 @@ cdef class anon_union9:
 
 
 cdef class cudaGraphKernelNodeUpdate:
-    """
+    r"""
     Struct to specify a single node update to pass as part of a larger
     array to ::cudaGraphKernelNodeUpdatesApply
 
@@ -3415,7 +3415,7 @@ cdef class cudaGraphKernelNodeUpdate:
 
 
 cdef class cudaLaunchMemSyncDomainMap_st:
-    """
+    r"""
     Memory Synchronization Domain map  See cudaLaunchMemSyncDomain.  By
     default, kernels are launched in domain 0. Kernel launched with
     cudaLaunchMemSyncDomainRemote will have a different domain ID. User
@@ -3445,7 +3445,7 @@ cdef class cudaLaunchMemSyncDomainMap_st:
     cdef cyruntime.cudaLaunchMemSyncDomainMap_st* _pvt_ptr
 
 cdef class anon_struct22:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3470,7 +3470,7 @@ cdef class anon_struct22:
     cdef cyruntime.cudaLaunchAttributeValue* _pvt_ptr
 
 cdef class anon_struct23:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3498,7 +3498,7 @@ cdef class anon_struct23:
 
 
 cdef class anon_struct24:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3523,7 +3523,7 @@ cdef class anon_struct24:
     cdef cyruntime.cudaLaunchAttributeValue* _pvt_ptr
 
 cdef class anon_struct25:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3547,7 +3547,7 @@ cdef class anon_struct25:
 
 
 cdef class anon_struct26:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3571,7 +3571,7 @@ cdef class anon_struct26:
 
 
 cdef class cudaLaunchAttributeValue:
-    """
+    r"""
     Launch attributes union; used as value field of cudaLaunchAttribute
 
     Attributes
@@ -3708,7 +3708,7 @@ cdef class cudaLaunchAttributeValue:
 
 
 cdef class cudaLaunchAttribute_st:
-    """
+    r"""
     Launch attribute
 
     Attributes
@@ -3735,7 +3735,7 @@ cdef class cudaLaunchAttribute_st:
 
 
 cdef class anon_struct27:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3752,7 +3752,7 @@ cdef class anon_struct27:
     cdef cyruntime.cudaAsyncNotificationInfo* _pvt_ptr
 
 cdef class anon_union10:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3772,7 +3772,7 @@ cdef class anon_union10:
 
 
 cdef class cudaAsyncNotificationInfo:
-    """
+    r"""
     Information describing an async notification event
 
     Attributes
@@ -3800,7 +3800,7 @@ cdef class cudaAsyncNotificationInfo:
 
 
 cdef class cudaTextureDesc:
-    """
+    r"""
     CUDA texture descriptor
 
     Attributes
@@ -3868,7 +3868,7 @@ cdef class cudaTextureDesc:
     cdef cyruntime.cudaTextureDesc* _pvt_ptr
 
 cdef class cudaEglPlaneDesc_st:
-    """
+    r"""
     CUDA EGL Plane Descriptor - structure defining each plane of a CUDA
     EGLFrame
 
@@ -3912,7 +3912,7 @@ cdef class cudaEglPlaneDesc_st:
 
 
 cdef class anon_union11:
-    """
+    r"""
     Attributes
     ----------
 
@@ -3933,7 +3933,7 @@ cdef class anon_union11:
     cdef cyruntime.cudaEglFrame_st* _pvt_ptr
 
 cdef class cudaEglFrame_st:
-    """
+    r"""
     CUDA EGLFrame Descriptor - structure defining one frame of EGL.
     Each frame may contain one or more planes depending on whether the
     surface is Multiplanar or not. Each plane of EGLFrame is
@@ -3979,7 +3979,7 @@ cdef class cudaEglFrame_st:
 
 
 cdef class CUuuid(CUuuid_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -3995,7 +3995,7 @@ cdef class CUuuid(CUuuid_st):
     pass
 
 cdef class cudaUUID_t(CUuuid_st):
-    """
+    r"""
     Attributes
     ----------
 
@@ -4011,7 +4011,7 @@ cdef class cudaUUID_t(CUuuid_st):
     pass
 
 cdef class cudaIpcEventHandle_t(cudaIpcEventHandle_st):
-    """
+    r"""
     CUDA IPC event handle
 
     Methods
@@ -4022,7 +4022,7 @@ cdef class cudaIpcEventHandle_t(cudaIpcEventHandle_st):
     pass
 
 cdef class cudaIpcMemHandle_t(cudaIpcMemHandle_st):
-    """
+    r"""
     CUDA IPC memory handle
 
     Methods
@@ -4033,7 +4033,7 @@ cdef class cudaIpcMemHandle_t(cudaIpcMemHandle_st):
     pass
 
 cdef class cudaMemFabricHandle_t(cudaMemFabricHandle_st):
-    """
+    r"""
     Methods
     -------
     getPtr()
@@ -4042,7 +4042,7 @@ cdef class cudaMemFabricHandle_t(cudaMemFabricHandle_st):
     pass
 
 cdef class cudaGraphEdgeData(cudaGraphEdgeData_st):
-    """
+    r"""
     Optional annotation for edges in a CUDA graph. Note, all edges
     implicitly have annotations and default to a zero-initialized value
     if not specified. A zero-initialized struct indicates a standard
@@ -4086,7 +4086,7 @@ cdef class cudaGraphEdgeData(cudaGraphEdgeData_st):
     pass
 
 cdef class cudaGraphInstantiateParams(cudaGraphInstantiateParams_st):
-    """
+    r"""
     Graph instantiation parameters
 
     Attributes
@@ -4116,7 +4116,7 @@ cdef class cudaGraphInstantiateParams(cudaGraphInstantiateParams_st):
     pass
 
 cdef class cudaGraphExecUpdateResultInfo(cudaGraphExecUpdateResultInfo_st):
-    """
+    r"""
     Result information returned by cudaGraphExecUpdate
 
     Attributes
@@ -4145,7 +4145,7 @@ cdef class cudaGraphExecUpdateResultInfo(cudaGraphExecUpdateResultInfo_st):
     pass
 
 cdef class cudaLaunchMemSyncDomainMap(cudaLaunchMemSyncDomainMap_st):
-    """
+    r"""
     Memory Synchronization Domain map  See cudaLaunchMemSyncDomain.  By
     default, kernels are launched in domain 0. Kernel launched with
     cudaLaunchMemSyncDomainRemote will have a different domain ID. User
@@ -4173,7 +4173,7 @@ cdef class cudaLaunchMemSyncDomainMap(cudaLaunchMemSyncDomainMap_st):
     pass
 
 cdef class cudaLaunchAttribute(cudaLaunchAttribute_st):
-    """
+    r"""
     Launch attribute
 
     Attributes
@@ -4195,7 +4195,7 @@ cdef class cudaLaunchAttribute(cudaLaunchAttribute_st):
     pass
 
 cdef class cudaAsyncNotificationInfo_t(cudaAsyncNotificationInfo):
-    """
+    r"""
     Information describing an async notification event
 
     Attributes
@@ -4218,7 +4218,7 @@ cdef class cudaAsyncNotificationInfo_t(cudaAsyncNotificationInfo):
     pass
 
 cdef class cudaStreamAttrValue(cudaLaunchAttributeValue):
-    """
+    r"""
     Launch attributes union; used as value field of cudaLaunchAttribute
 
     Attributes
@@ -4332,7 +4332,7 @@ cdef class cudaStreamAttrValue(cudaLaunchAttributeValue):
     pass
 
 cdef class cudaKernelNodeAttrValue(cudaLaunchAttributeValue):
-    """
+    r"""
     Launch attributes union; used as value field of cudaLaunchAttribute
 
     Attributes
@@ -4446,7 +4446,7 @@ cdef class cudaKernelNodeAttrValue(cudaLaunchAttributeValue):
     pass
 
 cdef class cudaEglPlaneDesc(cudaEglPlaneDesc_st):
-    """
+    r"""
     CUDA EGL Plane Descriptor - structure defining each plane of a CUDA
     EGLFrame
 
@@ -4485,7 +4485,7 @@ cdef class cudaEglPlaneDesc(cudaEglPlaneDesc_st):
     pass
 
 cdef class cudaEglFrame(cudaEglFrame_st):
-    """
+    r"""
     CUDA EGLFrame Descriptor - structure defining one frame of EGL.
     Each frame may contain one or more planes depending on whether the
     surface is Multiplanar or not. Each plane of EGLFrame is
@@ -4526,7 +4526,7 @@ cdef class cudaEglFrame(cudaEglFrame_st):
     pass
 
 cdef class cudaStream_t(driver.CUstream):
-    """
+    r"""
 
     CUDA stream
 
@@ -4539,7 +4539,7 @@ cdef class cudaStream_t(driver.CUstream):
     pass
 
 cdef class cudaEvent_t(driver.CUevent):
-    """
+    r"""
 
     CUDA event types
 
@@ -4552,7 +4552,7 @@ cdef class cudaEvent_t(driver.CUevent):
     pass
 
 cdef class cudaGraph_t(driver.CUgraph):
-    """
+    r"""
 
     CUDA graph
 
@@ -4565,7 +4565,7 @@ cdef class cudaGraph_t(driver.CUgraph):
     pass
 
 cdef class cudaGraphNode_t(driver.CUgraphNode):
-    """
+    r"""
 
     CUDA graph node.
 
@@ -4578,7 +4578,7 @@ cdef class cudaGraphNode_t(driver.CUgraphNode):
     pass
 
 cdef class cudaUserObject_t(driver.CUuserObject):
-    """
+    r"""
 
     CUDA user object for graphs
 
@@ -4591,7 +4591,7 @@ cdef class cudaUserObject_t(driver.CUuserObject):
     pass
 
 cdef class cudaFunction_t(driver.CUfunction):
-    """
+    r"""
 
     CUDA function
 
@@ -4604,7 +4604,7 @@ cdef class cudaFunction_t(driver.CUfunction):
     pass
 
 cdef class cudaMemPool_t(driver.CUmemoryPool):
-    """
+    r"""
 
     CUDA memory pool
 
@@ -4617,7 +4617,7 @@ cdef class cudaMemPool_t(driver.CUmemoryPool):
     pass
 
 cdef class cudaGraphExec_t(driver.CUgraphExec):
-    """
+    r"""
 
     CUDA executable (launchable) graph
 
@@ -4630,7 +4630,7 @@ cdef class cudaGraphExec_t(driver.CUgraphExec):
     pass
 
 cdef class cudaEglStreamConnection(driver.CUeglStreamConnection):
-    """
+    r"""
 
     CUDA EGLSream Connection
 
@@ -4643,7 +4643,7 @@ cdef class cudaEglStreamConnection(driver.CUeglStreamConnection):
     pass
 
 cdef class cudaGraphConditionalHandle:
-    """
+    r"""
 
     CUDA handle for conditional graph nodes
 
@@ -4657,7 +4657,7 @@ cdef class cudaGraphConditionalHandle:
     cdef cyruntime.cudaGraphConditionalHandle* _pvt_ptr
 
 cdef class cudaSurfaceObject_t:
-    """
+    r"""
 
     An opaque value that represents a CUDA Surface object
 
@@ -4671,7 +4671,7 @@ cdef class cudaSurfaceObject_t:
     cdef cyruntime.cudaSurfaceObject_t* _pvt_ptr
 
 cdef class cudaTextureObject_t:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -4685,7 +4685,7 @@ cdef class cudaTextureObject_t:
     cdef cyruntime.cudaTextureObject_t* _pvt_ptr
 
 cdef class GLenum:
-    """
+    r"""
 
     Methods
     -------
@@ -4697,7 +4697,7 @@ cdef class GLenum:
     cdef cyruntime.GLenum* _pvt_ptr
 
 cdef class GLuint:
-    """
+    r"""
 
     Methods
     -------
@@ -4709,7 +4709,7 @@ cdef class GLuint:
     cdef cyruntime.GLuint* _pvt_ptr
 
 cdef class EGLint:
-    """
+    r"""
 
     Methods
     -------
@@ -4721,7 +4721,7 @@ cdef class EGLint:
     cdef cyruntime.EGLint* _pvt_ptr
 
 cdef class VdpDevice:
-    """
+    r"""
 
     Methods
     -------
@@ -4733,7 +4733,7 @@ cdef class VdpDevice:
     cdef cyruntime.VdpDevice* _pvt_ptr
 
 cdef class VdpGetProcAddress:
-    """
+    r"""
 
     Methods
     -------
@@ -4745,7 +4745,7 @@ cdef class VdpGetProcAddress:
     cdef cyruntime.VdpGetProcAddress* _pvt_ptr
 
 cdef class VdpVideoSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -4757,7 +4757,7 @@ cdef class VdpVideoSurface:
     cdef cyruntime.VdpVideoSurface* _pvt_ptr
 
 cdef class VdpOutputSurface:
-    """
+    r"""
 
     Methods
     -------

@@ -97,7 +97,7 @@ def test_unrecognized_option_error():
 
 
 def test_invalid_arch_error():
-    with pytest.raises(nvjitlink.nvJitLinkError, match="ERROR_UNRECOGNIZED_OPTION"):
+    with pytest.raises(nvjitlink.nvJitLinkError, match=r"ERROR_UNRECOGNIZED_(OPTION|ARCH)"):
         nvjitlink.create(1, ["-arch=sm_XX"])
 
 

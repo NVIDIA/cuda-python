@@ -2,12 +2,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# CI security scanning via the NVIDIA/security-workflows suite: Pulse secret scan + CodeQL SAST.
+# CI security scanning via the NVIDIA/security-workflows suite: Pulse secret, vulnerability
+# and malware scans + CodeQL SAST. ci.yml scans the built wheels separately.
 # Pulse runs on Linux nv-gha-runners (Docker image + OIDC/Vault) — Linux-only by design.
 # The local secret-scan-trufflehog pre-commit hook is cross-platform (Linux/macOS/Windows).
 # Pinned to a reviewed commit SHA.
 
-name: Security Suite (Pulse + CodeQL)
+name: Security Suite (Secret, Vulnerability, Malware, SAST)
 
 on:
   push:
@@ -36,9 +37,12 @@ jobs:
     if: >-
       github.repository == 'NVIDIA/cuda-python' ||
       vars.CI_CUSTOMIZATIONS_SECURITY_SUITE_ENABLED == 'true'
-    uses: NVIDIA/security-workflows/.github/workflows/security-suite.yml@d8189f3176942de7ffe2c48bcd7bb5fbdee2dd15  # v0.6.0
+    uses: NVIDIA/security-workflows/.github/workflows/security-suite.yml@ddcc8a3be26106f8cbef3ce01ea03b0bacd6c378  # v0.7.0
     with:
       enable-secret-scan: true
+      # Charon authorizes only these refs for the vulnerability and malware scans.
+      enable-vuln-scan: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/pull-request/') }}
+      enable-malware-scan: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/pull-request/') }}
       enable-sast-scan: true
       secret-runs-on: linux-amd64-cpu4
       # Set failure_policy explicitly so enforcement can't drift with upstream defaults.
@@ -48,3 +52,14 @@ jobs:
       secret-failure-policy: unverified
       # Same analysis the retired codeql.yml performed: python, build-mode none, security-extended.
       sast-languages: '["python"]'
+      # Must be an Actions variable; empty fails the preflight.
+      nspect-id: ${{ vars.NSPECT_ID }}
+      vuln-runs-on: linux-amd64-cpu4
+      # Source scan. Detect cannot resolve these two from source; ci.yml scans their wheels on main.
+      vuln-detect-properties: '{"detect.excluded.directories": "cuda_core,cuda_python"}'
+      # Findings warn; scanner errors fail.
+      vuln-failure-policy: report-only
+      vuln-upload-report: true
+      malware-runs-on: linux-amd64-cpu4
+      # SUSPICIOUS and MALICIOUS both fail.
+      malware-failure-policy: strict

@@ -14,6 +14,8 @@ from cuda.core import LaunchConfig, Program, ProgramOptions, Stream, StreamOptio
 from cuda.core.graph import KernelNode
 from cuda.core.utils import StridedMemoryView
 
+pytestmark = pytest.mark.torch
+
 torch = pytest.importorskip("torch", minversion="2.3")
 
 

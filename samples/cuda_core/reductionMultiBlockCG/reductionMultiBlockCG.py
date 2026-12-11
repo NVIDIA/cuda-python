@@ -25,7 +25,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # /// script
-# dependencies = ["numpy>=2.3.2", "cuda-core>=1.0.0", "cuda-python>=13.0.0", "cuda-cccl>=1.0.0", "cupy-cuda13x>=14.0.0"]
+# dependencies = ["numpy>=2.3.2", "cuda-core[cu13]>=1.0.0", "cuda-cccl>=1.0.0", "cupy-cuda13x>=14.0.0"]
 # ///
 
 """
@@ -60,6 +60,7 @@ try:
     import cupy as cp
     import numpy as np
 
+    from cuda.cccl import get_include_paths
     from cuda.core import (
         Device,
         EventOptions,
@@ -198,6 +199,15 @@ def get_max_cooperative_blocks(device, _kernel, threads_per_block, _shared_mem_b
     return max_blocks
 
 
+def _find_include_paths():
+    """Locate the CCCL and cudart (cooperative_groups.h) headers.
+
+    cuda-cccl ships the CCCL headers and finds cudart's with cuda.pathfinder.
+    """
+    paths = get_include_paths()
+    return [str(paths.libcudacxx), str(paths.cuda)]
+
+
 def run(
     num_elements=1 << 25,
     max_threads=None,
@@ -206,9 +216,6 @@ def run(
     cuda_include_dir=None,
 ):
     """Run single-pass multi-block reduction benchmark."""
-
-    if cuda_include_dir is None:
-        raise ValueError("cuda_include_dir is required")
 
     print("\n" + "=" * 70)
     print("Single-Pass Multi-Block Reduction with Cooperative Groups")
@@ -245,7 +252,10 @@ def run(
     # Support multiple include paths separated by the OS path separator
     # (':' on POSIX, ';' on Windows). os.pathsep avoids splitting Windows
     # drive prefixes like "C:\..." by accident.
-    include_paths = cuda_include_dir.split(os.pathsep)
+    if cuda_include_dir is None:
+        include_paths = _find_include_paths()
+    else:
+        include_paths = cuda_include_dir.split(os.pathsep)
     program_options = ProgramOptions(std="c++17", arch=f"sm_{device.arch}", include_path=include_paths)
     prog = Program(REDUCTION_KERNEL, code_type="c++", options=program_options)
     mod = prog.compile("cubin")
@@ -420,11 +430,12 @@ def main():
     parser.add_argument(
         "--cuda-include-dir",
         type=str,
-        required=True,
+        default=None,
         help=(
             "CUDA include directory for NVRTC. "
             "Use os.pathsep to separate multiple paths "
-            "(':' on POSIX, ';' on Windows)."
+            "(':' on POSIX, ';' on Windows). "
+            "Default: the CCCL headers from cuda-cccl and the cudart headers found by cuda.pathfinder."
         ),
     )
 

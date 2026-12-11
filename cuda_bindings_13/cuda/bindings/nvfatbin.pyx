@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.4.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5017cbd422315ed05d8c8d89fcf7ee2efa806dbccab0e7cc58a646a037f8053a
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=abbce4089849ef8a73f9040efb5b9eeb0c27905ab6c4660caaaa7aa60f5f9719
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -17,35 +17,53 @@ from libc.stdint cimport intptr_t
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
-cdef intptr_t _cyb_get_buffer_pointer(buf, Py_ssize_t size, readonly=True) except?-1:
-    cdef intptr_t ptr
-    cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
-    if not readonly:
-        flags |= _cyb_cpython.PyBUF_WRITABLE
-    cdef int status = -1
-    cdef _cyb_cpython.Py_buffer view
-    if buf is None:
-        ptr = 0
-    elif isinstance(buf, int):
-        ptr = <intptr_t>buf
-    else:
+cdef class _cyb_BufferGuard:
+    cdef _cyb_cpython.Py_buffer _view
+    cdef bint _held
+    cdef void* ptr
+    cdef Py_ssize_t nbytes
+
+    def __cinit__(self, buf, size_t size, bint check_size, bint readonly, bint wrap_errors):
+        cdef int flags = _cyb_cpython.PyBUF_ANY_CONTIGUOUS
+        self._held = False
+        self.ptr = NULL
+        self.nbytes = 0
+        if buf is None:
+            return
+        if isinstance(buf, int):
+            self.ptr = <void*><intptr_t>buf
+            return
+        if not readonly:
+            flags |= _cyb_cpython.PyBUF_WRITABLE
         try:
-            status = _cyb_cpython.PyObject_GetBuffer(buf, &view, flags)
-            if size != -1:
-                assert view.len == size
+            _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
+            self._held = True
+            if check_size and <size_t>self._view.len != size:
+                raise ValueError("buffer size does not match the expected size")
         except Exception as e:
-            adj = "writable " if not readonly else ""
+            adj = ""
+            if not readonly:
+                adj = "writable "
+            if wrap_errors:
+                size_msg = ""
+                if check_size:
+                    size_msg = f", of size {size}"
+                raise ValueError(
+                    "buf must be None, a Python int representing the pointer "
+                    f"address to a valid buffer, or a contiguous {adj}"
+                    f"buffer (a ctypes object, NumPy array, bytes, ...){size_msg}"
+                ) from e
+            if not isinstance(e, BufferError):
+                raise
             raise ValueError(
-                "buf must be None, a Python int representing the pointer "
-                f"address to a valid buffer, or a contiguous {adj}"
-                f"buffer (a ctypes object, NumPy array, bytes, ...), of size {size}"
+                f"buf must be a contiguous {adj}buffer (a ctypes object, NumPy array, bytes, ...)"
             ) from e
-        else:
-            ptr = <intptr_t>view.buf
-        finally:
-            if status == 0:
-                _cyb_cpython.PyBuffer_Release(&view)
-    return ptr
+        self.ptr = self._view.buf
+        self.nbytes = self._view.len
+
+    def __dealloc__(self):
+        if self._held:
+            _cyb_cpython.PyBuffer_Release(&self._view)
 
 
 # <<<< END OF PREAMBLE CONTENT >>>>
@@ -63,7 +81,7 @@ from libcpp.vector cimport vector
 ###############################################################################
 
 class Result(_cyb_FastEnum):
-    """
+    r"""
     The enumerated type `nvFatbinResult` defines API call result codes.
     nvFatbin APIs return `nvFatbinResult` codes to indicate the result.
 
@@ -118,7 +136,7 @@ cdef int check_status(int status) except 1 nogil:
 ###############################################################################
 
 cpdef destroy(intptr_t handle):
-    """nvFatbinDestroy frees the memory associated with the given handle.
+    r"""nvFatbinDestroy frees the memory associated with the given handle.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -132,7 +150,7 @@ cpdef destroy(intptr_t handle):
 
 
 cpdef str get_error_string(int result):
-    """nvFatbinGetErrorString returns an error description string for each error code.
+    r"""nvFatbinGetErrorString returns an error description string for each error code.
 
     Args:
         result (Result): error code.
@@ -151,7 +169,7 @@ cpdef str get_error_string(int result):
 
 
 cpdef intptr_t create(options, size_t options_count) except -1:
-    """nvFatbinCreate creates a new handle.
+    r"""nvFatbinCreate creates a new handle.
 
     Args:
         options (object): An array of strings, each containing a single
@@ -178,7 +196,7 @@ cpdef intptr_t create(options, size_t options_count) except -1:
 
 
 cpdef add_ptx(intptr_t handle, code, size_t size, arch, identifier, options_cmd_line):
-    """nvFatbinAddPTX adds PTX to the fatbinary.
+    r"""nvFatbinAddPTX adds PTX to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -192,7 +210,8 @@ cpdef add_ptx(intptr_t handle, code, size_t size, arch, identifier, options_cmd_
 
     .. seealso:: `nvFatbinAddPTX`
     """
-    cdef void* _code_ = <void *>_cyb_get_buffer_pointer(code, size, readonly=True)
+    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, size, True, True, True)
+    cdef void* _code_ = _code_guard_.ptr
     if not isinstance(arch, str):
         raise TypeError("arch must be a Python str")
     cdef bytes _temp_arch_ = (<str>arch).encode()
@@ -211,7 +230,7 @@ cpdef add_ptx(intptr_t handle, code, size_t size, arch, identifier, options_cmd_
 
 
 cpdef add_cubin(intptr_t handle, code, size_t size, arch, identifier):
-    """nvFatbinAddCubin adds a CUDA binary to the fatbinary.
+    r"""nvFatbinAddCubin adds a CUDA binary to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -224,7 +243,8 @@ cpdef add_cubin(intptr_t handle, code, size_t size, arch, identifier):
 
     .. seealso:: `nvFatbinAddCubin`
     """
-    cdef void* _code_ = <void *>_cyb_get_buffer_pointer(code, size, readonly=True)
+    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, size, True, True, True)
+    cdef void* _code_ = _code_guard_.ptr
     if not isinstance(arch, str):
         raise TypeError("arch must be a Python str")
     cdef bytes _temp_arch_ = (<str>arch).encode()
@@ -239,7 +259,7 @@ cpdef add_cubin(intptr_t handle, code, size_t size, arch, identifier):
 
 
 cpdef add_ltoir(intptr_t handle, code, size_t size, arch, identifier, options_cmd_line):
-    """nvFatbinAddLTOIR adds LTOIR to the fatbinary.
+    r"""nvFatbinAddLTOIR adds LTOIR to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -253,7 +273,8 @@ cpdef add_ltoir(intptr_t handle, code, size_t size, arch, identifier, options_cm
 
     .. seealso:: `nvFatbinAddLTOIR`
     """
-    cdef void* _code_ = <void *>_cyb_get_buffer_pointer(code, size, readonly=True)
+    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, size, True, True, True)
+    cdef void* _code_ = _code_guard_.ptr
     if not isinstance(arch, str):
         raise TypeError("arch must be a Python str")
     cdef bytes _temp_arch_ = (<str>arch).encode()
@@ -272,7 +293,7 @@ cpdef add_ltoir(intptr_t handle, code, size_t size, arch, identifier, options_cm
 
 
 cpdef size_t size(intptr_t handle) except? 0:
-    """nvFatbinSize returns the fatbinary's size.
+    r"""nvFatbinSize returns the fatbinary's size.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -290,7 +311,7 @@ cpdef size_t size(intptr_t handle) except? 0:
 
 
 cpdef get(intptr_t handle, buffer):
-    """nvFatbinGet returns the completed fatbinary.
+    r"""nvFatbinGet returns the completed fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -298,14 +319,15 @@ cpdef get(intptr_t handle, buffer):
 
     .. seealso:: `nvFatbinGet`
     """
-    cdef void* _buffer_ = <void *>_cyb_get_buffer_pointer(buffer, -1, readonly=False)
+    cdef _cyb_BufferGuard _buffer_guard_ = _cyb_BufferGuard(buffer, 0, False, False, True)
+    cdef void* _buffer_ = _buffer_guard_.ptr
     with nogil:
         __status__ = nvFatbinGet(<Handle>handle, <void*>_buffer_)
     check_status(__status__)
 
 
 cpdef tuple version():
-    """nvFatbinVersion returns the current version of nvFatbin.
+    r"""nvFatbinVersion returns the current version of nvFatbin.
 
     Returns:
         A 2-tuple containing:
@@ -323,7 +345,7 @@ cpdef tuple version():
 
 
 cpdef add_index(intptr_t handle, code, size_t size, identifier):
-    """nvFatbinAddIndex adds an index file to the fatbinary.
+    r"""nvFatbinAddIndex adds an index file to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -334,7 +356,8 @@ cpdef add_index(intptr_t handle, code, size_t size, identifier):
 
     .. seealso:: `nvFatbinAddIndex`
     """
-    cdef void* _code_ = <void *>_cyb_get_buffer_pointer(code, size, readonly=True)
+    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, size, True, True, True)
+    cdef void* _code_ = _code_guard_.ptr
     if not isinstance(identifier, str):
         raise TypeError("identifier must be a Python str")
     cdef bytes _temp_identifier_ = (<str>identifier).encode()
@@ -345,7 +368,7 @@ cpdef add_index(intptr_t handle, code, size_t size, identifier):
 
 
 cpdef add_reloc(intptr_t handle, code, size_t size):
-    """nvFatbinAddReloc adds relocatable PTX entries from a host object to the fatbinary.
+    r"""nvFatbinAddReloc adds relocatable PTX entries from a host object to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -354,14 +377,15 @@ cpdef add_reloc(intptr_t handle, code, size_t size):
 
     .. seealso:: `nvFatbinAddReloc`
     """
-    cdef void* _code_ = <void *>_cyb_get_buffer_pointer(code, size, readonly=True)
+    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, size, True, True, True)
+    cdef void* _code_ = _code_guard_.ptr
     with nogil:
         __status__ = nvFatbinAddReloc(<Handle>handle, <const void*>_code_, size)
     check_status(__status__)
 
 
 cpdef add_tile_ir(intptr_t handle, code, size_t size, identifier, options_cmd_line):
-    """nvFatbinAddTileIR adds Tile IR to the fatbinary.
+    r"""nvFatbinAddTileIR adds Tile IR to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -373,7 +397,8 @@ cpdef add_tile_ir(intptr_t handle, code, size_t size, identifier, options_cmd_li
 
     .. seealso:: `nvFatbinAddTileIR`
     """
-    cdef void* _code_ = <void *>_cyb_get_buffer_pointer(code, size, readonly=True)
+    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, size, True, True, True)
+    cdef void* _code_ = _code_guard_.ptr
     if not isinstance(identifier, str):
         raise TypeError("identifier must be a Python str")
     cdef bytes _temp_identifier_ = (<str>identifier).encode()
