@@ -10,7 +10,9 @@ likes, so Windows rules can be tested on Linux.
 """
 
 import dataclasses
+import os
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -47,22 +49,48 @@ class Platform:
     #: Architecture of the Python process on Windows, not of the machine:
     #: ``"x64"`` or ``"arm64"``. ``None`` on Linux.
     windows_arch: WindowsArch | None = None
+    #: Name of the OS in messages.
+    display_name: str
+    #: Path from a conda prefix to the directory that holds ``bin``, ``lib`` and ``include``.
+    conda_root_parts: tuple[str, ...]
+    #: How a not-found message names a dynamic library; takes ``name`` and ``filenames``.
+    lib_searched_for_format: str
+    #: Tests that a library file is built for this platform's architecture.
+    #: Applied to the libraries whose catalog entry asks for them.
+    lib_arch_checks: tuple[Callable[[str], bool], ...] = ()
+    #: The not-found message when ``lib_arch_checks`` applied; takes ``lib``.
+    lib_arch_miss_format: str = ""
 
     def __post_init__(self) -> None:
         if (self.os == "windows") != (self.windows_arch is not None):
             raise ValueError(f"windows_arch is required on Windows and only there: {self!r}")
 
+    def conda_root(self, conda_prefix: str) -> str:
+        """Return the directory in a conda environment that holds ``bin``, ``lib`` and ``include``."""
+        return os.path.join(conda_prefix, *self.conda_root_parts)
+
 
 LINUX = Platform(
     os="linux",
+    display_name="Linux",
+    conda_root_parts=(),
+    lib_searched_for_format="{filenames}",
 )
 WINDOWS_X64 = Platform(
     os="windows",
     windows_arch="x64",
+    display_name="Windows",
+    conda_root_parts=("Library",),
+    lib_searched_for_format="known {name} DLL",
+    # The function is looked up at call time, so a test can replace it.
+    lib_arch_checks=(lambda path: windows_arch.windows_pe_matches_arch(path, "x64"),),
+    lib_arch_miss_format="No x64-compatible PE file: {lib}",
 )
 WINDOWS_ARM64 = dataclasses.replace(
     WINDOWS_X64,
     windows_arch="arm64",
+    lib_arch_checks=(lambda path: windows_arch.windows_pe_matches_arch(path, "arm64"),),
+    lib_arch_miss_format="No arm64-compatible PE file: {lib}",
 )
 
 #: The Windows platform for each Python process architecture.

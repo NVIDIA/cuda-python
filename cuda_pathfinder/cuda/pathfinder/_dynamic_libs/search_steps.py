@@ -82,7 +82,7 @@ def _find_under_root(
 
 def _find_under_anchor_root(ctx: SearchContext, root: str, found_via: str) -> FindResult | NotFound:
     """Resolve the descriptor's general anchors under *root*."""
-    return _find_under_root(ctx, root, ctx.anchor_rel_dirs, found_via)
+    return _find_under_root(ctx, root, ctx.rules.anchor_rel_dirs, found_via)
 
 
 def _derive_ctk_root_linux(resolved_lib_path: str) -> str | None:
@@ -146,7 +146,7 @@ def find_via_ctk_root(ctx: SearchContext, ctk_root: str) -> FindResult | NotFoun
 
 def find_in_site_packages(ctx: SearchContext) -> FindResult | NotFound:
     """Search pip wheel install locations."""
-    if not ctx.site_packages_rel_dirs:
+    if not ctx.rules.site_packages_rel_dirs:
         return NotFound()
     return find_lib_in_site_packages(ctx)
 
@@ -156,13 +156,13 @@ def find_in_conda(ctx: SearchContext) -> FindResult | NotFound:
     conda_prefix = get_conda_prefix()
     if conda_prefix is None:
         return NotFound()
-    anchor = ctx.conda_anchor_point(conda_prefix)
+    anchor = ctx.platform.conda_root(conda_prefix)
     return _find_under_anchor_root(ctx, anchor, FOUND_VIA_CONDA)
 
 
 def _iter_install_root_env_vars(ctx: SearchContext) -> Iterator[tuple[str, str]]:
     """Yield (env_var, root) for each descriptor env var that is set and non-empty."""
-    for env_var in ctx.install_root_env_vars:
+    for env_var in ctx.rules.install_root_env_vars:
         root = os.environ.get(env_var)
         if root:
             yield env_var, root
@@ -170,7 +170,7 @@ def _iter_install_root_env_vars(ctx: SearchContext) -> Iterator[tuple[str, str]]
 
 def find_in_install_root_env_vars(ctx: SearchContext) -> FindResult | NotFound:
     """Search installation roots named by descriptor-specific environment variables."""
-    rel_dirs = ctx.install_root_env_rel_dirs
+    rel_dirs = ctx.rules.install_root_env_rel_dirs
     return first_hit(
         _find_under_root(ctx, root, rel_dirs, env_var) for env_var, root in _iter_install_root_env_vars(ctx)
     )

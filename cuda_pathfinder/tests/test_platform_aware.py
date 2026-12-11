@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import dataclasses
+import os
 import sys
 
 import pytest
@@ -34,6 +35,21 @@ def test_named_platforms(platform, os_name, windows_arch):
 def test_platform_rejects_an_architecture_that_does_not_fit_the_os(platform, windows_arch):
     with pytest.raises(ValueError, match="windows_arch"):
         dataclasses.replace(platform, windows_arch=windows_arch)
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_display_names():
+    assert LINUX.display_name == "Linux"
+    assert WINDOWS_X64.display_name == WINDOWS_ARM64.display_name == "Windows"
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_conda_root_is_the_library_directory_on_windows_only():
+    prefix = os.path.join(os.sep, "envs", "demo")
+
+    assert LINUX.conda_root(prefix) == prefix
+    assert WINDOWS_X64.conda_root(prefix) == os.path.join(prefix, "Library")
+    assert WINDOWS_ARM64.conda_root(prefix) == os.path.join(prefix, "Library")
 
 
 @pytest.mark.parametrize(
