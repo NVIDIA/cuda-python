@@ -10,8 +10,10 @@ New features
 ------------
 
 - :class:`utils.DriverLog` attaches the CUDA driver's log messages to the
-  :class:`CUDAError` of a failed driver call, as notes (``__notes__``) under
-  the title ``CUDA driver log``. For example, a launch with too many threads
+  :class:`CUDAError` of a failed driver call, as
+  `exception notes <https://docs.python.org/3/tutorial/errors.html#tut-exception-notes>`__
+  (``__notes__``) under the title ``CUDA driver log``.
+  For example, a launch with too many threads
   per block now names the offending dimension and its limit. The notes hold
   the messages buffered on the failing thread since its previous failed
   ``cuda.core`` driver call, so they can include messages from earlier calls,
