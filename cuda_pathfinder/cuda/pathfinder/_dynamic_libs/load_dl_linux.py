@@ -177,8 +177,8 @@ else:
 def _load_cublasmp(cdll: Callable[[], ctypes.CDLL]) -> ctypes.CDLL:
     from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import load_nvidia_dynamic_lib
 
-    # cuBLASMp 0.8 dropped NVSHMEM but kept the same SONAME. Let the linker
-    # resolve the selected binary's dependencies first, including wheel RPATHs.
+    # Resolve missing NCCL or NVSHMEM dependencies with a targeted retry.
+    # See https://github.com/NVIDIA/cuda-python/pull/3781 for the dependency history.
     remaining_dependencies = {"nccl", "nvshmem_host"}
     missing_file = f": {os.strerror(errno.ENOENT)}"
     while True:
