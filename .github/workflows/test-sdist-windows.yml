@@ -112,9 +112,8 @@ jobs:
             exit 1
           fi
 
-      # Cython packages need CTK. No sccache on Windows (this is a correctness
-      # smoke test, not a production build; see build-wheel.yml which also
-      # limits sccache to Linux).
+      # Cython packages need CTK. No sccache here (this is a correctness smoke
+      # test, not a production build).
       - name: Set up mini CTK
         if: ${{ env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' }}
         uses: ./.github/actions/fetch_ctk

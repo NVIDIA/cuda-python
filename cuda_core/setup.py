@@ -189,7 +189,7 @@ class build_ext(_build_ext):  # noqa: N801
 
     def build_extensions(self):
         self.parallel = nthreads
-        configure_msvc_for_sccache(self.compiler, self.extensions, self.plat_name)
+        configure_msvc_for_sccache(self.compiler, self.plat_name)
         self._configure_windows_tensor_bridge()
         with self._clang_tidy_before_compile(), self._parallel_source_compilation():
             super().build_extensions()

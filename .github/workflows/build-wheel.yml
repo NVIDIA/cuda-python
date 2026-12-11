@@ -37,6 +37,12 @@ jobs:
                  (inputs.host-platform == 'linux-aarch64' && 'linux-arm64-cpu8') ||
                  (inputs.host-platform == 'win-64' && 'windows-2022') ||
                  (inputs.host-platform == 'win-arm64' && 'windows-11-arm') }}
+    env:
+      # Tagged builds produce the released wheels, which must be as fully
+      # optimized as possible, so they do not use sccache, nor the compiler
+      # flag changes that make it effective on MSVC (configure_msvc_for_sccache
+      # in cuda_bindings_13/_build_shared.py).
+      USE_SCCACHE: ${{ github.ref_type != 'tag' }}
     steps:
       - name: Harden OS certificate trust (eMudhra/emSign CA stopgap)
         uses: $/.github/actions/upgrade-ca-certificates
@@ -95,13 +101,13 @@ jobs:
         run: python ci/tools/ci_env.py build
 
       - name: Install rapidsai/sccache
-        if: ${{ env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' }}
+        if: ${{ env.USE_SCCACHE == 'true' && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true') }}
         uses: ./.github/actions/install-sccache
 
       # setuptools ignores CC/CXX for MSVC but, with DISTUTILS_USE_SDK=1, takes cl.exe
       # from PATH; sccache copied as cl.exe runs the next cl.exe on PATH through the cache.
       - name: Install sccache as cl.exe (Windows)
-        if: ${{ startsWith(inputs.host-platform, 'win') && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true') }}
+        if: ${{ env.USE_SCCACHE == 'true' && startsWith(inputs.host-platform, 'win') && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true') }}
         run: |
           cl_dir="$(cygpath -u "${RUNNER_TEMP}")/sccache-cl"
           mkdir -p "${cl_dir}"
@@ -111,14 +117,43 @@ jobs:
       # The runner only exposes these values to actions, not to `run:` steps or
       # the cibuildwheel container, so re-export them for sccache's GHA backend.
       # xref: https://github.com/orgs/community/discussions/42856#discussioncomment-7678867
+      # The sccache settings for cibuildwheel are composed here too, once, as
+      # SCCACHE_CIBW_ENV_<PLATFORM>; the build steps splice them into
+      # CIBW_ENVIRONMENT_<PLATFORM>. They stay unset when sccache is off.
       - name: Adding addtional GHA cache-related env vars
-        if: ${{ env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' }}
+        if: ${{ env.USE_SCCACHE == 'true' && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true') }}
         uses: actions/github-script@v9.0.0
         with:
           script: |
             core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
             core.exportVariable('ACTIONS_RESULTS_URL', process.env['ACTIONS_RESULTS_URL'] || '');
             core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env['ACTIONS_RUNTIME_TOKEN'] || '');
+
+            // Skip startup cache probes and back off on repeated cache errors (#3273).
+            const common = [
+              'SCCACHE_GHA_ENABLED=true',
+              'SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true',
+              'SCCACHE_SKIP_CACHE_CHECK=true',
+              'SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_COUNT=5',
+              'SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_WINDOW_SIZE_SECS=5',
+              `ACTIONS_RUNTIME_TOKEN=${process.env['ACTIONS_RUNTIME_TOKEN'] || ''}`,
+              `ACTIONS_RESULTS_URL=${process.env['ACTIONS_RESULTS_URL'] || ''}`,
+              'ACTIONS_CACHE_SERVICE_V2=on',
+            ];
+            const sccache = process.env['SCCACHE_PATH'];
+            // CIBW mounts the host filesystem under /host
+            core.exportVariable('SCCACHE_CIBW_ENV_LINUX', [
+              `CC="/host/${sccache} cc"`,
+              `CXX="/host/${sccache} c++"`,
+              ...common,
+            ].join(' '));
+            // $SCCACHE_CL_DIR and $PATH are expanded by cibuildwheel on the host.
+            core.exportVariable('SCCACHE_CIBW_ENV_WINDOWS', [
+              'PATH="$SCCACHE_CL_DIR;$PATH"',
+              'DISTUTILS_USE_SDK=1',
+              'CUDA_PYTHON_SCCACHE_MSVC=1',
+              ...common,
+            ].join(' '));
 
       - name: Set up MSVC
         if: ${{ startsWith(inputs.host-platform, 'win') && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' || env.TEST_BINDINGS == 'true' || env.TEST_CORE == 'true') }}
@@ -223,51 +258,34 @@ jobs:
           # extras: uv puts uv on PATH (required on Windows).
           CIBW_BUILD_FRONTEND: "build[uv]"
           # CIBW mounts the host filesystem under /host
-          # Skip startup cache probes and back off on repeated cache errors (#3273).
           CIBW_ENVIRONMENT_LINUX: >
             CUDA_PATH=/host/${{ env.CUDA_PATH }}
             CUDA_PYTHON_PARALLEL_LEVEL=${{ env.CUDA_PYTHON_PARALLEL_LEVEL }}
             UV_BUILD_CONSTRAINT=/host/${{ github.workspace }}/wheel-constraints/cuda-bindings.txt
             UV_CONSTRAINT=/host/${{ github.workspace }}/wheel-constraints/cuda-bindings.txt
-            CC="/host/${{ env.SCCACHE_PATH }} cc"
-            CXX="/host/${{ env.SCCACHE_PATH }} c++"
-            SCCACHE_GHA_ENABLED=true
-            SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
-            SCCACHE_SKIP_CACHE_CHECK=true
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_COUNT=5
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_WINDOW_SIZE_SECS=5
-            ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
-            ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
-            ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
+            ${{ env.SCCACHE_CIBW_ENV_LINUX }}
           CIBW_ENVIRONMENT_WINDOWS: >
             CUDA_PATH="$(cygpath -w ${{ env.CUDA_PATH }})"
             CUDA_PYTHON_PARALLEL_LEVEL=${{ env.CUDA_PYTHON_PARALLEL_LEVEL }}
             UV_BUILD_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-bindings.txt)"
             UV_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-bindings.txt)"
-            PATH="$SCCACHE_CL_DIR;$PATH"
-            DISTUTILS_USE_SDK=1
-            SCCACHE_GHA_ENABLED=true
-            SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
-            SCCACHE_SKIP_CACHE_CHECK=true
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_COUNT=5
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_WINDOW_SIZE_SECS=5
-            ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
-            ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
-            ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
+            ${{ env.SCCACHE_CIBW_ENV_WINDOWS }}
           # Dump sccache stats during repair, ahead of the repair command from
           # pyproject.toml or cibuildwheel's default; no dummy test stage.
           CIBW_INHERIT: "repair-wheel-command-linux: prepend; repair-wheel-command-windows: prepend"
           CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
-            "/host/${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_bindings.json
+            ${{ env.USE_SCCACHE == 'true' && format('"/host/{0}" --show-adv-stats &&
+            "/host/{0}" --show-stats --stats-format=json > /host/{1}/sccache_bindings.json',
+            env.SCCACHE_PATH, github.workspace) || '' }}
           # Runs in cmd.exe.
           CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
-            "${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > "${{ github.workspace }}\sccache_bindings.json" &&
-            "${{ env.SCCACHE_PATH }}" --zero-stats
+            ${{ env.USE_SCCACHE == 'true' && format('"{0}" --show-adv-stats &&
+            "{0}" --show-stats --stats-format=json > "{1}\sccache_bindings.json" &&
+            "{0}" --zero-stats',
+            env.SCCACHE_PATH, github.workspace) || '' }}
 
       - name: Report sccache stats (cuda.bindings ${{ env.CURRENT_CUDA_MAJOR }})
-        if: ${{ env.BUILD_BINDINGS_CURRENT == 'true' }}
+        if: ${{ env.USE_SCCACHE == 'true' && env.BUILD_BINDINGS_CURRENT == 'true' }}
         uses: ./.github/actions/sccache-summary
         with:
           json-file: sccache_bindings.json
@@ -342,7 +360,6 @@ jobs:
           # See the cuda.bindings step above for UV_* vs PIP_*.
           CIBW_BUILD_FRONTEND: "build[uv]"
           # CIBW mounts the host filesystem under /host
-          # Skip startup cache probes and back off on repeated cache errors (#3273).
           CIBW_ENVIRONMENT_LINUX: >
             CUDA_PATH=/host/${{ env.CUDA_PATH }}
             CUDA_PYTHON_PARALLEL_LEVEL=${{ env.CUDA_PYTHON_PARALLEL_LEVEL }}
@@ -350,16 +367,7 @@ jobs:
             CUDA_PYTHON_WERROR=1
             UV_BUILD_CONSTRAINT=/host/${{ github.workspace }}/wheel-constraints/cuda-core.txt
             UV_CONSTRAINT=/host/${{ github.workspace }}/wheel-constraints/cuda-core.txt
-            CC="/host/${{ env.SCCACHE_PATH }} cc"
-            CXX="/host/${{ env.SCCACHE_PATH }} c++"
-            SCCACHE_GHA_ENABLED=true
-            SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
-            SCCACHE_SKIP_CACHE_CHECK=true
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_COUNT=5
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_WINDOW_SIZE_SECS=5
-            ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
-            ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
-            ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
+            ${{ env.SCCACHE_CIBW_ENV_LINUX }}
           CIBW_ENVIRONMENT_WINDOWS: >
             CUDA_PATH="$(cygpath -w ${{ env.CUDA_PATH }})"
             CUDA_PYTHON_PARALLEL_LEVEL=${{ env.CUDA_PYTHON_PARALLEL_LEVEL }}
@@ -367,30 +375,23 @@ jobs:
             CUDA_PYTHON_WERROR=1
             UV_BUILD_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-core.txt)"
             UV_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-core.txt)"
-            PATH="$SCCACHE_CL_DIR;$PATH"
-            DISTUTILS_USE_SDK=1
-            SCCACHE_GHA_ENABLED=true
-            SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
-            SCCACHE_SKIP_CACHE_CHECK=true
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_COUNT=5
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_WINDOW_SIZE_SECS=5
-            ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
-            ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
-            ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
+            ${{ env.SCCACHE_CIBW_ENV_WINDOWS }}
           # Dump sccache stats during repair, ahead of the repair command from
           # pyproject.toml or cibuildwheel's default; no dummy test stage.
           CIBW_INHERIT: "repair-wheel-command-linux: prepend; repair-wheel-command-windows: prepend"
           CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
-            "/host/${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_core.json
+            ${{ env.USE_SCCACHE == 'true' && format('"/host/{0}" --show-adv-stats &&
+            "/host/{0}" --show-stats --stats-format=json > /host/{1}/sccache_core.json',
+            env.SCCACHE_PATH, github.workspace) || '' }}
           # Runs in cmd.exe.
           CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
-            "${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > "${{ github.workspace }}\sccache_core.json" &&
-            "${{ env.SCCACHE_PATH }}" --zero-stats
+            ${{ env.USE_SCCACHE == 'true' && format('"{0}" --show-adv-stats &&
+            "{0}" --show-stats --stats-format=json > "{1}\sccache_core.json" &&
+            "{0}" --zero-stats',
+            env.SCCACHE_PATH, github.workspace) || '' }}
 
       - name: Report sccache stats (cuda.core)
-        if: ${{ env.BUILD_CORE == 'true' }}
+        if: ${{ env.USE_SCCACHE == 'true' && env.BUILD_CORE == 'true' }}
         uses: ./.github/actions/sccache-summary
         with:
           json-file: sccache_core.json
@@ -614,7 +615,7 @@ jobs:
         env: *bindings-wheel-env
 
       - name: Report sccache stats (cuda.bindings ${{ env.MAINTENANCE_CUDA_MAJOR }})
-        if: ${{ !inputs.single-cuda-major && env.BUILD_BINDINGS_MAINTENANCE == 'true' }}
+        if: ${{ env.USE_SCCACHE == 'true' && !inputs.single-cuda-major && env.BUILD_BINDINGS_MAINTENANCE == 'true' }}
         uses: ./.github/actions/sccache-summary
         with:
           json-file: sccache_bindings.json
@@ -706,7 +707,6 @@ jobs:
           # See the cuda.bindings step above for UV_* vs PIP_*.
           CIBW_BUILD_FRONTEND: "build[uv]"
           # CIBW mounts the host filesystem under /host
-          # Skip startup cache probes and back off on repeated cache errors (#3273).
           CIBW_ENVIRONMENT_LINUX: >
             CUDA_PATH=/host/${{ env.CUDA_PATH }}
             CUDA_PYTHON_PARALLEL_LEVEL=${{ env.CUDA_PYTHON_PARALLEL_LEVEL }}
@@ -714,16 +714,7 @@ jobs:
             CUDA_PYTHON_WERROR=1
             UV_BUILD_CONSTRAINT=/host/${{ github.workspace }}/wheel-constraints/cuda-core-maintenance.txt
             UV_CONSTRAINT=/host/${{ github.workspace }}/wheel-constraints/cuda-core-maintenance.txt
-            CC="/host/${{ env.SCCACHE_PATH }} cc"
-            CXX="/host/${{ env.SCCACHE_PATH }} c++"
-            SCCACHE_GHA_ENABLED=true
-            SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
-            SCCACHE_SKIP_CACHE_CHECK=true
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_COUNT=5
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_WINDOW_SIZE_SECS=5
-            ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
-            ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
-            ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
+            ${{ env.SCCACHE_CIBW_ENV_LINUX }}
           CIBW_ENVIRONMENT_WINDOWS: >
             CUDA_PATH="$(cygpath -w ${{ env.CUDA_PATH }})"
             CUDA_PYTHON_PARALLEL_LEVEL=${{ env.CUDA_PYTHON_PARALLEL_LEVEL }}
@@ -731,30 +722,23 @@ jobs:
             CUDA_PYTHON_WERROR=1
             UV_BUILD_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-core-maintenance.txt)"
             UV_CONSTRAINT="$(cygpath -w ./wheel-constraints/cuda-core-maintenance.txt)"
-            PATH="$SCCACHE_CL_DIR;$PATH"
-            DISTUTILS_USE_SDK=1
-            SCCACHE_GHA_ENABLED=true
-            SCCACHE_PREPROCESSOR_CACHE_GHA_ENABLED=true
-            SCCACHE_SKIP_CACHE_CHECK=true
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_COUNT=5
-            SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_WINDOW_SIZE_SECS=5
-            ACTIONS_RUNTIME_TOKEN=${{ env.ACTIONS_RUNTIME_TOKEN }}
-            ACTIONS_RESULTS_URL=${{ env.ACTIONS_RESULTS_URL }}
-            ACTIONS_CACHE_SERVICE_V2=${{ env.ACTIONS_CACHE_SERVICE_V2 }}
+            ${{ env.SCCACHE_CIBW_ENV_WINDOWS }}
           # Dump sccache stats during repair, ahead of the repair command from
           # pyproject.toml or cibuildwheel's default; no dummy test stage.
           CIBW_INHERIT: "repair-wheel-command-linux: prepend; repair-wheel-command-windows: prepend"
           CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
-            "/host/${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "/host/${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > /host/${{ github.workspace }}/sccache_core_maintenance.json
+            ${{ env.USE_SCCACHE == 'true' && format('"/host/{0}" --show-adv-stats &&
+            "/host/{0}" --show-stats --stats-format=json > /host/{1}/sccache_core_maintenance.json',
+            env.SCCACHE_PATH, github.workspace) || '' }}
           # Runs in cmd.exe.
           CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >-
-            "${{ env.SCCACHE_PATH }}" --show-adv-stats &&
-            "${{ env.SCCACHE_PATH }}" --show-stats --stats-format=json > "${{ github.workspace }}\sccache_core_maintenance.json" &&
-            "${{ env.SCCACHE_PATH }}" --zero-stats
+            ${{ env.USE_SCCACHE == 'true' && format('"{0}" --show-adv-stats &&
+            "{0}" --show-stats --stats-format=json > "{1}\sccache_core_maintenance.json" &&
+            "{0}" --zero-stats',
+            env.SCCACHE_PATH, github.workspace) || '' }}
 
       - name: Report sccache stats (maintenance cuda.core)
-        if: ${{ !inputs.single-cuda-major && env.BUILD_CORE == 'true' }}
+        if: ${{ env.USE_SCCACHE == 'true' && !inputs.single-cuda-major && env.BUILD_CORE == 'true' }}
         uses: ./.github/actions/sccache-summary
         with:
           json-file: sccache_core_maintenance.json

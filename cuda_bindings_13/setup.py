@@ -48,7 +48,7 @@ class build_ext(_build_ext):
         # see build_hooks._check_build_toolchain().
         if build_hooks.force_build_ext:
             self.force = True
-        configure_msvc_for_sccache(self.compiler, self.extensions, self.plat_name)
+        configure_msvc_for_sccache(self.compiler, self.plat_name)
         super().build_extensions()
         build_hooks.record_build_toolchain()
 
