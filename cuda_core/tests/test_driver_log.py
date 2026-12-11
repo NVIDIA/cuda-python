@@ -41,6 +41,8 @@ class Matches(str):
     __hash__ = str.__hash__
 
 
+# Exact driver log messages are not part of the CUDA ABI and may change across
+# driver releases; update these patterns if a newer driver rewords them.
 # Some drivers misspell "corresponding" in this message ("correspsonding"), so match only the prefix and suffix.
 R1025 = Matches(r"One or more of block dimensions of \(1025,1,1\) exceeds .* maximum value of \(1024,1024,64\)")
 # Some drivers log the per-thread-default-stream variant of the entry point ("cuLaunchKernelEx_ptsz").

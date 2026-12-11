@@ -38,7 +38,9 @@ std::atomic<int> g_buffer_size{kDefaultBufferSize};
 std::atomic<CUlogsCallbackHandle> g_handle{nullptr};
 
 // This thread's log lines, oldest first. The driver calls on_driver_log once
-// per line.
+// per line. Uses std::vector (not std::deque) so empty buffers allocate nothing
+// and error_note_drain() can O(1) swap with the caller's vector; buffer_size is
+// small (default 10), so erasing from the front only shifts a few strings.
 thread_local std::vector<std::string> t_msgs;
 
 // Guards only error_note_register() and error_note_unregister(), so that two
@@ -84,6 +86,9 @@ error_note_register() noexcept
     if (g_handle.load() != nullptr) {
         return CUDA_SUCCESS;
     }
+    if (p_cuLogsRegisterCallback == nullptr) {
+        return CUDA_ERROR_NOT_SUPPORTED;
+    }
     CUlogsCallbackHandle handle = nullptr;
     CUresult status = p_cuLogsRegisterCallback(on_driver_log, nullptr, &handle);  // raw: under reg_mutex()
     if (status == CUDA_SUCCESS) {
@@ -103,6 +108,9 @@ error_note_unregister() noexcept
     CUlogsCallbackHandle handle = g_handle.load();
     if (handle == nullptr) {
         return CUDA_SUCCESS;
+    }
+    if (p_cuLogsUnregisterCallback == nullptr) {
+        return CUDA_ERROR_NOT_SUPPORTED;
     }
     // Returns after the driver stops calling on_driver_log.
     CUresult status = p_cuLogsUnregisterCallback(handle);  // raw: under reg_mutex()
