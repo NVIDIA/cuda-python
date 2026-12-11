@@ -9,6 +9,7 @@ import errno
 import os
 import sys
 import warnings
+from collections.abc import Callable
 from typing import TYPE_CHECKING, cast
 
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError, LoadedDL
@@ -157,9 +158,13 @@ if sys.platform == "linux":
         cdll_mode = CDLL_MODE
         if desc.requires_rtld_deepbind:
             cdll_mode |= os.RTLD_DEEPBIND
+
+        def cdll() -> ctypes.CDLL:
+            return ctypes.CDLL(filename, cdll_mode)
+
         if desc.name == "cublasmp":
-            return _load_cublasmp(filename, cdll_mode)
-        return ctypes.CDLL(filename, cdll_mode)
+            return _load_cublasmp(cdll)
+        return cdll()
 else:
 
     def check_if_already_loaded_from_elsewhere(_desc: LibDescriptor) -> LoadedDL | None:
@@ -169,33 +174,32 @@ else:
         raise RuntimeError(f"_load_lib() is not supported on platform {sys.platform!r}")
 
 
-def _load_cublasmp(filename: str, mode: int) -> ctypes.CDLL:
+def _load_cublasmp(cdll: Callable[[], ctypes.CDLL]) -> ctypes.CDLL:
     from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import load_nvidia_dynamic_lib
 
     # cuBLASMp 0.8 dropped NVSHMEM but kept the same SONAME. Let the linker
     # resolve the selected binary's dependencies first, including wheel RPATHs.
-    remaining = {"libnccl.so": "nccl", "libnvshmem_host.so": "nvshmem_host"}
+    remaining_dependencies = {"nccl", "nvshmem_host"}
     missing_file = f": {os.strerror(errno.ENOENT)}"
     while True:
         try:
-            return ctypes.CDLL(filename, mode)
+            return cdll()
         except OSError as error:
             missing_soname, _, detail = str(error).partition(": ")
             if not detail.endswith(missing_file):
                 raise
-            stem, extension, suffix = missing_soname.partition(".so")
-            if suffix and not suffix.startswith("."):
+            libname, extension, suffix = missing_soname.partition(".so")
+            if not extension or (suffix and not suffix.startswith(".")) or not libname.startswith("lib"):
                 raise
-            dependency = remaining.pop(stem + extension, None)
-            if dependency is None:
+            dependency = libname[3:]
+            if dependency not in remaining_dependencies:
                 raise
+            remaining_dependencies.remove(dependency)
             try:
                 load_nvidia_dynamic_lib(dependency)
             except DynamicLibNotFoundError as dependency_error:
                 # A native-search miss must still allow the later search steps.
-                raise OSError(
-                    f"Could not resolve {missing_soname} for {filename}: {dependency_error}"
-                ) from dependency_error
+                raise OSError(f"Could not resolve {missing_soname}: {dependency_error}") from dependency_error
 
 
 def load_with_system_search(desc: LibDescriptor) -> LoadedDL | None:

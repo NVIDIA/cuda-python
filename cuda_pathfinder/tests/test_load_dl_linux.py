@@ -173,6 +173,7 @@ def test_cublasmp_retries_each_communication_library_family_once(
     [
         "libnccl.so.2: invalid ELF header",
         f"libnccl.software: cannot open shared object file: {os.strerror(ENOENT)}",
+        f"libnccl: cannot open shared object file: {os.strerror(ENOENT)}",
     ],
 )
 @pytest.mark.agent_authored(model="gpt-6")
