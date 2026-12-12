@@ -24,7 +24,8 @@ Windows.
 - **Search pipeline**:
   - `search_steps.py` implements composable find steps (`site-packages`,
     `CONDA_PREFIX`, `CUDA_HOME`/`CUDA_PATH`, canary-assisted CTK root flow).
-  - `search_platform.py` and `platform_loader.py` isolate OS-specific logic.
+  - `search_platform.py` resolves one library's catalog rules for a target
+    `Platform`; `platform_loader.py` picks the loader for the running OS.
 - **Load orchestration**:
   - `load_nvidia_dynamic_lib.py` coordinates find/load phases, dependency
     loading, driver-lib fast path, and cache semantics.
@@ -60,6 +61,30 @@ Windows.
 - **Prefer focused abstractions**: if a change is platform-specific, route it
   through existing platform abstraction points instead of branching in many call
   sites.
+- **Search code takes a `Platform`**: code that decides where to look gets a
+  `Platform` (`cuda/pathfinder/_utils/platform_aware.py`) as an argument and
+  does not read `sys.platform`. Public functions pass `current_platform()`.
+  Tests of search rules pass `LINUX`, `WINDOWS_X64` or `WINDOWS_ARM64`
+  instead of patching a flag.
+- **A rule that differs between platforms is data, not an `if`**: do not add
+  an OS check to search code. Put the rule in one of these places:
+  - a field on `Platform`, when the rule is the same for every library,
+    header or utility (for example the conda root);
+  - the entry's per-OS rules in the library or header catalog, read with
+    `DescriptorSpec.on(platform)` or `HeaderDescriptorSpec.on(platform)`;
+  - a table next to the search that uses it, keyed by `Platform`
+    (`_CUDADEVRT_INFO` for static libraries) or, when the architecture does
+    not matter, by `Platform.os` (`_UTILITY_RULES` for binary utilities).
+- **Some code follows the running machine, by design**: code that calls the
+  operating system (the `load_dl_*` loaders, `platform_loader.py`,
+  `driver_info.py`, `windows_nsight.py`, `_utils/windows_arch.py`), the
+  CTK-root canary probe, the site-packages scan, the Program Files lookup
+  for libraries (`SearchContext.program_files_root_globs`), and
+  `system_install_dir_patterns` for headers (it reads the machine's
+  multiarch setting and expands environment variables). The public names
+  chosen at import describe the running platform too: `SUPPORTED_LIBNAMES`,
+  `ALL_AVAILABLE_LIBNAMES`, `SUPPORTED_HEADERS_CTK` and
+  `SUPPORTED_BITCODE_LIBS` (filtered by each entry's `available_on`).
 
 ## Testing expectations
 
