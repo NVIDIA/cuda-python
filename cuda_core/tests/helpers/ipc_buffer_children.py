@@ -146,35 +146,24 @@ def mempool_multiple_child(device, mr, seed, connection):
 
 
 def shared_handle_descriptor_child(device, token, seed, connection):
-    """Fills a shared memory buffer."""
+    """Fills a shared memory buffer imported by descriptor."""
     # In this case, the device needs to be set up (passing the mr does it
     # implicitly in other tests).
     device.set_current()
     mr = import_token(device, token)
     buffer_descriptor = receive_with_timeout(connection)
-    stream = device.default_stream
-    with ExitStack() as stack:
-        drain_on_exit(stack, stream)
-        buffer = stack.enter_context(Buffer.from_ipc_descriptor(mr, buffer_descriptor, stream=stream))
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=seed)
+    fill_imported_buffer(device, lambda stream: Buffer.from_ipc_descriptor(mr, buffer_descriptor, stream=stream), seed)
 
 
 def shared_handle_buffer_child(device, token, seed, connection):
-    """Fills a shared memory buffer."""
+    """Fills a shared memory buffer received as an object."""
     device.set_current()
 
     # Register the memory resource (a pool); a VirtualMemoryResource needs
     # no registration because a buffer carries it.
     import_token(device, token)
 
-    # Now get buffers.
-    stream = device.default_stream
-    with ExitStack() as stack:
-        drain_on_exit(stack, stream)
-        buffer = stack.enter_context(receive_with_timeout(connection))
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=seed)
+    fill_imported_buffer(device, lambda _stream: receive_with_timeout(connection), seed)
 
 
 def imported_buffer_access_child(device, mr, connection):
@@ -236,7 +225,7 @@ def reexport_process_b(buffer, connection, event_b):
         event_b.wait(timeout=CHILD_TIMEOUT_SEC)
 
 
-def reexport_process_c(connection, event_c):
+def reexport_process_c(connection):
     # Process C: receive buffer from B then fill it.
     device = Device()
     device.set_current()
@@ -247,9 +236,6 @@ def reexport_process_c(connection, event_c):
         buffer = stack.enter_context(receive_with_timeout(connection))
         pgen = PatternGen(device, NBYTES, stream=stream)
         pgen.fill_buffer(buffer, seed=1)
-
-    # Signal A that the work is complete.
-    event_c.set()
 
 
 def peer_access_not_preserved_child(mr):

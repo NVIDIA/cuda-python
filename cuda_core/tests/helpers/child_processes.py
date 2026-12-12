@@ -17,6 +17,8 @@ import multiprocessing as mp
 import multiprocessing.process
 import os
 import weakref
+from io import BytesIO
+from multiprocessing import resource_sharer
 
 from cuda_python_test_helpers import under_compute_sanitizer
 
@@ -95,9 +97,6 @@ def ipc_send_scope():
     Exit this scope after stopping receivers, before closing the exported buffers.
     Each scope owns its sharer, so cleanup cannot discard another test's transfers.
     """
-    from io import BytesIO
-    from multiprocessing import resource_sharer
-
     sharer = resource_sharer._ResourceSharer()
 
     class Pickler(mp.reduction.ForkingPickler):

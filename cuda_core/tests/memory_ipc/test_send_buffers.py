@@ -68,7 +68,7 @@ class TestIpcReexport:
 
         - Process A allocates a buffer and shares it with process B.
         - Process B shares it with process C.
-        - Process C receives the buffer, fills it, and signals completion.
+        - Process C receives the buffer, fills it, and exits.
 
     This test checks that a buffer allocated in A can be exported to B and then
     re-exported from B to C.
@@ -96,11 +96,11 @@ class TestIpcReexport:
 
             # Set up communication.
             recv_bc, send_bc = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
-            event_b, event_c = [mp.Event() for _ in range(2)]
+            event_b = mp.Event()
 
             # Spawn B and C.
             proc_b = mp.Process(target=reexport_process_b, args=(buffer, send_bc, event_b))
-            proc_c = mp.Process(target=reexport_process_c, args=(recv_bc, event_c))
+            proc_c = mp.Process(target=reexport_process_c, args=(recv_bc,))
             children.callback(proc_b.close)
             children.callback(proc_c.close)
             children.callback(kill_subprocesses, proc_b, proc_c)
@@ -109,18 +109,16 @@ class TestIpcReexport:
             send_bc.close()
             recv_bc.close()
 
-            # Wait for C to signal completion, then let B finish and join both.
-            # Gather all state (event result + joins + survivor kills) before
-            # asserting so cleanup happens regardless of which check fires.
-            completed = event_c.wait(timeout=CHILD_TIMEOUT_SEC)
-            event_b.set()  # b can finish now
-            proc_b.join(timeout=CHILD_TIMEOUT_SEC)
+            # C closes its imported buffer and drains the stream before exiting.
+            # Keep B alive until C has finished successfully.
             proc_c.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(proc_b, proc_c)
-            assert completed, "process C did not signal completion within timeout"
-            assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
-            assert proc_b.exitcode == 0
-            assert proc_c.exitcode == 0
+            assert proc_c.exitcode is not None, "process C timed out"
+            assert proc_c.exitcode == 0, f"process C exited with {proc_c.exitcode}"
+
+            event_b.set()
+            proc_b.join(timeout=CHILD_TIMEOUT_SEC)
+            assert proc_b.exitcode is not None, "process B timed out"
+            assert proc_b.exitcode == 0, f"process B exited with {proc_b.exitcode}"
 
             # Verify that C’s operations are visible.
             pgen.verify_buffer(buffer, seed=1)

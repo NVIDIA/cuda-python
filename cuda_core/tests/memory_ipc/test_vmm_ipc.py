@@ -27,9 +27,11 @@ from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import (
     CHILD_TIMEOUT_SEC,
     close_argument,
+    ipc_send_scope,
     kill_subprocesses,
     noop,
     open_fds,
+    receive_with_timeout,
     run_child,
     settled_open_fds,
     warmup_multiprocessing,
@@ -44,7 +46,7 @@ from helpers.ipc_vmm_children import (
     raw_fd_transport_child,
     second_device_import_child,
 )
-from helpers.memory import is_mapped, vmm_resource
+from helpers.memory import close_ipc_descriptor_on_exit, is_mapped, vmm_resource
 
 from cuda.bindings import driver
 from cuda.core import Buffer, MemoryResource, VirtualMemoryResource, VirtualMemoryResourceOptions
@@ -185,9 +187,6 @@ class _UnpicklableAfterBuffer:
 )
 def test_ipc_send_failure_releases_fds(vmm_ipc_device, failure):
     """Failed or unread IPC sends release their allocation FDs with tracebacks retained."""
-    from helpers.child_processes import ipc_send_scope, receive_with_timeout
-    from helpers.memory import close_ipc_descriptor_on_exit
-
     use_descriptor = failure.startswith("descriptor-")
     failure = failure.removeprefix("descriptor-")
     device = vmm_ipc_device
