@@ -44,7 +44,7 @@
 
 
 
-    <script src="_static/documentation_options.js?v=960edd7d"></script>
+    <script src="_static/documentation_options.js?v=212ff1a1"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.2.1.dev264';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev173';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -587,6 +587,8 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.Device.html">cuda.core.Device</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.Host.html">cuda.core.Host</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.launch.html">cuda.core.launch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.host_launch.html">cuda.core.host_launch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.pack_host_copy_args.html">cuda.core.pack_host_copy_args</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.Stream.html">cuda.core.Stream</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.Event.html">cuda.core.Event</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.Context.html">cuda.core.Context</a></li>
@@ -664,6 +666,7 @@
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.texture.MipmappedArrayOptions.html">cuda.core.texture.MipmappedArrayOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.texture.TextureObjectOptions.html">cuda.core.texture.TextureObjectOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.CUDAError.html">cuda.core.CUDAError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.CUDAOutOfMemoryError.html">cuda.core.CUDAOutOfMemoryError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.NVRTCError.html">cuda.core.NVRTCError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.CUDAWarning.html">cuda.core.CUDAWarning</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.core.checkpoint.Process.html">cuda.core.checkpoint.Process</a></li>
@@ -703,6 +706,8 @@
 </ul>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="release/1.4.0-notes.html">1.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.3.1-notes.html">1.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/1.3.0-notes.html">1.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/1.2.2-notes.html">1.2.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/1.2.1-notes.html">1.2.1</a></li>
@@ -868,11 +873,17 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/cuda.core._memory._ipc.IPCBufferDescriptor.html#cuda.core._memory._ipc.IPCBufferDescriptor" title="cuda.core._memory._ipc.IPCBufferDescriptor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_memory._ipc.IPCBufferDescriptor</span></code></a>(*arg, **kwargs)</p></td>
 <td><p>Serializable object describing a buffer that can be shared between processes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/cuda.core._memory._ipc.VirtualMemoryIPCBufferDescriptor.html#cuda.core._memory._ipc.VirtualMemoryIPCBufferDescriptor" title="cuda.core._memory._ipc.VirtualMemoryIPCBufferDescriptor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_memory._ipc.VirtualMemoryIPCBufferDescriptor</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/cuda.core._memory._ipc.VirtualMemoryFdBufferDescriptor.html#cuda.core._memory._ipc.VirtualMemoryFdBufferDescriptor" title="cuda.core._memory._ipc.VirtualMemoryFdBufferDescriptor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_memory._ipc.VirtualMemoryFdBufferDescriptor</span></code></a></p></td>
 <td><p>Serializable object describing a <a class="reference internal" href="generated/cuda.core.VirtualMemoryBuffer.html#cuda.core.VirtualMemoryBuffer" title="cuda.core.VirtualMemoryBuffer"><code class="xref py py-class docutils literal notranslate"><span class="pre">VirtualMemoryBuffer</span></code></a> that can be shared between processes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/cuda.core._memory._managed_buffer.AccessedBySetProxy.html#cuda.core._memory._managed_buffer.AccessedBySetProxy" title="cuda.core._memory._managed_buffer.AccessedBySetProxy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_memory._managed_buffer.AccessedBySetProxy</span></code></a>(buf)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/cuda.core._memory._ipc.VirtualMemoryFabricBufferDescriptor.html#cuda.core._memory._ipc.VirtualMemoryFabricBufferDescriptor" title="cuda.core._memory._ipc.VirtualMemoryFabricBufferDescriptor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_memory._ipc.VirtualMemoryFabricBufferDescriptor</span></code></a></p></td>
+<td><p>Plain-data descriptor of a <a class="reference internal" href="generated/cuda.core.VirtualMemoryBuffer.html#cuda.core.VirtualMemoryBuffer" title="cuda.core.VirtualMemoryBuffer"><code class="xref py py-class docutils literal notranslate"><span class="pre">VirtualMemoryBuffer</span></code></a> exported with fabric handles.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/cuda.core._memory._managed_buffer.AccessedBySetProxy.html#cuda.core._memory._managed_buffer.AccessedBySetProxy" title="cuda.core._memory._managed_buffer.AccessedBySetProxy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_memory._managed_buffer.AccessedBySetProxy</span></code></a>(buf)</p></td>
 <td><p>Live driver-backed view of <code class="docutils literal notranslate"><span class="pre">set_accessed_by</span></code> advice for a managed buffer.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/cuda.core._memory._memory_pool._MemPoolAttributes.html#cuda.core._memory._memory_pool._MemPoolAttributes" title="cuda.core._memory._memory_pool._MemPoolAttributes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_memory._memory_pool._MemPoolAttributes</span></code></a>(...)</p></td>
+<td><p>Provides access to memory pool attributes.</p></td>
 </tr>
 </tbody>
 </table>
