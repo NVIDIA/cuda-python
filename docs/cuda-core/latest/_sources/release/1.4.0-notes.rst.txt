@@ -40,10 +40,15 @@ Fixes and enhancements
   raising an internal error.
   (`#3510 <https://github.com/NVIDIA/cuda-python/issues/3510>`__)
 
-- :meth:`DeviceMemoryResource.from_allocation_handle` returns a resource
-  already registered in the process with its original ``device_id``, instead
-  of changing it to the requested device.
-  (`#3510 <https://github.com/NVIDIA/cuda-python/issues/3510>`__)
+- :meth:`DeviceMemoryResource.from_allocation_handle` takes the pool's owning
+  device in the importing process, not the device that will access the memory.
+  It raises ``ValueError`` if the supplied ``device_id`` differs from the
+  device of an already registered resource, or from the device the driver
+  reports for a pool with a plain device location. It raises ``RuntimeError``
+  if the driver reports that the owner is not visible. The driver check needs
+  a CUDA 13 build of ``cuda.core`` and a 13.2 or later driver.
+  (`#3510 <https://github.com/NVIDIA/cuda-python/issues/3510>`__,
+  `#3615 <https://github.com/NVIDIA/cuda-python/issues/3615>`__)
 
 - :meth:`DeviceMemoryResource.from_allocation_handle` now raises
   ``TypeError`` for the allocation handle of a host memory pool, and
