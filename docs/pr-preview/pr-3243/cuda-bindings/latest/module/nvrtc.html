@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=0fedfaed"></script>
+    <script src="../_static/documentation_options.js?v=a3ab31a7"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.4.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev193';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -537,12 +537,15 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../release/13.6.0-notes.html">13.6.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/13.5.1-notes.html">13.5.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.3-notes.html">13.4.3</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.2-notes.html">13.4.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.1-notes.html">13.4.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.0-notes.html">13.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/13.4.0b1-notes.html">13.4.0b1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.3.1-notes.html">13.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.3.0-notes.html">13.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.2.0-notes.html">13.2.0</a></li>
@@ -552,6 +555,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../release/13.0.2-notes.html">13.0.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.0.1-notes.html">13.0.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.0.0-notes.html">13.0.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/12.9.11-notes.html">12.9.11</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/12.9.10-notes.html">12.9.10</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/12.9.9-notes.html">12.9.9</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/12.9.8-notes.html">12.9.8</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/12.9.7-notes.html">12.9.7</a></li>
@@ -607,6 +612,7 @@
 <li class="toctree-l2"><a class="reference internal" href="cufile.html">cufile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nvml.html">nvml</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html">utils</a></li>
+<li class="toctree-l2"><a class="reference internal" href="v2_migration.html">Migrating to the <code class="docutils literal notranslate"><span class="pre">_v2</span></code> Bindings</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../tips_and_tricks.html">Tips and Tricks</a></li>
@@ -1580,41 +1586,6 @@ stored</p></li>
 
 </dd></dl>
 
-<dl class="py class">
-<dt class="sig sig-object py" id="id0">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.nvrtc.</span></span><span class="sig-name descname"><span class="pre">nvrtcBundledHeadersInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">void_ptr</span> <span class="pre">_ptr=0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#id0" title="Link to this definition">#</a></dt>
-<dd><p>Structure containing information about bundled headers.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="id1">
-<span class="sig-name descname"><span class="pre">available</span></span><a class="headerlink" href="#id1" title="Link to this definition">#</a></dt>
-<dd><p>Non-zero if bundled headers are available</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="simple">
-<dt>compressedSize<span class="classifier">size_t</span></dt><dd><p>Size of compressed archive in bytes</p>
-</dd>
-<dt>uncompressedSize<span class="classifier">size_t</span></dt><dd><p>Estimated size when extracted in bytes</p>
-</dd>
-<dt>cudaVersionMajor<span class="classifier">int</span></dt><dd><p>CUDA major version of bundled headers</p>
-</dd>
-<dt>cudaVersionMinor<span class="classifier">int</span></dt><dd><p>CUDA minor version of bundled headers</p>
-</dd>
-<dt>numFiles<span class="classifier">unsigned int</span></dt><dd><p>Number of header files in the bundle</p>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="id2">
-<span class="sig-name descname"><span class="pre">getPtr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#id2" title="Link to this definition">#</a></dt>
-<dd><p>Get memory address of class instance</p>
-</dd></dl>
-
-</dd></dl>
-
 <dl class="py function">
 <dt class="sig sig-object py" id="cuda.bindings.nvrtc.nvrtcInstallBundledHeaders">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings.nvrtc.</span></span><span class="sig-name descname"><span class="pre">nvrtcInstallBundledHeaders</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">char</span> <span class="pre">*installPath</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">flags</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.nvrtc.nvrtcInstallBundledHeaders" title="Link to this definition">#</a></dt>
@@ -1686,7 +1657,7 @@ nvrtcInstallBundledHeaders.</p>
 <li><p><a class="reference internal" href="#cuda.bindings.nvrtc.nvrtcResult.NVRTC_ERROR_BUILTIN_OPERATION_FAILURE" title="cuda.bindings.nvrtc.nvrtcResult.NVRTC_ERROR_BUILTIN_OPERATION_FAILURE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NVRTC_ERROR_BUILTIN_OPERATION_FAILURE</span></code></a> (failed to query bundled headers)</p></li>
 </ul>
 </li>
-<li><p><strong>info</strong> (<a class="reference internal" href="#id0" title="cuda.bindings.nvrtc.nvrtcBundledHeadersInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo</span></code></a>) – Pointer to structure to receive header information.</p></li>
+<li><p><strong>info</strong> (<a class="reference internal" href="#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo" title="cuda.bindings.nvrtc.nvrtcBundledHeadersInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo</span></code></a>) – Pointer to structure to receive header information.</p></li>
 <li><p><strong>errorLog</strong> (<em>bytes</em>) – Optional pointer to receive detailed error message on failure. If
 non-NULL, <cite>*errorLog</cite> will be set to point to a string describing
 the error cause. Note: subsequent API calls from the same thread
@@ -1755,7 +1726,7 @@ needed.</p></li>
 </section>
 <section id="supported-compile-options">
 <h2>Supported Compile Options<a class="headerlink" href="#supported-compile-options" title="Link to this heading">#</a></h2>
-<p>NVRTC supports the compile options below. Option names with two preceding dashs (<code class="docutils literal notranslate"><span class="pre">--</span></code>) are long option names and option names with one preceding dash (<code class="docutils literal notranslate"><span class="pre">-</span></code>) are short option names. Short option names can be used instead of long option names. When a compile option takes an argument, an assignment operator (<code class="docutils literal notranslate"><span class="pre">=</span></code>) is used to separate the compile option argument from the compile option name, e.g., <code class="docutils literal notranslate"><span class="pre">&quot;--gpu-architecture=compute_100&quot;</span></code>. Alternatively, the compile option name and the argument can be specified in separate strings without an assignment operator, .e.g, <code class="docutils literal notranslate"><span class="pre">&quot;--gpu-architecture&quot;</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;compute_100&quot;</span></code>. Single-character short option names, such as <code class="docutils literal notranslate"><span class="pre">-D</span></code>, <code class="docutils literal notranslate"><span class="pre">-U</span></code>, and <code class="docutils literal notranslate"><span class="pre">-I</span></code>, do not require an assignment operator, and the compile option name and the argument can be present in the same string with or without spaces between them. For instance, <code class="docutils literal notranslate"><span class="pre">&quot;-D=&lt;def&gt;&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;-D&lt;def&gt;&quot;</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;-D</span> <span class="pre">&lt;def&gt;&quot;</span></code> are all supported.</p>
+<p>NVRTC supports the compile options below. Option names with two preceding dashes (<code class="docutils literal notranslate"><span class="pre">--</span></code>) are long option names and option names with one preceding dash (<code class="docutils literal notranslate"><span class="pre">-</span></code>) are short option names. Short option names can be used instead of long option names. When a compile option takes an argument, an assignment operator (<code class="docutils literal notranslate"><span class="pre">=</span></code>) is used to separate the compile option argument from the compile option name, e.g., <code class="docutils literal notranslate"><span class="pre">&quot;--gpu-architecture=compute_100&quot;</span></code>. Alternatively, the compile option name and the argument can be specified in separate strings without an assignment operator, .e.g, <code class="docutils literal notranslate"><span class="pre">&quot;--gpu-architecture&quot;</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;compute_100&quot;</span></code>. Single-character short option names, such as <code class="docutils literal notranslate"><span class="pre">-D</span></code>, <code class="docutils literal notranslate"><span class="pre">-U</span></code>, and <code class="docutils literal notranslate"><span class="pre">-I</span></code>, do not require an assignment operator, and the compile option name and the argument can be present in the same string with or without spaces between them. For instance, <code class="docutils literal notranslate"><span class="pre">&quot;-D=&lt;def&gt;&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;-D&lt;def&gt;&quot;</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;-D</span> <span class="pre">&lt;def&gt;&quot;</span></code> are all supported.</p>
 <p>The valid compiler options are:</p>
 <ul class="simple">
 <li><p>Compilation targets</p>
@@ -1794,10 +1765,16 @@ needed.</p></li>
 <ul class="simple">
 <li><p>Tile compilation</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">--enable-tile</span></code> (<code class="docutils literal notranslate"><span class="pre">-enable-tile</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--tile-preview=SIMT</span></code> (<code class="docutils literal notranslate"><span class="pre">-tile-preview</span></code>)</p></li>
 </ul>
 </li>
 </ul>
+<p>Enable Tile preview features and define the macro <code class="docutils literal notranslate"><span class="pre">__CUDACC_TILE_PREVIEW_SIMT__</span></code> .</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--enable-tile</span></code> (<code class="docutils literal notranslate"><span class="pre">-enable-tile</span></code>)</p></li>
+</ul>
+</div></blockquote>
 <p>Enable support for Tile constructs (e.g. <code class="docutils literal notranslate"><span class="pre">__tile__</span></code> ) and define the macro <code class="docutils literal notranslate"><span class="pre">__CUDACC_TILE__</span></code> .</p>
 <blockquote>
 <div><ul class="simple">
@@ -1817,7 +1794,7 @@ needed.</p></li>
 </ul>
 </div></blockquote>
 <p>Consider an unannotated function or static storage duration variable as having an implicit <code class="docutils literal notranslate"><span class="pre">__tile__</span></code> annotation. If the static storage duration variable violates Tile restrictions (e.g. cannot be of pointer type), then the implicit annotation is silently omitted by default; use <code class="docutils literal notranslate"><span class="pre">-diagnose-implicit-tile-var</span></code> to enable compiler diagnostics for such cases.</p>
-<p><code class="docutils literal notranslate"><span class="pre">-default-tile</span></code> can be used in conjunction with <code class="docutils literal notranslate"><span class="pre">-default-device</span></code>. If both flags are specified, the unannotated function and/or static storage duration variable will be considered to have both <code class="docutils literal notranslate"><span class="pre">__tile__</span></code> and <code class="docutils literal notranslate"><span class="pre">__device__</span></code> implict annotations. There will be a separate copy of the function/variable in the generated SIMT and cuda_tile programs, at present.</p>
+<p><code class="docutils literal notranslate"><span class="pre">-default-tile</span></code> can be used in conjunction with <code class="docutils literal notranslate"><span class="pre">-default-device</span></code>. If both flags are specified, the unannotated function and/or static storage duration variable will be considered to have both <code class="docutils literal notranslate"><span class="pre">__tile__</span></code> and <code class="docutils literal notranslate"><span class="pre">__device__</span></code> implicit annotations. There will be a separate copy of the function/variable in the generated SIMT and cuda_tile programs, at present.</p>
 <blockquote>
 <div><ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">--diagnose-implicit-tile-var</span></code> (<code class="docutils literal notranslate"><span class="pre">-diagnose-implicit-tile-var</span></code>)</p></li>
@@ -2064,7 +2041,7 @@ needed.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--instantiate-templates-in-pch={true|false}</span></code> (<code class="docutils literal notranslate"><span class="pre">-instantiate-templates-in-pch</span></code>)</p></li>
 </ul>
 </div></blockquote>
-<p>Enable or disable instantiatiation of templates before PCH creation. Instantiating templates may increase the size of the PCH file, while reducing the compilation cost when using the PCH file (since some template instantiations can be skipped).</p>
+<p>Enable or disable instantiation of templates before PCH creation. Instantiating templates may increase the size of the PCH file, while reducing the compilation cost when using the PCH file (since some template instantiations can be skipped).</p>
 <ul class="simple">
 <li><p>Misc.</p>
 <ul>
@@ -2320,11 +2297,6 @@ needed.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo"><code class="docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo.available"><code class="docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo.available</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo.getPtr"><code class="docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo.getPtr()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id0"><code class="docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo.available</span></code></a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo.getPtr()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.nvrtc.nvrtcInstallBundledHeaders"><code class="docutils literal notranslate"><span class="pre">nvrtcInstallBundledHeaders()</span></code></a></li>

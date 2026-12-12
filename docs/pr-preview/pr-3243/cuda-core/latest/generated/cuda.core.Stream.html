@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=3e03ee43"></script>
+    <script src="../_static/documentation_options.js?v=212ff1a1"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.2.1.dev301';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev173';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -65,7 +65,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="cuda.core.Event" href="cuda.core.Event.html" />
-    <link rel="prev" title="cuda.core.host_launch" href="cuda.core.host_launch.html" />
+    <link rel="prev" title="cuda.core.pack_host_copy_args" href="cuda.core.pack_host_copy_args.html" />
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -590,6 +590,7 @@
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.Host.html">cuda.core.Host</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.launch.html">cuda.core.launch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.host_launch.html">cuda.core.host_launch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cuda.core.pack_host_copy_args.html">cuda.core.pack_host_copy_args</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">cuda.core.Stream</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.Event.html">cuda.core.Event</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.Context.html">cuda.core.Context</a></li>
@@ -667,6 +668,7 @@
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.texture.MipmappedArrayOptions.html">cuda.core.texture.MipmappedArrayOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.texture.TextureObjectOptions.html">cuda.core.texture.TextureObjectOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.CUDAError.html">cuda.core.CUDAError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cuda.core.CUDAOutOfMemoryError.html">cuda.core.CUDAOutOfMemoryError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.NVRTCError.html">cuda.core.NVRTCError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.CUDAWarning.html">cuda.core.CUDAWarning</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cuda.core.checkpoint.Process.html">cuda.core.checkpoint.Process</a></li>
@@ -706,6 +708,8 @@
 </ul>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../release/1.4.0-notes.html">1.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/1.3.1-notes.html">1.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.3.0-notes.html">1.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.2.2-notes.html">1.2.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/1.2.1-notes.html">1.2.1</a></li>
@@ -890,8 +894,8 @@ recording on the stream.</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A default stream (<a class="reference internal" href="../api.html#cuda.core.LEGACY_DEFAULT_STREAM" title="cuda.core.LEGACY_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEGACY_DEFAULT_STREAM</span></code></a> or
-<a class="reference internal" href="../api.html#cuda.core.PER_THREAD_DEFAULT_STREAM" title="cuda.core.PER_THREAD_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PER_THREAD_DEFAULT_STREAM</span></code></a>) carries no context of its own; it
+<p>A default stream (<a class="reference internal" href="../api.html#cuda.core.LEGACY_DEFAULT_STREAM" title="cuda.core.LEGACY_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEGACY_DEFAULT_STREAM</span></code></a>, <a class="reference internal" href="../api.html#cuda.core.PER_THREAD_DEFAULT_STREAM" title="cuda.core.PER_THREAD_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PER_THREAD_DEFAULT_STREAM</span></code></a>
+or the NULL stream, handle 0) carries no context of its own; it
 refers to whichever context is current, so a newly created event is
 associated with the current context at call time.</p>
 </div>
@@ -927,8 +931,8 @@ streams.</p>
 <dd><p>Return the <a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a> associated with this stream.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A default stream (<a class="reference internal" href="../api.html#cuda.core.LEGACY_DEFAULT_STREAM" title="cuda.core.LEGACY_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEGACY_DEFAULT_STREAM</span></code></a> or
-<a class="reference internal" href="../api.html#cuda.core.PER_THREAD_DEFAULT_STREAM" title="cuda.core.PER_THREAD_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PER_THREAD_DEFAULT_STREAM</span></code></a>) carries no context of its own; it
+<p>A default stream (<a class="reference internal" href="../api.html#cuda.core.LEGACY_DEFAULT_STREAM" title="cuda.core.LEGACY_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEGACY_DEFAULT_STREAM</span></code></a>, <a class="reference internal" href="../api.html#cuda.core.PER_THREAD_DEFAULT_STREAM" title="cuda.core.PER_THREAD_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PER_THREAD_DEFAULT_STREAM</span></code></a>
+or the NULL stream, handle 0) carries no context of its own; it
 refers to whichever context is current, so this returns the current
 context at call time.</p>
 </div>
@@ -940,8 +944,8 @@ context at call time.</p>
 <dd><p>Return the <a class="reference internal" href="cuda.core.Device.html#cuda.core.Device" title="cuda.core._device.Device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Device</span></code></a> singleton associated with this stream.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A default stream (<a class="reference internal" href="../api.html#cuda.core.LEGACY_DEFAULT_STREAM" title="cuda.core.LEGACY_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEGACY_DEFAULT_STREAM</span></code></a> or
-<a class="reference internal" href="../api.html#cuda.core.PER_THREAD_DEFAULT_STREAM" title="cuda.core.PER_THREAD_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PER_THREAD_DEFAULT_STREAM</span></code></a>) carries no context of its own; it
+<p>A default stream (<a class="reference internal" href="../api.html#cuda.core.LEGACY_DEFAULT_STREAM" title="cuda.core.LEGACY_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEGACY_DEFAULT_STREAM</span></code></a>, <a class="reference internal" href="../api.html#cuda.core.PER_THREAD_DEFAULT_STREAM" title="cuda.core.PER_THREAD_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PER_THREAD_DEFAULT_STREAM</span></code></a>
+or the NULL stream, handle 0) carries no context of its own; it
 refers to whichever context is current, so this returns the device for
 the current context at call time.</p>
 <p>For a created stream, the current context on the device may differ from
@@ -989,8 +993,8 @@ that context was provisioned with. For streams on the primary
 context, returns the full device resources.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A default stream (<a class="reference internal" href="../api.html#cuda.core.LEGACY_DEFAULT_STREAM" title="cuda.core.LEGACY_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEGACY_DEFAULT_STREAM</span></code></a> or
-<a class="reference internal" href="../api.html#cuda.core.PER_THREAD_DEFAULT_STREAM" title="cuda.core.PER_THREAD_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PER_THREAD_DEFAULT_STREAM</span></code></a>) carries no context of its own; it
+<p>A default stream (<a class="reference internal" href="../api.html#cuda.core.LEGACY_DEFAULT_STREAM" title="cuda.core.LEGACY_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEGACY_DEFAULT_STREAM</span></code></a>, <a class="reference internal" href="../api.html#cuda.core.PER_THREAD_DEFAULT_STREAM" title="cuda.core.PER_THREAD_DEFAULT_STREAM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PER_THREAD_DEFAULT_STREAM</span></code></a>
+or the NULL stream, handle 0) carries no context of its own; it
 refers to whichever context is current, so this queries the current
 context at call time.</p>
 </div>
@@ -1011,12 +1015,12 @@ context at call time.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="cuda.core.host_launch.html"
+       href="cuda.core.pack_host_copy_args.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">cuda.core.host_launch</p>
+        <p class="prev-next-title">cuda.core.pack_host_copy_args</p>
       </div>
     </a>
     <a class="right-next"
