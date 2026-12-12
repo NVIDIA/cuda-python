@@ -41,6 +41,8 @@ Bugfixes
 Internal changes
 ----------------
 
-* Simplify discovery by centralizing the search logic and platform-specific
-  rules, sharing the static and bitcode library search, and isolating the
-  CUDA Toolkit root probe.
+* Discovery was simplified by centralizing search logic and
+  platform-specific rules, sharing the static and bitcode library search,
+  and isolating the CUDA Toolkit root probe. Unused helpers and redundant
+  tables were removed. Together, these refactors reduced Pathfinder's
+  production Python code by about 200 lines.
