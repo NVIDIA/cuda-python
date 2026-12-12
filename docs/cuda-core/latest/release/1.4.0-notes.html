@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=913cccdd"></script>
+    <script src="../_static/documentation_options.js?v=354448c4"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev179';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev178';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -819,15 +819,10 @@ that overlaps the release of the last one waits for it, and concurrent
 imports of one allocation handle return the same resource instead of
 raising an internal error.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>)</p></li>
-<li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> takes the pool’s owning
-device in the importing process, not the device that will access the memory.
-It raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if the supplied <code class="docutils literal notranslate"><span class="pre">device_id</span></code> differs from the
-device of an already registered resource, or from the device the driver
-reports for a pool with a plain device location. It raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>
-if the driver reports that the owner is not visible. The driver check needs
-a CUDA 13 build of <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> and a 13.2 or later driver.
-(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>,
-<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3615">#3615</a>)</p></li>
+<li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> returns a resource
+already registered in the process with its original <code class="docutils literal notranslate"><span class="pre">device_id</span></code>, instead
+of changing it to the requested device.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>)</p></li>
 <li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> now raises
 <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> for the allocation handle of a host memory pool, and
 <a class="reference internal" href="../generated/cuda.core.PinnedMemoryResource.html#cuda.core.PinnedMemoryResource.from_allocation_handle" title="cuda.core.PinnedMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PinnedMemoryResource.from_allocation_handle()</span></code></a> for the handle of a

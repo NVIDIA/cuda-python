@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=913cccdd"></script>
+    <script src="../_static/documentation_options.js?v=354448c4"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev179';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev178';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -964,17 +964,13 @@ asynchronously. Must be passed explicitly; pass
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cuda.core.DeviceMemoryResource" title="cuda.core.DeviceMemoryResource"><span class="pre">DeviceMemoryResource</span></a></span></span><a class="headerlink" href="#cuda.core.DeviceMemoryResource.from_allocation_handle" title="Link to this definition">#</a></dt>
 <dd><p>Create a device memory resource from an allocation handle.</p>
 <p>Construct a new <cite>DeviceMemoryResource</cite> instance that imports a memory
-pool from a shareable handle. The memory pool is marked as owned.</p>
+pool from a shareable handle. The memory pool is marked as owned, and
+the resource is associated with the specified <cite>device_id</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>device_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><a class="reference internal" href="cuda.core.Device.html#cuda.core.Device" title="cuda.core.Device"><em>Device</em></a>) – The pool’s owning device, as a Device object or an ordinal in this
-process. To grant a different device access, use
-<a class="reference internal" href="#cuda.core.DeviceMemoryResource.peer_accessible_by" title="cuda.core.DeviceMemoryResource.peer_accessible_by"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DeviceMemoryResource.peer_accessible_by</span></code></a> after importing the pool. A CUDA 13 build
-of <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> with a 13.2 or later driver checks this value for
-pools that report a plain device location. For locality-domain pools
-or when the location query is unavailable, the caller supplies the
-owner.</p></li>
+<li><p><strong>device_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><a class="reference internal" href="cuda.core.Device.html#cuda.core.Device" title="cuda.core.Device"><em>Device</em></a>) – The ID of the device or a Device object for which the memory
+resource is created.</p></li>
 <li><p><strong>alloc_handle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><a class="reference internal" href="cuda.core._memory._ipc.IPCAllocationHandle.html#cuda.core._memory._ipc.IPCAllocationHandle" title="cuda.core._memory._ipc.IPCAllocationHandle"><em>IPCAllocationHandle</em></a>) – The shareable handle of the device memory resource to import. If an
 integer is supplied, it must represent a valid platform-specific
 handle. It is the caller’s responsibility to close that handle.</p></li>
@@ -989,18 +985,12 @@ handle. It is the caller’s responsibility to close that handle.</p></li>
 </p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If the handle refers to a host memory pool, which must be imported
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If the handle refers to a host memory pool, which must be imported
     with <a class="reference internal" href="cuda.core.PinnedMemoryResource.html#cuda.core.PinnedMemoryResource.from_allocation_handle" title="cuda.core.PinnedMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PinnedMemoryResource.from_allocation_handle()</span></code></a>. The
     pool’s kind is checked with a CUDA 13 build of <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> and a
     13.2 or later driver. Otherwise it is checked only when the
-    handle’s memory resource is already registered in this process.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">device_id</span></code> does not match the pool’s owning device as
-    reported by the driver or by the resource already registered in
-    this process for the handle.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If the driver reports that the pool’s owning device is not visible
-    to this process.</p></li>
-</ul>
+    handle’s memory resource is already registered in this process.
+    The pool’s device is not checked against <code class="docutils literal notranslate"><span class="pre">device_id</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
