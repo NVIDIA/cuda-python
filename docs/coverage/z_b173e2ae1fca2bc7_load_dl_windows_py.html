@@ -76,7 +76,7 @@
             <a id="nextFileLink" class="nav" href="z_b173e2ae1fca2bc7_load_nvidia_dynamic_lib_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-11 00:56 +0000
+            created at 2026-12-12 01:04 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -215,7 +215,7 @@
     <p class="pln"><span class="n"><a id="t122" href="#t122">122</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t123" href="#t123">123</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t124" href="#t124">124</a></span><span class="t"><span class="key">def</span> <span class="nam">check_if_already_loaded_from_elsewhere</span><span class="op">(</span><span class="nam">desc</span><span class="op">:</span> <span class="nam">LibDescriptor</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">LoadedDL</span> <span class="op">|</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs124" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t125" href="#t125">125</a></span><span class="t">    <span class="key">for</span> <span class="nam">dll_name</span> <span class="key">in</span> <span class="nam">desc</span><span class="op">.</span><span class="nam">windows_dlls</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs125"><span class="r"><label for="ctxs125" class="ctx">6 ctx</label></span><span class="ctxs">1abcefd</span></p>
+    <p class="run"><span class="n"><a id="t125" href="#t125">125</a></span><span class="t">    <span class="key">for</span> <span class="nam">dll_name</span> <span class="key">in</span> <span class="nam">desc</span><span class="op">.</span><span class="nam">windows</span><span class="op">.</span><span class="nam">dlls</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs125"><span class="r"><label for="ctxs125" class="ctx">6 ctx</label></span><span class="ctxs">1abcefd</span></p>
     <p class="run"><span class="n"><a id="t126" href="#t126">126</a></span><span class="t">        <span class="nam">handle</span> <span class="op">=</span> <span class="nam">kernel32</span><span class="op">.</span><span class="nam">GetModuleHandleW</span><span class="op">(</span><span class="nam">dll_name</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs126"><span class="r"><label for="ctxs126" class="ctx">6 ctx</label></span><span class="ctxs">1abcefd</span></p>
     <p class="run"><span class="n"><a id="t127" href="#t127">127</a></span><span class="t">        <span class="key">if</span> <span class="nam">handle</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs127"><span class="r"><label for="ctxs127" class="ctx">6 ctx</label></span><span class="ctxs">1abcefd</span></p>
     <p class="run"><span class="n"><a id="t128" href="#t128">128</a></span><span class="t">            <span class="nam">abs_path</span> <span class="op">=</span> <span class="nam">abs_path_for_dynamic_library</span><span class="op">(</span><span class="nam">desc</span><span class="op">.</span><span class="nam">name</span><span class="op">,</span> <span class="nam">handle</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs128"><span class="r"><label for="ctxs128" class="ctx">4 ctx</label></span><span class="ctxs">1aefd</span></p>
@@ -245,7 +245,7 @@
     <p class="pln"><span class="n"><a id="t152" href="#t152">152</a></span><span class="t"><span class="str">    Returns:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t153" href="#t153">153</a></span><span class="t"><span class="str">        A LoadedDL object if successful, None if the library cannot be loaded</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t154" href="#t154">154</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t155" href="#t155">155</a></span><span class="t">    <span class="key">for</span> <span class="nam">dll_name</span> <span class="key">in</span> <span class="nam">desc</span><span class="op">.</span><span class="nam">windows_dlls</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs155"><span class="r"><label for="ctxs155" class="ctx">4 ctx</label></span><span class="ctxs">1abcg</span></p>
+    <p class="run"><span class="n"><a id="t155" href="#t155">155</a></span><span class="t">    <span class="key">for</span> <span class="nam">dll_name</span> <span class="key">in</span> <span class="nam">desc</span><span class="op">.</span><span class="nam">windows</span><span class="op">.</span><span class="nam">dlls</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs155"><span class="r"><label for="ctxs155" class="ctx">4 ctx</label></span><span class="ctxs">1abcg</span></p>
     <p class="run"><span class="n"><a id="t156" href="#t156">156</a></span><span class="t">        <span class="nam">handle</span> <span class="op">=</span> <span class="nam">kernel32</span><span class="op">.</span><span class="nam">LoadLibraryExW</span><span class="op">(</span><span class="nam">dll_name</span><span class="op">,</span> <span class="key">None</span><span class="op">,</span> <span class="num">0</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs156"><span class="r"><label for="ctxs156" class="ctx">4 ctx</label></span><span class="ctxs">1abcg</span></p>
     <p class="run"><span class="n"><a id="t157" href="#t157">157</a></span><span class="t">        <span class="key">if</span> <span class="nam">handle</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs157"><span class="r"><label for="ctxs157" class="ctx">4 ctx</label></span><span class="ctxs">1abcg</span></p>
     <p class="run"><span class="n"><a id="t158" href="#t158">158</a></span><span class="t">            <span class="nam">abs_path</span> <span class="op">=</span> <span class="nam">abs_path_for_dynamic_library</span><span class="op">(</span><span class="nam">desc</span><span class="op">.</span><span class="nam">name</span><span class="op">,</span> <span class="nam">handle</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs158"><span class="r"><label for="ctxs158" class="ctx">3 ctx</label></span><span class="ctxs">1abc</span></p>
@@ -288,7 +288,7 @@
             <a class="nav" href="z_b173e2ae1fca2bc7_load_nvidia_dynamic_lib_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-11 00:56 +0000
+            created at 2026-12-12 01:04 +0000
         </p>
     </div>
 </footer>

@@ -83,7 +83,7 @@
             <a id="nextFileLink" class="nav" href="z_b173e2ae1fca2bc7_load_dl_windows_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-11 00:56 +0000
+            created at 2026-12-12 01:04 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -238,7 +238,7 @@
     <p class="run"><span class="n"><a id="t138" href="#t138">138</a></span><span class="t"><span class="key">if</span> <span class="nam">sys</span><span class="op">.</span><span class="nam">platform</span> <span class="op">==</span> <span class="str">&quot;linux&quot;</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs138" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t139" href="#t139">139</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t140" href="#t140">140</a></span><span class="t">    <span class="key">def</span> <span class="nam">check_if_already_loaded_from_elsewhere</span><span class="op">(</span><span class="nam">desc</span><span class="op">:</span> <span class="nam">LibDescriptor</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">LoadedDL</span> <span class="op">|</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs140" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t141" href="#t141">141</a></span><span class="t">        <span class="key">for</span> <span class="nam">soname</span> <span class="key">in</span> <span class="nam">desc</span><span class="op">.</span><span class="nam">linux_sonames</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs141"><span class="r"><label for="ctxs141" class="ctx">4 ctx</label></span><span class="ctxs">1acbl</span></p>
+    <p class="run"><span class="n"><a id="t141" href="#t141">141</a></span><span class="t">        <span class="key">for</span> <span class="nam">soname</span> <span class="key">in</span> <span class="nam">desc</span><span class="op">.</span><span class="nam">linux</span><span class="op">.</span><span class="nam">sonames</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs141"><span class="r"><label for="ctxs141" class="ctx">4 ctx</label></span><span class="ctxs">1acbl</span></p>
     <p class="run"><span class="n"><a id="t142" href="#t142">142</a></span><span class="t">            <span class="key">try</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs142"><span class="r"><label for="ctxs142" class="ctx">4 ctx</label></span><span class="ctxs">1acbl</span></p>
     <p class="run"><span class="n"><a id="t143" href="#t143">143</a></span><span class="t">                <span class="nam">handle</span> <span class="op">=</span> <span class="nam">ctypes</span><span class="op">.</span><span class="nam">CDLL</span><span class="op">(</span><span class="nam">soname</span><span class="op">,</span> <span class="nam">mode</span><span class="op">=</span><span class="nam">os</span><span class="op">.</span><span class="nam">RTLD_NOLOAD</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs143"><span class="r"><label for="ctxs143" class="ctx">4 ctx</label></span><span class="ctxs">1acbl</span></p>
     <p class="run"><span class="n"><a id="t144" href="#t144">144</a></span><span class="t">            <span class="key">except</span> <span class="nam">OSError</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs144"><span class="r"><label for="ctxs144" class="ctx">4 ctx</label></span><span class="ctxs">1acbl</span></p>
@@ -276,7 +276,7 @@
     <p class="pln"><span class="n"><a id="t176" href="#t176">176</a></span><span class="t"><span class="str">        A LoadedDL object if successful, None if the library cannot be loaded</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t177" href="#t177">177</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t178" href="#t178">178</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t179" href="#t179">179</a></span><span class="t">    <span class="key">for</span> <span class="nam">soname</span> <span class="key">in</span> <span class="nam">desc</span><span class="op">.</span><span class="nam">linux_sonames</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs179"><span class="r"><label for="ctxs179" class="ctx">4 ctx</label></span><span class="ctxs">1acbm</span></p>
+    <p class="run"><span class="n"><a id="t179" href="#t179">179</a></span><span class="t">    <span class="key">for</span> <span class="nam">soname</span> <span class="key">in</span> <span class="nam">desc</span><span class="op">.</span><span class="nam">linux</span><span class="op">.</span><span class="nam">sonames</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs179"><span class="r"><label for="ctxs179" class="ctx">4 ctx</label></span><span class="ctxs">1acbm</span></p>
     <p class="run"><span class="n"><a id="t180" href="#t180">180</a></span><span class="t">        <span class="key">try</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs180"><span class="r"><label for="ctxs180" class="ctx">4 ctx</label></span><span class="ctxs">1acbm</span></p>
     <p class="run"><span class="n"><a id="t181" href="#t181">181</a></span><span class="t">            <span class="nam">handle</span> <span class="op">=</span> <span class="nam">_load_lib</span><span class="op">(</span><span class="nam">desc</span><span class="op">,</span> <span class="nam">soname</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs181"><span class="r"><label for="ctxs181" class="ctx">4 ctx</label></span><span class="ctxs">1acbm</span></p>
     <p class="run"><span class="n"><a id="t182" href="#t182">182</a></span><span class="t">        <span class="key">except</span> <span class="nam">OSError</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs182"><span class="r"><label for="ctxs182" class="ctx">3 ctx</label></span><span class="ctxs">1acm</span></p>
@@ -354,7 +354,7 @@
             <a class="nav" href="z_b173e2ae1fca2bc7_load_dl_windows_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-11 00:56 +0000
+            created at 2026-12-12 01:04 +0000
         </p>
     </div>
 </footer>
