@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TypedDict
 
 from cuda.pathfinder._static_libs.locate_file import locate_file
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import OsName, Platform, current_platform
 
 
 class BitcodeLibNotFoundError(RuntimeError):
@@ -29,7 +29,7 @@ class _BitcodeLibInfo(TypedDict):
     filename: str
     rel_path: str
     site_packages_dirs: tuple[str, ...]
-    available_on_windows: bool
+    available_on: tuple[OsName, ...]
 
 
 _SUPPORTED_BITCODE_LIBS_INFO: dict[str, _BitcodeLibInfo] = {
@@ -40,27 +40,25 @@ _SUPPORTED_BITCODE_LIBS_INFO: dict[str, _BitcodeLibInfo] = {
             "nvidia/cu13/nvvm/libdevice",
             "nvidia/cuda_nvcc/nvvm/libdevice",
         ),
-        "available_on_windows": True,
+        "available_on": ("linux", "windows"),
     },
     "nccl_device": {
         "filename": "libnccl_device.bc",
         "rel_path": "lib",
         "site_packages_dirs": ("nvidia/nccl/lib",),
-        "available_on_windows": False,
+        "available_on": ("linux",),
     },
     "nvshmem_device": {
         "filename": "libnvshmem_device.bc",
         "rel_path": "lib",
         "site_packages_dirs": ("nvidia/nvshmem/lib",),
-        "available_on_windows": False,
+        "available_on": ("linux",),
     },
 }
 
 # Public API: just the supported library names
 SUPPORTED_BITCODE_LIBS: tuple[str, ...] = tuple(
-    sorted(
-        name for name, info in _SUPPORTED_BITCODE_LIBS_INFO.items() if not IS_WINDOWS or info["available_on_windows"]
-    )
+    sorted(name for name, info in _SUPPORTED_BITCODE_LIBS_INFO.items() if current_platform().os in info["available_on"])
 )
 
 
@@ -71,6 +69,11 @@ def locate_bitcode_lib(name: str) -> LocatedBitcodeLib:
         ValueError: If ``name`` is not a supported bitcode library.
         BitcodeLibNotFoundError: If the bitcode library cannot be found.
     """
+    return _locate_bitcode_lib(name, current_platform())
+
+
+def _locate_bitcode_lib(name: str, platform: Platform) -> LocatedBitcodeLib:
+    """Search for *name* as :func:`locate_bitcode_lib` documents, targeting *platform*."""
     if name not in _SUPPORTED_BITCODE_LIBS_INFO:
         raise ValueError(f"Unknown bitcode library: '{name}'. Supported: {', '.join(SUPPORTED_BITCODE_LIBS)}")
     info = _SUPPORTED_BITCODE_LIBS_INFO[name]
@@ -82,6 +85,7 @@ def locate_bitcode_lib(name: str) -> LocatedBitcodeLib:
         site_packages_dirs=info["site_packages_dirs"],
         conda_rel_paths=rel_paths,
         ctk_rel_paths=rel_paths,
+        platform=platform,
         not_found_error=BitcodeLibNotFoundError,
     )
     return LocatedBitcodeLib(name=name, abs_path=abs_path, filename=filename, found_via=found_via)

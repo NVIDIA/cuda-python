@@ -19,7 +19,7 @@ from cuda.pathfinder._headers.header_descriptor_catalog import (
     HEADER_DESCRIPTOR_CATALOG,
     HeaderDescriptorSpec,
 )
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import Platform
 
 HeaderDescriptor: TypeAlias = HeaderDescriptorSpec
 
@@ -27,43 +27,33 @@ HeaderDescriptor: TypeAlias = HeaderDescriptorSpec
 HEADER_DESCRIPTORS: dict[str, HeaderDescriptor] = {desc.name: desc for desc in HEADER_DESCRIPTOR_CATALOG}
 
 
-def platform_include_subdirs(desc: HeaderDescriptor) -> tuple[str, ...]:
-    """Return the effective include subdirectory search list for the current platform.
-
-    On Windows, Windows-specific subdirs are checked first, followed by the
-    common subdirs.  On Linux, only the common subdirs are returned.
-    """
-    if IS_WINDOWS:
-        return desc.include_subdirs_windows + desc.include_subdirs
-    return desc.include_subdirs
+def platform_include_subdirs(desc: HeaderDescriptor, platform: Platform) -> tuple[str, ...]:
+    """Return the include subdirectories to check on *platform*, in order."""
+    return desc.on(platform).include_subdirs
 
 
-def system_install_dir_patterns(desc: HeaderDescriptor) -> tuple[str, ...]:
-    """Return platform-aware, expanded system include-directory patterns."""
+def system_install_dir_patterns(desc: HeaderDescriptor, platform: Platform) -> tuple[str, ...]:
+    """Return the expanded system include-directory patterns for *platform*."""
+    rules = desc.on(platform)
     patterns: list[str] = []
-    if IS_WINDOWS:
-        patterns.extend(os.path.expandvars(pattern) for pattern in desc.system_install_dirs_windows)
-        return tuple(patterns)
-    if desc.use_linux_multiarch_include_dir:
+    if rules.use_multiarch_include_dir:
         multiarch = sysconfig.get_config_var("MULTIARCH")
         if isinstance(multiarch, str) and multiarch:
             patterns.append(os.path.join("/usr/include", multiarch))
-    patterns.extend(os.path.expandvars(pattern) for pattern in desc.system_install_dirs)
+    patterns.extend(os.path.expandvars(pattern) for pattern in rules.system_install_dirs)
     return tuple(patterns)
 
 
-def resolve_conda_anchor(desc: HeaderDescriptor, conda_prefix: str) -> str | None:
-    """Resolve the conda anchor point for header search on the current platform.
+def resolve_conda_anchor(desc: HeaderDescriptor, conda_prefix: str, platform: Platform) -> str | None:
+    """Resolve the conda anchor point for header search on *platform*.
 
     Returns the directory that ``_locate_in_anchor_layout`` should use as
     *anchor_point*, or ``None`` if the conda layout is not usable.
     """
-    if IS_WINDOWS:
-        anchor = os.path.join(conda_prefix, "Library")
-        return anchor if os.path.isdir(anchor) else None
-    if desc.conda_targets_layout:
+    if desc.conda_targets_layout and platform.conda_ctk_headers_in_targets:
         targets_include_path = glob.glob(os.path.join(conda_prefix, "targets", "*", "include"))
         if not targets_include_path or len(targets_include_path) != 1:
             return None
         return os.path.dirname(targets_include_path[0])
-    return conda_prefix
+    anchor = platform.conda_root(conda_prefix)
+    return anchor if os.path.isdir(anchor) else None
