@@ -1,0 +1,27 @@
+.. SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+.. SPDX-License-Identifier: Apache-2.0
+
+.. py:currentmodule:: cuda.pathfinder
+
+``cuda-pathfinder`` 1.10.0 Release notes
+========================================
+
+Bugfixes
+--------
+
+* :func:`load_nvidia_dynamic_lib` now checks whether a library is already
+  loaded before searching Python wheel and Conda directories. This avoids
+  discovery errors for an already-loaded library when a search directory
+  cannot be read.
+  (`PR #3623 <https://github.com/NVIDIA/cuda-python/pull/3623>`_)
+
+* Find the NPP DLLs shipped by the CUDA Toolkit 13.5.1 Windows wheels, which
+  use names such as ``nppc64_133_0.dll``.
+  (`PR #3736 <https://github.com/NVIDIA/cuda-python/pull/3736>`_)
+
+Internal changes
+----------------
+
+* Simplify discovery code by sharing the static and bitcode library search,
+  centralizing search-path handling, and moving CUDA Toolkit root detection
+  into its own module.
