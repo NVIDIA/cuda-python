@@ -13,6 +13,7 @@ from helpers.child_processes import (
     CHILD_TIMEOUT_SEC,
     child_exporter,
     child_with_process,
+    ipc_send_scope,
     kill_subprocesses,
     receive_with_timeout,
 )
@@ -23,7 +24,7 @@ from helpers.ipc_buffer_children import (
     serialization_direct_child,
     serialization_with_mr_child,
 )
-from helpers.memory import is_pool_resource
+from helpers.memory import close_ipc_descriptor_on_exit, drain_on_exit, is_pool_resource
 
 NBYTES = 64
 
@@ -46,26 +47,28 @@ class TestObjectSerializationDirect:
         mr = ipc_memory_resource
         stream = device.default_stream
 
-        with contextlib.ExitStack() as stack:
+        with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc:
+            drain_on_exit(stack, stream)
             buffer1 = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             buffer2 = stack.enter_context(mr.allocate(NBYTES, stream=stream))
             stream.sync()
 
-            # The child is gone, killed if need be, before the buffers close.
+            # Stop the child before releasing exported handles and buffers.
             with child_with_process(serialization_direct_child) as (conn, process):
                 # Send a memory resource: a pool by its allocation handle over the raw
                 # fd channel, a VirtualMemoryResource as the object itself (it holds no
                 # driver object; a VMM descriptor carries its fds per allocation).
-                conn.send(type(mr) if is_pool_resource(mr) else None)
+                send_ipc(conn, type(mr) if is_pool_resource(mr) else None)
                 if is_pool_resource(mr):
                     alloc_handle = mr.allocation_handle
                     mp.reduction.send_handle(conn, alloc_handle.handle, process.pid)
                 else:
-                    conn.send(mr)
+                    send_ipc(conn, mr)
 
                 # Send the buffers.
-                conn.send(buffer1)  # directly
-                conn.send(buffer2.ipc_descriptor)  # by descriptor
+                send_ipc(conn, buffer1)  # directly
+                descriptor2 = close_ipc_descriptor_on_exit(stack, buffer2.ipc_descriptor)
+                send_ipc(conn, descriptor2)  # by descriptor
 
                 # Wait for the child to modify the buffers.
                 assert receive_with_timeout(conn) == "filled"
@@ -74,45 +77,48 @@ class TestObjectSerializationDirect:
             pgen = PatternGen(device, NBYTES, stream=stream)
             pgen.verify_buffer(buffer1, seed=True)
             pgen.verify_buffer(buffer2, seed=True)
-        stream.sync()
 
 
 class TestObjectSerializationWithMR:
     @pytest.mark.flaky(reruns=2)
     def test_main(self, ipc_device, ipc_memory_resource):
-        """Test sending IPC memory objects to a child through a queue."""
+        """Test sending IPC memory objects to a child through a pipe."""
         device = ipc_device
         mr = ipc_memory_resource
         stream = device.default_stream
 
-        # Start the child process. Sending the memory resource registers it so
-        # that buffers can be handled automatically.
-        pipe = [mp.Queue() for _ in range(2)]
-        process = mp.Process(target=serialization_with_mr_child, args=(pipe, mr))
-        process.start()
+        # Stop children before closing their shared buffers, including on failure.
+        with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc, contextlib.ExitStack() as children:
+            drain_on_exit(stack, stream)
+            # Start the child process. Sending the memory resource registers it so
+            # that buffers can be handled automatically.
+            parent, child = (stack.enter_context(conn) for conn in mp.Pipe())
+            process = mp.Process(target=serialization_with_mr_child, args=(child, mr))
+            children.callback(process.close)
+            children.callback(kill_subprocesses, process)
+            process.start()
+            child.close()
 
-        # Send a memory resource directly. This relies on the mr already
-        # being passed when spawning the child.
-        pipe[0].put(mr)
-        uuid = pipe[1].get(timeout=CHILD_TIMEOUT_SEC)
-        assert uuid == getattr(mr, "uuid", None)
+            # Send a memory resource directly. This relies on the mr already
+            # being passed when spawning the child.
+            send_ipc(parent, mr)
+            uuid = receive_with_timeout(parent)
+            assert uuid == getattr(mr, "uuid", None)
 
-        # Send a buffer.
-        buffer = mr.allocate(NBYTES, stream=stream)
-        stream.sync()
-        pipe[0].put(buffer)
+            # Send a buffer.
+            buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
+            stream.sync()
+            send_ipc(parent, buffer)
 
-        # Wait for the child process.
-        process.join(timeout=CHILD_TIMEOUT_SEC)
-        survivors = kill_subprocesses(process)
-        assert not survivors, "child did not exit within timeout"
-        assert process.exitcode == 0
+            # Wait for the child process.
+            process.join(timeout=CHILD_TIMEOUT_SEC)
+            survivors = kill_subprocesses(process)
+            assert not survivors, "child did not exit within timeout"
+            assert process.exitcode == 0
 
-        # Confirm buffer was modified.
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.verify_buffer(buffer, seed=True)
-        buffer.close()
-        stream.sync()
+            # Confirm buffer was modified.
+            pgen = PatternGen(device, NBYTES, stream=stream)
+            pgen.verify_buffer(buffer, seed=True)
 
 
 class TestObjectPassing:
@@ -131,24 +137,27 @@ class TestObjectPassing:
         mr = ipc_memory_resource
         alloc_handle = mr.allocation_handle if is_pool_resource(mr) else None
         stream = device.default_stream
-        buffer = mr.allocate(NBYTES, stream=stream)
-        buffer_desc = buffer.ipc_descriptor
+        # Stop children before closing their shared buffers, including on failure.
+        with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
+            drain_on_exit(stack, stream)
+            buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
+            buffer_desc = close_ipc_descriptor_on_exit(stack, buffer.ipc_descriptor)
 
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=False)
-        stream.sync()
+            pgen = PatternGen(device, NBYTES, stream=stream)
+            pgen.fill_buffer(buffer, seed=False)
+            stream.sync()
 
-        # Start the child process.
-        process = mp.Process(target=object_passing_child, args=(alloc_handle, mr, buffer_desc, buffer))
-        process.start()
-        process.join(timeout=CHILD_TIMEOUT_SEC)
-        survivors = kill_subprocesses(process)
-        assert not survivors, "child did not exit within timeout"
-        assert process.exitcode == 0
+            # Start the child process.
+            process = mp.Process(target=object_passing_child, args=(alloc_handle, mr, buffer_desc, buffer))
+            children.callback(process.close)
+            children.callback(kill_subprocesses, process)
+            process.start()
+            process.join(timeout=CHILD_TIMEOUT_SEC)
+            survivors = kill_subprocesses(process)
+            assert not survivors, "child did not exit within timeout"
+            assert process.exitcode == 0
 
-        pgen.verify_buffer(buffer, seed=True)
-        buffer.close()
-        stream.sync()
+            pgen.verify_buffer(buffer, seed=True)
 
 
 @pytest.mark.thread_unsafe(reason="spawns an IPC exporter and changes the receiving CUDA context")

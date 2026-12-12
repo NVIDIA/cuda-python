@@ -27,9 +27,11 @@ from helpers.buffers import fill_device_bytes, read_device_bytes
 from helpers.child_processes import (
     CHILD_TIMEOUT_SEC,
     close_argument,
+    ipc_send_scope,
     kill_subprocesses,
     noop,
     open_fds,
+    receive_with_timeout,
     run_child,
     settled_open_fds,
     warmup_multiprocessing,
@@ -44,7 +46,7 @@ from helpers.ipc_vmm_children import (
     raw_fd_transport_child,
     second_device_import_child,
 )
-from helpers.memory import is_mapped, vmm_resource
+from helpers.memory import close_ipc_descriptor_on_exit, is_mapped, vmm_resource
 
 from cuda.bindings import driver
 from cuda.core import Buffer, MemoryResource, VirtualMemoryResource, VirtualMemoryResourceOptions
@@ -170,6 +172,54 @@ def test_resource_pickles_as_its_own_type(vmm_ipc_device):
     assert type(copy) is _CustomResource
     assert copy.device_id == mr.device_id
     assert copy.config == mr.config
+
+
+class _UnpicklableAfterBuffer:
+    def __reduce__(self):
+        raise ValueError("injected serialization failure")
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+@pytest.mark.thread_unsafe(reason="counts process-global file descriptors")
+@pytest.mark.parametrize(
+    "failure",
+    ("closed", "unread", "serialization", "descriptor-closed", "descriptor-unread", "descriptor-serialization"),
+)
+def test_ipc_send_failure_releases_fds(vmm_ipc_device, failure):
+    """Failed or unread IPC sends release their allocation FDs with tracebacks retained."""
+    use_descriptor = failure.startswith("descriptor-")
+    failure = failure.removeprefix("descriptor-")
+    device = vmm_ipc_device
+    stream = device.default_stream
+    mr = vmm_resource(device)
+    with mr.allocate(64, stream=stream) as buffer:
+        stream.sync()
+        # Start the persistent multiprocessing sharer before counting FDs.
+        with ipc_send_scope() as send_ipc, ExitStack() as connections:
+            recv, send = (connections.enter_context(conn) for conn in mp.Pipe(duplex=False))
+            send_ipc(send, buffer)
+            with receive_with_timeout(recv) as imported:
+                assert imported.is_mapped
+        stream.sync()
+        before = settled_open_fds()
+
+        # Keep the exception and its traceback alive through the FD count below.
+        _retained_error = None
+        with ExitStack() as exports, ipc_send_scope() as send_ipc, ExitStack() as connections:
+            recv, send = (connections.enter_context(conn) for conn in mp.Pipe(duplex=False))
+            payload = close_ipc_descriptor_on_exit(exports, buffer.ipc_descriptor) if use_descriptor else buffer
+            if failure == "closed":
+                recv.close()
+                with pytest.raises(BrokenPipeError) as _retained_error:
+                    send_ipc(send, payload)
+            elif failure == "serialization":
+                with pytest.raises(ValueError, match="injected serialization failure") as _retained_error:
+                    send_ipc(send, (payload, _UnpicklableAfterBuffer()))
+            else:
+                send_ipc(send, payload)
+        if use_descriptor:
+            assert all(handle.is_closed for handle in payload.handles)
+        assert open_fds() == before
 
 
 class TestManyChunkBuffer:

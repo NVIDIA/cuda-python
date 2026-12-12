@@ -31,6 +31,7 @@ from helpers.buffers import PatternGen, prefix_view, read_device_bytes
 from helpers.child_processes import (
     CHILD_TIMEOUT_SEC,
     child_timeout_sec,
+    ipc_send_scope,
     receive_with_timeout,
 )
 from helpers.constants import POOL_SIZE
@@ -132,29 +133,29 @@ def fill_imported_buffer(device, open_buffer, seed):
         pgen.fill_buffer(buffer, seed=seed)
 
 
-def mempool_child(device, mr, queue):
+def mempool_child(device, mr, connection):
     device.set_current()
     if is_pool_resource(mr):
         assert mr.is_mapped
     stream = device.default_stream
     with ExitStack() as stack:
         drain_on_exit(stack, stream)
-        buffer = stack.enter_context(queue.get(timeout=CHILD_TIMEOUT_SEC))
+        buffer = stack.enter_context(receive_with_timeout(connection))
         assert buffer.is_mapped
         pgen = PatternGen(device, NBYTES, stream=stream)
         pgen.verify_buffer(buffer, seed=False)
         pgen.fill_buffer(buffer, seed=True)
 
 
-def mempool_multiple_child(device, mr, seed, queue):
+def mempool_multiple_child(device, mr, seed, connection):
     # Note: passing the mr registers it so that buffers can be passed
     # directly.
     device.set_current()
     stream = device.default_stream
     with ExitStack() as stack:
         drain_on_exit(stack, stream)
-        buffer1 = stack.enter_context(queue.get(timeout=CHILD_TIMEOUT_SEC))
-        buffer2 = stack.enter_context(queue.get(timeout=CHILD_TIMEOUT_SEC))
+        buffer1 = stack.enter_context(receive_with_timeout(connection))
+        buffer2 = stack.enter_context(receive_with_timeout(connection))
         pgen = PatternGen(device, NBYTES, stream=stream)
         if seed == 1:
             pgen.fill_buffer(buffer1, seed=1)
@@ -162,17 +163,17 @@ def mempool_multiple_child(device, mr, seed, queue):
             pgen.fill_buffer(buffer2, seed=2)
 
 
-def shared_handle_descriptor_child(device, token, seed, queue):
+def shared_handle_descriptor_child(device, token, seed, connection):
     """Fills a shared memory buffer imported by descriptor."""
     # In this case, the device needs to be set up (passing the mr does it
     # implicitly in other tests).
     device.set_current()
     mr = import_token(device, token)
-    buffer_descriptor = queue.get(timeout=CHILD_TIMEOUT_SEC)
+    buffer_descriptor = receive_with_timeout(connection)
     fill_imported_buffer(device, lambda stream: Buffer.from_ipc_descriptor(mr, buffer_descriptor, stream=stream), seed)
 
 
-def shared_handle_buffer_child(device, token, seed, queue):
+def shared_handle_buffer_child(device, token, seed, connection):
     """Fills a shared memory buffer received as an object."""
     device.set_current()
 
@@ -180,15 +181,15 @@ def shared_handle_buffer_child(device, token, seed, queue):
     # no registration because a buffer carries it.
     import_token(device, token)
 
-    fill_imported_buffer(device, lambda _stream: queue.get(timeout=CHILD_TIMEOUT_SEC), seed)
+    fill_imported_buffer(device, lambda _stream: receive_with_timeout(connection), seed)
 
 
-def imported_buffer_access_child(device, mr, queue):
+def imported_buffer_access_child(device, mr, connection):
     device.set_current()
     stream = device.default_stream
     with ExitStack() as stack:
         drain_on_exit(stack, stream)
-        buffer = stack.enter_context(queue.get(timeout=CHILD_TIMEOUT_SEC))
+        buffer = stack.enter_context(receive_with_timeout(connection))
         prefix_view(buffer, NBYTES).fill(FILL_VALUE, stream=stream)
 
 
@@ -227,37 +228,32 @@ def send_buffers_child(device, buffers):
             pgen.fill_buffer(buffer, seed=True)
 
 
-def reexport_process_b(buffer, q_bc, event_b):
+def reexport_process_b(buffer, connection, event_b):
     # Process B: receive buffer from A then forward it to C.
     device = Device()
     device.set_current()
     stream = device.default_stream
+    with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc:
+        drain_on_exit(stack, stream)
+        stack.enter_context(buffer)
+        stack.enter_context(connection)
+        send_ipc(connection, buffer)
 
-    # Forward the buffer to C.
-    q_bc.put(buffer)
-
-    # Queue serialization runs in a feeder thread. Keep the buffer open
-    # until C has received it and the parent releases this process.
-    event_b.wait(timeout=CHILD_TIMEOUT_SEC)
-    buffer.close()
-    stream.sync()
+        # Keep the exporter alive during the bounded wait for C.
+        event_b.wait(timeout=CHILD_TIMEOUT_SEC)
 
 
-def reexport_process_c(q_bc, event_c):
+def reexport_process_c(connection):
     # Process C: receive buffer from B then fill it.
     device = Device()
     device.set_current()
-
-    # Get the buffer and fill it.
-    buffer = q_bc.get(timeout=CHILD_TIMEOUT_SEC)
     stream = device.default_stream
-    pgen = PatternGen(device, NBYTES, stream=stream)
-    pgen.fill_buffer(buffer, seed=1)
-    buffer.close()
-    stream.sync()
-
-    # Signal A that the work is complete.
-    event_c.set()
+    with contextlib.ExitStack() as stack:
+        drain_on_exit(stack, stream)
+        stack.enter_context(connection)
+        buffer = stack.enter_context(receive_with_timeout(connection))
+        pgen = PatternGen(device, NBYTES, stream=stream)
+        pgen.fill_buffer(buffer, seed=1)
 
 
 def peer_access_not_preserved_child(mr):
@@ -317,19 +313,19 @@ def buffer_peer_access_child(mr, buffer):
         mr.close()
 
 
-def serialization_with_mr_child(pipe, _):
+def serialization_with_mr_child(connection, _):
     device = Device()
     device.set_current()
 
     # Memory resource.
-    mr = pipe[0].get(timeout=CHILD_TIMEOUT_SEC)
-    pipe[1].put(getattr(mr, "uuid", None))
+    mr = receive_with_timeout(connection)
+    connection.send(getattr(mr, "uuid", None))
 
     stream = device.default_stream
     with contextlib.ExitStack() as stack:
         drain_on_exit(stack, stream)
         # Buffer.
-        buffer = stack.enter_context(pipe[0].get(timeout=CHILD_TIMEOUT_SEC))
+        buffer = stack.enter_context(receive_with_timeout(connection))
         if is_pool_resource(mr):
             assert buffer.memory_resource.handle == mr.handle
         else:
