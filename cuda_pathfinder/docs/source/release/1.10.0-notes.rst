@@ -10,12 +10,12 @@ Behavior changes
 ----------------
 
 * Windows NPP DLL lookup now recognizes the names shipped with CUDA Toolkit
-  13.5.1 and those shipped with CUDA Toolkit 13.5.0 on Windows Arm64. The
-  standard NPP 13 name takes precedence when multiple spellings are
-  available within a directory or through the native Windows search. For
-  example, the order for ``nppc`` is ``nppc64_13.dll``, ``nppc64_133_0.dll``,
-  ``nppc64_132_0.dll``, and ``nppc64_12.dll``. This preference can change
-  which DLL is selected in an environment with more than one NPP installation.
+  13.5.0 (Arm64) and 13.5.1 (x64 and Arm64). The standard NPP 13 name takes
+  precedence when multiple spellings are available within a directory or
+  through the native Windows search. For example, the order for ``nppc`` is
+  ``nppc64_13.dll``, ``nppc64_133_0.dll``, ``nppc64_132_0.dll``, and
+  ``nppc64_12.dll``. This preference can change which DLL is selected in an
+  environment with more than one NPP installation.
   (`PR #3736 <https://github.com/NVIDIA/cuda-python/pull/3736>`_,
   `PR #3779 <https://github.com/NVIDIA/cuda-python/pull/3779>`_)
 
@@ -31,10 +31,10 @@ Behavior changes
 Bugfixes
 --------
 
-* :func:`load_nvidia_dynamic_lib` checks whether a library is already
-  loaded before searching Python wheel and Conda directories. This avoids
-  search errors for an already-loaded library when a directory cannot be
-  read. If listing a directory while collecting search diagnostics fails,
+* :func:`load_nvidia_dynamic_lib` checks whether a library is already loaded
+  before searching Python wheel and Conda directories. This lets Pathfinder
+  reuse an already-loaded library even if a search directory is unexpectedly
+  unreadable. If listing a directory while collecting search diagnostics fails,
   Pathfinder records the error in the diagnostics and continues the search.
   (`PR #3623 <https://github.com/NVIDIA/cuda-python/pull/3623>`_)
 
