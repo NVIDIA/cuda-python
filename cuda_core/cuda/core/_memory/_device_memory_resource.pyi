@@ -150,14 +150,18 @@ class DeviceMemoryResource(_MemPool):
         """Create a device memory resource from an allocation handle.
 
         Construct a new `DeviceMemoryResource` instance that imports a memory
-        pool from a shareable handle. The memory pool is marked as owned, and
-        the resource is associated with the specified `device_id`.
+        pool from a shareable handle. The memory pool is marked as owned.
 
         Parameters
         ----------
         device_id : int | Device
-            The ID of the device or a Device object for which the memory
-            resource is created.
+            The pool's owning device, as a Device object or an ordinal in this
+            process. To grant a different device access, use
+            :attr:`DeviceMemoryResource.peer_accessible_by` after importing the pool. A CUDA 13 build
+            of ``cuda.core`` with a 13.2 or later driver checks this value for
+            pools that report a plain device location. For locality-domain pools
+            or when the location query is unavailable, the caller supplies the
+            owner.
 
         alloc_handle : int | IPCAllocationHandle
             The shareable handle of the device memory resource to import. If an
@@ -178,7 +182,13 @@ class DeviceMemoryResource(_MemPool):
             pool's kind is checked with a CUDA 13 build of ``cuda.core`` and a
             13.2 or later driver. Otherwise it is checked only when the
             handle's memory resource is already registered in this process.
-            The pool's device is not checked against ``device_id``.
+        ValueError
+            If ``device_id`` does not match the pool's owning device as
+            reported by the driver or by the resource already registered in
+            this process for the handle.
+        RuntimeError
+            If the driver reports that the pool's owning device is not visible
+            to this process.
         """
     @property
     def allocation_handle(self) -> IPCAllocationHandle:

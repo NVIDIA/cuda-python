@@ -25,6 +25,7 @@ from cuda.core import (
     PinnedMemoryResource,
     VirtualMemoryResource,
 )
+from cuda.core._device import _device_from_uuid
 from cuda.core._utils.cuda_utils import CUDAError
 from helpers.buffers import PatternGen, prefix_view, read_device_bytes
 from helpers.child_processes import (
@@ -77,6 +78,23 @@ def device_uuid_child_main(inbox, outbox):
     except Exception as exc:  # report every failure to the parent, which asserts on it
         report = {"error": type(exc).__name__, "message": str(exc)}
     outbox.put(report)
+
+
+def check_device_pool_import_owner(alloc_handle, owner_uuid, exporter_id):
+    with closing(alloc_handle):
+        owner = _device_from_uuid(owner_uuid)
+        wrong_id = exporter_id
+        assert owner.device_id != wrong_id, "CUDA_VISIBLE_DEVICES did not reorder the devices in the child"
+
+        # The wrong ordinal must fail before publication, and must still fail
+        # after a successful retry has registered the imported resource.
+        with pytest.raises(ValueError, match="does not match the owning device"):
+            DeviceMemoryResource.from_allocation_handle(wrong_id, alloc_handle)
+        with closing(DeviceMemoryResource.from_allocation_handle(owner, alloc_handle)) as mr:
+            assert mr.device_id == owner.device_id
+            with pytest.raises(ValueError, match="does not match the owning device"):
+                DeviceMemoryResource.from_allocation_handle(wrong_id, alloc_handle)
+            assert DeviceMemoryResource.from_allocation_handle(owner, alloc_handle) is mr
 
 
 def export_buffer(connection, device_id):
