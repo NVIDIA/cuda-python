@@ -18,6 +18,7 @@ from cuda.core._utils.validators import format_or_list
 _LAUNCH_CONFIG_ATTRS = (
     'grid',
     'cluster',
+    'preferred_cluster',
     'block',
     'shmem_size',
     'is_cooperative',
@@ -94,6 +95,7 @@ cdef class LaunchConfig:
         self,
         grid: int | tuple[int, ...] | None = None,
         cluster: int | tuple[int, ...] | None = None,
+        preferred_cluster: int | tuple[int, ...] | None = None,
         block: int | tuple[int, ...] | None = None,
         shmem_size: int | None = None,
         is_cooperative: bool = False,
@@ -109,6 +111,12 @@ cdef class LaunchConfig:
             Grid dimensions (number of blocks or clusters if cluster is specified)
         cluster : tuple | int, optional
             Cluster dimensions (Thread Block Cluster)
+        preferred_cluster : tuple | int, optional
+            A larger cluster the device should group blocks into when it can,
+            falling back to ``cluster`` when it runs short of the resources
+            the larger one needs. Requires ``cluster``. Each of x and y must
+            be a multiple of the corresponding ``cluster`` dimension and must
+            divide the grid in blocks; z must equal ``cluster``'s z.
         block : tuple | int, optional
             Block dimensions (threads per block)
         shmem_size : int, optional
@@ -155,6 +163,8 @@ cdef class LaunchConfig:
             self.cluster = cast_to_3_tuple("LaunchConfig.cluster", cluster)
         else:
             self.cluster = None
+
+        self.preferred_cluster = self._validate_preferred_cluster(preferred_cluster)
 
         # Handle shmem_size default
         if shmem_size is None:
@@ -204,6 +214,45 @@ cdef class LaunchConfig:
     def __hash__(self) -> int:
         return hash(self._identity())
 
+    def _validate_preferred_cluster(self, value):
+        """Check a preferred cluster against the rules the driver enforces.
+
+        The driver requires the preferred dimensions to be a positive integer
+        multiple of the regular cluster in x and y, to be equal to it in z,
+        and to divide the grid measured in blocks. Checking here names which
+        rule was broken; the driver reports only CUDA_ERROR_INVALID_VALUE.
+        """
+        if value is None:
+            return None
+        if self.cluster is None:
+            raise ValueError(
+                "LaunchConfig.preferred_cluster requires cluster to be set; a preferred "
+                "cluster is a substitute for a regular one, not a cluster on its own"
+            )
+        preferred = cast_to_3_tuple("LaunchConfig.preferred_cluster", value)
+
+        # self.grid counts clusters, so the grid the driver sees is this.
+        blocks = tuple(self.grid[i] * self.cluster[i] for i in range(3))
+        axis = "xyz"
+        for i in range(2):
+            if preferred[i] % self.cluster[i]:
+                raise ValueError(
+                    f"LaunchConfig.preferred_cluster {axis[i]} ({preferred[i]}) must be a "
+                    f"multiple of cluster {axis[i]} ({self.cluster[i]})"
+                )
+            if blocks[i] % preferred[i]:
+                raise ValueError(
+                    f"LaunchConfig.preferred_cluster {axis[i]} ({preferred[i]}) must divide the "
+                    f"grid {axis[i]} in blocks ({blocks[i]} = {self.grid[i]} clusters x "
+                    f"{self.cluster[i]} blocks)"
+                )
+        if preferred[2] != self.cluster[2]:
+            raise ValueError(
+                f"LaunchConfig.preferred_cluster z ({preferred[2]}) must equal cluster z "
+                f"({self.cluster[2]}); the driver does not substitute along z"
+            )
+        return preferred
+
     def _validate_cluster_scheduling_policy_preference(self, value):
         if value is None:
             return None
@@ -242,6 +291,13 @@ cdef class LaunchConfig:
             attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_CLUSTER_DIMENSION
             attr.value.clusterDim.x, attr.value.clusterDim.y, attr.value.clusterDim.z = self.cluster
             self._attrs.push_back(attr)
+
+            if self.preferred_cluster is not None:
+                attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PREFERRED_CLUSTER_DIMENSION
+                (attr.value.preferredClusterDim.x,
+                 attr.value.preferredClusterDim.y,
+                 attr.value.preferredClusterDim.z) = self.preferred_cluster
+                self._attrs.push_back(attr)
         else:
             drv_cfg.gridDimX, drv_cfg.gridDimY, drv_cfg.gridDimZ = self.grid
 

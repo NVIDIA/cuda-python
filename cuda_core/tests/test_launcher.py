@@ -1157,3 +1157,56 @@ def test_launch_buffer_subclasses_preserve_kernel_arguments(init_cuda, allocatio
             if buffer is not None:
                 cleanup.callback(buffer.close)
             stream.sync()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_preferred_cluster_launches_the_blocks_asked_for(init_cuda):
+    """A preferred cluster substitutes for the regular one without changing the block count."""
+    from cuda.core._utils.cuda_utils import driver, handle_return
+
+    dev = Device()
+    if dev.compute_capability < (9, 0):
+        pytest.skip("thread block clusters require compute capability 9.0")
+    arch = "".join(f"{i}" for i in dev.compute_capability)
+    program = Program(
+        'extern "C" __global__ void count(int *out) {\n'
+        "    if (threadIdx.x == 0) atomicAdd(out, 1);\n"
+        "}\n",
+        code_type="c++",
+        options=ProgramOptions(arch=f"sm_{arch}"),
+    )
+    ker = program.compile("cubin").get_kernel("count")
+    stream = dev.create_stream()
+    mr = DeviceMemoryResource(dev)
+    out = mr.allocate(4, stream=stream)
+    handle_return(driver.cuMemsetD32(driver.CUdeviceptr(int(out.handle)), 0, 1))
+
+    # 8 clusters of 2 blocks is 16 blocks, grouped 4 at a time when the device can.
+    launch(stream, LaunchConfig(grid=8, block=1, cluster=2, preferred_cluster=4), ker, out)
+    stream.sync()
+
+    got = np.zeros(1, dtype=np.int32)
+    handle_return(driver.cuMemcpyDtoH(got.ctypes.data, driver.CUdeviceptr(int(out.handle)), 4))
+    assert int(got[0]) == 16
+
+    out.close(stream)
+    stream.close()
+    program.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+@pytest.mark.parametrize(
+    "kwargs,match",
+    [
+        (dict(grid=8, block=1, preferred_cluster=4), "requires cluster"),
+        (dict(grid=8, block=1, cluster=2, preferred_cluster=3), "multiple of cluster"),
+        (dict(grid=3, block=1, cluster=2, preferred_cluster=4), "must divide the grid"),
+        (dict(grid=(8, 1, 1), block=1, cluster=(2, 1, 1), preferred_cluster=(2, 1, 2)), "must equal cluster z"),
+    ],
+)
+def test_preferred_cluster_rejects_what_the_driver_would(init_cuda, kwargs, match):
+    """Each rule the driver enforces is named rather than reported as INVALID_VALUE."""
+    if Device().compute_capability < (9, 0):
+        pytest.skip("thread block clusters require compute capability 9.0")
+    with pytest.raises(ValueError, match=match):
+        LaunchConfig(**kwargs)
