@@ -10,6 +10,7 @@ from libcpp.mutex cimport py_safe_call_once
 
 from collections import namedtuple
 from os import fsencode, fspath, PathLike
+import warnings
 
 from cuda.core._device import Device
 from cuda.core._launch_config cimport LaunchConfig
@@ -146,20 +147,76 @@ cdef class KernelAttributes:
         )
 
     @property
-    def ptx_version(self) -> int:
-        """int : The PTX virtual architecture version for which the function was compiled.
-        This attribute is read-only."""
+    def virtual_arch(self) -> int:
+        """int : The virtual architecture the function's PTX was generated for.
+
+        This is the compute capability ``10 * major + minor`` of the
+        ``.target`` directive in the PTX, that is, the ``compute_XX`` of
+        ``-arch=compute_XX`` (for example, ``86`` for ``.target sm_86``).
+        It is *not* the PTX ISA version given by the ``.version`` directive,
+        which the CUDA driver does not expose.
+        This attribute is read-only.
+
+        .. versionadded:: 1.4.0
+        """
         return self._get_cached_attribute(
             self._effective_device_id(), cydriver.CU_FUNC_ATTRIBUTE_PTX_VERSION
         )
 
     @property
-    def binary_version(self) -> int:
-        """int : The binary architecture version for which the function was compiled.
-        This attribute is read-only."""
+    def binary_arch(self) -> int:
+        """int : The architecture of the binary code (SASS) loaded for the function.
+
+        This is the compute capability ``10 * major + minor`` of the SASS that
+        the driver loaded for the queried device, for example ``89`` when PTX is
+        JIT-compiled for an ``sm_89`` device.
+        This attribute is read-only.
+
+        .. versionadded:: 1.4.0
+        """
         return self._get_cached_attribute(
             self._effective_device_id(), cydriver.CU_FUNC_ATTRIBUTE_BINARY_VERSION
         )
+
+    @property
+    def ptx_version(self) -> int:
+        """int : Deprecated alias of :attr:`virtual_arch`.
+
+        Despite its name, this is not the PTX ISA version (``.version``)
+        but the virtual architecture (``.target``) of the PTX.
+        This attribute is read-only.
+
+        .. deprecated:: 1.4.0
+            Use :attr:`virtual_arch` instead. ``ptx_version`` will be removed
+            in ``cuda.core`` 2.0.0.
+        """
+        warnings.warn(
+            "KernelAttributes.ptx_version is deprecated and will be removed in "
+            "cuda.core 2.0.0; use KernelAttributes.virtual_arch instead.",
+            DeprecationWarning,
+            # A Cython property getter has no Python frame of its own, so
+            # stacklevel=1 already points at the caller's line.
+            stacklevel=1,
+        )
+        return self.virtual_arch
+
+    @property
+    def binary_version(self) -> int:
+        """int : Deprecated alias of :attr:`binary_arch`.
+
+        This attribute is read-only.
+
+        .. deprecated:: 1.4.0
+            Use :attr:`binary_arch` instead. ``binary_version`` will be removed
+            in ``cuda.core`` 2.0.0.
+        """
+        warnings.warn(
+            "KernelAttributes.binary_version is deprecated and will be removed in "
+            "cuda.core 2.0.0; use KernelAttributes.binary_arch instead.",
+            DeprecationWarning,
+            stacklevel=1,
+        )
+        return self.binary_arch
 
     @property
     def cache_mode_ca(self) -> bool:
@@ -574,7 +631,6 @@ cdef class Kernel:
             h_caller_lib = mod._h_library
             if h_existing_lib and h_caller_lib:
                 if as_cu(h_existing_lib) != as_cu(h_caller_lib):
-                    import warnings
                     warnings.warn(
                         "The library from the provided ObjectCode does not match "
                         "the library associated with this kernel.",
