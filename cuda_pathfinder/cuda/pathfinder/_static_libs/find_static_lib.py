@@ -27,7 +27,6 @@ class LocatedStaticLib:
 class _StaticLibInfo(TypedDict):
     """Static-library metadata with ordered alternatives searched first-to-last."""
 
-    filename: str
     ctk_rel_paths: tuple[str, ...]
     conda_rel_paths: tuple[str, ...]
     site_packages_dirs: tuple[str, ...]
@@ -35,19 +34,16 @@ class _StaticLibInfo(TypedDict):
 
 _CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
     LINUX: {
-        "filename": "libcudadevrt.a",
         "ctk_rel_paths": ("lib64", "lib"),
         "conda_rel_paths": ("lib",),
         "site_packages_dirs": ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib"),
     },
     WINDOWS_X64: {
-        "filename": "cudadevrt.lib",
         "ctk_rel_paths": (str(Path("lib", "x64")),),
         "conda_rel_paths": (str(Path("lib", "x64")), "lib"),
         "site_packages_dirs": ("nvidia/cu13/lib/x64", "nvidia/cuda_runtime/lib/x64"),
     },
     WINDOWS_ARM64: {
-        "filename": "cudadevrt.lib",
         "ctk_rel_paths": (str(Path("lib", "arm64")),),
         "conda_rel_paths": (str(Path("lib", "arm64")),),
         "site_packages_dirs": ("nvidia/cu13/lib/arm64",),
@@ -56,6 +52,8 @@ _CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
 
 _STATIC_LIBS_INFO: dict[str, dict[Platform, _StaticLibInfo]] = {
     "cudadevrt": _CUDADEVRT_INFO,
+    # cudart_static ships next to cudadevrt in every layout.
+    "cudart_static": _CUDADEVRT_INFO,
 }
 
 SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_STATIC_LIBS_INFO.keys()))
@@ -76,7 +74,7 @@ def _locate_static_lib(name: str, platform: Platform) -> LocatedStaticLib:
     if name not in _STATIC_LIBS_INFO:
         raise ValueError(f"Unknown static library: '{name}'. Supported: {', '.join(SUPPORTED_STATIC_LIBS)}")
     info = _STATIC_LIBS_INFO[name][platform]
-    filename = info["filename"]
+    filename = platform.static_lib_filename_format.format(name=name)
 
     abs_path, found_via = locate_file(
         filename,

@@ -22,6 +22,7 @@ STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_STATIC_LIB_STRICTN
 assert STRICTNESS in ("see_what_works", "all_must_work")
 
 CUDADEVRT_INFO = find_static_lib_module._STATIC_LIBS_INFO["cudadevrt"][current_platform()]
+CUDADEVRT_FILENAME = current_platform().static_lib_filename_format.format(name="cudadevrt")
 
 
 @pytest.fixture
@@ -71,12 +72,12 @@ def test_locate_static_lib(info_summary_append, libname):
     _located_static_lib_asserts(located_lib)
     assert Path(lib_path).is_file()
     assert lib_path == located_lib.abs_path
-    assert located_lib.filename == find_static_lib_module._STATIC_LIBS_INFO[libname][current_platform()]["filename"]
+    assert located_lib.filename == current_platform().static_lib_filename_format.format(name=libname)
 
 
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
 def test_locate_static_lib_search_order(monkeypatch, tmp_path):
-    filename = CUDADEVRT_INFO["filename"]
+    filename = CUDADEVRT_FILENAME
     conda_rel_path = CUDADEVRT_INFO["conda_rel_paths"][0]
 
     site_pkg_rel = CUDADEVRT_INFO["site_packages_dirs"][0]
@@ -138,7 +139,7 @@ def test_locate_static_lib_returns_resolved_path_for_relative_root(monkeypatch, 
             monkeypatch.setenv("CUDA_HOME", str(root))
             lib_dir = root / Path(CUDADEVRT_INFO["ctk_rel_paths"][0])
 
-    expected = (tmp_path / lib_dir / CUDADEVRT_INFO["filename"]).resolve()
+    expected = (tmp_path / lib_dir / CUDADEVRT_FILENAME).resolve()
     expected.parent.mkdir(parents=True)
     expected.touch()
     located = locate_static_lib("cudadevrt")
@@ -164,7 +165,7 @@ def test_locate_static_lib_preserves_symlink_parent(monkeypatch, tmp_path):
     real_root = tmp_path / "real"
     (real_root / "child").mkdir(parents=True)
     (tmp_path / "alias").symlink_to(real_root / "child", target_is_directory=True)
-    expected = real_root / Path(CUDADEVRT_INFO["ctk_rel_paths"][0]) / CUDADEVRT_INFO["filename"]
+    expected = real_root / Path(CUDADEVRT_INFO["ctk_rel_paths"][0]) / CUDADEVRT_FILENAME
     expected.parent.mkdir(parents=True)
     expected.touch()
 
@@ -188,19 +189,19 @@ def test_locate_static_lib_resolves_symlinked_file(monkeypatch, tmp_path):
     info = CUDADEVRT_INFO
     target = tmp_path / "actual-library"
     target.touch()
-    candidate = root / info["ctk_rel_paths"][0] / info["filename"]
+    candidate = root / info["ctk_rel_paths"][0] / CUDADEVRT_FILENAME
     candidate.parent.mkdir(parents=True)
     candidate.symlink_to(target)
 
     located = locate_static_lib("cudadevrt")
     assert located.abs_path == str(target.resolve())
-    assert located.filename == info["filename"]
+    assert located.filename == CUDADEVRT_FILENAME
     assert find_static_lib("cudadevrt") == located.abs_path
 
 
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
 def test_locate_static_lib_conda_rel_path_fallback(monkeypatch, tmp_path):
-    filename = CUDADEVRT_INFO["filename"]
+    filename = CUDADEVRT_FILENAME
     conda_rel_paths = CUDADEVRT_INFO["conda_rel_paths"]
     if len(conda_rel_paths) == 1:
         monkeypatch.setitem(CUDADEVRT_INFO, "conda_rel_paths", ("missing-first", conda_rel_paths[0]))
@@ -260,9 +261,36 @@ def test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given(
     assert located_lib.found_via == "conda"
 
 
+@pytest.mark.parametrize(
+    ("platform", "conda_rel_dir", "filename"),
+    [
+        (LINUX, Path("lib"), "libcudart_static.a"),
+        (WINDOWS_X64, Path("Library", "lib", "x64"), "cudart_static.lib"),
+        (WINDOWS_ARM64, Path("Library", "lib", "arm64"), "cudart_static.lib"),
+    ],
+)
+@pytest.mark.usefixtures("clear_find_static_lib_cache")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_locate_cudart_static_next_to_cudadevrt(monkeypatch, tmp_path, platform, conda_rel_dir, filename):
+    conda_prefix = tmp_path / "conda-prefix"
+    _make_static_lib_file(conda_prefix / conda_rel_dir, platform.static_lib_filename_format.format(name="cudadevrt"))
+    conda_path = _make_static_lib_file(conda_prefix / conda_rel_dir, filename)
+    monkeypatch.setattr(locate_file_module, "find_sub_dirs_all_sitepackages", lambda _sub_dir: [])
+    monkeypatch.setenv("CONDA_PREFIX", str(conda_prefix))
+    monkeypatch.delenv("CUDA_HOME", raising=False)
+    monkeypatch.delenv("CUDA_PATH", raising=False)
+
+    located_lib = find_static_lib_module._locate_static_lib("cudart_static", platform)
+
+    assert located_lib.name == "cudart_static"
+    assert located_lib.abs_path == conda_path
+    assert located_lib.filename == filename
+    assert located_lib.found_via == "conda"
+
+
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
 def test_find_static_lib_not_found_error_includes_cuda_home_directory_listing(monkeypatch, tmp_path):
-    filename = CUDADEVRT_INFO["filename"]
+    filename = CUDADEVRT_FILENAME
     ctk_rel_path = CUDADEVRT_INFO["ctk_rel_paths"][0]
 
     cuda_home = tmp_path / "cuda-home"
@@ -292,7 +320,7 @@ def test_find_static_lib_not_found_error_includes_cuda_home_directory_listing(mo
 
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
 def test_find_static_lib_not_found_error_without_cuda_home(monkeypatch):
-    filename = CUDADEVRT_INFO["filename"]
+    filename = CUDADEVRT_FILENAME
 
     monkeypatch.setattr(
         locate_file_module,
