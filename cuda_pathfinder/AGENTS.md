@@ -83,8 +83,9 @@ Windows.
   `system_install_dir_patterns` for headers (it reads the machine's
   multiarch setting and expands environment variables). The public names
   chosen at import describe the running platform too: `SUPPORTED_LIBNAMES`,
-  `ALL_AVAILABLE_LIBNAMES`, `SUPPORTED_HEADERS_CTK` and
-  `SUPPORTED_BITCODE_LIBS` (filtered by each entry's `available_on`).
+  `ALL_AVAILABLE_LIBNAMES`, `SUPPORTED_HEADERS_CTK`,
+  `SUPPORTED_BITCODE_LIBS` (filtered by each entry's `available_on`) and
+  `SUPPORTED_STATIC_LIBS` (filtered by the platforms in each entry's table).
 
 ## Testing expectations
 

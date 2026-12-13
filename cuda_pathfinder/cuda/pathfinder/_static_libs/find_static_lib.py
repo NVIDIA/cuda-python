@@ -50,20 +50,37 @@ _CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
     },
 }
 
+# cuFFT ships no static library on Windows.
+_CUFFT_STATIC_INFO: dict[Platform, _StaticLibInfo] = {
+    LINUX: {
+        "ctk_rel_paths": ("lib64", "lib"),
+        # conda-forge installs the archive only under targets/<triple>/lib, with no lib/ symlink.
+        "conda_rel_paths": ("targets/x86_64-linux/lib", "targets/sbsa-linux/lib", "targets/ppc64le-linux/lib"),
+        # No cuFFT wheel ships the static library.
+        "site_packages_dirs": (),
+    },
+}
+
 _STATIC_LIBS_INFO: dict[str, dict[Platform, _StaticLibInfo]] = {
     "cudadevrt": _CUDADEVRT_INFO,
     # cudart_static ships next to cudadevrt in every layout.
     "cudart_static": _CUDADEVRT_INFO,
+    "cufft_static": _CUFFT_STATIC_INFO,
 }
 
-SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_STATIC_LIBS_INFO.keys()))
+
+def _supported_static_libs(platform: Platform) -> tuple[str, ...]:
+    return tuple(sorted(name for name, info in _STATIC_LIBS_INFO.items() if platform in info))
+
+
+SUPPORTED_STATIC_LIBS: tuple[str, ...] = _supported_static_libs(current_platform())
 
 
 def locate_static_lib(name: str) -> LocatedStaticLib:
     """Locate a static library by name, returning its resolved absolute path.
 
     Raises:
-        ValueError: If ``name`` is not a supported static library.
+        ValueError: If ``name`` is not a static library supported on this platform.
         StaticLibNotFoundError: If the static library cannot be found.
     """
     return _locate_static_lib(name, current_platform())
@@ -71,9 +88,14 @@ def locate_static_lib(name: str) -> LocatedStaticLib:
 
 def _locate_static_lib(name: str, platform: Platform) -> LocatedStaticLib:
     """Search for *name* as :func:`locate_static_lib` documents, targeting *platform*."""
+    supported = ", ".join(_supported_static_libs(platform))
     if name not in _STATIC_LIBS_INFO:
-        raise ValueError(f"Unknown static library: '{name}'. Supported: {', '.join(SUPPORTED_STATIC_LIBS)}")
-    info = _STATIC_LIBS_INFO[name][platform]
+        raise ValueError(f"Unknown static library: '{name}'. Supported: {supported}")
+    info = _STATIC_LIBS_INFO[name].get(platform)
+    if info is None:
+        raise ValueError(
+            f"Static library {name!r} is known but not available on {platform.display_name}. Supported: {supported}"
+        )
     filename = platform.static_lib_filename_format.format(name=name)
 
     abs_path, found_via = locate_file(
@@ -92,7 +114,7 @@ def find_static_lib(name: str) -> str:
     """Find the resolved absolute path to a static library.
 
     Raises:
-        ValueError: If ``name`` is not a supported static library.
+        ValueError: If ``name`` is not a static library supported on this platform.
         StaticLibNotFoundError: If the static library cannot be found.
 
     Windows on ARM (WoA) Note:

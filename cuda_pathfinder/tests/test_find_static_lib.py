@@ -288,6 +288,56 @@ def test_locate_cudart_static_next_to_cudadevrt(monkeypatch, tmp_path, platform,
     assert located_lib.found_via == "conda"
 
 
+@pytest.mark.parametrize(
+    ("platform", "expected"),
+    [
+        (LINUX, ("cudadevrt", "cudart_static", "cufft_static")),
+        (WINDOWS_X64, ("cudadevrt", "cudart_static")),
+        (WINDOWS_ARM64, ("cudadevrt", "cudart_static")),
+    ],
+)
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_supported_static_libs_follow_the_platform(platform, expected):
+    assert find_static_lib_module._supported_static_libs(platform) == expected
+
+
+@pytest.mark.parametrize("platform", [WINDOWS_X64, WINDOWS_ARM64])
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_locate_cufft_static_is_rejected_on_windows(platform):
+    with pytest.raises(
+        ValueError,
+        match=r"^Static library 'cufft_static' is known but not available on Windows\. Supported: cudadevrt, cudart_static$",
+    ):
+        find_static_lib_module._locate_static_lib("cufft_static", platform)
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_unknown_static_lib_error_lists_the_names_of_the_target_platform():
+    with pytest.raises(
+        ValueError, match=r"^Unknown static library: 'not_a_real_lib'\. Supported: cudadevrt, cudart_static$"
+    ):
+        find_static_lib_module._locate_static_lib("not_a_real_lib", WINDOWS_X64)
+
+
+@pytest.mark.parametrize("triple", ["x86_64-linux", "sbsa-linux", "ppc64le-linux"])
+@pytest.mark.usefixtures("clear_find_static_lib_cache")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_locate_cufft_static_in_conda_targets_dir(monkeypatch, tmp_path, triple):
+    conda_prefix = tmp_path / "conda-prefix"
+    conda_path = _make_static_lib_file(conda_prefix / "targets" / triple / "lib", "libcufft_static.a")
+    monkeypatch.setattr(locate_file_module, "find_sub_dirs_all_sitepackages", lambda _sub_dir: [])
+    monkeypatch.setenv("CONDA_PREFIX", str(conda_prefix))
+    monkeypatch.delenv("CUDA_HOME", raising=False)
+    monkeypatch.delenv("CUDA_PATH", raising=False)
+
+    located_lib = find_static_lib_module._locate_static_lib("cufft_static", LINUX)
+
+    assert located_lib.name == "cufft_static"
+    assert located_lib.abs_path == conda_path
+    assert located_lib.filename == "libcufft_static.a"
+    assert located_lib.found_via == "conda"
+
+
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
 def test_find_static_lib_not_found_error_includes_cuda_home_directory_listing(monkeypatch, tmp_path):
     filename = CUDADEVRT_FILENAME
