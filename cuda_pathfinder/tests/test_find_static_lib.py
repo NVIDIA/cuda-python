@@ -298,6 +298,47 @@ def test_locate_cudart_static_in_site_packages(monkeypatch, tmp_path):
     assert find_static_lib("cudart_static") == expected_path
 
 
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_cufft_static_is_linux_only():
+    assert ("cufft_static" in SUPPORTED_STATIC_LIBS) == (os.name != "nt")
+
+
+@pytest.mark.parametrize(
+    ("machine", "expected_conda_dir"),
+    (("x86_64", "targets/x86_64-linux/lib"), ("aarch64", "targets/sbsa-linux/lib")),
+)
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_cufft_static_conda_dir_follows_machine(monkeypatch, machine, expected_conda_dir):
+    monkeypatch.setattr(find_static_lib_module.platform, "machine", lambda: machine)
+
+    info = find_static_lib_module._cufft_static_info()
+
+    assert info["filename"] == "libcufft_static.a"
+    assert info["ctk_rel_paths"] == ("lib64", "lib")
+    assert info["conda_rel_paths"] == (expected_conda_dir,)
+    assert info["site_packages_dirs"] == ()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="cufft_static is Linux-only")
+@pytest.mark.usefixtures("clear_find_static_lib_cache")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_locate_cufft_static_in_conda_targets_dir(monkeypatch, tmp_path):
+    info = find_static_lib_module._SUPPORTED_STATIC_LIBS_INFO["cufft_static"]
+    conda_prefix = tmp_path / "conda-prefix"
+    expected_path = _make_static_lib_file(conda_prefix / Path(info["conda_rel_paths"][0]), info["filename"])
+
+    monkeypatch.setattr(locate_file_module, "find_sub_dirs_all_sitepackages", lambda _sub_dir: [])
+    monkeypatch.setenv("CONDA_PREFIX", str(conda_prefix))
+    monkeypatch.delenv("CUDA_HOME", raising=False)
+    monkeypatch.delenv("CUDA_PATH", raising=False)
+
+    located_lib = locate_static_lib("cufft_static")
+    assert located_lib.name == "cufft_static"
+    assert located_lib.abs_path == expected_path
+    assert located_lib.found_via == "conda"
+    assert find_static_lib("cufft_static") == expected_path
+
+
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
 def test_find_static_lib_not_found_error_includes_cuda_home_directory_listing(monkeypatch, tmp_path):
     filename = CUDADEVRT_INFO["filename"]

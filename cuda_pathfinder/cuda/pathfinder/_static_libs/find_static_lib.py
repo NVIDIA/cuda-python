@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import functools
+import platform
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
@@ -54,10 +55,27 @@ def _cuda_runtime_static_lib_info(stem: str) -> _StaticLibInfo:
     }
 
 
+def _cufft_static_info() -> _StaticLibInfo:
+    machine = platform.machine()
+    # conda-forge installs the archive only under targets/<triple>/lib, with no
+    # lib/ symlink, and names the aarch64 triple "sbsa-linux".
+    conda_target = "sbsa-linux" if machine == "aarch64" else f"{machine}-linux"
+    return {
+        "filename": "libcufft_static.a",
+        "ctk_rel_paths": ("lib64", "lib"),
+        "conda_rel_paths": (f"targets/{conda_target}/lib",),
+        # No cuFFT wheel ships the static library.
+        "site_packages_dirs": (),
+    }
+
+
 _SUPPORTED_STATIC_LIBS_INFO: dict[str, _StaticLibInfo] = {
     "cudadevrt": _cuda_runtime_static_lib_info("cudadevrt"),
     "cudart_static": _cuda_runtime_static_lib_info("cudart_static"),
 }
+# cuFFT does not ship a static library on Windows.
+if not IS_WINDOWS:
+    _SUPPORTED_STATIC_LIBS_INFO["cufft_static"] = _cufft_static_info()
 
 SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_SUPPORTED_STATIC_LIBS_INFO.keys()))
 
