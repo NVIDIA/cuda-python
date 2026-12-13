@@ -30,7 +30,7 @@ from cuda.pathfinder._dynamic_libs.search_steps import (
     run_find_steps,
 )
 from cuda.pathfinder._dynamic_libs.supported_nvidia_libs import ALL_AVAILABLE_LIBNAMES
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import current_platform
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 # All libnames recognized by load_nvidia_dynamic_lib, across all categories
 # (CTK, third-party, driver).
 _ALL_KNOWN_LIBNAMES: frozenset[str] = frozenset(LIB_DESCRIPTORS)
-_PLATFORM_NAME = "Windows" if IS_WINDOWS else "Linux"
+_PLATFORM_NAME = current_platform().display_name
 
 
 def _load_driver_lib_no_cache(desc: LibDescriptor) -> LoadedDL:
@@ -84,7 +84,7 @@ def _load_lib_no_cache(libname: str) -> LoadedDL:
     if desc.packaged_with == "driver":
         return _load_driver_lib_no_cache(desc)
 
-    ctx = search_context(desc)
+    ctx = search_context(desc, current_platform())
 
     # An already-loaded library bypasses the wheel and conda search.
     loaded = LOADER.check_if_already_loaded_from_elsewhere(desc)

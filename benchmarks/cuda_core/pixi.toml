@@ -4,6 +4,12 @@
 
 [workspace]
 channels = ["conda-forge"]
+# Benchmarks are Linux-only today. If Windows support is ever added here, the
+# wheels under test must be built with sccache explicitly turned off, as for
+# tagged builds: sccache on MSVC drops /GL and /LTCG (see
+# configure_msvc_for_sccache in cuda_bindings_13/_build_shared.py and
+# USE_SCCACHE in .github/workflows/build-wheel.yml), so the binaries are not
+# the fully optimized ones that users get.
 platforms = ["linux-64"]
 preview = ["pixi-build"]
 channel-priority = "disabled"

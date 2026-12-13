@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=870895229bb2e80b772d99150a3cf5aaf52625f5dfb9019213ba37e9146d9cea
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=0d024b8cd218a3b26ed0d17a41cac4d6179f54af8de8833ee8f640dcb4671797
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -130,9 +130,6 @@ cdef class _cyb_MemoryHolder:
         buffer.shape = &self._size
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
-
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -2993,6 +2990,8 @@ cdef class Uuid:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Uuid):
+            obj._owner = (owner, (<Uuid>owner)._owner)
         return obj
 
 
@@ -3071,8 +3070,8 @@ cdef class MemFabricHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemFabricHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3081,9 +3080,13 @@ cdef class MemFabricHandle_v1:
     @property
     def data_(self):
         r"""~_numpy.uint8: (array of length 64)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(64,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].data))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].data)),
+            sizeof(unsigned char) * 64,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @data_.setter
     def data_(self, val):
@@ -3129,6 +3132,8 @@ cdef class MemFabricHandle_v1:
             obj._ptr = <CUmemFabricHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemFabricHandle_v1):
+            obj._owner = (owner, (<MemFabricHandle_v1>owner)._owner)
         return obj
 
 
@@ -3207,8 +3212,8 @@ cdef class IpcEventHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUipcEventHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3248,6 +3253,8 @@ cdef class IpcEventHandle_v1:
             obj._ptr = <CUipcEventHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, IpcEventHandle_v1):
+            obj._owner = (owner, (<IpcEventHandle_v1>owner)._owner)
         return obj
 
 
@@ -3326,8 +3333,8 @@ cdef class IpcMemHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUipcMemHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3367,6 +3374,8 @@ cdef class IpcMemHandle_v1:
             obj._ptr = <CUipcMemHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, IpcMemHandle_v1):
+            obj._owner = (owner, (<IpcMemHandle_v1>owner)._owner)
         return obj
 
 
@@ -3521,6 +3530,8 @@ cdef class StreamMemOpFlushRemoteWritesParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpFlushRemoteWritesParams):
+            obj._owner = (owner, (<StreamMemOpFlushRemoteWritesParams>owner)._owner)
         return obj
 
 
@@ -3675,6 +3686,8 @@ cdef class StreamMemOpMemoryBarrierParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpMemoryBarrierParams):
+            obj._owner = (owner, (<StreamMemOpMemoryBarrierParams>owner)._owner)
         return obj
 
 
@@ -3889,6 +3902,8 @@ cdef class StreamMemOpAtomicReductionParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpAtomicReductionParams):
+            obj._owner = (owner, (<StreamMemOpAtomicReductionParams>owner)._owner)
         return obj
 
 
@@ -4031,6 +4046,8 @@ cdef class _py_anon_pod3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod3):
+            obj._owner = (owner, (<_py_anon_pod3>owner)._owner)
         return obj
 
 
@@ -4118,8 +4135,8 @@ cdef class DevProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUdevprop_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4139,9 +4156,13 @@ cdef class DevProp_v1:
     @property
     def max_threads_dim(self):
         r"""~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxThreadsDim))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxThreadsDim)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_threads_dim.setter
     def max_threads_dim(self, val):
@@ -4156,9 +4177,13 @@ cdef class DevProp_v1:
     @property
     def max_grid_size(self):
         r"""~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxGridSize))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxGridSize)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_grid_size.setter
     def max_grid_size(self, val):
@@ -4281,6 +4306,8 @@ cdef class DevProp_v1:
             obj._ptr = <CUdevprop_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevProp_v1):
+            obj._owner = (owner, (<DevProp_v1>owner)._owner)
         return obj
 
 
@@ -4363,8 +4390,8 @@ cdef class AccessPolicyWindow_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUaccessPolicyWindow_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4459,6 +4486,8 @@ cdef class AccessPolicyWindow_v1:
             obj._ptr = <CUaccessPolicyWindow_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AccessPolicyWindow_v1):
+            obj._owner = (owner, (<AccessPolicyWindow_v1>owner)._owner)
         return obj
 
 
@@ -4548,8 +4577,8 @@ cdef class KernelNodeParams_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_KERNEL_NODE_PARAMS_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4721,6 +4750,8 @@ cdef class KernelNodeParams_v2:
             obj._ptr = <CUDA_KERNEL_NODE_PARAMS_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, KernelNodeParams_v2):
+            obj._owner = (owner, (<KernelNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -4995,6 +5026,8 @@ cdef class KernelNodeParams_v3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, KernelNodeParams_v3):
+            obj._owner = (owner, (<KernelNodeParams_v3>owner)._owner)
         return obj
 
 
@@ -5078,8 +5111,8 @@ cdef class MemSetNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMSET_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5185,6 +5218,8 @@ cdef class MemSetNodeParams_v1:
             obj._ptr = <CUDA_MEMSET_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemSetNodeParams_v1):
+            obj._owner = (owner, (<MemSetNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -5399,6 +5434,8 @@ cdef class MemSetNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemSetNodeParams_v2):
+            obj._owner = (owner, (<MemSetNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -5478,8 +5515,8 @@ cdef class HostNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_HOST_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5541,6 +5578,8 @@ cdef class HostNodeParams_v1:
             obj._ptr = <CUDA_HOST_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, HostNodeParams_v1):
+            obj._owner = (owner, (<HostNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -5731,6 +5770,8 @@ cdef class ConditionalNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ConditionalNodeParams):
+            obj._owner = (owner, (<ConditionalNodeParams>owner)._owner)
         return obj
 
 
@@ -5999,8 +6040,8 @@ cdef class GraphInstantiateParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_GRAPH_INSTANTIATE_PARAMS))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -6084,6 +6125,8 @@ cdef class GraphInstantiateParams:
             obj._ptr = <CUDA_GRAPH_INSTANTIATE_PARAMS *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphInstantiateParams):
+            obj._owner = (owner, (<GraphInstantiateParams>owner)._owner)
         return obj
 
 
@@ -6238,6 +6281,8 @@ cdef class LaunchMemSyncDomainMap:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchMemSyncDomainMap):
+            obj._owner = (owner, (<LaunchMemSyncDomainMap>owner)._owner)
         return obj
 
 
@@ -6404,6 +6449,8 @@ cdef class _py_anon_pod5:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod5):
+            obj._owner = (owner, (<_py_anon_pod5>owner)._owner)
         return obj
 
 
@@ -6570,6 +6617,8 @@ cdef class _py_anon_pod6:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod6):
+            obj._owner = (owner, (<_py_anon_pod6>owner)._owner)
         return obj
 
 
@@ -6724,6 +6773,8 @@ cdef class _py_anon_pod7:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod7):
+            obj._owner = (owner, (<_py_anon_pod7>owner)._owner)
         return obj
 
 
@@ -6890,6 +6941,8 @@ cdef class _py_anon_pod8:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod8):
+            obj._owner = (owner, (<_py_anon_pod8>owner)._owner)
         return obj
 
 
@@ -7044,6 +7097,8 @@ cdef class _py_anon_pod9:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod9):
+            obj._owner = (owner, (<_py_anon_pod9>owner)._owner)
         return obj
 
 
@@ -7122,8 +7177,8 @@ cdef class ExecAffinitySmCount_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUexecAffinitySmCount_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7174,6 +7229,8 @@ cdef class ExecAffinitySmCount_v1:
             obj._ptr = <CUexecAffinitySmCount_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExecAffinitySmCount_v1):
+            obj._owner = (owner, (<ExecAffinitySmCount_v1>owner)._owner)
         return obj
 
 
@@ -7253,8 +7310,8 @@ cdef class CtxCigParam:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUctxCigParam))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7316,6 +7373,8 @@ cdef class CtxCigParam:
             obj._ptr = <CUctxCigParam *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CtxCigParam):
+            obj._owner = (owner, (<CtxCigParam>owner)._owner)
         return obj
 
 
@@ -7397,8 +7456,8 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlibraryHostUniversalFunctionAndDataTable))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7482,6 +7541,8 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
             obj._ptr = <CUlibraryHostUniversalFunctionAndDataTable *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LibraryHostUniversalFunctionAndDataTable):
+            obj._owner = (owner, (<LibraryHostUniversalFunctionAndDataTable>owner)._owner)
         return obj
 
 
@@ -7575,8 +7636,8 @@ cdef class MemCpy2d_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY2D_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7792,6 +7853,8 @@ cdef class MemCpy2d_v2:
             obj._ptr = <CUDA_MEMCPY2D_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy2d_v2):
+            obj._owner = (owner, (<MemCpy2d_v2>owner)._owner)
         return obj
 
 
@@ -7894,8 +7957,8 @@ cdef class MemCpy3d_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY3D_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8188,6 +8251,8 @@ cdef class MemCpy3d_v2:
             obj._ptr = <CUDA_MEMCPY3D_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3d_v2):
+            obj._owner = (owner, (<MemCpy3d_v2>owner)._owner)
         return obj
 
 
@@ -8290,8 +8355,8 @@ cdef class MemCpy3dPeer_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY3D_PEER_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8606,6 +8671,8 @@ cdef class MemCpy3dPeer_v1:
             obj._ptr = <CUDA_MEMCPY3D_PEER_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3dPeer_v1):
+            obj._owner = (owner, (<MemCpy3dPeer_v1>owner)._owner)
         return obj
 
 
@@ -8687,8 +8754,8 @@ cdef class ArrayDescriptor_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_DESCRIPTOR_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8772,6 +8839,8 @@ cdef class ArrayDescriptor_v2:
             obj._ptr = <CUDA_ARRAY_DESCRIPTOR_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArrayDescriptor_v2):
+            obj._owner = (owner, (<ArrayDescriptor_v2>owner)._owner)
         return obj
 
 
@@ -8855,8 +8924,8 @@ cdef class Array3dDescriptor_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY3D_DESCRIPTOR_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8962,6 +9031,8 @@ cdef class Array3dDescriptor_v2:
             obj._ptr = <CUDA_ARRAY3D_DESCRIPTOR_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Array3dDescriptor_v2):
+            obj._owner = (owner, (<Array3dDescriptor_v2>owner)._owner)
         return obj
 
 
@@ -9128,6 +9199,8 @@ cdef class _py_anon_pod11:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod11):
+            obj._owner = (owner, (<_py_anon_pod11>owner)._owner)
         return obj
 
 
@@ -9208,8 +9281,8 @@ cdef class ArrayMemoryRequirements_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_MEMORY_REQUIREMENTS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -9271,6 +9344,8 @@ cdef class ArrayMemoryRequirements_v1:
             obj._ptr = <CUDA_ARRAY_MEMORY_REQUIREMENTS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArrayMemoryRequirements_v1):
+            obj._owner = (owner, (<ArrayMemoryRequirements_v1>owner)._owner)
         return obj
 
 
@@ -9413,6 +9488,8 @@ cdef class _py_anon_pod13:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod13):
+            obj._owner = (owner, (<_py_anon_pod13>owner)._owner)
         return obj
 
 
@@ -9555,6 +9632,8 @@ cdef class _py_anon_pod14:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod14):
+            obj._owner = (owner, (<_py_anon_pod14>owner)._owner)
         return obj
 
 
@@ -9733,6 +9812,8 @@ cdef class _py_anon_pod15:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod15):
+            obj._owner = (owner, (<_py_anon_pod15>owner)._owner)
         return obj
 
 
@@ -9935,6 +10016,8 @@ cdef class _py_anon_pod16:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod16):
+            obj._owner = (owner, (<_py_anon_pod16>owner)._owner)
         return obj
 
 
@@ -10066,6 +10149,8 @@ cdef class _py_anon_pod17:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod17):
+            obj._owner = (owner, (<_py_anon_pod17>owner)._owner)
         return obj
 
 
@@ -10153,8 +10238,8 @@ cdef class TextureDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_TEXTURE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10163,9 +10248,13 @@ cdef class TextureDesc_v1:
     @property
     def address_mode(self):
         r"""~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].addressMode))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].addressMode)),
+            sizeof(intptr_t) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.intp)
 
     @address_mode.setter
     def address_mode(self, val):
@@ -10257,9 +10346,13 @@ cdef class TextureDesc_v1:
     @property
     def border_color(self):
         r"""~_numpy.float32: (array of length 4)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(4,), itemsize=sizeof(float), format="f", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].borderColor))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].borderColor)),
+            sizeof(float) * 4,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.float32)
 
     @border_color.setter
     def border_color(self, val):
@@ -10305,6 +10398,8 @@ cdef class TextureDesc_v1:
             obj._ptr = <CUDA_TEXTURE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, TextureDesc_v1):
+            obj._owner = (owner, (<TextureDesc_v1>owner)._owner)
         return obj
 
 
@@ -10391,8 +10486,8 @@ cdef class ResourceViewDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_RESOURCE_VIEW_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10520,6 +10615,8 @@ cdef class ResourceViewDesc_v1:
             obj._ptr = <CUDA_RESOURCE_VIEW_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ResourceViewDesc_v1):
+            obj._owner = (owner, (<ResourceViewDesc_v1>owner)._owner)
         return obj
 
 
@@ -10598,8 +10695,8 @@ cdef class TensorMap:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUtensorMap))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10608,9 +10705,13 @@ cdef class TensorMap:
     @property
     def opaque(self):
         r"""~_numpy.uint64: (array of length 16)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].opaque))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].opaque)),
+            sizeof(intptr_t) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.intp)
 
     @opaque.setter
     def opaque(self, val):
@@ -10656,6 +10757,8 @@ cdef class TensorMap:
             obj._ptr = <CUtensorMap *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, TensorMap):
+            obj._owner = (owner, (<TensorMap>owner)._owner)
         return obj
 
 
@@ -10735,8 +10838,8 @@ cdef class PointerAttributeP2PTokens_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10798,6 +10901,8 @@ cdef class PointerAttributeP2PTokens_v1:
             obj._ptr = <CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PointerAttributeP2PTokens_v1):
+            obj._owner = (owner, (<PointerAttributeP2PTokens_v1>owner)._owner)
         return obj
 
 
@@ -11236,6 +11341,8 @@ cdef class _py_anon_pod19:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod19):
+            obj._owner = (owner, (<_py_anon_pod19>owner)._owner)
         return obj
 
 
@@ -11317,8 +11424,8 @@ cdef class ExternalMemoryBufferDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11391,6 +11498,8 @@ cdef class ExternalMemoryBufferDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryBufferDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryBufferDesc_v1>owner)._owner)
         return obj
 
 
@@ -11545,6 +11654,8 @@ cdef class _py_anon_pod21:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod21):
+            obj._owner = (owner, (<_py_anon_pod21>owner)._owner)
         return obj
 
 
@@ -11687,6 +11798,8 @@ cdef class _py_anon_pod23:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod23):
+            obj._owner = (owner, (<_py_anon_pod23>owner)._owner)
         return obj
 
 
@@ -11830,6 +11943,8 @@ cdef class _py_anon_pod24:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod24):
+            obj._owner = (owner, (<_py_anon_pod24>owner)._owner)
         return obj
 
 
@@ -11972,6 +12087,8 @@ cdef class _py_anon_pod25:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod25):
+            obj._owner = (owner, (<_py_anon_pod25>owner)._owner)
         return obj
 
 
@@ -12114,6 +12231,8 @@ cdef class _py_anon_pod27:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod27):
+            obj._owner = (owner, (<_py_anon_pod27>owner)._owner)
         return obj
 
 
@@ -12257,6 +12376,8 @@ cdef class _py_anon_pod28:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod28):
+            obj._owner = (owner, (<_py_anon_pod28>owner)._owner)
         return obj
 
 
@@ -12411,6 +12532,8 @@ cdef class _py_anon_pod29:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod29):
+            obj._owner = (owner, (<_py_anon_pod29>owner)._owner)
         return obj
 
 
@@ -12565,6 +12688,8 @@ cdef class _py_anon_pod32:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod32):
+            obj._owner = (owner, (<_py_anon_pod32>owner)._owner)
         return obj
 
 
@@ -12791,6 +12916,8 @@ cdef class _py_anon_pod34:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod34):
+            obj._owner = (owner, (<_py_anon_pod34>owner)._owner)
         return obj
 
 
@@ -12957,6 +13084,8 @@ cdef class _py_anon_pod35:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod35):
+            obj._owner = (owner, (<_py_anon_pod35>owner)._owner)
         return obj
 
 
@@ -13099,6 +13228,8 @@ cdef class _py_anon_pod36:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod36):
+            obj._owner = (owner, (<_py_anon_pod36>owner)._owner)
         return obj
 
 
@@ -13253,6 +13384,8 @@ cdef class _py_anon_pod38:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod38):
+            obj._owner = (owner, (<_py_anon_pod38>owner)._owner)
         return obj
 
 
@@ -13420,6 +13553,8 @@ cdef class _py_anon_pod39:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod39):
+            obj._owner = (owner, (<_py_anon_pod39>owner)._owner)
         return obj
 
 
@@ -13501,8 +13636,8 @@ cdef class MulticastObjectProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmulticastObjectProp_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13586,6 +13721,8 @@ cdef class MulticastObjectProp_v1:
             obj._ptr = <CUmulticastObjectProp_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MulticastObjectProp_v1):
+            obj._owner = (owner, (<MulticastObjectProp_v1>owner)._owner)
         return obj
 
 
@@ -13666,8 +13803,8 @@ cdef class GraphExecUpdateResultInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUgraphExecUpdateResultInfo_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13740,6 +13877,8 @@ cdef class GraphExecUpdateResultInfo_v1:
             obj._ptr = <CUgraphExecUpdateResultInfo_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphExecUpdateResultInfo_v1):
+            obj._owner = (owner, (<GraphExecUpdateResultInfo_v1>owner)._owner)
         return obj
 
 
@@ -13818,8 +13957,8 @@ cdef class MemPoolPtrExportData_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemPoolPtrExportData_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13859,6 +13998,8 @@ cdef class MemPoolPtrExportData_v1:
             obj._ptr = <CUmemPoolPtrExportData_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemPoolPtrExportData_v1):
+            obj._owner = (owner, (<MemPoolPtrExportData_v1>owner)._owner)
         return obj
 
 
@@ -13939,8 +14080,8 @@ cdef class Offset3D_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUoffset3D_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14013,6 +14154,8 @@ cdef class Offset3D_v1:
             obj._ptr = <CUoffset3D_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Offset3D_v1):
+            obj._owner = (owner, (<Offset3D_v1>owner)._owner)
         return obj
 
 
@@ -14093,8 +14236,8 @@ cdef class Extent3D_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUextent3D_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14167,6 +14310,8 @@ cdef class Extent3D_v1:
             obj._ptr = <CUextent3D_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Extent3D_v1):
+            obj._owner = (owner, (<Extent3D_v1>owner)._owner)
         return obj
 
 
@@ -14309,6 +14454,8 @@ cdef class MemFreeNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemFreeNodeParams):
+            obj._owner = (owner, (<MemFreeNodeParams>owner)._owner)
         return obj
 
 
@@ -14463,6 +14610,8 @@ cdef class ChildGraphNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ChildGraphNodeParams):
+            obj._owner = (owner, (<ChildGraphNodeParams>owner)._owner)
         return obj
 
 
@@ -14605,6 +14754,8 @@ cdef class EventWaitNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventWaitNodeParams):
+            obj._owner = (owner, (<EventWaitNodeParams>owner)._owner)
         return obj
 
 
@@ -14685,8 +14836,8 @@ cdef class CheckpointLockArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointLockArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14737,6 +14888,8 @@ cdef class CheckpointLockArgs:
             obj._ptr = <CUcheckpointLockArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointLockArgs):
+            obj._owner = (owner, (<CheckpointLockArgs>owner)._owner)
         return obj
 
 
@@ -14815,8 +14968,8 @@ cdef class CheckpointUnlockArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointUnlockArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14856,6 +15009,8 @@ cdef class CheckpointUnlockArgs:
             obj._ptr = <CUcheckpointUnlockArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointUnlockArgs):
+            obj._owner = (owner, (<CheckpointUnlockArgs>owner)._owner)
         return obj
 
 
@@ -15275,6 +15430,8 @@ cdef class DevSmResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevSmResource):
+            obj._owner = (owner, (<DevSmResource>owner)._owner)
         return obj
 
 
@@ -15441,6 +15598,8 @@ cdef class DevWorkqueueConfigResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevWorkqueueConfigResource):
+            obj._owner = (owner, (<DevWorkqueueConfigResource>owner)._owner)
         return obj
 
 
@@ -15572,6 +15731,8 @@ cdef class DevWorkqueueResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevWorkqueueResource):
+            obj._owner = (owner, (<DevWorkqueueResource>owner)._owner)
         return obj
 
 
@@ -15866,8 +16027,8 @@ cdef class StreamCigParam:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUstreamCigParam))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -15929,6 +16090,8 @@ cdef class StreamCigParam:
             obj._ptr = <CUstreamCigParam *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamCigParam):
+            obj._owner = (owner, (<StreamCigParam>owner)._owner)
         return obj
 
 
@@ -16007,8 +16170,8 @@ cdef class LogicalEndpointFabricHandle:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlogicalEndpointFabricHandle))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16017,9 +16180,13 @@ cdef class LogicalEndpointFabricHandle:
     @property
     def data_(self):
         r"""~_numpy.uint8: (array of length 64)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(64,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].data))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].data)),
+            sizeof(unsigned char) * 64,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @data_.setter
     def data_(self, val):
@@ -16065,6 +16232,8 @@ cdef class LogicalEndpointFabricHandle:
             obj._ptr = <CUlogicalEndpointFabricHandle *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LogicalEndpointFabricHandle):
+            obj._owner = (owner, (<LogicalEndpointFabricHandle>owner)._owner)
         return obj
 
 
@@ -16207,6 +16376,8 @@ cdef class _py_anon_pod47:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod47):
+            obj._owner = (owner, (<_py_anon_pod47>owner)._owner)
         return obj
 
 
@@ -16349,6 +16520,8 @@ cdef class _py_anon_pod48:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod48):
+            obj._owner = (owner, (<_py_anon_pod48>owner)._owner)
         return obj
 
 
@@ -16600,8 +16773,8 @@ cdef class CheckpointGpuPair:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointGpuPair))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16613,7 +16786,7 @@ cdef class CheckpointGpuPair:
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].oldUuid),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @old_uuid.setter
@@ -16629,7 +16802,7 @@ cdef class CheckpointGpuPair:
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].newUuid),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @new_uuid.setter
@@ -16673,6 +16846,8 @@ cdef class CheckpointGpuPair:
             obj._ptr = <CUcheckpointGpuPair *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointGpuPair):
+            obj._owner = (owner, (<CheckpointGpuPair>owner)._owner)
         return obj
 
 
@@ -16875,6 +17050,8 @@ cdef class StreamMemOpWaitValueParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpWaitValueParams):
+            obj._owner = (owner, (<StreamMemOpWaitValueParams>owner)._owner)
         return obj
 
 
@@ -17077,6 +17254,8 @@ cdef class StreamMemOpWriteValueParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpWriteValueParams):
+            obj._owner = (owner, (<StreamMemOpWriteValueParams>owner)._owner)
         return obj
 
 
@@ -17176,7 +17355,7 @@ cdef class _py_anon_pod2:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].overBudget),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @over_budget.setter
@@ -17224,6 +17403,8 @@ cdef class _py_anon_pod2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod2):
+            obj._owner = (owner, (<_py_anon_pod2>owner)._owner)
         return obj
 
 
@@ -17414,6 +17595,8 @@ cdef class HostNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, HostNodeParams_v2):
+            obj._owner = (owner, (<HostNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -17530,7 +17713,7 @@ cdef class LaunchAttributeValue:
         return AccessPolicyWindow_v1.from_ptr(
             <intptr_t>&(self._ptr[0].accessPolicyWindow),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @access_policy_window.setter
@@ -17546,7 +17729,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod5.from_ptr(
             <intptr_t>&(self._ptr[0].clusterDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @cluster_dim.setter
@@ -17562,7 +17745,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod6.from_ptr(
             <intptr_t>&(self._ptr[0].programmaticEvent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @programmatic_event.setter
@@ -17578,7 +17761,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod7.from_ptr(
             <intptr_t>&(self._ptr[0].launchCompletionEvent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @launch_completion_event.setter
@@ -17594,7 +17777,7 @@ cdef class LaunchAttributeValue:
         return LaunchMemSyncDomainMap.from_ptr(
             <intptr_t>&(self._ptr[0].memSyncDomainMap),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mem_sync_domain_map.setter
@@ -17610,7 +17793,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod8.from_ptr(
             <intptr_t>&(self._ptr[0].preferredClusterDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @preferred_cluster_dim.setter
@@ -17626,7 +17809,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod9.from_ptr(
             <intptr_t>&(self._ptr[0].deviceUpdatableKernelNode),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @device_updatable_kernel_node.setter
@@ -17784,6 +17967,8 @@ cdef class LaunchAttributeValue:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchAttributeValue):
+            obj._owner = (owner, (<LaunchAttributeValue>owner)._owner)
         return obj
 
 
@@ -17883,7 +18068,7 @@ cdef class _py_anon_pod10:
         return ExecAffinitySmCount_v1.from_ptr(
             <intptr_t>&(self._ptr[0].smCount),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @sm_count.setter
@@ -17931,6 +18116,8 @@ cdef class _py_anon_pod10:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod10):
+            obj._owner = (owner, (<_py_anon_pod10>owner)._owner)
         return obj
 
 
@@ -18033,7 +18220,7 @@ cdef class MemCpyNodeParams:
         return MemCpy3d_v2.from_ptr(
             <intptr_t>&(self._ptr[0].copyParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @copy_params.setter
@@ -18103,6 +18290,8 @@ cdef class MemCpyNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpyNodeParams):
+            obj._owner = (owner, (<MemCpyNodeParams>owner)._owner)
         return obj
 
 
@@ -18184,8 +18373,8 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18197,7 +18386,7 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
         return Array3dDescriptor_v2.from_ptr(
             <intptr_t>&(self._ptr[0].arrayDesc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array_desc.setter
@@ -18263,6 +18452,8 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryMipmappedArrayDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryMipmappedArrayDesc_v1>owner)._owner)
         return obj
 
 
@@ -18345,8 +18536,8 @@ cdef class ArraySparseProperties_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_SPARSE_PROPERTIES_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18358,7 +18549,7 @@ cdef class ArraySparseProperties_v1:
         return _py_anon_pod11.from_ptr(
             <intptr_t>&(self._ptr[0].tileExtent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @tile_extent.setter
@@ -18435,6 +18626,8 @@ cdef class ArraySparseProperties_v1:
             obj._ptr = <CUDA_ARRAY_SPARSE_PROPERTIES_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArraySparseProperties_v1):
+            obj._owner = (owner, (<ArraySparseProperties_v1>owner)._owner)
         return obj
 
 
@@ -18538,7 +18731,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod13.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array.setter
@@ -18554,7 +18747,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod14.from_ptr(
             <intptr_t>&(self._ptr[0].mipmap),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mipmap.setter
@@ -18570,7 +18763,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod15.from_ptr(
             <intptr_t>&(self._ptr[0].linear),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @linear.setter
@@ -18586,7 +18779,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod16.from_ptr(
             <intptr_t>&(self._ptr[0].pitch2D),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pitch2d.setter
@@ -18634,6 +18827,8 @@ cdef class _py_anon_pod12:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod12):
+            obj._owner = (owner, (<_py_anon_pod12>owner)._owner)
         return obj
 
 
@@ -18735,7 +18930,7 @@ cdef class _py_anon_pod18:
         return _py_anon_pod19.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @win32.setter
@@ -18805,6 +19000,8 @@ cdef class _py_anon_pod18:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod18):
+            obj._owner = (owner, (<_py_anon_pod18>owner)._owner)
         return obj
 
 
@@ -18906,7 +19103,7 @@ cdef class _py_anon_pod20:
         return _py_anon_pod21.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @win32.setter
@@ -18976,6 +19173,8 @@ cdef class _py_anon_pod20:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod20):
+            obj._owner = (owner, (<_py_anon_pod20>owner)._owner)
         return obj
 
 
@@ -19078,7 +19277,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod23.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fence.setter
@@ -19094,7 +19293,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod24.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @nv_sci_sync.setter
@@ -19110,7 +19309,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod25.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @keyed_mutex.setter
@@ -19158,6 +19357,8 @@ cdef class _py_anon_pod22:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod22):
+            obj._owner = (owner, (<_py_anon_pod22>owner)._owner)
         return obj
 
 
@@ -19260,7 +19461,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod27.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fence.setter
@@ -19276,7 +19477,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod28.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @nv_sci_sync.setter
@@ -19292,7 +19493,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod29.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @keyed_mutex.setter
@@ -19340,6 +19541,8 @@ cdef class _py_anon_pod26:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod26):
+            obj._owner = (owner, (<_py_anon_pod26>owner)._owner)
         return obj
 
 
@@ -19440,7 +19643,7 @@ cdef class _py_anon_pod33:
         return _py_anon_pod34.from_ptr(
             <intptr_t>&(self._ptr[0].sparseLevel),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @sparse_level.setter
@@ -19456,7 +19659,7 @@ cdef class _py_anon_pod33:
         return _py_anon_pod35.from_ptr(
             <intptr_t>&(self._ptr[0].miptail),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @miptail.setter
@@ -19504,6 +19707,8 @@ cdef class _py_anon_pod33:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod33):
+            obj._owner = (owner, (<_py_anon_pod33>owner)._owner)
         return obj
 
 
@@ -19604,7 +19809,7 @@ cdef class _py_anon_pod42:
         return Offset3D_v1.from_ptr(
             <intptr_t>&(self._ptr[0].offset),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @offset.setter
@@ -19663,6 +19868,8 @@ cdef class _py_anon_pod42:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod42):
+            obj._owner = (owner, (<_py_anon_pod42>owner)._owner)
         return obj
 
 
@@ -19829,6 +20036,8 @@ cdef class EventRecordNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventRecordNodeParams):
+            obj._owner = (owner, (<EventRecordNodeParams>owner)._owner)
         return obj
 
 
@@ -20019,6 +20228,8 @@ cdef class FabricCpyBatchNodeParamsV1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, FabricCpyBatchNodeParamsV1):
+            obj._owner = (owner, (<FabricCpyBatchNodeParamsV1>owner)._owner)
         return obj
 
 
@@ -20097,8 +20308,8 @@ cdef class StreamCigCaptureParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUstreamCigCaptureParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20149,6 +20360,8 @@ cdef class StreamCigCaptureParams:
             obj._ptr = <CUstreamCigCaptureParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamCigCaptureParams):
+            obj._owner = (owner, (<StreamCigCaptureParams>owner)._owner)
         return obj
 
 
@@ -20537,8 +20750,8 @@ cdef class AsyncNotificationInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUasyncNotificationInfo))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20550,7 +20763,7 @@ cdef class AsyncNotificationInfo:
         return _py_anon_pod2.from_ptr(
             <intptr_t>&(self._ptr[0].info),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @info.setter
@@ -20605,6 +20818,8 @@ cdef class AsyncNotificationInfo:
             obj._ptr = <CUasyncNotificationInfo *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AsyncNotificationInfo):
+            obj._owner = (owner, (<AsyncNotificationInfo>owner)._owner)
         return obj
 
 
@@ -20684,8 +20899,8 @@ cdef class LaunchAttribute:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlaunchAttribute))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20697,7 +20912,7 @@ cdef class LaunchAttribute:
         return LaunchAttributeValue.from_ptr(
             <intptr_t>&(self._ptr[0].value),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @value.setter
@@ -20752,6 +20967,8 @@ cdef class LaunchAttribute:
             obj._ptr = <CUlaunchAttribute *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchAttribute):
+            obj._owner = (owner, (<LaunchAttribute>owner)._owner)
         return obj
 
 
@@ -21020,8 +21237,8 @@ cdef class ResourceDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_RESOURCE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21033,7 +21250,7 @@ cdef class ResourceDesc_v1:
         return _py_anon_pod12.from_ptr(
             <intptr_t>&(self._ptr[0].res),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @res.setter
@@ -21099,6 +21316,8 @@ cdef class ResourceDesc_v1:
             obj._ptr = <CUDA_RESOURCE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ResourceDesc_v1):
+            obj._owner = (owner, (<ResourceDesc_v1>owner)._owner)
         return obj
 
 
@@ -21181,8 +21400,8 @@ cdef class ExternalMemoryHandleDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21194,7 +21413,7 @@ cdef class ExternalMemoryHandleDesc_v1:
         return _py_anon_pod18.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @handle.setter
@@ -21271,6 +21490,8 @@ cdef class ExternalMemoryHandleDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryHandleDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryHandleDesc_v1>owner)._owner)
         return obj
 
 
@@ -21352,8 +21573,8 @@ cdef class ExternalSemaphoreHandleDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21365,7 +21586,7 @@ cdef class ExternalSemaphoreHandleDesc_v1:
         return _py_anon_pod20.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @handle.setter
@@ -21431,6 +21652,8 @@ cdef class ExternalSemaphoreHandleDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalSemaphoreHandleDesc_v1):
+            obj._owner = (owner, (<ExternalSemaphoreHandleDesc_v1>owner)._owner)
         return obj
 
 
@@ -22369,8 +22592,8 @@ cdef class CheckpointCheckpointArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointCheckpointArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22421,6 +22644,8 @@ cdef class CheckpointCheckpointArgs:
             obj._ptr = <CUcheckpointCheckpointArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointCheckpointArgs):
+            obj._owner = (owner, (<CheckpointCheckpointArgs>owner)._owner)
         return obj
 
 
@@ -22503,8 +22728,8 @@ cdef class CheckpointRestoreArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointRestoreArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22577,6 +22802,8 @@ cdef class CheckpointRestoreArgs:
             obj._ptr = <CUcheckpointRestoreArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointRestoreArgs):
+            obj._owner = (owner, (<CheckpointRestoreArgs>owner)._owner)
         return obj
 
 
@@ -22946,8 +23173,8 @@ cdef class LogicalEndpointProp:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlogicalEndpointProp))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22959,7 +23186,7 @@ cdef class LogicalEndpointProp:
         return _py_anon_pod47.from_ptr(
             <intptr_t>&(self._ptr[0].unicast),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @unicast.setter
@@ -22975,7 +23202,7 @@ cdef class LogicalEndpointProp:
         return _py_anon_pod48.from_ptr(
             <intptr_t>&(self._ptr[0].multicast),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @multicast.setter
@@ -23063,6 +23290,8 @@ cdef class LogicalEndpointProp:
             obj._ptr = <CUlogicalEndpointProp *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LogicalEndpointProp):
+            obj._owner = (owner, (<LogicalEndpointProp>owner)._owner)
         return obj
 
 
@@ -23144,8 +23373,8 @@ cdef class BatchMemOpNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23229,6 +23458,8 @@ cdef class BatchMemOpNodeParams_v1:
             obj._ptr = <CUDA_BATCH_MEM_OP_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BatchMemOpNodeParams_v1):
+            obj._owner = (owner, (<BatchMemOpNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -23407,6 +23638,8 @@ cdef class BatchMemOpNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BatchMemOpNodeParams_v2):
+            obj._owner = (owner, (<BatchMemOpNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -23494,8 +23727,8 @@ cdef class LaunchConfig:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlaunchConfig))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23645,6 +23878,8 @@ cdef class LaunchConfig:
             obj._ptr = <CUlaunchConfig *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchConfig):
+            obj._owner = (owner, (<LaunchConfig>owner)._owner)
         return obj
 
 
@@ -23725,8 +23960,8 @@ cdef class CtxCreateParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUctxCreateParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23799,6 +24034,8 @@ cdef class CtxCreateParams:
             obj._ptr = <CUctxCreateParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CtxCreateParams):
+            obj._owner = (owner, (<CtxCreateParams>owner)._owner)
         return obj
 
 
@@ -23879,8 +24116,8 @@ cdef class ExtSemSignalNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23953,6 +24190,8 @@ cdef class ExtSemSignalNodeParams_v1:
             obj._ptr = <CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemSignalNodeParams_v1):
+            obj._owner = (owner, (<ExtSemSignalNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -24143,6 +24382,8 @@ cdef class ExtSemSignalNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemSignalNodeParams_v2):
+            obj._owner = (owner, (<ExtSemSignalNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -24223,8 +24464,8 @@ cdef class ExtSemWaitNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24297,6 +24538,8 @@ cdef class ExtSemWaitNodeParams_v1:
             obj._ptr = <CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemWaitNodeParams_v1):
+            obj._owner = (owner, (<ExtSemWaitNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -24487,6 +24730,8 @@ cdef class ExtSemWaitNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemWaitNodeParams_v2):
+            obj._owner = (owner, (<ExtSemWaitNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -24569,8 +24814,8 @@ cdef class MemAllocationProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemAllocationProp_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24582,7 +24827,7 @@ cdef class MemAllocationProp_v1:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].location),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @location.setter
@@ -24598,7 +24843,7 @@ cdef class MemAllocationProp_v1:
         return _py_anon_pod39.from_ptr(
             <intptr_t>&(self._ptr[0].allocFlags),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @alloc_flags.setter
@@ -24675,6 +24920,8 @@ cdef class MemAllocationProp_v1:
             obj._ptr = <CUmemAllocationProp_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocationProp_v1):
+            obj._owner = (owner, (<MemAllocationProp_v1>owner)._owner)
         return obj
 
 
@@ -24948,8 +25195,8 @@ cdef class MemPoolProps_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemPoolProps_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24961,7 +25208,7 @@ cdef class MemPoolProps_v1:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].location),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @location.setter
@@ -25071,6 +25318,8 @@ cdef class MemPoolProps_v1:
             obj._ptr = <CUmemPoolProps_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemPoolProps_v1):
+            obj._owner = (owner, (<MemPoolProps_v1>owner)._owner)
         return obj
 
 
@@ -25369,7 +25618,7 @@ cdef class _py_anon_pod41:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].locHint),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @loc_hint.setter
@@ -25450,6 +25699,8 @@ cdef class _py_anon_pod41:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod41):
+            obj._owner = (owner, (<_py_anon_pod41>owner)._owner)
         return obj
 
 
@@ -25532,8 +25783,8 @@ cdef class MemAllocNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25545,7 +25796,7 @@ cdef class MemAllocNodeParams_v1:
         return MemPoolProps_v1.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pool_props.setter
@@ -25633,6 +25884,8 @@ cdef class MemAllocNodeParams_v1:
             obj._ptr = <CUDA_MEM_ALLOC_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocNodeParams_v1):
+            obj._owner = (owner, (<MemAllocNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -25736,7 +25989,7 @@ cdef class MemAllocNodeParams_v2:
         return MemPoolProps_v1.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pool_props.setter
@@ -25828,6 +26081,8 @@ cdef class MemAllocNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocNodeParams_v2):
+            obj._owner = (owner, (<MemAllocNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -26066,6 +26321,8 @@ cdef class MemcpyBatchNodeParamsV1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemcpyBatchNodeParamsV1):
+            obj._owner = (owner, (<MemcpyBatchNodeParamsV1>owner)._owner)
         return obj
 
 
@@ -26166,7 +26423,7 @@ cdef class _py_anon_pod40:
         return _py_anon_pod41.from_ptr(
             <intptr_t>&(self._ptr[0].ptr),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ptr_.setter
@@ -26182,7 +26439,7 @@ cdef class _py_anon_pod40:
         return _py_anon_pod42.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array.setter
@@ -26230,6 +26487,8 @@ cdef class _py_anon_pod40:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod40):
+            obj._owner = (owner, (<_py_anon_pod40>owner)._owner)
         return obj
 
 
@@ -26309,8 +26568,8 @@ cdef class MemCpy3dOperand_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemcpy3DOperand_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26322,7 +26581,7 @@ cdef class MemCpy3dOperand_v1:
         return _py_anon_pod40.from_ptr(
             <intptr_t>&(self._ptr[0].op),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @op.setter
@@ -26377,6 +26636,8 @@ cdef class MemCpy3dOperand_v1:
             obj._ptr = <CUmemcpy3DOperand_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3dOperand_v1):
+            obj._owner = (owner, (<MemCpy3dOperand_v1>owner)._owner)
         return obj
 
 
@@ -26474,8 +26735,8 @@ cdef class GraphNodeParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUgraphNodeParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26487,7 +26748,7 @@ cdef class GraphNodeParams:
         return KernelNodeParams_v3.from_ptr(
             <intptr_t>&(self._ptr[0].kernel),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @kernel.setter
@@ -26503,7 +26764,7 @@ cdef class GraphNodeParams:
         return MemCpyNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].memcpy),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memcpy.setter
@@ -26519,7 +26780,7 @@ cdef class GraphNodeParams:
         return MemSetNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].memset),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memset.setter
@@ -26535,7 +26796,7 @@ cdef class GraphNodeParams:
         return HostNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].host),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @host.setter
@@ -26551,7 +26812,7 @@ cdef class GraphNodeParams:
         return ChildGraphNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].graph),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @graph.setter
@@ -26567,7 +26828,7 @@ cdef class GraphNodeParams:
         return EventWaitNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventWait),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @event_wait.setter
@@ -26583,7 +26844,7 @@ cdef class GraphNodeParams:
         return EventRecordNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventRecord),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @event_record.setter
@@ -26599,7 +26860,7 @@ cdef class GraphNodeParams:
         return ExtSemSignalNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemSignal),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ext_sem_signal.setter
@@ -26615,7 +26876,7 @@ cdef class GraphNodeParams:
         return ExtSemWaitNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemWait),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ext_sem_wait.setter
@@ -26631,7 +26892,7 @@ cdef class GraphNodeParams:
         return MemAllocNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].alloc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @alloc.setter
@@ -26647,7 +26908,7 @@ cdef class GraphNodeParams:
         return MemFreeNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].free),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @free.setter
@@ -26663,7 +26924,7 @@ cdef class GraphNodeParams:
         return BatchMemOpNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].memOp),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mem_op.setter
@@ -26679,7 +26940,7 @@ cdef class GraphNodeParams:
         return ConditionalNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].conditional),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @conditional.setter
@@ -26695,7 +26956,7 @@ cdef class GraphNodeParams:
         return MemcpyBatchNodeParamsV1.from_ptr(
             <intptr_t>&(self._ptr[0].memcpyBatch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memcpy_batch.setter
@@ -26711,7 +26972,7 @@ cdef class GraphNodeParams:
         return FabricCpyBatchNodeParamsV1.from_ptr(
             <intptr_t>&(self._ptr[0].fabricCpyBatch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fabric_cpy_batch.setter
@@ -26783,6 +27044,8 @@ cdef class GraphNodeParams:
             obj._ptr = <CUgraphNodeParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphNodeParams):
+            obj._owner = (owner, (<GraphNodeParams>owner)._owner)
         return obj
 
 

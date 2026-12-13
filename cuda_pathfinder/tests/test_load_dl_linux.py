@@ -23,7 +23,7 @@ from child_load_nvidia_dynamic_lib_helper import (
 )
 
 from cuda.pathfinder._dynamic_libs import load_dl_linux
-from cuda.pathfinder._dynamic_libs.descriptor_catalog import DescriptorSpec
+from cuda.pathfinder._dynamic_libs.descriptor_catalog import DescriptorSpec, LinuxLib
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS
 from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     STATUS_NOT_FOUND,
@@ -37,7 +37,7 @@ def _descriptor() -> DescriptorSpec:
     return DescriptorSpec(
         name="probe",
         packaged_with="other",
-        linux_sonames=("libprobe.so.13", "libprobe.so.12"),
+        linux=LinuxLib(sonames=("libprobe.so.13", "libprobe.so.12")),
     )
 
 

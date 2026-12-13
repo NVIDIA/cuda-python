@@ -4,10 +4,13 @@
 import functools
 import importlib.metadata
 import re
+import sys
 
 from packaging.version import Version
 
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+# Whether the tests run on Windows. Tests of the running machine read this;
+# tests of search rules pass a Platform instead.
+IS_WINDOWS = sys.platform == "win32"
 
 
 @functools.cache

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3b82343cfc05f6e4e8fa6a1316b58cc3a3221c9afa7edae4fe696f0d798a2022
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=05779e8f909c0ac6748c8ef0296a2fc30515e851b8b0e8878445db57e495c2b0
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -84,7 +84,7 @@ from libcpp.vector cimport vector
 ###############################################################################
 
 class Result(_cyb_FastEnum):
-    """
+    r"""
     The enumerated type `nvJitLinkResult` defines API call result codes.
     nvJitLink APIs return `nvJitLinkResult` codes to indicate the result.
 
@@ -111,7 +111,7 @@ class Result(_cyb_FastEnum):
     ERROR_LTO_NOT_ENABLED = (NVJITLINK_ERROR_LTO_NOT_ENABLED, 'Requires -lto')
 
 class InputType(_cyb_FastEnum):
-    """
+    r"""
     The enumerated type `nvJitLinkInputType` defines the kind of inputs
     that can be passed to nvJitLinkAdd* APIs.
 
@@ -157,7 +157,7 @@ cdef int check_status(int status) except 1 nogil:
 ###############################################################################
 
 cpdef destroy(intptr_t handle):
-    """nvJitLinkDestroy frees the memory associated with the given handle.
+    r"""nvJitLinkDestroy frees the memory associated with the given handle.
 
     Args:
         handle (intptr_t): nvJitLink handle.
@@ -171,7 +171,7 @@ cpdef destroy(intptr_t handle):
 
 
 cpdef intptr_t create(uint32_t num_options, options) except -1:
-    """nvJitLinkCreate creates an instance of ``nvJitLinkHandle`` with the given input options, and sets the output parameter ``handle``.
+    r"""nvJitLinkCreate creates an instance of ``nvJitLinkHandle`` with the given input options, and sets the output parameter ``handle``.
 
     It supports options listed in ``Supported Link Options``.
 
@@ -199,7 +199,7 @@ cpdef intptr_t create(uint32_t num_options, options) except -1:
 
 
 cpdef add_data(intptr_t handle, int input_type, data, size_t size, name):
-    """nvJitLinkAddData adds data image to the link.
+    r"""nvJitLinkAddData adds data image to the link.
 
 
     Args:
@@ -223,7 +223,7 @@ cpdef add_data(intptr_t handle, int input_type, data, size_t size, name):
 
 
 cpdef add_file(intptr_t handle, int input_type, file_name):
-    """nvJitLinkAddFile reads data from file and links it in.
+    r"""nvJitLinkAddFile reads data from file and links it in.
 
 
     Args:
@@ -243,7 +243,7 @@ cpdef add_file(intptr_t handle, int input_type, file_name):
 
 
 cpdef complete(intptr_t handle):
-    """nvJitLinkComplete does the actual link.
+    r"""nvJitLinkComplete does the actual link.
 
 
     Args:
@@ -257,7 +257,7 @@ cpdef complete(intptr_t handle):
 
 
 cpdef size_t get_linked_cubin_size(intptr_t handle) except? 0:
-    """nvJitLinkGetLinkedCubinSize gets the size of the linked cubin.
+    r"""nvJitLinkGetLinkedCubinSize gets the size of the linked cubin.
 
 
     Args:
@@ -276,7 +276,7 @@ cpdef size_t get_linked_cubin_size(intptr_t handle) except? 0:
 
 
 cpdef get_linked_cubin(intptr_t handle, cubin):
-    """nvJitLinkGetLinkedCubin gets the linked cubin.
+    r"""nvJitLinkGetLinkedCubin gets the linked cubin.
 
     User is responsible for allocating enough space to hold the ``cubin``.
 
@@ -294,7 +294,7 @@ cpdef get_linked_cubin(intptr_t handle, cubin):
 
 
 cpdef size_t get_linked_ptx_size(intptr_t handle) except? 0:
-    """nvJitLinkGetLinkedPtxSize gets the size of the linked ptx.
+    r"""nvJitLinkGetLinkedPtxSize gets the size of the linked ptx.
 
     Linked PTX is only available when using the ``-lto`` option.
 
@@ -314,7 +314,7 @@ cpdef size_t get_linked_ptx_size(intptr_t handle) except? 0:
 
 
 cpdef get_linked_ptx(intptr_t handle, ptx):
-    """nvJitLinkGetLinkedPtx gets the linked ptx.
+    r"""nvJitLinkGetLinkedPtx gets the linked ptx.
 
     Linked PTX is only available when using the ``-lto`` option. User is
     responsible for allocating enough space to hold the ``ptx``.
@@ -333,7 +333,7 @@ cpdef get_linked_ptx(intptr_t handle, ptx):
 
 
 cpdef size_t get_error_log_size(intptr_t handle) except? 0:
-    """nvJitLinkGetErrorLogSize gets the size of the error log.
+    r"""nvJitLinkGetErrorLogSize gets the size of the error log.
 
 
     Args:
@@ -352,7 +352,7 @@ cpdef size_t get_error_log_size(intptr_t handle) except? 0:
 
 
 cpdef get_error_log(intptr_t handle, log):
-    """nvJitLinkGetErrorLog puts any error messages in the log.
+    r"""nvJitLinkGetErrorLog puts any error messages in the log.
 
     User is responsible for allocating enough space to hold the ``log``.
 
@@ -370,7 +370,7 @@ cpdef get_error_log(intptr_t handle, log):
 
 
 cpdef size_t get_info_log_size(intptr_t handle) except? 0:
-    """nvJitLinkGetInfoLogSize gets the size of the info log.
+    r"""nvJitLinkGetInfoLogSize gets the size of the info log.
 
 
     Args:
@@ -389,7 +389,7 @@ cpdef size_t get_info_log_size(intptr_t handle) except? 0:
 
 
 cpdef get_info_log(intptr_t handle, log):
-    """nvJitLinkGetInfoLog puts any info messages in the log.
+    r"""nvJitLinkGetInfoLog puts any info messages in the log.
 
     User is responsible for allocating enough space to hold the ``log``.
 
@@ -407,7 +407,7 @@ cpdef get_info_log(intptr_t handle, log):
 
 
 cpdef tuple version():
-    """nvJitLinkVersion returns the current version of nvJitLink.
+    r"""nvJitLinkVersion returns the current version of nvJitLink.
 
 
     Returns:
@@ -426,7 +426,7 @@ cpdef tuple version():
 
 
 cpdef size_t get_linked_ltoir_size(intptr_t handle) except? 0:
-    """nvJitLinkGetLinkedLTOIRSize gets the size of the linked LTOIR.
+    r"""nvJitLinkGetLinkedLTOIRSize gets the size of the linked LTOIR.
 
     Linked LTOIR is only available when using the ``-lto`` option. The returned
     data is in LTOIR Container format (not raw bitcode).
@@ -447,7 +447,7 @@ cpdef size_t get_linked_ltoir_size(intptr_t handle) except? 0:
 
 
 cpdef get_linked_ltoir(intptr_t handle, ltoir):
-    """nvJitLinkGetLinkedLTOIR gets the linked LTOIR.
+    r"""nvJitLinkGetLinkedLTOIR gets the linked LTOIR.
 
     Linked LTOIR is only available when using the ``-lto`` option. User is
     responsible for allocating enough space to hold the ``ltoir``. The returned

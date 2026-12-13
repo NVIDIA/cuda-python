@@ -122,7 +122,7 @@ def abs_path_for_dynamic_library(libname: str, handle: ctypes.wintypes.HMODULE) 
 
 
 def check_if_already_loaded_from_elsewhere(desc: LibDescriptor) -> LoadedDL | None:
-    for dll_name in desc.windows_dlls:
+    for dll_name in desc.windows.dlls:
         handle = kernel32.GetModuleHandleW(dll_name)
         if handle:
             abs_path = abs_path_for_dynamic_library(desc.name, handle)
@@ -152,7 +152,7 @@ def load_with_system_search(desc: LibDescriptor) -> LoadedDL | None:
     Returns:
         A LoadedDL object if successful, None if the library cannot be loaded
     """
-    for dll_name in desc.windows_dlls:
+    for dll_name in desc.windows.dlls:
         handle = kernel32.LoadLibraryExW(dll_name, None, 0)
         if handle:
             abs_path = abs_path_for_dynamic_library(desc.name, handle)

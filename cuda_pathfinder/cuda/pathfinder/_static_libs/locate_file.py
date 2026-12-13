@@ -8,7 +8,7 @@ from pathlib import Path
 from cuda.pathfinder._utils.env_vars import get_conda_prefix, get_cuda_path_or_home
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.found_via import FOUND_VIA_CONDA, FOUND_VIA_CUDA_PATH, FOUND_VIA_SITE_PACKAGES
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import Platform
 
 from .._utils.resolve_path import resolve_path
 
@@ -26,6 +26,7 @@ def locate_file(
     site_packages_dirs: tuple[str, ...],
     conda_rel_paths: tuple[str, ...],
     ctk_rel_paths: tuple[str, ...],
+    platform: Platform,
     not_found_error: type[Exception],
 ) -> tuple[str, str]:
     """Return ``(abs_path, found_via)`` for the first place that has *filename*.
@@ -45,7 +46,7 @@ def locate_file(
 
     conda_prefix = get_conda_prefix()
     if conda_prefix is not None:
-        anchor = Path(conda_prefix, "Library") if IS_WINDOWS else Path(conda_prefix)
+        anchor = Path(platform.conda_root(conda_prefix))
         for rel_path in conda_rel_paths:
             abs_path = _resolved_if_file(anchor / rel_path, filename)
             if abs_path is not None:

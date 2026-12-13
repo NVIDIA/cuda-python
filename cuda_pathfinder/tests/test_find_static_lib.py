@@ -16,11 +16,12 @@ from cuda.pathfinder._static_libs.find_static_lib import (
     locate_static_lib,
 )
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, current_platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_STATIC_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
 
-CUDADEVRT_INFO = find_static_lib_module._SUPPORTED_STATIC_LIBS_INFO["cudadevrt"]
+CUDADEVRT_INFO = find_static_lib_module._STATIC_LIBS_INFO["cudadevrt"][current_platform()]
 
 
 @pytest.fixture
@@ -40,9 +41,7 @@ def _make_static_lib_file(dir_path: Path, filename: str) -> str:
 
 
 def _conda_anchor(conda_prefix: Path) -> Path:
-    if find_static_lib_module.IS_WINDOWS:
-        return conda_prefix / "Library"
-    return conda_prefix
+    return Path(current_platform().conda_root(str(conda_prefix)))
 
 
 def _located_static_lib_asserts(located_static_lib):
@@ -72,7 +71,7 @@ def test_locate_static_lib(info_summary_append, libname):
     _located_static_lib_asserts(located_lib)
     assert Path(lib_path).is_file()
     assert lib_path == located_lib.abs_path
-    assert located_lib.filename == find_static_lib_module._SUPPORTED_STATIC_LIBS_INFO[libname]["filename"]
+    assert located_lib.filename == find_static_lib_module._STATIC_LIBS_INFO[libname][current_platform()]["filename"]
 
 
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
@@ -225,77 +224,40 @@ def test_locate_static_lib_conda_rel_path_fallback(monkeypatch, tmp_path):
     assert located_lib.found_via == "conda"
 
 
-@pytest.mark.parametrize(
-    ("target_arch", "expected_ctk_dirs", "expected_conda_dirs", "expected_site_packages_dirs"),
-    (
-        (
-            "x64",
-            (os.path.join("lib", "x64"),),
-            (os.path.join("lib", "x64"), "lib"),
-            ("nvidia/cu13/lib/x64", "nvidia/cuda_runtime/lib/x64"),
-        ),
-        (
-            "arm64",
-            (os.path.join("lib", "arm64"),),
-            (os.path.join("lib", "arm64"),),
-            ("nvidia/cu13/lib/arm64",),
-        ),
-    ),
-)
-@pytest.mark.agent_authored(model="gpt-5.6")
-def test_cudadevrt_windows_paths_follow_python_arch(
-    monkeypatch,
-    target_arch,
-    expected_ctk_dirs,
-    expected_conda_dirs,
-    expected_site_packages_dirs,
-):
-    monkeypatch.setattr(find_static_lib_module, "IS_WINDOWS", True)
-    monkeypatch.setattr(find_static_lib_module, "windows_python_arch", lambda: target_arch)
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_locate_static_lib_targets_the_current_platform(mocker):
+    located = object()
+    locate = mocker.patch.object(find_static_lib_module, "_locate_static_lib", return_value=located)
 
-    info = find_static_lib_module._cuda_runtime_static_lib_info("cudadevrt")
-
-    assert info["filename"] == "cudadevrt.lib"
-    assert info["ctk_rel_paths"] == expected_ctk_dirs
-    assert info["conda_rel_paths"] == expected_conda_dirs
-    assert info["site_packages_dirs"] == expected_site_packages_dirs
+    assert locate_static_lib("cudadevrt") is located
+    locate.assert_called_once_with("cudadevrt", current_platform())
 
 
 @pytest.mark.parametrize(
-    ("is_windows", "expected_filename"),
-    ((False, "libcudart_static.a"), (True, "cudart_static.lib")),
+    ("platform", "conda_rel_dir", "filename"),
+    [
+        (LINUX, Path("lib"), "libcudadevrt.a"),
+        (WINDOWS_X64, Path("Library", "lib", "x64"), "cudadevrt.lib"),
+        (WINDOWS_ARM64, Path("Library", "lib", "arm64"), "cudadevrt.lib"),
+    ],
 )
-@pytest.mark.agent_authored(model="claude-opus-5-5")
-def test_cudart_static_shares_cudadevrt_layout(monkeypatch, is_windows, expected_filename):
-    monkeypatch.setattr(find_static_lib_module, "IS_WINDOWS", is_windows)
-    monkeypatch.setattr(find_static_lib_module, "windows_python_arch", lambda: "x64")
-
-    cudart_static = find_static_lib_module._cuda_runtime_static_lib_info("cudart_static")
-    cudadevrt = find_static_lib_module._cuda_runtime_static_lib_info("cudadevrt")
-
-    assert cudart_static["filename"] == expected_filename
-    for key in ("ctk_rel_paths", "conda_rel_paths", "site_packages_dirs"):
-        assert cudart_static[key] == cudadevrt[key]
-
-
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
-@pytest.mark.agent_authored(model="claude-opus-5-5")
-def test_locate_cudart_static_in_site_packages(monkeypatch, tmp_path):
-    info = find_static_lib_module._SUPPORTED_STATIC_LIBS_INFO["cudart_static"]
-    lib_dir = tmp_path / "site-packages" / Path(info["site_packages_dirs"][0])
-    expected_path = _make_static_lib_file(lib_dir, info["filename"])
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given(
+    monkeypatch, tmp_path, platform, conda_rel_dir, filename
+):
+    conda_prefix = tmp_path / "conda-prefix"
+    conda_path = _make_static_lib_file(conda_prefix / conda_rel_dir, filename)
+    monkeypatch.setattr(locate_file_module, "find_sub_dirs_all_sitepackages", lambda _sub_dir: [])
+    monkeypatch.setenv("CONDA_PREFIX", str(conda_prefix))
+    monkeypatch.delenv("CUDA_HOME", raising=False)
+    monkeypatch.delenv("CUDA_PATH", raising=False)
 
-    monkeypatch.setattr(
-        locate_file_module,
-        "find_sub_dirs_all_sitepackages",
-        lambda _sub_dir: [str(lib_dir)],
-    )
+    located_lib = find_static_lib_module._locate_static_lib("cudadevrt", platform)
 
-    located_lib = locate_static_lib("cudart_static")
-    assert located_lib.name == "cudart_static"
-    assert located_lib.abs_path == expected_path
-    assert located_lib.found_via == "site-packages"
-    assert find_static_lib("cudart_static") == expected_path
+    assert located_lib.abs_path == conda_path
+    assert located_lib.filename == filename
+    assert located_lib.found_via == "conda"
 
 
 @pytest.mark.usefixtures("clear_find_static_lib_cache")
