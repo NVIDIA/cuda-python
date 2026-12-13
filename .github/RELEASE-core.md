@@ -31,15 +31,8 @@ requires successful draft metadata preparation. Existing tags stay immutable.
 
 The default `dry-run` action validates preparation, builds docs, and
 collects release artifacts without creating a GitHub Release or publishing
-packages. It can be dispatched from a development branch; use
-`dry-run-docs-branch` only when a preview deployment is needed. This input is a
-branch **prefix**: `gh-pages-dry-run`, for example, deploys to
-`gh-pages-dry-run-<run-id>-<run-attempt>`. Each rehearsal and retry gets its own
-branch, so files from an earlier preview cannot leak into a later one. This
-applies to both tagged and commit dry-runs and keeps their documentation URL
-layout unchanged. The release operator owns the generated preview branches
-and should retire them when review is complete. Existing preview branches
-from before this convention are not reused or automatically cleaned.
+packages. It can be dispatched from a development branch and deploys an
+isolated [docs preview](#release-docs-previews) by default.
 
 To rehearse an untagged commit, set `release-action=dry-run`, leave `git-tag`
 empty, and set `commit-ref` to the commit SHA or branch. These two source fields
@@ -78,7 +71,7 @@ Commit archives include the selected component's SCM describe metadata; the
 workflow extracts the archive and checks its version against the validated
 wheels. As with tagged archives, building `cuda-python` requires
 `CUDA_PYTHON_BUILD_MAJOR` for the selected bindings line.
-Opt-in docs previews wait for successful artifact validation and applicable
+Docs previews wait for successful artifact validation and applicable
 metapackage dependency tests, so a failed rehearsal cannot update the preview
 branch before those checks pass.
 Tagged dry-runs and full releases still require exact-tag CI and release wheel
@@ -273,8 +266,8 @@ PyPI.
    - **What to run**: `dry-run`
 
    Leave `run-id` blank to exercise automatic lookup of the successful
-   tag-triggered CI run. Leave `dry-run-docs-branch` blank to validate the docs
-   without deploying them.
+   tag-triggered CI run. Uncheck **Deploy a docs preview for dry runs** if you
+   only need the docs artifact.
 
 2. Review the completed dry run, then approve publication under the team's
    release procedure and run the workflow for the same component and tag with
@@ -427,3 +420,40 @@ The release owner will prepare and send the announcement.
 ## Send out the announcement externally (GitHub Release -> Announcement)
 
 *TBD*
+
+## Release docs previews
+
+Tagged and commit dry runs deploy a docs preview by default. For an
+artifact-only build, uncheck **Deploy a docs preview for dry runs** or pass
+`-F deploy-docs-preview=false` to `gh workflow run release.yml`. The
+full-release action always deploys the versioned docs to `gh-pages`.
+
+A preview deployment uses
+`gh-pages-dry-run/<source>/<component>/<run-id>-<attempt>`. The source is
+the exact release tag or the first 12 characters of the resolved source
+commit for an untagged rehearsal. The **Deploy docs** job records the
+branch and the full source SHA in the run summary. Inspect the preview
+branch or the dry-run docs artifact. The public Pages site serves the
+production branch.
+
+### Clean up release docs previews
+
+After review, set `source` to the release tag or the rehearsal's 12-character
+source prefix. Verify that `upstream` is the intended repository with
+`git remote -v`, then list preview refs in that namespace.
+
+```bash
+git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/$source/*"
+```
+
+Match each candidate to a completed **Deploy docs** job for the release.
+Use the deployment logs to identify previews created by older workflow
+revisions, whose branch names may have a different format. For each preview
+to retire, set `preview_branch` to its branch name without `refs/heads/` and
+`preview_sha` to the tip SHA from the listing. Delete the confirmed ref with
+a lease so a branch that has moved since inspection is preserved.
+
+```bash
+git push --force-with-lease="refs/heads/$preview_branch:$preview_sha" \
+    upstream ":refs/heads/$preview_branch"
+```

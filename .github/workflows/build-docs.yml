@@ -459,6 +459,15 @@ jobs:
           source-folder: artifacts/docs
           pr-number: ${{ needs.build.outputs.pr-number }}
 
+      - name: Record release docs preview location
+        if: ${{ inputs.is-release && inputs.docs-branch != 'gh-pages' }}
+        env:
+          PREVIEW_BRANCH: ${{ inputs.docs-branch }}
+        run: |
+          source_sha=$(git rev-parse HEAD)
+          printf '## Release docs preview\n\nBranch `%s`\n\nSource commit %s\n' \
+            "$PREVIEW_BRANCH" "$source_sha" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Deploy doc update
         if: ${{ inputs.deploy-docs && (github.ref_name == 'main' || inputs.is-release) }}
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445  # v4.9.0
