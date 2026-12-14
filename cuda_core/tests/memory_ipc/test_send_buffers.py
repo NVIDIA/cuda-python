@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import contextlib
 import multiprocessing as mp
 from itertools import cycle
 
@@ -8,6 +9,7 @@ import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.ipc_buffer_children import reexport_process_b, reexport_process_c, send_buffers_child
+from helpers.memory import drain_on_exit
 
 NBYTES = 64
 NMRS = 3
@@ -26,12 +28,14 @@ class TestIpcSendBuffers:
         # Set up several IPC-enabled memory resources.
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
-        buffers = []
         stream = device.default_stream
 
-        try:
+        with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
+            drain_on_exit(stack, stream)
             # Allocate and fill memory.
-            buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
+            buffers = [
+                stack.enter_context(mr.allocate(NBYTES, stream=stream)) for mr, _ in zip(cycle(mrs), range(NTASKS))
+            ]
             pgen = PatternGen(device, NBYTES, stream=stream)
             for buffer in buffers:
                 pgen.fill_buffer(buffer, seed=False)
@@ -39,6 +43,8 @@ class TestIpcSendBuffers:
 
             # Start the child process.
             process = mp.Process(target=send_buffers_child, args=(device, buffers))
+            children.callback(process.close)
+            children.callback(kill_subprocesses, process)
             process.start()
 
             # Wait for the child process, then kill any survivor so subsequent
@@ -52,11 +58,6 @@ class TestIpcSendBuffers:
             pgen = PatternGen(device, NBYTES, stream=stream)
             for buffer in buffers:
                 pgen.verify_buffer(buffer, seed=True)
-                buffer.close()
-        finally:
-            for buffer in buffers:
-                buffer.close()
-            stream.sync()
 
 
 class TestIpcReexport:
@@ -67,7 +68,7 @@ class TestIpcReexport:
 
         - Process A allocates a buffer and shares it with process B.
         - Process B shares it with process C.
-        - Process C receives the buffer, fills it, and signals completion.
+        - Process C receives the buffer, fills it, and exits.
 
     This test checks that a buffer allocated in A can be exported to B and then
     re-exported from B to C.
@@ -86,34 +87,38 @@ class TestIpcReexport:
         mr = ipc_pool_memory_resource
         stream = device.default_stream
         pgen = PatternGen(device, NBYTES, stream=stream)
-        buffer = mr.allocate(NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=0)
-        stream.sync()
+        # Stop children before closing their shared buffers, including on failure.
+        with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
+            drain_on_exit(stack, stream)
+            buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
+            pgen.fill_buffer(buffer, seed=0)
+            stream.sync()
 
-        # Set up communication.
-        q_bc = mp.Queue()
-        event_b, event_c = [mp.Event() for _ in range(2)]
+            # Set up communication.
+            recv_bc, send_bc = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
+            event_b = mp.Event()
 
-        # Spawn B and C.
-        proc_b = mp.Process(target=reexport_process_b, args=(buffer, q_bc, event_b))
-        proc_c = mp.Process(target=reexport_process_c, args=(q_bc, event_c))
-        proc_b.start()
-        proc_c.start()
+            # Spawn B and C.
+            proc_b = mp.Process(target=reexport_process_b, args=(buffer, send_bc, event_b))
+            proc_c = mp.Process(target=reexport_process_c, args=(recv_bc,))
+            children.callback(proc_b.close)
+            children.callback(proc_c.close)
+            children.callback(kill_subprocesses, proc_b, proc_c)
+            proc_b.start()
+            proc_c.start()
+            send_bc.close()
+            recv_bc.close()
 
-        # Wait for C to signal completion, then let B finish and join both.
-        # Gather all state (event result + joins + survivor kills) before
-        # asserting so cleanup happens regardless of which check fires.
-        completed = event_c.wait(timeout=CHILD_TIMEOUT_SEC)
-        event_b.set()  # b can finish now
-        proc_b.join(timeout=CHILD_TIMEOUT_SEC)
-        proc_c.join(timeout=CHILD_TIMEOUT_SEC)
-        survivors = kill_subprocesses(proc_b, proc_c)
-        assert completed, "process C did not signal completion within timeout"
-        assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
-        assert proc_b.exitcode == 0
-        assert proc_c.exitcode == 0
+            # C closes its imported buffer and drains the stream before exiting.
+            # Keep B alive until C has finished successfully.
+            proc_c.join(timeout=CHILD_TIMEOUT_SEC)
+            assert proc_c.exitcode is not None, "process C timed out"
+            assert proc_c.exitcode == 0, f"process C exited with {proc_c.exitcode}"
 
-        # Verify that C’s operations are visible.
-        pgen.verify_buffer(buffer, seed=1)
-        buffer.close()
-        stream.sync()
+            event_b.set()
+            proc_b.join(timeout=CHILD_TIMEOUT_SEC)
+            assert proc_b.exitcode is not None, "process B timed out"
+            assert proc_b.exitcode == 0, f"process B exited with {proc_b.exitcode}"
+
+            # Verify that C’s operations are visible.
+            pgen.verify_buffer(buffer, seed=1)

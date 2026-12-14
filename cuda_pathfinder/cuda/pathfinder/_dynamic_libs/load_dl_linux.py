@@ -138,7 +138,7 @@ def abs_path_for_dynamic_library(libname: str, handle: ctypes.CDLL) -> str:
 if sys.platform == "linux":
 
     def check_if_already_loaded_from_elsewhere(desc: LibDescriptor) -> LoadedDL | None:
-        for soname in desc.linux_sonames:
+        for soname in desc.linux.sonames:
             try:
                 handle = ctypes.CDLL(soname, mode=os.RTLD_NOLOAD)
             except OSError:
@@ -176,7 +176,7 @@ def load_with_system_search(desc: LibDescriptor) -> LoadedDL | None:
         A LoadedDL object if successful, None if the library cannot be loaded
 
     """
-    for soname in desc.linux_sonames:
+    for soname in desc.linux.sonames:
         try:
             handle = _load_lib(desc, soname)
         except OSError:
