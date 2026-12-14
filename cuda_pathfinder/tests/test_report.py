@@ -91,13 +91,16 @@ def test_collect_sections_turns_hits_and_misses_into_rows(mocker):
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_python_dash_m_prints_the_report_and_exits_zero():
+def test_python_dash_m_prints_the_report_and_exits_zero(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "cuda.pathfinder"],
         capture_output=True,
         text=True,
         timeout=300,
         check=False,
+        # Not the source tree: "-m" puts the working directory first on sys.path, and the
+        # child must import the same installed package as this process.
+        cwd=tmp_path,
     )
 
     assert result.returncode == 0, result.stderr
