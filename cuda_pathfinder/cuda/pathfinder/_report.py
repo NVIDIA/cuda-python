@@ -144,7 +144,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "-v",
         "--verbose",
         action="store_true",
-        help="for a component that was not found, also print why",
+        help=(
+            "for a component that was not found, also print why;"
+            " this can list the files in the directories that were searched"
+        ),
     )
     args = parser.parse_args(argv)
     sys.stdout.write(format_report(collect_sections(), verbose=args.verbose) + "\n")

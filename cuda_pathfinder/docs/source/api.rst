@@ -77,8 +77,11 @@ name and prints where each component was found:
 
    Found 60 of 101 components.
 
-Pass ``-v`` to also print why a component was not found. Include this output
-when reporting a problem.
+Include this output when reporting a problem.
+
+Pass ``-v`` to also print why a component was not found. The reason can list
+the files in the directories that were searched, so review the ``-v`` output
+before sharing it.
 
 The command loads every dynamic library it finds into its own process, as
 :func:`load_nvidia_dynamic_lib` does.
