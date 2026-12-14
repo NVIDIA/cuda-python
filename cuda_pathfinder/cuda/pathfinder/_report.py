@@ -25,6 +25,9 @@ _ENV_VARS = ("CUDA_PATH", "CUDA_HOME", "CONDA_PREFIX")
 _NOT_FOUND = "not found"
 # Shown for a hit when the finder does not say where the component was found.
 _FOUND = "found"
+# Shown when a lookup failed for a reason other than "not found", for example
+# a library that was found but could not be loaded.
+_ERROR = "error"
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,8 @@ class Row:
     found_via: str = ""
     # Why the component was not found; empty for a hit or when the finder gives no reason.
     miss_reason: str = ""
+    # The lookup raised something other than its not-found error; miss_reason holds it.
+    is_error: bool = False
 
 
 @dataclass(frozen=True)
@@ -80,8 +85,17 @@ def _bitcode_lib_row(name: str) -> Row:
     return Row(name, located.abs_path, located.found_via)
 
 
+def _row_or_error(name: str, row_for: Callable[[str], Row]) -> Row:
+    # The report's job is to say what happened to every component, so one
+    # failed lookup becomes a row that shows the error instead of ending the report.
+    try:
+        return row_for(name)
+    except (RuntimeError, OSError) as exc:
+        return Row(name, miss_reason=f"{type(exc).__name__}: {exc}", is_error=True)
+
+
 def _section(title: str, names: Iterable[str], row_for: Callable[[str], Row]) -> Section:
-    return Section(title, tuple(row_for(name) for name in sorted(names)))
+    return Section(title, tuple(_row_or_error(name, row_for) for name in sorted(names)))
 
 
 def collect_sections() -> tuple[Section, ...]:
@@ -110,6 +124,12 @@ def _format_table(rows: Sequence[Sequence[str]]) -> list[str]:
     return ["  " + "  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows]
 
 
+def _status(row: Row) -> str:
+    if row.abs_path:
+        return row.found_via or _FOUND
+    return _ERROR if row.is_error else _NOT_FOUND
+
+
 def _indented(text: str, prefix: str) -> list[str]:
     return [prefix + _printable(line) for line in text.split("\n") if line.strip()]
 
@@ -123,22 +143,21 @@ def format_report(sections: Sequence[Section], *, verbose: bool) -> str:
         "Environment",
         *_format_table([(var, os.environ.get(var) or "(not set)") for var in _ENV_VARS]),
     ]
-    found = total = 0
+    found = total = errors = 0
     for section in sections:
         lines += ["", section.title]
-        table = _format_table(
-            [
-                (row.name, (row.found_via or _FOUND) if row.abs_path else _NOT_FOUND, row.abs_path or "")
-                for row in section.rows
-            ]
-        )
+        table = _format_table([(row.name, _status(row), row.abs_path or "") for row in section.rows])
         for row, line in zip(section.rows, table):
             lines.append(line)
-            if verbose and row.miss_reason:
+            if (verbose or row.is_error) and row.miss_reason:
                 lines += _indented(row.miss_reason, "      ")
         found += sum(1 for row in section.rows if row.abs_path)
+        errors += sum(1 for row in section.rows if row.is_error)
         total += len(section.rows)
-    lines += ["", f"Found {found} of {total} components."]
+    summary = f"Found {found} of {total} components."
+    if errors:
+        summary += f" {errors} failed with an error."
+    lines += ["", summary]
     return "\n".join(lines)
 
 

@@ -113,6 +113,34 @@ def test_collect_sections_turns_hits_and_misses_into_rows(mocker):
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_a_lookup_that_fails_becomes_an_error_row_and_the_report_goes_on(mocker):
+    def load(name):
+        if name == "cupti":
+            raise RuntimeError("Failed to load DLL at C:\\cuda\\cupti64_13.dll: Windows error 126")
+        raise pathfinder.DynamicLibNotFoundError(f"cannot find {name}")
+
+    mocker.patch.object(pathfinder, "load_nvidia_dynamic_lib", side_effect=load)
+    mocker.patch.object(pathfinder, "locate_nvidia_header_directory", side_effect=ChildProcessError("probe timed out"))
+    mocker.patch.object(pathfinder, "find_nvidia_binary_utility", return_value=None)
+    mocker.patch.object(pathfinder, "locate_static_lib", side_effect=pathfinder.StaticLibNotFoundError("no"))
+    mocker.patch.object(pathfinder, "locate_bitcode_lib", side_effect=pathfinder.BitcodeLibNotFoundError("no"))
+
+    sections = _report.collect_sections()
+    report = _report.format_report(sections, verbose=False)
+
+    libs = {row.name: row for row in sections[0].rows}
+    assert libs["cupti"].is_error
+    assert not libs["cudart"].is_error
+    assert all(row.is_error for row in sections[1].rows)
+    # An error is shown with its reason even without -v; a plain miss is not.
+    assert "  cupti         error\n" in report
+    assert "      RuntimeError: Failed to load DLL at C:\\cuda\\cupti64_13.dll: Windows error 126\n" in report
+    assert "      ChildProcessError: probe timed out\n" in report
+    assert "cannot find" not in report
+    assert f" {1 + len(sections[1].rows)} failed with an error." in report
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_python_dash_m_prints_the_report_and_exits_zero(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "cuda.pathfinder"],

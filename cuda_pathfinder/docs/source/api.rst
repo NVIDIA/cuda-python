@@ -79,6 +79,10 @@ name and prints where each component was found:
 
 Include this output when reporting a problem.
 
+A lookup that fails for another reason, such as a library that is found but
+cannot be loaded, is shown as ``error`` with the reason, and the report
+continues.
+
 Pass ``-v`` to also print why a component was not found. The reason can list
 the files in the directories that were searched, so review the ``-v`` output
 before sharing it.
