@@ -1179,8 +1179,8 @@ def test_param_holder_instances_own_independent_storage():
 
 
 @pytest.mark.agent_authored(model="gemini-4-neon")
-def test_launch_mixed_types_and_large_arg_count_fallback(init_cuda):
-    """Mixed exact/non-primitive args use the thread-local param buffers, and >512 args fall back to ParamHolder."""
+def test_launch_mixed_types_and_overflow_arg_count(init_cuda):
+    """Mixed exact/non-primitive args use the inline buffers, and >512 args grow and reuse overflow buffers."""
     from contextlib import ExitStack
 
     dev = init_cuda
@@ -1222,7 +1222,7 @@ def test_launch_mixed_types_and_large_arg_count_fallback(init_cuda):
         stream.sync()
         assert view1[0] == pytest.approx(123.75)
 
-        # Part 2: >512 arguments (exceeds _LAUNCH_PARAM_BUFFER_CAPACITY=512 -> ParamHolder fallback).
+        # Part 2: >512 arguments (grows and reuses thread-local overflow vectors).
         n_extra = 520
         params = ", ".join(f"int a{i}" for i in range(n_extra))
         sum_expr = " + ".join(f"a{i}" for i in range(n_extra))
@@ -1233,11 +1233,12 @@ def test_launch_mixed_types_and_large_arg_count_fallback(init_cuda):
         out2 = mr.allocate(4)
         cleanup.callback(out2.close)
         view2 = np.from_dlpack(out2).view(np.int32)
-        view2[0] = 0
-        args_wide = [np.int32(i) for i in range(n_extra)]
-        launch(stream, LaunchConfig(grid=1, block=1), ker2, out2, *args_wide)
-        stream.sync()
-        assert int(view2[0]) == n_extra * (n_extra - 1) // 2
+        for offset in (0, 3):
+            view2[0] = 0
+            args_wide = [np.int32(i + offset) for i in range(n_extra)]
+            launch(stream, LaunchConfig(grid=1, block=1), ker2, out2, *args_wide)
+            stream.sync()
+            assert int(view2[0]) == sum(i + offset for i in range(n_extra))
 
 
 @pytest.mark.agent_authored(model="gemini-4-neon")

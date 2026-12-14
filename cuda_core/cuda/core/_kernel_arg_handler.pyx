@@ -38,6 +38,7 @@ cdef extern from *:
     #include <cstddef>
     #include <cstdint>
     #include <cstring>
+    #include <vector>
 
     #if __cplusplus >= 201103L
     #define __CUDA_ALIGN__(n) alignas(n)    /* C++11 kindly gives us a keyword for this */
@@ -63,12 +64,30 @@ cdef extern from *:
     static_assert(alignof(std::complex<double>) <= alignof(_ParamSlot),
                   "ParamSlot must satisfy the strictest scalar alignment");
 
-    static constexpr size_t _LAUNCH_PARAM_BUFFER_CAPACITY = 512;
+    static constexpr size_t _LAUNCH_PARAM_INLINE_CAPACITY = 512;
 
     struct _LaunchParamBuffers {
-        _ParamSlot values[_LAUNCH_PARAM_BUFFER_CAPACITY];
-        void* ptrs[_LAUNCH_PARAM_BUFFER_CAPACITY];
+        _ParamSlot inline_values[_LAUNCH_PARAM_INLINE_CAPACITY];
+        void* inline_ptrs[_LAUNCH_PARAM_INLINE_CAPACITY];
+        std::vector<_ParamSlot> overflow_values;
+        std::vector<void*> overflow_ptrs;
         bool in_use = false;
+
+        void ensure(size_t n, _ParamSlot** out_values, void*** out_ptrs) {
+            if (n <= _LAUNCH_PARAM_INLINE_CAPACITY) {
+                *out_values = inline_values;
+                *out_ptrs = inline_ptrs;
+                return;
+            }
+            if (overflow_values.size() < n) {
+                overflow_values.resize(n);
+            }
+            if (overflow_ptrs.size() < n) {
+                overflow_ptrs.resize(n);
+            }
+            *out_values = overflow_values.data();
+            *out_ptrs = overflow_ptrs.data();
+        }
     };
 
     static thread_local _LaunchParamBuffers _tls_launch_param_buffers;
@@ -111,12 +130,9 @@ cdef extern from *:
     ctypedef struct __half_raw:
         unsigned short x
 
-    cdef size_t _LAUNCH_PARAM_BUFFER_CAPACITY
-
     cdef struct _LaunchParamBuffers:
-        _ParamSlot* values
-        void** ptrs
         cpp_bool in_use
+        void ensure(size_t n, _ParamSlot** out_values, void*** out_ptrs) except +
 
     _LaunchParamBuffers _tls_launch_param_buffers
     Py_ssize_t _pack_primitive_params(
@@ -419,22 +435,26 @@ cdef inline int _pack_arg(
 cdef bint try_pack_launch_params(tuple kernel_args, void*** out_ptrs) except -1:
     """Pack *kernel_args* into the thread-local launch parameter buffers.
 
+    Uses inline storage for up to 512 arguments and grows reusable overflow
+    vectors on demand for wider kernels.
+
     Returns True when the thread-local buffers were acquired and populated
     (caller must call ``release_launch_param_buffers()`` in a ``finally`` block
     after the driver call returns). Returns False when the buffers cannot be
-    used (empty args, more than ``_LAUNCH_PARAM_BUFFER_CAPACITY`` args, or a
-    reentrant call on the same thread), in which case the caller falls back to
-    an owned ``ParamHolder``.
+    used (empty args, or a reentrant call on the same thread), in which case
+    the caller falls back to an owned ``ParamHolder``.
     """
     cdef Py_ssize_t n_args = PyTuple_GET_SIZE(kernel_args)
     if n_args == 0:
         out_ptrs[0] = NULL
         return False
-    if <size_t>n_args > _LAUNCH_PARAM_BUFFER_CAPACITY or _tls_launch_param_buffers.in_use:
+    if _tls_launch_param_buffers.in_use:
         return False
 
-    cdef _ParamSlot* values = _tls_launch_param_buffers.values
-    cdef void** ptrs = _tls_launch_param_buffers.ptrs
+    cdef _ParamSlot* values = NULL
+    cdef void** ptrs = NULL
+    _tls_launch_param_buffers.ensure(<size_t>n_args, &values, &ptrs)
+
     cdef Py_ssize_t i = 0
     _tls_launch_param_buffers.in_use = True
     try:
