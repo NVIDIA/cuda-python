@@ -52,3 +52,33 @@ lookup. Public path values remain strings.
    locate_static_lib
    LocatedStaticLib
    StaticLibNotFoundError
+
+Command line
+------------
+
+``python -m cuda.pathfinder`` runs every lookup above for every supported
+name and prints where each component was found:
+
+.. code-block:: console
+
+   $ python -m cuda.pathfinder
+   cuda.pathfinder 1.10.0
+   Python 3.13.1 (linux, x86_64)
+
+   Environment
+     CUDA_PATH     /usr/local/cuda
+     CUDA_HOME     (not set)
+     CONDA_PREFIX  (not set)
+
+   Dynamic libraries
+     cudart  system-search  /usr/local/cuda/lib64/libcudart.so.13
+     cudnn   not found
+     ...
+
+   Found 60 of 101 components.
+
+Pass ``-v`` to also print why a component was not found. Include this output
+when reporting a problem.
+
+The command loads every dynamic library it finds into its own process, as
+:func:`load_nvidia_dynamic_lib` does.
