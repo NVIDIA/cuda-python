@@ -1157,3 +1157,164 @@ def test_launch_buffer_subclasses_preserve_kernel_arguments(init_cuda, allocatio
             if buffer is not None:
                 cleanup.callback(buffer.close)
             stream.sync()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_launch_config_mutation_rebuilds_cached_native_config(init_cuda):
+    """Mutating LaunchConfig fields updates the cached CUlaunchConfig used by launch()."""
+    from contextlib import ExitStack
+
+    from cuda.core._utils.cuda_utils import driver, handle_return
+    from cuda.core.graph import KernelNode
+
+    dev = init_cuda
+    arch = "".join(str(x) for x in dev.compute_capability)
+    code = r"""
+    extern "C" __global__ void count_threads(int *out) {
+        extern __shared__ int smem[];
+        smem[threadIdx.x] = 1;
+        __syncthreads();
+        atomicAdd(out, smem[threadIdx.x]);
+    }
+    """
+    with ExitStack() as cleanup:
+        stream = dev.create_stream()
+        cleanup.callback(stream.close)
+        mr = LegacyPinnedMemoryResource()
+        prog = Program(code, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+        cleanup.callback(prog.close)
+        out = mr.allocate(4)
+        cleanup.callback(out.close)
+        cleanup.callback(stream.sync)
+
+        ker = prog.compile("cubin").get_kernel("count_threads")
+        cfg = LaunchConfig(grid=1, block=4, shmem_size=16)
+        view = np.from_dlpack(out).view(np.int32)
+
+        view[0] = 0
+        launch(stream, cfg, ker, out)
+        stream.sync()
+        assert int(view[0]) == 4
+
+        # Mutate grid, block, and shmem_size after construction and re-launch.
+        cfg.grid = (3, 1, 1)
+        cfg.block = (8, 1, 1)
+        cfg.shmem_size = 32
+        view[0] = 0
+        launch(stream, cfg, ker, out)
+        stream.sync()
+        assert int(view[0]) == 24
+
+        # Mutate priority after construction and verify the native attribute updates.
+        least, greatest = handle_return(driver.cuCtxGetStreamPriorityRange())
+        new_priority = greatest if greatest else least
+        if new_priority:
+            cfg.priority = new_priority
+            builder = stream.create_graph_builder()
+            cleanup.callback(builder.close)
+            builder.begin_building()
+            try:
+                launch(builder, cfg, ker, out)
+            finally:
+                builder.end_building()
+            nodes = [n for n in builder.graph_definition.nodes() if isinstance(n, KernelNode)]
+            assert len(nodes) == 1
+            attr_val = handle_return(
+                driver.cuGraphKernelNodeGetAttribute(
+                    nodes[0].handle, driver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PRIORITY
+                )
+            )
+            assert attr_val.priority == new_priority
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_launch_config_failed_mutation_rolls_back(init_cuda):
+    """A failing attribute assignment leaves both Python attributes and cached native config intact."""
+    from contextlib import ExitStack
+
+    dev = init_cuda
+    arch = "".join(str(x) for x in dev.compute_capability)
+    code = 'extern "C" __global__ void count_blocks(int *out) { if (threadIdx.x == 0) atomicAdd(out, 1); }\n'
+    with ExitStack() as cleanup:
+        stream = dev.create_stream()
+        cleanup.callback(stream.close)
+        mr = LegacyPinnedMemoryResource()
+        prog = Program(code, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+        cleanup.callback(prog.close)
+        out = mr.allocate(4)
+        cleanup.callback(out.close)
+        cleanup.callback(stream.sync)
+
+        ker = prog.compile("cubin").get_kernel("count_blocks")
+        cfg = LaunchConfig(grid=4, block=1)
+
+        with pytest.raises(AttributeError):
+            cfg.nonexistent = 1
+        with pytest.raises(IndexError):
+            cfg.grid = (2,)
+        assert cfg.grid == (4, 1, 1)
+        with pytest.raises(KeyError):
+            cfg.cluster_scheduling_policy_preference = "NOT_A_POLICY"
+        assert cfg.cluster_scheduling_policy_preference is None
+
+        np.from_dlpack(out).view(np.int32)[0] = 0
+        launch(stream, cfg, ker, out)
+        stream.sync()
+        assert int(np.from_dlpack(out).view(np.int32)[0]) == 4
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_launch_config_shared_concurrent_launches(init_cuda):
+    """One unmutated LaunchConfig with multiple attributes is safe to launch concurrently across threads."""
+    from contextlib import ExitStack
+
+    from helpers.misc import run_in_threads
+
+    from cuda.core._utils.cuda_utils import driver, handle_return
+
+    dev = init_cuda
+    arch = "".join(str(x) for x in dev.compute_capability)
+    code = 'extern "C" __global__ void count_blocks(int *out) { if (threadIdx.x == 0) atomicAdd(out, 1); }\n'
+    least, greatest = handle_return(driver.cuCtxGetStreamPriorityRange())
+    priority = greatest if greatest else 0
+    cluster = 2 if dev.compute_capability >= (9, 0) else None
+    expected_blocks = 8 if cluster is not None else 4
+
+    shared_cfg = LaunchConfig(
+        grid=4,
+        block=1,
+        cluster=cluster,
+        programmatic_stream_serialization=True,
+        priority=priority,
+    )
+
+    n_threads = 8
+    with ExitStack() as cleanup:
+        mr = LegacyPinnedMemoryResource()
+        prog = Program(code, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+        cleanup.callback(prog.close)
+        ker = prog.compile("cubin").get_kernel("count_blocks")
+
+        streams = []
+        buffers = []
+        for _ in range(n_threads):
+            s = dev.create_stream()
+            cleanup.callback(s.close)
+            b = mr.allocate(4)
+            cleanup.callback(b.close)
+            cleanup.callback(s.sync)
+            streams.append(s)
+            buffers.append(b)
+
+        def worker(tid):
+            dev.set_current()
+            s = streams[tid]
+            b = buffers[tid]
+            view = np.from_dlpack(b).view(np.int32)
+            for _ in range(50):
+                view[0] = 0
+                launch(s, shared_cfg, ker, b)
+                s.sync()
+                assert int(view[0]) == expected_blocks
+
+        run_in_threads([lambda t=t: worker(t) for t in range(n_threads)])

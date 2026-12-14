@@ -2,9 +2,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from libcpp.vector cimport vector
-
 from cuda.bindings cimport cydriver
+
+# Maximum number of launch attributes LaunchConfig can emit:
+# cluster, cooperative, PDL, cluster scheduling policy, priority.
+cdef enum:
+    _MAX_LAUNCH_ATTRS = 5
 
 
 cdef class LaunchConfig:
@@ -19,10 +22,13 @@ cdef class LaunchConfig:
         public str cluster_scheduling_policy_preference
         public int priority
 
-        vector[cydriver.CUlaunchAttribute] _attrs
+        cydriver.CUlaunchConfig _drv_cfg
+        cydriver.CUlaunchAttribute _attrs[_MAX_LAUNCH_ATTRS]
         object __weakref__
 
-    cdef cydriver.CUlaunchConfig _to_native_launch_config(self)
+    cdef void _rebuild_native_config(self) except *
+    cdef inline cydriver.CUlaunchConfig _to_native_launch_config(self) noexcept nogil:
+        return self._drv_cfg
 
 
 cpdef object _to_native_launch_config(LaunchConfig config)

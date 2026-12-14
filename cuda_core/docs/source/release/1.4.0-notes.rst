@@ -9,6 +9,12 @@
 Fixes and enhancements
 ----------------------
 
+- :class:`LaunchConfig` now builds its native ``CUlaunchConfig`` and fixed
+  inline attribute array on construction and on attribute write rather than
+  mutating a shared ``std::vector`` on every launch. Concurrent launches
+  sharing an unmutated :class:`LaunchConfig` across threads are now strictly
+  read-only and free of per-launch config rebuild overhead.
+
 - ``StridedMemoryView`` now verifies the actual Tensor type before using the
   PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
   name and a ``data_ptr`` attribute now use their declared data exchange
