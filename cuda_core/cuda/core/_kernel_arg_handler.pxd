@@ -6,22 +6,15 @@ from libc.stdint cimport intptr_t
 from libcpp cimport vector
 
 
-cdef extern from *:
-    """
-    #include <cstddef>
-
-    struct alignas(16) _ParamSlot {
-        unsigned char bytes[16];
-    };
-    """
-    ctypedef struct _ParamSlot:
+cdef extern from "_cpp/kernel_arg_handler/param_buffers.hpp" namespace "cuda_core::kernel_arg_handler":
+    ctypedef struct ParamSlot:
         unsigned char bytes[16]
 
 
 cdef class ParamHolder:
 
     cdef:
-        vector.vector[_ParamSlot] data
+        vector.vector[ParamSlot] data
         vector.vector[void*] data_addresses
         object kernel_args
         readonly intptr_t ptr

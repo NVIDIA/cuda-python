@@ -30,114 +30,18 @@ ctypedef cpp_complex.complex[float] cpp_single_complex
 ctypedef cpp_complex.complex[double] cpp_double_complex
 
 
-# We need an identifier for fp16 for copying scalars on the host. This is a minimal
-# implementation borrowed from cuda_fp16.h.
-cdef extern from *:
-    """
-    #include <complex>
-    #include <cstddef>
-    #include <cstdint>
-    #include <cstring>
-    #include <vector>
-
-    #if __cplusplus >= 201103L
-    #define __CUDA_ALIGN__(n) alignas(n)    /* C++11 kindly gives us a keyword for this */
-    #else
-    #if defined(__GNUC__)
-    #define __CUDA_ALIGN__(n) __attribute__ ((aligned(n)))
-    #elif defined(_MSC_VER)
-    #define __CUDA_ALIGN__(n) __declspec(align(n))
-    #else
-    #define __CUDA_ALIGN__(n)
-    #endif /* defined(__GNUC__) */
-    #endif /* __cplusplus >= 201103L */
-
-    typedef struct __CUDA_ALIGN__(2) {
-        /**
-         * Storage field contains bits representation of the \p half floating-point number.
-         */
-        unsigned short x;
-    } __half_raw;
-
-    static_assert(sizeof(std::complex<double>) <= sizeof(_ParamSlot),
-                  "ParamSlot must fit the largest supported scalar type");
-    static_assert(alignof(std::complex<double>) <= alignof(_ParamSlot),
-                  "ParamSlot must satisfy the strictest scalar alignment");
-
-    static constexpr size_t _LAUNCH_PARAM_INLINE_CAPACITY = 512;
-
-    struct _LaunchParamBuffers {
-        _ParamSlot inline_values[_LAUNCH_PARAM_INLINE_CAPACITY];
-        void* inline_ptrs[_LAUNCH_PARAM_INLINE_CAPACITY];
-        std::vector<_ParamSlot> overflow_values;
-        std::vector<void*> overflow_ptrs;
-        bool in_use = false;
-
-        void ensure(size_t n, _ParamSlot** out_values, void*** out_ptrs) {
-            if (n <= _LAUNCH_PARAM_INLINE_CAPACITY) {
-                *out_values = inline_values;
-                *out_ptrs = inline_ptrs;
-                return;
-            }
-            if (overflow_values.size() < n) {
-                overflow_values.resize(n);
-            }
-            if (overflow_ptrs.size() < n) {
-                overflow_ptrs.resize(n);
-            }
-            *out_values = overflow_values.data();
-            *out_ptrs = overflow_ptrs.data();
-        }
-    };
-
-    static thread_local _LaunchParamBuffers _tls_launch_param_buffers;
-
-    static inline Py_ssize_t _pack_primitive_params(
-        PyObject* tuple_obj,
-        _ParamSlot* values,
-        void** ptrs,
-        Py_ssize_t start,
-        Py_ssize_t n
-    ) {
-        static_assert(sizeof(intptr_t) == sizeof(Py_ssize_t),
-                      "expected pointer-sized Py_ssize_t");
-        for (Py_ssize_t i = start; i < n; ++i) {
-            PyObject* a = PyTuple_GET_ITEM(tuple_obj, i);
-            PyTypeObject* tp = Py_TYPE(a);
-            if (tp == &PyLong_Type) {
-                Py_ssize_t v = PyLong_AsSsize_t(a);
-                if (v == -1 && PyErr_Occurred()) {
-                    return -1;
-                }
-                intptr_t iv = static_cast<intptr_t>(v);
-                std::memcpy(values[i].bytes, &iv, sizeof(iv));
-                ptrs[i] = values[i].bytes;
-            } else if (tp == &PyFloat_Type) {
-                double dv = PyFloat_AS_DOUBLE(a);
-                std::memcpy(values[i].bytes, &dv, sizeof(dv));
-                ptrs[i] = values[i].bytes;
-            } else if (tp == &PyBool_Type) {
-                bool bv = (a == Py_True);
-                std::memcpy(values[i].bytes, &bv, sizeof(bv));
-                ptrs[i] = values[i].bytes;
-            } else {
-                return i;
-            }
-        }
-        return n;
-    }
-    """
-    ctypedef struct __half_raw:
+cdef extern from "_cpp/kernel_arg_handler/param_buffers.hpp" namespace "cuda_core::kernel_arg_handler":
+    ctypedef struct HalfRaw:
         unsigned short x
 
-    cdef struct _LaunchParamBuffers:
+    cdef struct LaunchParamBuffers:
         cpp_bool in_use
-        void ensure(size_t n, _ParamSlot** out_values, void*** out_ptrs) except +
+        void ensure(size_t n, ParamSlot** out_values, void*** out_ptrs) except +
 
-    _LaunchParamBuffers _tls_launch_param_buffers
-    Py_ssize_t _pack_primitive_params(
+    LaunchParamBuffers& tls_launch_param_buffers() noexcept nogil
+    Py_ssize_t pack_primitive_params(
         PyObject* tuple_obj,
-        _ParamSlot* values,
+        ParamSlot* values,
         void** ptrs,
         Py_ssize_t start,
         Py_ssize_t n,
@@ -154,7 +58,7 @@ ctypedef fused supported_type:
     uint16_t
     uint32_t
     uint64_t
-    __half_raw
+    HalfRaw
     float
     double
     intptr_t
@@ -195,7 +99,7 @@ cdef object tensor_map_descriptor_type = _TensorMapDescriptor_py
 
 # Cython can't infer the overload without at least one input argument with fused type
 cdef inline int prepare_arg(
-        _ParamSlot* slots,
+        ParamSlot* slots,
         void** data_addresses,
         arg,  # important: keep it a Python object and don't cast
         const size_t idx,
@@ -208,7 +112,7 @@ cdef inline int prepare_arg(
         val = cpp_complex.complex[float](arg.real, arg.imag)
     elif supported_type is cpp_double_complex:
         val = cpp_complex.complex[double](arg.real, arg.imag)
-    elif supported_type is __half_raw:
+    elif supported_type is HalfRaw:
         val.x = <int16_t>(arg.view(numpy_int16))
     else:
         val = <supported_type>(arg)
@@ -228,7 +132,7 @@ cdef inline int prepare_tensor_map_arg(
 
 
 cdef inline int prepare_ctypes_arg(
-        _ParamSlot* slots,
+        ParamSlot* slots,
         void** data_addresses,
         arg,
         const size_t idx) except -1:
@@ -284,7 +188,7 @@ cdef inline int prepare_ctypes_arg(
 
 
 cdef inline int prepare_numpy_arg(
-        _ParamSlot* slots,
+        ParamSlot* slots,
         void** data_addresses,
         arg,
         const size_t idx) except -1:
@@ -312,7 +216,7 @@ cdef inline int prepare_numpy_arg(
     elif arg_type is numpy_uint16:
         return prepare_arg[uint16_t](slots, data_addresses, arg, idx)
     elif arg_type is numpy_float16:
-        return prepare_arg[__half_raw](slots, data_addresses, arg, idx)
+        return prepare_arg[HalfRaw](slots, data_addresses, arg, idx)
     elif arg_type is numpy_complex64:
         return prepare_arg[cpp_single_complex](slots, data_addresses, arg, idx)
     elif arg_type is numpy_complex128:
@@ -338,7 +242,7 @@ cdef inline int prepare_numpy_arg(
         elif isinstance(arg, numpy_uint64):
             return prepare_arg[uint64_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_float16):
-            return prepare_arg[__half_raw](slots, data_addresses, arg, idx)
+            return prepare_arg[HalfRaw](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_float32):
             return prepare_arg[float](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_float64):
@@ -352,7 +256,7 @@ cdef inline int prepare_numpy_arg(
 
 
 cdef inline int _pack_arg(
-        _ParamSlot* slots,
+        ParamSlot* slots,
         void** data_addresses,
         arg,
         const size_t idx) except -1:
@@ -448,30 +352,31 @@ cdef bint try_pack_launch_params(tuple kernel_args, void*** out_ptrs) except -1:
     if n_args == 0:
         out_ptrs[0] = NULL
         return False
-    if _tls_launch_param_buffers.in_use:
+    cdef LaunchParamBuffers* bufs = &tls_launch_param_buffers()
+    if bufs.in_use:
         return False
 
-    cdef _ParamSlot* values = NULL
+    cdef ParamSlot* values = NULL
     cdef void** ptrs = NULL
-    _tls_launch_param_buffers.ensure(<size_t>n_args, &values, &ptrs)
+    bufs.ensure(<size_t>n_args, &values, &ptrs)
 
     cdef Py_ssize_t i = 0
-    _tls_launch_param_buffers.in_use = True
+    bufs.in_use = True
     try:
         while i < n_args:
-            i = _pack_primitive_params(<PyObject*>kernel_args, values, ptrs, i, n_args)
+            i = pack_primitive_params(<PyObject*>kernel_args, values, ptrs, i, n_args)
             if i < n_args:
                 _pack_arg(values, ptrs, <object>PyTuple_GET_ITEM(kernel_args, i), i)
                 i += 1
     except BaseException:
-        _tls_launch_param_buffers.in_use = False
+        bufs.in_use = False
         raise
     out_ptrs[0] = ptrs
     return True
 
 
 cdef void release_launch_param_buffers() noexcept nogil:
-    _tls_launch_param_buffers.in_use = False
+    tls_launch_param_buffers().in_use = False
 
 
 cdef class ParamHolder:
@@ -485,7 +390,7 @@ cdef class ParamHolder:
         cdef size_t i
         self.data.resize(n_args)
         self.data_addresses.resize(n_args)
-        cdef _ParamSlot* slots = self.data.data()
+        cdef ParamSlot* slots = self.data.data()
         cdef void** addrs = self.data_addresses.data()
         for i, arg in enumerate(kernel_args):
             _pack_arg(slots, addrs, arg, i)

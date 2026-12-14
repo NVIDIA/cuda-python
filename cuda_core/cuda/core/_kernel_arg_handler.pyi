@@ -8,17 +8,17 @@ from typing_extensions import TypeAlias
 cpp_single_complex: TypeAlias = Incomplete
 cpp_double_complex: TypeAlias = Incomplete
 
-class __half_raw(TypedDict):
+class HalfRaw(TypedDict):
     x: int
 
-class _LaunchParamBuffers(TypedDict):
+class LaunchParamBuffers(TypedDict):
     in_use: Incomplete
-    ensure: Callable[[int, _ParamSlot, Any], None]
+    ensure: Callable[[int, ParamSlot, Any], None]
 
 class ParamHolder:
     ptr: int
 
     def __init__(self, kernel_args: Sequence[Any]) -> None: ...
 
-class _ParamSlot(TypedDict):
+class ParamSlot(TypedDict):
     bytes: int
