@@ -9,6 +9,12 @@
 Fixes and enhancements
 ----------------------
 
+- A :class:`~utils.StridedMemoryView` created from a DLPack producer now
+  releases the producer's memory when the view is collected as part of a
+  reference cycle, for example when a caught exception keeps the frame that
+  holds the view alive. The memory used to leak.
+  (`#3802 <https://github.com/NVIDIA/cuda-python/issues/3802>`__)
+
 - ``StridedMemoryView`` now verifies the actual Tensor type before using the
   PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
   name and a ``data_ptr`` attribute now use their declared data exchange
