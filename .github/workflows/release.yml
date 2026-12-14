@@ -114,7 +114,6 @@ jobs:
     outputs:
       bindings-package: ${{ steps.resolve.outputs.bindings-package }}
       source-sha: ${{ steps.source.outputs.sha }}
-      preview-source: ${{ inputs.git-tag || steps.source.outputs.short-sha }}
       version: ${{ steps.resolve.outputs.version }}
     steps:
       - name: Checkout release control plane
@@ -135,7 +134,7 @@ jobs:
         id: source
         run: |
           source_sha=$(git -C release-source rev-parse HEAD)
-          printf 'sha=%s\nshort-sha=%.12s\n' "$source_sha" "$source_sha" >> "$GITHUB_OUTPUT"
+          printf 'sha=%s\n' "$source_sha" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: ./.github/actions/setup-hardened-python
@@ -405,11 +404,7 @@ jobs:
       run-id: ${{ needs.determine-run-id.outputs.run-id }}
       is-release: true
       deploy-docs: ${{ inputs.release-action == 'full-release' || inputs.create-gh-pages-dry-run-branch }}
-      # A fresh branch per deployment keeps earlier rehearsal files out of this preview.
-      docs-branch: >-
-        ${{ inputs.release-action == 'dry-run' &&
-            format('gh-pages-dry-run/{0}/{1}/{2}-{3}', needs.resolve-bindings-package.outputs.preview-source,
-                   inputs.component, github.run_id, github.run_attempt) || 'gh-pages' }}
+      release-dry-run: ${{ inputs.release-action == 'dry-run' }}
       bindings-package: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
 
   prepare-artifacts:

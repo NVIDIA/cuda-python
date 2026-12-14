@@ -430,21 +430,24 @@ docs** or pass `-F create-gh-pages-dry-run-branch=false` to
 versioned docs to `gh-pages`.
 
 A preview deployment uses
-`gh-pages-dry-run/<source>/<component>/<run-id>-<attempt>`. The source is
-the exact release tag or the first 12 characters of the resolved source
-commit for an untagged rehearsal. The **Deploy docs** job records the
-branch and the full source SHA in the run summary. Inspect the preview
-branch or the dry-run docs artifact. The public Pages site serves the
+`gh-pages-dry-run/<YYYYMMDD>/<source>/<component>/<run-id>-<attempt>`.
+The date is when the **Deploy docs** job generates the branch name in
+`America/Los_Angeles`. The source is the exact release tag or the first seven
+characters of the resolved source commit for an untagged rehearsal. The job
+records the branch and the full source SHA in the run summary. Inspect the
+preview branch or the dry-run docs artifact. The public Pages site serves the
 production branch.
 
 ### Clean up release docs previews
 
-After review, set `source` to the release tag or the rehearsal's 12-character
-source prefix. Verify that `upstream` is the intended repository with
-`git remote -v`, then list preview refs in that namespace.
+After review, verify that `upstream` is the intended repository with
+`git remote -v`. Set `preview_date` to the Pacific date in `YYYYMMDD` format
+to list that day's previews. To list previews across dates, set `source` to
+the release tag or the rehearsal's seven-character source prefix.
 
 ```bash
-git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/$source/*"
+git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/$preview_date/*"
+git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/*/$source/*"
 ```
 
 Match each candidate to a completed **Deploy docs** job for the release.

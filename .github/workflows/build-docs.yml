@@ -43,11 +43,11 @@ on:
         required: false
         default: true
         type: boolean
-      docs-branch:
-        description: "Branch that receives deployed docs"
+      release-dry-run:
+        description: "Build a release dry run and use a preview branch when deploying"
         required: false
-        default: "gh-pages"
-        type: string
+        default: false
+        type: boolean
       bindings-package:
         description: "Resolved CUDA bindings package JSON"
         required: false
@@ -416,7 +416,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload dry-run docs artifact
-        if: ${{ !inputs.deploy-docs || (inputs.is-release && inputs.docs-branch != 'gh-pages') }}
+        if: ${{ !inputs.deploy-docs || inputs.release-dry-run }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: release-docs-dry-run-${{ inputs.component }}-${{ inputs.commit-ref || inputs.git-tag }}
@@ -459,14 +459,23 @@ jobs:
           source-folder: artifacts/docs
           pr-number: ${{ needs.build.outputs.pr-number }}
 
-      - name: Record release docs preview location
-        if: ${{ inputs.is-release && inputs.docs-branch != 'gh-pages' }}
+      - name: Select docs deployment branch
+        id: deployment-branch
         env:
-          PREVIEW_BRANCH: ${{ inputs.docs-branch }}
+          RELEASE_DRY_RUN: ${{ inputs.release-dry-run }}
+          RELEASE_TAG: ${{ inputs.git-tag }}
+          RELEASE_COMPONENT: ${{ inputs.component }}
         run: |
-          source_sha=$(git rev-parse HEAD)
-          printf '## Release docs preview\n\nBranch `%s`\n\nSource commit %s\n' \
-            "$PREVIEW_BRANCH" "$source_sha" >> "$GITHUB_STEP_SUMMARY"
+          branch=gh-pages
+          if [[ "$RELEASE_DRY_RUN" == "true" ]]; then
+            preview_date=$(TZ=America/Los_Angeles date +%Y%m%d)
+            source_sha=$(git rev-parse HEAD)
+            source=${RELEASE_TAG:-${source_sha:0:7}}
+            branch="gh-pages-dry-run/$preview_date/$source/$RELEASE_COMPONENT/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            printf '## Release docs preview\n\nBranch `%s`\n\nSource commit %s\n' \
+              "$branch" "$source_sha" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf 'branch=%s\n' "$branch" >> "$GITHUB_OUTPUT"
 
       - name: Deploy doc update
         if: ${{ inputs.deploy-docs && (github.ref_name == 'main' || inputs.is-release) }}
@@ -474,7 +483,7 @@ jobs:
         with:
           git-config-name: cuda-python-bot
           git-config-email: cuda-python-bot@users.noreply.github.com
-          branch: ${{ inputs.docs-branch }}
+          branch: ${{ steps.deployment-branch.outputs.branch }}
           folder: artifacts/docs/
           target-folder: docs/
           commit-message: "Deploy ${{ (inputs.is-release && 'release') || 'latest' }} docs: ${{ needs.build.outputs.docs-github-ref }}"
