@@ -22,6 +22,7 @@ from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.found_via import FOUND_VIA_SITE_PACKAGES
 from cuda.pathfinder._utils.platform_aware import Platform
+from cuda.pathfinder._utils.troubleshooting import with_troubleshooting_hint
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,7 +88,9 @@ class SearchContext:
     def raise_not_found(self, missed: NotFound) -> NoReturn:
         err = ", ".join(missed.error_messages)
         att = "\n".join(missed.attachments)
-        raise DynamicLibNotFoundError(f'Failure finding "{self.lib_searched_for}": {err}\n{att}')
+        raise DynamicLibNotFoundError(
+            with_troubleshooting_hint(f'Failure finding "{self.lib_searched_for}": {err}\n{att}')
+        )
 
 
 def search_context(desc: LibDescriptor, platform: Platform) -> SearchContext:

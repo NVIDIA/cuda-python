@@ -9,6 +9,7 @@ from cuda.pathfinder._utils.env_vars import get_conda_prefix, get_cuda_path_or_h
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.found_via import FOUND_VIA_CONDA, FOUND_VIA_CUDA_PATH, FOUND_VIA_SITE_PACKAGES
 from cuda.pathfinder._utils.platform_aware import Platform
+from cuda.pathfinder._utils.troubleshooting import with_troubleshooting_hint
 
 from .._utils.resolve_path import resolve_path
 
@@ -59,7 +60,7 @@ def locate_file(
             if abs_path is not None:
                 return abs_path, FOUND_VIA_CUDA_PATH
 
-    raise not_found_error(_not_found_message(filename, cuda_home, ctk_rel_paths))
+    raise not_found_error(with_troubleshooting_hint(_not_found_message(filename, cuda_home, ctk_rel_paths)))
 
 
 def _not_found_message(filename: str, cuda_home: str | None, ctk_rel_paths: tuple[str, ...]) -> str:

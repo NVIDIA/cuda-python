@@ -41,6 +41,7 @@ from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     MODE_CANARY,
 )
 from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, current_platform
+from cuda.pathfinder._utils.troubleshooting import TROUBLESHOOTING_URL
 from cuda.pathfinder._utils.windows_arch import windows_python_arch
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
@@ -593,4 +594,10 @@ def test_not_found_error_lists_every_miss_in_search_order(tmp_path, mocker):
         f'  listdir("{searched_in}"):\n    unrelated.txt'
         for searched_in in (wheel_dir, conda_dir.resolve(), cuda_dir.resolve(), canary_dir.resolve())
     ]
-    assert str(exc_info.value) == f'Failure finding "{searched}": ' + ", ".join(messages) + "\n" + "\n".join(listings)
+    assert str(exc_info.value) == (
+        f'Failure finding "{searched}": '
+        + ", ".join(messages)
+        + "\n"
+        + "\n".join(listings)
+        + f"\nFor help, see {TROUBLESHOOTING_URL}"
+    )

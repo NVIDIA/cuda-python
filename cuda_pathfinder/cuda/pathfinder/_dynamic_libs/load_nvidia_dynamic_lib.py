@@ -31,6 +31,7 @@ from cuda.pathfinder._dynamic_libs.search_steps import (
 )
 from cuda.pathfinder._dynamic_libs.supported_nvidia_libs import ALL_AVAILABLE_LIBNAMES
 from cuda.pathfinder._utils.platform_aware import current_platform
+from cuda.pathfinder._utils.troubleshooting import with_troubleshooting_hint
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -58,8 +59,10 @@ def _load_driver_lib_no_cache(desc: LibDescriptor) -> LoadedDL:
     if loaded is not None:
         return loaded
     raise DynamicLibNotFoundError(
-        f'"{desc.name}" is an NVIDIA driver library and can only be found via'
-        f" system search. Ensure the NVIDIA display driver is installed."
+        with_troubleshooting_hint(
+            f'"{desc.name}" is an NVIDIA driver library and can only be found via'
+            f" system search. Ensure the NVIDIA display driver is installed."
+        )
     )
 
 
