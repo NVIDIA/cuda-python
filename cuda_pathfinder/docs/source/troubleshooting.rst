@@ -71,8 +71,9 @@ The library loads but the headers are not found
 
 Libraries and headers are searched for separately and can come from
 different packages. Some packages provide a library without its headers.
-Install the package that provides the headers, or point ``CUDA_PATH`` at a
-full CUDA Toolkit.
+Install the package that provides the headers. For CUDA Toolkit headers,
+pointing ``CUDA_PATH`` at a full CUDA Toolkit also works. For other products,
+such as cuDNN, set that product's own variable (for example ``CUDNN_PATH``).
 
 ``UnsupportedArchError`` on Windows
 -----------------------------------

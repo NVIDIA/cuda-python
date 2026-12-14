@@ -132,12 +132,13 @@ Most lookups cache their result, per name, for the lifetime of the process:
 :func:`find_nvidia_binary_utility`, :func:`find_static_lib` and
 :func:`find_bitcode_lib`. The value of ``CUDA_PATH`` / ``CUDA_HOME`` is
 cached too. :func:`locate_static_lib` and :func:`locate_bitcode_lib` search
-again on every call.
+again on every call, but the list of wheel directories they read is cached,
+so a wheel installed after the first call is not seen.
 
 For a cached lookup, changing an environment variable or installing a
 package after the first call for a name has no effect on later calls for
 that name. Set up the environment before the first use of
-``cuda.pathfinder``.
+``cuda.pathfinder``, and restart Python after installing a package.
 
 Architecture on Windows
 -----------------------
