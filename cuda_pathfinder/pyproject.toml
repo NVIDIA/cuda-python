@@ -15,7 +15,6 @@ dependencies = []
 build = [
     "setuptools>=80.0.0",
     "setuptools_scm[simple]>=8,!=10.1",
-    "wheel",
 ]
 test = [
     "pytest==9.1.0",
@@ -103,7 +102,6 @@ readme = { file = ["DESCRIPTION.rst"], content-type = "text/x-rst" }
 requires = [
     "setuptools>=80.0.0",
     "setuptools_scm[simple]>=8,!=10.1",
-    "wheel"
 ]
 build-backend = "setuptools.build_meta"
 
