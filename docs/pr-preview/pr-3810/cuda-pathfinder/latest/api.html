@@ -660,6 +660,9 @@ name and prints where each component was found:</p>
 </pre></div>
 </div>
 <p>Include this output when reporting a problem.</p>
+<p>A lookup that fails for another reason, such as a library that is found but
+cannot be loaded, is shown as <code class="docutils literal notranslate"><span class="pre">error</span></code> with the reason, and the report
+continues.</p>
 <p>Pass <code class="docutils literal notranslate"><span class="pre">-v</span></code> to also print why a component was not found. The reason can list
 the files in the directories that were searched, so review the <code class="docutils literal notranslate"><span class="pre">-v</span></code> output
 before sharing it.</p>
