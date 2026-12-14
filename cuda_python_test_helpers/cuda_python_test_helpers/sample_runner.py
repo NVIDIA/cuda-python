@@ -543,6 +543,27 @@ def build_run_plan(
 # ---------------------------------------------------------------------------
 
 
+# Samples are run by users who do not have this package (it is not published
+# to PyPI), so a sample must not import it, directly or through Utilities.
+_FORBIDDEN_SAMPLE_IMPORT = "cuda_python_test_helpers"
+
+
+def forbidden_imports(sample: Path) -> list[str]:
+    """Return each Python file the sample can import that mentions ``cuda_python_test_helpers``.
+
+    Checks the sample's directory and the shared ``Utilities`` directory that
+    samples import from, which sits next to the sample or next to its category.
+    """
+    directories = [sample.parent, sample.parents[1] / "Utilities", sample.parents[2] / "Utilities"]
+    return [
+        str(path)
+        for directory in directories
+        if directory.is_dir()
+        for path in sorted(directory.rglob("*.py"))
+        if _FORBIDDEN_SAMPLE_IMPORT in path.read_text(encoding="utf-8")
+    ]
+
+
 @dataclass
 class RunResult:
     sample: Path
@@ -555,6 +576,11 @@ class RunResult:
 def run_sample(plan: RunPlan) -> RunResult:
     sample = plan.sample
     name = plan.sample_key or sample.parent.name
+
+    if forbidden := forbidden_imports(sample):
+        reason = f"uses {_FORBIDDEN_SAMPLE_IMPORT}, which users cannot install: {', '.join(forbidden)}"
+        _safe_print(f"  [FAIL ] {name}: {reason}")
+        return RunResult(sample, "FAIL", -1, reason, plan.sample_key)
 
     if plan.skip_reason is not None:
         _safe_print(f"  [WAIVED] {name}: {plan.skip_reason}")
