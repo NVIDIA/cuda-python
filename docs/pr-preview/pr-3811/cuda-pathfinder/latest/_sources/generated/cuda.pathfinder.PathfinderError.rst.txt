@@ -1,0 +1,6 @@
+﻿cuda.pathfinder.PathfinderError
+===============================
+
+.. currentmodule:: cuda.pathfinder
+
+.. autoexception:: PathfinderError

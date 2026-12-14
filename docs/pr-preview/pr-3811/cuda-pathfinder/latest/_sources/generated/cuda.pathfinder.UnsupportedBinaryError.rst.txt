@@ -1,0 +1,6 @@
+﻿cuda.pathfinder.UnsupportedBinaryError
+======================================
+
+.. currentmodule:: cuda.pathfinder
+
+.. autoexception:: UnsupportedBinaryError
