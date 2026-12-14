@@ -36,7 +36,7 @@ cdef extern from "_cpp/kernel_arg_handler/param_buffers.hpp" namespace "cuda_cor
 
     cdef struct LaunchParamBuffers:
         cpp_bool in_use
-        void ensure(size_t n, ParamSlot** out_values, void*** out_ptrs) except +
+        void resize_safe_extract_data(size_t n, ParamSlot** out_values, void*** out_ptrs) except +
 
     LaunchParamBuffers& tls_launch_param_buffers() noexcept nogil
     Py_ssize_t pack_primitive_params(
@@ -358,7 +358,7 @@ cdef bint try_pack_launch_params(tuple kernel_args, void*** out_ptrs) except -1:
 
     cdef ParamSlot* values = NULL
     cdef void** ptrs = NULL
-    bufs.ensure(<size_t>n_args, &values, &ptrs)
+    bufs.resize_safe_extract_data(<size_t>n_args, &values, &ptrs)
 
     cdef Py_ssize_t i = 0
     bufs.in_use = True

@@ -9,7 +9,7 @@
 namespace cuda_core::kernel_arg_handler {
 
 void
-LaunchParamBuffers::ensure(std::size_t n, ParamSlot **out_values, void ***out_ptrs)
+LaunchParamBuffers::resize_safe_extract_data(std::size_t n, ParamSlot **out_values, void ***out_ptrs)
 {
     if (n <= kLaunchParamInlineCapacity) {
         *out_values = inline_values;

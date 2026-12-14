@@ -13,7 +13,7 @@ class HalfRaw(TypedDict):
 
 class LaunchParamBuffers(TypedDict):
     in_use: Incomplete
-    ensure: Callable[[int, ParamSlot, Any], None]
+    resize_safe_extract_data: Callable[[int, ParamSlot, Any], None]
 
 class ParamHolder:
     ptr: int

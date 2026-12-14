@@ -48,7 +48,7 @@ struct LaunchParamBuffers {
     std::vector<void *> overflow_ptrs;
     bool in_use = false;
 
-    void ensure(std::size_t n, ParamSlot **out_values, void ***out_ptrs);
+    void resize_safe_extract_data(std::size_t n, ParamSlot **out_values, void ***out_ptrs);
 };
 
 LaunchParamBuffers &tls_launch_param_buffers() noexcept;
