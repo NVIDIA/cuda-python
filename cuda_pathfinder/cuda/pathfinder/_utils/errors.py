@@ -23,9 +23,11 @@ class PathfinderError(Exception):
     """
 
 
-class UnknownNameError(PathfinderError, ValueError, RuntimeError):
+class UnknownNameError(PathfinderError):
     """The requested name is not one that ``cuda.pathfinder`` knows.
 
     Raised for an unknown library, header, binary utility, static library or
-    bitcode library name.
+    bitcode library name. Each lookup raises a subclass that also has the
+    built-in base that lookup raised before this class existed, and no other,
+    so the order of existing ``except`` clauses still decides the same way.
     """

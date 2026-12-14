@@ -11,6 +11,10 @@ from cuda.pathfinder._utils.errors import PathfinderError, UnknownNameError
 from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, Platform, current_platform
 
 
+class _UnknownStaticLibError(UnknownNameError, ValueError):
+    """An unknown static library name; a ``ValueError``, as before :class:`UnknownNameError` existed."""
+
+
 class StaticLibNotFoundError(PathfinderError, RuntimeError):
     """Raised when a static library cannot be found."""
 
@@ -66,7 +70,7 @@ def locate_static_lib(name: str) -> LocatedStaticLib:
     """Locate a static library by name, returning its resolved absolute path.
 
     Raises:
-        UnknownNameError: If ``name`` is not a supported static library.
+        UnknownNameError: If ``name`` is not a supported static library. The error is also a ``ValueError``.
         StaticLibNotFoundError: If the static library cannot be found.
     """
     return _locate_static_lib(name, current_platform())
@@ -75,7 +79,7 @@ def locate_static_lib(name: str) -> LocatedStaticLib:
 def _locate_static_lib(name: str, platform: Platform) -> LocatedStaticLib:
     """Search for *name* as :func:`locate_static_lib` documents, targeting *platform*."""
     if name not in _STATIC_LIBS_INFO:
-        raise UnknownNameError(f"Unknown static library: '{name}'. Supported: {', '.join(SUPPORTED_STATIC_LIBS)}")
+        raise _UnknownStaticLibError(f"Unknown static library: '{name}'. Supported: {', '.join(SUPPORTED_STATIC_LIBS)}")
     info = _STATIC_LIBS_INFO[name][platform]
     filename = info["filename"]
 
@@ -95,7 +99,7 @@ def find_static_lib(name: str) -> str:
     """Find the resolved absolute path to a static library.
 
     Raises:
-        UnknownNameError: If ``name`` is not a supported static library.
+        UnknownNameError: If ``name`` is not a supported static library. The error is also a ``ValueError``.
         StaticLibNotFoundError: If the static library cannot be found.
 
     Windows on ARM (WoA) Note:

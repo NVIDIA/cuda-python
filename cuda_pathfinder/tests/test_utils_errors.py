@@ -19,7 +19,7 @@ import cuda.pathfinder as pathfinder
         (pathfinder.BitcodeLibNotFoundError, (RuntimeError,)),
         (pathfinder.UnsupportedArchError, (RuntimeError,)),
         (pathfinder.UnsupportedBinaryError, ()),
-        (pathfinder.UnknownNameError, (ValueError, RuntimeError)),
+        (pathfinder.UnknownNameError, ()),
     ],
 )
 def test_every_public_error_is_a_pathfinder_error_and_keeps_its_old_bases(error_type, bases_kept):
@@ -55,3 +55,6 @@ def test_every_lookup_raises_unknown_name_error_for_an_unknown_name(lookup, old_
         lookup("not_a_real_name")
 
     assert isinstance(exc_info.value, old_error_type)
+    # No built-in base was added: an existing chain of except clauses picks the same handler as before.
+    builtin_bases = {base for base in (ValueError, RuntimeError) if isinstance(exc_info.value, base)}
+    assert builtin_bases == {base for base in (ValueError, RuntimeError) if issubclass(old_error_type, base)}

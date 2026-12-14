@@ -41,6 +41,10 @@ if TYPE_CHECKING:
 # ---------------------------------------------------------------------------
 
 
+class _UnknownHeaderError(UnknownNameError, RuntimeError):
+    """An unknown header name; a ``RuntimeError``, as before :class:`UnknownNameError` existed."""
+
+
 @dataclass
 class LocatedHeaderDir:
     abs_path: str | None
@@ -207,7 +211,8 @@ def locate_nvidia_header_directory(libname: str) -> LocatedHeaderDir | None:
         or ``None`` if the headers cannot be found.
 
     Raises:
-        UnknownNameError: If ``libname`` is not in the supported set.
+        UnknownNameError: If ``libname`` is not in the supported set. The error is also a
+            ``RuntimeError``.
 
     Search order:
         1. **NVIDIA Python wheels** — site-packages directories from the descriptor.
@@ -220,7 +225,7 @@ def locate_nvidia_header_directory(libname: str) -> LocatedHeaderDir | None:
     """
     desc = HEADER_DESCRIPTORS.get(libname)
     if desc is None:
-        raise UnknownNameError(f"Unknown header name: {libname!r}. Known names: {sorted(HEADER_DESCRIPTORS)}")
+        raise _UnknownHeaderError(f"Unknown header name: {libname!r}. Known names: {sorted(HEADER_DESCRIPTORS)}")
     return run_find_steps(desc, current_platform(), FIND_STEPS)
 
 
@@ -236,7 +241,8 @@ def find_nvidia_header_directory(libname: str) -> str | None:
         if the headers cannot be found.
 
     Raises:
-        UnknownNameError: If ``libname`` is not in the supported set.
+        UnknownNameError: If ``libname`` is not in the supported set. The error is also a
+            ``RuntimeError``.
 
     Search order:
         1. **NVIDIA Python wheels** — site-packages directories from the descriptor.
