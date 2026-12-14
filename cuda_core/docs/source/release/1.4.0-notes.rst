@@ -9,6 +9,13 @@
 Fixes and enhancements
 ----------------------
 
+- Threads that share a :class:`LaunchConfig` with a launch attribute, such as
+  ``cluster`` or ``priority``, no longer corrupt the heap on free-threaded
+  Python. Each :func:`launch` and cluster occupancy query rebuilt an attribute
+  array stored on the config, so concurrent calls could crash or fail with
+  ``CUDA_ERROR_INVALID_VALUE``.
+  (`#3804 <https://github.com/NVIDIA/cuda-python/issues/3804>`__)
+
 - ``StridedMemoryView`` now verifies the actual Tensor type before using the
   PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
   name and a ``data_ptr`` attribute now use their declared data exchange
