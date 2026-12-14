@@ -6,6 +6,8 @@ from __future__ import annotations
 import platform
 import sysconfig
 
+from cuda.pathfinder._utils.errors import PathfinderError
+
 WINDOWS_PE_MACHINE_BY_ARCH = {
     "x64": 0x8664,
     "arm64": 0xAA64,
@@ -14,7 +16,7 @@ WINDOWS_PE_MACHINE_BY_ARCH = {
 _WINDOWS_ARCH_BY_PE_MACHINE = {machine: arch for arch, machine in WINDOWS_PE_MACHINE_BY_ARCH.items()}
 
 
-class UnsupportedArchError(RuntimeError):
+class UnsupportedArchError(PathfinderError, RuntimeError):
     """Raised when Python reports an unsupported Windows architecture."""
 
     def __init__(self, platform_tag: str) -> None:

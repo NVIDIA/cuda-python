@@ -17,6 +17,10 @@ selected component even when a configured root contains a symlink followed
 by ``..``. Cached results retain the resolved path selected by the first
 lookup. Public path values remain strings.
 
+Every error that a lookup raises on purpose derives from
+:class:`PathfinderError`. An unknown name raises :class:`UnknownNameError`
+or a subclass of it.
+
 .. NOTE: The source of truth for public APIs is cuda_pathfinder/cuda/pathfinder/__init__.py.
 .. Keep this documentation in sync when adding or removing exports.
 
@@ -24,6 +28,9 @@ lookup. Public path values remain strings.
    :toctree: generated/
 
    get_cuda_path_or_home
+
+   PathfinderError
+   UnknownNameError
 
    SUPPORTED_NVIDIA_LIBNAMES
    load_nvidia_dynamic_lib
@@ -40,6 +47,7 @@ lookup. Public path values remain strings.
 
    SUPPORTED_BINARY_UTILITIES
    find_nvidia_binary_utility
+   UnsupportedBinaryError
 
    SUPPORTED_BITCODE_LIBS
    find_bitcode_lib

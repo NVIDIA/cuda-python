@@ -63,7 +63,7 @@ NON_CTK_IMPORTLIB_METADATA_DISTRIBUTIONS_NAMES = {
 
 
 def test_unknown_libname():
-    with pytest.raises(RuntimeError, match=r"^UNKNOWN libname='unknown-libname'$"):
+    with pytest.raises(RuntimeError, match=r"^Unknown header name: 'unknown-libname'\. Known names: \['cccl', "):
         find_nvidia_header_directory("unknown-libname")
 
 

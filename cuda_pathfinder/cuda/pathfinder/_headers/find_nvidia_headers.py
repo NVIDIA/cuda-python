@@ -19,6 +19,7 @@ from cuda.pathfinder._headers.header_descriptor import (
 )
 from cuda.pathfinder._utils.ctk_root_canary import CTK_ROOT_CANARY_ANCHOR_LIBNAMES
 from cuda.pathfinder._utils.env_vars import get_conda_prefix, get_cuda_path_or_home
+from cuda.pathfinder._utils.errors import UnknownNameError
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.found_via import (
     FOUND_VIA_CONDA,
@@ -206,7 +207,7 @@ def locate_nvidia_header_directory(libname: str) -> LocatedHeaderDir | None:
         or ``None`` if the headers cannot be found.
 
     Raises:
-        RuntimeError: If ``libname`` is not in the supported set.
+        UnknownNameError: If ``libname`` is not in the supported set.
 
     Search order:
         1. **NVIDIA Python wheels** — site-packages directories from the descriptor.
@@ -219,7 +220,7 @@ def locate_nvidia_header_directory(libname: str) -> LocatedHeaderDir | None:
     """
     desc = HEADER_DESCRIPTORS.get(libname)
     if desc is None:
-        raise RuntimeError(f"UNKNOWN {libname=}")
+        raise UnknownNameError(f"Unknown header name: {libname!r}. Known names: {sorted(HEADER_DESCRIPTORS)}")
     return run_find_steps(desc, current_platform(), FIND_STEPS)
 
 
@@ -235,7 +236,7 @@ def find_nvidia_header_directory(libname: str) -> str | None:
         if the headers cannot be found.
 
     Raises:
-        RuntimeError: If ``libname`` is not in the supported set.
+        UnknownNameError: If ``libname`` is not in the supported set.
 
     Search order:
         1. **NVIDIA Python wheels** — site-packages directories from the descriptor.

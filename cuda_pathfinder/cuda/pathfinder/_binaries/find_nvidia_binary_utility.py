@@ -10,13 +10,14 @@ from cuda.pathfinder._binaries import supported_nvidia_binaries, windows_nsight
 from cuda.pathfinder._dynamic_libs.canary_probe import resolve_ctk_root_via_canary
 from cuda.pathfinder._utils.ctk_root_canary import CTK_ROOT_CANARY_ANCHOR_LIBNAMES
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
+from cuda.pathfinder._utils.errors import UnknownNameError
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.platform_aware import OsName, Platform, current_platform
 
 from .._utils.resolve_path import resolve_path
 
 
-class UnsupportedBinaryError(Exception):
+class UnsupportedBinaryError(UnknownNameError):
     def __init__(self, utility: str) -> None:
         super().__init__(utility)
         self.utility = utility

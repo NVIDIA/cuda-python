@@ -7,11 +7,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from cuda.pathfinder._utils.errors import PathfinderError, UnknownNameError
+
 if TYPE_CHECKING:
     from cuda.pathfinder._dynamic_libs.lib_descriptor import LibDescriptor
 
 
-class DynamicLibNotFoundError(RuntimeError):
+class DynamicLibNotFoundError(PathfinderError, RuntimeError):
     pass
 
 
@@ -19,7 +21,7 @@ class DynamicLibNotAvailableError(DynamicLibNotFoundError):
     pass
 
 
-class DynamicLibUnknownError(DynamicLibNotFoundError):
+class DynamicLibUnknownError(UnknownNameError, DynamicLibNotFoundError):
     pass
 
 
