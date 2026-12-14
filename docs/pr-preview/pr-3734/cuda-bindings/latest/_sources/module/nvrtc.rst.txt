@@ -2,8 +2,8 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 13.5.0. Do not modify it directly.
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d832c015f2778fb0769aaeea8e01dcc2dac1191215420ebd5999e6c34b2aa742
 
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=076c7bd6707e9d4ee49e8bea215de4623bdb8ae7df8b601fa9d596cdbb3207fa
 -----
 nvrtc
 -----
@@ -122,7 +122,6 @@ Bundled Headers Installation
 
 NVRTC defines the following types and functions for bundled headers installation and management.
 
-.. autoclass:: cuda.bindings.nvrtc.nvrtcBundledHeadersInfo
 .. autoclass:: cuda.bindings.nvrtc.nvrtcBundledHeadersInfo
 .. autofunction:: cuda.bindings.nvrtc.nvrtcInstallBundledHeaders
 .. autofunction:: cuda.bindings.nvrtc.nvrtcGetBundledHeadersInfo

@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=e38e95b9"></script>
+    <script src="../_static/documentation_options.js?v=3b5c5c4a"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev145';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev185';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -788,6 +788,18 @@
                   
   <section id="cuda-core-1-4-0-release-notes">
 <h1><code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> 1.4.0 Release Notes<a class="headerlink" href="#cuda-core-1-4-0-release-notes" title="Link to this heading">#</a></h1>
+<section id="new-features">
+<h2>New features<a class="headerlink" href="#new-features" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Added the <code class="docutils literal notranslate"><span class="pre">preferred_cluster</span></code> option to <a class="reference internal" href="../generated/cuda.core.LaunchConfig.html#cuda.core.LaunchConfig" title="cuda.core.LaunchConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">LaunchConfig</span></code></a>, exposing
+<code class="docutils literal notranslate"><span class="pre">CU_LAUNCH_ATTRIBUTE_PREFERRED_CLUSTER_DIMENSION</span></code>. It lets a launch
+request a larger thread block cluster that the device falls back to
+<code class="docutils literal notranslate"><span class="pre">cluster</span></code> from when resources are unavailable. It requires <code class="docutils literal notranslate"><span class="pre">cluster</span></code>,
+compute capability 9.0 or newer, and driver support for preferred cluster
+dimensions.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/2661">#2661</a>)</p></li>
+</ul>
+</section>
 <section id="fixes-and-enhancements">
 <h2>Fixes and enhancements<a class="headerlink" href="#fixes-and-enhancements" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -819,10 +831,15 @@ that overlaps the release of the last one waits for it, and concurrent
 imports of one allocation handle return the same resource instead of
 raising an internal error.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>)</p></li>
-<li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> returns a resource
-already registered in the process with its original <code class="docutils literal notranslate"><span class="pre">device_id</span></code>, instead
-of changing it to the requested device.
-(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>)</p></li>
+<li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> takes the pool’s owning
+device in the importing process, not the device that will access the memory.
+It raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if the supplied <code class="docutils literal notranslate"><span class="pre">device_id</span></code> differs from the
+device of an already registered resource, or from the device the driver
+reports for a pool with a plain device location. It raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>
+if the driver reports that the owner is not visible. The driver check needs
+a CUDA 13 build of <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> and a 13.2 or later driver.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>,
+<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3615">#3615</a>)</p></li>
 <li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> now raises
 <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> for the allocation handle of a host memory pool, and
 <a class="reference internal" href="../generated/cuda.core.PinnedMemoryResource.html#cuda.core.PinnedMemoryResource.from_allocation_handle" title="cuda.core.PinnedMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PinnedMemoryResource.from_allocation_handle()</span></code></a> for the handle of a
@@ -875,6 +892,16 @@ reference of its own to the context it makes current, so the context stays
 alive until that thread switches away from it, instead of leaving the thread
 with a destroyed current context.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3534">#3534</a>)</p></li>
+<li><p><a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context.close" title="cuda.core.Context.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Context.close()</span></code></a> no longer raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> when the context is
+current on the calling thread. It now behaves the same on every thread: it
+releases the wrapper’s reference, and a context that
+<a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> made current stays alive until that thread
+switches away from it. A context made current by other means, such as
+<code class="docutils literal notranslate"><span class="pre">cuCtxSetCurrent</span></code> or another library, is not kept alive by <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code>
+on any thread. Make it non-current everywhere before releasing its last
+reference. The check used to catch this mistake only on the calling thread.
+Code that expected the <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> must be updated.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3721">#3721</a>)</p></li>
 </ul>
 </section>
 </section>
@@ -919,6 +946,7 @@ with a destroyed current context.
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#new-features">New features</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fixes-and-enhancements">Fixes and enhancements</a></li>
 </ul>
   </nav></div>

@@ -29,3 +29,53 @@ Changes
 
 - ``nvml.device_clear_field_values`` has some bugfixes: It returns ``None`` for
   an empty ``values``. Before, it returned the ``FieldValue`` that it built.
+
+- The ``cudla`` getters of pointer-array members (``SignalEvents.dev_ptrs``, ``Task.input_tensor`` and
+  ``Task.output_tensor``) now return a ``memoryview`` of ``int`` instead of a ``cython.view.array``, so that they can
+  keep the memory alive too. Indexing, slicing, ``len()`` and conversion with ``numpy.asarray`` work as before, but
+  the other attributes of ``cython.view.array``, such as ``.memview``, are not available.
+
+Bug Fixes
+---------
+
+- NumPy arrays returned by the getters of array members of ``nvml``, ``cufile``, ``cudla`` and ``_v2.driver``
+  struct wrappers (for example ``nvml.PlatformInfo_v2.ib_guid`` or ``nvml.VgpuPlacementList_v2.placement_ids``)
+  used to alias memory without keeping its owner alive, so reading or writing them after the wrapper was
+  garbage-collected or the member was reassigned was a use-after-free. They now keep the memory alive, so such an
+  array stays valid for as long as it is referenced. In addition, an array obtained from a read-only wrapper is now
+  read-only; before, it was writable. The element types and shapes, and write-through to the struct, are unchanged.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+- Empty array members of ``nvml``, ``cufile``, ``cudla`` and ``_v2.driver`` struct wrappers now return the same kind of object as non-empty ones.
+  Previously a NULL numeric pointer member returned ``[]``, a zero-length fixed array with a size member returned a
+  float64 ``numpy.array([])``, and a NULL struct-pointer member (or one of size 0) returned ``[]``. They now return an empty
+  NumPy array of the element dtype, or an empty struct array wrapper. Pointer-to-pointer members are now returned as a
+  ``memoryview`` of pointer-sized integers (before, a ``cython.view.array``); elements are still ``int``. Code that
+  compared such a value to ``[]`` should test ``len(x) == 0`` instead.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+- Wrappers of the ``nvml``, ``cufile``, ``cudla`` structs that point into the memory of another
+  wrapper (a nested struct member, or one made with ``from_ptr(..., owner=...)``) now keep alive what backs that
+  wrapper. Before, assigning to the
+  whole parent (``parent[0] = ...``) released that memory while the nested wrapper still pointed into it, which was
+  a use-after-free. Assigning a whole struct from a wrapper of the same type (``obj[0] = other``) now also keeps
+  alive what the pointer members of ``other`` refer to: the buffers that were assigned to them, and the owner of
+  ``other`` (for example, the object that a wrapper made with ``from_ptr(..., owner=...)`` keeps alive). Before,
+  they were freed when ``other`` was, and the arrays and wrappers that read them used freed memory.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+- Assigning a sequence to a pointer-array member of a ``cudla`` struct (``SignalEvents.dev_ptrs``,
+  ``Task.input_tensor`` or ``Task.output_tensor``) that has an element that is not an integer now raises and
+  leaves the member as it was. Before, the size was stored first, so the getter could read past the end of the
+  previous buffer.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+- ``nvml.value_dtype``, and so the ``ul_val`` field of the arrays of ``nvml.Value``, now has the width of the C
+  ``unsigned long`` (8 bytes on Linux, 4 on Windows) that ``nvmlValue_t.ulVal`` has. Before, it was always 32 bits
+  wide, so on Linux a value above 2**32 - 1 was truncated when read.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+- Assigning an empty sequence to an array member of ``nvml`` structs that has a separate size (such as
+  ``VgpuPlacementList_v2.placement_ids``) now sets the member to ``NULL`` with size 0. Before, it raised a
+  ``ValueError``. A value that cannot be converted still raises, and leaves the member as it was.
+  (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
