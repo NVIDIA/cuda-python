@@ -614,11 +614,14 @@ names the file that was searched for and lists the directories that were
 tried.</p>
 <p>Then check, in this order:</p>
 <ol class="arabic simple">
-<li><p><strong>Is it installed?</strong> A wheel such as <code class="docutils literal notranslate"><span class="pre">cuda-toolkit[cudart]</span></code> provides
-the runtime library only. Headers, <code class="docutils literal notranslate"><span class="pre">nvcc</span></code> and static libraries come from
-other wheels, conda packages or the full CUDA Toolkit.</p></li>
-<li><p><strong>Is it for this platform?</strong> <a class="reference internal" href="generated/cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES.html#cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES" title="cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES"><code class="xref py py-data docutils literal notranslate"><span class="pre">SUPPORTED_NVIDIA_LIBNAMES</span></code></a> lists the
-libraries available for the current operating system and architecture.</p></li>
+<li><p><strong>Is it installed?</strong> Each wheel or conda package provides some components
+only. For example, the wheel that provides the CUDA runtime library does
+not provide <code class="docutils literal notranslate"><span class="pre">nvcc</span></code>.</p></li>
+<li><p><strong>Is it for this platform?</strong> Some components ship for one operating
+system or architecture only. For CUDA Toolkit libraries,
+<a class="reference internal" href="generated/cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES.html#cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES" title="cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES"><code class="xref py py-data docutils literal notranslate"><span class="pre">SUPPORTED_NVIDIA_LIBNAMES</span></code></a> lists the ones available here. A
+library that is known but not available raises
+<a class="reference internal" href="generated/cuda.pathfinder.DynamicLibNotAvailableError.html#cuda.pathfinder.DynamicLibNotAvailableError" title="cuda.pathfinder.DynamicLibNotAvailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicLibNotAvailableError</span></code></a>.</p></li>
 <li><p><strong>Can the search reach it?</strong> For a system-wide CUDA Toolkit, set
 <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> to its root (the directory that contains <code class="docutils literal notranslate"><span class="pre">bin</span></code> and
 <code class="docutils literal notranslate"><span class="pre">include</span></code>) before starting Python. See <a class="reference internal" href="search_order.html"><span class="doc">How the search works</span></a> for every
@@ -654,13 +657,16 @@ starting Python.</p>
 <section id="a-warning-says-cuda-path-and-cuda-home-differ">
 <h2>A warning says <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> and <code class="docutils literal notranslate"><span class="pre">CUDA_HOME</span></code> differ<a class="headerlink" href="#a-warning-says-cuda-path-and-cuda-home-differ" title="Link to this heading">#</a></h2>
 <p>Both are set and point to different directories. <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> is used. Unset
-one of them, or make them equal.</p>
+one of them, or make them equal, and restart Python: the value is cached on
+first use.</p>
 </section>
 <section id="the-library-loads-but-the-headers-are-not-found">
 <h2>The library loads but the headers are not found<a class="headerlink" href="#the-library-loads-but-the-headers-are-not-found" title="Link to this heading">#</a></h2>
-<p>Libraries and headers are searched for separately and often come from
-different packages. A runtime wheel does not include headers. Install the
-package that provides them, or point <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> at a full CUDA Toolkit.</p>
+<p>Libraries and headers are searched for separately and can come from
+different packages. Some packages provide a library without its headers.
+Install the package that provides the headers. For CUDA Toolkit headers,
+pointing <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> at a full CUDA Toolkit also works. For other products,
+such as cuDNN, set that product’s own variable (for example <code class="docutils literal notranslate"><span class="pre">CUDNN_PATH</span></code>).</p>
 </section>
 <section id="unsupportedarcherror-on-windows">
 <h2><code class="docutils literal notranslate"><span class="pre">UnsupportedArchError</span></code> on Windows<a class="headerlink" href="#unsupportedarcherror-on-windows" title="Link to this heading">#</a></h2>

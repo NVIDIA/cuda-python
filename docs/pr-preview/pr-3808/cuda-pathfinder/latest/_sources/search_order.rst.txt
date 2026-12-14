@@ -74,9 +74,10 @@ The order for each kind of component
    * - Binary utilities
      - 1. NVIDIA wheels
        2. Conda environment
-       3. Nsight install (Windows, ``nsys`` and ``ncu`` only), otherwise
-          CUDA Toolkit environment variables
-       4. CUDA Toolkit root found through the loader
+       3. Nsight install (Windows, ``nsys`` and ``ncu`` only). The search
+          for these two stops here.
+       4. CUDA Toolkit environment variables
+       5. CUDA Toolkit root found through the loader
    * - Static and bitcode libraries
      - 1. NVIDIA wheels
        2. Conda environment
@@ -95,7 +96,9 @@ another one: for example, uninstall the wheel or leave the conda environment.
 Where a component was found
 ---------------------------
 
-Results carry a ``found_via`` label:
+The objects returned by :func:`load_nvidia_dynamic_lib` and the ``locate_*``
+functions carry a ``found_via`` label. The ``find_*`` functions return only a
+path.
 
 .. list-table::
    :header-rows: 1
@@ -124,15 +127,25 @@ Results carry a ``found_via`` label:
 Results are cached
 ------------------
 
-Each lookup is cached for the lifetime of the process, and so is the value of
-``CUDA_PATH`` / ``CUDA_HOME``. Changing an environment variable or installing
-a package after the first call has no effect on later calls. Set up the
-environment before the first use of ``cuda.pathfinder``.
+Most lookups cache their result, per name, for the lifetime of the process:
+:func:`load_nvidia_dynamic_lib`, the header lookups,
+:func:`find_nvidia_binary_utility`, :func:`find_static_lib` and
+:func:`find_bitcode_lib`. The value of ``CUDA_PATH`` / ``CUDA_HOME`` is
+cached too. :func:`locate_static_lib` and :func:`locate_bitcode_lib` search
+again on every call, but the list of wheel directories they read is cached,
+so a wheel installed after the first call is not seen.
+
+For a cached lookup, changing an environment variable or installing a
+package after the first call for a name has no effect on later calls for
+that name. Set up the environment before the first use of
+``cuda.pathfinder``, and restart Python after installing a package.
 
 Architecture on Windows
 -----------------------
 
 On Windows on Arm, dynamic and static libraries are chosen to match the
 architecture of the Python interpreter, because they are loaded into or
-linked for that process. Binary utilities run as separate processes, so they
-are chosen to match the machine instead.
+linked for that process. Binary utilities run as separate processes. For a
+standalone Nsight install, ``nsys`` and ``ncu`` are chosen to match the
+machine instead. For other utilities the architecture of the executable is
+not checked.
