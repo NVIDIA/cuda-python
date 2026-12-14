@@ -56,8 +56,8 @@ on:
         required: false
         type: string
         default: ""
-      deploy-docs-preview:
-        description: "Deploy a docs preview for dry runs"
+      create-gh-pages-dry-run-branch:
+        description: "Create a dry-run branch with the rendered docs"
         type: boolean
         default: true
       reuse-testpypi:
@@ -404,7 +404,7 @@ jobs:
       commit-ref: ${{ inputs.commit-ref != '' && needs.resolve-bindings-package.outputs.source-sha || '' }}
       run-id: ${{ needs.determine-run-id.outputs.run-id }}
       is-release: true
-      deploy-docs: ${{ inputs.release-action == 'full-release' || inputs.deploy-docs-preview }}
+      deploy-docs: ${{ inputs.release-action == 'full-release' || inputs.create-gh-pages-dry-run-branch }}
       # A fresh branch per deployment keeps earlier rehearsal files out of this preview.
       docs-branch: >-
         ${{ inputs.release-action == 'dry-run' &&

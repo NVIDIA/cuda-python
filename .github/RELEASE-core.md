@@ -266,8 +266,8 @@ PyPI.
    - **What to run**: `dry-run`
 
    Leave `run-id` blank to exercise automatic lookup of the successful
-   tag-triggered CI run. Uncheck **Deploy a docs preview for dry runs** if you
-   only need the docs artifact.
+   tag-triggered CI run. To build only the docs artifact, uncheck **Create a
+   dry-run branch with the rendered docs**.
 
 2. Review the completed dry run, then approve publication under the team's
    release procedure and run the workflow for the same component and tag with
@@ -423,10 +423,11 @@ The release owner will prepare and send the announcement.
 
 ## Release docs previews
 
-Tagged and commit dry runs deploy a docs preview by default. For an
-artifact-only build, uncheck **Deploy a docs preview for dry runs** or pass
-`-F deploy-docs-preview=false` to `gh workflow run release.yml`. The
-full-release action always deploys the versioned docs to `gh-pages`.
+Tagged and commit dry runs create a branch with the rendered docs by default.
+For an artifact-only build, uncheck **Create a dry-run branch with the rendered
+docs** or pass `-F create-gh-pages-dry-run-branch=false` to
+`gh workflow run release.yml`. The full-release action always deploys the
+versioned docs to `gh-pages`.
 
 A preview deployment uses
 `gh-pages-dry-run/<source>/<component>/<run-id>-<attempt>`. The source is

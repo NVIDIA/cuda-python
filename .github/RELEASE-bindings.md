@@ -47,10 +47,11 @@ runs to select the maintenance line.
 4. Release `cuda-bindings` before `cuda-python`. For each component, run
    **CI: Release** with `release-action=dry-run`, the tag, and the chosen
    `component`. Leave `run-id` blank to exercise automatic lookup. The dry run
-   deploys an isolated [docs preview](RELEASE-core.md#release-docs-previews)
-   by default. Uncheck **Deploy a docs preview for dry runs** to build only
-   the docs artifact. The workflow verifies a successful tag-triggered CI run
-   with the exact source SHA, validates artifacts, and builds docs.
+   creates an isolated [docs preview branch](RELEASE-core.md#release-docs-previews)
+   by default. To build only the docs artifact, uncheck **Create a dry-run
+   branch with the rendered docs**. The workflow verifies a successful
+   tag-triggered CI run with the exact source SHA, validates artifacts, and
+   builds docs.
    The `cuda-python` dry run also installs the candidate metapackage with
    dependencies from PyPI in clean environments across the tag's supported
    Python versions, including free-threaded builds, on Linux x86-64, Linux
