@@ -47,6 +47,28 @@ def test_verbose_report_adds_the_reason_for_a_miss():
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_report_escapes_control_characters_in_paths_and_reasons(monkeypatch):
+    monkeypatch.setenv("CUDA_PATH", "/opt/cuda\x1b[2J")
+    sections = [
+        Section(
+            "Dynamic libraries",
+            (
+                Row("cudart", "/opt/\rcuda/libcudart.so.13", "CUDA_PATH"),
+                Row("nvrtc", miss_reason="listdir:\n    evil\x1b[1A.so\n"),
+            ),
+        )
+    ]
+
+    report = _report.format_report(sections, verbose=True)
+
+    assert "\x1b" not in report
+    assert "\r" not in report
+    assert "  CUDA_PATH     /opt/cuda\\x1b[2J\n" in report
+    assert "  cudart  CUDA_PATH  /opt/\\rcuda/libcudart.so.13\n" in report
+    assert "  nvrtc   not found\n      listdir:\n          evil\\x1b[1A.so\n" in report
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_report_shows_the_environment_variables_that_steer_the_search(monkeypatch):
     monkeypatch.setenv("CUDA_PATH", "/opt/cuda")
     monkeypatch.delenv("CUDA_HOME", raising=False)

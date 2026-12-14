@@ -97,14 +97,21 @@ def collect_sections() -> tuple[Section, ...]:
     )
 
 
+def _printable(text: str) -> str:
+    """Escape control and other non-printable characters, so that a path or
+    an environment value cannot change how the terminal shows the report."""
+    return "".join(ch if ch.isprintable() else ch.encode("unicode_escape").decode("ascii") for ch in text)
+
+
 def _format_table(rows: Sequence[Sequence[str]]) -> list[str]:
     """Left-align *rows* in columns, indented by two spaces."""
+    rows = [[_printable(cell) for cell in row] for row in rows]
     widths = [max(len(row[col]) for row in rows) for col in range(len(rows[0]))]
     return ["  " + "  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows]
 
 
 def _indented(text: str, prefix: str) -> list[str]:
-    return [prefix + line for line in text.splitlines() if line.strip()]
+    return [prefix + _printable(line) for line in text.split("\n") if line.strip()]
 
 
 def format_report(sections: Sequence[Section], *, verbose: bool) -> str:
