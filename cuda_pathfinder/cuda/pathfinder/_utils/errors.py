@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Base classes of the errors that ``cuda.pathfinder`` lookups raise.
+"""Base classes of the named errors that ``cuda.pathfinder`` lookups raise.
 
 The concrete error classes live next to the lookup that raises them. They
 keep the built-in base classes they had before these bases existed
@@ -10,7 +10,17 @@ keep the built-in base classes they had before these bases existed
 
 
 class PathfinderError(Exception):
-    """Base class of every error that a ``cuda.pathfinder`` lookup raises on purpose."""
+    """Base class of the errors that say what a ``cuda.pathfinder`` lookup could not provide.
+
+    It covers an unknown name, a component that is not available on this
+    platform, a component that was not found, and an unsupported Python
+    architecture on Windows.
+
+    Other failures are not covered and keep their own types, mostly
+    ``RuntimeError``: a library that was found but could not be loaded, a
+    failed CUDA Toolkit root probe, invalid Nsight registry data, and a
+    Windows machine architecture that cannot be determined.
+    """
 
 
 class UnknownNameError(PathfinderError, ValueError, RuntimeError):

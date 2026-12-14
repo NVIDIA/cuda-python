@@ -17,9 +17,10 @@ selected component even when a configured root contains a symlink followed
 by ``..``. Cached results retain the resolved path selected by the first
 lookup. Public path values remain strings.
 
-Every error that a lookup raises on purpose derives from
-:class:`PathfinderError`. An unknown name raises :class:`UnknownNameError`
-or a subclass of it.
+The error classes listed below derive from :class:`PathfinderError`. An
+unknown name raises :class:`UnknownNameError` or a subclass of it. Other
+failures, such as a library that is found but cannot be loaded, raise other
+exceptions; see :class:`PathfinderError`.
 
 .. NOTE: The source of truth for public APIs is cuda_pathfinder/cuda/pathfinder/__init__.py.
 .. Keep this documentation in sync when adding or removing exports.

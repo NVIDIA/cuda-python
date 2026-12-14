@@ -52,10 +52,11 @@ Windows.
   - unknown name -> `DynamicLibUnknownError`
   - known but unsupported on this OS -> `DynamicLibNotAvailableError`
   - known/supported but not found/loadable -> `DynamicLibNotFoundError`
-- **One error tree**: an error that a lookup raises on purpose derives from
-  `PathfinderError` (`cuda/pathfinder/_utils/errors.py`); an unknown name
-  raises `UnknownNameError` or a subclass. Keep the built-in bases the
-  existing classes already have.
+- **One error tree**: a public error class that says what a lookup could not
+  provide (unknown, not available, not found, unsupported architecture)
+  derives from `PathfinderError` (`cuda/pathfinder/_utils/errors.py`); an
+  unknown name raises `UnknownNameError` or a subclass. Keep the built-in
+  bases the existing classes already have.
 - **Spell `found_via` labels once**: package code uses the constants in
   `cuda/pathfinder/_utils/found_via.py` and never types the label strings.
   The labels are public and the Linux loader branches on them. Tests type
