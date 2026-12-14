@@ -341,7 +341,7 @@ def github_token() -> str:
 
 
 def open_repo(name: str) -> Repository:
-    return Github(auth=Auth.Token(github_token()), retry=GITHUB_RETRY, per_page=100).get_repo(name)
+    return Github(auth=Auth.Token(github_token()), retry=GITHUB_RETRY).get_repo(name)
 
 
 class LogFetcher:
