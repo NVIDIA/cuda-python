@@ -9,6 +9,12 @@
 Fixes and enhancements
 ----------------------
 
+- :func:`launch` now packs positional kernel arguments into reusable
+  thread-local parameter buffers (up to 512 arguments, with a reentrancy-safe
+  fallback to an owned contiguous slab in ``ParamHolder``) instead of issuing
+  a separate ``PyMem_Malloc`` and ``PyMem_Free`` per scalar argument, and
+  reads exact :class:`Buffer` handles directly without Python property boxing.
+
 - ``StridedMemoryView`` now verifies the actual Tensor type before using the
   PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
   name and a ``data_ptr`` attribute now use their declared data exchange

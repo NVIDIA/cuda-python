@@ -1157,3 +1157,197 @@ def test_launch_buffer_subclasses_preserve_kernel_arguments(init_cuda, allocatio
             if buffer is not None:
                 cleanup.callback(buffer.close)
             stream.sync()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_param_holder_instances_own_independent_storage():
+    """Simultaneously live ParamHolder objects do not alias each other's argument slots."""
+    from cuda.core._kernel_arg_handler import ParamHolder
+
+    h1 = ParamHolder([11, 22, 33])
+    h2 = ParamHolder([44, 55, 66])
+    assert h1.ptr != 0
+    assert h2.ptr != 0
+    assert h1.ptr != h2.ptr
+
+    ptrs1 = (ctypes.c_void_p * 3).from_address(h1.ptr)
+    ptrs2 = (ctypes.c_void_p * 3).from_address(h2.ptr)
+    vals1 = [ctypes.c_int64.from_address(ptrs1[i]).value for i in range(3)]
+    vals2 = [ctypes.c_int64.from_address(ptrs2[i]).value for i in range(3)]
+    assert vals1 == [11, 22, 33]
+    assert vals2 == [44, 55, 66]
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_launch_mixed_types_and_large_arg_count_fallback(init_cuda):
+    """Mixed exact/non-primitive args use the thread-local param buffers, and >512 args fall back to ParamHolder."""
+    from contextlib import ExitStack
+
+    dev = init_cuda
+    arch = "".join(str(x) for x in dev.compute_capability)
+    with ExitStack() as cleanup:
+        stream = dev.create_stream()
+        cleanup.callback(stream.close)
+        mr = LegacyPinnedMemoryResource()
+        cleanup.callback(stream.sync)
+
+        # Part 1: interleaved Buffer, int, float, bool, numpy, ctypes, complex.
+        code_mixed = r"""
+        extern "C" __global__ void check_mixed(
+            double *out, long long i_val, double f_val, bool b_val,
+            float np_f32, unsigned int ct_u32, long long i_tail
+        ) {
+            out[0] = (double)i_val + f_val + (b_val ? 1.0 : 0.0) + (double)np_f32 + (double)ct_u32 + (double)i_tail;
+        }
+        """
+        prog1 = Program(code_mixed, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+        cleanup.callback(prog1.close)
+        ker1 = prog1.compile("cubin").get_kernel("check_mixed")
+        out1 = mr.allocate(8)
+        cleanup.callback(out1.close)
+        view1 = np.from_dlpack(out1).view(np.float64)
+        view1[0] = 0.0
+        launch(
+            stream,
+            LaunchConfig(grid=1, block=1),
+            ker1,
+            out1,
+            10,
+            2.5,
+            True,
+            np.float32(3.25),
+            ctypes.c_uint32(7),
+            100,
+        )
+        stream.sync()
+        assert view1[0] == pytest.approx(123.75)
+
+        # Part 2: >512 arguments (exceeds _LAUNCH_PARAM_BUFFER_CAPACITY=512 -> ParamHolder fallback).
+        n_extra = 520
+        params = ", ".join(f"int a{i}" for i in range(n_extra))
+        sum_expr = " + ".join(f"a{i}" for i in range(n_extra))
+        code_wide = f'extern "C" __global__ void sum_wide(int *out, {params}) {{ out[0] = {sum_expr}; }}\n'
+        prog2 = Program(code_wide, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+        cleanup.callback(prog2.close)
+        ker2 = prog2.compile("cubin").get_kernel("sum_wide")
+        out2 = mr.allocate(4)
+        cleanup.callback(out2.close)
+        view2 = np.from_dlpack(out2).view(np.int32)
+        view2[0] = 0
+        args_wide = [np.int32(i) for i in range(n_extra)]
+        launch(stream, LaunchConfig(grid=1, block=1), ker2, out2, *args_wide)
+        stream.sync()
+        assert int(view2[0]) == n_extra * (n_extra - 1) // 2
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_launch_param_buffers_recover_after_errors_and_reentrancy(init_cuda):
+    """Packing errors release the thread-local param buffers, and a reentrant launch does not clobber them."""
+    from contextlib import ExitStack
+
+    dev = init_cuda
+    arch = "".join(str(x) for x in dev.compute_capability)
+    code = r"""
+    extern "C" __global__ void store_pair(long long *out, long long a, long long b) {
+        out[0] = a;
+        out[1] = b;
+    }
+    """
+    with ExitStack() as cleanup:
+        stream = dev.create_stream()
+        cleanup.callback(stream.close)
+        mr = LegacyPinnedMemoryResource()
+        prog = Program(code, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+        cleanup.callback(prog.close)
+        out_outer = mr.allocate(16)
+        cleanup.callback(out_outer.close)
+        out_inner = mr.allocate(16)
+        cleanup.callback(out_inner.close)
+        cleanup.callback(stream.sync)
+
+        ker = prog.compile("cubin").get_kernel("store_pair")
+        cfg = LaunchConfig(grid=1, block=1)
+
+        # Errors during argument packing must release the thread-local buffer guard.
+        with pytest.raises(OverflowError):
+            launch(stream, cfg, ker, out_outer, 1 << 80, 1)
+        with pytest.raises(TypeError, match="unsupported type"):
+            launch(stream, cfg, ker, out_outer, "invalid", 1)
+
+        closed_buf = mr.allocate(8)
+        closed_buf.close()
+        with pytest.raises(RuntimeError, match="Buffer has been closed"):
+            launch(stream, cfg, ker, closed_buf, 1, 2)
+
+        # Reentrant launch at slot 1 after slot 0 (out_outer) is already packed
+        # into the thread-local buffers: inner launch must fall back to ParamHolder
+        # without clobbering out_outer in slot 0.
+        fired = []
+
+        class _ReentrantInt64(ctypes.c_int64):
+            @property
+            def value(self):
+                fired.append(True)
+                launch(stream, cfg, ker, out_inner, 777, 888)
+                return ctypes.c_int64.value.__get__(self)
+
+        np.from_dlpack(out_outer).view(np.int64)[:] = 0
+        np.from_dlpack(out_inner).view(np.int64)[:] = 0
+        launch(stream, cfg, ker, out_outer, _ReentrantInt64(111), 222)
+        stream.sync()
+        got_inner = np.from_dlpack(out_inner).view(np.int64).tolist()
+        got_outer = np.from_dlpack(out_outer).view(np.int64).tolist()
+        assert fired == [True]
+        assert got_inner == [777, 888]
+        assert got_outer == [111, 222]
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_launch_param_buffers_multithreaded_isolation(init_cuda):
+    """Concurrent threads launching simultaneously use independent thread-local param buffers."""
+    from contextlib import ExitStack
+
+    from helpers.misc import run_in_threads
+
+    dev = init_cuda
+    arch = "".join(str(x) for x in dev.compute_capability)
+    code = r"""
+    extern "C" __global__ void write_tag(long long *out, long long a, long long b, double c) {
+        out[0] = a;
+        out[1] = b;
+        out[2] = (long long)c;
+    }
+    """
+    n_threads = 8
+    with ExitStack() as cleanup:
+        mr = LegacyPinnedMemoryResource()
+        prog = Program(code, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+        cleanup.callback(prog.close)
+        ker = prog.compile("cubin").get_kernel("write_tag")
+        cfg = LaunchConfig(grid=1, block=1)
+
+        streams = []
+        buffers = []
+        for _ in range(n_threads):
+            s = dev.create_stream()
+            cleanup.callback(s.close)
+            b = mr.allocate(24)
+            cleanup.callback(b.close)
+            cleanup.callback(s.sync)
+            streams.append(s)
+            buffers.append(b)
+
+        def worker(tid):
+            dev.set_current()
+            s = streams[tid]
+            b = buffers[tid]
+            view = np.from_dlpack(b).view(np.int64)
+            for step in range(40):
+                a = tid * 1000 + step
+                b_val = tid * 2000 + step
+                c_val = float(tid * 3000 + step)
+                launch(s, cfg, ker, b, a, b_val, c_val)
+                s.sync()
+                assert (int(view[0]), int(view[1]), int(view[2])) == (a, b_val, int(c_val))
+
+        run_in_threads([lambda t=t: worker(t) for t in range(n_threads)])

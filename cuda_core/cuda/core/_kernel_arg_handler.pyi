@@ -7,13 +7,19 @@ from typing_extensions import TypeAlias
 
 cpp_single_complex: TypeAlias = Incomplete
 cpp_double_complex: TypeAlias = Incomplete
-voidptr: TypeAlias = Any
 
 class __half_raw(TypedDict):
     x: int
+
+class _LaunchParamBuffers(TypedDict):
+    values: _ParamSlot
+    ptrs: Any
+    in_use: Incomplete
 
 class ParamHolder:
     ptr: int
 
     def __init__(self, kernel_args: Sequence[Any]) -> None: ...
-    def __dealloc__(self) -> None: ...
+
+class _ParamSlot(TypedDict):
+    bytes: int
