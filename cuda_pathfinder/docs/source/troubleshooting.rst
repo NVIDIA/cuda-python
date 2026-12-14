@@ -15,11 +15,14 @@ tried.
 
 Then check, in this order:
 
-1. **Is it installed?** A wheel such as ``cuda-toolkit[cudart]`` provides
-   the runtime library only. Headers, ``nvcc`` and static libraries come from
-   other wheels, conda packages or the full CUDA Toolkit.
-2. **Is it for this platform?** :data:`SUPPORTED_NVIDIA_LIBNAMES` lists the
-   libraries available for the current operating system and architecture.
+1. **Is it installed?** Each wheel or conda package provides some components
+   only. For example, the wheel that provides the CUDA runtime library does
+   not provide ``nvcc``.
+2. **Is it for this platform?** Some components ship for one operating
+   system or architecture only. For CUDA Toolkit libraries,
+   :data:`SUPPORTED_NVIDIA_LIBNAMES` lists the ones available here. A
+   library that is known but not available raises
+   :class:`DynamicLibNotAvailableError`.
 3. **Can the search reach it?** For a system-wide CUDA Toolkit, set
    ``CUDA_PATH`` to its root (the directory that contains ``bin`` and
    ``include``) before starting Python. See :doc:`search_order` for every
@@ -60,14 +63,16 @@ A warning says ``CUDA_PATH`` and ``CUDA_HOME`` differ
 -----------------------------------------------------
 
 Both are set and point to different directories. ``CUDA_PATH`` is used. Unset
-one of them, or make them equal.
+one of them, or make them equal, and restart Python: the value is cached on
+first use.
 
 The library loads but the headers are not found
 -----------------------------------------------
 
-Libraries and headers are searched for separately and often come from
-different packages. A runtime wheel does not include headers. Install the
-package that provides them, or point ``CUDA_PATH`` at a full CUDA Toolkit.
+Libraries and headers are searched for separately and can come from
+different packages. Some packages provide a library without its headers.
+Install the package that provides the headers, or point ``CUDA_PATH`` at a
+full CUDA Toolkit.
 
 ``UnsupportedArchError`` on Windows
 -----------------------------------
