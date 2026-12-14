@@ -60,7 +60,10 @@ resource, counts as touching CUDA and requires `init_cuda`.
 - Child processes: use `run_child`/`noop` from `helpers.child_processes`; call
   `warmup_multiprocessing` before measuring file descriptors; with manual
   process management use `kill_subprocesses` before assertions and
-  `track_child_processes` for fixture cleanup.
+  `track_child_processes` for fixture cleanup. Spawn targets, and functions
+  pickled to a child, must be module-level functions in `tests/helpers/`: a
+  child cannot import a test module under `--import-mode=importlib`, which one
+  pull-request CI job uses (`CUDA_CORE_TEST_IMPORT_MODE` in `ci/test-matrix.yml`).
 - Threads: use `run_in_threads` from `helpers.misc`, never hand-written
   start/join loops (a failing thread would otherwise not fail the test).
 - Stream delays and holds: use `NanosleepKernel` from
