@@ -29,8 +29,10 @@ returns a :class:`LoadedDL`:
    print(cudart.abs_path)   # e.g. /usr/local/cuda/lib64/libcudart.so.13
    print(cudart.found_via)  # e.g. "system-search"
 
-Libraries that the requested one depends on are loaded first. The supported
-names are listed in :data:`SUPPORTED_NVIDIA_LIBNAMES`.
+Libraries that the requested one depends on are loaded first.
+:data:`SUPPORTED_NVIDIA_LIBNAMES` lists the CUDA Toolkit libraries available
+on this platform. The loader also accepts driver libraries (``cuda``,
+``nvml``) and libraries shipped outside the toolkit, such as ``cudnn``.
 
 .. warning::
 
@@ -95,7 +97,8 @@ When something is not found
      - raises ``RuntimeError``
    * - :func:`find_nvidia_binary_utility`
      - returns ``None``
-     - raises ``UnsupportedBinaryError``
+     - raises ``UnsupportedBinaryError`` (not importable from
+       ``cuda.pathfinder``)
    * - :func:`find_bitcode_lib`, :func:`locate_bitcode_lib`
      - raises :class:`BitcodeLibNotFoundError`
      - raises ``ValueError``
