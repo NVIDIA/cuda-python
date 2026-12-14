@@ -3,6 +3,7 @@
 
 """Tests for the report printed by ``python -m cuda.pathfinder``."""
 
+import re
 import subprocess
 import sys
 
@@ -133,7 +134,8 @@ def test_a_lookup_that_fails_becomes_an_error_row_and_the_report_goes_on(mocker)
     assert not libs["cudart"].is_error
     assert all(row.is_error for row in sections[1].rows)
     # An error is shown with its reason even without -v; a plain miss is not.
-    assert "  cupti         error\n" in report
+    # The column width follows the longest library name, which differs by platform.
+    assert re.search(r"^  cupti +error$", report, flags=re.MULTILINE)
     assert "      RuntimeError: Failed to load DLL at C:\\cuda\\cupti64_13.dll: Windows error 126\n" in report
     assert "      ChildProcessError: probe timed out\n" in report
     assert "cannot find" not in report
