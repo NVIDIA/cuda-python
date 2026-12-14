@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import pytest
+from local_helpers import IS_WINDOWS
 
 from cuda.pathfinder._dynamic_libs import load_nvidia_dynamic_lib as load_mod
 from cuda.pathfinder._dynamic_libs import search_steps as steps_mod
@@ -13,12 +14,10 @@ from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import _load_lib_no_cache
 from cuda.pathfinder._dynamic_libs.search_platform import (
     find_lib_in_dir,
-    linux_search_context,
     search_context,
-    windows_search_context,
 )
 from cuda.pathfinder._dynamic_libs.search_steps import EARLY_FIND_STEPS, NotFound
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, current_platform
 
 _MODULE = "cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib"
 _PROBE_MODULE = "cuda.pathfinder._dynamic_libs.canary_probe"
@@ -67,10 +66,10 @@ def test_cudnn_arm64_archive_layout_reaches_loader(tmp_path, mocker, monkeypatch
     monkeypatch.delenv("CONDA_PREFIX", raising=False)
     monkeypatch.setenv("CUDNN_PATH", str(tmp_path))
     mocker.patch("cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages", return_value=[])
-    mocker.patch("cuda.pathfinder._dynamic_libs.search_platform.windows_pe_matches_arch", return_value=True)
+    mocker.patch("cuda.pathfinder._utils.windows_arch.windows_pe_matches_arch", return_value=True)
 
     desc = load_mod.LIB_DESCRIPTORS["cudnn"]
-    ctx = windows_search_context(desc, "arm64")
+    ctx = search_context(desc, WINDOWS_ARM64)
     mocker.patch(f"{_MODULE}.search_context", return_value=ctx)
     mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=None)
 
@@ -180,8 +179,8 @@ def test_cupti_not_found_raises_error(mocker):
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
 def test_cuda_path_is_a_fallback_to_environment_and_native_search(tmp_path, mocker, monkeypatch, preferred_source):
     desc = load_mod.LIB_DESCRIPTORS["cublas"]
-    search_inputs = search_context(desc)
-    filename = desc.windows_dlls[0] if IS_WINDOWS else desc.linux_sonames[0]
+    search_inputs = search_context(desc, current_platform())
+    filename = desc.on(current_platform()).filenames[0]
 
     def create_library(root, relative_dir):
         path = root / relative_dir / filename
@@ -190,19 +189,19 @@ def test_cuda_path_is_a_fallback_to_environment_and_native_search(tmp_path, mock
         return path
 
     cuda_root = tmp_path / "toolkit"
-    create_library(cuda_root, search_inputs.anchor_rel_dirs[0])
+    create_library(cuda_root, search_inputs.rules.anchor_rel_dirs[0])
     mocker.patch(f"{_STEPS_MODULE}.get_cuda_path_or_home", return_value=str(cuda_root))
 
     conda_root = tmp_path / "conda"
-    conda_anchor = Path(search_inputs.conda_anchor_point(str(conda_root)))
-    conda_path = create_library(conda_anchor, search_inputs.anchor_rel_dirs[0])
+    conda_anchor = Path(search_inputs.platform.conda_root(str(conda_root)))
+    conda_path = create_library(conda_anchor, search_inputs.rules.anchor_rel_dirs[0])
     if preferred_source == "system-search":
         monkeypatch.delenv("CONDA_PREFIX", raising=False)
     else:
         monkeypatch.setenv("CONDA_PREFIX", str(conda_root))
 
     wheel_root = tmp_path / "wheels"
-    wheel_path = create_library(wheel_root, search_inputs.site_packages_rel_dirs[0])
+    wheel_path = create_library(wheel_root, search_inputs.rules.site_packages_rel_dirs[0])
 
     def find_wheel_dirs(sub_dirs):
         directory = wheel_root.joinpath(*sub_dirs)
@@ -303,7 +302,7 @@ def test_already_loaded_library_skips_the_disk_search_but_loads_dependencies(moc
 @pytest.mark.agent_authored(model="gpt-6")
 def test_library_loaded_during_early_search_reuses_existing_handle(tmp_path, mocker, find_succeeds):
     desc = load_mod.LIB_DESCRIPTORS["cublas"]
-    filename = desc.windows_dlls[0] if IS_WINDOWS else desc.linux_sonames[0]
+    filename = desc.on(current_platform()).filenames[0]
     already_loaded = LoadedDL(str(tmp_path / "external" / filename), True, 0xBEEF, "was-already-loaded-from-elsewhere")
     probe = mocker.patch.object(load_mod.LOADER, "check_if_already_loaded_from_elsewhere", return_value=None)
     load_dependencies = mocker.patch(f"{_MODULE}.load_dependencies")
@@ -404,14 +403,14 @@ def test_already_loaded_library_survives_unlistable_wheel_dir_of_optional_depend
 
 
 @pytest.mark.parametrize(
-    "make_context",
-    (linux_search_context, lambda desc: windows_search_context(desc, "x64")),
+    "platform",
+    (LINUX, WINDOWS_X64),
     ids=("linux", "windows"),
 )
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_find_lib_in_dir_reports_an_unlistable_directory_as_a_miss(tmp_path, mocker, make_context):
+def test_find_lib_in_dir_reports_an_unlistable_directory_as_a_miss(tmp_path, mocker, platform):
     wheel_dir = _make_wheel_dir_unlistable(tmp_path, mocker)
-    ctx = make_context(load_mod.LIB_DESCRIPTORS["nvrtc"])
+    ctx = search_context(load_mod.LIB_DESCRIPTORS["nvrtc"], platform)
 
     missed = find_lib_in_dir(ctx, str(wheel_dir), "conda")
 

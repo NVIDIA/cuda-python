@@ -12,7 +12,7 @@ from child_load_nvidia_dynamic_lib_helper import (
     run_load_nvidia_dynamic_lib_in_subprocess,
 )
 from conftest import skip_if_missing_libnvcudla_so
-from local_helpers import have_distribution, quote_for_shell
+from local_helpers import IS_WINDOWS, have_distribution, quote_for_shell
 
 from cuda.pathfinder import DynamicLibNotAvailableError, DynamicLibUnknownError, load_nvidia_dynamic_lib
 from cuda.pathfinder._dynamic_libs import load_nvidia_dynamic_lib as load_nvidia_dynamic_lib_module
@@ -21,7 +21,7 @@ from cuda.pathfinder._dynamic_libs.subprocess_protocol import (
     STATUS_NOT_FOUND,
     parse_dynamic_lib_subprocess_payload,
 )
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_X64, current_platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
@@ -39,14 +39,14 @@ _CTK_DESCRIPTORS = tuple(
 _LIBNAMES_WITH_FILENAMES_HERE = tuple(
     libname
     for libname, desc in load_nvidia_dynamic_lib_module.LIB_DESCRIPTORS.items()
-    if (desc.windows_dlls if IS_WINDOWS else desc.linux_sonames)
+    if desc.on(current_platform()).filenames
 )
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_supported_libnames_linux_site_packages_libdirs_ctk_consistency():
     assert tuple(sorted(supported_nvidia_libs.SUPPORTED_LIBNAMES_LINUX)) == tuple(
-        sorted(desc.name for desc in _CTK_DESCRIPTORS if desc.site_packages_linux)
+        sorted(desc.name for desc in _CTK_DESCRIPTORS if desc.linux.site_packages)
     )
 
 
@@ -61,20 +61,20 @@ def test_supported_libnames_linux_site_packages_libdirs_ctk_consistency():
 def test_supported_libnames_windows_site_packages_libdirs_ctk_consistency(target_arch, supported_libnames):
     # Not every Windows CTK library ships in a pip wheel (e.g. cudla is loaded
     # from the local CUDA Toolkit only), so a library may legitimately omit
-    # site_packages_windows. Only assert that every site-packages entry maps to
+    # the Windows site_packages. Only assert that every site-packages entry maps to
     # a supported Windows libname, not the other way around.
     site_packages_libnames = {
-        desc.name for desc in _CTK_DESCRIPTORS if desc.site_packages_windows.for_arch(target_arch)
+        desc.name for desc in _CTK_DESCRIPTORS if desc.windows.site_packages.for_arch(target_arch)
     }
     assert site_packages_libnames <= set(supported_libnames)
 
 
-@pytest.mark.parametrize("filenames_field", ["linux_sonames", "windows_dlls"])
+@pytest.mark.parametrize("platform", [LINUX, WINDOWS_X64], ids=["linux", "windows"])
 @pytest.mark.agent_authored(model="claude-fable-5-2")
-def test_library_filenames_belong_to_one_libname(filenames_field):
+def test_library_filenames_belong_to_one_libname(platform):
     libname_for_value = {}
     for libname, desc in load_nvidia_dynamic_lib_module.LIB_DESCRIPTORS.items():
-        for value in getattr(desc, filenames_field):
+        for value in desc.on(platform).filenames:
             prev_libname = libname_for_value.get(value)
             if prev_libname is not None:
                 raise RuntimeError(f"Multiple libnames for {value!r}: {prev_libname}, {libname}")
