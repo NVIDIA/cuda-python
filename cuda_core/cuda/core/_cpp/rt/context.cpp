@@ -200,8 +200,8 @@ publish_primary_context(int device_id, CUcontext ctx, const ContextHandle &h)
 
 // Wrap the CUcontext view of a green context that cuda.core just created, and
 // register the box so later lookups find it. registry must be the result of
-// context_registry(), obtained before the green context was created: the box's
-// deleter then never has to construct it.
+// context_registry(), so the registry is already initialized when the box's
+// deleter runs.
 //
 // There is deliberately no lookup first. A green box erases its entry before
 // its green context is destroyed, and plain handles are never registered, so
@@ -257,8 +257,9 @@ create_context_handle_ref(CUcontext ctx)
 ContextHandle
 create_context_handle_from_green_ctx(const GreenCtxHandle &h_green_ctx)
 {
-    // Get the registry before creating anything: if that fails, nothing needs
-    // cleanup, and the box's deleter cannot be its first user.
+    // Initialize the registry before constructing the context box, so its
+    // deleter never has to initialize it. If initialization fails, the caller
+    // still owns the green context and will release it while unwinding.
     auto &registry = context_registry();
     GILReleaseGuard gil;
     if (!h_green_ctx) {
