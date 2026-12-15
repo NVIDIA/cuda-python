@@ -74,6 +74,27 @@ def kill_subprocesses(*processes):
     return killed
 
 
+def start_subprocesses(children, *processes):
+    """Register group cleanup before starting any process."""
+    for process in processes:
+        children.callback(process.close)
+    children.callback(kill_subprocesses, *processes)
+    for process in processes:
+        process.start()
+
+
+def join_subprocesses(*processes, timeout=None):
+    """Join processes and return any survivors killed before leaving the group."""
+    if timeout is None:
+        timeout = child_timeout_sec()
+    try:
+        for process in processes:
+            process.join(timeout=timeout)
+    finally:
+        survivors = kill_subprocesses(*processes)
+    return survivors
+
+
 def run_child(target, *args):
     """Run ``target(*args)`` in a child, killing it on timeout or interrupted join.
 

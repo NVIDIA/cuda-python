@@ -14,8 +14,9 @@ from helpers.child_processes import (
     child_exporter,
     child_with_process,
     ipc_send_scope,
-    kill_subprocesses,
+    join_subprocesses,
     receive_with_timeout,
+    start_subprocesses,
 )
 from helpers.contexts import current_context_handle, no_current_context
 from helpers.ipc_buffer_children import (
@@ -94,9 +95,7 @@ class TestObjectSerializationWithMR:
             # that buffers can be handled automatically.
             parent, child = (stack.enter_context(conn) for conn in mp.Pipe())
             process = mp.Process(target=serialization_with_mr_child, args=(child, mr))
-            children.callback(process.close)
-            children.callback(kill_subprocesses, process)
-            process.start()
+            start_subprocesses(children, process)
             child.close()
 
             # Send a memory resource directly. This relies on the mr already
@@ -111,8 +110,7 @@ class TestObjectSerializationWithMR:
             send_ipc(parent, buffer)
 
             # Wait for the child process.
-            process.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(process)
+            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 
@@ -149,11 +147,8 @@ class TestObjectPassing:
 
             # Start the child process.
             process = mp.Process(target=object_passing_child, args=(alloc_handle, mr, buffer_desc, buffer))
-            children.callback(process.close)
-            children.callback(kill_subprocesses, process)
-            process.start()
-            process.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(process)
+            start_subprocesses(children, process)
+            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 

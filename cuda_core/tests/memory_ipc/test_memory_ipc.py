@@ -6,7 +6,13 @@ from contextlib import ExitStack
 
 import pytest
 from helpers.buffers import PatternGen
-from helpers.child_processes import CHILD_TIMEOUT_SEC, ipc_send_scope, kill_subprocesses
+from helpers.child_processes import (
+    CHILD_TIMEOUT_SEC,
+    ipc_send_scope,
+    join_subprocesses,
+    kill_subprocesses,
+    start_subprocesses,
+)
 from helpers.constants import POOL_SIZE
 from helpers.ipc_buffer_children import (
     FILL_VALUE,
@@ -61,9 +67,7 @@ class TestIpcMempool:
             # Start the child process.
             recv, send = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             process = mp.Process(target=mempool_child, args=(device, mr, recv))
-            children.callback(process.close)
-            children.callback(kill_subprocesses, process)
-            process.start()
+            start_subprocesses(children, process)
             recv.close()
 
             # Allocate and fill memory.
@@ -76,8 +80,7 @@ class TestIpcMempool:
             send_ipc(send, buffer)
 
             # Wait for the child process.
-            process.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(process)
+            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 
@@ -109,11 +112,7 @@ class TestIPCMempoolMultiple:
             # Start the child processes.
             p1 = mp.Process(target=mempool_multiple_child, args=(device, mr, 1, recv1))
             p2 = mp.Process(target=mempool_multiple_child, args=(device, mr, 2, recv2))
-            children.callback(p1.close)
-            children.callback(p2.close)
-            children.callback(kill_subprocesses, p1, p2)
-            p1.start()
-            p2.start()
+            start_subprocesses(children, p1, p2)
             recv1.close()
             recv2.close()
 
@@ -123,9 +122,7 @@ class TestIPCMempoolMultiple:
             send_ipc(send2, buffer2)
 
             # Wait for the child processes.
-            p1.join(timeout=CHILD_TIMEOUT_SEC)
-            p2.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(p1, p2)
+            survivors = join_subprocesses(p1, p2, timeout=CHILD_TIMEOUT_SEC)
             assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
             assert p1.exitcode == 0
             assert p2.exitcode == 0
@@ -157,11 +154,7 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
             recv2, send2 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             p1 = mp.Process(target=shared_handle_descriptor_child, args=(device, token, False, recv1))
             p2 = mp.Process(target=shared_handle_descriptor_child, args=(device, token, True, recv2))
-            children.callback(p1.close)
-            children.callback(p2.close)
-            children.callback(kill_subprocesses, p1, p2)
-            p1.start()
-            p2.start()
+            start_subprocesses(children, p1, p2)
             recv1.close()
             recv2.close()
 
@@ -175,9 +168,7 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
             send_ipc(send2, descriptor2)
 
             # Wait for children.
-            p1.join(timeout=CHILD_TIMEOUT_SEC)
-            p2.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(p1, p2)
+            survivors = join_subprocesses(p1, p2, timeout=CHILD_TIMEOUT_SEC)
             assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
             assert p1.exitcode == 0
             assert p2.exitcode == 0
@@ -208,11 +199,7 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
             recv2, send2 = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             p1 = mp.Process(target=shared_handle_buffer_child, args=(device, token, False, recv1))
             p2 = mp.Process(target=shared_handle_buffer_child, args=(device, token, True, recv2))
-            children.callback(p1.close)
-            children.callback(p2.close)
-            children.callback(kill_subprocesses, p1, p2)
-            p1.start()
-            p2.start()
+            start_subprocesses(children, p1, p2)
             recv1.close()
             recv2.close()
 
@@ -224,9 +211,7 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
             send_ipc(send2, buffer2)
 
             # Wait for children.
-            p1.join(timeout=CHILD_TIMEOUT_SEC)
-            p2.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(p1, p2)
+            survivors = join_subprocesses(p1, p2, timeout=CHILD_TIMEOUT_SEC)
             assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
             assert p1.exitcode == 0
             assert p2.exitcode == 0
@@ -259,13 +244,10 @@ class TestIpcImportedBufferDeviceAccess:
 
             recv, send = (stack.enter_context(conn) for conn in mp.Pipe(duplex=False))
             process = mp.Process(target=imported_buffer_access_child, args=(device, mr, recv))
-            children.callback(process.close)
-            children.callback(kill_subprocesses, process)
-            process.start()
+            start_subprocesses(children, process)
             recv.close()
             send_ipc(send, buffer)
-            process.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(process)
+            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 
