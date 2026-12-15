@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=1bea468d08fa4e10a1ffcae2d469d52c4c4f92d83885e78a027c1c44ee032276
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=34b07a3312c6d748435f7bd806d4beda7a7195d9eacb73b727fa3717950f310d
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -28684,6 +28684,89 @@ cpdef object logical_endpoint_export(uint32_t le_id, int handle_type):
     return slot.i
 
 
+cdef int _get_host_buffer(object buf, Py_buffer* view, bint writable, void** ptr, Py_ssize_t* nbytes) except -1:
+    r"""Get the address (and size) of a host memory argument: a buffer, an address (an ``int``) or ``None`` (NULL).
+
+    Returns 1 if a buffer export was acquired in `view`, which the caller must release with `PyBuffer_Release`, and
+    0 otherwise. The memory is never copied, since CUDA works on the memory of the object itself. `writable` says
+    whether the buffer must be writable; a read-only buffer is accepted otherwise.
+    """
+    cdef int flags = PyBUF_ANY_CONTIGUOUS
+    ptr[0] = NULL
+    nbytes[0] = 0
+    if buf is None:
+        return 0
+    if isinstance(buf, int):
+        ptr[0] = <void*><intptr_t>buf
+        return 0
+    if writable:
+        flags |= PyBUF_WRITABLE
+    PyObject_GetBuffer(buf, view, flags)
+    ptr[0] = view.buf
+    nbytes[0] = view.len
+    return 1
+
+
+cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags):
+    r"""Registers an existing host memory range for use by CUDA.
+
+    Page-locks the memory range specified by ``p`` and ``bytesize`` and maps it for
+    the device(s) as specified by ``flags``. The memory must be unregistered with
+    :func:`mem_host_unregister`.
+
+    Args:
+        p (bytes): Host pointer to memory to page-lock: a buffer, an address (an
+            ``int``) or ``None``. The buffer must be writable, unless ``flags``
+            has :attr:`MemHostRegisterFlags.READ_ONLY`, in which case a read-only
+            buffer (such as ``bytes``) is also accepted.
+        bytesize (size_t): Size in bytes of the address range to page-lock. A
+            buffer must be at least this large.
+        flags (unsigned int): Flags for allocation request.
+
+    .. seealso:: `cuMemHostRegister_v2`
+    """
+    cdef Py_buffer view
+    cdef void* host_ptr
+    cdef Py_ssize_t nbytes
+    cdef bint held = _get_host_buffer(p, &view, not (flags & CU_MEMHOSTREGISTER_READ_ONLY), &host_ptr, &nbytes)
+    try:
+        if held and <size_t>nbytes < bytesize:
+            raise ValueError("buffer is smaller than the expected size")
+        with nogil:
+            __status__ = cuMemHostRegister(host_ptr, bytesize, flags)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+
+
+cpdef mem_host_unregister(p):
+    r"""Unregisters a memory range that was registered with cuMemHostRegister.
+
+    Unmaps the memory range whose base address is specified by ``p``, and makes it
+    pageable again. The base address must be the same one specified to
+    :func:`mem_host_register_v2`.
+
+    Args:
+        p (bytes): Host pointer to memory to unregister: a buffer (which can be
+            read-only, since CUDA does not write to it), an address (an ``int``)
+            or ``None``.
+
+    .. seealso:: `cuMemHostUnregister`
+    """
+    cdef Py_buffer view
+    cdef void* host_ptr
+    cdef Py_ssize_t nbytes
+    cdef bint held = _get_host_buffer(p, &view, False, &host_ptr, &nbytes)
+    try:
+        with nogil:
+            __status__ = cuMemHostUnregister(host_ptr)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+
+
 cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
     r"""Splits a ``CU_DEV_RESOURCE_TYPE_SM`` resource into structured groups.
 
@@ -32996,102 +33079,6 @@ cpdef ipc_close_mem_handle(uint64_t dptr):
     """
     with nogil:
         __status__ = cuIpcCloseMemHandle(<CUdeviceptr>dptr)
-    check_status(__status__)
-
-
-cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags):
-    r"""Registers an existing host memory range for use by CUDA.
-
-    Page-locks the memory range specified by ``p`` and ``bytesize`` and maps it for
-    the device(s) as specified by ``flags``. This memory range also is added to the
-    same tracking mechanism as ``cuMemHostAlloc`` to automatically accelerate calls
-    to functions such as ``cuMemcpyHtoD()``. Since the memory can be accessed
-    directly by the device, it can be read or written with much higher bandwidth
-    than pageable memory that has not been registered. Page-locking excessive
-    amounts of memory may degrade system performance, since it reduces the amount
-    of memory available to the system for paging. As a result, this function is
-    best used sparingly to register staging areas for data exchange between host
-    and device.
-    On systems where
-    ``CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES`` is true,
-    ``cuMemHostRegister`` will not page-lock the memory range specified by ``ptr``
-    but only populate unpopulated pages.
-    The ``flags`` parameter enables different options to be specified that affect
-    the allocation, as follows.
-
-    - ``CU_MEMHOSTREGISTER_PORTABLE``: The memory returned by this call will be
-      considered as pinned memory by all CUDA contexts, not just the one that
-      performed the allocation.
-    - ``CU_MEMHOSTREGISTER_DEVICEMAP``: Maps the allocation into the CUDA address
-      space. The device pointer to the memory may be obtained by calling
-      ``cuMemHostGetDevicePointer()``.
-    - ``CU_MEMHOSTREGISTER_IOMEMORY``: The pointer is treated as pointing to some
-      I/O memory space, e.g. the PCI Express resource of a 3rd party device.
-    - ``CU_MEMHOSTREGISTER_READ_ONLY``: The pointer is treated as pointing to
-      memory that is considered read-only by the device. On platforms without
-      ``CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES``, this
-      flag is required in order to register memory mapped to the CPU as read-only.
-      Support for the use of this flag can be queried from the device attribute
-      ``CU_DEVICE_ATTRIBUTE_READ_ONLY_HOST_REGISTER_SUPPORTED``. Using this flag
-      with a current context associated with a device that does not have this
-      attribute set will cause ``cuMemHostRegister`` to error with
-      CUDA_ERROR_NOT_SUPPORTED.
-
-    All of these flags are orthogonal to one another: a developer may page-lock
-    memory that is portable or mapped with no restrictions.
-    The ``CU_MEMHOSTREGISTER_DEVICEMAP`` flag may be specified on CUDA contexts for
-    devices that do not support mapped pinned memory. The failure is deferred to
-    ``cuMemHostGetDevicePointer()`` because the memory may be mapped into other
-    CUDA contexts via the ``CU_MEMHOSTREGISTER_PORTABLE`` flag.
-    For devices that have a non-zero value for the device attribute
-    ``CU_DEVICE_ATTRIBUTE_CAN_USE_HOST_POINTER_FOR_REGISTERED_MEM``, the memory can
-    also be accessed from the device using the host pointer ``p``. The device
-    pointer returned by ``cuMemHostGetDevicePointer()`` may or may not match the
-    original host pointer ``ptr`` and depends on the devices visible to the
-    application. If all devices visible to the application have a non-zero value
-    for the device attribute, the device pointer returned by
-    ``cuMemHostGetDevicePointer()`` will match the original pointer ``ptr``. If any
-    device visible to the application has a zero value for the device attribute,
-    the device pointer returned by ``cuMemHostGetDevicePointer()`` will not match
-    the original host pointer ``ptr``, but it will be suitable for use on all
-    devices provided Unified Virtual Addressing is enabled. In such systems, it is
-    valid to access the memory using either pointer on devices that have a non-zero
-    value for the device attribute. Note however that such devices should access
-    the memory using only of the two pointers and not both.
-    The memory page-locked by this function must be unregistered with
-    :func:`mem_host_unregister`.
-
-    Args:
-        p (bytes): Host pointer to memory to page-lock.
-        bytesize (size_t): Size in bytes of the address range to
-            page-lock.
-        flags (unsigned int): flags for allocation request.
-
-    .. seealso:: `cuMemHostRegister_v2`
-    """
-    cdef _cyb_BufferGuard _p_guard_ = _cyb_BufferGuard(p, bytesize, True, False, True)
-    cdef void* _p_ = _p_guard_.ptr
-    with nogil:
-        __status__ = cuMemHostRegister(<void*>_p_, bytesize, flags)
-    check_status(__status__)
-
-
-cpdef mem_host_unregister(p):
-    r"""Unregisters a memory range that was registered with cuMemHostRegister.
-
-    Unmaps the memory range whose base address is specified by ``p``, and makes it
-    pageable again.
-    The base address must be the same one specified to ``cuMemHostRegister()``.
-
-    Args:
-        p (bytes): Host pointer to memory to unregister.
-
-    .. seealso:: `cuMemHostUnregister`
-    """
-    cdef _cyb_BufferGuard _p_guard_ = _cyb_BufferGuard(p, 0, False, False, True)
-    cdef void* _p_ = _p_guard_.ptr
-    with nogil:
-        __status__ = cuMemHostUnregister(<void*>_p_)
     check_status(__status__)
 
 

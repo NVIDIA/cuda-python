@@ -5,6 +5,7 @@ import contextlib
 import ctypes
 import gc
 import math
+import mmap
 import threading
 import weakref
 
@@ -78,6 +79,31 @@ def test_cudart_hostRegister():
     with pytest.raises(runtime.InvalidValueError):
         runtime.host_unregister(addr_1)
     runtime.host_unregister(addr_0)
+
+
+def test_cudart_hostRegister_read_only_buffer():
+    size = mmap.PAGESIZE * 4
+    with mmap.mmap(-1, size) as pages:
+        read_only = memoryview(pages).toreadonly()
+        try:
+            # Without READ_ONLY, CUDA may write to the memory, so a read-only buffer is rejected.
+            with pytest.raises(BufferError):
+                runtime.host_register(read_only, size, 0)
+
+            # The functions that do not write to the buffer accept a read-only one.
+            runtime.host_register(pages, size, runtime.HostRegisterFlags.MAPPED)
+            try:
+                assert runtime.host_get_device_pointer(read_only, 0) != 0
+                assert runtime.host_get_flags(read_only) & runtime.HostRegisterFlags.MAPPED
+            finally:
+                runtime.host_unregister(read_only)
+
+            # With READ_ONLY, a read-only buffer can be registered.
+            if runtime.device_get_attribute(runtime.DeviceAttr.HOST_REGISTER_READ_ONLY_SUPPORTED, 0):
+                runtime.host_register(read_only, size, runtime.HostRegisterFlags.READ_ONLY)
+                runtime.host_unregister(read_only)
+        finally:
+            read_only.release()
 
 
 def test_cudart_class_reference():

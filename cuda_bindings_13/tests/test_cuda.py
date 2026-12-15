@@ -4,6 +4,7 @@
 import builtins
 import contextlib
 import ctypes
+import mmap
 import os
 import shutil
 import tempfile
@@ -1278,6 +1279,27 @@ def test_cuStreamGetDevResource(device, ctx):
     assert resource.type == driver.DevResourceType.SM
 
     driver.stream_destroy_v2(stream)
+
+
+def test_cuMemHostRegister_read_only_buffer(device, ctx):
+    size = mmap.PAGESIZE * 4
+    with mmap.mmap(-1, size) as pages:
+        read_only = memoryview(pages).toreadonly()
+        try:
+            # Without READ_ONLY, CUDA may write to the memory, so a read-only buffer is rejected.
+            with pytest.raises(BufferError):
+                driver.mem_host_register_v2(read_only, size, 0)
+
+            # mem_host_unregister does not write to the buffer, so it accepts a read-only one.
+            driver.mem_host_register_v2(pages, size, 0)
+            driver.mem_host_unregister(read_only)
+
+            # With READ_ONLY, a read-only buffer can be registered.
+            if driver.device_get_attribute(driver.DeviceAttribute.READ_ONLY_HOST_REGISTER_SUPPORTED, device):
+                driver.mem_host_register_v2(read_only, size, driver.MemHostRegisterFlags.READ_ONLY)
+                driver.mem_host_unregister(read_only)
+        finally:
+            read_only.release()
 
 
 def test_driver_dev_sm_resource_split_requires_writable_group_params():

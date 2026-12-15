@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=97f7a0b35549c433376ce56530c0204795dbfe7984e03af6afab30948aec1c09
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=600777bfb021b130fe4ff8c82a83a726820edb7b9d14eb47d4a9c138eb128c5d
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -213,6 +213,8 @@ cpdef object mem_export_to_shareable_handle(uint64_t handle, int handle_type, un
 cpdef object mem_pool_export_to_shareable_handle(intptr_t pool, int handle_type, unsigned long long flags)
 cpdef object logical_endpoint_export(uint32_t le_id, int handle_type)
 cpdef memcpy_batch_async(object dsts, object srcs, object sizes, object attrs, object attrs_idxs, intptr_t h_stream)
+cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags)
+cpdef mem_host_unregister(p)
 cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params)
 cpdef int mem_get_handle_for_address_range(uint64_t dptr, size_t size, int handle_type, unsigned long long flags) except? -1
 cpdef intptr_t link_create_v2(options, option_values) except? 0
@@ -343,8 +345,6 @@ cpdef intptr_t ipc_open_event_handle(handle) except? 0
 cpdef object ipc_get_mem_handle(uint64_t dptr)
 cpdef uint64_t ipc_open_mem_handle_v2(handle, unsigned int flags) except? 0
 cpdef ipc_close_mem_handle(uint64_t dptr)
-cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags)
-cpdef mem_host_unregister(p)
 cpdef memcpy(uint64_t dst, uint64_t src, size_t byte_count)
 cpdef memcpy_peer(uint64_t dst_device, intptr_t dst_context, uint64_t src_device, intptr_t src_context, size_t byte_count)
 cpdef memcpy_htod_v2(uint64_t dst_device, src_host, size_t byte_count)

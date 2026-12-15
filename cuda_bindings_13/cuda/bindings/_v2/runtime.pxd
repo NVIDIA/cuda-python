@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=2cdfae025e8f7600d23ad1dfea25dac3b718d37b407bad14c15a31c84a302edd
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=0e07073250f0c851cbeedf0477422d4aa2733bf7da428443f5038670e66e2d16
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -159,6 +159,10 @@ cpdef intptr_t device_get_nv_sci_sync_attributes(intptr_t nv_sci_sync_attr_list,
 cpdef object device_get_host_atomic_capabilities(object operations, int device)
 cpdef object device_get_p2p_atomic_capabilities(object operations, int src_device, int dst_device)
 cpdef object gl_get_devices(int device_list, unsigned int max_devices=*)
+cpdef host_register(ptr, size_t size, unsigned int flags)
+cpdef host_unregister(ptr)
+cpdef intptr_t host_get_device_pointer(p_host, unsigned int flags) except? 0
+cpdef unsigned int host_get_flags(p_host) except? 0
 cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params)
 cpdef object mem_get_location_info(intptr_t dev_ptr, size_t size, size_t summary_granularity, size_t sampling_granularity)
 
@@ -256,10 +260,6 @@ cpdef free_host(ptr)
 cpdef free_array(intptr_t array)
 cpdef free_mipmapped_array(intptr_t mipmapped_array)
 cpdef intptr_t host_alloc(size_t size, unsigned int flags) except? 0
-cpdef host_register(ptr, size_t size, unsigned int flags)
-cpdef host_unregister(ptr)
-cpdef intptr_t host_get_device_pointer(p_host, unsigned int flags) except? 0
-cpdef unsigned int host_get_flags(p_host) except? 0
 cpdef object malloc_3d(extent)
 cpdef intptr_t malloc_3d_array(desc, extent, unsigned int flags) except? 0
 cpdef intptr_t malloc_mipmapped_array(desc, extent, unsigned int num_levels, unsigned int flags) except? 0

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9c8c31cc6e31b46c38d658c1366c4f5045b4f07ebc4d7513371c32af85642f22
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=024c28f6c3912f88236f22f1ce7b3fc62684e77eb4d42199a0113ebe53b8e079
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -23546,6 +23546,152 @@ cpdef object mem_pool_export_to_shareable_handle(intptr_t mem_pool, int handle_t
 
 
 
+cdef int _get_host_buffer(object buf, Py_buffer* view, bint writable, void** ptr, Py_ssize_t* nbytes) except -1:
+    r"""Get the address (and size) of a host memory argument: a buffer, an address (an ``int``) or ``None`` (NULL).
+
+    Returns 1 if a buffer export was acquired in `view`, which the caller must release with `PyBuffer_Release`, and
+    0 otherwise. The memory is never copied, since CUDA works on the memory of the object itself. `writable` says
+    whether the buffer must be writable; a read-only buffer is accepted otherwise.
+    """
+    cdef int flags = PyBUF_ANY_CONTIGUOUS
+    ptr[0] = NULL
+    nbytes[0] = 0
+    if buf is None:
+        return 0
+    if isinstance(buf, int):
+        ptr[0] = <void*><intptr_t>buf
+        return 0
+    if writable:
+        flags |= PyBUF_WRITABLE
+    PyObject_GetBuffer(buf, view, flags)
+    ptr[0] = view.buf
+    nbytes[0] = view.len
+    return 1
+
+
+cpdef host_register(ptr, size_t size, unsigned int flags):
+    r"""Registers an existing host memory range for use by CUDA.
+
+    Page-locks the memory range specified by ``ptr`` and ``size`` and maps it for
+    the device(s) as specified by ``flags``. The memory must be unregistered with
+    :func:`host_unregister`.
+
+    Args:
+        ptr (bytes): Host pointer to memory to page-lock: a buffer, an address
+            (an ``int``) or ``None``. The buffer must be writable, unless
+            ``flags`` has :attr:`HostRegisterFlags.READ_ONLY`, in which case a
+            read-only buffer (such as ``bytes``) is also accepted.
+        size (size_t): Size in bytes of the address range to page-lock in
+            bytes. A buffer must be at least this large.
+        flags (unsigned int): Flags for allocation request.
+
+    .. seealso:: `cudaHostRegister`
+    """
+    cdef Py_buffer view
+    cdef void* host_ptr
+    cdef Py_ssize_t nbytes
+    cdef bint held = _get_host_buffer(ptr, &view, not (flags & cudaHostRegisterReadOnly), &host_ptr, &nbytes)
+    try:
+        if held and <size_t>nbytes < size:
+            raise ValueError("buffer is smaller than the expected size")
+        with nogil:
+            __status__ = cudaHostRegister(host_ptr, size, flags)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+
+
+cpdef host_unregister(ptr):
+    r"""Unregisters a memory range that was registered with cudaHostRegister.
+
+    Unmaps the memory range whose base address is specified by ``ptr``, and makes
+    it pageable again. The base address must be the same one specified to
+    :func:`host_register`.
+
+    Args:
+        ptr (bytes): Host pointer to memory to unregister: a buffer (which can
+            be read-only, since CUDA does not write to it), an address (an
+            ``int``) or ``None``.
+
+    .. seealso:: `cudaHostUnregister`
+    """
+    cdef Py_buffer view
+    cdef void* host_ptr
+    cdef Py_ssize_t nbytes
+    cdef bint held = _get_host_buffer(ptr, &view, False, &host_ptr, &nbytes)
+    try:
+        with nogil:
+            __status__ = cudaHostUnregister(host_ptr)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+
+
+cpdef intptr_t host_get_device_pointer(p_host, unsigned int flags) except? 0:
+    r"""Passes back device pointer of mapped host memory allocated by cudaHostAlloc or registered by cudaHostRegister.
+
+    Passes back the device pointer corresponding to the mapped, pinned host buffer
+    allocated by :func:`host_alloc` or registered by :func:`host_register`.
+    ``flags`` provides for future releases. For now, it must be set to 0.
+
+    Args:
+        p_host (bytes): Requested host pointer mapping: a buffer (which can be
+            read-only, since CUDA does not write to it), an address (an
+            ``int``) or ``None``.
+        flags (unsigned int): Flags for extensions (must be 0 for now).
+
+    Returns:
+        intptr_t: Returned device pointer for mapped memory.
+
+    .. seealso:: `cudaHostGetDevicePointer`
+    """
+    cdef Py_buffer view
+    cdef void* host_ptr
+    cdef Py_ssize_t nbytes
+    cdef void* p_device = NULL
+    cdef bint held = _get_host_buffer(p_host, &view, False, &host_ptr, &nbytes)
+    try:
+        with nogil:
+            __status__ = cudaHostGetDevicePointer(&p_device, host_ptr, flags)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+    return <intptr_t>p_device
+
+
+cpdef unsigned int host_get_flags(p_host) except? 0:
+    r"""Passes back flags used to allocate pinned host memory allocated by cudaHostAlloc.
+
+    :func:`host_get_flags` will fail if the input pointer does not reside in an
+    address range allocated by :func:`host_alloc`.
+
+    Args:
+        p_host (bytes): Host pointer: a buffer (which can be read-only, since
+            CUDA does not write to it), an address (an ``int``) or ``None``.
+
+    Returns:
+        unsigned int: Returned flags word.
+
+    .. seealso:: `cudaHostGetFlags`
+    """
+    cdef Py_buffer view
+    cdef void* host_ptr
+    cdef Py_ssize_t nbytes
+    cdef unsigned int p_flags = 0
+    cdef bint held = _get_host_buffer(p_host, &view, False, &host_ptr, &nbytes)
+    try:
+        with nogil:
+            __status__ = cudaHostGetFlags(&p_flags, host_ptr)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+    return p_flags
+
+
 cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
     r"""Splits a ``cudaDevResourceTypeSm`` resource into structured groups.
 
@@ -27141,175 +27287,6 @@ cpdef intptr_t host_alloc(size_t size, unsigned int flags) except? 0:
         __status__ = cudaHostAlloc(&p_host, size, flags)
     check_status(__status__)
     return <intptr_t>p_host
-
-
-cpdef host_register(ptr, size_t size, unsigned int flags):
-    r"""Registers an existing host memory range for use by CUDA.
-
-    Page-locks the memory range specified by ``ptr`` and ``size`` and maps it for
-    the device(s) as specified by ``flags``. This memory range also is added to the
-    same tracking mechanism as :func:`host_alloc` to automatically accelerate calls
-    to functions such as :func:`memcpy`. Since the memory can be accessed directly
-    by the device, it can be read or written with much higher bandwidth than
-    pageable memory that has not been registered. Page-locking excessive amounts of
-    memory may degrade system performance, since it reduces the amount of memory
-    available to the system for paging. As a result, this function is best used
-    sparingly to register staging areas for data exchange between host and device.
-    On systems where ``pageableMemoryAccessUsesHostPageTables`` is true,
-    ``cudaHostRegister`` will not page-lock the memory range specified by ``ptr``
-    but only populate unpopulated pages.
-    ``cudaHostRegister`` is supported only on I/O coherent devices that have a
-    non-zero value for the device attribute ``cudaDevAttrHostRegisterSupported``.
-    The ``flags`` parameter enables different options to be specified that affect
-    the allocation, as follows.
-
-    - ``cudaHostRegisterDefault``: On a system with unified virtual addressing, the
-      memory will be both mapped and portable. On a system with no unified virtual
-      addressing, the memory will be neither mapped nor portable.
-    - ``cudaHostRegisterPortable``: The memory returned by this call will be
-      considered as pinned memory by all CUDA contexts, not just the one that
-      performed the allocation.
-    - ``cudaHostRegisterMapped``: Maps the allocation into the CUDA address space.
-      The device pointer to the memory may be obtained by calling
-      :func:`host_get_device_pointer`.
-    - ``cudaHostRegisterIoMemory``: The passed memory pointer is treated as
-      pointing to some memory-mapped I/O space, e.g. belonging to a third-party
-      PCIe device, and it will marked as non cache-coherent and contiguous.
-    - ``cudaHostRegisterReadOnly``: The passed memory pointer is treated as
-      pointing to memory that is considered read-only by the device. On platforms
-      without ``cudaDevAttrPageableMemoryAccessUsesHostPageTables``, this flag is
-      required in order to register memory mapped to the CPU as read-only. Support
-      for the use of this flag can be queried from the device attribute
-      ``cudaDevAttrHostRegisterReadOnlySupported``. Using this flag with a current
-      context associated with a device that does not have this attribute set will
-      cause ``cudaHostRegister`` to error with cudaErrorNotSupported.
-
-    All of these flags are orthogonal to one another: a developer may page-lock
-    memory that is portable or mapped with no restrictions.
-    The CUDA context must have been created with the ``cudaMapHost`` flag in order
-    for the ``cudaHostRegisterMapped`` flag to have any effect.
-    The ``cudaHostRegisterMapped`` flag may be specified on CUDA contexts for
-    devices that do not support mapped pinned memory. The failure is deferred to
-    :func:`host_get_device_pointer` because the memory may be mapped into other
-    CUDA contexts via the ``cudaHostRegisterPortable`` flag.
-    For devices that have a non-zero value for the device attribute
-    ``cudaDevAttrCanUseHostPointerForRegisteredMem``, the memory can also be
-    accessed from the device using the host pointer ``ptr``. The device pointer
-    returned by :func:`host_get_device_pointer` may or may not match the original
-    host pointer ``ptr`` and depends on the devices visible to the application. If
-    all devices visible to the application have a non-zero value for the device
-    attribute, the device pointer returned by :func:`host_get_device_pointer` will
-    match the original pointer ``ptr``. If any device visible to the application
-    has a zero value for the device attribute, the device pointer returned by
-    :func:`host_get_device_pointer` will not match the original host pointer
-    ``ptr``, but it will be suitable for use on all devices provided Unified
-    Virtual Addressing is enabled. In such systems, it is valid to access the
-    memory using either pointer on devices that have a non-zero value for the
-    device attribute. Note however that such devices should access the memory using
-    only of the two pointers and not both.
-    The memory page-locked by this function must be unregistered with
-    :func:`host_unregister`.
-
-    Args:
-        ptr (bytes): Host pointer to memory to page-lock.
-        size (size_t): Size in bytes of the address range to page-lock in
-            bytes.
-        flags (unsigned int): Flags for allocation request.
-
-    .. seealso:: `cudaHostRegister`
-    """
-    cdef _cyb_BufferGuard _ptr_guard_ = _cyb_BufferGuard(ptr, size, True, False, True)
-    cdef void* _ptr_ = _ptr_guard_.ptr
-    with nogil:
-        __status__ = cudaHostRegister(<void*>_ptr_, size, flags)
-    check_status(__status__)
-
-
-cpdef host_unregister(ptr):
-    r"""Unregisters a memory range that was registered with cudaHostRegister.
-
-    Unmaps the memory range whose base address is specified by ``ptr``, and makes
-    it pageable again.
-    The base address must be the same one specified to :func:`host_register`.
-
-    Args:
-        ptr (bytes): Host pointer to memory to unregister.
-
-    .. seealso:: `cudaHostUnregister`
-    """
-    cdef _cyb_BufferGuard _ptr_guard_ = _cyb_BufferGuard(ptr, 0, False, False, True)
-    cdef void* _ptr_ = _ptr_guard_.ptr
-    with nogil:
-        __status__ = cudaHostUnregister(<void*>_ptr_)
-    check_status(__status__)
-
-
-cpdef intptr_t host_get_device_pointer(p_host, unsigned int flags) except? 0:
-    r"""Passes back device pointer of mapped host memory allocated by cudaHostAlloc or registered by cudaHostRegister.
-
-    Passes back the device pointer corresponding to the mapped, pinned host buffer
-    allocated by :func:`host_alloc` or registered by :func:`host_register`.
-    :func:`host_get_device_pointer` will fail if the ``cudaDeviceMap_host`` flag
-    was not specified before deferred context creation occurred, or if called on a
-    device that does not support mapped, pinned memory.
-    For devices that have a non-zero value for the device attribute
-    ``cudaDevAttrCanUseHostPointerForRegisteredMem``, the memory can also be
-    accessed from the device using the host pointer ``p_host``. The device pointer
-    returned by :func:`host_get_device_pointer` may or may not match the original
-    host pointer ``p_host`` and depends on the devices visible to the application.
-    If all devices visible to the application have a non-zero value for the device
-    attribute, the device pointer returned by :func:`host_get_device_pointer` will
-    match the original pointer ``p_host``. If any device visible to the application
-    has a zero value for the device attribute, the device pointer returned by
-    :func:`host_get_device_pointer` will not match the original host pointer
-    ``p_host``, but it will be suitable for use on all devices provided Unified
-    Virtual Addressing is enabled. In such systems, it is valid to access the
-    memory using either pointer on devices that have a non-zero value for the
-    device attribute. Note however that such devices should access the memory using
-    only of the two pointers and not both.
-    ``flags`` provides for future releases. For now, it must be set to 0.
-
-    Args:
-        p_host (bytes): Requested host pointer mapping.
-        flags (unsigned int): Flags for extensions (must be 0 for now).
-
-    Returns:
-        intptr_t: Returned device pointer for mapped memory.
-
-    .. seealso:: `cudaHostGetDevicePointer`
-    """
-    cdef _cyb_BufferGuard _p_host_guard_ = _cyb_BufferGuard(p_host, 0, False, False, True)
-    cdef void* _p_host_ = _p_host_guard_.ptr
-    cdef void* p_device
-    _cyb_memset(&p_device, 0, sizeof(p_device))
-    with nogil:
-        __status__ = cudaHostGetDevicePointer(&p_device, <void*>_p_host_, flags)
-    check_status(__status__)
-    return <intptr_t>p_device
-
-
-cpdef unsigned int host_get_flags(p_host) except? 0:
-    r"""Passes back flags used to allocate pinned host memory allocated by cudaHostAlloc.
-
-    :func:`host_get_flags` will fail if the input pointer does not reside in an
-    address range allocated by :func:`host_alloc`.
-
-    Args:
-        p_host (bytes): Host pointer.
-
-    Returns:
-        unsigned int: Returned flags word.
-
-    .. seealso:: `cudaHostGetFlags`
-    """
-    cdef _cyb_BufferGuard _p_host_guard_ = _cyb_BufferGuard(p_host, 0, False, False, True)
-    cdef void* _p_host_ = _p_host_guard_.ptr
-    cdef unsigned int p_flags
-    _cyb_memset(&p_flags, 0, sizeof(p_flags))
-    with nogil:
-        __status__ = cudaHostGetFlags(&p_flags, <void*>_p_host_)
-    check_status(__status__)
-    return p_flags
 
 
 cpdef object malloc_3d(extent):
