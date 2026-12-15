@@ -81,10 +81,8 @@ CUresult graph_node_set_params(
 // Returns empty handle on error (caller must check).
 StreamHandle create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priority);
 
-// Create a non-owning stream handle (references existing stream).
-// Use for borrowed streams (from foreign code) or built-in streams.
-// The stream will NOT be destroyed when the handle is released.
-// Caller is responsible for keeping the stream's context alive.
+// Find the owning handle for a stream that cuda.core created. Otherwise return
+// a new, unregistered handle that keeps neither the stream nor its context alive.
 StreamHandle create_stream_handle_ref(CUstream stream);
 
 // Initialize the process-lifetime CUDA user-object cleanup queue. Called once
