@@ -21,6 +21,9 @@ Enhancements
   ``operator.index()`` and ``hex()``. ``int()`` is unchanged. Arguments that take a pointer to a struct (for
   example ``nvml.device_query_drain_state``) are now converted with ``__index__`` instead of ``int()``, so they accept
   a struct wrapper or an integer address as before, but a float or a string is now a ``TypeError``.
+  Because ``bytes()`` prefers ``__index__`` over the buffer protocol, these wrappers also define ``__bytes__`` so that
+  ``bytes(wrapper)`` still returns the struct's contents. ``bytearray(wrapper)`` is not covered and now treats the
+  wrapper as a size, so use ``bytes(memoryview(wrapper))`` or ``bytearray(memoryview(wrapper))`` instead.
 
 Bug Fixes
 ---------

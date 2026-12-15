@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated with version 12.9.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e6b533290e65a89a3bf9fd25f21e0bddb44fbbc6dae76e71f06bcb016fb153fc
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=70673e6a24f59bab31e4f8f2fe42135e4279d31d484731a56164822c2f27e942
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -199,6 +199,10 @@ cdef class _py_anon_pod1:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod1), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod1))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -359,6 +363,10 @@ cdef class _py_anon_pod3:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod3), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod3))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -543,6 +551,10 @@ cdef class IOEvents:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -729,6 +741,10 @@ cdef class _py_anon_pod2:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod2), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod2))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -884,6 +900,10 @@ cdef class Descr:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -1073,6 +1093,10 @@ cdef class IOParams:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)

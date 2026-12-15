@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6e0572c8d85c49e2590b6d885b875f52018f1ae192ffd696c0b660082a152bfa
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=bc83a2d61d1f262dfe70ca5a11cba8a39ef638d796e148c74845cb8984aea72f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -2572,6 +2572,10 @@ cdef class Dim3:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(dim3), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(dim3))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -2744,6 +2748,10 @@ cdef class ChannelFormatDesc:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaChannelFormatDesc), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaChannelFormatDesc))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -2938,6 +2946,10 @@ cdef class _py_anon_pod0:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod0), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod0))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -3099,6 +3111,10 @@ cdef class ArrayMemoryRequirements:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaArrayMemoryRequirements), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaArrayMemoryRequirements))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -3259,6 +3275,10 @@ cdef class PitchedPtr:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -3460,6 +3480,10 @@ cdef class Extent:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExtent), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExtent))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -3631,6 +3655,10 @@ cdef class Pos:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaPos), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaPos))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -3794,6 +3822,10 @@ cdef class MemsetParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemsetParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemsetParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -4000,6 +4032,10 @@ cdef class MemsetParamsV2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemsetParamsV2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemsetParamsV2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -4218,6 +4254,10 @@ cdef class AccessPolicyWindow:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaAccessPolicyWindow), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaAccessPolicyWindow))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -4400,6 +4440,10 @@ cdef class HostNodeParams:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaHostNodeParams), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaHostNodeParams))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -4558,6 +4602,10 @@ cdef class HostNodeParamsV2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaHostNodeParamsV2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaHostNodeParamsV2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -4739,6 +4787,10 @@ cdef class _py_anon_pod2:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod2), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod2))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -4885,6 +4937,10 @@ cdef class _py_anon_pod3:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod3), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod3))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -5033,6 +5089,10 @@ cdef class _py_anon_pod6:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod6), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod6))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -5166,6 +5226,10 @@ cdef class ResourceViewDesc:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaResourceViewDesc), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaResourceViewDesc))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -5396,6 +5460,10 @@ cdef class FuncAttributes:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaFuncAttributes), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaFuncAttributes))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -5730,6 +5798,10 @@ cdef class _py_anon_pod9:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod9), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod9))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -5878,6 +5950,10 @@ cdef class MemPoolPtrExportData:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemPoolPtrExportData), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemPoolPtrExportData))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -6011,6 +6087,10 @@ cdef class MemFreeNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemFreeNodeParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemFreeNodeParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -6160,6 +6240,10 @@ cdef class Offset3d:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaOffset3D), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaOffset3D))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -6330,6 +6414,10 @@ cdef class Uuid:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaUUID_t), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaUUID_t))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -6473,6 +6561,10 @@ cdef class IpcEventHandle:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaIpcEventHandle_t), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaIpcEventHandle_t))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -6597,6 +6689,10 @@ cdef class IpcMemHandle:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaIpcMemHandle_t), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaIpcMemHandle_t))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -6720,6 +6816,10 @@ cdef class MemFabricHandle:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemFabricHandle_t), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemFabricHandle_t))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -6855,6 +6955,10 @@ cdef class _py_anon_pod14:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod14), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod14))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7006,6 +7110,10 @@ cdef class ExternalMemoryBufferDesc:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExternalMemoryBufferDesc), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExternalMemoryBufferDesc))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7175,6 +7283,10 @@ cdef class _py_anon_pod16:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod16), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod16))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -7333,6 +7445,10 @@ cdef class _py_anon_pod18:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod18), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod18))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -7481,6 +7597,10 @@ cdef class _py_anon_pod19:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod19), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod19))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -7628,6 +7748,10 @@ cdef class _py_anon_pod20:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod20), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod20))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -7774,6 +7898,10 @@ cdef class _py_anon_pod22:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod22), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod22))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7923,6 +8051,10 @@ cdef class _py_anon_pod23:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod23), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod23))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -8070,6 +8202,10 @@ cdef class _py_anon_pod24:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod24), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod24))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -8221,6 +8357,10 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudalibraryHostUniversalFunctionAndDataTable), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudalibraryHostUniversalFunctionAndDataTable))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -8403,6 +8543,10 @@ cdef class ConditionalNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaConditionalNodeParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaConditionalNodeParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -8596,6 +8740,10 @@ cdef class ChildGraphNodeParams:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaChildGraphNodeParams), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaChildGraphNodeParams))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -8755,6 +8903,10 @@ cdef class EventRecordNodeParams:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaEventRecordNodeParams), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaEventRecordNodeParams))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -8913,6 +9065,10 @@ cdef class EventWaitNodeParams:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaEventWaitNodeParams), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaEventWaitNodeParams))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -9064,6 +9220,10 @@ cdef class GraphEdgeData:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -9243,6 +9403,10 @@ cdef class GraphInstantiateParams:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaGraphInstantiateParams), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaGraphInstantiateParams))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -9413,6 +9577,10 @@ cdef class GraphExecUpdateResultInfo:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaGraphExecUpdateResultInfo), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaGraphExecUpdateResultInfo))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -9581,6 +9749,10 @@ cdef class _py_anon_pod28:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod28), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod28))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -9752,6 +9924,10 @@ cdef class LaunchMemSyncDomainMap:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaLaunchMemSyncDomainMap), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaLaunchMemSyncDomainMap))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -9911,6 +10087,10 @@ cdef class _py_anon_pod29:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod29), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod29))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -10083,6 +10263,10 @@ cdef class _py_anon_pod30:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod30), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod30))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -10254,6 +10438,10 @@ cdef class _py_anon_pod31:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod31), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod31))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -10424,6 +10612,10 @@ cdef class _py_anon_pod32:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod32), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod32))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -10583,6 +10775,10 @@ cdef class _py_anon_pod33:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod33), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod33))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -10741,6 +10937,10 @@ cdef class _py_anon_pod35:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod35), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod35))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -10889,6 +11089,10 @@ cdef class TextureDesc:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaTextureDesc), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaTextureDesc))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -11191,6 +11395,10 @@ cdef class DevSmResource:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaDevSmResource), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaDevSmResource))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -11384,6 +11592,10 @@ cdef class DevWorkqueueConfigResource:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaDevWorkqueueConfigResource), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaDevWorkqueueConfigResource))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -11553,6 +11765,10 @@ cdef class DevWorkqueueResource:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaDevWorkqueueResource), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaDevWorkqueueResource))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -11695,6 +11911,10 @@ cdef class DevSmResourceGroupParams:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -11898,6 +12118,10 @@ cdef class GraphRecaptureCallbackData:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaGraphRecaptureCallbackData), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaGraphRecaptureCallbackData))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -12048,6 +12272,10 @@ cdef class KernelNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaKernelNodeParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaKernelNodeParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -12261,6 +12489,10 @@ cdef class _py_anon_pod4:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod4), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod4))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -12438,6 +12670,10 @@ cdef class _py_anon_pod5:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod5), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod5))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -12642,6 +12878,10 @@ cdef class EglPlaneDesc:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -12859,6 +13099,10 @@ cdef class ArraySparseProperties:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaArraySparseProperties), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaArraySparseProperties))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -13043,6 +13287,10 @@ cdef class _py_anon_pod36:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof((<cudaEglFrame*>NULL).frame), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof((<cudaEglFrame*>NULL).frame))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -13213,6 +13461,10 @@ cdef class ExternalMemoryMipmappedArrayDesc:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExternalMemoryMipmappedArrayDesc), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExternalMemoryMipmappedArrayDesc))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13419,6 +13671,10 @@ cdef class MemCpy3dParms:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemcpy3DParms), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemcpy3DParms))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13668,6 +13924,10 @@ cdef class MemCpy3dPeerParms:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemcpy3DPeerParms), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemcpy3DPeerParms))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13925,6 +14185,10 @@ cdef class PointerAttributes:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaPointerAttributes), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaPointerAttributes))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -14114,6 +14378,10 @@ cdef class _py_anon_pod12:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod12), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod12))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -14359,6 +14627,10 @@ cdef class DeviceProp:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaDeviceProp), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaDeviceProp))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -15684,6 +15956,10 @@ cdef class _py_anon_pod13:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod13), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod13))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -15859,6 +16135,10 @@ cdef class _py_anon_pod15:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod15), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod15))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16036,6 +16316,10 @@ cdef class _py_anon_pod17:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod17), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod17))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16223,6 +16507,10 @@ cdef class _py_anon_pod21:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod21), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod21))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16416,6 +16704,10 @@ cdef class KernelNodeParamsV2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaKernelNodeParamsV2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaKernelNodeParamsV2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16675,6 +16967,10 @@ cdef class _py_anon_pod27:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod27), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod27))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -16870,6 +17166,10 @@ cdef class LaunchAttributeValue:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaLaunchAttributeValue), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaLaunchAttributeValue))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -17229,6 +17529,10 @@ cdef class _py_anon_pod34:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod34), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod34))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -17384,6 +17688,10 @@ cdef class _py_anon_pod1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -17578,6 +17886,10 @@ cdef class EglFrame:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaEglFrame), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaEglFrame))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -17784,6 +18096,10 @@ cdef class MemCpyNodeParams:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemcpyNodeParams), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemcpyNodeParams))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -17962,6 +18278,10 @@ cdef class MemLocation:
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
+
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
 
@@ -18139,6 +18459,10 @@ cdef class ExternalMemoryHandleDesc:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExternalMemoryHandleDesc), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExternalMemoryHandleDesc))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -18314,6 +18638,10 @@ cdef class ExternalSemaphoreHandleDesc:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExternalSemaphoreHandleDesc), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExternalSemaphoreHandleDesc))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -18491,6 +18819,10 @@ cdef class ExternalSemaphoreSignalParams:
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
+
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
 
@@ -18665,6 +18997,10 @@ cdef class ExternalSemaphoreWaitParams:
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
+
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
 
@@ -18837,6 +19173,10 @@ cdef class GraphKernelNodeUpdate:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaGraphKernelNodeUpdate), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaGraphKernelNodeUpdate))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -19002,6 +19342,10 @@ cdef class LaunchAttribute:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaLaunchAttribute), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaLaunchAttribute))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -19153,6 +19497,10 @@ cdef class AsyncNotificationInfo:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaAsyncNotificationInfo_t), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaAsyncNotificationInfo_t))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -19325,6 +19673,10 @@ cdef class DevResource:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -19596,6 +19948,10 @@ cdef class ResourceDesc:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaResourceDesc), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaResourceDesc))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -19771,6 +20127,10 @@ cdef class MemAccessDesc:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -19965,6 +20325,10 @@ cdef class MemPoolProps:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemPoolProps), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemPoolProps))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -20180,6 +20544,10 @@ cdef class MemCpyAttributes:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -20412,6 +20780,10 @@ cdef class _py_anon_pod11:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod11), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod11))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -20590,6 +20962,10 @@ cdef class ExternalSemaphoreSignalNodeParams:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExternalSemaphoreSignalNodeParams), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExternalSemaphoreSignalNodeParams))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -20759,6 +21135,10 @@ cdef class ExternalSemaphoreSignalNodeParamsV2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExternalSemaphoreSignalNodeParamsV2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExternalSemaphoreSignalNodeParamsV2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -20932,6 +21312,10 @@ cdef class ExternalSemaphoreWaitNodeParams:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExternalSemaphoreWaitNodeParams), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExternalSemaphoreWaitNodeParams))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -21101,6 +21485,10 @@ cdef class ExternalSemaphoreWaitNodeParamsV2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaExternalSemaphoreWaitNodeParamsV2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaExternalSemaphoreWaitNodeParamsV2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -21275,6 +21663,10 @@ cdef class MemAllocNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemAllocNodeParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemAllocNodeParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -21473,6 +21865,10 @@ cdef class MemAllocNodeParamsV2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemAllocNodeParamsV2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemAllocNodeParamsV2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -21676,6 +22072,10 @@ cdef class MemCpyBatchNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemcpyBatchNodeParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemcpyBatchNodeParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -21902,6 +22302,10 @@ cdef class _py_anon_pod10:
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod10), self._readonly)
 
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_runtime__anon_pod10))
+
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
 
@@ -22070,6 +22474,10 @@ cdef class MemCpy3dOperand:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaMemcpy3DOperand), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaMemcpy3DOperand))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -22249,6 +22657,10 @@ cdef class GraphNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudaGraphNodeParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudaGraphNodeParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -22613,6 +23025,10 @@ cdef class MemCpy3dBatchOp:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)

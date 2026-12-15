@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9148a3fb14d95a2f97c03c27b7f50314c7bf44b6752eff8ccb27404ef51ecaf9
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d4fea09716d73e2c0838ea04829320f29d3f4a5f9f7ceaf6e4b2b0c4dc8c3b99
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -302,6 +302,10 @@ cdef class BundledHeadersInfo:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(nvrtcBundledHeadersInfo), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(nvrtcBundledHeadersInfo))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
