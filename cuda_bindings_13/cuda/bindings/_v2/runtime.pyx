@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=35446efb0d44e195ae0fdf2c5bb3352b38e864850a68f7bc8c19384fd365ec80
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8e61ff527aaf2b0c418daee441c57384911984aa1f9e1cd01148842923885ddb
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -24079,6 +24079,59 @@ cpdef intptr_t host_get_device_pointer(p_host, unsigned int flags) except? 0:
     return <intptr_t>p_device
 
 
+cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0:
+    r"""Create a user object.
+
+    Create a user object with the specified destructor callback and initial
+    reference count. The initial references are owned by the caller.
+    Destructor callbacks cannot make CUDA API calls and should avoid blocking
+    behavior, as they are executed by a shared internal thread. Another thread may
+    be signaled to perform such actions, if it does not block forward progress of
+    tasks scheduled through CUDA.
+    See CUDA User Objects in the CUDA C++ Programming Guide for more information on
+    user objects.
+
+    Args:
+        ptr (bytes): The pointer to pass to the destroy function: a buffer (which can
+            be read-only, since CUDA does not write to it), an address (an ``int``)
+            or ``None``.
+        destroy (intptr_t): Callback to free the user object when it is no
+            longer in use.
+        initial_refcount (unsigned int): The initial refcount to create
+            the object with, typically 1. The initial references are owned
+            by the calling thread.
+        flags (unsigned int): Currently it is required to pass
+            ``cudaUserObjectNoDestructorSync``, which is the only defined
+            flag. This indicates that the destroy callback cannot be
+            waited on by any CUDA API. Users requiring synchronization of
+            the callback should signal its completion manually.
+
+    Returns:
+        intptr_t: Location to return the user object handle.
+
+    .. warning::
+       CUDA keeps ``ptr`` and passes it to ``destroy`` after this function returns. If ``ptr`` is a buffer, it is
+       only held for the duration of the call, so the caller must keep the buffer alive (and not resized) until
+       the destroy callback has run; otherwise the callback receives a dangling pointer.
+
+    .. seealso:: `cudaUserObjectCreate`
+    """
+    cdef Py_buffer view
+    cdef void* user_ptr
+    cdef Py_ssize_t nbytes
+    cdef cudaUserObject_t object_out
+    cdef bint held = _get_host_buffer(ptr, &view, False, &user_ptr, &nbytes)
+    _cyb_memset(&object_out, 0, sizeof(object_out))
+    try:
+        with nogil:
+            __status__ = cudaUserObjectCreate(&object_out, user_ptr, <cudaHostFn_t>destroy, initial_refcount, flags)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+    return <intptr_t>object_out
+
+
 cpdef unsigned int host_get_flags(p_host) except? 0:
     r"""Passes back flags used to allocate pinned host memory allocated by cudaHostAlloc.
 
@@ -33312,46 +33365,6 @@ cpdef graph_debug_dot_print(intptr_t graph, path, unsigned int flags):
     with nogil:
         __status__ = cudaGraphDebugDotPrint(<cudaGraph_t>graph, <const char*>_path_, flags)
     check_status(__status__)
-
-
-cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0:
-    r"""Create a user object.
-
-    Create a user object with the specified destructor callback and initial
-    reference count. The initial references are owned by the caller.
-    Destructor callbacks cannot make CUDA API calls and should avoid blocking
-    behavior, as they are executed by a shared internal thread. Another thread may
-    be signaled to perform such actions, if it does not block forward progress of
-    tasks scheduled through CUDA.
-    See CUDA User Objects in the CUDA C++ Programming Guide for more information on
-    user objects.
-
-    Args:
-        ptr (bytes): The pointer to pass to the destroy function.
-        destroy (intptr_t): Callback to free the user object when it is no
-            longer in use.
-        initial_refcount (unsigned int): The initial refcount to create
-            the object with, typically 1. The initial references are owned
-            by the calling thread.
-        flags (unsigned int): Currently it is required to pass
-            ``cudaUserObjectNoDestructorSync``, which is the only defined
-            flag. This indicates that the destroy callback cannot be
-            waited on by any CUDA API. Users requiring synchronization of
-            the callback should signal its completion manually.
-
-    Returns:
-        intptr_t: Location to return the user object handle.
-
-    .. seealso:: `cudaUserObjectCreate`
-    """
-    cdef _cyb_BufferGuard _ptr_guard_ = _cyb_BufferGuard(ptr, 0, False, False, True)
-    cdef void* _ptr_ = _ptr_guard_.ptr
-    cdef cudaUserObject_t object_out
-    _cyb_memset(&object_out, 0, sizeof(object_out))
-    with nogil:
-        __status__ = cudaUserObjectCreate(&object_out, <void*>_ptr_, <cudaHostFn_t>destroy, initial_refcount, flags)
-    check_status(__status__)
-    return <intptr_t>object_out
 
 
 cpdef user_object_retain(intptr_t object, unsigned int count):

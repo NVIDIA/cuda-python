@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=0e07073250f0c851cbeedf0477422d4aa2733bf7da428443f5038670e66e2d16
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=0b0b10848ac8c49a8429890bad128afc99cee126bcb52fb355cd7591468cdd6a
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -162,6 +162,7 @@ cpdef object gl_get_devices(int device_list, unsigned int max_devices=*)
 cpdef host_register(ptr, size_t size, unsigned int flags)
 cpdef host_unregister(ptr)
 cpdef intptr_t host_get_device_pointer(p_host, unsigned int flags) except? 0
+cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0
 cpdef unsigned int host_get_flags(p_host) except? 0
 cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params)
 cpdef object mem_get_location_info(intptr_t dev_ptr, size_t size, size_t summary_granularity, size_t sampling_granularity)
@@ -403,7 +404,6 @@ cpdef graph_launch(intptr_t graph_exec, intptr_t stream)
 cpdef graph_exec_destroy(intptr_t graph_exec)
 cpdef graph_destroy(intptr_t graph)
 cpdef graph_debug_dot_print(intptr_t graph, path, unsigned int flags)
-cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0
 cpdef user_object_retain(intptr_t object, unsigned int count)
 cpdef user_object_release(intptr_t object, unsigned int count)
 cpdef graph_retain_user_object(intptr_t graph, intptr_t object, unsigned int count, unsigned int flags)

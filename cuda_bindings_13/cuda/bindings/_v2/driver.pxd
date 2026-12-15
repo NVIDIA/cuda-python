@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d2e3cdd6ac6b743ea98803b18365d5ce42f9be88f5c95d409311027e250dc1a3
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=08de11ce8e923acd492948727fa6c21358b309f51aed007cbc5436c207c6c88d
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -214,6 +214,7 @@ cpdef object mem_pool_export_to_shareable_handle(intptr_t pool, int handle_type,
 cpdef object logical_endpoint_export(uint32_t le_id, int handle_type)
 cpdef memcpy_batch_async(object dsts, object srcs, object sizes, object attrs, object attrs_idxs, intptr_t h_stream)
 cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags)
+cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0
 cpdef mem_host_unregister(p)
 cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params)
 cpdef int mem_get_handle_for_address_range(uint64_t dptr, size_t size, int handle_type, unsigned long long flags) except? -1
@@ -569,7 +570,6 @@ cpdef graph_kernel_node_copy_attributes(intptr_t dst, intptr_t src)
 cpdef object graph_kernel_node_get_attribute(intptr_t h_node, int attr)
 cpdef graph_kernel_node_set_attribute(intptr_t h_node, int attr, value)
 cpdef graph_debug_dot_print(intptr_t h_graph, path, unsigned int flags)
-cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0
 cpdef user_object_retain(intptr_t object, unsigned int count)
 cpdef user_object_release(intptr_t object, unsigned int count)
 cpdef graph_retain_user_object(intptr_t graph, intptr_t object, unsigned int count, unsigned int flags)

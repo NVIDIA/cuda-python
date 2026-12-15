@@ -1594,7 +1594,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuUserObjectCreate``
      - ``user_object_create``
-     -
+     - ``ptr`` is a buffer (also a read-only one such as ``bytes``), an address or ``None``, as before. CUDA keeps the pointer and passes it to the destroy callback after the call returns, so a buffer must be kept alive until then.
    * - ``cuUserObjectRelease``
      - ``user_object_release``
      -
@@ -4514,7 +4514,7 @@ Parameters that only give the number of elements of an array are removed (see *A
      -
    * - ``cudaUserObjectCreate``
      - ``user_object_create``
-     -
+     - ``ptr`` is a buffer (also a read-only one such as ``bytes``), an address or ``None``, as before. CUDA keeps the pointer and passes it to the destroy callback after the call returns, so a buffer must be kept alive until then.
    * - ``cudaUserObjectRelease``
      - ``user_object_release``
      -

@@ -2081,3 +2081,38 @@ def test_cudart_from_buffer_keeps_buffer_export_active():
     del handle
     gc.collect()
     buf.append(0)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.parametrize("kind", ("address", "bytes", "none"))
+def test_cudart_user_object_create_ptr_forms(kind):
+    destroyed = threading.Event()
+    received = []
+
+    @ctypes.CFUNCTYPE(None, ctypes.c_void_p)
+    def destroy(user_data):
+        received.append(user_data)
+        destroyed.set()
+
+    # `bytes` is read-only: the pointer is only read by CUDA. The buffer must outlive the destroy callback.
+    data = b"data"
+    if kind == "address":
+        ptr = 0x1234
+    elif kind == "bytes":
+        ptr = data
+    else:
+        ptr = None
+    user_object = runtime.user_object_create(
+        ptr, ctypes.cast(destroy, ctypes.c_void_p).value, 1, runtime.UserObjectFlags.NO_DESTRUCTOR_SYNC
+    )
+    runtime.user_object_release(user_object, 1)
+    assert destroyed.wait(timeout=30)
+    if kind == "address":
+        assert received == [0x1234]
+    elif kind == "none":
+        assert received == [None]
+    else:
+        assert len(received) == 1
+
+    with pytest.raises(TypeError):
+        runtime.user_object_create(1.5, ctypes.cast(destroy, ctypes.c_void_p).value, 1, 1)
