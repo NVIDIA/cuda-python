@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=0de821315e3f0e10441e664363b4ea7c356ffd670e314477d548dfff329d66ee
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e52ba2d94aa0acbea24823d06cf5f234001d1630346ca1438cb6d18bb080ba91
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -98,7 +98,9 @@ cdef _cyb_from_buffer(buffer, size, lowpp_type):
             raise ValueError("buffer itemsize must be 1 byte")
         if view.len != size:
             raise ValueError(f"buffer length must be {size} bytes")
-        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, buffer)
+        # The memoryview keeps the buffer export active for as long as the wrapper borrows the
+        # storage, so that the exporter (e.g. a bytearray) cannot be resized or freed under it.
+        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, memoryview(buffer))
     finally:
         _cyb_cpython.PyBuffer_Release(&view)
 

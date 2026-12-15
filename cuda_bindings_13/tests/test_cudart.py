@@ -2069,3 +2069,15 @@ def test_cudart_stream_get_capture_info_arrays_are_copies():
     finally:
         runtime.free(dptr)
         runtime.stream_destroy(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cudart_from_buffer_keeps_buffer_export_active():
+    buf = bytearray(runtime.CUDA_IPC_HANDLE_SIZE)
+    handle = runtime.IpcMemHandle.from_buffer(buf)
+    # The wrapper borrows the storage, so the bytearray must not be resized (as for a memoryview).
+    with pytest.raises(BufferError):
+        buf.append(0)
+    del handle
+    gc.collect()
+    buf.append(0)
