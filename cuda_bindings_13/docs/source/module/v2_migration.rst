@@ -103,6 +103,13 @@ accepts depends on its element type:
 - A buffer whose size is derived from it (``param_setv``'s ``ptr`` and so on) is any object that supports the buffer
   protocol, such as ``bytes`` or a NumPy array, or ``None`` for NULL. A raw address raises ``TypeError``.
 
+An array that a function returns (the node handles of ``graph_get_nodes`` and ``graph_get_root_nodes``, or ``from_``
+and ``to`` of ``graph_get_edges``) is a Cython memoryview over a buffer that the caller owns, where the legacy
+functions returned a ``list``. It supports ``len()``, indexing, slicing and iteration, but it is not a ``list``, so
+``append()`` and the other list methods are not available. Call ``list()`` on it where a list is needed. Where a
+function returns values of different types (``mem_range_get_attributes`` and ``pointer_get_attributes``), the result is
+still a ``list``.
+
 Strings and constants
 ---------------------
 
@@ -3971,10 +3978,10 @@ Parameters that only give the number of elements of an array are removed (see *A
      -
    * - ``cudaGraphGetNodes``
      - ``graph_get_nodes``
-     - Parameters removed: ``numNodes``. Returns a list of node handles. The count is no longer returned.
+     - Parameters removed: ``numNodes``. Returns an array of node handles. The count is no longer returned.
    * - ``cudaGraphGetRootNodes``
      - ``graph_get_root_nodes``
-     - Parameters removed: ``pNumRootNodes``. Returns a list of node handles. The count is no longer returned.
+     - Parameters removed: ``pNumRootNodes``. Returns an array of node handles. The count is no longer returned.
    * - ``cudaGraphHostNodeGetParams``
      - ``graph_host_node_get_params``
      -
