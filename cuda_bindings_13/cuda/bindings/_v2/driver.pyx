@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=25ce57fb62c8cc7c52813c4cf8aac4bcdfd307838d174b160bca37c5375f1d4c
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ba658d66255b2ac88afad0343332391b72d88ac4718e49e23f7c236f9bd72fca
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -29675,6 +29675,39 @@ cpdef object logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags)
     return it
 
 
+cdef void _noop_logs_callback(void* data, CUlogLevel log_level, char* message, size_t length) noexcept nogil:
+    # `message` is never read: it is not documented to be NUL-terminated.
+    pass
+
+
+cpdef intptr_t logs_register_callback(callback_func, intptr_t user_data) except? 0:
+    r"""Register a callback function to receive error log messages.
+
+    Args:
+        callback_func (int | None): Address of a C function of type ``CUlogsCallback`` to register
+            as a callback, or ``None`` to register a callback that ignores the messages. The driver
+            rejects a NULL callback, so ``None`` is not passed to it as such.
+        user_data (intptr_t): A generic pointer to user data. This is
+            passed into the callback function.
+
+    Returns:
+        intptr_t: The callback handle, to pass to :func:`logs_unregister_callback`.
+
+    .. seealso:: `cuLogsRegisterCallback`
+    """
+    cdef CUlogsCallback callback
+    cdef CUlogsCallbackHandle callback_out
+    _cyb_memset(&callback_out, 0, sizeof(callback_out))
+    if callback_func is None:
+        callback = <CUlogsCallback>_noop_logs_callback
+    else:
+        callback = <CUlogsCallback><intptr_t>PyNumber_Index(callback_func)
+    with nogil:
+        __status__ = cuLogsRegisterCallback(callback, <void*>user_data, &callback_out)
+    check_status(__status__)
+    return <intptr_t>callback_out
+
+
 cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph):
     r"""Check whether an executable graph can be updated with a graph and perform the update if possible.
 
@@ -45264,29 +45297,6 @@ cpdef intptr_t green_ctx_stream_create(intptr_t green_ctx, unsigned int flags, i
         __status__ = cuGreenCtxStreamCreate(&ph_stream, <CUgreenCtx>green_ctx, flags, priority)
     check_status(__status__)
     return <intptr_t>ph_stream
-
-
-cpdef intptr_t logs_register_callback(intptr_t callback_func, intptr_t user_data) except? 0:
-    r"""Register a callback function to receive error log messages.
-
-
-    Args:
-        callback_func (intptr_t): The function to register as a callback.
-        user_data (intptr_t): A generic pointer to user data. This is
-            passed into the callback function.
-
-    Returns:
-        intptr_t: Optional location to store the callback handle after it
-            is registered.
-
-    .. seealso:: `cuLogsRegisterCallback`
-    """
-    cdef CUlogsCallbackHandle callback_out
-    _cyb_memset(&callback_out, 0, sizeof(callback_out))
-    with nogil:
-        __status__ = cuLogsRegisterCallback(<CUlogsCallback>callback_func, <void*>user_data, &callback_out)
-    check_status(__status__)
-    return <intptr_t>callback_out
 
 
 cpdef logs_unregister_callback(intptr_t callback):

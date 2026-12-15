@@ -1008,20 +1008,33 @@ def test_cuCheckpointProcessGetState_failure():
         driver.checkpoint_process_get_state(123434)
 
 
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.skipif(
+    driver_version_less_than(12090),
+    reason="cuLogs* functions were introduced in CUDA 12.9",
+)
+def test_culogs_register_explicit_callback_address():
+    # `message` is a c_void_p: it is a pointer and a length, with no documented NUL terminator.
+    callback_type = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_size_t)
+
+    def log_callback(data, level, message, length):
+        pass
+
+    callback = callback_type(log_callback)
+    handle = driver.logs_register_callback(ctypes.cast(callback, ctypes.c_void_p).value, 0)
+    driver.logs_unregister_callback(handle)
+    # A non-integer callback is rejected
+    with pytest.raises(TypeError):
+        driver.logs_register_callback(1.5, 0)
+
+
 @pytest.mark.skipif(
     driver_version_less_than(12090),
     reason="cuLogs* functions were introduced in CUDA 12.9",
 )
 def test_culogs_functions():
-    # The driver rejects a NULL callback, so register a real (no-op) one.
-    log_callback_type = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t)
-
-    def log_callback(data, level, message, length):
-        pass
-
-    log_callback_c = log_callback_type(log_callback)
     try:
-        callback_handle = driver.logs_register_callback(ctypes.cast(log_callback_c, ctypes.c_void_p).value, 0)
+        callback_handle = driver.logs_register_callback(None, 0)
 
         driver.logs_current(0)
 

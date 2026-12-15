@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-import ctypes
 import threading
 
 import pytest
@@ -22,13 +21,6 @@ NUM_ITERATIONS = 500
 def test_culogs_register_unregister_from_many_threads():
     driver.init(0)
 
-    # A real C callback is needed: _v2 passes the function pointer to CUDA unchanged.
-    @ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t)
-    def callback(user_data, level, message, length):
-        pass
-
-    callback_address = ctypes.cast(callback, ctypes.c_void_p).value
-
     barrier = threading.Barrier(NUM_THREADS)
     failures = []
 
@@ -36,7 +28,7 @@ def test_culogs_register_unregister_from_many_threads():
         try:
             barrier.wait()
             for _ in range(NUM_ITERATIONS):
-                handle = driver.logs_register_callback(callback_address, 0)
+                handle = driver.logs_register_callback(None, 0)
                 driver.logs_unregister_callback(handle)
         except BaseException as e:
             failures.append(e)

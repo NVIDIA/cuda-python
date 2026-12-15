@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=600777bfb021b130fe4ff8c82a83a726820edb7b9d14eb47d4a9c138eb128c5d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d2e3cdd6ac6b743ea98803b18365d5ce42f9be88f5c95d409311027e250dc1a3
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -223,6 +223,7 @@ cpdef object mem_get_location_info(uint64_t ptr, size_t size, size_t summary_gra
 cpdef int thread_exchange_stream_capture_mode(int mode) except? -1
 cpdef list tex_ref_get_border_color(intptr_t h_tex_ref)
 cpdef object logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags)
+cpdef intptr_t logs_register_callback(callback_func, intptr_t user_data) except? 0
 cpdef tuple library_load_data(code, jit_options, jit_options_values, library_options, library_option_values)
 cpdef tuple library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values)
 cpdef tuple module_load_data_ex(image, options, option_values)
@@ -649,7 +650,6 @@ cpdef green_ctx_record_event(intptr_t h_ctx, intptr_t h_event)
 cpdef green_ctx_wait_event(intptr_t h_ctx, intptr_t h_event)
 cpdef intptr_t stream_get_green_ctx(intptr_t h_stream) except? 0
 cpdef intptr_t green_ctx_stream_create(intptr_t green_ctx, unsigned int flags, int priority) except? 0
-cpdef intptr_t logs_register_callback(intptr_t callback_func, intptr_t user_data) except? 0
 cpdef logs_unregister_callback(intptr_t callback)
 cpdef unsigned int logs_current(unsigned int flags) except? 0
 cpdef logs_dump_to_memory(intptr_t iterator, intptr_t buffer, intptr_t size, unsigned int flags)
