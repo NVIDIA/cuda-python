@@ -46,9 +46,10 @@ runs to select the maintenance line.
    The tag does not have to be on `main`. Wait for this exact tag's CI to pass.
 4. Release `cuda-bindings` before `cuda-python`. For each component, run
    **CI: Release** with `release-action=dry-run`, the tag, and the chosen
-   `component`. Leave `run-id` blank to exercise automatic lookup, and leave
-   `dry-run-docs-branch` blank to avoid
-   deploying docs. The workflow verifies a successful tag-triggered CI run
+   `component`. Leave `run-id` blank to exercise automatic lookup. The dry run
+   creates an isolated [docs preview branch](#release-docs-previews) by default.
+   To build only the docs artifact, uncheck **Create a dry-run branch with the
+   rendered docs**. The workflow verifies a successful tag-triggered CI run
    with the exact source SHA, validates artifacts, and builds docs.
    The `cuda-python` dry run also installs the candidate metapackage with
    dependencies from PyPI in clean environments across the tag's supported
@@ -142,6 +143,47 @@ then approved full releases. Run lookup matches the requested tag and source
 SHA, and artifact validation rejects mismatched versions. Tag creation and
 release order do not choose the version; releasing one line does not release
 the other.
+
+## Release docs previews
+
+Tagged and commit dry runs create a branch with the rendered docs by default.
+For an artifact-only build, uncheck **Create a dry-run branch with the rendered
+docs** or pass `-F create-gh-pages-dry-run-branch=false` to
+`gh workflow run release.yml`. The full-release action always deploys the
+versioned docs to `gh-pages`.
+
+A preview deployment uses
+`gh-pages-dry-run/<YYYYMMDD>/<source>/<component>/<run-id>-<attempt>`.
+The date is when the **Deploy docs** job generates the branch name in
+`America/Los_Angeles`. The source is the exact release tag or the first seven
+characters of the resolved source commit for an untagged rehearsal. The job
+records the branch and the full source SHA in the run summary. Inspect the
+preview branch or the dry-run docs artifact. The public Pages site serves the
+production branch.
+
+### Clean up release docs previews
+
+After review, verify that `upstream` is the intended repository with
+`git remote -v`. Set `preview_date` to the Pacific date in `YYYYMMDD` format
+to list that day's previews. To list previews across dates, set `source` to
+the release tag or the rehearsal's seven-character source prefix.
+
+```bash
+git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/$preview_date/*"
+git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/*/$source/*"
+```
+
+Match each candidate to a completed **Deploy docs** job for the release.
+Use the deployment logs to identify previews created by older workflow
+revisions, whose branch names may have a different format. For each preview
+to retire, set `preview_branch` to its branch name without `refs/heads/` and
+`preview_sha` to the tip SHA from the listing. Delete the confirmed ref with
+a lease so a branch that has moved since inspection is preserved.
+
+```bash
+git push --force-with-lease="refs/heads/$preview_branch:$preview_sha" \
+    upstream ":refs/heads/$preview_branch"
+```
 
 ## Publish on conda-forge
 

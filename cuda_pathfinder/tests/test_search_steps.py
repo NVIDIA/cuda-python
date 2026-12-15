@@ -385,6 +385,25 @@ class TestFindInSitePackages:
 
         assert result is None
 
+    @pytest.mark.parametrize(
+        ("dll_names", "expected"),
+        [
+            (("nppc64_132_0.dll",), "nppc64_132_0.dll"),
+            (("nppc64_132_0.dll", "nppc64_133_0.dll", "nppc64_13.dll"), "nppc64_13.dll"),
+        ],
+    )
+    @pytest.mark.agent_authored(model="gpt-6")
+    def test_npp_windows_arm64_wheel_dll_names(self, mocker, tmp_path, dll_names, expected):
+        bin_dir = tmp_path / "nvidia" / "cu13" / "bin" / "arm64"
+        bin_dir.mkdir(parents=True)
+        for dll_name in dll_names:
+            (bin_dir / dll_name).touch()
+        _patch_site_packages_search(mocker, tmp_path)
+
+        result = find_in_site_packages(_ctx(LIB_DESCRIPTORS["nppc"], windows_arch="arm64"))
+        assert result.found
+        assert result.abs_path == str(bin_dir / expected)
+
     @pytest.mark.agent_authored(model="gpt-5")
     def test_found_windows_arm64_prefers_cuda13_arch_dir_to_cuda12(self, mocker, tmp_path):
         x86_64_dir = tmp_path / "nvidia" / "cu13" / "bin" / "x86_64"

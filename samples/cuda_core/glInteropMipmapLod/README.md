@@ -31,8 +31,10 @@ The sample:
 ### Hardware
 
 - NVIDIA GPU with Compute Capability 7.0 or higher
-- A display (X11 on Linux, native window server on macOS / Windows).
-  Headless environments waive the sample.
+- A display (X11 on Linux, native window server on macOS / Windows). On
+  Linux without `$DISPLAY`, the sample renders offscreen through EGL on the
+  GPU and checks that the last frame shows the CUDA kernel's output. It
+  waives when neither a display nor an NVIDIA EGL device is available.
 
 ### Software
 
