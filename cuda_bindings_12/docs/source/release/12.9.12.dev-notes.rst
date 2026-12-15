@@ -5,7 +5,7 @@
 
 .. currentmodule:: cuda.bindings
 
-``cuda-bindings`` 12.X.Y Release notes
+``cuda-bindings`` 12.9.12 Release notes
 ======================================
 
 Unreleased
