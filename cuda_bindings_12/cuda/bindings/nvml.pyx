@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8f6d63bf43295b4684115b0169bcc77e293af45f9083230b74ec7183514fddbe
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=579e50e8c4a4b8d6ebaaf2e5b6fc89fb657953d6f38681be182a5293d4836a54
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -16,6 +16,7 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
+from cpython.number cimport PyNumber_Index as _cyb_PyNumber_Index
 from cython cimport view as _cyb_view
 from libc.stdint cimport intptr_t
 from libc.stdlib cimport (
@@ -62,9 +63,6 @@ cdef class _cyb_MemoryHolder:
         buffer.shape = &self._size
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
-
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -3196,6 +3194,9 @@ cdef class PciInfoExt_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PciInfoExt_v1 other_
         if not isinstance(other, PciInfoExt_v1):
@@ -3222,8 +3223,8 @@ cdef class PciInfoExt_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPciInfoExt_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3437,6 +3438,9 @@ cdef class PciInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PciInfo other_
         if not isinstance(other, PciInfo):
@@ -3648,6 +3652,9 @@ cdef class Utilization:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Utilization other_
         if not isinstance(other, Utilization):
@@ -3674,8 +3681,8 @@ cdef class Utilization:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlUtilization_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3793,6 +3800,9 @@ cdef class Memory:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Memory other_
         if not isinstance(other, Memory):
@@ -3819,8 +3829,8 @@ cdef class Memory:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlMemory_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3951,6 +3961,9 @@ cdef class Memory_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Memory_v2 other_
         if not isinstance(other, Memory_v2):
@@ -3977,8 +3990,8 @@ cdef class Memory_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlMemory_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4129,6 +4142,9 @@ cdef class BAR1Memory:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef BAR1Memory other_
         if not isinstance(other, BAR1Memory):
@@ -4155,8 +4171,8 @@ cdef class BAR1Memory:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlBAR1Memory_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4294,6 +4310,9 @@ cdef class ProcessInfo:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -4495,6 +4514,9 @@ cdef class ProcessDetail_v1:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -4705,6 +4727,9 @@ cdef class DeviceAttributes:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DeviceAttributes other_
         if not isinstance(other, DeviceAttributes):
@@ -4731,8 +4756,8 @@ cdef class DeviceAttributes:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlDeviceAttributes_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4925,6 +4950,9 @@ cdef class C2cModeInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef C2cModeInfo_v1 other_
         if not isinstance(other, C2cModeInfo_v1):
@@ -4951,8 +4979,8 @@ cdef class C2cModeInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlC2cModeInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5061,6 +5089,9 @@ cdef class RowRemapperHistogramValues:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef RowRemapperHistogramValues other_
         if not isinstance(other, RowRemapperHistogramValues):
@@ -5087,8 +5118,8 @@ cdef class RowRemapperHistogramValues:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlRowRemapperHistogramValues_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5248,6 +5279,9 @@ cdef class BridgeChipInfo:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -5367,7 +5401,7 @@ cdef _get_value_dtype_offsets():
     try:
         return _numpy.dtype({
             'names': ['d_val', 'si_val', 'ui_val', 'ul_val', 'ull_val', 'sll_val', 'us_val'],
-            'formats': [_numpy.float64, _numpy.int32, _numpy.uint32, _numpy.uint32, _numpy.uint64, _numpy.int64, _numpy.uint16],
+            'formats': [_numpy.float64, _numpy.int32, _numpy.uint32, _numpy.ulong, _numpy.uint64, _numpy.int64, _numpy.uint16],
             'offsets': [
                 (<intptr_t>&(pod.dVal)) - (<intptr_t>pod),
                 (<intptr_t>&(pod.siVal)) - (<intptr_t>pod),
@@ -5423,6 +5457,9 @@ cdef class Value:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -5639,6 +5676,9 @@ cdef class _py_anon_pod0:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -5842,6 +5882,9 @@ cdef class CoolerInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CoolerInfo_v1 other_
         if not isinstance(other, CoolerInfo_v1):
@@ -5868,8 +5911,8 @@ cdef class CoolerInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlCoolerInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -6016,6 +6059,9 @@ cdef class ClkMonFaultInfo:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -6184,6 +6230,9 @@ cdef class ClockOffset_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ClockOffset_v1 other_
         if not isinstance(other, ClockOffset_v1):
@@ -6210,8 +6259,8 @@ cdef class ClockOffset_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlClockOffset_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -6384,6 +6433,9 @@ cdef class ProcessUtilizationSample:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -6614,6 +6666,9 @@ cdef class ProcessUtilizationInfo_v1:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -6867,6 +6922,9 @@ cdef class EccSramErrorStatus_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EccSramErrorStatus_v1 other_
         if not isinstance(other, EccSramErrorStatus_v1):
@@ -6893,8 +6951,8 @@ cdef class EccSramErrorStatus_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEccSramErrorStatus_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7138,6 +7196,9 @@ cdef class PlatformInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PlatformInfo_v1 other_
         if not isinstance(other, PlatformInfo_v1):
@@ -7164,8 +7225,8 @@ cdef class PlatformInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPlatformInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7374,6 +7435,9 @@ cdef class PlatformInfo_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PlatformInfo_v2 other_
         if not isinstance(other, PlatformInfo_v2):
@@ -7400,8 +7464,8 @@ cdef class PlatformInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPlatformInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7616,6 +7680,9 @@ cdef class _py_anon_pod1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -7809,6 +7876,9 @@ cdef class VgpuPlacementList_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuPlacementList_v2 other_
         if not isinstance(other, VgpuPlacementList_v2):
@@ -7836,12 +7906,19 @@ cdef class VgpuPlacementList_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuPlacementList_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuPlacementList_v2) and (<VgpuPlacementList_v2>val)._refs is not None:
-                    self._refs.update((<VgpuPlacementList_v2>val)._refs)
+                if isinstance(val, VgpuPlacementList_v2):
+                    src_refs = (<VgpuPlacementList_v2>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuPlacementList_v2>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuPlacementList_v2>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7878,7 +7955,7 @@ cdef class VgpuPlacementList_v2:
             <intptr_t>(self._ptr[0].placementIds),
             sizeof(unsigned int) * self._ptr[0].count,
             self._readonly,
-            (self, self._refs.get("placement_ids")),
+            (self, self._refs.get("placement_ids"), self._refs.get("<source owner>"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -7886,10 +7963,16 @@ cdef class VgpuPlacementList_v2:
     def placement_ids(self, val):
         if self._readonly:
             raise ValueError("This VgpuPlacementList_v2 instance is read-only")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(len(val),), itemsize=sizeof(unsigned int), format="I", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.uint32)
-        self._ptr[0].placementIds = <unsigned int*><intptr_t>(arr.data)
-        self._ptr[0].count = len(val)
+        cdef Py_ssize_t _n = len(val)
+        if _n == 0:
+            self._ptr[0].placementIds = NULL
+            self._ptr[0].count = 0
+            self._refs.pop("placement_ids", None)
+            return
+        cdef bytearray arr = bytearray(_n * sizeof(unsigned int))
+        _numpy.frombuffer(arr, dtype=_numpy.uint32)[:] = _numpy.asarray(val, dtype=_numpy.uint32)
+        self._ptr[0].placementIds = <unsigned int*><intptr_t><char*>arr
+        self._ptr[0].count = _n
         self._refs["placement_ids"] = arr
 
     @property
@@ -7998,6 +8081,9 @@ cdef class VgpuTypeBar1Info_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuTypeBar1Info_v1 other_
         if not isinstance(other, VgpuTypeBar1Info_v1):
@@ -8024,8 +8110,8 @@ cdef class VgpuTypeBar1Info_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuTypeBar1Info_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8156,6 +8242,9 @@ cdef class VgpuProcessUtilizationSample:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -8412,6 +8501,9 @@ cdef class VgpuProcessUtilizationInfo_v1:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -8688,6 +8780,9 @@ cdef class _py_anon_pod2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod2 other_
         if not isinstance(other, _py_anon_pod2):
@@ -8843,6 +8938,9 @@ cdef class _py_anon_pod3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod3 other_
         if not isinstance(other, _py_anon_pod3):
@@ -8990,6 +9088,9 @@ cdef class VgpuSchedulerLogEntry:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -9216,6 +9317,9 @@ cdef class _py_anon_pod4:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod4 other_
         if not isinstance(other, _py_anon_pod4):
@@ -9371,6 +9475,9 @@ cdef class _py_anon_pod5:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod5 other_
         if not isinstance(other, _py_anon_pod5):
@@ -9512,6 +9619,9 @@ cdef class VgpuSchedulerCapabilities:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerCapabilities other_
         if not isinstance(other, VgpuSchedulerCapabilities):
@@ -9538,8 +9648,8 @@ cdef class VgpuSchedulerCapabilities:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerCapabilities_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -9745,6 +9855,9 @@ cdef class VgpuLicenseExpiry:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -9963,6 +10076,9 @@ cdef class GridLicenseExpiry:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GridLicenseExpiry other_
         if not isinstance(other, GridLicenseExpiry):
@@ -10167,6 +10283,9 @@ cdef class VgpuTypeIdInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuTypeIdInfo_v1 other_
         if not isinstance(other, VgpuTypeIdInfo_v1):
@@ -10194,12 +10313,19 @@ cdef class VgpuTypeIdInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuTypeIdInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuTypeIdInfo_v1) and (<VgpuTypeIdInfo_v1>val)._refs is not None:
-                    self._refs.update((<VgpuTypeIdInfo_v1>val)._refs)
+                if isinstance(val, VgpuTypeIdInfo_v1):
+                    src_refs = (<VgpuTypeIdInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuTypeIdInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuTypeIdInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10225,7 +10351,7 @@ cdef class VgpuTypeIdInfo_v1:
             <intptr_t>(self._ptr[0].vgpuTypeIds),
             sizeof(unsigned int) * self._ptr[0].vgpuCount,
             self._readonly,
-            (self, self._refs.get("vgpu_type_ids")),
+            (self, self._refs.get("vgpu_type_ids"), self._refs.get("<source owner>"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10233,10 +10359,16 @@ cdef class VgpuTypeIdInfo_v1:
     def vgpu_type_ids(self, val):
         if self._readonly:
             raise ValueError("This VgpuTypeIdInfo_v1 instance is read-only")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(len(val),), itemsize=sizeof(unsigned int), format="I", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.uint32)
-        self._ptr[0].vgpuTypeIds = <nvmlVgpuTypeId_t*><intptr_t>(arr.data)
-        self._ptr[0].vgpuCount = len(val)
+        cdef Py_ssize_t _n = len(val)
+        if _n == 0:
+            self._ptr[0].vgpuTypeIds = NULL
+            self._ptr[0].vgpuCount = 0
+            self._refs.pop("vgpu_type_ids", None)
+            return
+        cdef bytearray arr = bytearray(_n * sizeof(unsigned int))
+        _numpy.frombuffer(arr, dtype=_numpy.uint32)[:] = _numpy.asarray(val, dtype=_numpy.uint32)
+        self._ptr[0].vgpuTypeIds = <nvmlVgpuTypeId_t*><intptr_t><char*>arr
+        self._ptr[0].vgpuCount = _n
         self._refs["vgpu_type_ids"] = arr
 
     @staticmethod
@@ -10337,6 +10469,9 @@ cdef class ActiveVgpuInstanceInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ActiveVgpuInstanceInfo_v1 other_
         if not isinstance(other, ActiveVgpuInstanceInfo_v1):
@@ -10364,12 +10499,19 @@ cdef class ActiveVgpuInstanceInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlActiveVgpuInstanceInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, ActiveVgpuInstanceInfo_v1) and (<ActiveVgpuInstanceInfo_v1>val)._refs is not None:
-                    self._refs.update((<ActiveVgpuInstanceInfo_v1>val)._refs)
+                if isinstance(val, ActiveVgpuInstanceInfo_v1):
+                    src_refs = (<ActiveVgpuInstanceInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<ActiveVgpuInstanceInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<ActiveVgpuInstanceInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10395,7 +10537,7 @@ cdef class ActiveVgpuInstanceInfo_v1:
             <intptr_t>(self._ptr[0].vgpuInstances),
             sizeof(unsigned int) * self._ptr[0].vgpuCount,
             self._readonly,
-            (self, self._refs.get("vgpu_instances")),
+            (self, self._refs.get("vgpu_instances"), self._refs.get("<source owner>"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10403,10 +10545,16 @@ cdef class ActiveVgpuInstanceInfo_v1:
     def vgpu_instances(self, val):
         if self._readonly:
             raise ValueError("This ActiveVgpuInstanceInfo_v1 instance is read-only")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(len(val),), itemsize=sizeof(unsigned int), format="I", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.uint32)
-        self._ptr[0].vgpuInstances = <nvmlVgpuInstance_t*><intptr_t>(arr.data)
-        self._ptr[0].vgpuCount = len(val)
+        cdef Py_ssize_t _n = len(val)
+        if _n == 0:
+            self._ptr[0].vgpuInstances = NULL
+            self._ptr[0].vgpuCount = 0
+            self._refs.pop("vgpu_instances", None)
+            return
+        cdef bytearray arr = bytearray(_n * sizeof(unsigned int))
+        _numpy.frombuffer(arr, dtype=_numpy.uint32)[:] = _numpy.asarray(val, dtype=_numpy.uint32)
+        self._ptr[0].vgpuInstances = <nvmlVgpuInstance_t*><intptr_t><char*>arr
+        self._ptr[0].vgpuCount = _n
         self._refs["vgpu_instances"] = arr
 
     @staticmethod
@@ -10509,6 +10657,9 @@ cdef class VgpuCreatablePlacementInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuCreatablePlacementInfo_v1 other_
         if not isinstance(other, VgpuCreatablePlacementInfo_v1):
@@ -10536,12 +10687,19 @@ cdef class VgpuCreatablePlacementInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuCreatablePlacementInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuCreatablePlacementInfo_v1) and (<VgpuCreatablePlacementInfo_v1>val)._refs is not None:
-                    self._refs.update((<VgpuCreatablePlacementInfo_v1>val)._refs)
+                if isinstance(val, VgpuCreatablePlacementInfo_v1):
+                    src_refs = (<VgpuCreatablePlacementInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuCreatablePlacementInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuCreatablePlacementInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10589,7 +10747,7 @@ cdef class VgpuCreatablePlacementInfo_v1:
             <intptr_t>(self._ptr[0].placementIds),
             sizeof(unsigned int) * self._ptr[0].placementSize,
             self._readonly,
-            (self, self._refs.get("placement_ids")),
+            (self, self._refs.get("placement_ids"), self._refs.get("<source owner>"), self._owner),
         )
         return _numpy.frombuffer(buf, dtype=_numpy.uint32)
 
@@ -10597,10 +10755,16 @@ cdef class VgpuCreatablePlacementInfo_v1:
     def placement_ids(self, val):
         if self._readonly:
             raise ValueError("This VgpuCreatablePlacementInfo_v1 instance is read-only")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(len(val),), itemsize=sizeof(unsigned int), format="I", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.uint32)
-        self._ptr[0].placementIds = <unsigned int*><intptr_t>(arr.data)
-        self._ptr[0].placementSize = len(val)
+        cdef Py_ssize_t _n = len(val)
+        if _n == 0:
+            self._ptr[0].placementIds = NULL
+            self._ptr[0].placementSize = 0
+            self._refs.pop("placement_ids", None)
+            return
+        cdef bytearray arr = bytearray(_n * sizeof(unsigned int))
+        _numpy.frombuffer(arr, dtype=_numpy.uint32)[:] = _numpy.asarray(val, dtype=_numpy.uint32)
+        self._ptr[0].placementIds = <unsigned int*><intptr_t><char*>arr
+        self._ptr[0].placementSize = _n
         self._refs["placement_ids"] = arr
 
     @staticmethod
@@ -10706,6 +10870,9 @@ cdef class HwbcEntry:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -10868,6 +11035,9 @@ cdef class LedState:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef LedState other_
         if not isinstance(other, LedState):
@@ -10894,8 +11064,8 @@ cdef class LedState:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlLedState_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11019,6 +11189,9 @@ cdef class UnitInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef UnitInfo other_
         if not isinstance(other, UnitInfo):
@@ -11045,8 +11218,8 @@ cdef class UnitInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlUnitInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11207,6 +11380,9 @@ cdef class PSUInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PSUInfo other_
         if not isinstance(other, PSUInfo):
@@ -11233,8 +11409,8 @@ cdef class PSUInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPSUInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11386,6 +11562,9 @@ cdef class UnitFanInfo:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -11553,6 +11732,9 @@ cdef class EventData:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EventData other_
         if not isinstance(other, EventData):
@@ -11579,8 +11761,8 @@ cdef class EventData:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventData_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11738,6 +11920,9 @@ cdef class SystemEventData_v1:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -11907,6 +12092,9 @@ cdef class AccountingStats:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef AccountingStats other_
         if not isinstance(other, AccountingStats):
@@ -11933,8 +12121,8 @@ cdef class AccountingStats:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlAccountingStats_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -12109,6 +12297,9 @@ cdef class EncoderSessionInfo:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -12352,6 +12543,9 @@ cdef class FBCStats:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef FBCStats other_
         if not isinstance(other, FBCStats):
@@ -12378,8 +12572,8 @@ cdef class FBCStats:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlFBCStats_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -12525,6 +12719,9 @@ cdef class FBCSessionInfo:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -12819,6 +13016,9 @@ cdef class ConfComputeSystemCaps:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ConfComputeSystemCaps other_
         if not isinstance(other, ConfComputeSystemCaps):
@@ -12845,8 +13045,8 @@ cdef class ConfComputeSystemCaps:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeSystemCaps_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -12964,6 +13164,9 @@ cdef class ConfComputeSystemState:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ConfComputeSystemState other_
         if not isinstance(other, ConfComputeSystemState):
@@ -12990,8 +13193,8 @@ cdef class ConfComputeSystemState:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeSystemState_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13122,6 +13325,9 @@ cdef class SystemConfComputeSettings_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef SystemConfComputeSettings_v1 other_
         if not isinstance(other, SystemConfComputeSettings_v1):
@@ -13148,8 +13354,8 @@ cdef class SystemConfComputeSettings_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlSystemConfComputeSettings_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13299,6 +13505,9 @@ cdef class ConfComputeMemSizeInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ConfComputeMemSizeInfo other_
         if not isinstance(other, ConfComputeMemSizeInfo):
@@ -13325,8 +13534,8 @@ cdef class ConfComputeMemSizeInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeMemSizeInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13445,6 +13654,9 @@ cdef class ConfComputeGpuCertificate:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ConfComputeGpuCertificate other_
         if not isinstance(other, ConfComputeGpuCertificate):
@@ -13471,8 +13683,8 @@ cdef class ConfComputeGpuCertificate:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeGpuCertificate_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13623,6 +13835,9 @@ cdef class ConfComputeGpuAttestationReport:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ConfComputeGpuAttestationReport other_
         if not isinstance(other, ConfComputeGpuAttestationReport):
@@ -13649,8 +13864,8 @@ cdef class ConfComputeGpuAttestationReport:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlConfComputeGpuAttestationReport_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13833,6 +14048,9 @@ cdef class GpuFabricInfo_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuFabricInfo_v2 other_
         if not isinstance(other, GpuFabricInfo_v2):
@@ -13859,8 +14077,8 @@ cdef class GpuFabricInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuFabricInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14032,6 +14250,9 @@ cdef class NvlinkSupportedBwModes_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkSupportedBwModes_v1 other_
         if not isinstance(other, NvlinkSupportedBwModes_v1):
@@ -14058,8 +14279,8 @@ cdef class NvlinkSupportedBwModes_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSupportedBwModes_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14192,6 +14413,9 @@ cdef class NvlinkGetBwMode_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkGetBwMode_v1 other_
         if not isinstance(other, NvlinkGetBwMode_v1):
@@ -14218,8 +14442,8 @@ cdef class NvlinkGetBwMode_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkGetBwMode_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14348,6 +14572,9 @@ cdef class NvlinkSetBwMode_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkSetBwMode_v1 other_
         if not isinstance(other, NvlinkSetBwMode_v1):
@@ -14374,8 +14601,8 @@ cdef class NvlinkSetBwMode_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSetBwMode_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14511,6 +14738,9 @@ cdef class VgpuVersion:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -14667,6 +14897,9 @@ cdef class VgpuMetadata:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuMetadata other_
         if not isinstance(other, VgpuMetadata):
@@ -14693,8 +14926,8 @@ cdef class VgpuMetadata:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuMetadata_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14903,6 +15136,9 @@ cdef class VgpuPgpuCompatibility:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuPgpuCompatibility other_
         if not isinstance(other, VgpuPgpuCompatibility):
@@ -14929,8 +15165,8 @@ cdef class VgpuPgpuCompatibility:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuPgpuCompatibility_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -15055,6 +15291,9 @@ cdef class GpuInstancePlacement:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -15230,6 +15469,9 @@ cdef class GpuInstanceProfileInfo_v3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuInstanceProfileInfo_v3 other_
         if not isinstance(other, GpuInstanceProfileInfo_v3):
@@ -15256,8 +15498,8 @@ cdef class GpuInstanceProfileInfo_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuInstanceProfileInfo_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -15510,6 +15752,9 @@ cdef class ComputeInstancePlacement:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -15681,6 +15926,9 @@ cdef class ComputeInstanceProfileInfo_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ComputeInstanceProfileInfo_v2 other_
         if not isinstance(other, ComputeInstanceProfileInfo_v2):
@@ -15707,8 +15955,8 @@ cdef class ComputeInstanceProfileInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlComputeInstanceProfileInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -15939,6 +16187,9 @@ cdef class ComputeInstanceProfileInfo_v3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ComputeInstanceProfileInfo_v3 other_
         if not isinstance(other, ComputeInstanceProfileInfo_v3):
@@ -15965,8 +16216,8 @@ cdef class ComputeInstanceProfileInfo_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlComputeInstanceProfileInfo_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16198,6 +16449,9 @@ cdef class DeviceAddressingMode_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DeviceAddressingMode_v1 other_
         if not isinstance(other, DeviceAddressingMode_v1):
@@ -16224,8 +16478,8 @@ cdef class DeviceAddressingMode_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlDeviceAddressingMode_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16343,6 +16597,9 @@ cdef class RepairStatus_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef RepairStatus_v1 other_
         if not isinstance(other, RepairStatus_v1):
@@ -16369,8 +16626,8 @@ cdef class RepairStatus_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlRepairStatus_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16499,6 +16756,9 @@ cdef class DevicePowerMizerModes_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DevicePowerMizerModes_v1 other_
         if not isinstance(other, DevicePowerMizerModes_v1):
@@ -16525,8 +16785,8 @@ cdef class DevicePowerMizerModes_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlDevicePowerMizerModes_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16667,6 +16927,9 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -16901,6 +17164,9 @@ cdef class GpuFabricInfo_v3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuFabricInfo_v3 other_
         if not isinstance(other, GpuFabricInfo_v3):
@@ -16927,8 +17193,8 @@ cdef class GpuFabricInfo_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuFabricInfo_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -17110,6 +17376,9 @@ cdef class NvLinkInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvLinkInfo_v1 other_
         if not isinstance(other, NvLinkInfo_v1):
@@ -17136,8 +17405,8 @@ cdef class NvLinkInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvLinkInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -17264,6 +17533,9 @@ cdef class NvlinkFirmwareVersion:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -17463,6 +17735,9 @@ cdef class PRMCounterInput_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PRMCounterInput_v1 other_
         if not isinstance(other, PRMCounterInput_v1):
@@ -17600,6 +17875,9 @@ cdef class VgpuSchedulerStateInfo_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerStateInfo_v2 other_
         if not isinstance(other, VgpuSchedulerStateInfo_v2):
@@ -17626,8 +17904,8 @@ cdef class VgpuSchedulerStateInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerStateInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -17779,6 +18057,9 @@ cdef class VgpuSchedulerLogEntry_v2:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -18010,6 +18291,9 @@ cdef class VgpuSchedulerState_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerState_v2 other_
         if not isinstance(other, VgpuSchedulerState_v2):
@@ -18036,8 +18320,8 @@ cdef class VgpuSchedulerState_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerState_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18175,6 +18459,9 @@ cdef class BBXTimeData_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef BBXTimeData_v1 other_
         if not isinstance(other, BBXTimeData_v1):
@@ -18201,8 +18488,8 @@ cdef class BBXTimeData_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlBBXTimeData_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18312,6 +18599,9 @@ cdef class RemappedRowsInfo_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef RemappedRowsInfo_v2 other_
         if not isinstance(other, RemappedRowsInfo_v2):
@@ -18338,8 +18628,8 @@ cdef class RemappedRowsInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlRemappedRowsInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18508,6 +18798,9 @@ cdef class AccountingStats_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef AccountingStats_v2 other_
         if not isinstance(other, AccountingStats_v2):
@@ -18534,8 +18827,8 @@ cdef class AccountingStats_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlAccountingStats_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18751,6 +19044,9 @@ cdef class CPERCursor_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CPERCursor_v1 other_
         if not isinstance(other, CPERCursor_v1):
@@ -18916,6 +19212,9 @@ cdef class SetMemoryLimits_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef SetMemoryLimits_v1 other_
         if not isinstance(other, SetMemoryLimits_v1):
@@ -18943,12 +19242,19 @@ cdef class SetMemoryLimits_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlSetMemoryLimits_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, SetMemoryLimits_v1) and (<SetMemoryLimits_v1>val)._refs is not None:
-                    self._refs.update((<SetMemoryLimits_v1>val)._refs)
+                if isinstance(val, SetMemoryLimits_v1):
+                    src_refs = (<SetMemoryLimits_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<SetMemoryLimits_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<SetMemoryLimits_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -19092,6 +19398,9 @@ cdef class GetMemoryLimits_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GetMemoryLimits_v1 other_
         if not isinstance(other, GetMemoryLimits_v1):
@@ -19119,12 +19428,19 @@ cdef class GetMemoryLimits_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGetMemoryLimits_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, GetMemoryLimits_v1) and (<GetMemoryLimits_v1>val)._refs is not None:
-                    self._refs.update((<GetMemoryLimits_v1>val)._refs)
+                if isinstance(val, GetMemoryLimits_v1):
+                    src_refs = (<GetMemoryLimits_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<GetMemoryLimits_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<GetMemoryLimits_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -19284,6 +19600,9 @@ cdef class PmgrPwrTuple:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -19441,6 +19760,9 @@ cdef class RailMetrics:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -19614,6 +19936,9 @@ cdef class PwrModelMetricsDlppm1xPerf:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -19771,6 +20096,9 @@ cdef class PwrModelMetricsSamplePfpp1x:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -19943,6 +20271,9 @@ cdef class PwrModelOperatingPointPfpp1x:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -20108,6 +20439,9 @@ cdef class AdaptiveTgpModeInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef AdaptiveTgpModeInfo_v1 other_
         if not isinstance(other, AdaptiveTgpModeInfo_v1):
@@ -20134,8 +20468,8 @@ cdef class AdaptiveTgpModeInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlAdaptiveTgpModeInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20284,6 +20618,9 @@ cdef class EventSetGetContextCount_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EventSetGetContextCount_v1 other_
         if not isinstance(other, EventSetGetContextCount_v1):
@@ -20310,8 +20647,8 @@ cdef class EventSetGetContextCount_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventSetGetContextCount_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20420,6 +20757,9 @@ cdef class EventSetGetContextInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EventSetGetContextInfo_v1 other_
         if not isinstance(other, EventSetGetContextInfo_v1):
@@ -20446,8 +20786,8 @@ cdef class EventSetGetContextInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventSetGetContextInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20597,6 +20937,9 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EventSetGetGpuOperationalEventContextLegacyXid_v1 other_
         if not isinstance(other, EventSetGetGpuOperationalEventContextLegacyXid_v1):
@@ -20623,8 +20966,8 @@ cdef class EventSetGetGpuOperationalEventContextLegacyXid_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventSetGetGpuOperationalEventContextLegacyXid_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20749,6 +21092,9 @@ cdef class GpuFabricClique_v1:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -20898,6 +21244,9 @@ cdef class GpuOperationalEventConfig_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuOperationalEventConfig_v1 other_
         if not isinstance(other, GpuOperationalEventConfig_v1):
@@ -20924,8 +21273,8 @@ cdef class GpuOperationalEventConfig_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuOperationalEventConfig_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21081,6 +21430,9 @@ cdef class EventSetWait_v3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EventSetWait_v3 other_
         if not isinstance(other, EventSetWait_v3):
@@ -21107,8 +21459,8 @@ cdef class EventSetWait_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEventSetWait_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21489,6 +21841,9 @@ cdef class NvlinkSetBwModeAsync_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkSetBwModeAsync_v1 other_
         if not isinstance(other, NvlinkSetBwModeAsync_v1):
@@ -21515,8 +21870,8 @@ cdef class NvlinkSetBwModeAsync_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSetBwModeAsync_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21655,6 +22010,9 @@ cdef class NvlinkTelemetrySample_v1:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -21868,6 +22226,9 @@ cdef class EccBankRemapperHistogram_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EccBankRemapperHistogram_v1 other_
         if not isinstance(other, EccBankRemapperHistogram_v1):
@@ -22013,6 +22374,9 @@ cdef class GpuUptime_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuUptime_v1 other_
         if not isinstance(other, GpuUptime_v1):
@@ -22039,8 +22403,8 @@ cdef class GpuUptime_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuUptime_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22150,6 +22514,9 @@ cdef class SystemConfComputeSettings_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef SystemConfComputeSettings_v2 other_
         if not isinstance(other, SystemConfComputeSettings_v2):
@@ -22176,8 +22543,8 @@ cdef class SystemConfComputeSettings_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlSystemConfComputeSettings_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22340,6 +22707,9 @@ cdef class NvlinkGetRemapTableInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkGetRemapTableInfo_v1 other_
         if not isinstance(other, NvlinkGetRemapTableInfo_v1):
@@ -22366,8 +22736,8 @@ cdef class NvlinkGetRemapTableInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkGetRemapTableInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22524,6 +22894,9 @@ cdef class NvlinkSetNvleReady_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkSetNvleReady_v1 other_
         if not isinstance(other, NvlinkSetNvleReady_v1):
@@ -22550,8 +22923,8 @@ cdef class NvlinkSetNvleReady_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSetNvleReady_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22657,6 +23030,9 @@ cdef class NvlinkLockRemapTable_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkLockRemapTable_v1 other_
         if not isinstance(other, NvlinkLockRemapTable_v1):
@@ -22683,8 +23059,8 @@ cdef class NvlinkLockRemapTable_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkLockRemapTable_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22809,6 +23185,9 @@ cdef class NvlinkNvlePrivateInfo_v1:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -22961,6 +23340,9 @@ cdef class ExcludedDeviceInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExcludedDeviceInfo other_
         if not isinstance(other, ExcludedDeviceInfo):
@@ -22987,8 +23369,8 @@ cdef class ExcludedDeviceInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlExcludedDeviceInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23119,6 +23501,9 @@ cdef class ProcessDetailList_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ProcessDetailList_v1 other_
         if not isinstance(other, ProcessDetailList_v1):
@@ -23146,12 +23531,19 @@ cdef class ProcessDetailList_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlProcessDetailList_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, ProcessDetailList_v1) and (<ProcessDetailList_v1>val)._refs is not None:
-                    self._refs.update((<ProcessDetailList_v1>val)._refs)
+                if isinstance(val, ProcessDetailList_v1):
+                    src_refs = (<ProcessDetailList_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<ProcessDetailList_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<ProcessDetailList_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23187,7 +23579,7 @@ cdef class ProcessDetailList_v1:
         return ProcessDetail_v1.from_ptr(
             <intptr_t>(self._ptr[0].procArray),
             self._ptr[0].numProcArrayEntries,
-            owner=(self, self._refs.get("proc_array")),
+            owner=(self, self._refs.get("proc_array"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -23295,6 +23687,9 @@ cdef class BridgeChipHierarchy:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef BridgeChipHierarchy other_
         if not isinstance(other, BridgeChipHierarchy):
@@ -23321,8 +23716,8 @@ cdef class BridgeChipHierarchy:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlBridgeChipHierarchy_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23447,6 +23842,9 @@ cdef class Sample:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -23621,6 +24019,9 @@ cdef class VgpuInstanceUtilizationSample:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -23843,6 +24244,9 @@ cdef class VgpuInstanceUtilizationInfo_v1:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -24088,6 +24492,9 @@ cdef class FieldValue:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -24324,6 +24731,9 @@ cdef class PRMCounterValue_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PRMCounterValue_v1 other_
         if not isinstance(other, PRMCounterValue_v1):
@@ -24486,6 +24896,9 @@ cdef class GpuThermalSettings:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuThermalSettings other_
         if not isinstance(other, GpuThermalSettings):
@@ -24512,8 +24925,8 @@ cdef class GpuThermalSettings:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuThermalSettings_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24639,6 +25052,9 @@ cdef class ClkMonStatus:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ClkMonStatus other_
         if not isinstance(other, ClkMonStatus):
@@ -24665,8 +25081,8 @@ cdef class ClkMonStatus:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlClkMonStatus_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24798,6 +25214,9 @@ cdef class ProcessesUtilizationInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ProcessesUtilizationInfo_v1 other_
         if not isinstance(other, ProcessesUtilizationInfo_v1):
@@ -24825,12 +25244,19 @@ cdef class ProcessesUtilizationInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlProcessesUtilizationInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, ProcessesUtilizationInfo_v1) and (<ProcessesUtilizationInfo_v1>val)._refs is not None:
-                    self._refs.update((<ProcessesUtilizationInfo_v1>val)._refs)
+                if isinstance(val, ProcessesUtilizationInfo_v1):
+                    src_refs = (<ProcessesUtilizationInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<ProcessesUtilizationInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<ProcessesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24866,7 +25292,7 @@ cdef class ProcessesUtilizationInfo_v1:
         return ProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].procUtilArray),
             self._ptr[0].processSamplesCount,
-            owner=(self, self._refs.get("proc_util_array")),
+            owner=(self, self._refs.get("proc_util_array"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -24974,6 +25400,9 @@ cdef class GpuDynamicPstatesInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuDynamicPstatesInfo other_
         if not isinstance(other, GpuDynamicPstatesInfo):
@@ -25000,8 +25429,8 @@ cdef class GpuDynamicPstatesInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuDynamicPstatesInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25130,6 +25559,9 @@ cdef class VgpuProcessesUtilizationInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuProcessesUtilizationInfo_v1 other_
         if not isinstance(other, VgpuProcessesUtilizationInfo_v1):
@@ -25157,12 +25589,19 @@ cdef class VgpuProcessesUtilizationInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuProcessesUtilizationInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuProcessesUtilizationInfo_v1) and (<VgpuProcessesUtilizationInfo_v1>val)._refs is not None:
-                    self._refs.update((<VgpuProcessesUtilizationInfo_v1>val)._refs)
+                if isinstance(val, VgpuProcessesUtilizationInfo_v1):
+                    src_refs = (<VgpuProcessesUtilizationInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuProcessesUtilizationInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuProcessesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25198,7 +25637,7 @@ cdef class VgpuProcessesUtilizationInfo_v1:
         return VgpuProcessUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuProcUtilArray),
             self._ptr[0].vgpuProcessCount,
-            owner=(self, self._refs.get("vgpu_proc_util_array")),
+            owner=(self, self._refs.get("vgpu_proc_util_array"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -25314,6 +25753,9 @@ cdef class VgpuSchedulerParams:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -25482,6 +25924,9 @@ cdef class VgpuSchedulerSetParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerSetParams other_
         if not isinstance(other, VgpuSchedulerSetParams):
@@ -25639,6 +26084,9 @@ cdef class VgpuLicenseInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuLicenseInfo other_
         if not isinstance(other, VgpuLicenseInfo):
@@ -25665,8 +26113,8 @@ cdef class VgpuLicenseInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuLicenseInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25811,6 +26259,9 @@ cdef class GridLicensableFeature:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -26021,6 +26472,9 @@ cdef class UnitFanSpeeds:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef UnitFanSpeeds other_
         if not isinstance(other, UnitFanSpeeds):
@@ -26047,8 +26501,8 @@ cdef class UnitFanSpeeds:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlUnitFanSpeeds_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26179,6 +26633,9 @@ cdef class VgpuPgpuMetadata:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuPgpuMetadata other_
         if not isinstance(other, VgpuPgpuMetadata):
@@ -26205,8 +26662,8 @@ cdef class VgpuPgpuMetadata:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuPgpuMetadata_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26395,6 +26852,9 @@ cdef class GpuInstanceInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuInstanceInfo other_
         if not isinstance(other, GpuInstanceInfo):
@@ -26421,8 +26881,8 @@ cdef class GpuInstanceInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuInstanceInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26570,6 +27030,9 @@ cdef class ComputeInstanceInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ComputeInstanceInfo other_
         if not isinstance(other, ComputeInstanceInfo):
@@ -26596,8 +27059,8 @@ cdef class ComputeInstanceInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlComputeInstanceInfo_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26756,6 +27219,9 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EccSramUniqueUncorrectedErrorCounts_v1 other_
         if not isinstance(other, EccSramUniqueUncorrectedErrorCounts_v1):
@@ -26783,12 +27249,19 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEccSramUniqueUncorrectedErrorCounts_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, EccSramUniqueUncorrectedErrorCounts_v1) and (<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs is not None:
-                    self._refs.update((<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs)
+                if isinstance(val, EccSramUniqueUncorrectedErrorCounts_v1):
+                    src_refs = (<EccSramUniqueUncorrectedErrorCounts_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<EccSramUniqueUncorrectedErrorCounts_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<EccSramUniqueUncorrectedErrorCounts_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26813,7 +27286,7 @@ cdef class EccSramUniqueUncorrectedErrorCounts_v1:
         return EccSramUniqueUncorrectedErrorEntry_v1.from_ptr(
             <intptr_t>(self._ptr[0].entries),
             self._ptr[0].entryCount,
-            owner=(self, self._refs.get("entries")),
+            owner=(self, self._refs.get("entries"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -26929,6 +27402,9 @@ cdef class NvlinkFirmwareInfo:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -27081,6 +27557,9 @@ cdef class VgpuSchedulerLogInfo_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerLogInfo_v2 other_
         if not isinstance(other, VgpuSchedulerLogInfo_v2):
@@ -27107,8 +27586,8 @@ cdef class VgpuSchedulerLogInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerLogInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -27278,6 +27757,9 @@ cdef class GetCPER_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GetCPER_v1 other_
         if not isinstance(other, GetCPER_v1):
@@ -27304,8 +27786,8 @@ cdef class GetCPER_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGetCPER_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -27445,6 +27927,9 @@ cdef class CoreRailMetrics:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -27607,6 +28092,9 @@ cdef class PwrModelMetricsPfpp1x:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -27818,6 +28306,9 @@ cdef class GpuFabricInfo_v4:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GpuFabricInfo_v4 other_
         if not isinstance(other, GpuFabricInfo_v4):
@@ -27844,8 +28335,8 @@ cdef class GpuFabricInfo_v4:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGpuFabricInfo_v4_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28036,6 +28527,9 @@ cdef class NvlinkTelemetrySamples_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkTelemetrySamples_v1 other_
         if not isinstance(other, NvlinkTelemetrySamples_v1):
@@ -28063,12 +28557,19 @@ cdef class NvlinkTelemetrySamples_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkTelemetrySamples_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, NvlinkTelemetrySamples_v1) and (<NvlinkTelemetrySamples_v1>val)._refs is not None:
-                    self._refs.update((<NvlinkTelemetrySamples_v1>val)._refs)
+                if isinstance(val, NvlinkTelemetrySamples_v1):
+                    src_refs = (<NvlinkTelemetrySamples_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<NvlinkTelemetrySamples_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<NvlinkTelemetrySamples_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28082,7 +28583,7 @@ cdef class NvlinkTelemetrySamples_v1:
         return NvlinkTelemetrySample_v1.from_ptr(
             <intptr_t>(self._ptr[0].telemetrySamples),
             self._ptr[0].telemetryCount,
-            owner=(self, self._refs.get("telemetry_samples")),
+            owner=(self, self._refs.get("telemetry_samples"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -28192,6 +28693,9 @@ cdef class EccBankRemapperStatus_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EccBankRemapperStatus_v1 other_
         if not isinstance(other, EccBankRemapperStatus_v1):
@@ -28218,8 +28722,8 @@ cdef class EccBankRemapperStatus_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlEccBankRemapperStatus_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28366,6 +28870,9 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvlinkSetupNvleEncryptionKey_v1 other_
         if not isinstance(other, NvlinkSetupNvleEncryptionKey_v1):
@@ -28392,8 +28899,8 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvlinkSetupNvleEncryptionKey_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28568,6 +29075,9 @@ cdef class VgpuInstancesUtilizationInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuInstancesUtilizationInfo_v1 other_
         if not isinstance(other, VgpuInstancesUtilizationInfo_v1):
@@ -28595,12 +29105,19 @@ cdef class VgpuInstancesUtilizationInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuInstancesUtilizationInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, VgpuInstancesUtilizationInfo_v1) and (<VgpuInstancesUtilizationInfo_v1>val)._refs is not None:
-                    self._refs.update((<VgpuInstancesUtilizationInfo_v1>val)._refs)
+                if isinstance(val, VgpuInstancesUtilizationInfo_v1):
+                    src_refs = (<VgpuInstancesUtilizationInfo_v1>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<VgpuInstancesUtilizationInfo_v1>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<VgpuInstancesUtilizationInfo_v1>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -28647,7 +29164,7 @@ cdef class VgpuInstancesUtilizationInfo_v1:
         return VgpuInstanceUtilizationInfo_v1.from_ptr(
             <intptr_t>(self._ptr[0].vgpuUtilArray),
             self._ptr[0].vgpuInstanceCount,
-            owner=(self, self._refs.get("vgpu_util_array")),
+            owner=(self, self._refs.get("vgpu_util_array"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -28764,6 +29281,9 @@ cdef class PRMCounter_v1:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -28941,6 +29461,9 @@ cdef class VgpuSchedulerLog:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerLog other_
         if not isinstance(other, VgpuSchedulerLog):
@@ -28967,8 +29490,8 @@ cdef class VgpuSchedulerLog:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerLog_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29143,6 +29666,9 @@ cdef class VgpuSchedulerGetState:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerGetState other_
         if not isinstance(other, VgpuSchedulerGetState):
@@ -29169,8 +29695,8 @@ cdef class VgpuSchedulerGetState:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerGetState_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29306,6 +29832,9 @@ cdef class VgpuSchedulerStateInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerStateInfo_v1 other_
         if not isinstance(other, VgpuSchedulerStateInfo_v1):
@@ -29332,8 +29861,8 @@ cdef class VgpuSchedulerStateInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerStateInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29493,6 +30022,9 @@ cdef class VgpuSchedulerLogInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerLogInfo_v1 other_
         if not isinstance(other, VgpuSchedulerLogInfo_v1):
@@ -29519,8 +30051,8 @@ cdef class VgpuSchedulerLogInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerLogInfo_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29708,6 +30240,9 @@ cdef class VgpuSchedulerState_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef VgpuSchedulerState_v1 other_
         if not isinstance(other, VgpuSchedulerState_v1):
@@ -29734,8 +30269,8 @@ cdef class VgpuSchedulerState_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlVgpuSchedulerState_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -29891,6 +30426,9 @@ cdef class GridLicensableFeatures:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GridLicensableFeatures other_
         if not isinstance(other, GridLicensableFeatures):
@@ -29917,8 +30455,8 @@ cdef class GridLicensableFeatures:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlGridLicensableFeatures_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -30047,6 +30585,9 @@ cdef class NvLinkInfo_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvLinkInfo_v2 other_
         if not isinstance(other, NvLinkInfo_v2):
@@ -30073,8 +30614,8 @@ cdef class NvLinkInfo_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvLinkInfo_v2_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -30208,6 +30749,9 @@ cdef class NvLinkInfo_v3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef NvLinkInfo_v3 other_
         if not isinstance(other, NvLinkInfo_v3):
@@ -30234,8 +30778,8 @@ cdef class NvLinkInfo_v3:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlNvLinkInfo_v3_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -30379,6 +30923,9 @@ cdef class PwrModelMetricsDlppm1x:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -30583,6 +31130,9 @@ cdef class PerfMetricsPfpp1xSample:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -30739,6 +31289,9 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -30909,6 +31462,9 @@ cdef class ObservedMetrics:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -31124,6 +31680,9 @@ cdef class PerfMetricsDlppc2xSample:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -31279,6 +31838,9 @@ cdef class _py_anon_pod8:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -31447,6 +32009,9 @@ cdef class PerfMetricControllerSample:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -31620,6 +32185,9 @@ cdef class PerfMetricsSample:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -31776,6 +32344,9 @@ cdef class PerfMetricsSamples_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PerfMetricsSamples_v1 other_
         if not isinstance(other, PerfMetricsSamples_v1):
@@ -31802,8 +32373,8 @@ cdef class PerfMetricsSamples_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(nvmlPerfMetricsSamples_v1_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -33983,7 +34554,7 @@ cpdef device_set_clock_offsets(intptr_t device, info):
 
     .. seealso:: `nvmlDeviceSetClockOffsets`
     """
-    cdef intptr_t _info_ptr_ = 0 if info is None else int(info)
+    cdef intptr_t _info_ptr_ = 0 if info is None else _cyb_PyNumber_Index(info)
     with nogil:
         __status__ = nvmlDeviceSetClockOffsets(<Device>device, <nvmlClockOffset_t*>_info_ptr_)
     check_status(__status__)
@@ -36544,7 +37115,7 @@ cpdef device_set_nvlink_bw_mode(intptr_t device, set_bw_mode):
 
     .. seealso:: `nvmlDeviceSetNvlinkBwMode`
     """
-    cdef intptr_t _set_bw_mode_ptr_ = 0 if set_bw_mode is None else int(set_bw_mode)
+    cdef intptr_t _set_bw_mode_ptr_ = 0 if set_bw_mode is None else _cyb_PyNumber_Index(set_bw_mode)
     set_bw_mode.version = NVML_VERSION_STRUCT(sizeof(nvmlNvlinkSetBwMode_v1_t), 1)
     with nogil:
         __status__ = nvmlDeviceSetNvlinkBwMode(<Device>device, <nvmlNvlinkSetBwMode_t*>_set_bw_mode_ptr_)
@@ -36687,7 +37258,7 @@ cpdef device_modify_drain_state(pci_info, int new_state):
 
     .. seealso:: `nvmlDeviceModifyDrainState`
     """
-    cdef intptr_t _pci_info_ptr_ = 0 if pci_info is None else int(pci_info)
+    cdef intptr_t _pci_info_ptr_ = 0 if pci_info is None else _cyb_PyNumber_Index(pci_info)
     with nogil:
         __status__ = nvmlDeviceModifyDrainState(<nvmlPciInfo_t*>_pci_info_ptr_, <_EnableState>new_state)
     check_status(__status__)
@@ -36708,7 +37279,7 @@ cpdef int device_query_drain_state(pci_info) except? -1:
 
     .. seealso:: `nvmlDeviceQueryDrainState`
     """
-    cdef intptr_t _pci_info_ptr_ = 0 if pci_info is None else int(pci_info)
+    cdef intptr_t _pci_info_ptr_ = 0 if pci_info is None else _cyb_PyNumber_Index(pci_info)
     cdef _EnableState current_state
     with nogil:
         __status__ = nvmlDeviceQueryDrainState(<nvmlPciInfo_t*>_pci_info_ptr_, &current_state)
@@ -36735,7 +37306,7 @@ cpdef device_remove_gpu_v2(pci_info, int gpu_state, int link_state):
 
     .. seealso:: `nvmlDeviceRemoveGpu_v2`
     """
-    cdef intptr_t _pci_info_ptr_ = 0 if pci_info is None else int(pci_info)
+    cdef intptr_t _pci_info_ptr_ = 0 if pci_info is None else _cyb_PyNumber_Index(pci_info)
     with nogil:
         __status__ = nvmlDeviceRemoveGpu_v2(<nvmlPciInfo_t*>_pci_info_ptr_, <_DetachGpuState>gpu_state, <_PcieLinkState>link_state)
     check_status(__status__)
@@ -36756,7 +37327,7 @@ cpdef device_discover_gpus(pci_info):
 
     .. seealso:: `nvmlDeviceDiscoverGpus`
     """
-    cdef intptr_t _pci_info_ptr_ = 0 if pci_info is None else int(pci_info)
+    cdef intptr_t _pci_info_ptr_ = 0 if pci_info is None else _cyb_PyNumber_Index(pci_info)
     with nogil:
         __status__ = nvmlDeviceDiscoverGpus(<nvmlPciInfo_t*>_pci_info_ptr_)
     check_status(__status__)
@@ -37842,7 +38413,7 @@ cpdef gpu_instance_set_vgpu_scheduler_state(intptr_t gpu_instance, p_scheduler):
 
     .. seealso:: `nvmlGpuInstanceSetVgpuSchedulerState`
     """
-    cdef intptr_t _p_scheduler_ptr_ = 0 if p_scheduler is None else int(p_scheduler)
+    cdef intptr_t _p_scheduler_ptr_ = 0 if p_scheduler is None else _cyb_PyNumber_Index(p_scheduler)
     if _p_scheduler_ptr_ == 0:
         raise ValueError("p_scheduler must not be None")
     (<nvmlVgpuSchedulerState_t*>_p_scheduler_ptr_).version = NVML_VERSION_STRUCT(sizeof(nvmlVgpuSchedulerState_v1_t), 1)
@@ -38070,7 +38641,7 @@ cpdef set_vgpu_version(vgpu_version):
         the NVIDIA vGPU Manager supports. Otherwise, an error is returned.
     .. seealso:: `nvmlSetVgpuVersion`
     """
-    cdef intptr_t _vgpu_version_ptr_ = 0 if vgpu_version is None else int(vgpu_version)
+    cdef intptr_t _vgpu_version_ptr_ = 0 if vgpu_version is None else _cyb_PyNumber_Index(vgpu_version)
     with nogil:
         __status__ = nvmlSetVgpuVersion(<nvmlVgpuVersion_t*>_vgpu_version_ptr_)
     check_status(__status__)
@@ -38553,7 +39124,7 @@ cpdef intptr_t device_create_gpu_instance_with_placement(intptr_t device, unsign
 
     .. seealso:: `nvmlDeviceCreateGpuInstanceWithPlacement`
     """
-    cdef intptr_t _placement_ptr_ = 0 if placement is None else int(placement)
+    cdef intptr_t _placement_ptr_ = 0 if placement is None else _cyb_PyNumber_Index(placement)
     cdef GpuInstance gpu_instance
     with nogil:
         __status__ = nvmlDeviceCreateGpuInstanceWithPlacement(<Device>device, profile_id, <const nvmlGpuInstancePlacement_t*>_placement_ptr_, &gpu_instance)
@@ -38761,7 +39332,7 @@ cpdef intptr_t gpu_instance_create_compute_instance_with_placement(intptr_t gpu_
 
     .. seealso:: `nvmlGpuInstanceCreateComputeInstanceWithPlacement`
     """
-    cdef intptr_t _placement_ptr_ = 0 if placement is None else int(placement)
+    cdef intptr_t _placement_ptr_ = 0 if placement is None else _cyb_PyNumber_Index(placement)
     cdef ComputeInstance compute_instance
     with nogil:
         __status__ = nvmlGpuInstanceCreateComputeInstanceWithPlacement(<GpuInstance>gpu_instance, profile_id, <const nvmlComputeInstancePlacement_t*>_placement_ptr_, &compute_instance)
@@ -39102,7 +39673,7 @@ cpdef device_set_power_mizer_mode_v1(intptr_t device, power_mizer_mode):
 
     .. seealso:: `nvmlDeviceSetPowerMizerMode_v1`
     """
-    cdef intptr_t _power_mizer_mode_ptr_ = 0 if power_mizer_mode is None else int(power_mizer_mode)
+    cdef intptr_t _power_mizer_mode_ptr_ = 0 if power_mizer_mode is None else _cyb_PyNumber_Index(power_mizer_mode)
     with nogil:
         __status__ = nvmlDeviceSetPowerMizerMode_v1(<Device>device, <nvmlDevicePowerMizerModes_v1_t*>_power_mizer_mode_ptr_)
     check_status(__status__)
@@ -39235,7 +39806,7 @@ cpdef device_set_vgpu_scheduler_state_v2(intptr_t device, p_scheduler_state):
 
     .. seealso:: `nvmlDeviceSetVgpuSchedulerState_v2`
     """
-    cdef intptr_t _p_scheduler_state_ptr_ = 0 if p_scheduler_state is None else int(p_scheduler_state)
+    cdef intptr_t _p_scheduler_state_ptr_ = 0 if p_scheduler_state is None else _cyb_PyNumber_Index(p_scheduler_state)
     with nogil:
         __status__ = nvmlDeviceSetVgpuSchedulerState_v2(<Device>device, <nvmlVgpuSchedulerState_v2_t*>_p_scheduler_state_ptr_)
     check_status(__status__)
@@ -39257,7 +39828,7 @@ cpdef gpu_instance_set_vgpu_scheduler_state_v2(intptr_t gpu_instance, p_schedule
 
     .. seealso:: `nvmlGpuInstanceSetVgpuSchedulerState_v2`
     """
-    cdef intptr_t _p_scheduler_state_ptr_ = 0 if p_scheduler_state is None else int(p_scheduler_state)
+    cdef intptr_t _p_scheduler_state_ptr_ = 0 if p_scheduler_state is None else _cyb_PyNumber_Index(p_scheduler_state)
     with nogil:
         __status__ = nvmlGpuInstanceSetVgpuSchedulerState_v2(<GpuInstance>gpu_instance, <nvmlVgpuSchedulerState_v2_t*>_p_scheduler_state_ptr_)
     check_status(__status__)
@@ -39450,7 +40021,7 @@ cpdef device_set_memory_limits_v1(intptr_t device, limits):
         MIG handles are not supported.
     .. seealso:: `nvmlDeviceSetMemoryLimits_v1`
     """
-    cdef intptr_t _limits_ptr_ = 0 if limits is None else int(limits)
+    cdef intptr_t _limits_ptr_ = 0 if limits is None else _cyb_PyNumber_Index(limits)
     with nogil:
         __status__ = nvmlDeviceSetMemoryLimits_v1(<Device>device, <nvmlSetMemoryLimits_v1_t*>_limits_ptr_)
     check_status(__status__)
@@ -39611,7 +40182,7 @@ cpdef event_set_register_gpu_operational_events_v1(intptr_t event_set, config):
 
     .. seealso:: `nvmlEventSetRegisterGpuOperationalEvents_v1`
     """
-    cdef intptr_t _config_ptr_ = 0 if config is None else int(config)
+    cdef intptr_t _config_ptr_ = 0 if config is None else _cyb_PyNumber_Index(config)
     with nogil:
         __status__ = nvmlEventSetRegisterGpuOperationalEvents_v1(<EventSet>event_set, <const nvmlGpuOperationalEventConfig_v1_t*>_config_ptr_)
     check_status(__status__)
@@ -39767,7 +40338,7 @@ cpdef device_set_nvlink_nvle_ready_v1(intptr_t device, set_nvle_ready):
 
     .. seealso:: `nvmlDeviceSetNvlinkNvleReady_v1`
     """
-    cdef intptr_t _set_nvle_ready_ptr_ = 0 if set_nvle_ready is None else int(set_nvle_ready)
+    cdef intptr_t _set_nvle_ready_ptr_ = 0 if set_nvle_ready is None else _cyb_PyNumber_Index(set_nvle_ready)
     with nogil:
         __status__ = nvmlDeviceSetNvlinkNvleReady_v1(<Device>device, <nvmlNvlinkSetNvleReady_v1_t*>_set_nvle_ready_ptr_)
     check_status(__status__)
@@ -39786,7 +40357,7 @@ cpdef device_lock_nvlink_remap_table_v1(intptr_t device, remap_table_lock_info):
 
     .. seealso:: `nvmlDeviceLockNvlinkRemapTable_v1`
     """
-    cdef intptr_t _remap_table_lock_info_ptr_ = 0 if remap_table_lock_info is None else int(remap_table_lock_info)
+    cdef intptr_t _remap_table_lock_info_ptr_ = 0 if remap_table_lock_info is None else _cyb_PyNumber_Index(remap_table_lock_info)
     with nogil:
         __status__ = nvmlDeviceLockNvlinkRemapTable_v1(<Device>device, <nvmlNvlinkLockRemapTable_v1_t*>_remap_table_lock_info_ptr_)
     check_status(__status__)
@@ -39804,7 +40375,7 @@ cpdef device_setup_nvlink_nvle_encryption_key_v1(intptr_t device, encryption_key
 
     .. seealso:: `nvmlDeviceSetupNvlinkNvleEncryptionKey_v1`
     """
-    cdef intptr_t _encryption_key_ptr_ = 0 if encryption_key is None else int(encryption_key)
+    cdef intptr_t _encryption_key_ptr_ = 0 if encryption_key is None else _cyb_PyNumber_Index(encryption_key)
     with nogil:
         __status__ = nvmlDeviceSetupNvlinkNvleEncryptionKey_v1(<Device>device, <nvmlNvlinkSetupNvleEncryptionKey_v1_t*>_encryption_key_ptr_)
     check_status(__status__)

@@ -16,6 +16,12 @@ Breaking Changes
 Enhancements
 ------------
 
+* The struct wrappers of ``nvml`` and ``cufile`` now define ``__index__`` (in addition to ``__int__``), returning the
+  address of the struct, so that they can be used wherever an integer address is expected, such as
+  ``operator.index()`` and ``hex()``. ``int()`` is unchanged. Arguments that take a pointer to a struct (for
+  example ``nvml.device_query_drain_state``) are now converted with ``__index__`` instead of ``int()``, so they accept
+  a struct wrapper or an integer address as before, but a float or a string is now a ``TypeError``.
+
 Bug Fixes
 ---------
 

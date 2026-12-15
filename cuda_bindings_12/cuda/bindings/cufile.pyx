@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated with version 12.9.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c1df6e58cf8a1af4a0fc632996280fc254451578c6386a689625f91adc4f19de
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=acf265ea585aa3d4ac32b0d69c4bf21f472bfef74414ea37e9367047eb53a22a
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -16,6 +16,7 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
+from cpython.number cimport PyNumber_Index as _cyb_PyNumber_Index
 from libc.stdint cimport intptr_t
 from libc.stdlib cimport (
     calloc as _cyb_calloc,
@@ -61,9 +62,6 @@ cdef class _cyb_MemoryHolder:
         buffer.shape = &self._size
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
-
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -185,6 +183,9 @@ cdef class _py_anon_pod1:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -343,6 +344,9 @@ cdef class _py_anon_pod3:
         return <intptr_t>(self._ptr)
 
     def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
         return <intptr_t>(self._ptr)
 
     def __eq__(self, other):
@@ -522,6 +526,9 @@ cdef class IOEvents:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -708,6 +715,9 @@ cdef class _py_anon_pod2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod2 other_
         if not isinstance(other, _py_anon_pod2):
@@ -857,6 +867,9 @@ cdef class Descr:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -1043,6 +1056,9 @@ cdef class IOParams:
             raise TypeError("int() argument must be a bytes-like object of size 1, or a "
                             "C-contiguous array. To get the pointer address of a "
                             "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
         return _cyb_array_ptr(self._data)
 
     def __len__(self):
@@ -1414,7 +1430,7 @@ cpdef intptr_t handle_register(descr) except? 0:
         the file needs to be opened in O_DIRECT mode to support GPUDirect Storage.
     .. seealso:: `cuFileHandleRegister`
     """
-    cdef intptr_t _descr_ptr_ = 0 if descr is None else int(descr)
+    cdef intptr_t _descr_ptr_ = 0 if descr is None else _cyb_PyNumber_Index(descr)
     cdef Handle fh
     with nogil:
         __status__ = cuFileHandleRegister(&fh, <CUfileDescr_t*>_descr_ptr_)
@@ -1587,14 +1603,14 @@ cpdef intptr_t batch_io_set_up(unsigned nr) except? 0:
 
 
 cpdef batch_io_submit(intptr_t batch_idp, unsigned nr, iocbp, unsigned int flags):
-    cdef intptr_t _iocbp_ptr_ = 0 if iocbp is None else int(iocbp)
+    cdef intptr_t _iocbp_ptr_ = 0 if iocbp is None else _cyb_PyNumber_Index(iocbp)
     with nogil:
         __status__ = cuFileBatchIOSubmit(<BatchHandle>batch_idp, nr, <CUfileIOParams_t*>_iocbp_ptr_, flags)
     check_status(__status__)
 
 
 cpdef batch_io_get_status(intptr_t batch_idp, unsigned min_nr, intptr_t nr, iocbp, intptr_t timeout):
-    cdef intptr_t _iocbp_ptr_ = 0 if iocbp is None else int(iocbp)
+    cdef intptr_t _iocbp_ptr_ = 0 if iocbp is None else _cyb_PyNumber_Index(iocbp)
     with nogil:
         __status__ = cuFileBatchIOGetStatus(<BatchHandle>batch_idp, min_nr, <unsigned*>nr, <CUfileIOEvents_t*>_iocbp_ptr_, <timespec*>timeout)
     check_status(__status__)

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b343b2b9224c3e49c8ffd6e4f36548d6ee620e0d713fbc1791841abf8cbacea5
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3d356bb53b6258b4efdc6d8dab4ec792ed7a952ed85751d9bd637c7c7b4cec3d
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -15,6 +15,7 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
+from cpython.number cimport PyNumber_Index as _cyb_PyNumber_Index
 from cython cimport view as _cyb_view
 from libc.stdint cimport (
     intptr_t,
@@ -113,9 +114,6 @@ cdef class _cyb_MemoryHolder:
         buffer.shape = &self._size
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
-
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
 
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
@@ -220,6 +218,9 @@ cdef class ExternalMemoryHandleDesc:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExternalMemoryHandleDesc other_
         if not isinstance(other, ExternalMemoryHandleDesc):
@@ -246,8 +247,8 @@ cdef class ExternalMemoryHandleDesc:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaExternalMemoryHandleDesc_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -363,6 +364,9 @@ cdef class ExternalSemaphoreHandleDesc:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExternalSemaphoreHandleDesc other_
         if not isinstance(other, ExternalSemaphoreHandleDesc):
@@ -389,8 +393,8 @@ cdef class ExternalSemaphoreHandleDesc:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaExternalSemaphoreHandleDesc_t))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -506,6 +510,9 @@ cdef class ModuleTensorDescriptor:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ModuleTensorDescriptor other_
         if not isinstance(other, ModuleTensorDescriptor):
@@ -532,8 +539,8 @@ cdef class ModuleTensorDescriptor:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaModuleTensorDescriptor))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -775,6 +782,9 @@ cdef class Fence:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Fence other_
         if not isinstance(other, Fence):
@@ -801,8 +811,8 @@ cdef class Fence:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CudlaFence))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -919,6 +929,9 @@ cdef class DevAttribute:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DevAttribute other_
         if not isinstance(other, DevAttribute):
@@ -945,8 +958,8 @@ cdef class DevAttribute:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaDevAttribute))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1065,6 +1078,9 @@ cdef class ModuleAttribute:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ModuleAttribute other_
         if not isinstance(other, ModuleAttribute):
@@ -1091,8 +1107,8 @@ cdef class ModuleAttribute:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaModuleAttribute))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1233,6 +1249,9 @@ cdef class WaitEvents:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef WaitEvents other_
         if not isinstance(other, WaitEvents):
@@ -1260,12 +1279,19 @@ cdef class WaitEvents:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaWaitEvents))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, WaitEvents) and (<WaitEvents>val)._refs is not None:
-                    self._refs.update((<WaitEvents>val)._refs)
+                if isinstance(val, WaitEvents):
+                    src_refs = (<WaitEvents>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<WaitEvents>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<WaitEvents>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1279,7 +1305,7 @@ cdef class WaitEvents:
         return Fence.from_ptr(
             <intptr_t>(self._ptr[0].preFences),
             self._ptr[0].numEvents,
-            owner=(self, self._refs.get("pre_fences")),
+            owner=(self, self._refs.get("pre_fences"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -1390,6 +1416,9 @@ cdef class SignalEvents:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef SignalEvents other_
         if not isinstance(other, SignalEvents):
@@ -1417,12 +1446,19 @@ cdef class SignalEvents:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaSignalEvents))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, SignalEvents) and (<SignalEvents>val)._refs is not None:
-                    self._refs.update((<SignalEvents>val)._refs)
+                if isinstance(val, SignalEvents):
+                    src_refs = (<SignalEvents>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<SignalEvents>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<SignalEvents>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1440,7 +1476,7 @@ cdef class SignalEvents:
             <intptr_t>(self._ptr[0].devPtrs),
             sizeof(intptr_t) * self._ptr[0].numEvents,
             self._readonly,
-            (self, self._refs.get("dev_ptrs")),
+            (self, self._refs.get("dev_ptrs"), self._refs.get("<source owner>"), self._owner),
         )
         return memoryview(buf).cast("q")
 
@@ -1449,8 +1485,8 @@ cdef class SignalEvents:
         if self._readonly:
             raise ValueError("This SignalEvents instance is read-only")
         cdef Py_ssize_t _n = len(val)
-        self._ptr[0].numEvents = _n
         if _n == 0:
+            self._ptr[0].numEvents = 0
             return
         cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
         cdef intptr_t* data = <intptr_t*><char*>arr
@@ -1458,6 +1494,7 @@ cdef class SignalEvents:
         for i in range(_n):
             data[i] = val[i]
         self._ptr[0].devPtrs = <uint64_t**>data
+        self._ptr[0].numEvents = _n
         self._refs["dev_ptrs"] = arr
 
     @property
@@ -1468,7 +1505,7 @@ cdef class SignalEvents:
         return Fence.from_ptr(
             <intptr_t>(self._ptr[0].eofFences),
             self._ptr[0].numEvents,
-            owner=(self, self._refs.get("eof_fences")),
+            owner=(self, self._refs.get("eof_fences"), self._refs.get("<source owner>"), self._owner),
             readonly=self._readonly
         )
 
@@ -1583,6 +1620,9 @@ cdef class Task:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Task other_
         if not isinstance(other, Task):
@@ -1610,12 +1650,19 @@ cdef class Task:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(cudlaTask))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
                 if detaching:
                     self._refs = dict(self._refs)
-                if isinstance(val, Task) and (<Task>val)._refs is not None:
-                    self._refs.update((<Task>val)._refs)
+                if isinstance(val, Task):
+                    src_refs = (<Task>val)._refs
+                    if src_refs is None:
+                        self._refs["<source owner>"] = (<Task>val)._owner
+                    else:
+                        self._refs.update(src_refs)
+                        self._refs["<source owner>"] = ((<Task>val)._owner, src_refs.get("<source owner>"))
+                else:
+                    self._refs.pop("<source owner>", None)
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -1644,7 +1691,7 @@ cdef class Task:
             <intptr_t>(self._ptr[0].outputTensor),
             sizeof(intptr_t) * self._ptr[0].numOutputTensors,
             self._readonly,
-            (self, self._refs.get("output_tensor")),
+            (self, self._refs.get("output_tensor"), self._refs.get("<source owner>"), self._owner),
         )
         return memoryview(buf).cast("q")
 
@@ -1653,8 +1700,8 @@ cdef class Task:
         if self._readonly:
             raise ValueError("This Task instance is read-only")
         cdef Py_ssize_t _n = len(val)
-        self._ptr[0].numOutputTensors = _n
         if _n == 0:
+            self._ptr[0].numOutputTensors = 0
             return
         cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
         cdef intptr_t* data = <intptr_t*><char*>arr
@@ -1662,6 +1709,7 @@ cdef class Task:
         for i in range(_n):
             data[i] = val[i]
         self._ptr[0].outputTensor = <uint64_t**>data
+        self._ptr[0].numOutputTensors = _n
         self._refs["output_tensor"] = arr
 
     @property
@@ -1676,7 +1724,7 @@ cdef class Task:
             <intptr_t>(self._ptr[0].inputTensor),
             sizeof(intptr_t) * self._ptr[0].numInputTensors,
             self._readonly,
-            (self, self._refs.get("input_tensor")),
+            (self, self._refs.get("input_tensor"), self._refs.get("<source owner>"), self._owner),
         )
         return memoryview(buf).cast("q")
 
@@ -1685,8 +1733,8 @@ cdef class Task:
         if self._readonly:
             raise ValueError("This Task instance is read-only")
         cdef Py_ssize_t _n = len(val)
-        self._ptr[0].numInputTensors = _n
         if _n == 0:
+            self._ptr[0].numInputTensors = 0
             return
         cdef bytearray arr = bytearray(_n * sizeof(intptr_t))
         cdef intptr_t* data = <intptr_t*><char*>arr
@@ -1694,6 +1742,7 @@ cdef class Task:
         for i in range(_n):
             data[i] = val[i]
         self._ptr[0].inputTensor = <uint64_t**>data
+        self._ptr[0].numInputTensors = _n
         self._refs["input_tensor"] = arr
 
     @property
@@ -1971,7 +2020,7 @@ cpdef module_unload(intptr_t h_module, uint32_t flags):
 
 
 cpdef submit_task(intptr_t dev_handle, ptr_to_tasks, uint32_t num_tasks, intptr_t stream, uint32_t flags):
-    cdef intptr_t _ptr_to_tasks_ptr_ = 0 if ptr_to_tasks is None else int(ptr_to_tasks)
+    cdef intptr_t _ptr_to_tasks_ptr_ = 0 if ptr_to_tasks is None else _cyb_PyNumber_Index(ptr_to_tasks)
     with nogil:
         __status__ = cudlaSubmitTask(<const DevHandle>dev_handle, <const cudlaTask* const>_ptr_to_tasks_ptr_, <const uint32_t>num_tasks, <void* const>stream, <const uint32_t>flags)
     check_status(__status__)
