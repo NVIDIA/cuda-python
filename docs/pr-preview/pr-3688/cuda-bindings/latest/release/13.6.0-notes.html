@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=ccaf457f"></script>
+    <script src="../_static/documentation_options.js?v=68d7c166"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev232';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev233';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -711,7 +711,10 @@ the other attributes of <code class="docutils literal notranslate"><span class="
 returning the address of the struct, so that they can be used wherever an integer address is expected, such as
 <code class="docutils literal notranslate"><span class="pre">operator.index()</span></code> and <code class="docutils literal notranslate"><span class="pre">hex()</span></code>. <code class="docutils literal notranslate"><span class="pre">int()</span></code> is unchanged. Arguments that take a pointer to a struct (for
 example <code class="docutils literal notranslate"><span class="pre">nvml.device_query_drain_state</span></code>) are now converted with <code class="docutils literal notranslate"><span class="pre">__index__</span></code> instead of <code class="docutils literal notranslate"><span class="pre">int()</span></code>, so they accept
-a struct wrapper or an integer address as before, but a float or a string is now a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></li>
+a struct wrapper or an integer address as before, but a float or a string is now a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.
+Because <code class="docutils literal notranslate"><span class="pre">bytes()</span></code> prefers <code class="docutils literal notranslate"><span class="pre">__index__</span></code> over the buffer protocol, these wrappers also define <code class="docutils literal notranslate"><span class="pre">__bytes__</span></code> so that
+<code class="docutils literal notranslate"><span class="pre">bytes(wrapper)</span></code> still returns the struct’s contents. <code class="docutils literal notranslate"><span class="pre">bytearray(wrapper)</span></code> is not covered and now treats the
+wrapper as a size, so use <code class="docutils literal notranslate"><span class="pre">bytes(memoryview(wrapper))</span></code> or <code class="docutils literal notranslate"><span class="pre">bytearray(memoryview(wrapper))</span></code> instead.</p></li>
 </ul>
 </section>
 <section id="bug-fixes">
