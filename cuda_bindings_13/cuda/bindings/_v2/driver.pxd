@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9efd40fb37497430a4860e7830afb4192a77b7397d444f3ff96277560223fa00
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=97f7a0b35549c433376ce56530c0204795dbfe7984e03af6afab30948aec1c09
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -213,6 +213,7 @@ cpdef object mem_export_to_shareable_handle(uint64_t handle, int handle_type, un
 cpdef object mem_pool_export_to_shareable_handle(intptr_t pool, int handle_type, unsigned long long flags)
 cpdef object logical_endpoint_export(uint32_t le_id, int handle_type)
 cpdef memcpy_batch_async(object dsts, object srcs, object sizes, object attrs, object attrs_idxs, intptr_t h_stream)
+cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params)
 cpdef int mem_get_handle_for_address_range(uint64_t dptr, size_t size, int handle_type, unsigned long long flags) except? -1
 cpdef intptr_t link_create_v2(options, option_values) except? 0
 cpdef link_destroy(intptr_t state)
@@ -694,7 +695,6 @@ cpdef unsigned int graph_node_get_local_id(intptr_t h_node) except? 0
 cpdef unsigned long long graph_node_get_tools_id(intptr_t h_node) except? 0
 cpdef unsigned int graph_get_id(intptr_t h_graph) except? 0
 cpdef unsigned int graph_exec_get_id(intptr_t h_graph_exec) except? 0
-cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params)
 cpdef object stream_get_dev_resource(intptr_t h_stream, int type)
 cpdef size_t kernel_get_param_count(intptr_t kernel) except? 0
 cpdef memcpy_with_attributes_async(uint64_t dst, uint64_t src, size_t size, attr, intptr_t h_stream)

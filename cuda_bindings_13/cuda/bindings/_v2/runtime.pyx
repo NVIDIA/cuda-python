@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=50bbc51fec2376a77fa1dccb26357afdbe6b384ebd4ac05109044f6507881e98
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9c8c31cc6e31b46c38d658c1366c4f5045b4f07ebc4d7513371c32af85642f22
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -178,7 +178,8 @@ cdef _cyb_from_data(data, dtype_name, expected_dtype, lowpp_type):
 # <<<< END OF PREAMBLE CONTENT >>>>
 
 cimport cython  # NOQA
-from cpython.buffer cimport Py_buffer, PyBuffer_Release
+from cpython.buffer cimport Py_buffer, PyBuffer_Release, PyBUF_ANY_CONTIGUOUS, PyBUF_WRITABLE, PyObject_GetBuffer
+from cpython.number cimport PyNumber_Index
 from cpython.mem cimport PyMem_Calloc, PyMem_Free
 from libc.string cimport memset as _c_memset
 
@@ -23545,6 +23546,75 @@ cpdef object mem_pool_export_to_shareable_handle(intptr_t mem_pool, int handle_t
 
 
 
+cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
+    r"""Splits a ``cudaDevResourceTypeSm`` resource into structured groups.
+
+    Splits ``input`` into ``len(group_params)`` structured device resource groups
+    (the ``result`` array), as well as an optional ``remainder``, according to the
+    requirements in ``group_params``. The ``smCount`` field of an entry that is 0
+    is filled in with the SM count that CUDA derives from the other fields of the
+    entry (discovery), so ``group_params`` is updated in place and must be
+    writable.
+
+    .. note::
+       This wrapper always passes a ``result`` array with ``len(group_params)``
+       entries to CUDA, so the discovery mode that omits ``result`` (NULL) and
+       only updates ``group_params`` is not available. Discovery with an
+       ``smCount`` of 0 is only possible when the discovered group is not empty.
+
+    Args:
+        input (intptr_t): Input SM resource to be split. Must be a valid
+            ``cudaDevResourceTypeSm`` resource.
+        flags (unsigned int): Flags specifying how the API should behave.
+            The value should be 0 for now.
+        group_params (DevSmResourceGroupParams): Description of how the
+            SMs should be split and assigned to the corresponding result
+            entry. It must be a writable :class:`DevSmResourceGroupParams`, or
+            ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+        - :class:`DevResource`: The ``result`` resources, one per entry of
+          ``group_params``.
+        - :class:`DevResource`: The remainder, if splitting the input
+          leaves any SMs.
+
+    .. seealso:: `cudaDevSmResourceSplit`
+    """
+    cdef intptr_t _input_ptr_ = 0 if input is None else PyNumber_Index(input)
+    cdef Py_buffer _view_
+    cdef bint _held_ = False
+    cdef void* _params_ptr_ = NULL
+    cdef Py_ssize_t _count_ = 0
+    cdef unsigned int nb_groups
+    cdef DevResource result
+    cdef cudaDevResource *result_ptr
+    cdef DevResource remainder_py = DevResource()
+    cdef cudaDevResource *remainder = <cudaDevResource *><intptr_t>(remainder_py._get_ptr())
+    if group_params is not None:
+        (<DevSmResourceGroupParams?>group_params)
+        # CUDA writes the discovered smCount into the entries, so the export must be writable. This raises
+        # ValueError for a read-only wrapper and TypeError for a view that is not contiguous.
+        PyObject_GetBuffer(group_params, &_view_, PyBUF_WRITABLE | PyBUF_ANY_CONTIGUOUS)
+        _held_ = True
+        _params_ptr_ = _view_.buf
+        _count_ = _view_.len // sizeof(cudaDevSmResourceGroupParams)
+    try:
+        nb_groups = <unsigned int>_count_
+        if <Py_ssize_t>nb_groups != _count_:
+            raise OverflowError(
+                f"The length of group_params, {_count_}, does not fit in 'nbGroups' (a unsigned int)"
+            )
+        result = DevResource(nb_groups)
+        result_ptr = <cudaDevResource *><intptr_t>(result._get_ptr())
+        with nogil:
+            __status__ = cudaDevSmResourceSplit(result_ptr, nb_groups, <const cudaDevResource*>_input_ptr_, remainder, flags, <cudaDevSmResourceGroupParams*>_params_ptr_)
+        check_status(__status__)
+    finally:
+        if _held_:
+            PyBuffer_Release(&_view_)
+    return (result, remainder_py)
+
 cpdef object mem_get_location_info(intptr_t dev_ptr, size_t size, size_t summary_granularity, size_t sampling_granularity):
     r"""Gets location information for a memory address range.
 
@@ -35290,157 +35360,6 @@ cpdef tuple dev_sm_resource_split_by_count(input, unsigned int flags, unsigned i
             __status__ = cudaDevSmResourceSplitByCount(result_ptr, <unsigned int*>nb_groups, <const cudaDevResource*>_input_ptr_, remaining, flags, min_count)
         check_status(__status__)
     return (result[:nb_groups[0]], remaining_py)
-
-
-cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
-    r"""Splits a ``cudaDevResourceTypeSm`` resource into structured groups.
-
-    This API will split a resource of ``cudaDevResourceTypeSm`` into
-    ``len(group_params)`` structured device resource groups (the ``result`` array),
-    as well as an optional ``remainder``, according to a set of requirements
-    specified in the ``group_params`` array. The term “structured” is a trait that
-    specifies the ``result`` has SMs that are co-scheduled together. This
-    co-scheduling can be specified via the ``coscheduledSmCount`` field of the
-    ``group_params`` structure, while the ``smCount`` will specify how many SMs are
-    required in total for that result. The remainder is always “unstructured”, it
-    does not have any set guarantees with respect to co-scheduling and those
-    properties will need to either be queried via the occupancy set of APIs or
-    further split into structured groups by this API.
-    The API has a discovery mode for use cases where it is difficult to know ahead
-    of time what the SM count should be. Discovery happens when the ``smCount``
-    field of a given ``group_params`` array entry is set to 0 - the smCount will be
-    filled in by the API with the derived SM count according to the provided
-    ``group_params`` fields and constraints. Discovery can be used with both a
-    valid result array and with a NULL ``result`` pointer value. The latter is
-    useful in situations where the smCount will end up being zero, which is an
-    invalid value to create a result entry with, but allowed for discovery purposes
-    when the ``result`` is NULL.
-    The ``group_params`` array is evaluated from index 0 to ``len(group_params)`` -
-    1. For each index in the ``group_params`` array, the API will evaluate which
-    SMs may be a good fit based on constraints and assign those SMs to ``result``.
-    This evaluation order is important to consider when using discovery mode, as it
-    helps discover the remaining SMs.
-    For a valid call:.
-
-    - ``result`` should point to a ``cudaDevResource`` array of size
-      ``len(group_params)``, or alternatively, may be NULL, if the developer wishes
-      for only the group_params entries to be updated.
-    - ``input`` should be a valid ``cudaDevResourceTypeSm`` resource that
-      originates from querying the execution context, or device.
-    - The ``remainder`` group may be NULL.
-    - There are no API ``flags`` at this time, so the value passed in should be 0.
-    - A ``cudaDevSmResourceGroupParams`` array of size ``len(group_params)``. Each
-      entry must be zero-initialized.
-    - ``smCount:`` must be either 0 or in the range of [2,inputSmCount] where
-      inputSmCount is the amount of SMs the ``input`` resource has. ``smCount``
-      must be a multiple of 2, as well as a multiple of ``coscheduledSmCount``.
-      When assigning SMs to a group (and if results are expected by having the
-      ``result`` parameter set), ``smCount`` cannot end up with 0 or a value less
-      than ``coscheduledSmCount`` otherwise
-      ``cudaErrorInvalidResourceConfiguration`` will be returned.
-    - ``coscheduledSmCount:`` allows grouping SMs together in order to be able to
-      launch clusters on Compute Architecture 9.0+. The default value may be
-      queried from the device’s ``cudaDevResourceTypeSm`` resource (8 on Compute
-      Architecture 9.0+ and 2 otherwise). The maximum is 32 on Compute
-      Architecture 9.0+ and 2 otherwise.
-    - ``preferredCoscheduledSmCount:`` Attempts to merge ``coscheduledSmCount``
-      groups into larger groups, in order to make use of
-      ``preferredClusterDimensions`` on Compute Architecture 10.0+. The default
-      value is set to ``coscheduledSmCount``.
-    - ``flags:``.
-    - ``cudaDevSmResourceGroupBackfill:`` Treats constraints as a hint,
-      ignoring them if necessary to reach the requested ``smCount``. Lets
-      ``smCount`` be a non-multiple of ``coscheduledSmCount``, filling the
-      difference between SM count and already assigned co-scheduled groupings
-      with other SMs. This lets any resulting group behave similar to the
-      ``remainder`` group for example. When used with
-      ``cudaDevSmResourceGroupLocalityDomainId``, backfill fills up to the
-      requested ``smCount`` using the target locality domain first, then SMs
-      not attributed to any locality domain, then SMs from other locality
-      domains. If no SMs can be found in the requested locality domain,
-      ``cudaErrorInvalidResourceConfiguration`` is returned. When used with
-      ``cudaDevSmResourceGroupLocalityDomainSupplementalSms``, backfill follows
-      the same behavior after first consuming all SMs from the target locality
-      domain.
-    - ``cudaDevSmResourceGroupLocalityDomainId:`` Specifies that the SM
-      partition should be localized to the specified ``localityDomainId``.
-    - ``cudaDevSmResourceGroupLocalityDomainSupplementalSms:`` Modifier to
-      ``cudaDevSmResourceGroupLocalityDomainId`` which allows selection of SMs
-      in the locality domain exceeding the
-      ``cudaDeviceAttr.cudaDevAttrLocalityDomainMultiprocessorCount``.
-    - ``localityDomainId:`` Specifies the locality domain that the partitioned
-      SMs must be located on. Only valid when
-      ``cudaDevSmResourceGroupLocalityDomainId`` is set in flags. The special
-      value ``cudaDevSmResourceGroupLocalityDomainIdAny`` specifies that the
-      partitioned SMs must be selected from the union of all available locality
-      domains in the input SM resource.
-
-    Example params and their effect:.
-    A group_params array element is defined in the following order:.
-    \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-    \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-    \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-    \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-    The difference between a catch-all param group as the last entry and the
-    remainder is in two aspects:.
-
-    - The remainder may be NULL / _TYPE_INVALID (if there are no SMs remaining),
-      while a result group must always be valid.
-    - The remainder does not have a structure, while the result group will always
-      need to adhere to a structure of coscheduledSmCount (even if its just 2), and
-      therefore must always have enough coscheduled SMs to cover that requirement
-      (even with the ``cudaDevSmResourceGroupBackfill`` flag enabled).
-
-    Splitting an input into N groups, can be accomplished by repeatedly splitting
-    off 1 group and re-splitting the remainder (a bisect operation). However, it's
-    recommended to accomplish this with a single call wherever possible.
-
-    Args:
-        input (intptr_t): Input SM resource to be split. Must be a valid
-            ``cudaDevResourceTypeSm`` resource.
-        flags (unsigned int): Flags specifying how the API should behave.
-            The value should be 0 for now.
-        group_params (DevSmResourceGroupParams): Description of how the
-            SMs should be split and assigned to the corresponding result
-            entry. It must be:
-
-            - a :class:`DevSmResourceGroupParams`, or
-            - ``None`` for NULL.
-
-    Returns:
-        A 2-tuple containing:
-        - cudaDevResource: Output array of ``cudaDevResource`` resources.
-                Can be NULL, alongside an smCount of 0, for discovery purpose.
-        - cudaDevResource: If splitting the input resource leaves any SMs,
-                the remainder is placed in here.
-
-    .. seealso:: `cudaDevSmResourceSplit`
-    """
-    cdef intptr_t _input_ptr_ = 0 if input is None else _cyb_PyNumber_Index(input)
-    if group_params is not None:
-        (<DevSmResourceGroupParams?>group_params)
-        int(group_params)  # raises TypeError for a view that is not contiguous
-    cdef _cyb_BufferGuard _group_params_guard_ = _cyb_BufferGuard(group_params, 0, False, True, False)
-    cdef intptr_t _group_params_ptr_ = <intptr_t>_group_params_guard_.ptr
-    cdef Py_ssize_t _group_params_len_ = _group_params_guard_.nbytes // sizeof(cudaDevSmResourceGroupParams)
-    cdef Py_ssize_t _nb_groups_length_ = 0
-    cdef bint _nb_groups_is_set_ = False
-    if group_params is not None:
-        _nb_groups_length_ = _cyb_check_same_length(_nb_groups_is_set_, _nb_groups_length_, _group_params_len_, "group_params", "group_params")
-        _nb_groups_is_set_ = True
-    cdef unsigned int nb_groups = <unsigned int>_nb_groups_length_
-    if <Py_ssize_t>nb_groups != _nb_groups_length_:
-        raise OverflowError(
-            f"The length of (group_params), {_nb_groups_length_}, does not fit in 'nbGroups' (a unsigned int)"
-        )
-    cdef DevResource result = DevResource(nb_groups)
-    cdef cudaDevResource *result_ptr = <cudaDevResource *><intptr_t>(result._get_ptr())
-    cdef DevResource remainder_py = DevResource()
-    cdef cudaDevResource *remainder = <cudaDevResource *><intptr_t>(remainder_py._get_ptr())
-    with nogil:
-        __status__ = cudaDevSmResourceSplit(result_ptr, nb_groups, <const cudaDevResource*>_input_ptr_, remainder, flags, <cudaDevSmResourceGroupParams*>_group_params_ptr_)
-    check_status(__status__)
-    return (result, remainder_py)
 
 
 cpdef intptr_t dev_resource_generate_desc(resources) except? 0:

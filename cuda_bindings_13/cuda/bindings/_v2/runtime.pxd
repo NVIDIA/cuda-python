@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5c6ab2aa4ec2d72e27f15a42b7cb1d240b10b378f8156b6009297e9fa29d7797
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=2cdfae025e8f7600d23ad1dfea25dac3b718d37b407bad14c15a31c84a302edd
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -159,6 +159,7 @@ cpdef intptr_t device_get_nv_sci_sync_attributes(intptr_t nv_sci_sync_attr_list,
 cpdef object device_get_host_atomic_capabilities(object operations, int device)
 cpdef object device_get_p2p_atomic_capabilities(object operations, int src_device, int dst_device)
 cpdef object gl_get_devices(int device_list, unsigned int max_devices=*)
+cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params)
 cpdef object mem_get_location_info(intptr_t dev_ptr, size_t size, size_t summary_granularity, size_t sampling_granularity)
 
 cpdef device_reset()
@@ -465,7 +466,6 @@ cpdef unsigned int graph_exec_get_id(intptr_t h_graph_exec) except? 0
 cpdef unsigned long long graph_conditional_handle_create_v2(intptr_t graph, intptr_t ctx, unsigned int default_launch_value, unsigned int flags) except? 0
 cpdef object device_get_dev_resource(int device, int type)
 cpdef tuple dev_sm_resource_split_by_count(input, unsigned int flags, unsigned int min_count)
-cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params)
 cpdef intptr_t dev_resource_generate_desc(resources) except? 0
 cpdef intptr_t green_ctx_create(intptr_t desc, int device, unsigned int flags) except? 0
 cpdef execution_ctx_destroy(intptr_t ctx)

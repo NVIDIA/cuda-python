@@ -1280,6 +1280,15 @@ def test_cuStreamGetDevResource(device, ctx):
     driver.stream_destroy_v2(stream)
 
 
+def test_driver_dev_sm_resource_split_requires_writable_group_params():
+    """CUDA writes the discovered smCount into group_params, so a read-only export is rejected."""
+    data = np.zeros(1, dtype=driver.dev_sm_resource_group_params_dtype)
+    data.setflags(write=False)
+    group_params = driver.DevSmResourceGroupParams.from_data(data)
+    with pytest.raises(ValueError):
+        driver.dev_sm_resource_split(0, 0, group_params)
+
+
 @pytest.mark.skipif(
     driver_version_less_than(13010) or not supportsCudaAPI("dev_sm_resource_split"),
     reason="Requires CUDA 13.1+",

@@ -1499,6 +1499,15 @@ def test_cudaExecutionCtxGetId():
     assert ctx_id2 == ctx_id
 
 
+def test_runtime_dev_sm_resource_split_requires_writable_group_params():
+    """CUDA writes the discovered smCount into group_params, so a read-only export is rejected."""
+    data = np.zeros(1, dtype=runtime.dev_sm_resource_group_params_dtype)
+    data.setflags(write=False)
+    group_params = runtime.DevSmResourceGroupParams.from_data(data)
+    with pytest.raises(ValueError):
+        runtime.dev_sm_resource_split(0, 0, group_params)
+
+
 @pytest.mark.skipif(
     driver_version_less_than(13010) or not supportsCudaAPI("dev_sm_resource_split"),
     reason="Requires CUDA 13.1+",
