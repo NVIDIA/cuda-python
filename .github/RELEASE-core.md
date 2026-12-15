@@ -32,7 +32,7 @@ requires successful draft metadata preparation. Existing tags stay immutable.
 The default `dry-run` action validates preparation, builds docs, and
 collects release artifacts without creating a GitHub Release or publishing
 packages. It can be dispatched from a development branch and deploys an
-isolated [docs preview](#release-docs-previews) by default.
+isolated [docs preview](RELEASE-bindings.md#release-docs-previews) by default.
 
 To rehearse an untagged commit, set `release-action=dry-run`, leave `git-tag`
 empty, and set `commit-ref` to the commit SHA or branch. These two source fields
@@ -420,44 +420,3 @@ The release owner will prepare and send the announcement.
 ## Send out the announcement externally (GitHub Release -> Announcement)
 
 *TBD*
-
-## Release docs previews
-
-Tagged and commit dry runs create a branch with the rendered docs by default.
-For an artifact-only build, uncheck **Create a dry-run branch with the rendered
-docs** or pass `-F create-gh-pages-dry-run-branch=false` to
-`gh workflow run release.yml`. The full-release action always deploys the
-versioned docs to `gh-pages`.
-
-A preview deployment uses
-`gh-pages-dry-run/<YYYYMMDD>/<source>/<component>/<run-id>-<attempt>`.
-The date is when the **Deploy docs** job generates the branch name in
-`America/Los_Angeles`. The source is the exact release tag or the first seven
-characters of the resolved source commit for an untagged rehearsal. The job
-records the branch and the full source SHA in the run summary. Inspect the
-preview branch or the dry-run docs artifact. The public Pages site serves the
-production branch.
-
-### Clean up release docs previews
-
-After review, verify that `upstream` is the intended repository with
-`git remote -v`. Set `preview_date` to the Pacific date in `YYYYMMDD` format
-to list that day's previews. To list previews across dates, set `source` to
-the release tag or the rehearsal's seven-character source prefix.
-
-```bash
-git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/$preview_date/*"
-git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/*/$source/*"
-```
-
-Match each candidate to a completed **Deploy docs** job for the release.
-Use the deployment logs to identify previews created by older workflow
-revisions, whose branch names may have a different format. For each preview
-to retire, set `preview_branch` to its branch name without `refs/heads/` and
-`preview_sha` to the tip SHA from the listing. Delete the confirmed ref with
-a lease so a branch that has moved since inspection is preserved.
-
-```bash
-git push --force-with-lease="refs/heads/$preview_branch:$preview_sha" \
-    upstream ":refs/heads/$preview_branch"
-```
