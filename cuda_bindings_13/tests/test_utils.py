@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from cuda.bindings._internal.utils import get_c_compiler
@@ -92,7 +93,17 @@ def test_get_handle_v2_int_passthrough():
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-@pytest.mark.parametrize("obj", (True, 1.5, "1", b"1"))
+@pytest.mark.parametrize("dtype", (np.uint64, np.int64, np.uintp, np.int32))
+def test_get_handle_accepts_numpy_integers(dtype):
+    # Indexing the arrays that the _v2 bindings return (e.g. capture dependencies) gives NumPy integers.
+    ptr = random.randint(1, 1024)
+    handle = get_cuda_native_handle(np.array([ptr], dtype=dtype)[0])
+    assert type(handle) is int
+    assert handle == ptr
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.parametrize("obj", (True, np.bool_(True), 1.5, np.float64(1.5), "1", b"1"))
 def test_get_handle_non_int_scalars_are_rejected(obj):
     with pytest.raises(TypeError):
         get_cuda_native_handle(obj)

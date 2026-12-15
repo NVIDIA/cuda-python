@@ -15,6 +15,7 @@ from cuda_python_test_helpers.memory import POOL_SIZE, supports_memory_pools
 
 from cuda import pathfinder
 from cuda.bindings._v2 import driver, runtime
+from cuda.bindings.utils import get_cuda_native_handle
 from cuda_python_test_helpers import driver_version_less_than
 
 # NULL dependency array: the node has no dependencies.
@@ -2053,7 +2054,9 @@ def test_cudart_stream_get_capture_info_arrays_are_copies():
             status, _id, _graph, dependencies, edge_data = runtime.stream_get_capture_info(stream)
             assert status == runtime.StreamCaptureStatus.ACTIVE
             assert len(dependencies) == 1
-            node = int(dependencies[0])
+            # Indexing gives a NumPy integer, which the handle helper accepts directly
+            node = get_cuda_native_handle(dependencies[0])
+            assert type(node) is int
             # The driver owns the arrays that it returns and only keeps them until the next call on the stream, so
             # they must be copies that the caller can keep
             assert dependencies.flags.owndata
@@ -2061,7 +2064,7 @@ def test_cudart_stream_get_capture_info_arrays_are_copies():
         finally:
             graph = runtime.stream_end_capture(stream)
         # Reading them after the capture has ended is safe
-        assert int(dependencies[0]) == node
+        assert get_cuda_native_handle(dependencies[0]) == node
         runtime.graph_destroy(graph)
     finally:
         runtime.free(dptr)

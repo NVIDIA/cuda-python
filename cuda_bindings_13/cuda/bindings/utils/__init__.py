@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
+import numbers
 from collections.abc import Callable
 from typing import Any
 
@@ -23,7 +24,9 @@ def get_cuda_native_handle(obj: Any) -> int:
     obj : Any
         CUDA Python object. A plain :class:`int`, such as a handle returned by
         :mod:`cuda.bindings._v2.driver` or :mod:`cuda.bindings._v2.runtime`, is
-        already a native handle and is returned unchanged.
+        already a native handle and is returned unchanged. Other integer
+        scalars, such as the NumPy integers that index the arrays returned by
+        the ``_v2`` bindings, are converted to a plain :class:`int`.
 
     Returns
     -------
@@ -36,6 +39,10 @@ def get_cuda_native_handle(obj: Any) -> int:
     try:
         getter = _handle_getters[obj_type]
     except KeyError:
+        # Integer scalars that are not an exact ``int``, such as the NumPy integers that index the arrays
+        # returned by the _v2 bindings. ``bool`` is not a handle.
+        if isinstance(obj, numbers.Integral) and not isinstance(obj, bool):
+            return int(obj)
         raise TypeError("Unknown type: " + str(obj_type)) from None
     # Deliberately outside the try: a KeyError raised by the getter itself is a
     # bug in that getter, not an unregistered type.
