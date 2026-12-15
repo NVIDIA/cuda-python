@@ -25,6 +25,10 @@ Enhancements
 Bug Fixes
 ---------
 
+* Output arguments that the C function does not always write are now zero in the ``nvml``, ``cufile``,
+  ``nvfatbin``, ``nvjitlink`` and ``nvvm`` bindings, and so are the elements of a returned array that the C
+  function leaves unwritten. Before, they were uninitialized memory, so the value was unpredictable.
+
 * Fixed a crash on free-threaded Python when callbacks are registered or
   unregistered from multiple threads at the same time. Access to the internal
   callback registry is now synchronized.

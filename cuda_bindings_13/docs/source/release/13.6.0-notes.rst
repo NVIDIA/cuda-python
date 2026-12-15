@@ -48,6 +48,10 @@ Changes
 Bug Fixes
 ---------
 
+- Output arguments that the C function does not always write are now zero in the ``nvml``, ``cufile``, ``cudla``,
+  ``nvfatbin``, ``nvjitlink`` and ``nvvm`` bindings, and so are the elements of a returned array that the C
+  function leaves unwritten. Before, they were uninitialized memory, so the value was unpredictable.
+
 - NumPy arrays returned by the getters of array members of ``nvml``, ``cufile``, ``cudla`` and ``_v2.driver``
   struct wrappers (for example ``nvml.PlatformInfo_v2.ib_guid`` or ``nvml.VgpuPlacementList_v2.placement_ids``)
   used to alias memory without keeping its owner alive, so reading or writing them after the wrapper was

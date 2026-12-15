@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=57245b71e0013e0826da63a21de522700fbdf5575e7c612858537ecfa97377d5
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=199b3f1748a6ac1cd1d70b334e6eb0e00b88c8f65a0529a2a77f611f3c2ba053
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -39,6 +39,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 from libcpp.vector cimport vector as _cyb_vector
 
@@ -29828,6 +29829,7 @@ cpdef int driver_get_version() except? -1:
     .. seealso:: `cuDriverGetVersion`
     """
     cdef int driver_version
+    _cyb_memset(&driver_version, 0, sizeof(driver_version))
     with nogil:
         __status__ = cuDriverGetVersion(&driver_version)
     check_status(__status__)
@@ -29849,6 +29851,7 @@ cpdef int device_get(int ordinal) except? -1:
     .. seealso:: `cuDeviceGet`
     """
     cdef CUdevice device
+    _cyb_memset(&device, 0, sizeof(device))
     with nogil:
         __status__ = cuDeviceGet(&device, ordinal)
     check_status(__status__)
@@ -29868,6 +29871,7 @@ cpdef int device_get_count() except? -1:
     .. seealso:: `cuDeviceGetCount`
     """
     cdef int count
+    _cyb_memset(&count, 0, sizeof(count))
     with nogil:
         __status__ = cuDeviceGetCount(&count)
     check_status(__status__)
@@ -29940,6 +29944,7 @@ cpdef tuple device_get_luid(int dev):
     """
     cdef char[8] luid
     cdef unsigned int device_node_mask
+    _cyb_memset(&device_node_mask, 0, sizeof(device_node_mask))
     with nogil:
         __status__ = cuDeviceGetLuid(luid, &device_node_mask, <CUdevice>dev)
     check_status(__status__)
@@ -29961,6 +29966,7 @@ cpdef size_t device_total_mem_v2(int dev) except? 0:
     .. seealso:: `cuDeviceTotalMem_v2`
     """
     cdef size_t bytes
+    _cyb_memset(&bytes, 0, sizeof(bytes))
     with nogil:
         __status__ = cuDeviceTotalMem(&bytes, <CUdevice>dev)
     check_status(__status__)
@@ -29985,6 +29991,7 @@ cpdef size_t device_get_texture_1d_linear_max_width(int format, unsigned num_cha
     .. seealso:: `cuDeviceGetTexture1DLinearMaxWidth`
     """
     cdef size_t max_width_in_elements
+    _cyb_memset(&max_width_in_elements, 0, sizeof(max_width_in_elements))
     with nogil:
         __status__ = cuDeviceGetTexture1DLinearMaxWidth(&max_width_in_elements, <CUarray_format>format, num_channels, <CUdevice>dev)
     check_status(__status__)
@@ -30007,6 +30014,7 @@ cpdef int device_get_attribute(int attrib, int dev) except? -1:
     .. seealso:: `cuDeviceGetAttribute`
     """
     cdef int pi
+    _cyb_memset(&pi, 0, sizeof(pi))
     with nogil:
         __status__ = cuDeviceGetAttribute(&pi, <CUdevice_attribute>attrib, <CUdevice>dev)
     check_status(__status__)
@@ -30052,6 +30060,7 @@ cpdef intptr_t device_get_mem_pool(int dev) except? 0:
     .. seealso:: `cuDeviceGetMemPool`
     """
     cdef CUmemoryPool pool
+    _cyb_memset(&pool, 0, sizeof(pool))
     with nogil:
         __status__ = cuDeviceGetMemPool(&pool, <CUdevice>dev)
     check_status(__status__)
@@ -30072,6 +30081,7 @@ cpdef intptr_t device_get_default_mem_pool(int dev) except? 0:
     .. seealso:: `cuDeviceGetDefaultMemPool`
     """
     cdef CUmemoryPool pool_out
+    _cyb_memset(&pool_out, 0, sizeof(pool_out))
     with nogil:
         __status__ = cuDeviceGetDefaultMemPool(&pool_out, <CUdevice>dev)
     check_status(__status__)
@@ -30098,6 +30108,7 @@ cpdef int device_get_exec_affinity_support(int type, int dev) except? -1:
     .. seealso:: `cuDeviceGetExecAffinitySupport`
     """
     cdef int pi
+    _cyb_memset(&pi, 0, sizeof(pi))
     with nogil:
         __status__ = cuDeviceGetExecAffinitySupport(&pi, <CUexecAffinityType>type, <CUdevice>dev)
     check_status(__status__)
@@ -30203,7 +30214,9 @@ cpdef tuple device_compute_capability(int dev):
     .. seealso:: `cuDeviceComputeCapability`
     """
     cdef int major
+    _cyb_memset(&major, 0, sizeof(major))
     cdef int minor
+    _cyb_memset(&minor, 0, sizeof(minor))
     with nogil:
         __status__ = cuDeviceComputeCapability(&major, &minor, <CUdevice>dev)
     check_status(__status__)
@@ -30237,6 +30250,7 @@ cpdef intptr_t device_primary_ctx_retain(int dev) except? 0:
     .. seealso:: `cuDevicePrimaryCtxRetain`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuDevicePrimaryCtxRetain(&pctx, <CUdevice>dev)
     check_status(__status__)
@@ -30360,7 +30374,9 @@ cpdef tuple device_primary_ctx_get_state(int dev):
     .. seealso:: `cuDevicePrimaryCtxGetState`
     """
     cdef unsigned int flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     cdef int active
+    _cyb_memset(&active, 0, sizeof(active))
     with nogil:
         __status__ = cuDevicePrimaryCtxGetState(<CUdevice>dev, &flags, &active)
     check_status(__status__)
@@ -30515,6 +30531,7 @@ cpdef intptr_t ctx_create_v3(params_array, unsigned int flags, int dev) except? 
             f"The length of (params_array), {_num_params_length_}, does not fit in 'numParams' (a int)"
         )
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxCreate_v3(&pctx, <CUexecAffinityParam*>_params_array_ptr_, num_params, flags, <CUdevice>dev)
     check_status(__status__)
@@ -30653,6 +30670,7 @@ cpdef intptr_t ctx_create_v4(ctx_create_params, unsigned int flags, int dev) exc
     """
     cdef intptr_t _ctx_create_params_ptr_ = 0 if ctx_create_params is None else _cyb_PyNumber_Index(ctx_create_params)
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxCreate(&pctx, <CUctxCreateParams*>_ctx_create_params_ptr_, flags, <CUdevice>dev)
     check_status(__status__)
@@ -30732,6 +30750,7 @@ cpdef intptr_t ctx_pop_current_v2() except? 0:
     .. seealso:: `cuCtxPopCurrent_v2`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxPopCurrent(&pctx)
     check_status(__status__)
@@ -30772,6 +30791,7 @@ cpdef intptr_t ctx_get_current() except? 0:
     .. seealso:: `cuCtxGetCurrent`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxGetCurrent(&pctx)
     check_status(__status__)
@@ -30789,6 +30809,7 @@ cpdef int ctx_get_device() except? -1:
     .. seealso:: `cuCtxGetDevice`
     """
     cdef CUdevice device
+    _cyb_memset(&device, 0, sizeof(device))
     with nogil:
         __status__ = cuCtxGetDevice(&device)
     check_status(__status__)
@@ -30807,6 +30828,7 @@ cpdef unsigned int ctx_get_flags() except? 0:
     .. seealso:: `cuCtxGetFlags`
     """
     cdef unsigned int flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuCtxGetFlags(&flags)
     check_status(__status__)
@@ -30846,6 +30868,7 @@ cpdef unsigned long long ctx_get_id(intptr_t ctx) except? 0:
     .. seealso:: `cuCtxGetId`
     """
     cdef unsigned long long ctx_id
+    _cyb_memset(&ctx_id, 0, sizeof(ctx_id))
     with nogil:
         __status__ = cuCtxGetId(<CUcontext>ctx, &ctx_id)
     check_status(__status__)
@@ -30974,6 +30997,7 @@ cpdef size_t ctx_get_limit(int limit) except? 0:
     .. seealso:: `cuCtxGetLimit`
     """
     cdef size_t pvalue
+    _cyb_memset(&pvalue, 0, sizeof(pvalue))
     with nogil:
         __status__ = cuCtxGetLimit(&pvalue, <CUlimit>limit)
     check_status(__status__)
@@ -31007,6 +31031,7 @@ cpdef int ctx_get_cache_config() except? -1:
     .. seealso:: `cuCtxGetCacheConfig`
     """
     cdef CUfunc_cache pconfig
+    _cyb_memset(&pconfig, 0, sizeof(pconfig))
     with nogil:
         __status__ = cuCtxGetCacheConfig(&pconfig)
     check_status(__status__)
@@ -31072,6 +31097,7 @@ cpdef unsigned int ctx_get_api_version(intptr_t ctx) except? 0:
     .. seealso:: `cuCtxGetApiVersion`
     """
     cdef unsigned int version
+    _cyb_memset(&version, 0, sizeof(version))
     with nogil:
         __status__ = cuCtxGetApiVersion(<CUcontext>ctx, &version)
     check_status(__status__)
@@ -31106,7 +31132,9 @@ cpdef tuple ctx_get_stream_priority_range():
     .. seealso:: `cuCtxGetStreamPriorityRange`
     """
     cdef int least_priority
+    _cyb_memset(&least_priority, 0, sizeof(least_priority))
     cdef int greatest_priority
+    _cyb_memset(&greatest_priority, 0, sizeof(greatest_priority))
     with nogil:
         __status__ = cuCtxGetStreamPriorityRange(&least_priority, &greatest_priority)
     check_status(__status__)
@@ -31229,6 +31257,7 @@ cpdef intptr_t ctx_attach(unsigned int flags) except? 0:
     .. seealso:: `cuCtxAttach`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxAttach(&pctx, flags)
     check_status(__status__)
@@ -31278,6 +31307,7 @@ cpdef int ctx_get_shared_mem_config() except? -1:
     .. seealso:: `cuCtxGetSharedMemConfig`
     """
     cdef CUsharedconfig p_config
+    _cyb_memset(&p_config, 0, sizeof(p_config))
     with nogil:
         __status__ = cuCtxGetSharedMemConfig(&p_config)
     check_status(__status__)
@@ -31340,6 +31370,7 @@ cpdef intptr_t module_load(fname) except? 0:
     cdef _cyb_BufferGuard _fname_guard_ = _cyb_BufferGuard(fname, 0, False, True, True)
     cdef void* _fname_ = _fname_guard_.ptr
     cdef CUmodule module
+    _cyb_memset(&module, 0, sizeof(module))
     with nogil:
         __status__ = cuModuleLoad(&module, <const char*>_fname_)
     check_status(__status__)
@@ -31365,6 +31396,7 @@ cpdef intptr_t module_load_data(image) except? 0:
     cdef _cyb_BufferGuard _image_guard_ = _cyb_BufferGuard(image, 0, False, True, True)
     cdef void* _image_ = _image_guard_.ptr
     cdef CUmodule module
+    _cyb_memset(&module, 0, sizeof(module))
     with nogil:
         __status__ = cuModuleLoadData(&module, <const void*>_image_)
     check_status(__status__)
@@ -31394,6 +31426,7 @@ cpdef intptr_t module_load_fat_binary(fat_cubin) except? 0:
     cdef _cyb_BufferGuard _fat_cubin_guard_ = _cyb_BufferGuard(fat_cubin, 0, False, True, True)
     cdef void* _fat_cubin_ = _fat_cubin_guard_.ptr
     cdef CUmodule module
+    _cyb_memset(&module, 0, sizeof(module))
     with nogil:
         __status__ = cuModuleLoadFatBinary(&module, <const void*>_fat_cubin_)
     check_status(__status__)
@@ -31429,6 +31462,7 @@ cpdef int module_get_loading_mode() except? -1:
     .. seealso:: `cuModuleGetLoadingMode`
     """
     cdef CUmoduleLoadingMode mode
+    _cyb_memset(&mode, 0, sizeof(mode))
     with nogil:
         __status__ = cuModuleGetLoadingMode(&mode)
     check_status(__status__)
@@ -31454,6 +31488,7 @@ cpdef intptr_t module_get_function(intptr_t hmod, name) except? 0:
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUfunction hfunc
+    _cyb_memset(&hfunc, 0, sizeof(hfunc))
     with nogil:
         __status__ = cuModuleGetFunction(&hfunc, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
@@ -31474,6 +31509,7 @@ cpdef unsigned int module_get_function_count(intptr_t mod) except? 0:
     .. seealso:: `cuModuleGetFunctionCount`
     """
     cdef unsigned int count
+    _cyb_memset(&count, 0, sizeof(count))
     with nogil:
         __status__ = cuModuleGetFunctionCount(&count, <CUmodule>mod)
     check_status(__status__)
@@ -31507,6 +31543,7 @@ cpdef object module_enumerate_functions(intptr_t mod):
     cdef _cyb_view.array _functions_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_functions, 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *functions_ptr = <intptr_t *>(_functions_alloc_.data)
     cdef object functions = _functions_alloc_[:num_functions]
+    _cyb_memset(<void *>functions_ptr, 0, max(<Py_ssize_t>num_functions, 1) * sizeof(intptr_t))
     if num_functions != 0:
         with nogil:
             __status__ = cuModuleEnumerateFunctions(<CUfunction*>functions_ptr, num_functions, <CUmodule>mod)
@@ -31536,7 +31573,9 @@ cpdef tuple module_get_global_v2(intptr_t hmod, name):
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     cdef size_t bytes
+    _cyb_memset(&bytes, 0, sizeof(bytes))
     with nogil:
         __status__ = cuModuleGetGlobal(&dptr, &bytes, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
@@ -31589,6 +31628,7 @@ cpdef intptr_t module_get_tex_ref(intptr_t hmod, name) except? 0:
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUtexref p_tex_ref
+    _cyb_memset(&p_tex_ref, 0, sizeof(p_tex_ref))
     with nogil:
         __status__ = cuModuleGetTexRef(&p_tex_ref, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
@@ -31615,6 +31655,7 @@ cpdef intptr_t module_get_surf_ref(intptr_t hmod, name) except? 0:
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUsurfref p_surf_ref
+    _cyb_memset(&p_surf_ref, 0, sizeof(p_surf_ref))
     with nogil:
         __status__ = cuModuleGetSurfRef(&p_surf_ref, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
@@ -31655,6 +31696,7 @@ cpdef intptr_t library_get_kernel(intptr_t library, name) except? 0:
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUkernel p_kernel
+    _cyb_memset(&p_kernel, 0, sizeof(p_kernel))
     with nogil:
         __status__ = cuLibraryGetKernel(&p_kernel, <CUlibrary>library, <const char*>_name_)
     check_status(__status__)
@@ -31675,6 +31717,7 @@ cpdef unsigned int library_get_kernel_count(intptr_t lib) except? 0:
     .. seealso:: `cuLibraryGetKernelCount`
     """
     cdef unsigned int count
+    _cyb_memset(&count, 0, sizeof(count))
     with nogil:
         __status__ = cuLibraryGetKernelCount(&count, <CUlibrary>lib)
     check_status(__status__)
@@ -31703,6 +31746,7 @@ cpdef object library_enumerate_kernels(intptr_t lib):
     cdef _cyb_view.array _kernels_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_kernels, 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *kernels_ptr = <intptr_t *>(_kernels_alloc_.data)
     cdef object kernels = _kernels_alloc_[:num_kernels]
+    _cyb_memset(<void *>kernels_ptr, 0, max(<Py_ssize_t>num_kernels, 1) * sizeof(intptr_t))
     if num_kernels != 0:
         with nogil:
             __status__ = cuLibraryEnumerateKernels(<CUkernel*>kernels_ptr, num_kernels, <CUlibrary>lib)
@@ -31726,6 +31770,7 @@ cpdef intptr_t library_get_module(intptr_t library) except? 0:
     .. seealso:: `cuLibraryGetModule`
     """
     cdef CUmodule p_mod
+    _cyb_memset(&p_mod, 0, sizeof(p_mod))
     with nogil:
         __status__ = cuLibraryGetModule(&p_mod, <CUlibrary>library)
     check_status(__status__)
@@ -31749,6 +31794,7 @@ cpdef intptr_t kernel_get_function(intptr_t kernel) except? 0:
     .. seealso:: `cuKernelGetFunction`
     """
     cdef CUfunction p_func
+    _cyb_memset(&p_func, 0, sizeof(p_func))
     with nogil:
         __status__ = cuKernelGetFunction(&p_func, <CUkernel>kernel)
     check_status(__status__)
@@ -31770,6 +31816,7 @@ cpdef intptr_t kernel_get_library(intptr_t kernel) except? 0:
     .. seealso:: `cuKernelGetLibrary`
     """
     cdef CUlibrary p_lib
+    _cyb_memset(&p_lib, 0, sizeof(p_lib))
     with nogil:
         __status__ = cuKernelGetLibrary(&p_lib, <CUkernel>kernel)
     check_status(__status__)
@@ -31800,7 +31847,9 @@ cpdef tuple library_get_global(intptr_t library, name):
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     cdef size_t bytes
+    _cyb_memset(&bytes, 0, sizeof(bytes))
     with nogil:
         __status__ = cuLibraryGetGlobal(&dptr, &bytes, <CUlibrary>library, <const char*>_name_)
     check_status(__status__)
@@ -31832,7 +31881,9 @@ cpdef tuple library_get_managed(intptr_t library, name):
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     cdef size_t bytes
+    _cyb_memset(&bytes, 0, sizeof(bytes))
     with nogil:
         __status__ = cuLibraryGetManaged(&dptr, &bytes, <CUlibrary>library, <const char*>_name_)
     check_status(__status__)
@@ -31861,6 +31912,7 @@ cpdef intptr_t library_get_unified_function(intptr_t library, symbol) except? 0:
     cdef _cyb_BufferGuard _symbol_guard_ = _cyb_BufferGuard(symbol, 0, False, True, True)
     cdef void* _symbol_ = _symbol_guard_.ptr
     cdef void* fptr
+    _cyb_memset(&fptr, 0, sizeof(fptr))
     with nogil:
         __status__ = cuLibraryGetUnifiedFunction(&fptr, <CUlibrary>library, <const char*>_symbol_)
     check_status(__status__)
@@ -31944,6 +31996,7 @@ cpdef int kernel_get_attribute(int attrib, intptr_t kernel, int dev) except? -1:
     .. seealso:: `cuKernelGetAttribute`
     """
     cdef int pi
+    _cyb_memset(&pi, 0, sizeof(pi))
     with nogil:
         __status__ = cuKernelGetAttribute(&pi, <CUfunction_attribute>attrib, <CUkernel>kernel, <CUdevice>dev)
     check_status(__status__)
@@ -32120,7 +32173,9 @@ cpdef tuple kernel_get_param_info(intptr_t kernel, size_t param_index):
     .. seealso:: `cuKernelGetParamInfo`
     """
     cdef size_t param_offset
+    _cyb_memset(&param_offset, 0, sizeof(param_offset))
     cdef size_t param_size
+    _cyb_memset(&param_size, 0, sizeof(param_size))
     with nogil:
         __status__ = cuKernelGetParamInfo(<CUkernel>kernel, param_index, &param_offset, &param_size)
     check_status(__status__)
@@ -32152,7 +32207,9 @@ cpdef tuple mem_get_info_v2():
     .. seealso:: `cuMemGetInfo_v2`
     """
     cdef size_t free
+    _cyb_memset(&free, 0, sizeof(free))
     cdef size_t total
+    _cyb_memset(&total, 0, sizeof(total))
     with nogil:
         __status__ = cuMemGetInfo(&free, &total)
     check_status(__status__)
@@ -32176,6 +32233,7 @@ cpdef uint64_t mem_alloc_v2(size_t bytesize) except? 0:
     .. seealso:: `cuMemAlloc_v2`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     with nogil:
         __status__ = cuMemAlloc(&dptr, bytesize)
     check_status(__status__)
@@ -32224,7 +32282,9 @@ cpdef tuple mem_alloc_pitch_v2(size_t width_in_bytes, size_t height, unsigned in
     .. seealso:: `cuMemAllocPitch_v2`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     cdef size_t p_pitch
+    _cyb_memset(&p_pitch, 0, sizeof(p_pitch))
     with nogil:
         __status__ = cuMemAllocPitch(&dptr, &p_pitch, width_in_bytes, height, element_size_bytes)
     check_status(__status__)
@@ -32274,7 +32334,9 @@ cpdef tuple mem_get_address_range_v2(uint64_t dptr):
     .. seealso:: `cuMemGetAddressRange_v2`
     """
     cdef CUdeviceptr pbase
+    _cyb_memset(&pbase, 0, sizeof(pbase))
     cdef size_t psize
+    _cyb_memset(&psize, 0, sizeof(psize))
     with nogil:
         __status__ = cuMemGetAddressRange(&pbase, &psize, <CUdeviceptr>dptr)
     check_status(__status__)
@@ -32314,6 +32376,7 @@ cpdef intptr_t mem_alloc_host_v2(size_t bytesize) except? 0:
     .. seealso:: `cuMemAllocHost_v2`
     """
     cdef void* pp
+    _cyb_memset(&pp, 0, sizeof(pp))
     with nogil:
         __status__ = cuMemAllocHost(&pp, bytesize)
     check_status(__status__)
@@ -32397,6 +32460,7 @@ cpdef intptr_t mem_host_alloc(size_t bytesize, unsigned int flags) except? 0:
     .. seealso:: `cuMemHostAlloc`
     """
     cdef void* pp
+    _cyb_memset(&pp, 0, sizeof(pp))
     with nogil:
         __status__ = cuMemHostAlloc(&pp, bytesize, flags)
     check_status(__status__)
@@ -32438,6 +32502,7 @@ cpdef uint64_t mem_host_get_device_pointer_v2(intptr_t p, unsigned int flags) ex
     .. seealso:: `cuMemHostGetDevicePointer_v2`
     """
     cdef CUdeviceptr pdptr
+    _cyb_memset(&pdptr, 0, sizeof(pdptr))
     with nogil:
         __status__ = cuMemHostGetDevicePointer(&pdptr, <void*>p, flags)
     check_status(__status__)
@@ -32461,6 +32526,7 @@ cpdef unsigned int mem_host_get_flags(intptr_t p) except? 0:
     .. seealso:: `cuMemHostGetFlags`
     """
     cdef unsigned int p_flags
+    _cyb_memset(&p_flags, 0, sizeof(p_flags))
     with nogil:
         __status__ = cuMemHostGetFlags(&p_flags, <void*>p)
     check_status(__status__)
@@ -32564,6 +32630,7 @@ cpdef uint64_t mem_alloc_managed(size_t bytesize, unsigned int flags) except? 0:
     .. seealso:: `cuMemAllocManaged`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     with nogil:
         __status__ = cuMemAllocManaged(&dptr, bytesize, flags)
     check_status(__status__)
@@ -32599,6 +32666,7 @@ cpdef intptr_t device_register_async_notification(int device, intptr_t callback_
     .. seealso:: `cuDeviceRegisterAsyncNotification`
     """
     cdef CUasyncCallbackHandle callback
+    _cyb_memset(&callback, 0, sizeof(callback))
     with nogil:
         __status__ = cuDeviceRegisterAsyncNotification(<CUdevice>device, <CUasyncCallback>callback_func, <void*>user_data, &callback)
     check_status(__status__)
@@ -32641,6 +32709,7 @@ cpdef int device_get_by_pci_bus_id(pci_bus_id) except? -1:
     cdef _cyb_BufferGuard _pci_bus_id_guard_ = _cyb_BufferGuard(pci_bus_id, 0, False, True, True)
     cdef void* _pci_bus_id_ = _pci_bus_id_guard_.ptr
     cdef CUdevice dev
+    _cyb_memset(&dev, 0, sizeof(dev))
     with nogil:
         __status__ = cuDeviceGetByPCIBusId(&dev, <const char*>_pci_bus_id_)
     check_status(__status__)
@@ -32742,6 +32811,7 @@ cpdef intptr_t ipc_open_event_handle(handle) except? 0:
     if _handle_ptr_ == 0:
         raise ValueError("handle must not be a null pointer")
     cdef CUevent ph_event
+    _cyb_memset(&ph_event, 0, sizeof(ph_event))
     with nogil:
         __status__ = cuIpcOpenEventHandle(&ph_event, (<CUipcEventHandle_v1*>_handle_ptr_)[0])
     check_status(__status__)
@@ -32827,6 +32897,7 @@ cpdef uint64_t ipc_open_mem_handle_v2(handle, unsigned int flags) except? 0:
     if _handle_ptr_ == 0:
         raise ValueError("handle must not be a null pointer")
     cdef CUdeviceptr pdptr
+    _cyb_memset(&pdptr, 0, sizeof(pdptr))
     with nogil:
         __status__ = cuIpcOpenMemHandle(&pdptr, (<CUipcMemHandle_v1*>_handle_ptr_)[0], flags)
     check_status(__status__)
@@ -34099,6 +34170,7 @@ cpdef intptr_t array_create_v2(p_allocate_array) except? 0:
     """
     cdef intptr_t _p_allocate_array_ptr_ = 0 if p_allocate_array is None else _cyb_PyNumber_Index(p_allocate_array)
     cdef CUarray p_handle
+    _cyb_memset(&p_handle, 0, sizeof(p_handle))
     with nogil:
         __status__ = cuArrayCreate(&p_handle, <const CUDA_ARRAY_DESCRIPTOR*>_p_allocate_array_ptr_)
     check_status(__status__)
@@ -34285,6 +34357,7 @@ cpdef intptr_t array_get_plane(intptr_t h_array, unsigned int plane_idx) except?
     .. seealso:: `cuArrayGetPlane`
     """
     cdef CUarray p_plane_array
+    _cyb_memset(&p_plane_array, 0, sizeof(p_plane_array))
     with nogil:
         __status__ = cuArrayGetPlane(&p_plane_array, <CUarray>h_array, plane_idx)
     check_status(__status__)
@@ -34390,6 +34463,7 @@ cpdef intptr_t array_3d_create_v2(p_allocate_array) except? 0:
     """
     cdef intptr_t _p_allocate_array_ptr_ = 0 if p_allocate_array is None else _cyb_PyNumber_Index(p_allocate_array)
     cdef CUarray p_handle
+    _cyb_memset(&p_handle, 0, sizeof(p_handle))
     with nogil:
         __status__ = cuArray3DCreate(&p_handle, <const CUDA_ARRAY3D_DESCRIPTOR*>_p_allocate_array_ptr_)
     check_status(__status__)
@@ -34499,6 +34573,7 @@ cpdef intptr_t mipmapped_array_create(p_mipmapped_array_desc, unsigned int num_m
     """
     cdef intptr_t _p_mipmapped_array_desc_ptr_ = 0 if p_mipmapped_array_desc is None else _cyb_PyNumber_Index(p_mipmapped_array_desc)
     cdef CUmipmappedArray p_handle
+    _cyb_memset(&p_handle, 0, sizeof(p_handle))
     with nogil:
         __status__ = cuMipmappedArrayCreate(&p_handle, <const CUDA_ARRAY3D_DESCRIPTOR*>_p_mipmapped_array_desc_ptr_, num_mipmap_levels)
     check_status(__status__)
@@ -34523,6 +34598,7 @@ cpdef intptr_t mipmapped_array_get_level(intptr_t h_mipmapped_array, unsigned in
     .. seealso:: `cuMipmappedArrayGetLevel`
     """
     cdef CUarray p_level_array
+    _cyb_memset(&p_level_array, 0, sizeof(p_level_array))
     with nogil:
         __status__ = cuMipmappedArrayGetLevel(&p_level_array, <CUmipmappedArray>h_mipmapped_array, level)
     check_status(__status__)
@@ -34609,6 +34685,7 @@ cpdef size_t mem_batch_decompress_async(params_array, unsigned int flags, intptr
             f"The length of (params_array), {_count_length_}, does not fit in 'count' (a size_t)"
         )
     cdef size_t error_index
+    _cyb_memset(&error_index, 0, sizeof(error_index))
     with nogil:
         __status__ = cuMemBatchDecompressAsync(<CUmemDecompressParams*>_params_array_ptr_, count, flags, &error_index, <CUstream>stream)
     check_status(__status__)
@@ -34641,6 +34718,7 @@ cpdef uint64_t mem_address_reserve(size_t size, size_t alignment, uint64_t addr,
     .. seealso:: `cuMemAddressReserve`
     """
     cdef CUdeviceptr ptr
+    _cyb_memset(&ptr, 0, sizeof(ptr))
     with nogil:
         __status__ = cuMemAddressReserve(&ptr, size, alignment, <CUdeviceptr>addr, flags)
     check_status(__status__)
@@ -34739,6 +34817,7 @@ cpdef uint64_t mem_create(size_t size, prop, unsigned long long flags) except? 0
     """
     cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef CUmemGenericAllocationHandle handle
+    _cyb_memset(&handle, 0, sizeof(handle))
     with nogil:
         __status__ = cuMemCreate(&handle, size, <const CUmemAllocationProp*>_prop_ptr_, flags)
     check_status(__status__)
@@ -35029,6 +35108,7 @@ cpdef unsigned long long mem_get_access(location, uint64_t ptr) except? 0:
     """
     cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     cdef unsigned long long flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuMemGetAccess(&flags, <const CUmemLocation*>_location_ptr_, <CUdeviceptr>ptr)
     check_status(__status__)
@@ -35062,6 +35142,7 @@ cpdef uint64_t mem_import_from_shareable_handle(intptr_t os_handle, int sh_handl
     .. seealso:: `cuMemImportFromShareableHandle`
     """
     cdef CUmemGenericAllocationHandle handle
+    _cyb_memset(&handle, 0, sizeof(handle))
     with nogil:
         __status__ = cuMemImportFromShareableHandle(&handle, <void*>os_handle, <CUmemAllocationHandleType>sh_handle_type)
     check_status(__status__)
@@ -35088,6 +35169,7 @@ cpdef size_t mem_get_allocation_granularity(prop, int option) except? 0:
     """
     cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef size_t granularity
+    _cyb_memset(&granularity, 0, sizeof(granularity))
     with nogil:
         __status__ = cuMemGetAllocationGranularity(&granularity, <const CUmemAllocationProp*>_prop_ptr_, <CUmemAllocationGranularity_flags>option)
     check_status(__status__)
@@ -35135,6 +35217,7 @@ cpdef uint64_t mem_retain_allocation_handle(intptr_t addr) except? 0:
     .. seealso:: `cuMemRetainAllocationHandle`
     """
     cdef CUmemGenericAllocationHandle handle
+    _cyb_memset(&handle, 0, sizeof(handle))
     with nogil:
         __status__ = cuMemRetainAllocationHandle(&handle, <void*>addr)
     check_status(__status__)
@@ -35195,6 +35278,7 @@ cpdef uint64_t mem_alloc_async(size_t bytesize, intptr_t h_stream) except? 0:
     .. seealso:: `cuMemAllocAsync`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     with nogil:
         __status__ = cuMemAllocAsync(&dptr, bytesize, <CUstream>h_stream)
     check_status(__status__)
@@ -35280,6 +35364,7 @@ cpdef int mem_pool_get_access(intptr_t mem_pool, location) except? 0:
     """
     cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     cdef CUmemAccess_flags flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuMemPoolGetAccess(&flags, <CUmemoryPool>mem_pool, <CUmemLocation*>_location_ptr_)
     check_status(__status__)
@@ -35367,6 +35452,7 @@ cpdef intptr_t mem_pool_create(pool_props) except? 0:
     """
     cdef intptr_t _pool_props_ptr_ = 0 if pool_props is None else _cyb_PyNumber_Index(pool_props)
     cdef CUmemoryPool pool
+    _cyb_memset(&pool, 0, sizeof(pool))
     with nogil:
         __status__ = cuMemPoolCreate(&pool, <const CUmemPoolProps*>_pool_props_ptr_)
     check_status(__status__)
@@ -35428,6 +35514,7 @@ cpdef uint64_t mem_alloc_from_pool_async(size_t bytesize, intptr_t pool, intptr_
     .. seealso:: `cuMemAllocFromPoolAsync`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     with nogil:
         __status__ = cuMemAllocFromPoolAsync(&dptr, bytesize, <CUmemoryPool>pool, <CUstream>h_stream)
     check_status(__status__)
@@ -35459,6 +35546,7 @@ cpdef intptr_t mem_pool_import_from_shareable_handle(intptr_t handle, int handle
     .. seealso:: `cuMemPoolImportFromShareableHandle`
     """
     cdef CUmemoryPool pool_out
+    _cyb_memset(&pool_out, 0, sizeof(pool_out))
     with nogil:
         __status__ = cuMemPoolImportFromShareableHandle(&pool_out, <void*>handle, <CUmemAllocationHandleType>handle_type, flags)
     check_status(__status__)
@@ -35515,6 +35603,7 @@ cpdef uint64_t mem_pool_import_pointer(intptr_t pool, share_data) except? 0:
     """
     cdef intptr_t _share_data_ptr_ = 0 if share_data is None else _cyb_PyNumber_Index(share_data)
     cdef CUdeviceptr ptr_out
+    _cyb_memset(&ptr_out, 0, sizeof(ptr_out))
     with nogil:
         __status__ = cuMemPoolImportPointer(&ptr_out, <CUmemoryPool>pool, <CUmemPoolPtrExportData*>_share_data_ptr_)
     check_status(__status__)
@@ -35556,6 +35645,7 @@ cpdef uint64_t multicast_create(prop) except? 0:
     """
     cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef CUmemGenericAllocationHandle mc_handle
+    _cyb_memset(&mc_handle, 0, sizeof(mc_handle))
     with nogil:
         __status__ = cuMulticastCreate(&mc_handle, <const CUmulticastObjectProp*>_prop_ptr_)
     check_status(__status__)
@@ -35766,6 +35856,7 @@ cpdef size_t multicast_get_granularity(prop, int option) except? 0:
     """
     cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef size_t granularity
+    _cyb_memset(&granularity, 0, sizeof(granularity))
     with nogil:
         __status__ = cuMulticastGetGranularity(&granularity, <const CUmulticastObjectProp*>_prop_ptr_, <CUmulticastGranularity_flags>option)
     check_status(__status__)
@@ -36058,6 +36149,7 @@ cpdef intptr_t stream_create(unsigned int flags) except? 0:
     .. seealso:: `cuStreamCreate`
     """
     cdef CUstream ph_stream
+    _cyb_memset(&ph_stream, 0, sizeof(ph_stream))
     with nogil:
         __status__ = cuStreamCreate(&ph_stream, flags)
     check_status(__status__)
@@ -36100,6 +36192,7 @@ cpdef intptr_t stream_create_with_priority(unsigned int flags, int priority) exc
     .. seealso:: `cuStreamCreateWithPriority`
     """
     cdef CUstream ph_stream
+    _cyb_memset(&ph_stream, 0, sizeof(ph_stream))
     with nogil:
         __status__ = cuStreamCreateWithPriority(&ph_stream, flags, priority)
     check_status(__status__)
@@ -36126,6 +36219,7 @@ cpdef int stream_get_priority(intptr_t h_stream) except? -1:
     .. seealso:: `cuStreamGetPriority`
     """
     cdef int priority
+    _cyb_memset(&priority, 0, sizeof(priority))
     with nogil:
         __status__ = cuStreamGetPriority(<CUstream>h_stream, &priority)
     check_status(__status__)
@@ -36146,6 +36240,7 @@ cpdef int stream_get_device(intptr_t h_stream) except? -1:
     .. seealso:: `cuStreamGetDevice`
     """
     cdef CUdevice device
+    _cyb_memset(&device, 0, sizeof(device))
     with nogil:
         __status__ = cuStreamGetDevice(<CUstream>h_stream, &device)
     check_status(__status__)
@@ -36171,6 +36266,7 @@ cpdef unsigned int stream_get_flags(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamGetFlags`
     """
     cdef unsigned int flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuStreamGetFlags(<CUstream>h_stream, &flags)
     check_status(__status__)
@@ -36203,6 +36299,7 @@ cpdef unsigned long long stream_get_id(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamGetId`
     """
     cdef unsigned long long stream_id
+    _cyb_memset(&stream_id, 0, sizeof(stream_id))
     with nogil:
         __status__ = cuStreamGetId(<CUstream>h_stream, &stream_id)
     check_status(__status__)
@@ -36240,6 +36337,7 @@ cpdef intptr_t stream_get_ctx(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamGetCtx`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuStreamGetCtx(<CUstream>h_stream, &pctx)
     check_status(__status__)
@@ -36289,7 +36387,9 @@ cpdef tuple stream_get_ctx_v2(intptr_t h_stream):
     .. seealso:: `cuStreamGetCtx_v2`
     """
     cdef CUcontext p_ctx
+    _cyb_memset(&p_ctx, 0, sizeof(p_ctx))
     cdef CUgreenCtx p_green_ctx
+    _cyb_memset(&p_green_ctx, 0, sizeof(p_green_ctx))
     with nogil:
         __status__ = cuStreamGetCtx_v2(<CUstream>h_stream, &p_ctx, &p_green_ctx)
     check_status(__status__)
@@ -36501,6 +36601,7 @@ cpdef intptr_t stream_end_capture(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamEndCapture`
     """
     cdef CUgraph ph_graph
+    _cyb_memset(&ph_graph, 0, sizeof(ph_graph))
     with nogil:
         __status__ = cuStreamEndCapture(<CUstream>h_stream, &ph_graph)
     check_status(__status__)
@@ -36538,6 +36639,7 @@ cpdef int stream_is_capturing(intptr_t h_stream) except? -1:
     .. seealso:: `cuStreamIsCapturing`
     """
     cdef CUstreamCaptureStatus capture_status
+    _cyb_memset(&capture_status, 0, sizeof(capture_status))
     with nogil:
         __status__ = cuStreamIsCapturing(<CUstream>h_stream, &capture_status)
     check_status(__status__)
@@ -36589,8 +36691,11 @@ cpdef tuple stream_get_capture_info_v2(intptr_t h_stream):
     .. seealso:: `cuStreamGetCaptureInfo_v2`
     """
     cdef CUstreamCaptureStatus capture_status_out
+    _cyb_memset(&capture_status_out, 0, sizeof(capture_status_out))
     cdef cuuint64_t id_out
+    _cyb_memset(&id_out, 0, sizeof(id_out))
     cdef CUgraph graph_out
+    _cyb_memset(&graph_out, 0, sizeof(graph_out))
     cdef size_t[1] num_dependencies_out = [0]
     cdef const CUgraphNode* dependencies_out = NULL
     with nogil:
@@ -36656,8 +36761,11 @@ cpdef tuple stream_get_capture_info_v3(intptr_t h_stream):
     .. seealso:: `cuStreamGetCaptureInfo_v3`
     """
     cdef CUstreamCaptureStatus capture_status_out
+    _cyb_memset(&capture_status_out, 0, sizeof(capture_status_out))
     cdef cuuint64_t id_out
+    _cyb_memset(&id_out, 0, sizeof(id_out))
     cdef CUgraph graph_out
+    _cyb_memset(&graph_out, 0, sizeof(graph_out))
     cdef size_t[1] num_dependencies_out = [0]
     cdef const CUgraphNode* dependencies_out = NULL
     cdef const CUgraphEdgeData* edge_data_out = NULL
@@ -36970,6 +37078,7 @@ cpdef intptr_t event_create(unsigned int flags) except? 0:
     .. seealso:: `cuEventCreate`
     """
     cdef CUevent ph_event
+    _cyb_memset(&ph_event, 0, sizeof(ph_event))
     with nogil:
         __status__ = cuEventCreate(&ph_event, flags)
     check_status(__status__)
@@ -37157,6 +37266,7 @@ cpdef float event_elapsed_time_v2(intptr_t h_start, intptr_t h_end) except? -1.0
     .. seealso:: `cuEventElapsedTime_v2`
     """
     cdef float p_milliseconds
+    _cyb_memset(&p_milliseconds, 0, sizeof(p_milliseconds))
     with nogil:
         __status__ = cuEventElapsedTime(&p_milliseconds, <CUevent>h_start, <CUevent>h_end)
     check_status(__status__)
@@ -37280,6 +37390,7 @@ cpdef intptr_t import_external_memory(mem_handle_desc) except? 0:
     """
     cdef intptr_t _mem_handle_desc_ptr_ = 0 if mem_handle_desc is None else _cyb_PyNumber_Index(mem_handle_desc)
     cdef CUexternalMemory ext_mem_out
+    _cyb_memset(&ext_mem_out, 0, sizeof(ext_mem_out))
     with nogil:
         __status__ = cuImportExternalMemory(&ext_mem_out, <const CUDA_EXTERNAL_MEMORY_HANDLE_DESC*>_mem_handle_desc_ptr_)
     check_status(__status__)
@@ -37320,6 +37431,7 @@ cpdef uint64_t external_memory_get_mapped_buffer(intptr_t ext_mem, buffer_desc) 
     """
     cdef intptr_t _buffer_desc_ptr_ = 0 if buffer_desc is None else _cyb_PyNumber_Index(buffer_desc)
     cdef CUdeviceptr dev_ptr
+    _cyb_memset(&dev_ptr, 0, sizeof(dev_ptr))
     with nogil:
         __status__ = cuExternalMemoryGetMappedBuffer(&dev_ptr, <CUexternalMemory>ext_mem, <const CUDA_EXTERNAL_MEMORY_BUFFER_DESC*>_buffer_desc_ptr_)
     check_status(__status__)
@@ -37365,6 +37477,7 @@ cpdef intptr_t external_memory_get_mapped_mipmapped_array(intptr_t ext_mem, mipm
     """
     cdef intptr_t _mipmap_desc_ptr_ = 0 if mipmap_desc is None else _cyb_PyNumber_Index(mipmap_desc)
     cdef CUmipmappedArray mipmap
+    _cyb_memset(&mipmap, 0, sizeof(mipmap))
     with nogil:
         __status__ = cuExternalMemoryGetMappedMipmappedArray(&mipmap, <CUexternalMemory>ext_mem, <const CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC*>_mipmap_desc_ptr_)
     check_status(__status__)
@@ -37488,6 +37601,7 @@ cpdef intptr_t import_external_semaphore(sem_handle_desc) except? 0:
     """
     cdef intptr_t _sem_handle_desc_ptr_ = 0 if sem_handle_desc is None else _cyb_PyNumber_Index(sem_handle_desc)
     cdef CUexternalSemaphore ext_sem_out
+    _cyb_memset(&ext_sem_out, 0, sizeof(ext_sem_out))
     with nogil:
         __status__ = cuImportExternalSemaphore(&ext_sem_out, <const CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC*>_sem_handle_desc_ptr_)
     check_status(__status__)
@@ -37977,6 +38091,7 @@ cpdef int func_get_attribute(int attrib, intptr_t hfunc) except? -1:
     .. seealso:: `cuFuncGetAttribute`
     """
     cdef int pi
+    _cyb_memset(&pi, 0, sizeof(pi))
     with nogil:
         __status__ = cuFuncGetAttribute(&pi, <CUfunction_attribute>attrib, <CUfunction>hfunc)
     check_status(__status__)
@@ -38099,6 +38214,7 @@ cpdef intptr_t func_get_module(intptr_t hfunc) except? 0:
     .. seealso:: `cuFuncGetModule`
     """
     cdef CUmodule hmod
+    _cyb_memset(&hmod, 0, sizeof(hmod))
     with nogil:
         __status__ = cuFuncGetModule(&hmod, <CUfunction>hfunc)
     check_status(__status__)
@@ -38157,7 +38273,9 @@ cpdef tuple func_get_param_info(intptr_t func, size_t param_index):
     .. seealso:: `cuFuncGetParamInfo`
     """
     cdef size_t param_offset
+    _cyb_memset(&param_offset, 0, sizeof(param_offset))
     cdef size_t param_size
+    _cyb_memset(&param_size, 0, sizeof(param_size))
     with nogil:
         __status__ = cuFuncGetParamInfo(<CUfunction>func, param_index, &param_offset, &param_size)
     check_status(__status__)
@@ -38178,6 +38296,7 @@ cpdef int func_is_loaded(intptr_t function) except? -1:
     .. seealso:: `cuFuncIsLoaded`
     """
     cdef CUfunctionLoadingState state
+    _cyb_memset(&state, 0, sizeof(state))
     with nogil:
         __status__ = cuFuncIsLoaded(&state, <CUfunction>function)
     check_status(__status__)
@@ -38968,6 +39087,7 @@ cpdef intptr_t graph_create(unsigned int flags) except? 0:
     .. seealso:: `cuGraphCreate`
     """
     cdef CUgraph ph_graph
+    _cyb_memset(&ph_graph, 0, sizeof(ph_graph))
     with nogil:
         __status__ = cuGraphCreate(&ph_graph, flags)
     check_status(__status__)
@@ -39062,6 +39182,7 @@ cpdef intptr_t graph_add_kernel_node_v2(intptr_t h_graph, dependencies, node_par
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddKernelNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_KERNEL_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39176,6 +39297,7 @@ cpdef intptr_t graph_add_memcpy_node(intptr_t h_graph, dependencies, copy_params
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddMemcpyNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_MEMCPY3D*>_copy_params_ptr_, <CUcontext>ctx)
     check_status(__status__)
@@ -39275,6 +39397,7 @@ cpdef intptr_t graph_add_memset_node(intptr_t h_graph, dependencies, memset_para
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddMemsetNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_MEMSET_NODE_PARAMS*>_memset_params_ptr_, <CUcontext>ctx)
     check_status(__status__)
@@ -39374,6 +39497,7 @@ cpdef intptr_t graph_add_host_node(intptr_t h_graph, dependencies, node_params) 
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddHostNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_HOST_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39473,6 +39597,7 @@ cpdef intptr_t graph_add_child_graph_node(intptr_t h_graph, dependencies, intptr
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddChildGraphNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUgraph>child_graph)
     check_status(__status__)
@@ -39500,6 +39625,7 @@ cpdef intptr_t graph_child_graph_node_get_graph(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphChildGraphNodeGetGraph`
     """
     cdef CUgraph ph_graph
+    _cyb_memset(&ph_graph, 0, sizeof(ph_graph))
     with nogil:
         __status__ = cuGraphChildGraphNodeGetGraph(<CUgraphNode>h_node, &ph_graph)
     check_status(__status__)
@@ -39554,6 +39680,7 @@ cpdef intptr_t graph_add_empty_node(intptr_t h_graph, dependencies) except? 0:
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddEmptyNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies)
     check_status(__status__)
@@ -39608,6 +39735,7 @@ cpdef intptr_t graph_add_event_record_node(intptr_t h_graph, dependencies, intpt
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddEventRecordNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUevent>event)
     check_status(__status__)
@@ -39631,6 +39759,7 @@ cpdef intptr_t graph_event_record_node_get_event(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphEventRecordNodeGetEvent`
     """
     cdef CUevent event_out
+    _cyb_memset(&event_out, 0, sizeof(event_out))
     with nogil:
         __status__ = cuGraphEventRecordNodeGetEvent(<CUgraphNode>h_node, &event_out)
     check_status(__status__)
@@ -39707,6 +39836,7 @@ cpdef intptr_t graph_add_event_wait_node(intptr_t h_graph, dependencies, intptr_
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddEventWaitNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUevent>event)
     check_status(__status__)
@@ -39730,6 +39860,7 @@ cpdef intptr_t graph_event_wait_node_get_event(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphEventWaitNodeGetEvent`
     """
     cdef CUevent event_out
+    _cyb_memset(&event_out, 0, sizeof(event_out))
     with nogil:
         __status__ = cuGraphEventWaitNodeGetEvent(<CUgraphNode>h_node, &event_out)
     check_status(__status__)
@@ -39805,6 +39936,7 @@ cpdef intptr_t graph_add_external_semaphores_signal_node(intptr_t h_graph, depen
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddExternalSemaphoresSignalNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39912,6 +40044,7 @@ cpdef intptr_t graph_add_external_semaphores_wait_node(intptr_t h_graph, depende
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddExternalSemaphoresWaitNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_EXT_SEM_WAIT_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -40024,6 +40157,7 @@ cpdef intptr_t graph_add_batch_mem_op_node(intptr_t h_graph, dependencies, node_
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddBatchMemOpNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_BATCH_MEM_OP_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -40197,6 +40331,7 @@ cpdef intptr_t graph_add_mem_alloc_node(intptr_t h_graph, dependencies, node_par
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddMemAllocNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUDA_MEM_ALLOC_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -40291,6 +40426,7 @@ cpdef intptr_t graph_add_mem_free_node(intptr_t h_graph, dependencies, uint64_t 
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddMemFreeNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUdeviceptr>dptr)
     check_status(__status__)
@@ -40314,6 +40450,7 @@ cpdef uint64_t graph_mem_free_node_get_params(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphMemFreeNodeGetParams`
     """
     cdef CUdeviceptr dptr_out
+    _cyb_memset(&dptr_out, 0, sizeof(dptr_out))
     with nogil:
         __status__ = cuGraphMemFreeNodeGetParams(<CUgraphNode>h_node, &dptr_out)
     check_status(__status__)
@@ -40356,6 +40493,7 @@ cpdef intptr_t graph_clone(intptr_t original_graph) except? 0:
     .. seealso:: `cuGraphClone`
     """
     cdef CUgraph ph_graph_clone
+    _cyb_memset(&ph_graph_clone, 0, sizeof(ph_graph_clone))
     with nogil:
         __status__ = cuGraphClone(&ph_graph_clone, <CUgraph>original_graph)
     check_status(__status__)
@@ -40383,6 +40521,7 @@ cpdef intptr_t graph_node_find_in_clone(intptr_t h_original_node, intptr_t h_clo
     .. seealso:: `cuGraphNodeFindInClone`
     """
     cdef CUgraphNode ph_node
+    _cyb_memset(&ph_node, 0, sizeof(ph_node))
     with nogil:
         __status__ = cuGraphNodeFindInClone(&ph_node, <CUgraphNode>h_original_node, <CUgraph>h_cloned_graph)
     check_status(__status__)
@@ -40403,6 +40542,7 @@ cpdef int graph_node_get_type(intptr_t h_node) except? -1:
     .. seealso:: `cuGraphNodeGetType`
     """
     cdef CUgraphNodeType type
+    _cyb_memset(&type, 0, sizeof(type))
     with nogil:
         __status__ = cuGraphNodeGetType(<CUgraphNode>h_node, &type)
     check_status(__status__)
@@ -40433,6 +40573,7 @@ cpdef object graph_get_nodes(intptr_t h_graph):
     cdef _cyb_view.array _nodes_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_nodes[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *nodes_ptr = <intptr_t *>(_nodes_alloc_.data)
     cdef object nodes = _nodes_alloc_[:num_nodes[0]]
+    _cyb_memset(<void *>nodes_ptr, 0, max(<Py_ssize_t>num_nodes[0], 1) * sizeof(intptr_t))
     if num_nodes[0] != 0:
         with nogil:
             __status__ = cuGraphGetNodes(<CUgraph>h_graph, <CUgraphNode*>nodes_ptr, <size_t*>num_nodes)
@@ -40465,6 +40606,7 @@ cpdef object graph_get_root_nodes(intptr_t h_graph):
     cdef _cyb_view.array _root_nodes_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_root_nodes[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *root_nodes_ptr = <intptr_t *>(_root_nodes_alloc_.data)
     cdef object root_nodes = _root_nodes_alloc_[:num_root_nodes[0]]
+    _cyb_memset(<void *>root_nodes_ptr, 0, max(<Py_ssize_t>num_root_nodes[0], 1) * sizeof(intptr_t))
     if num_root_nodes[0] != 0:
         with nogil:
             __status__ = cuGraphGetRootNodes(<CUgraph>h_graph, <CUgraphNode*>root_nodes_ptr, <size_t*>num_root_nodes)
@@ -40506,9 +40648,11 @@ cpdef tuple graph_get_edges_v2(intptr_t h_graph):
     cdef _cyb_view.array _from__alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_edges[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *from__ptr = <intptr_t *>(_from__alloc_.data)
     cdef object from_ = _from__alloc_[:num_edges[0]]
+    _cyb_memset(<void *>from__ptr, 0, max(<Py_ssize_t>num_edges[0], 1) * sizeof(intptr_t))
     cdef _cyb_view.array _to_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_edges[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *to_ptr = <intptr_t *>(_to_alloc_.data)
     cdef object to = _to_alloc_[:num_edges[0]]
+    _cyb_memset(<void *>to_ptr, 0, max(<Py_ssize_t>num_edges[0], 1) * sizeof(intptr_t))
     cdef GraphEdgeData edge_data = GraphEdgeData(num_edges[0])
     cdef CUgraphEdgeData *edge_data_ptr = <CUgraphEdgeData *><intptr_t>(edge_data._get_ptr())
     if not (num_edges[0] == 0):
@@ -40549,6 +40693,7 @@ cpdef tuple graph_node_get_dependencies_v2(intptr_t h_node):
     cdef _cyb_view.array _dependencies_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_dependencies[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *dependencies_ptr = <intptr_t *>(_dependencies_alloc_.data)
     cdef object dependencies = _dependencies_alloc_[:num_dependencies[0]]
+    _cyb_memset(<void *>dependencies_ptr, 0, max(<Py_ssize_t>num_dependencies[0], 1) * sizeof(intptr_t))
     cdef GraphEdgeData edge_data = GraphEdgeData(num_dependencies[0])
     cdef CUgraphEdgeData *edge_data_ptr = <CUgraphEdgeData *><intptr_t>(edge_data._get_ptr())
     if not (num_dependencies[0] == 0):
@@ -40590,6 +40735,7 @@ cpdef tuple graph_node_get_dependent_nodes_v2(intptr_t h_node):
     cdef _cyb_view.array _dependent_nodes_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_dependent_nodes[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *dependent_nodes_ptr = <intptr_t *>(_dependent_nodes_alloc_.data)
     cdef object dependent_nodes = _dependent_nodes_alloc_[:num_dependent_nodes[0]]
+    _cyb_memset(<void *>dependent_nodes_ptr, 0, max(<Py_ssize_t>num_dependent_nodes[0], 1) * sizeof(intptr_t))
     cdef GraphEdgeData edge_data = GraphEdgeData(num_dependent_nodes[0])
     cdef CUgraphEdgeData *edge_data_ptr = <CUgraphEdgeData *><intptr_t>(edge_data._get_ptr())
     if not (num_dependent_nodes[0] == 0):
@@ -40825,6 +40971,7 @@ cpdef intptr_t graph_instantiate_with_flags(intptr_t h_graph, unsigned long long
     .. seealso:: `cuGraphInstantiateWithFlags`
     """
     cdef CUgraphExec ph_graph_exec
+    _cyb_memset(&ph_graph_exec, 0, sizeof(ph_graph_exec))
     with nogil:
         __status__ = cuGraphInstantiate(&ph_graph_exec, <CUgraph>h_graph, flags)
     check_status(__status__)
@@ -40922,6 +41069,7 @@ cpdef intptr_t graph_instantiate_with_params(intptr_t h_graph, instantiate_param
     """
     cdef intptr_t _instantiate_params_ptr_ = 0 if instantiate_params is None else _cyb_PyNumber_Index(instantiate_params)
     cdef CUgraphExec ph_graph_exec
+    _cyb_memset(&ph_graph_exec, 0, sizeof(ph_graph_exec))
     with nogil:
         __status__ = cuGraphInstantiateWithParams(&ph_graph_exec, <CUgraph>h_graph, <CUDA_GRAPH_INSTANTIATE_PARAMS*>_instantiate_params_ptr_)
     check_status(__status__)
@@ -40944,6 +41092,7 @@ cpdef uint64_t graph_exec_get_flags(intptr_t h_graph_exec) except? 0:
     .. seealso:: `cuGraphExecGetFlags`
     """
     cdef cuuint64_t flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuGraphExecGetFlags(<CUgraphExec>h_graph_exec, &flags)
     check_status(__status__)
@@ -41307,6 +41456,7 @@ cpdef unsigned int graph_node_get_enabled(intptr_t h_graph_exec, intptr_t h_node
     .. seealso:: `cuGraphNodeGetEnabled`
     """
     cdef unsigned int is_enabled
+    _cyb_memset(&is_enabled, 0, sizeof(is_enabled))
     with nogil:
         __status__ = cuGraphNodeGetEnabled(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, &is_enabled)
     check_status(__status__)
@@ -41506,6 +41656,7 @@ cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_re
     cdef _cyb_BufferGuard _ptr_guard_ = _cyb_BufferGuard(ptr, 0, False, False, True)
     cdef void* _ptr_ = _ptr_guard_.ptr
     cdef CUuserObject object_out
+    _cyb_memset(&object_out, 0, sizeof(object_out))
     with nogil:
         __status__ = cuUserObjectCreate(&object_out, <void*>_ptr_, <CUhostFn>destroy, initial_refcount, flags)
     check_status(__status__)
@@ -41665,6 +41816,7 @@ cpdef intptr_t graph_add_node_v2(intptr_t h_graph, dependencies, dependency_data
             f"The length of (dependencies, dependency_data), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), <const CUgraphEdgeData*>_dependency_data_ptr_, num_dependencies, <CUgraphNodeParams*>_node_params_ptr_)
     check_status(__status__)
@@ -41749,6 +41901,7 @@ cpdef uint64_t graph_conditional_handle_create(intptr_t h_graph, intptr_t ctx, u
     .. seealso:: `cuGraphConditionalHandleCreate`
     """
     cdef CUgraphConditionalHandle p_handle_out
+    _cyb_memset(&p_handle_out, 0, sizeof(p_handle_out))
     with nogil:
         __status__ = cuGraphConditionalHandleCreate(&p_handle_out, <CUgraph>h_graph, <CUcontext>ctx, default_launch_value, flags)
     check_status(__status__)
@@ -41778,6 +41931,7 @@ cpdef int occupancy_max_active_blocks_per_multiprocessor(intptr_t func, int bloc
     .. seealso:: `cuOccupancyMaxActiveBlocksPerMultiprocessor`
     """
     cdef int num_blocks
+    _cyb_memset(&num_blocks, 0, sizeof(num_blocks))
     with nogil:
         __status__ = cuOccupancyMaxActiveBlocksPerMultiprocessor(&num_blocks, <CUfunction>func, block_size, dynamic_s_mem_size)
     check_status(__status__)
@@ -41823,6 +41977,7 @@ cpdef int occupancy_max_active_blocks_per_multiprocessor_with_flags(intptr_t fun
     .. seealso:: `cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags`
     """
     cdef int num_blocks
+    _cyb_memset(&num_blocks, 0, sizeof(num_blocks))
     with nogil:
         __status__ = cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(&num_blocks, <CUfunction>func, block_size, dynamic_s_mem_size, flags)
     check_status(__status__)
@@ -41876,7 +42031,9 @@ cpdef tuple occupancy_max_potential_block_size(intptr_t func, intptr_t block_siz
     .. seealso:: `cuOccupancyMaxPotentialBlockSize`
     """
     cdef int min_grid_size
+    _cyb_memset(&min_grid_size, 0, sizeof(min_grid_size))
     cdef int block_size
+    _cyb_memset(&block_size, 0, sizeof(block_size))
     with nogil:
         __status__ = cuOccupancyMaxPotentialBlockSize(&min_grid_size, &block_size, <CUfunction>func, <CUoccupancyB2DSize>block_size_to_dynamic_s_mem_size, dynamic_s_mem_size, block_size_limit)
     check_status(__status__)
@@ -41930,7 +42087,9 @@ cpdef tuple occupancy_max_potential_block_size_with_flags(intptr_t func, intptr_
     .. seealso:: `cuOccupancyMaxPotentialBlockSizeWithFlags`
     """
     cdef int min_grid_size
+    _cyb_memset(&min_grid_size, 0, sizeof(min_grid_size))
     cdef int block_size
+    _cyb_memset(&block_size, 0, sizeof(block_size))
     with nogil:
         __status__ = cuOccupancyMaxPotentialBlockSizeWithFlags(&min_grid_size, &block_size, <CUfunction>func, <CUoccupancyB2DSize>block_size_to_dynamic_s_mem_size, dynamic_s_mem_size, block_size_limit, flags)
     check_status(__status__)
@@ -41959,6 +42118,7 @@ cpdef size_t occupancy_available_dynamic_smem_per_block(intptr_t func, int num_b
     .. seealso:: `cuOccupancyAvailableDynamicSMemPerBlock`
     """
     cdef size_t dynamic_smem_size
+    _cyb_memset(&dynamic_smem_size, 0, sizeof(dynamic_smem_size))
     with nogil:
         __status__ = cuOccupancyAvailableDynamicSMemPerBlock(&dynamic_smem_size, <CUfunction>func, num_blocks, block_size)
     check_status(__status__)
@@ -41996,6 +42156,7 @@ cpdef int occupancy_max_potential_cluster_size(intptr_t func, config) except? -1
     """
     cdef intptr_t _config_ptr_ = 0 if config is None else _cyb_PyNumber_Index(config)
     cdef int cluster_size
+    _cyb_memset(&cluster_size, 0, sizeof(cluster_size))
     with nogil:
         __status__ = cuOccupancyMaxPotentialClusterSize(&cluster_size, <CUfunction>func, <const CUlaunchConfig*>_config_ptr_)
     check_status(__status__)
@@ -42033,6 +42194,7 @@ cpdef int occupancy_max_active_clusters(intptr_t func, config) except? -1:
     """
     cdef intptr_t _config_ptr_ = 0 if config is None else _cyb_PyNumber_Index(config)
     cdef int num_clusters
+    _cyb_memset(&num_clusters, 0, sizeof(num_clusters))
     with nogil:
         __status__ = cuOccupancyMaxActiveClusters(&num_clusters, <CUfunction>func, <const CUlaunchConfig*>_config_ptr_)
     check_status(__status__)
@@ -42117,6 +42279,7 @@ cpdef size_t tex_ref_set_address_v2(intptr_t h_tex_ref, uint64_t dptr, size_t by
     .. seealso:: `cuTexRefSetAddress_v2`
     """
     cdef size_t byte_offset
+    _cyb_memset(&byte_offset, 0, sizeof(byte_offset))
     with nogil:
         __status__ = cuTexRefSetAddress(&byte_offset, <CUtexref>h_tex_ref, <CUdeviceptr>dptr, bytes)
     check_status(__status__)
@@ -42388,6 +42551,7 @@ cpdef uint64_t tex_ref_get_address_v2(intptr_t h_tex_ref) except? 0:
     .. seealso:: `cuTexRefGetAddress_v2`
     """
     cdef CUdeviceptr pdptr
+    _cyb_memset(&pdptr, 0, sizeof(pdptr))
     with nogil:
         __status__ = cuTexRefGetAddress(&pdptr, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42411,6 +42575,7 @@ cpdef intptr_t tex_ref_get_array(intptr_t h_tex_ref) except? 0:
     .. seealso:: `cuTexRefGetArray`
     """
     cdef CUarray ph_array
+    _cyb_memset(&ph_array, 0, sizeof(ph_array))
     with nogil:
         __status__ = cuTexRefGetArray(&ph_array, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42434,6 +42599,7 @@ cpdef intptr_t tex_ref_get_mipmapped_array(intptr_t h_tex_ref) except? 0:
     .. seealso:: `cuTexRefGetMipmappedArray`
     """
     cdef CUmipmappedArray ph_mipmapped_array
+    _cyb_memset(&ph_mipmapped_array, 0, sizeof(ph_mipmapped_array))
     with nogil:
         __status__ = cuTexRefGetMipmappedArray(&ph_mipmapped_array, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42458,6 +42624,7 @@ cpdef int tex_ref_get_address_mode(intptr_t h_tex_ref, int dim) except? -1:
     .. seealso:: `cuTexRefGetAddressMode`
     """
     cdef CUaddress_mode pam
+    _cyb_memset(&pam, 0, sizeof(pam))
     with nogil:
         __status__ = cuTexRefGetAddressMode(&pam, <CUtexref>h_tex_ref, dim)
     check_status(__status__)
@@ -42479,6 +42646,7 @@ cpdef int tex_ref_get_filter_mode(intptr_t h_tex_ref) except? -1:
     .. seealso:: `cuTexRefGetFilterMode`
     """
     cdef CUfilter_mode pfm
+    _cyb_memset(&pfm, 0, sizeof(pfm))
     with nogil:
         __status__ = cuTexRefGetFilterMode(&pfm, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42504,7 +42672,9 @@ cpdef tuple tex_ref_get_format(intptr_t h_tex_ref):
     .. seealso:: `cuTexRefGetFormat`
     """
     cdef CUarray_format p_format
+    _cyb_memset(&p_format, 0, sizeof(p_format))
     cdef int p_num_channels
+    _cyb_memset(&p_num_channels, 0, sizeof(p_num_channels))
     with nogil:
         __status__ = cuTexRefGetFormat(&p_format, &p_num_channels, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42527,6 +42697,7 @@ cpdef int tex_ref_get_mipmap_filter_mode(intptr_t h_tex_ref) except? -1:
     .. seealso:: `cuTexRefGetMipmapFilterMode`
     """
     cdef CUfilter_mode pfm
+    _cyb_memset(&pfm, 0, sizeof(pfm))
     with nogil:
         __status__ = cuTexRefGetMipmapFilterMode(&pfm, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42549,6 +42720,7 @@ cpdef float tex_ref_get_mipmap_level_bias(intptr_t h_tex_ref) except? -1.0:
     .. seealso:: `cuTexRefGetMipmapLevelBias`
     """
     cdef float pbias
+    _cyb_memset(&pbias, 0, sizeof(pbias))
     with nogil:
         __status__ = cuTexRefGetMipmapLevelBias(&pbias, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42574,7 +42746,9 @@ cpdef tuple tex_ref_get_mipmap_level_clamp(intptr_t h_tex_ref):
     .. seealso:: `cuTexRefGetMipmapLevelClamp`
     """
     cdef float pmin_mipmap_level_clamp
+    _cyb_memset(&pmin_mipmap_level_clamp, 0, sizeof(pmin_mipmap_level_clamp))
     cdef float pmax_mipmap_level_clamp
+    _cyb_memset(&pmax_mipmap_level_clamp, 0, sizeof(pmax_mipmap_level_clamp))
     with nogil:
         __status__ = cuTexRefGetMipmapLevelClamp(&pmin_mipmap_level_clamp, &pmax_mipmap_level_clamp, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42597,6 +42771,7 @@ cpdef int tex_ref_get_max_anisotropy(intptr_t h_tex_ref) except? -1:
     .. seealso:: `cuTexRefGetMaxAnisotropy`
     """
     cdef int pmax_aniso
+    _cyb_memset(&pmax_aniso, 0, sizeof(pmax_aniso))
     with nogil:
         __status__ = cuTexRefGetMaxAnisotropy(&pmax_aniso, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42618,6 +42793,7 @@ cpdef unsigned int tex_ref_get_flags(intptr_t h_tex_ref) except? 0:
     .. seealso:: `cuTexRefGetFlags`
     """
     cdef unsigned int p_flags
+    _cyb_memset(&p_flags, 0, sizeof(p_flags))
     with nogil:
         __status__ = cuTexRefGetFlags(&p_flags, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -42641,6 +42817,7 @@ cpdef intptr_t tex_ref_create() except? 0:
     .. seealso:: `cuTexRefCreate`
     """
     cdef CUtexref p_tex_ref
+    _cyb_memset(&p_tex_ref, 0, sizeof(p_tex_ref))
     with nogil:
         __status__ = cuTexRefCreate(&p_tex_ref)
     check_status(__status__)
@@ -42702,6 +42879,7 @@ cpdef intptr_t surf_ref_get_array(intptr_t h_surf_ref) except? 0:
     .. seealso:: `cuSurfRefGetArray`
     """
     cdef CUarray ph_array
+    _cyb_memset(&ph_array, 0, sizeof(ph_array))
     with nogil:
         __status__ = cuSurfRefGetArray(&ph_array, <CUsurfref>h_surf_ref)
     check_status(__status__)
@@ -42870,6 +43048,7 @@ cpdef uint64_t tex_object_create(p_res_desc, p_tex_desc, p_res_view_desc) except
     cdef intptr_t _p_tex_desc_ptr_ = 0 if p_tex_desc is None else _cyb_PyNumber_Index(p_tex_desc)
     cdef intptr_t _p_res_view_desc_ptr_ = 0 if p_res_view_desc is None else _cyb_PyNumber_Index(p_res_view_desc)
     cdef CUtexObject p_tex_object
+    _cyb_memset(&p_tex_object, 0, sizeof(p_tex_object))
     with nogil:
         __status__ = cuTexObjectCreate(&p_tex_object, <const CUDA_RESOURCE_DESC*>_p_res_desc_ptr_, <const CUDA_TEXTURE_DESC*>_p_tex_desc_ptr_, <const CUDA_RESOURCE_VIEW_DESC*>_p_res_view_desc_ptr_)
     check_status(__status__)
@@ -42980,6 +43159,7 @@ cpdef uint64_t surf_object_create(p_res_desc) except? 0:
     """
     cdef intptr_t _p_res_desc_ptr_ = 0 if p_res_desc is None else _cyb_PyNumber_Index(p_res_desc)
     cdef CUsurfObject p_surf_object
+    _cyb_memset(&p_surf_object, 0, sizeof(p_surf_object))
     with nogil:
         __status__ = cuSurfObjectCreate(&p_surf_object, <const CUDA_RESOURCE_DESC*>_p_res_desc_ptr_)
     check_status(__status__)
@@ -43591,6 +43771,7 @@ cpdef int device_can_access_peer(int dev, int peer_dev) except? -1:
     .. seealso:: `cuDeviceCanAccessPeer`
     """
     cdef int can_access_peer
+    _cyb_memset(&can_access_peer, 0, sizeof(can_access_peer))
     with nogil:
         __status__ = cuDeviceCanAccessPeer(&can_access_peer, <CUdevice>dev, <CUdevice>peer_dev)
     check_status(__status__)
@@ -43691,6 +43872,7 @@ cpdef int device_get_p2p_attribute(int attrib, int src_device, int dst_device) e
     .. seealso:: `cuDeviceGetP2PAttribute`
     """
     cdef int value
+    _cyb_memset(&value, 0, sizeof(value))
     with nogil:
         __status__ = cuDeviceGetP2PAttribute(&value, <CUdevice_P2PAttribute>attrib, <CUdevice>src_device, <CUdevice>dst_device)
     check_status(__status__)
@@ -43743,6 +43925,7 @@ cpdef intptr_t graphics_sub_resource_get_mapped_array(intptr_t resource, unsigne
     .. seealso:: `cuGraphicsSubResourceGetMappedArray`
     """
     cdef CUarray p_array
+    _cyb_memset(&p_array, 0, sizeof(p_array))
     with nogil:
         __status__ = cuGraphicsSubResourceGetMappedArray(&p_array, <CUgraphicsResource>resource, array_index, mip_level)
     check_status(__status__)
@@ -43769,6 +43952,7 @@ cpdef intptr_t graphics_resource_get_mapped_mipmapped_array(intptr_t resource) e
     .. seealso:: `cuGraphicsResourceGetMappedMipmappedArray`
     """
     cdef CUmipmappedArray p_mipmapped_array
+    _cyb_memset(&p_mipmapped_array, 0, sizeof(p_mipmapped_array))
     with nogil:
         __status__ = cuGraphicsResourceGetMappedMipmappedArray(&p_mipmapped_array, <CUgraphicsResource>resource)
     check_status(__status__)
@@ -43799,7 +43983,9 @@ cpdef tuple graphics_resource_get_mapped_pointer_v2(intptr_t resource):
     .. seealso:: `cuGraphicsResourceGetMappedPointer_v2`
     """
     cdef CUdeviceptr p_dev_ptr
+    _cyb_memset(&p_dev_ptr, 0, sizeof(p_dev_ptr))
     cdef size_t p_size
+    _cyb_memset(&p_size, 0, sizeof(p_size))
     with nogil:
         __status__ = cuGraphicsResourceGetMappedPointer(&p_dev_ptr, &p_size, <CUgraphicsResource>resource)
     check_status(__status__)
@@ -44001,7 +44187,9 @@ cpdef tuple get_proc_address_v2(symbol, int cuda_version, uint64_t flags):
     cdef _cyb_BufferGuard _symbol_guard_ = _cyb_BufferGuard(symbol, 0, False, True, True)
     cdef void* _symbol_ = _symbol_guard_.ptr
     cdef void* pfn
+    _cyb_memset(&pfn, 0, sizeof(pfn))
     cdef CUdriverProcAddressQueryResult symbol_status
+    _cyb_memset(&symbol_status, 0, sizeof(symbol_status))
     with nogil:
         __status__ = cuGetProcAddress(<const char*>_symbol_, &pfn, cuda_version, <cuuint64_t>flags, &symbol_status)
     check_status(__status__)
@@ -44011,6 +44199,7 @@ cpdef tuple get_proc_address_v2(symbol, int cuda_version, uint64_t flags):
 cpdef intptr_t get_export_table(p_export_table_id) except? 0:
     cdef intptr_t _p_export_table_id_ptr_ = 0 if p_export_table_id is None else _cyb_PyNumber_Index(p_export_table_id)
     cdef const void* pp_export_table
+    _cyb_memset(&pp_export_table, 0, sizeof(pp_export_table))
     with nogil:
         __status__ = cuGetExportTable(&pp_export_table, <const CUuuid*>_p_export_table_id_ptr_)
     check_status(__status__)
@@ -44051,6 +44240,7 @@ cpdef intptr_t green_ctx_create(intptr_t desc, int dev, unsigned int flags) exce
     .. seealso:: `cuGreenCtxCreate`
     """
     cdef CUgreenCtx ph_ctx
+    _cyb_memset(&ph_ctx, 0, sizeof(ph_ctx))
     with nogil:
         __status__ = cuGreenCtxCreate(&ph_ctx, <CUdevResourceDesc>desc, <CUdevice>dev, flags)
     check_status(__status__)
@@ -44122,6 +44312,7 @@ cpdef intptr_t ctx_from_green_ctx(intptr_t h_ctx) except? 0:
     .. seealso:: `cuCtxFromGreenCtx`
     """
     cdef CUcontext p_context
+    _cyb_memset(&p_context, 0, sizeof(p_context))
     with nogil:
         __status__ = cuCtxFromGreenCtx(&p_context, <CUgreenCtx>h_ctx)
     check_status(__status__)
@@ -44337,6 +44528,7 @@ cpdef intptr_t dev_resource_generate_desc(resources) except? 0:
             f"The length of (resources), {_nb_resources_length_}, does not fit in 'nbResources' (a unsigned int)"
         )
     cdef CUdevResourceDesc ph_desc
+    _cyb_memset(&ph_desc, 0, sizeof(ph_desc))
     with nogil:
         __status__ = cuDevResourceGenerateDesc(&ph_desc, <CUdevResource*>_resources_ptr_, nb_resources)
     check_status(__status__)
@@ -44424,6 +44616,7 @@ cpdef intptr_t stream_get_green_ctx(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamGetGreenCtx`
     """
     cdef CUgreenCtx ph_ctx
+    _cyb_memset(&ph_ctx, 0, sizeof(ph_ctx))
     with nogil:
         __status__ = cuStreamGetGreenCtx(<CUstream>h_stream, &ph_ctx)
     check_status(__status__)
@@ -44475,6 +44668,7 @@ cpdef intptr_t green_ctx_stream_create(intptr_t green_ctx, unsigned int flags, i
     .. seealso:: `cuGreenCtxStreamCreate`
     """
     cdef CUstream ph_stream
+    _cyb_memset(&ph_stream, 0, sizeof(ph_stream))
     with nogil:
         __status__ = cuGreenCtxStreamCreate(&ph_stream, <CUgreenCtx>green_ctx, flags, priority)
     check_status(__status__)
@@ -44497,6 +44691,7 @@ cpdef intptr_t logs_register_callback(intptr_t callback_func, intptr_t user_data
     .. seealso:: `cuLogsRegisterCallback`
     """
     cdef CUlogsCallbackHandle callback_out
+    _cyb_memset(&callback_out, 0, sizeof(callback_out))
     with nogil:
         __status__ = cuLogsRegisterCallback(<CUlogsCallback>callback_func, <void*>user_data, &callback_out)
     check_status(__status__)
@@ -44532,6 +44727,7 @@ cpdef unsigned int logs_current(unsigned int flags) except? 0:
     .. seealso:: `cuLogsCurrent`
     """
     cdef CUlogIterator iterator_out
+    _cyb_memset(&iterator_out, 0, sizeof(iterator_out))
     with nogil:
         __status__ = cuLogsCurrent(&iterator_out, flags)
     check_status(__status__)
@@ -44595,6 +44791,7 @@ cpdef int checkpoint_process_get_restore_thread_id(int pid) except? -1:
     .. seealso:: `cuCheckpointProcessGetRestoreThreadId`
     """
     cdef int tid
+    _cyb_memset(&tid, 0, sizeof(tid))
     with nogil:
         __status__ = cuCheckpointProcessGetRestoreThreadId(pid, &tid)
     check_status(__status__)
@@ -44616,6 +44813,7 @@ cpdef int checkpoint_process_get_state(int pid) except? -1:
     .. seealso:: `cuCheckpointProcessGetState`
     """
     cdef CUprocessState state
+    _cyb_memset(&state, 0, sizeof(state))
     with nogil:
         __status__ = cuCheckpointProcessGetState(pid, &state)
     check_status(__status__)
@@ -44826,6 +45024,7 @@ cpdef intptr_t graphics_egl_register_image(intptr_t image, unsigned int flags) e
     .. seealso:: `cuGraphicsEGLRegisterImage`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsEGLRegisterImage(&p_cuda_resource, <EGLImageKHR>image, flags)
     check_status(__status__)
@@ -44848,6 +45047,7 @@ cpdef intptr_t egl_stream_consumer_connect(intptr_t stream) except? 0:
     .. seealso:: `cuEGLStreamConsumerConnect`
     """
     cdef CUeglStreamConnection conn
+    _cyb_memset(&conn, 0, sizeof(conn))
     with nogil:
         __status__ = cuEGLStreamConsumerConnect(&conn, <EGLStreamKHR>stream)
     check_status(__status__)
@@ -44873,6 +45073,7 @@ cpdef intptr_t egl_stream_consumer_connect_with_flags(intptr_t stream, unsigned 
     .. seealso:: `cuEGLStreamConsumerConnectWithFlags`
     """
     cdef CUeglStreamConnection conn
+    _cyb_memset(&conn, 0, sizeof(conn))
     with nogil:
         __status__ = cuEGLStreamConsumerConnectWithFlags(&conn, <EGLStreamKHR>stream, flags)
     check_status(__status__)
@@ -44924,6 +45125,7 @@ cpdef intptr_t egl_stream_consumer_acquire_frame(intptr_t conn, intptr_t p_strea
     cdef CUeglStreamConnection _conn_ = <CUeglStreamConnection>conn
     cdef CUstream _p_stream_ = <CUstream>p_stream
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuEGLStreamConsumerAcquireFrame(&_conn_, &p_cuda_resource, &_p_stream_, timeout)
     check_status(__status__)
@@ -44973,6 +45175,7 @@ cpdef intptr_t egl_stream_producer_connect(intptr_t stream, unsigned int width, 
     .. seealso:: `cuEGLStreamProducerConnect`
     """
     cdef CUeglStreamConnection conn
+    _cyb_memset(&conn, 0, sizeof(conn))
     with nogil:
         __status__ = cuEGLStreamProducerConnect(&conn, <EGLStreamKHR>stream, <EGLint>width, <EGLint>height)
     check_status(__status__)
@@ -45024,6 +45227,7 @@ cpdef intptr_t event_create_from_egl_sync(intptr_t egl_sync, unsigned int flags)
     .. seealso:: `cuEventCreateFromEGLSync`
     """
     cdef CUevent ph_event
+    _cyb_memset(&ph_event, 0, sizeof(ph_event))
     with nogil:
         __status__ = cuEventCreateFromEGLSync(&ph_event, <EGLSyncKHR>egl_sync, flags)
     check_status(__status__)
@@ -45057,6 +45261,7 @@ cpdef intptr_t graphics_gl_register_buffer(GLuint buffer, unsigned int flags) ex
     .. seealso:: `cuGraphicsGLRegisterBuffer`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsGLRegisterBuffer(&p_cuda_resource, buffer, flags)
     check_status(__status__)
@@ -45116,6 +45321,7 @@ cpdef intptr_t graphics_gl_register_image(GLuint image, GLenum target, unsigned 
     .. seealso:: `cuGraphicsGLRegisterImage`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsGLRegisterImage(&p_cuda_resource, image, target, flags)
     check_status(__status__)
@@ -45173,6 +45379,7 @@ cpdef int vdpau_get_device(VdpDevice vdp_device, intptr_t vdp_get_proc_address) 
     .. seealso:: `cuVDPAUGetDevice`
     """
     cdef CUdevice p_device
+    _cyb_memset(&p_device, 0, sizeof(p_device))
     with nogil:
         __status__ = cuVDPAUGetDevice(&p_device, vdp_device, <VdpGetProcAddress*>vdp_get_proc_address)
     check_status(__status__)
@@ -45201,6 +45408,7 @@ cpdef intptr_t vdpau_ctx_create_v2(unsigned int flags, int device, VdpDevice vdp
     .. seealso:: `cuVDPAUCtxCreate_v2`
     """
     cdef CUcontext p_ctx
+    _cyb_memset(&p_ctx, 0, sizeof(p_ctx))
     with nogil:
         __status__ = cuVDPAUCtxCreate(&p_ctx, flags, <CUdevice>device, vdp_device, <VdpGetProcAddress*>vdp_get_proc_address)
     check_status(__status__)
@@ -45240,6 +45448,7 @@ cpdef intptr_t graphics_vdpau_register_video_surface(VdpVideoSurface vdp_surface
     .. seealso:: `cuGraphicsVDPAURegisterVideoSurface`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsVDPAURegisterVideoSurface(&p_cuda_resource, vdp_surface, flags)
     check_status(__status__)
@@ -45279,6 +45488,7 @@ cpdef intptr_t graphics_vdpau_register_output_surface(VdpOutputSurface vdp_surfa
     .. seealso:: `cuGraphicsVDPAURegisterOutputSurface`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsVDPAURegisterOutputSurface(&p_cuda_resource, vdp_surface, flags)
     check_status(__status__)
@@ -45300,6 +45510,7 @@ cpdef int ctx_get_device_v2(intptr_t ctx) except? -1:
     .. seealso:: `cuCtxGetDevice_v2`
     """
     cdef CUdevice device
+    _cyb_memset(&device, 0, sizeof(device))
     with nogil:
         __status__ = cuCtxGetDevice_v2(&device, <CUcontext>ctx)
     check_status(__status__)
@@ -45625,6 +45836,7 @@ cpdef intptr_t mem_get_default_mem_pool(location, int type) except? 0:
     """
     cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     cdef CUmemoryPool pool_out
+    _cyb_memset(&pool_out, 0, sizeof(pool_out))
     with nogil:
         __status__ = cuMemGetDefaultMemPool(&pool_out, <CUmemLocation*>_location_ptr_, <CUmemAllocationType>type)
     check_status(__status__)
@@ -45665,6 +45877,7 @@ cpdef intptr_t mem_get_mem_pool(location, int type) except? 0:
     """
     cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     cdef CUmemoryPool pool
+    _cyb_memset(&pool, 0, sizeof(pool))
     with nogil:
         __status__ = cuMemGetMemPool(&pool, <CUmemLocation*>_location_ptr_, <CUmemAllocationType>type)
     check_status(__status__)
@@ -46099,6 +46312,7 @@ cpdef object device_get_p2p_atomic_capabilities(operations, int src_device, int 
     cdef _cyb_view.array _capabilities_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>count, 1),), itemsize=sizeof(unsigned int), format="I", mode="c")
     cdef unsigned int *capabilities_ptr = <unsigned int *>(_capabilities_alloc_.data)
     cdef object capabilities = _capabilities_alloc_[:count]
+    _cyb_memset(<void *>capabilities_ptr, 0, max(<Py_ssize_t>count, 1) * sizeof(unsigned int))
     with nogil:
         __status__ = cuDeviceGetP2PAtomicCapabilities(capabilities_ptr, <const CUatomicOperation*>(_operations_.data()), count, <CUdevice>src_device, <CUdevice>dst_device)
     check_status(__status__)
@@ -46122,6 +46336,7 @@ cpdef unsigned long long green_ctx_get_id(intptr_t green_ctx) except? 0:
     .. seealso:: `cuGreenCtxGetId`
     """
     cdef unsigned long long green_ctx_id
+    _cyb_memset(&green_ctx_id, 0, sizeof(green_ctx_id))
     with nogil:
         __status__ = cuGreenCtxGetId(<CUgreenCtx>green_ctx, &green_ctx_id)
     check_status(__status__)
@@ -46290,6 +46505,7 @@ cpdef intptr_t graph_node_get_containing_graph(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphNodeGetContainingGraph`
     """
     cdef CUgraph ph_graph
+    _cyb_memset(&ph_graph, 0, sizeof(ph_graph))
     with nogil:
         __status__ = cuGraphNodeGetContainingGraph(<CUgraphNode>h_node, &ph_graph)
     check_status(__status__)
@@ -46312,6 +46528,7 @@ cpdef unsigned int graph_node_get_local_id(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphNodeGetLocalId`
     """
     cdef unsigned int node_id
+    _cyb_memset(&node_id, 0, sizeof(node_id))
     with nogil:
         __status__ = cuGraphNodeGetLocalId(<CUgraphNode>h_node, &node_id)
     check_status(__status__)
@@ -46331,6 +46548,7 @@ cpdef unsigned long long graph_node_get_tools_id(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphNodeGetToolsId`
     """
     cdef unsigned long long tools_node_id
+    _cyb_memset(&tools_node_id, 0, sizeof(tools_node_id))
     with nogil:
         __status__ = cuGraphNodeGetToolsId(<CUgraphNode>h_node, &tools_node_id)
     check_status(__status__)
@@ -46352,6 +46570,7 @@ cpdef unsigned int graph_get_id(intptr_t h_graph) except? 0:
     .. seealso:: `cuGraphGetId`
     """
     cdef unsigned int graph_id
+    _cyb_memset(&graph_id, 0, sizeof(graph_id))
     with nogil:
         __status__ = cuGraphGetId(<CUgraph>h_graph, &graph_id)
     check_status(__status__)
@@ -46373,6 +46592,7 @@ cpdef unsigned int graph_exec_get_id(intptr_t h_graph_exec) except? 0:
     .. seealso:: `cuGraphExecGetId`
     """
     cdef unsigned int graph_id
+    _cyb_memset(&graph_id, 0, sizeof(graph_id))
     with nogil:
         __status__ = cuGraphExecGetId(<CUgraphExec>h_graph_exec, &graph_id)
     check_status(__status__)
@@ -46579,6 +46799,7 @@ cpdef size_t kernel_get_param_count(intptr_t kernel) except? 0:
     .. seealso:: `cuKernelGetParamCount`
     """
     cdef size_t param_count
+    _cyb_memset(&param_count, 0, sizeof(param_count))
     with nogil:
         __status__ = cuKernelGetParamCount(<CUkernel>kernel, &param_count)
     check_status(__status__)
@@ -46733,6 +46954,7 @@ cpdef size_t func_get_param_count(intptr_t func) except? 0:
     .. seealso:: `cuFuncGetParamCount`
     """
     cdef size_t param_count
+    _cyb_memset(&param_count, 0, sizeof(param_count))
     with nogil:
         __status__ = cuFuncGetParamCount(<CUfunction>func, &param_count)
     check_status(__status__)
@@ -46842,6 +47064,7 @@ cpdef intptr_t coredump_register_start_callback(intptr_t callback, intptr_t user
     .. seealso:: `cuCoredumpRegisterStartCallback`
     """
     cdef CUcoredumpCallbackHandle callback_out
+    _cyb_memset(&callback_out, 0, sizeof(callback_out))
     with nogil:
         __status__ = cuCoredumpRegisterStartCallback(<CUcoredumpStatusCallback>callback, <void*>user_data, &callback_out)
     check_status(__status__)
@@ -46871,6 +47094,7 @@ cpdef intptr_t coredump_register_complete_callback(intptr_t callback, intptr_t u
     .. seealso:: `cuCoredumpRegisterCompleteCallback`
     """
     cdef CUcoredumpCallbackHandle callback_out
+    _cyb_memset(&callback_out, 0, sizeof(callback_out))
     with nogil:
         __status__ = cuCoredumpRegisterCompleteCallback(<CUcoredumpStatusCallback>callback, <void*>user_data, &callback_out)
     check_status(__status__)
@@ -46940,6 +47164,7 @@ cpdef uint32_t logical_endpoint_id_reserve(uint32_t count) except? 0:
     .. seealso:: `cuLogicalEndpointIdReserve`
     """
     cdef CUlogicalEndpointId base_le_id
+    _cyb_memset(&base_le_id, 0, sizeof(base_le_id))
     with nogil:
         __status__ = cuLogicalEndpointIdReserve(&base_le_id, <cuuint32_t>count)
     check_status(__status__)
@@ -47247,7 +47472,9 @@ cpdef tuple logical_endpoint_get_limits(prop):
     """
     cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef cuuint64_t bind_alignment
+    _cyb_memset(&bind_alignment, 0, sizeof(bind_alignment))
     cdef cuuint64_t max_size
+    _cyb_memset(&max_size, 0, sizeof(max_size))
     with nogil:
         __status__ = cuLogicalEndpointGetLimits(&bind_alignment, &max_size, <const CUlogicalEndpointProp*>_prop_ptr_)
     check_status(__status__)
@@ -47284,6 +47511,7 @@ cpdef int logical_endpoint_query(uint32_t le_id, uint32_t count) except? -1:
     .. seealso:: `cuLogicalEndpointQuery`
     """
     cdef int query_status
+    _cyb_memset(&query_status, 0, sizeof(query_status))
     with nogil:
         __status__ = cuLogicalEndpointQuery(<CUlogicalEndpointId>le_id, <cuuint32_t>count, &query_status)
     check_status(__status__)
@@ -47364,6 +47592,7 @@ cpdef size_t device_get_clique_count(int dev) except? 0:
     .. seealso:: `cuDeviceGetCliqueCount`
     """
     cdef size_t count
+    _cyb_memset(&count, 0, sizeof(count))
     with nogil:
         __status__ = cuDeviceGetCliqueCount(&count, <CUdevice>dev)
     check_status(__status__)
@@ -47465,6 +47694,7 @@ cpdef intptr_t graph_add_node_v3(intptr_t h_graph, dependencies, dependency_data
             f"The length of (dependencies, dependency_data), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddNode_v3(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), <const CUgraphEdgeData*>_dependency_data_ptr_, num_dependencies, <CUgraphNodeParams*>_node_params_ptr_)
     check_status(__status__)

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated with version 12.9.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=acf265ea585aa3d4ac32b0d69c4bf21f472bfef74414ea37e9367047eb53a22a
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e6b533290e65a89a3bf9fd25f21e0bddb44fbbc6dae76e71f06bcb016fb153fc
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -27,6 +27,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 from libcpp cimport bool as _cyb_bool
 
@@ -1432,6 +1433,7 @@ cpdef intptr_t handle_register(descr) except? 0:
     """
     cdef intptr_t _descr_ptr_ = 0 if descr is None else _cyb_PyNumber_Index(descr)
     cdef Handle fh
+    _cyb_memset(&fh, 0, sizeof(fh))
     with nogil:
         __status__ = cuFileHandleRegister(&fh, <CUfileDescr_t*>_descr_ptr_)
     check_status(__status__)
@@ -1596,6 +1598,7 @@ cpdef driver_set_max_pinned_mem_size(size_t max_pinned_size):
 
 cpdef intptr_t batch_io_set_up(unsigned nr) except? 0:
     cdef BatchHandle batch_idp
+    _cyb_memset(&batch_idp, 0, sizeof(batch_idp))
     with nogil:
         __status__ = cuFileBatchIOSetUp(&batch_idp, nr)
     check_status(__status__)
@@ -1665,6 +1668,7 @@ cpdef int get_version() except? 0:
     .. seealso:: `cuFileGetVersion`
     """
     cdef int version
+    _cyb_memset(&version, 0, sizeof(version))
     with nogil:
         __status__ = cuFileGetVersion(&version)
     check_status(__status__)
@@ -1673,6 +1677,7 @@ cpdef int get_version() except? 0:
 
 cpdef size_t get_parameter_size_t(int param) except? 0:
     cdef size_t value
+    _cyb_memset(&value, 0, sizeof(value))
     with nogil:
         __status__ = cuFileGetParameterSizeT(<_SizeTConfigParameter>param, &value)
     check_status(__status__)
@@ -1681,6 +1686,7 @@ cpdef size_t get_parameter_size_t(int param) except? 0:
 
 cpdef bint get_parameter_bool(int param) except? 0:
     cdef _cyb_bool value
+    _cyb_memset(&value, 0, sizeof(value))
     with nogil:
         __status__ = cuFileGetParameterBool(<_BoolConfigParameter>param, &value)
     check_status(__status__)

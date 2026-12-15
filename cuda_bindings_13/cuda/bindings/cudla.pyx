@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3d356bb53b6258b4efdc6d8dab4ec792ed7a952ed85751d9bd637c7c7b4cec3d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=2d64d097bbccf18aed08215d83337c07c971dee33f82750e9a963160dadcc14b
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1971,6 +1971,7 @@ cpdef inline check_status(int status):
 
 cpdef uint64_t get_version() except? -1:
     cdef uint64_t version
+    _cyb_memset(&version, 0, sizeof(version))
     with nogil:
         __status__ = cudlaGetVersion(&version)
     check_status(__status__)
@@ -1979,6 +1980,7 @@ cpdef uint64_t get_version() except? -1:
 
 cpdef uint64_t device_get_count() except? -1:
     cdef uint64_t p_num_devices
+    _cyb_memset(&p_num_devices, 0, sizeof(p_num_devices))
     with nogil:
         __status__ = cudlaDeviceGetCount(&p_num_devices)
     check_status(__status__)
@@ -1987,6 +1989,7 @@ cpdef uint64_t device_get_count() except? -1:
 
 cpdef intptr_t create_device(uint64_t device, uint32_t flags) except *:
     cdef DevHandle dev_handle
+    _cyb_memset(&dev_handle, 0, sizeof(dev_handle))
     if flags & CUDLA_STANDALONE:
         raise CudlaError(cudlaErrorUnsupportedOperation)
     with nogil:
@@ -1997,6 +2000,7 @@ cpdef intptr_t create_device(uint64_t device, uint32_t flags) except *:
 
 cpdef intptr_t mem_register(intptr_t dev_handle, intptr_t ptr, size_t size, uint32_t flags) except *:
     cdef uint64_t* dev_ptr
+    _cyb_memset(&dev_ptr, 0, sizeof(dev_ptr))
     with nogil:
         __status__ = cudlaMemRegister(<const DevHandle>dev_handle, <const uint64_t* const>ptr, <const size_t>size, &dev_ptr, <const uint32_t>flags)
     check_status(__status__)
@@ -2007,6 +2011,7 @@ cpdef intptr_t module_load_from_memory(intptr_t dev_handle, p_module, size_t mod
     cdef _cyb_BufferGuard _p_module_guard_ = _cyb_BufferGuard(p_module, module_size, True, True, True)
     cdef void* _p_module_ = _p_module_guard_.ptr
     cdef Module h_module
+    _cyb_memset(&h_module, 0, sizeof(h_module))
     with nogil:
         __status__ = cudlaModuleLoadFromMemory(<const DevHandle>dev_handle, <const uint8_t* const>_p_module_, <const size_t>module_size, &h_module, <const uint32_t>flags)
     check_status(__status__)

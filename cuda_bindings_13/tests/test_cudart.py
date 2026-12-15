@@ -525,8 +525,13 @@ def test_cudart_cudaStreamGetCaptureInfo():
     stream = runtime.stream_create()
     try:
         # validate that stream is not capturing
-        status, *info = runtime.stream_get_capture_info(stream)
+        status, id_, graph, dependencies, edge_data = runtime.stream_get_capture_info(stream)
         assert status == runtime.StreamCaptureStatus.NONE
+        # CUDA defines only the status for an idle stream; the other outputs are zero.
+        assert id_ == 0
+        assert graph == 0
+        assert len(dependencies) == 0
+        assert len(edge_data) == 0
 
         # start capture
         # Thread-local mode: pytest-run-parallel runs this test in several threads

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.4.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3802e97732801c7be75926ddc01adf1c271fa5f517e4d5fdb01fcea340dbcf4b
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=7d32bfe3954f20fb81c37fdda4c6e1225f06f5833e9396d08f4e84e14ce6bfe1
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -14,6 +14,7 @@ from cuda.bindings._internal.utils cimport (
     nested_resource as _cyb_nested_resource,
 )
 from libc.stdint cimport intptr_t
+from libc.string cimport memset as _cyb_memset
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
@@ -189,6 +190,7 @@ cpdef intptr_t create(options, size_t options_count) except -1:
     cdef _cyb_nested_resource[ char ] _options_
     _cyb_get_nested_resource_ptr[char](_options_, options, <char*>NULL)
     cdef Handle handle_indirect
+    _cyb_memset(&handle_indirect, 0, sizeof(handle_indirect))
     with nogil:
         __status__ = nvFatbinCreate(&handle_indirect, <const char**>(_options_.ptrs.data()), options_count)
     check_status(__status__)
@@ -304,6 +306,7 @@ cpdef size_t size(intptr_t handle) except? 0:
     .. seealso:: `nvFatbinSize`
     """
     cdef size_t size
+    _cyb_memset(&size, 0, sizeof(size))
     with nogil:
         __status__ = nvFatbinSize(<Handle>handle, &size)
     check_status(__status__)
@@ -337,7 +340,9 @@ cpdef tuple version():
     .. seealso:: `nvFatbinVersion`
     """
     cdef unsigned int major
+    _cyb_memset(&major, 0, sizeof(major))
     cdef unsigned int minor
+    _cyb_memset(&minor, 0, sizeof(minor))
     with nogil:
         __status__ = nvFatbinVersion(&major, &minor)
     check_status(__status__)
