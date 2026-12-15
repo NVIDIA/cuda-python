@@ -16,12 +16,15 @@ namespace cuda_core::rt {
 // Context handle functions
 // ============================================================================
 
-// Function to create a non-owning context handle (references existing context).
+// Find or create a handle for an existing context. Returns the owning handle
+// for a primary context that cuda.core retained or a green context that it
+// created; otherwise returns a new non-owning handle that is not registered.
 ContextHandle create_context_handle_ref(CUcontext ctx);
 
-// Create a context handle for the CUcontext view of the provided green context.
-// The returned ContextHandle keeps the green context alive, but the CUcontext
-// view is non-owning and is not destroyed independently.
+// Create a context handle for the CUcontext view of a green context that
+// cuda.core just created, and register it. The returned ContextHandle keeps the
+// green context alive, but the CUcontext view is not destroyed independently.
+// Call only with a green context that no handle has wrapped yet.
 ContextHandle create_context_handle_from_green_ctx(const GreenCtxHandle &h_green_ctx);
 
 // Return the green context dependency associated with a ContextHandle, if any.
@@ -32,16 +35,15 @@ GreenCtxHandle create_green_ctx_handle(
     CUdevResource *resources, unsigned int nbResources, CUdevice dev, unsigned int flags
 );
 
-// Create a non-owning green context handle.
-GreenCtxHandle create_green_ctx_handle_ref(CUgreenCtx ctx);
-
 // Get handle to the primary context for a device. The context is retained on
 // first use and cached process-wide: every thread gets the same owning handle,
 // which holds its retain until process exit.
 // Returns empty handle on error (caller must check)
 ContextHandle get_primary_context(int device_id);
 
-// Get handle to the current CUDA context
+// Get handle to the current CUDA context: the owning handle for a primary
+// context that cuda.core retained or a green context that it created, and a new
+// non-owning handle otherwise.
 // Returns empty handle if no context is current (caller must check)
 ContextHandle get_current_context();
 
