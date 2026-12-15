@@ -18,10 +18,12 @@ cdef class LaunchConfig:
         public bint programmatic_stream_serialization
         public str cluster_scheduling_policy_preference
         public int priority
+        public tuple preferred_cluster
 
         vector[cydriver.CUlaunchAttribute] _attrs
         object __weakref__
 
+    cdef object _validate_preferred_cluster(self, value)
     cdef cydriver.CUlaunchConfig _to_native_launch_config(self)
 
 

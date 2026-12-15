@@ -4,7 +4,7 @@ from typing import Any
 
 from cuda.core._utils.cuda_utils import driver
 
-_LAUNCH_CONFIG_ATTRS = ('grid', 'cluster', 'block', 'shmem_size', 'is_cooperative', 'programmatic_stream_serialization', 'cluster_scheduling_policy_preference', 'priority')
+_LAUNCH_CONFIG_ATTRS = ('grid', 'cluster', 'block', 'shmem_size', 'is_cooperative', 'programmatic_stream_serialization', 'cluster_scheduling_policy_preference', 'priority', 'preferred_cluster')
 __all__ = ['LaunchConfig']
 
 class LaunchConfig:
@@ -57,6 +57,12 @@ class LaunchConfig:
         a device that does not support multiple stream priorities. A
         nonzero value outside this range raises :class:`ValueError`.
         When omitted (or 0), the launch uses the stream's priority.
+    preferred_cluster : tuple | int, optional
+        Preferred thread block cluster dimensions
+        (``CU_LAUNCH_ATTRIBUTE_PREFERRED_CLUSTER_DIMENSION``). A larger
+        cluster the device should group blocks into when resources permit,
+        falling back to ``cluster`` otherwise. Requires ``cluster``, compute
+        capability 9.0+, and driver support for preferred cluster dimensions.
     """
     _CLUSTER_SCHED_POLICY_TO_DRIVER = {'DEFAULT': driver.CUclusterSchedulingPolicy.CU_CLUSTER_SCHEDULING_POLICY_DEFAULT, 'SPREAD': driver.CUclusterSchedulingPolicy.CU_CLUSTER_SCHEDULING_POLICY_SPREAD, 'LOAD_BALANCING': driver.CUclusterSchedulingPolicy.CU_CLUSTER_SCHEDULING_POLICY_LOAD_BALANCING}
     grid: tuple[Any, ...]
@@ -67,8 +73,9 @@ class LaunchConfig:
     programmatic_stream_serialization: bool
     cluster_scheduling_policy_preference: str
     priority: int
+    preferred_cluster: tuple[Any, ...]
 
-    def __init__(self, grid: int | tuple[int, ...] | None=None, cluster: int | tuple[int, ...] | None=None, block: int | tuple[int, ...] | None=None, shmem_size: int | None=None, is_cooperative: bool=False, programmatic_stream_serialization: bool=False, cluster_scheduling_policy_preference: str | None=None, priority: int | None=None) -> None:
+    def __init__(self, grid: int | tuple[int, ...] | None=None, cluster: int | tuple[int, ...] | None=None, block: int | tuple[int, ...] | None=None, shmem_size: int | None=None, is_cooperative: bool=False, programmatic_stream_serialization: bool=False, cluster_scheduling_policy_preference: str | None=None, priority: int | None=None, preferred_cluster: int | tuple[int, ...] | None=None) -> None:
         """Initialize LaunchConfig with validation.
 
         Parameters
@@ -99,6 +106,14 @@ class LaunchConfig:
             a device that does not support multiple stream priorities. A
             nonzero value outside this range raises :class:`ValueError`.
             When omitted (or 0), the launch uses the stream's priority.
+        preferred_cluster : tuple | int, optional
+            A larger cluster the device should group blocks into when it can,
+            falling back to ``cluster`` when it runs short of the resources
+            the larger one needs. Requires ``cluster``, compute capability
+            9.0+, and driver support for preferred cluster dimensions. Each
+            of x and y must be a multiple of the corresponding ``cluster``
+            dimension and must divide the grid in blocks; z must equal
+            ``cluster``'s z.
         """
     def _identity(self) -> tuple[Any, ...]: ...
     def __repr__(self) -> str:

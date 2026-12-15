@@ -6,6 +6,17 @@
 ``cuda.core`` 1.4.0 Release Notes
 =================================
 
+New features
+------------
+
+- Added the ``preferred_cluster`` option to :class:`LaunchConfig`, exposing
+  ``CU_LAUNCH_ATTRIBUTE_PREFERRED_CLUSTER_DIMENSION``. It lets a launch
+  request a larger thread block cluster that the device falls back to
+  ``cluster`` from when resources are unavailable. It requires ``cluster``,
+  compute capability 9.0 or newer, and driver support for preferred cluster
+  dimensions.
+  (`#2661 <https://github.com/NVIDIA/cuda-python/issues/2661>`__)
+
 Fixes and enhancements
 ----------------------
 
