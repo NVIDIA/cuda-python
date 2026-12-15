@@ -48,6 +48,10 @@ Changes
   ``bytes(wrapper)`` still returns the struct's contents. ``bytearray(wrapper)`` is not covered and now treats the
   wrapper as a size, so use ``bytes(memoryview(wrapper))`` or ``bytearray(memoryview(wrapper))`` instead.
 
+- ``from_buffer()`` on the struct wrappers of ``nvml``, ``cufile`` and ``cudla`` now keeps the buffer export
+  active for as long as the wrapper is alive, as ``memoryview`` does. Resizing the source (for example ``bytearray.append()``) while the wrapper
+  exists now raises ``BufferError`` instead of leaving the wrapper with a dangling address.
+
 Bug Fixes
 ---------
 

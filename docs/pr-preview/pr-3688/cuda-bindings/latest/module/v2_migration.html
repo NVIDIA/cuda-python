@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=68d7c166"></script>
+    <script src="../_static/documentation_options.js?v=7cbc7803"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev233';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev238';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -766,6 +766,12 @@ objects is not accepted. To wrap existing memory, use <code class="docutils lite
 <li><p>A buffer whose size is derived from it (<code class="docutils literal notranslate"><span class="pre">param_setv</span></code>’s <code class="docutils literal notranslate"><span class="pre">ptr</span></code> and so on) is any object that supports the buffer
 protocol, such as <code class="docutils literal notranslate"><span class="pre">bytes</span></code> or a NumPy array, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for NULL. A raw address raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></li>
 </ul>
+<p>An array that a function returns (the node handles of <code class="docutils literal notranslate"><span class="pre">graph_get_nodes</span></code> and <code class="docutils literal notranslate"><span class="pre">graph_get_root_nodes</span></code>, or <code class="docutils literal notranslate"><span class="pre">from_</span></code>
+and <code class="docutils literal notranslate"><span class="pre">to</span></code> of <code class="docutils literal notranslate"><span class="pre">graph_get_edges</span></code>) is a Cython memoryview over a buffer that the caller owns, where the legacy
+functions returned a <code class="docutils literal notranslate"><span class="pre">list</span></code>. It supports <code class="docutils literal notranslate"><span class="pre">len()</span></code>, indexing, slicing and iteration, but it is not a <code class="docutils literal notranslate"><span class="pre">list</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">append()</span></code> and the other list methods are not available. Call <code class="docutils literal notranslate"><span class="pre">list()</span></code> on it where a list is needed. Where a
+function returns values of different types (<code class="docutils literal notranslate"><span class="pre">mem_range_get_attributes</span></code> and <code class="docutils literal notranslate"><span class="pre">pointer_get_attributes</span></code>), the result is
+still a <code class="docutils literal notranslate"><span class="pre">list</span></code>.</p>
 </section>
 <section id="strings-and-constants">
 <h3>Strings and constants<a class="headerlink" href="#strings-and-constants" title="Link to this heading">#</a></h3>
@@ -2734,7 +2740,7 @@ returned info instead.</p></li>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuUserObjectCreate</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">user_object_create</span></code></p></td>
-<td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ptr</span></code> is a buffer (also a read-only one such as <code class="docutils literal notranslate"><span class="pre">bytes</span></code>), an address or <code class="docutils literal notranslate"><span class="pre">None</span></code>, as before. CUDA keeps the pointer and passes it to the destroy callback after the call returns, so a buffer must be kept alive until then.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuUserObjectRelease</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">user_object_release</span></code></p></td>
@@ -6180,11 +6186,11 @@ modified, and the values after the call are returned: both functions return <cod
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cudaGraphGetNodes</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">graph_get_nodes</span></code></p></td>
-<td><p>Parameters removed: <code class="docutils literal notranslate"><span class="pre">numNodes</span></code>. Returns a list of node handles. The count is no longer returned.</p></td>
+<td><p>Parameters removed: <code class="docutils literal notranslate"><span class="pre">numNodes</span></code>. Returns an array of node handles. The count is no longer returned.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cudaGraphGetRootNodes</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">graph_get_root_nodes</span></code></p></td>
-<td><p>Parameters removed: <code class="docutils literal notranslate"><span class="pre">pNumRootNodes</span></code>. Returns a list of node handles. The count is no longer returned.</p></td>
+<td><p>Parameters removed: <code class="docutils literal notranslate"><span class="pre">pNumRootNodes</span></code>. Returns an array of node handles. The count is no longer returned.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cudaGraphHostNodeGetParams</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">graph_host_node_get_params</span></code></p></td>
@@ -6904,7 +6910,7 @@ modified, and the values after the call are returned: both functions return <cod
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cudaUserObjectCreate</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">user_object_create</span></code></p></td>
-<td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ptr</span></code> is a buffer (also a read-only one such as <code class="docutils literal notranslate"><span class="pre">bytes</span></code>), an address or <code class="docutils literal notranslate"><span class="pre">None</span></code>, as before. CUDA keeps the pointer and passes it to the destroy callback after the call returns, so a buffer must be kept alive until then.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cudaUserObjectRelease</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">user_object_release</span></code></p></td>
