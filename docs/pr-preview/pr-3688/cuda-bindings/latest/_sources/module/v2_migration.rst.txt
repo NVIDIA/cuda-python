@@ -334,7 +334,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuDevSmResourceSplit``
      - ``dev_sm_resource_split``
-     - Parameters removed: ``nbGroups``. Returns ``(resources, remainder)``. The group count is no longer returned.
+     - Parameters removed: ``nbGroups``. ``groupParams`` takes a writable ``DevSmResourceGroupParams`` or ``None``; a read-only one raises ``ValueError``, since CUDA writes the discovered ``smCount`` into it. Returns ``(resources, remainder)``. The group count is no longer returned.
    * - ``cuDevSmResourceSplitByCount``
      - ``dev_sm_resource_split_by_count``
      - Parameters removed: ``nbGroups``. Returns ``(resources, remainder)``. The group count is no longer returned.
@@ -538,7 +538,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuGLGetDevices``
      - ``gl_get_devices_v2``
-     - Parameters removed: ``cudaDeviceCount``. Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
+     - Parameters removed: ``cudaDeviceCount``, which is replaced by the new parameter ``max_devices`` (default 64), the maximum number of ordinals returned: if more devices match, the result is truncated to the first ``max_devices``. Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
    * - ``cuGetErrorName``
      - ``get_error_name``
      -
@@ -3554,7 +3554,7 @@ Parameters that only give the number of elements of an array are removed (see *A
      - Parameters removed: ``nbResources``.
    * - ``cudaDevSmResourceSplit``
      - ``dev_sm_resource_split``
-     - Parameters removed: ``nbGroups``. ``groupParams`` takes a ``DevSmResourceGroupParams`` (which can hold several elements) or ``None``. Returns ``(result, remainder)``.
+     - Parameters removed: ``nbGroups``. ``groupParams`` takes a writable ``DevSmResourceGroupParams`` (which can hold several elements) or ``None``; a read-only one raises ``ValueError``, since CUDA writes the discovered ``smCount`` into it. Returns ``(result, remainder)``.
    * - ``cudaDevSmResourceSplitByCount``
      - ``dev_sm_resource_split_by_count``
      - Parameters removed: ``nbGroups``. Returns ``(result, remainder)``. The group count is no longer returned.
@@ -3773,7 +3773,7 @@ Parameters that only give the number of elements of an array are removed (see *A
      -
    * - ``cudaGLGetDevices``
      - ``gl_get_devices``
-     - Parameters removed: ``cudaDeviceCount``, which is replaced by the new parameter ``max_devices`` (default 64). Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
+     - Parameters removed: ``cudaDeviceCount``, which is replaced by the new parameter ``max_devices`` (default 64), the maximum number of ordinals returned: if more devices match, the result is truncated to the first ``max_devices``. Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
    * - ``cudaGetChannelDesc``
      - ``get_channel_desc``
      -
