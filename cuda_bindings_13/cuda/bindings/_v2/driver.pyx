@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=34b07a3312c6d748435f7bd806d4beda7a7195d9eacb73b727fa3717950f310d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=44f3e1870bb0b27b31dc7b098f9b72b32da29c3b67de88cefe50db63aa523832
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -27909,9 +27909,9 @@ cpdef object gl_get_devices_v2(int device_list, unsigned int max_devices=64):
 
     Args:
         device_list (int): The set of devices to return (one of ``CU_GL_DEVICE_LIST_ALL``, ``CU_GL_DEVICE_LIST_CURRENT_FRAME`` or ``CU_GL_DEVICE_LIST_NEXT_FRAME``).
-        max_devices (unsigned int): The maximum number of devices to return.  If more
-            devices than this are associated with the context, :class:`ValueError` is
-            raised rather than truncating the result.
+        max_devices (unsigned int): The maximum number of device ordinals to return.
+            If more devices than this are associated with the context, the result
+            is truncated to the first ``max_devices`` ordinals.
 
     Returns:
         object: numpy ``int32`` array of the CUDA device ordinals associated with
@@ -27925,10 +27925,9 @@ cpdef object gl_get_devices_v2(int device_list, unsigned int max_devices=64):
     with nogil:
         __status__ = cuGLGetDevices(&count, <CUdevice*>result_ptr, max_devices, <CUGLDeviceList>device_list)
     check_status(__status__)
+    # CUDA writes at most max_devices ordinals, even if more devices match.
     if count > max_devices:
-        raise ValueError(
-            f"{count} devices are associated with the OpenGL context, more than max_devices={max_devices}"
-        )
+        count = max_devices
     return result[:count]
 
 

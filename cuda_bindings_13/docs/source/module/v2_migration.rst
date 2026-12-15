@@ -538,7 +538,7 @@ Where the C symbol has a version suffix (``cuCtxCreate_v2``), the legacy module 
      -
    * - ``cuGLGetDevices``
      - ``gl_get_devices_v2``
-     - Parameters removed: ``cudaDeviceCount``. Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
+     - Parameters removed: ``cudaDeviceCount``, which is replaced by the new parameter ``max_devices`` (default 64), the maximum number of ordinals returned: if more devices match, the result is truncated to the first ``max_devices``. Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
    * - ``cuGetErrorName``
      - ``get_error_name``
      -
@@ -3773,7 +3773,7 @@ Parameters that only give the number of elements of an array are removed (see *A
      -
    * - ``cudaGLGetDevices``
      - ``gl_get_devices``
-     - Parameters removed: ``cudaDeviceCount``, which is replaced by the new parameter ``max_devices`` (default 64). Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
+     - Parameters removed: ``cudaDeviceCount``, which is replaced by the new parameter ``max_devices`` (default 64), the maximum number of ordinals returned: if more devices match, the result is truncated to the first ``max_devices``. Returns a NumPy ``int32`` array of device ordinals. The device count is no longer returned.
    * - ``cudaGetChannelDesc``
      - ``get_channel_desc``
      -

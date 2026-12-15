@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=024c28f6c3912f88236f22f1ce7b3fc62684e77eb4d42199a0113ebe53b8e079
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6e0572c8d85c49e2590b6d885b875f52018f1ae192ffd696c0b660082a152bfa
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -23206,9 +23206,9 @@ cpdef object gl_get_devices(int device_list, unsigned int max_devices=64):
 
     Args:
         device_list (int): A :class:`GLDeviceList` value: the set of devices to return.
-        max_devices (unsigned int): The maximum number of devices to return.  If more
-            devices than this are associated with the context, :class:`ValueError` is
-            raised rather than truncating the result.
+        max_devices (unsigned int): The maximum number of device ordinals to return.
+            If more devices than this are associated with the context, the result
+            is truncated to the first ``max_devices`` ordinals.
 
     Returns:
         object: numpy ``int32`` array of the CUDA device ordinals associated with
@@ -23223,10 +23223,9 @@ cpdef object gl_get_devices(int device_list, unsigned int max_devices=64):
     with nogil:
         status = cudaGLGetDevices(&count, <int*>result_ptr, max_devices, <cudaGLDeviceList>device_list)
     check_status(status)
+    # CUDA writes at most max_devices ordinals, even if more devices match.
     if count > max_devices:
-        raise ValueError(
-            f"{count} devices are associated with the OpenGL context, more than max_devices={max_devices}"
-        )
+        count = max_devices
     return result[:count]
 
 
