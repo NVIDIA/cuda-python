@@ -43,13 +43,15 @@ release procedure and the [tag lifecycle](version-lifecycle.md) for tag handling
 
 ## Validate a dry-run docs branch
 
-1. Find the destination in the **Deploy docs** job of the requested run
-   attempt. With `dry-run-docs-branch=gh-pages-dry-run`, it is
-   `gh-pages-dry-run-<run-id>-<attempt>`. Confirm that the docs build and
-   preview deploy succeeded. Verify that the GitHub asset upload, both index
-   uploads and smoke checks, and the shared draft update were skipped. A blank
-   prefix means the run built a docs artifact without deploying a preview
-   branch. Use a new dry-run dispatch with the prefix if you need the branch.
+1. Find the preview branch and full source SHA under **Deploy docs** in the
+   run summary for the requested attempt. Compare the SHA with the approved
+   source and check the date, tag, component, run ID, and attempt against the
+   [preview branch format](../../.github/RELEASE-bindings.md#release-docs-previews).
+   Confirm that the docs build and preview deploy succeeded. Verify that the
+   GitHub asset upload, both index uploads and smoke checks, and the shared
+   draft update were skipped. If **Create a dry-run branch with the rendered
+   docs** was unchecked, inspect the docs artifact or dispatch a new dry run
+   with the checkbox enabled.
 2. Resolve that branch to its commit and inspect the files at that SHA. If the
    deploy log reports a commit, confirm that it matches. The public Pages
    site serves production `gh-pages`. Read preview HTML from the branch or
@@ -60,7 +62,7 @@ release procedure and the [tag lifecycle](version-lifecycle.md) for tag handling
    | `cuda-bindings` | `docs/cuda-bindings/<version>/` |
    | `cuda-python` | `docs/<version>/` |
 
-   For example, set `preview_branch` from the deploy log and `docs_path`
+   For example, set `preview_branch` from the run summary and `docs_path`
    to the versioned directory in the table, without a trailing slash.
 
    ```bash
@@ -96,6 +98,10 @@ release procedure and the [tag lifecycle](version-lifecycle.md) for tag handling
    Shared `latest` content, selectors, and root inventories belong to the
    main docs deployment. Review any unexpected change to those files before
    approving the full release.
+
+When the previews are no longer needed, follow the
+[cleanup procedure](../../.github/RELEASE-bindings.md#clean-up-release-docs-previews)
+in the bindings release guide.
 
 ## Verify the full release and public docs
 

@@ -125,12 +125,12 @@ missing tagged toolkit settings or replaces tagged release notes.
 
 Set `workflow_ref` to the reviewed workflow branch or tag, `tag` to the
 release tag, and `component` to `cuda-bindings` or `cuda-python` in the
-order above. Include the preview prefix for an isolated Pages deployment.
+order above. The dry run creates an isolated
+[docs preview branch](#release-docs-previews) by default.
 
 ```bash
 gh workflow run release.yml --repo NVIDIA/cuda-python --ref "$workflow_ref" \
-    -f component="$component" -f git-tag="$tag" -f release-action=dry-run \
-    -f dry-run-docs-branch=gh-pages-dry-run
+    -f component="$component" -f git-tag="$tag" -f release-action=dry-run
 ```
 
 After approval, use the same component and tag for the full release.
