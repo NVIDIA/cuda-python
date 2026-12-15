@@ -17,7 +17,7 @@ from child_load_nvidia_dynamic_lib_helper import (
     run_load_nvidia_dynamic_lib_in_subprocess,
 )
 from conftest import skip_if_missing_libnvcudla_so
-from local_helpers import quote_for_shell
+from local_helpers import IS_WINDOWS, quote_for_shell
 
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError, LoadedDL
@@ -28,7 +28,6 @@ from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import (
 from cuda.pathfinder._dynamic_libs.search_steps import NotFound
 from cuda.pathfinder._dynamic_libs.subprocess_protocol import STATUS_NOT_FOUND, parse_dynamic_lib_subprocess_payload
 from cuda.pathfinder._utils import driver_info
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
 
 _DRIVER_LIBNAMES = sorted(name for name, desc in LIB_DESCRIPTORS.items() if desc.packaged_with == "driver")
 
@@ -131,8 +130,7 @@ def test_load_lib_no_cache_does_not_dispatch_ctk_lib_to_driver_path(mocker):
 # ---------------------------------------------------------------------------
 
 
-# For libname=nvcudla:
-# This test is not currently run in any CI job
+@pytest.mark.known_to_never_run_in_ci(cases=["nvcudla"])
 @pytest.mark.parametrize("libname", _DRIVER_LIBNAMES)
 def test_real_load_driver_lib(info_summary_append, libname):
     """Load a real driver library in a dedicated subprocess.

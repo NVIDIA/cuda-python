@@ -118,7 +118,14 @@ get_box(const ContextHandle &h) noexcept
 // See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle).
 // Holds green contexts only. Primary contexts cuda.core has retained live in
 // primary_context_cache, and plain handles are never registered.
-HandleRegistry<CUcontext, ContextHandle> context_registry;
+// Never destroyed: a thread still in nogil code, or a handle deleter, can reach
+// it during static destruction. See "Process-wide state" in REGISTRY_DESIGN.md.
+HandleRegistry<CUcontext, ContextHandle> &
+context_registry()
+{
+    static auto *registry = new HandleRegistry<CUcontext, ContextHandle>;
+    return *registry;
+}
 
 // Process-wide cache of the primary contexts cuda.core has retained: one
 // owning handle per device, indexed by device ID and filled on first use. A
@@ -193,7 +200,7 @@ publish_primary_context(int device_id, CUcontext ctx, const ContextHandle &h)
 
 // Create a context handle reference, with optional green context as source.
 // Only owning handles are findable: a retained primary context in
-// primary_context_cache, or a green context's box in context_registry. Any
+// primary_context_cache, or a green context's box in context_registry(). Any
 // other context gets a new plain handle that is not registered. It carries no
 // metadata, and Context compares raw CUcontext values, so sharing it would
 // gain nothing. A registered plain handle could outlive its context and later
@@ -211,7 +218,7 @@ create_context_handle_ref(CUcontext ctx, GreenCtxHandle h_green_ctx)
     // A live entry is a green context's box. Its deleter erases the entry
     // before the green context can be destroyed, so the entry cannot belong to
     // an earlier context at a reused address.
-    if (auto h = context_registry.lookup(ctx)) {
+    if (auto h = context_registry().lookup(ctx)) {
         return h;
     }
     if (!h_green_ctx) {
@@ -222,13 +229,13 @@ create_context_handle_ref(CUcontext ctx, GreenCtxHandle h_green_ctx)
     auto box = std::shared_ptr<const ContextBox>(
         new ContextBox{ctx, std::move(h_green_ctx)},
         [](const ContextBox *b) {
-            context_registry.unregister_handle(b->resource);
+            context_registry().unregister_handle(b->resource);
             delete b;
         }
     );
     // clang-format on
     ContextHandle h(box, &box->resource);
-    context_registry.register_handle(ctx, h);
+    context_registry().register_handle(ctx, h);
     return h;
 }
 }  // namespace

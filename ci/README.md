@@ -380,6 +380,52 @@ Custom-driver rows require `DRIVER_SHA256` in the selected source matrix.
 An explicit `run-id` selects both the wheel artifacts and their source
 revision with the same requirements; those artifacts must still be available.
 
+## Never-run Tests Report
+
+`ci-never-run-tests.yml` runs `ci/tools/find_skipped_tests.py` after each
+successful scheduled nightly. It analyzes the nightly together with the CI run
+whose wheels it tested, so both runs and the source markers come from one
+commit. It finds that CI run in the nightly's `find-wheels` log, which prints
+`Found run ID: <id> (sha <sha>)`. A test is never run when some configuration
+skipped it and none ran it.
+
+Mark a test that is deliberately never run with the `known_to_never_run_in_ci` pytest
+marker, on the test function or on its class. The script reads the marker from
+the source, so its arguments must be literals. Both are optional: `reason`
+says why the test does not run, and `cases` limits the marker to the parameter
+ids that match its `fnmatch` patterns:
+
+```python
+@pytest.mark.known_to_never_run_in_ci(reason="needs the DLA driver", cases=["nvcudla"])
+@pytest.mark.parametrize("libname", LIBNAMES)
+def test_load(libname): ...
+```
+
+The marker is registered in each package's pytest configuration. A marker in
+`pytestmark` or on a single `pytest.param` is reported as an error, because the
+script does not read it there. So is an empty `cases` list: remove the marker
+once no case is left.
+
+The workflow keeps one issue up to date with never-run tests that have no
+marker and markers on tests that ran. It comments only when the report
+changes and closes the issue when both lists are empty. Checker failures,
+such as a missing canary test, a marker that matches no test, or a job whose
+results are missing, fail the job and are reported in the same issue, which
+then stays open.
+
+The workflow runs all three steps with one call, `find_skipped_tests.py run`.
+Locally, each step can also run on its own: `find` analyzes the runs
+(downloading about 150 job logs) and saves the results, `write` prints the
+report from them, and `post --dry-run` shows how the issue would change. The
+script uses `GH_TOKEN` or `GITHUB_TOKEN`, or else the GitHub CLI's login.
+
+```bash
+python -m pip install -e ./ci
+python -m ci.tools.find_skipped_tests find --fetch-remote upstream --results results.json
+python -m ci.tools.find_skipped_tests write --results results.json
+python -m ci.tools.find_skipped_tests post --results results.json --dry-run
+```
+
 ## Reading CI Jobs and Summaries
 
 A name such as `pathfinder+bindings12+core12+meta12 / py3.11, CTK12.9.1

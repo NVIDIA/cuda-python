@@ -171,7 +171,7 @@ depends-on = [{ task = "build-cython-tests" }]
 cmd = [
     "bash",
     "-lc",
-    "rm -rf \"$PIXI_PROJECT_ROOT/docs/build\" \"$PIXI_PROJECT_ROOT/docs/source/generated\" && cd \"$PIXI_PROJECT_ROOT/docs\" && ./build_docs.sh",
+    "rm -rf \"$PIXI_PROJECT_ROOT/docs/build\" \"$PIXI_PROJECT_ROOT/docs/source/module/generated\" && cd \"$PIXI_PROJECT_ROOT/docs\" && ./build_docs.sh",
 ]
 
 [target.win-64.tasks.test]

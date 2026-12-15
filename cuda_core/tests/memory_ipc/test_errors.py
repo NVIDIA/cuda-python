@@ -9,13 +9,20 @@ import re
 import uuid
 
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, child_timeout_sec, kill_subprocesses
 from helpers.constants import POOL_SIZE
+from helpers.ipc_error_children import (
+    allocate_from_imported_mr,
+    import_buffer_as_descriptor,
+    import_oversized_descriptor,
+    import_with_wrong_mr,
+    run_error_child,
+    unpickle_dangling_buffer,
+)
 from helpers.memory import is_pool_resource
 
 from cuda.core import (
     Buffer,
-    Device,
     DeviceMemoryResource,
     DeviceMemoryResourceOptions,
     PinnedMemoryResource,
@@ -24,7 +31,6 @@ from cuda.core import (
 from cuda.core._memory._ipc import IPCAllocationHandle, IPCBufferDescriptor
 from cuda.core._utils.cuda_utils import CUDAError
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 
 
@@ -215,12 +221,12 @@ class ChildErrorHarness:
         self.__dict__.pop("buffer", None)
 
         try:
-            # Start a child process to generate error info. Target a fresh
-            # instance: pickling ``self`` would also ship state left behind by
-            # an earlier attempt, such as a buffer whose resource is closed.
+            # Start a child process to generate error info. The target and its
+            # action are module-level functions, so no test-class state is pickled.
             pipe = [multiprocessing.Queue() for _ in range(2)]
-            child = type(self)()
-            process = multiprocessing.Process(target=child.child_main, args=(pipe, self.device, self.mr))
+            process = multiprocessing.Process(
+                target=run_error_child, args=(self.CHILD_ACTION, pipe, self.device, self.mr)
+            )
             process.start()
 
             # Interact.
@@ -247,22 +253,6 @@ class ChildErrorHarness:
             self.__dict__.pop("device", None)
             self._extra_mrs.clear()
 
-    def child_main(self, pipe, device, mr):
-        """Child process that pushes IPC errors to a shared pipe for testing."""
-        self.device = device
-        self.device.set_current()
-        self.mr = mr
-        try:
-            self.CHILD_ACTION(pipe[0])
-        except Exception as e:
-            exc_info = type(e), str(e)
-        else:
-            exc_info = None, None
-        # An import rejected after mapping (an oversized descriptor) enqueues the
-        # free of its mapping; drain it before the exporter frees its allocation.
-        self.device.sync()
-        pipe[1].put(exc_info)
-
 
 class TestImportOversizedBufferDescriptorSize(ChildErrorHarness):
     """Reject peer-supplied sizes larger than the mapped allocation extent."""
@@ -281,9 +271,7 @@ class TestImportOversizedBufferDescriptorSize(ChildErrorHarness):
         stream.sync()
         queue.put(oversized)
 
-    def CHILD_ACTION(self, queue):
-        oversized = queue.get(timeout=CHILD_TIMEOUT_SEC)
-        Buffer.from_ipc_descriptor(self.mr, oversized, stream=self.device.default_stream)
+    CHILD_ACTION = staticmethod(import_oversized_descriptor)
 
     def ASSERT(self, exc_type, exc_msg):
         assert exc_type is ValueError
@@ -300,10 +288,7 @@ class TestAllocFromImportedMr(ChildErrorHarness):
     def PARENT_ACTION(self, queue):
         queue.put(self.mr)
 
-    def CHILD_ACTION(self, queue):
-        mr = queue.get(timeout=CHILD_TIMEOUT_SEC)
-        buffer = mr.allocate(NBYTES, stream=self.device.default_stream)
-        buffer.close()
+    CHILD_ACTION = staticmethod(allocate_from_imported_mr)
 
     def ASSERT(self, exc_type, exc_msg):
         if is_pool_resource(self.mr):
@@ -330,9 +315,7 @@ class TestImportWrongMR(ChildErrorHarness):
         stream.sync()
         queue.put([self.mr, self.buffer.ipc_descriptor])  # Note: mr does not own this buffer
 
-    def CHILD_ACTION(self, queue):
-        mr, buffer_desc = queue.get(timeout=CHILD_TIMEOUT_SEC)
-        Buffer.from_ipc_descriptor(mr, buffer_desc, stream=self.device.default_stream).close()
+    CHILD_ACTION = staticmethod(import_with_wrong_mr)
 
     def ASSERT(self, exc_type, exc_msg):
         if is_pool_resource(self.mr):
@@ -355,9 +338,7 @@ class TestImportBuffer(ChildErrorHarness):
         stream.sync()
         queue.put(self.buffer)
 
-    def CHILD_ACTION(self, queue):
-        buffer = queue.get(timeout=CHILD_TIMEOUT_SEC)
-        Buffer.from_ipc_descriptor(self.mr, buffer, stream=self.device.default_stream)
+    CHILD_ACTION = staticmethod(import_buffer_as_descriptor)
 
     def ASSERT(self, exc_type, exc_msg):
         assert exc_type is TypeError
@@ -385,10 +366,7 @@ class TestDanglingBuffer(ChildErrorHarness):
         stream.sync()
         queue.put(buffer_s)  # Note: mr2 not sent
 
-    def CHILD_ACTION(self, queue):
-        Device().set_current()
-        buffer_s = queue.get(timeout=CHILD_TIMEOUT_SEC)
-        pickle.loads(buffer_s)  # noqa: S301
+    CHILD_ACTION = staticmethod(unpickle_dangling_buffer)
 
     def ASSERT(self, exc_type, exc_msg):
         assert exc_type is RuntimeError

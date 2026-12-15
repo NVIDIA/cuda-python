@@ -26,18 +26,21 @@ from cuda.pathfinder._dynamic_libs.search_steps import (
     NotFound,
     SearchContext,
     find_via_ctk_root,
+    first_hit,
     run_find_steps,
 )
 from cuda.pathfinder._dynamic_libs.supported_nvidia_libs import ALL_AVAILABLE_LIBNAMES
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import current_platform
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from cuda.pathfinder._dynamic_libs.lib_descriptor import LibDescriptor
 
 # All libnames recognized by load_nvidia_dynamic_lib, across all categories
 # (CTK, third-party, driver).
 _ALL_KNOWN_LIBNAMES: frozenset[str] = frozenset(LIB_DESCRIPTORS)
-_PLATFORM_NAME = "Windows" if IS_WINDOWS else "Linux"
+_PLATFORM_NAME = current_platform().display_name
 
 
 def _load_driver_lib_no_cache(desc: LibDescriptor) -> LoadedDL:
@@ -60,18 +63,17 @@ def _load_driver_lib_no_cache(desc: LibDescriptor) -> LoadedDL:
     )
 
 
+def _iter_canary_ctk_roots(ctx: SearchContext) -> Iterator[str]:
+    """Yield the CTK root found by each canary anchor library, skipping anchors that do not resolve."""
+    for libname in ctx.desc.ctk_root_canary_anchor_libnames:
+        ctk_root = resolve_ctk_root_via_canary(libname)
+        if ctk_root is not None:
+            yield ctk_root
+
+
 def _try_ctk_root_canary(ctx: SearchContext) -> FindResult | NotFound:
     """Try CTK-root canary fallback for descriptor-configured libraries."""
-    missed = NotFound()
-    for canary_libname in ctx.desc.ctk_root_canary_anchor_libnames:
-        ctk_root = resolve_ctk_root_via_canary(canary_libname)
-        if ctk_root is None:
-            continue
-        result = find_via_ctk_root(ctx, ctk_root)
-        if result.found:
-            return result
-        missed += result
-    return missed
+    return first_hit(find_via_ctk_root(ctx, ctk_root) for ctk_root in _iter_canary_ctk_roots(ctx))
 
 
 def _load_lib_no_cache(libname: str) -> LoadedDL:
@@ -82,7 +84,7 @@ def _load_lib_no_cache(libname: str) -> LoadedDL:
     if desc.packaged_with == "driver":
         return _load_driver_lib_no_cache(desc)
 
-    ctx = search_context(desc)
+    ctx = search_context(desc, current_platform())
 
     # An already-loaded library bypasses the wheel and conda search.
     loaded = LOADER.check_if_already_loaded_from_elsewhere(desc)

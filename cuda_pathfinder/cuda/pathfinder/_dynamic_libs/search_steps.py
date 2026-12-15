@@ -25,7 +25,7 @@ current operating system. Platform differences are resolved up front into the
 
 import glob
 import os
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 
 from cuda.pathfinder._dynamic_libs.search_platform import (
     FindResult,
@@ -49,6 +49,19 @@ from .._utils.resolve_path import resolve_path
 FindStep = Callable[[SearchContext], FindResult | NotFound]
 
 
+def first_hit(results: Iterable[FindResult | NotFound]) -> FindResult | NotFound:
+    """Return the first hit in *results*, or else every miss combined in order.
+
+    *results* is read lazily: nothing after the first hit is evaluated.
+    """
+    missed = NotFound()
+    for result in results:
+        if result.found:
+            return result
+        missed += result
+    return missed
+
+
 def _iter_lib_dirs(root: str, rel_dirs: tuple[str, ...]) -> Iterator[str]:
     """Yield existing library directories under *root* in descriptor order."""
     for rel_path in rel_dirs:
@@ -64,18 +77,12 @@ def _find_under_root(
     found_via: str,
 ) -> FindResult | NotFound:
     """Resolve *rel_dirs* under *root*, then find the requested library."""
-    missed = NotFound()
-    for lib_dir in _iter_lib_dirs(root, rel_dirs):
-        result = find_lib_in_dir(ctx, lib_dir, found_via)
-        if result.found:
-            return result
-        missed += result
-    return missed
+    return first_hit(find_lib_in_dir(ctx, lib_dir, found_via) for lib_dir in _iter_lib_dirs(root, rel_dirs))
 
 
 def _find_under_anchor_root(ctx: SearchContext, root: str, found_via: str) -> FindResult | NotFound:
     """Resolve the descriptor's general anchors under *root*."""
-    return _find_under_root(ctx, root, ctx.anchor_rel_dirs, found_via)
+    return _find_under_root(ctx, root, ctx.rules.anchor_rel_dirs, found_via)
 
 
 def _derive_ctk_root_linux(resolved_lib_path: str) -> str | None:
@@ -139,7 +146,7 @@ def find_via_ctk_root(ctx: SearchContext, ctk_root: str) -> FindResult | NotFoun
 
 def find_in_site_packages(ctx: SearchContext) -> FindResult | NotFound:
     """Search pip wheel install locations."""
-    if not ctx.site_packages_rel_dirs:
+    if not ctx.rules.site_packages_rel_dirs:
         return NotFound()
     return find_lib_in_site_packages(ctx)
 
@@ -149,23 +156,24 @@ def find_in_conda(ctx: SearchContext) -> FindResult | NotFound:
     conda_prefix = get_conda_prefix()
     if conda_prefix is None:
         return NotFound()
-    anchor = ctx.conda_anchor_point(conda_prefix)
+    anchor = ctx.platform.conda_root(conda_prefix)
     return _find_under_anchor_root(ctx, anchor, FOUND_VIA_CONDA)
+
+
+def _iter_install_root_env_vars(ctx: SearchContext) -> Iterator[tuple[str, str]]:
+    """Yield (env_var, root) for each descriptor env var that is set and non-empty."""
+    for env_var in ctx.rules.install_root_env_vars:
+        root = os.environ.get(env_var)
+        if root:
+            yield env_var, root
 
 
 def find_in_install_root_env_vars(ctx: SearchContext) -> FindResult | NotFound:
     """Search installation roots named by descriptor-specific environment variables."""
-    rel_dirs = ctx.install_root_env_rel_dirs
-    missed = NotFound()
-    for env_var in ctx.install_root_env_vars:
-        root = os.environ.get(env_var)
-        if not root:
-            continue
-        result = _find_under_root(ctx, root, rel_dirs, env_var)
-        if result.found:
-            return result
-        missed += result
-    return missed
+    rel_dirs = ctx.rules.install_root_env_rel_dirs
+    return first_hit(
+        _find_under_root(ctx, root, rel_dirs, env_var) for env_var, root in _iter_install_root_env_vars(ctx)
+    )
 
 
 def find_in_cuda_path(ctx: SearchContext) -> FindResult | NotFound:
@@ -185,18 +193,20 @@ def find_in_cuda_path(ctx: SearchContext) -> FindResult | NotFound:
     return _find_under_anchor_root(ctx, cuda_home, FOUND_VIA_CUDA_PATH)
 
 
-def find_in_program_files_roots(ctx: SearchContext) -> FindResult | NotFound:
-    """Search descriptor-configured installation roots under Program Files."""
-    missed = NotFound()
+def _iter_program_files_roots(ctx: SearchContext) -> Iterator[str]:
+    """Yield existing Program Files install roots, newest version first."""
     for root_glob in ctx.program_files_root_globs():
         for root in sorted(glob.glob(root_glob), key=numeric_aware_path_sort_key, reverse=True):
-            if not os.path.isdir(root):
-                continue
-            result = _find_under_anchor_root(ctx, resolve_path(root), FOUND_VIA_PROGRAM_FILES)
-            if result.found:
-                return result
-            missed += result
-    return missed
+            if os.path.isdir(root):
+                yield root
+
+
+def find_in_program_files_roots(ctx: SearchContext) -> FindResult | NotFound:
+    """Search descriptor-configured installation roots under Program Files."""
+    return first_hit(
+        _find_under_anchor_root(ctx, resolve_path(root), FOUND_VIA_PROGRAM_FILES)
+        for root in _iter_program_files_roots(ctx)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -221,10 +231,4 @@ LATE_FIND_STEPS: tuple[FindStep, ...] = (
 
 def run_find_steps(ctx: SearchContext, steps: tuple[FindStep, ...]) -> FindResult | NotFound:
     """Run find steps in order, returning the first hit or else every step's miss combined."""
-    missed = NotFound()
-    for step in steps:
-        result = step(ctx)
-        if result.found:
-            return result
-        missed += result
-    return missed
+    return first_hit(step(ctx) for step in steps)

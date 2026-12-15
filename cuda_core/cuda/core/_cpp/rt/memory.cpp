@@ -400,7 +400,14 @@ struct ExportDataKeyHash {
 // deleter has freed the mapping: a re-import before then would share that
 // mapping, and the deleter's cuMemFreeAsync would unmap it under the new
 // handle (nvbug 5570902).
-static ReleasingHandleRegistry<ExportDataKey, DevicePtrHandle, ExportDataKeyHash> ipc_ptr_cache;
+// Never destroyed: a thread still in nogil code, or a handle deleter, can reach
+// it during static destruction. See "Process-wide state" in REGISTRY_DESIGN.md.
+static ReleasingHandleRegistry<ExportDataKey, DevicePtrHandle, ExportDataKeyHash> &
+ipc_ptr_cache()
+{
+    static auto *registry = new ReleasingHandleRegistry<ExportDataKey, DevicePtrHandle, ExportDataKeyHash>;
+    return *registry;
+}
 
 namespace {
 // Deleter of the box behind a cached IPC import. The box is allocated before
@@ -438,7 +445,12 @@ struct DeleteIpcPtrBox {
             "cuMemFreeAsync",
             handle_bits(box.resource),
             [&]() noexcept { return DRIVER_CALL(cuMemFreeAsync, box.resource, as_cu(stream.h_stream)); },
-            [&]() noexcept { ipc_ptr_cache.release(key, &box.resource); }
+            // MSVC's std::unordered_map allocates in its default constructor, so
+            // constructing the cache here can throw and terminate. It is always
+            // constructed by the import that created this entry, and running out
+            // of memory is fatal either way.
+            // NOLINTNEXTLINE(bugprone-exception-escape)
+            [&]() noexcept { ipc_ptr_cache().release(key, &box.resource); }
         );
     }
 };
@@ -510,7 +522,7 @@ deviceptr_import_ipc(const MemoryPoolHandle &h_pool, const void *export_data, co
         DiscardedIpcImport discarded;
         DevicePtrHandle imported;
         try {
-            imported = ipc_ptr_cache.get_or_create(key, [&]() -> DevicePtrHandle {
+            imported = ipc_ptr_cache().get_or_create(key, [&]() -> DevicePtrHandle {
                 CUdeviceptr ptr;
                 if (CUDA_SUCCESS !=
                     (err = p_cuMemPoolImportPointer(&ptr, *h_pool, data))) {  // raw: under the cache's mutex
