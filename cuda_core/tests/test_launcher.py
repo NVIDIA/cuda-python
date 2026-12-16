@@ -845,6 +845,35 @@ def test_launch_with_buffers_allocated_by_memory_resource(init_cuda, memory_reso
     assert buffer.handle == 0, f"{name} buffer should be closed"
 
 
+@pytest.mark.agent_authored(model="gpt-6")
+def test_launch_mixed_kernel_arguments(init_cuda):
+    """Adjacent arguments of different widths retain their values through launch."""
+    code = r"""
+    extern "C" __global__ void unpack(signed char a, double2 z, unsigned int b, double* out) {
+        out[0] = a;
+        out[1] = z.x;
+        out[2] = z.y;
+        out[3] = b;
+    }
+    """
+    program = Program(code, "c++")
+    try:
+        kernel = program.compile("cubin").get_kernel("unpack")
+        stream = init_cuda.default_stream
+        config = LaunchConfig(grid=1, block=1)
+        args = (ctypes.c_int8(-7), 3.5 - 2.25j, np.uint32(0xFEDCBA98))
+        with LegacyPinnedMemoryResource().allocate(4 * np.dtype(np.float64).itemsize) as buffer:
+            result = np.from_dlpack(buffer).view(np.float64)
+            launch(stream, config, kernel, *args, buffer)
+            stream.sync()
+            np.testing.assert_array_equal(result, [-7, 3.5, -2.25, 0xFEDCBA98])
+
+        with pytest.raises(RuntimeError, match="Buffer has been closed"):
+            launch(stream, config, kernel, *args, buffer)
+    finally:
+        program.close()
+
+
 def test_kernel_arg_unsupported_type():
     from cuda.core._kernel_arg_handler import ParamHolder
 
