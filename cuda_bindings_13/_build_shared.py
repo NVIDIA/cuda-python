@@ -479,6 +479,51 @@ def drop_empty_venv_include_dir(include_dirs):
     return [d for d in include_dirs if d != venv_include]
 
 
+def configure_msvc_for_sccache(compiler, plat_name=None):
+    """Adjust setuptools' MSVC compiler so that sccache can cache its compiles.
+
+    Does nothing unless ``CUDA_PYTHON_SCCACHE_MSVC=1``, which the wheel
+    workflow sets when it puts sccache in front of ``cl.exe``. Builds that do
+    not use sccache, such as the tagged builds of released wheels, keep
+    setuptools' fully optimized defaults.
+
+    - Build without ``/GL`` and ``/LTCG``. setuptools hardcodes both, which
+      moves optimization and code generation from ``cl.exe`` into
+      ``link.exe``, where sccache cannot reuse it. Overriding with ``/GL-``
+      instead triggers the unsilenceable command-line warning D9025.
+    - Pass sources without ``/Tp``/``/Tc``. rapidsai/sccache keeps the flag and
+      also appends the source, so ``cl.exe`` sees it twice and fails with D8036
+      (rapidsai/sccache#11). ``cl.exe`` picks the same language from the file
+      extension. Drop this once the pinned sccache in
+      ``.github/actions/install-sccache`` includes that fix.
+    """
+    if os.environ.get("CUDA_PYTHON_SCCACHE_MSVC") != "1":
+        return
+    if getattr(compiler, "compiler_type", None) != "msvc":
+        return
+    if not compiler.initialized:
+        compiler.initialize(plat_name)
+    # In place: setuptools also reaches these lists through other attributes.
+    for flags, flag in ((compiler.compile_options, "/GL"), (compiler.ldflags_shared, "/LTCG")):
+        while flag in flags:
+            flags.remove(flag)
+
+    cl_exe = compiler.cc
+
+    def without_source_type(launch):
+        def wrapper(cmd, *args, **kwargs):
+            if cmd and cmd[0] == cl_exe:
+                cmd = [a[3:] if a[:3] in ("/Tp", "/Tc") and len(a) > 3 else a for a in cmd]
+            return launch(cmd, *args, **kwargs)
+
+        return wrapper
+
+    # Newer setuptools launches cl.exe through call(), older through spawn().
+    for name in ("call", "spawn"):
+        if hasattr(compiler, name):
+            setattr(compiler, name, without_source_type(getattr(compiler, name)))
+
+
 # -----------------------------------------------------------------------
 # Build stamps
 #

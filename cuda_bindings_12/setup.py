@@ -12,7 +12,7 @@ from setuptools.command.build_py import build_py
 from setuptools.command.editable_wheel import _TopLevelFinder, editable_wheel
 
 import build_hooks
-from _build_shared import drop_empty_venv_include_dir, make_egg_info_command
+from _build_shared import configure_msvc_for_sccache, drop_empty_venv_include_dir, make_egg_info_command
 
 if os.environ.get("PARALLEL_LEVEL") is not None:
     warn(
@@ -45,6 +45,7 @@ class build_ext(_build_ext):
             self.parallel = nthreads
         if build_hooks.force_build_ext:
             self.force = True
+        configure_msvc_for_sccache(self.compiler, self.plat_name)
         super().build_extensions()
         build_hooks.record_build_toolchain()
 
