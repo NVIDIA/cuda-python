@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+from cuda.bindings cimport cydriver
+
+from cuda.core._rt cimport (
+    error_note_get_buffer_size,
+    error_note_is_registered,
+    error_note_register,
+    error_note_set_buffer_size,
+    error_note_unregister,
+)
+from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
+from cuda.core._utils.version cimport cy_driver_version
+
+
+class DriverLog:
+    """The CUDA driver's log.
+
+    With error notes enabled, a :class:`~cuda.core.CUDAError` raised for a
+    failed driver call carries the driver's log messages as notes
+    (``__notes__``), one note per log line, under the title
+    ``"CUDA driver log"``. Each thread keeps its newest
+    :attr:`error_note_buffer_size` log lines since its last failed
+    ``cuda.core`` driver call. They may include other libraries' driver calls
+    on the same thread. A successful call does nothing.
+
+    The notes are best-effort: they assume the driver calls its log callback
+    on the failing call's thread before the call returns, which CUDA does not
+    guarantee. If the callback thread differs, notes are missing.
+
+    Error notes are off by default and require CUDA driver 12.9 or newer.
+    """
+
+    # DriverLog has no state of its own: every instance controls the same
+    # process-wide settings, which cover every thread.
+
+    @property
+    def error_note_enabled(self) -> bool:
+        """Whether error notes are enabled (read-only)."""
+        return error_note_is_registered()
+
+    @property
+    def error_note_buffer_size(self) -> int:
+        """The most log lines each thread keeps (default 10).
+
+        A failed driver call may log several lines. When the buffer is full,
+        a new line drops the oldest one.
+        """
+        return error_note_get_buffer_size()
+
+    @error_note_buffer_size.setter
+    def error_note_buffer_size(self, int n) -> None:
+        if n < 1:
+            raise ValueError(f"error_note_buffer_size must be >= 1 (got {n})")
+        error_note_set_buffer_size(n)
+
+    def enable_error_note(self) -> None:
+        """Enable error notes for every thread. Calling it again has no effect.
+
+        Raises
+        ------
+        NotImplementedError
+            If the CUDA driver is older than 12.9.
+        """
+        cdef cydriver.CUresult st
+        if cy_driver_version() < (12, 9, 0):
+            raise NotImplementedError("DriverLog.enable_error_note() requires CUDA driver 12.9 or newer")
+        with nogil:
+            st = error_note_register()
+        HANDLE_RETURN(st)
+
+    def disable_error_note(self) -> None:
+        """Disable error notes for every thread. Calling it again has no effect."""
+        cdef cydriver.CUresult st
+        with nogil:
+            st = error_note_unregister()
+        HANDLE_RETURN(st)

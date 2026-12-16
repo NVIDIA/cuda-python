@@ -28,6 +28,8 @@
 from cpython.object cimport PyObject
 from libc.stddef cimport size_t
 from libcpp cimport bool as cpp_bool
+from libcpp.string cimport string
+from libcpp.vector cimport vector
 
 from cuda.bindings cimport cydriver
 from cuda.bindings cimport cynvrtc
@@ -61,6 +63,14 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
     const char* take_last_error_detail "cuda_core::rt::take_last_error_detail" (
         cydriver.CUresult status) noexcept nogil
     void clear_last_error_detail "cuda_core::rt::clear_last_error_detail" () noexcept nogil
+
+    # Driver log error notes
+    cydriver.CUresult error_note_register "cuda_core::rt::error_note_register" () noexcept nogil
+    cydriver.CUresult error_note_unregister "cuda_core::rt::error_note_unregister" () noexcept nogil
+    cpp_bool error_note_is_registered "cuda_core::rt::error_note_is_registered" () noexcept nogil
+    int error_note_get_buffer_size "cuda_core::rt::error_note_get_buffer_size" () noexcept nogil
+    void error_note_set_buffer_size "cuda_core::rt::error_note_set_buffer_size" (int n) noexcept nogil
+    void error_note_drain "cuda_core::rt::error_note_drain" (vector[string]& out) noexcept nogil
 
     # Context handles
     ContextHandle create_context_handle_ref "cuda_core::rt::create_context_handle_ref" (
