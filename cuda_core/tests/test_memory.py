@@ -45,6 +45,7 @@ from helpers.memory import (
     create_managed_memory_resource_or_skip,
     create_pinned_memory_resource_or_xfail,
     is_mapped,
+    pool_test_stream,
     skip_if_host_numa_pinned_memory_unsupported,
     skip_if_managed_allocation_unsupported,
     skip_if_managed_mempool_unsupported,
@@ -721,8 +722,7 @@ def test_closed_buffer_rejected_before_active_operations():
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_closed_memory_pool_rejected_before_active_operations(mempool_device):
     mr = DeviceMemoryResource(mempool_device)
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = mempool_device.create_stream()
+    stream = pool_test_stream(mempool_device)
     peer_access = mr.peer_accessible_by
     mr.close()
 
@@ -1139,8 +1139,7 @@ def test_managed_memory_resource_buffer_dlpack_device_type(init_cuda):
     """
     device = init_cuda
     skip_if_managed_mempool_unsupported(device)
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
     options = ManagedMemoryResourceOptions(preferred_location=device.device_id)
     with closing(create_managed_memory_resource_or_skip(options)) as mr:
         buf = mr.allocate(1024, stream=stream)
@@ -1179,14 +1178,13 @@ def test_non_managed_resources_report_not_managed(init_cuda, mr_kind):
     device = init_cuda
     if not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
     if mr_kind == "device":
         mr = DeviceMemoryResource(device)
     else:
         skip_if_pinned_memory_unsupported(device)
         mr = create_pinned_memory_resource_or_xfail(xfail_device=device)
     assert mr.is_managed is False
+    stream = pool_test_stream(device)
     buf = (
         _allocate_pinned_buffer_or_xfail(mr, 1024, stream=stream)
         if mr_kind == "pinned"
@@ -1207,8 +1205,7 @@ def test_device_memory_resource_initialization(init_cuda, use_device_object):
 
     if not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
 
     # This should succeed and configure the memory pool release threshold.
     # The resource can be constructed from either a device or device ordinal.
@@ -1233,8 +1230,7 @@ def test_pinned_memory_resource_initialization(init_cuda):
     skip_if_pinned_memory_unsupported(device)
 
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
 
     mr = create_pinned_memory_resource_or_xfail(xfail_device=device)
     assert mr.is_device_accessible
@@ -1257,8 +1253,6 @@ def test_pinned_memory_resource_kernel_access(init_cuda, pool):
     """A kernel on the current device reads and writes PinnedMemoryResource buffers (#3205)."""
     device = init_cuda
     skip_if_pinned_memory_unsupported(device)
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
     if pool == "current":
         options = None
     elif pool == "new":
@@ -1268,6 +1262,7 @@ def test_pinned_memory_resource_kernel_access(init_cuda, pool):
         if numa_id < 0 or not device.properties.host_numa_memory_pools_supported:
             pytest.skip("Device does not support host NUMA memory pools")
         options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, numa_id=numa_id)
+    stream = pool_test_stream(device)
 
     code = r"""
     extern "C" __global__ void double_plus_one(int* data, size_t n) {
@@ -1302,8 +1297,6 @@ def test_pinned_memory_resource_rejects_unsupported_host_pool(init_cuda):
     device = init_cuda
     if device.properties.host_memory_pools_supported:
         pytest.skip("Device supports host memory pools")
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
 
     try:
         mr = PinnedMemoryResource(PinnedMemoryResourceOptions(max_size=POOL_SIZE))
@@ -1311,6 +1304,7 @@ def test_pinned_memory_resource_rejects_unsupported_host_pool(init_cuda):
         if "CUDA_ERROR_NOT_SUPPORTED" in str(exc):
             pytest.skip("PinnedMemoryResource is not supported on this platform/device")
         raise
+    stream = pool_test_stream(device)
     try:
         with pytest.raises(RuntimeError, match="does not support.*LegacyPinnedMemoryResource"):
             mr.allocate(1024, stream=stream)
@@ -1323,8 +1317,7 @@ def test_managed_memory_resource_initialization(init_cuda):
     skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
 
     mr = create_managed_memory_resource_or_skip()
     assert mr.is_device_accessible
@@ -2336,8 +2329,7 @@ def test_device_memory_resource_out_of_memory_is_memory_error(init_cuda):
     if not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
 
     mr = DeviceMemoryResource(device, options=DeviceMemoryResourceOptions(max_size=POOL_SIZE))
     try:
@@ -2362,8 +2354,7 @@ def test_device_memory_resource_with_options(init_cuda):
         pytest.skip("Device does not support mempool operations")
 
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    pool_stream = device.create_stream()
+    pool_stream = pool_test_stream(device)
 
     # Test basic pool creation
     options = DeviceMemoryResourceOptions(max_size=POOL_SIZE)
@@ -2412,8 +2403,7 @@ def test_pinned_memory_resource_with_options(init_cuda):
     skip_if_pinned_memory_unsupported(device)
 
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
 
     # Test basic pool creation
     options = PinnedMemoryResourceOptions(max_size=POOL_SIZE)
@@ -2462,8 +2452,7 @@ def test_managed_memory_resource_with_options(init_cuda):
     skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    pool_stream = device.create_stream()
+    pool_stream = pool_test_stream(device)
 
     # Test basic pool creation
     options = ManagedMemoryResourceOptions()
@@ -2503,6 +2492,52 @@ def test_managed_memory_resource_with_options(init_cuda):
         dst_buffer.close()
         src_buffer.close()
         # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
+        device.sync()
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.thread_unsafe(
+    reason="uses the shared legacy default stream; concurrent pool teardown can hang libcuda (gh-3350)"
+)
+@pytest.mark.parametrize("kind", ["device", "pinned", "managed"])
+def test_pool_resource_default_stream_allocation(init_cuda, kind):
+    """Allocate and free on the legacy default stream for each pool resource type.
+
+    Other pool tests use their own stream (``helpers.memory.pool_test_stream``).
+    This one keeps the default-stream token covered, including closing a buffer
+    with an explicit default stream, which takes a context-binding path that a
+    private stream skips. It is serialized because of gh-3350.
+    """
+    device = init_cuda
+    if kind == "device":
+        if not device.properties.memory_pools_supported:
+            pytest.skip("Device does not support mempool operations")
+        mr = DeviceMemoryResource(device, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
+    elif kind == "pinned":
+        skip_if_pinned_memory_unsupported(device)
+        mr = create_pinned_memory_resource_or_xfail(
+            PinnedMemoryResourceOptions(max_size=POOL_SIZE), xfail_device=device
+        )
+    else:
+        skip_if_managed_mempool_unsupported(device)
+        mr = create_managed_memory_resource_or_skip(ManagedMemoryResourceOptions())
+
+    stream = device.default_stream
+    # Only pinned allocation has the known OOM xfail (#3472).
+    allocate = (
+        _allocate_pinned_buffer_or_xfail
+        if kind == "pinned"
+        else lambda mr, size, *, stream: mr.allocate(size, stream=stream)
+    )
+    with closing(mr):
+        buffer = allocate(mr, 1024, stream=stream)
+        assert buffer.handle != 0
+        assert buffer.size == 1024
+        assert buffer.memory_resource == mr
+        buffer.close()
+
+        buffer = allocate(mr, 1024, stream=stream)
+        buffer.close(stream)
         device.sync()
 
 
@@ -2659,8 +2694,7 @@ def test_managed_memory_resource_host_numa_auto_resolve_failure(init_cuda):
 def test_mempool_ipc_errors(mempool_device):
     """Test error cases when IPC operations are disabled."""
     device = mempool_device
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
     options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=False)
     mr = DeviceMemoryResource(device, options=options)
     buffer = mr.allocate(64, stream=stream)
@@ -2684,8 +2718,6 @@ def test_mempool_ipc_errors(mempool_device):
 def test_pinned_mempool_ipc_basic(init_cuda):
     """Test basic IPC functionality for PinnedMemoryResource."""
     device = init_cuda
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
 
     skip_if_host_numa_pinned_memory_unsupported(device)
 
@@ -2694,6 +2726,7 @@ def test_pinned_mempool_ipc_basic(init_cuda):
 
     if not supports_ipc_mempool(device):
         pytest.skip("Driver rejects IPC-enabled mempool creation on this platform")
+    stream = pool_test_stream(device)
 
     # Test IPC-enabled PinnedMemoryResource creation
     options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
@@ -2730,8 +2763,7 @@ def test_pinned_mempool_ipc_errors(init_cuda):
     device = init_cuda
 
     skip_if_pinned_memory_unsupported(device)
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
 
     # Test with IPC disabled (default)
     options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=False)
@@ -2869,8 +2901,6 @@ def test_mempool_attributes(init_cuda, mr, mr_ops, property_name, expected_type,
         skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
 
     if platform.system() == "Windows":
         return  # IPC not implemented for Windows
@@ -2907,6 +2937,7 @@ def test_mempool_attributes(init_cuda, mr, mr_ops, property_name, expected_type,
             # Allocate some memory and check if values increase
             initial_value = value
             buffer = None
+            stream = pool_test_stream(device)
             try:
                 buffer = resource.allocate(1024, stream=stream)
                 new_value = getattr(resource.attributes, property_name)
@@ -3002,12 +3033,10 @@ def test_mempool_release_threshold_accepts_index_types(memory_resource_factory, 
 def test_mempool_watermark_reset(memory_resource_factory, kind):
     device = Device()
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
     mr = _create_owned_pool_or_skip(memory_resource_factory, device)
     high, current = f"{kind}_mem_high", f"{kind}_mem_current"
     try:
-        buffer = mr.allocate(POOL_SIZE // 2, stream=stream)
+        buffer = mr.allocate(POOL_SIZE // 2, stream=device.default_stream)
         buffer.close()
         device.sync()
         # Return the freed memory so that the reserved watermark is above the
@@ -3027,13 +3056,11 @@ def test_mempool_watermark_reset(memory_resource_factory, kind):
 def test_mempool_trim(memory_resource_factory):
     device = Device()
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
     mr = _create_owned_pool_or_skip(memory_resource_factory, device)
     try:
         # Keep freed memory reserved so that only trim() returns it.
         mr.attributes.release_threshold = 2**64 - 1
-        buffer = mr.allocate(POOL_SIZE // 2, stream=stream)
+        buffer = mr.allocate(POOL_SIZE // 2, stream=device.default_stream)
         buffer.close()
         device.sync()
         reserved = mr.attributes.reserved_mem_current
@@ -3183,8 +3210,7 @@ def test_mempool_attributes_repr(memory_resource_factory):
         skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
 
     if MR is DeviceMemoryResource:
         mr = MR(device, options=DeviceMemoryResourceOptions(max_size=2048))
@@ -3293,8 +3319,6 @@ def test_memory_resource_alloc_zero_bytes(init_cuda, memory_resource_factory):
 
     device = Device()
     device.set_current()
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
 
     if MR is DeviceMemoryResource and not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
@@ -3307,6 +3331,7 @@ def test_memory_resource_alloc_zero_bytes(init_cuda, memory_resource_factory):
     else:
         assert MR is DeviceMemoryResource
         mr = MR(device)
+    stream = pool_test_stream(device)
 
     with closing(mr):
         buffer = mr.allocate(0, stream=stream)
@@ -3745,8 +3770,7 @@ def test_dmr_deallocate_frees_pool_pointer(mempool_device):
     """Closing a Buffer.from_handle(..., mr=mr) view frees the pointer via the Python
     _MemPool.deallocate path; the pool's in-use bytes drop back."""
     dev = mempool_device
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = dev.create_stream()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
     size = 256
     # Raw pool allocation owned by nobody else, so exactly one owner frees it (no

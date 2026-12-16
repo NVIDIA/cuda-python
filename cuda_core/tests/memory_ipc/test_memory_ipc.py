@@ -23,6 +23,7 @@ from helpers.memory import (
     drain_on_exit,
     is_pool_resource,
     pool_access_by_device,
+    pool_test_stream,
     share_token,
     skip_if_host_numa_pinned_memory_unsupported,
 )
@@ -52,8 +53,7 @@ class TestIpcMempool:
         mr = ipc_memory_resource
         if is_pool_resource(mr):
             assert not mr.is_mapped
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = device.create_stream()
+        stream = pool_test_stream(device)
         pgen = PatternGen(device, NBYTES, stream=stream)
 
         # Stop children before closing their shared buffers, including on failure.
@@ -93,8 +93,7 @@ class TestIPCMempoolMultiple:
         # Construct an IPC-enabled memory resource and share it with two children.
         device = ipc_device
         mr = ipc_memory_resource
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = device.create_stream()
+        stream = pool_test_stream(device)
 
         # Stop children before closing their shared buffers, including on failure.
         with ExitStack() as stack, ipc_send_scope() as send_ipc, ExitStack() as children:
@@ -149,8 +148,7 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
         device = ipc_device
         mr = ipc_memory_resource
         token = share_token(mr)
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = device.create_stream()
+        stream = pool_test_stream(device)
 
         # Stop children before closing their shared buffers, including on failure.
         with ExitStack() as stack, ipc_send_scope() as send_ipc, ExitStack() as children:
@@ -201,8 +199,7 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
         device = ipc_device
         mr = ipc_memory_resource
         token = share_token(mr)
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = device.create_stream()
+        stream = pool_test_stream(device)
 
         # Stop children before closing their shared buffers, including on failure.
         with ExitStack() as stack, ipc_send_scope() as send_ipc, ExitStack() as children:
@@ -255,8 +252,7 @@ class TestIpcImportedBufferDeviceAccess:
     def test_main(self, ipc_device, ipc_memory_resource):
         device = ipc_device
         mr = ipc_memory_resource
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = device.create_stream()
+        stream = pool_test_stream(device)
         with ExitStack() as stack, ipc_send_scope() as send_ipc, ExitStack() as children:
             drain_on_exit(stack, stream)
             buffer = stack.enter_context(mr.allocate(NBYTES, stream=stream))
@@ -343,8 +339,7 @@ class TestIpcImportedPinnedBufferOnSecondDevice:
         with ExitStack() as stack:
             stack.callback(dev0.set_current)
             dev1.set_current()
-            # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-            stream = dev1.create_stream()
+            stream = pool_test_stream(dev1)
             mr = PinnedMemoryResource(PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True))
             stack.callback(mr.close)
             stack.callback(stream.sync)

@@ -15,7 +15,7 @@ import weakref
 import pytest
 from helpers.constants import POOL_SIZE
 from helpers.graph_kernels import compile_common_kernels
-from helpers.memory import skip_if_mempool_unsupported
+from helpers.memory import pool_test_stream, skip_if_mempool_unsupported
 from helpers.misc import try_create_condition
 
 from cuda.core import (
@@ -81,8 +81,7 @@ def sample_memory_resource(sample_device):
 @pytest.fixture
 def sample_buffer(sample_device, sample_memory_resource):
     """A sample Buffer object."""
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = sample_device.create_stream()
+    stream = pool_test_stream(sample_device)
     with sample_memory_resource.allocate(64, stream=stream) as buffer:
         yield buffer
 
@@ -213,8 +212,7 @@ def sample_context_alt(sample_device_alt):
 @pytest.fixture
 def sample_buffer_alt(sample_device, sample_memory_resource):
     """An alternate Buffer object."""
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = sample_device.create_stream()
+    stream = pool_test_stream(sample_device)
     with sample_memory_resource.allocate(1024, stream=stream) as buffer:
         yield buffer
 
@@ -248,8 +246,7 @@ def sample_ipc_buffer_descriptor(ipc_device):
     """An IPCBufferDescriptor."""
     options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
     mr = DeviceMemoryResource(ipc_device, options=options)
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = ipc_device.create_stream()
+    stream = pool_test_stream(ipc_device)
     buf = mr.allocate(64, stream=stream)
     descriptor = buf.ipc_descriptor
     buf.close()

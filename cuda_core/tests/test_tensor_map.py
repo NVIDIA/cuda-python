@@ -8,7 +8,7 @@ from contextlib import closing
 import numpy as np
 import pytest
 from helpers.contexts import no_current_context, use_context
-from helpers.memory import create_managed_memory_resource_or_skip, skip_if_managed_mempool_unsupported
+from helpers.memory import create_managed_memory_resource_or_skip, pool_test_stream, skip_if_managed_mempool_unsupported
 
 from cuda.core import (
     ContextOptions,
@@ -527,8 +527,7 @@ class TestTensorMapReplaceAddress:
         skip_if_managed_mempool_unsupported(dev1)
 
         dev1.set_current()
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = dev1.create_stream()
+        stream = pool_test_stream(dev1)
         options = ManagedMemoryResourceOptions(preferred_location=dev1.device_id)
         with (
             dev1.allocate(1024 * 4, stream=stream) as buf,
@@ -627,8 +626,7 @@ class TestTensorMapMultiDeviceValidation:
         skip_if_managed_mempool_unsupported(dev1)
 
         dev1.set_current()
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = dev1.create_stream()
+        stream = pool_test_stream(dev1)
         options = ManagedMemoryResourceOptions(preferred_location=dev1.device_id)
         with closing(create_managed_memory_resource_or_skip(options)) as mr:
             managed_buf = mr.allocate(1024 * 4, stream=stream)

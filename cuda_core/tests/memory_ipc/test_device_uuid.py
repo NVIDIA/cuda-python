@@ -19,7 +19,7 @@ from helpers.buffers import fill_device_bytes
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses, run_child
 from helpers.constants import POOL_SIZE
 from helpers.ipc_buffer_children import NBYTES, PATTERN, check_device_pool_import_owner, device_uuid_child_main
-from helpers.memory import buffer_access_flags, skip_if_pool_location_query_unsupported
+from helpers.memory import buffer_access_flags, pool_test_stream, skip_if_pool_location_query_unsupported
 
 from cuda.core import (
     DeviceMemoryResource,
@@ -117,9 +117,8 @@ def test_device_pool_import_checks_owner(ipc_mempool_device_x2):
 def test_device_memory_resource_buffer(ipc_mempool_device_x2):
     """A pool-backed buffer comes back on the device that owns it, not on the device with the same ordinal."""
     dev0, dev1 = ipc_mempool_device_x2
+    stream = pool_test_stream(dev0)
     mr = DeviceMemoryResource(dev0, options=DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True))
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = dev0.create_stream()
     buf = None
     try:
         buf = mr.allocate(NBYTES, stream=stream)

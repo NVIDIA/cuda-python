@@ -31,6 +31,7 @@ from helpers.ipc_pool_children import (
     child_unpickled_numa_id,
 )
 from helpers.memory import (
+    pool_test_stream,
     skip_if_host_numa_pinned_memory_unsupported,
     skip_if_pool_location_query_unsupported,
 )
@@ -85,8 +86,7 @@ class _IpcPoolFixtures:
     @pytest.fixture
     def exported_buffer(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = ipc_device.create_stream()
+        stream = pool_test_stream(ipc_device)
         buffer = ipc_pool_memory_resource.allocate(NBYTES, stream=stream)
         stream.sync()
         yield buffer

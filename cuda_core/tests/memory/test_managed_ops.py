@@ -5,7 +5,11 @@ import mmap
 
 import pytest
 from helpers.buffers import DummyDeviceMemoryResource, DummyUnifiedMemoryResource
-from helpers.memory import create_managed_memory_resource_or_skip, skip_if_managed_allocation_unsupported
+from helpers.memory import (
+    create_managed_memory_resource_or_skip,
+    pool_test_stream,
+    skip_if_managed_allocation_unsupported,
+)
 
 from cuda.core import Device, Host, ManagedBuffer
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
@@ -84,8 +88,7 @@ def managed_buffer(request, location_ops_device, location_ops_mr):
     # work uniformly. Do NOT use for cuMemAdvise (see external_managed_buffer).
     size = _MANAGED_TEST_ALLOCATION_SIZE
     if request.param == "pool":
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        pool_stream = location_ops_device.create_stream()
+        pool_stream = pool_test_stream(location_ops_device)
         buf = location_ops_mr.allocate(size, stream=pool_stream)
         pool_stream.sync()
         yield buf
@@ -281,8 +284,7 @@ def test_batch_rejects_single_buffer(location_ops_device, location_ops_mr, fn_na
     from cuda.core import utils
 
     fn = getattr(utils, fn_name)
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    pool_stream = location_ops_device.create_stream()
+    pool_stream = pool_test_stream(location_ops_device)
     buf = location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=pool_stream)
     stream = location_ops_device.create_stream()
     args = (stream, buf, Host()) if needs_loc else (stream, buf)
@@ -297,8 +299,7 @@ def test_batch_length_mismatch(location_ops_device, location_ops_mr, fn_name):
     from cuda.core import utils
 
     fn = getattr(utils, fn_name)
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    pool_stream = location_ops_device.create_stream()
+    pool_stream = pool_test_stream(location_ops_device)
     bufs = [location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=pool_stream) for _ in range(2)]
     stream = location_ops_device.create_stream()
     with pytest.raises(ValueError, match="length"):
@@ -320,8 +321,7 @@ class TestManagedBuffer:
         # Pool-only: asserts that ManagedMemoryResource.allocate returns
         # a ManagedBuffer subclass. Doesn't apply to from_handle (see
         # test_from_handle below).
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = location_ops_device.create_stream()
+        stream = pool_test_stream(location_ops_device)
         buf = location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=stream)
         try:
             assert isinstance(buf, ManagedBuffer)

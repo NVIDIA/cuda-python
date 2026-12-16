@@ -19,7 +19,7 @@ from helpers.ipc_error_children import (
     run_error_child,
     unpickle_dangling_buffer,
 )
-from helpers.memory import is_pool_resource
+from helpers.memory import is_pool_resource, pool_test_stream
 
 from cuda.core import (
     Buffer,
@@ -65,8 +65,6 @@ def test_ipc_types_cannot_be_constructed_directly():
 
 def test_import_truncated_buffer_descriptor(ipc_device, ipc_memory_resource):
     """Truncated IPC buffer descriptor payload is rejected before driver import."""
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = ipc_device.create_stream()
     desc = IPCBufferDescriptor._init(b"\x00" * 8, NBYTES)
     if is_pool_resource(ipc_memory_resource):
         expected = pytest.raises(ValueError, match=r"payload is 8 bytes; expected at least 64")
@@ -74,7 +72,7 @@ def test_import_truncated_buffer_descriptor(ipc_device, ipc_memory_resource):
         # A pool descriptor cannot be imported with a VirtualMemoryResource at all.
         expected = pytest.raises(TypeError, match="memory pool")
     with expected:
-        Buffer.from_ipc_descriptor(ipc_memory_resource, desc, stream=stream)
+        Buffer.from_ipc_descriptor(ipc_memory_resource, desc, stream=ipc_device.default_stream)
 
 
 def test_ipc_allocation_handle_rejects_negative_fd():
@@ -260,8 +258,7 @@ class TestImportOversizedBufferDescriptorSize(ChildErrorHarness):
     """Reject peer-supplied sizes larger than the mapped allocation extent."""
 
     def PARENT_ACTION(self, queue):
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = self.device.create_stream()
+        stream = pool_test_stream(self.device)
         self.buffer = self.mr.allocate(NBYTES, stream=stream)
         desc = self.buffer.ipc_descriptor
         if is_pool_resource(self.mr):
@@ -313,8 +310,7 @@ class TestImportWrongMR(ChildErrorHarness):
             self._extra_mrs.append(mr2)
         else:
             mr2 = VirtualMemoryResource(self.device, config=self.mr.config)
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = self.device.create_stream()
+        stream = pool_test_stream(self.device)
         self.buffer = mr2.allocate(NBYTES, stream=stream)
         stream.sync()
         queue.put([self.mr, self.buffer.ipc_descriptor])  # Note: mr does not own this buffer
@@ -337,8 +333,7 @@ class TestImportBuffer(ChildErrorHarness):
     def PARENT_ACTION(self, queue):
         # Note: if the buffer is not attached to something to prolong its life,
         # CUDA_ERROR_INVALID_CONTEXT is raised from Buffer.__del__
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = self.device.create_stream()
+        stream = pool_test_stream(self.device)
         self.buffer = self.mr.allocate(NBYTES, stream=stream)
         stream.sync()
         queue.put(self.buffer)
@@ -365,8 +360,7 @@ class TestDanglingBuffer(ChildErrorHarness):
         options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
         mr2 = DeviceMemoryResource(self.device, options=options)
         self._extra_mrs.append(mr2)
-        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-        stream = self.device.create_stream()
+        stream = pool_test_stream(self.device)
         self.buffer = mr2.allocate(NBYTES, stream=stream)
         buffer_s = pickle.dumps(self.buffer)
         stream.sync()
@@ -389,8 +383,7 @@ def test_from_allocation_handle_raw_fd_imports_mapped_pool(ipc_device):
     from helpers.buffers import PatternGen
 
     device = ipc_device
-    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
-    stream = device.create_stream()
+    stream = pool_test_stream(device)
     exporter = DeviceMemoryResource(device, DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True))
     try:
         dup_fd = os.dup(exporter.allocation_handle.handle)
