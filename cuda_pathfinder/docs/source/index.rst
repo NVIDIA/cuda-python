@@ -9,6 +9,9 @@
    :caption: Contents:
 
    install
+   getting_started
+   search_order
+   troubleshooting
    api
    contribute
    license
