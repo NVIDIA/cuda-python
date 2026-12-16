@@ -613,10 +613,11 @@
 <h1>cuda.pathfinder.SUPPORTED_STATIC_LIBS<a class="headerlink" href="#cuda-pathfinder-supported-static-libs" title="Link to this heading">#</a></h1>
 <dl class="py data">
 <dt class="sig sig-object py" id="cuda.pathfinder.SUPPORTED_STATIC_LIBS">
-<span class="sig-prename descclassname"><span class="pre">cuda.pathfinder.</span></span><span class="sig-name descname"><span class="pre">SUPPORTED_STATIC_LIBS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('cudadevrt',)</span></em><a class="headerlink" href="#cuda.pathfinder.SUPPORTED_STATIC_LIBS" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cuda.pathfinder.</span></span><span class="sig-name descname"><span class="pre">SUPPORTED_STATIC_LIBS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('cudadevrt',</span> <span class="pre">'cudart_static',</span> <span class="pre">'cufft_static')</span></em><a class="headerlink" href="#cuda.pathfinder.SUPPORTED_STATIC_LIBS" title="Link to this definition">#</a></dt>
 <dd><p>Tuple of supported static library names that can be resolved
 via <code class="docutils literal notranslate"><span class="pre">locate_static_lib()</span></code> and <code class="docutils literal notranslate"><span class="pre">find_static_lib()</span></code>.
-Example value: <code class="docutils literal notranslate"><span class="pre">&quot;cudadevrt&quot;</span></code>.</p>
+Example value: <code class="docutils literal notranslate"><span class="pre">&quot;cudadevrt&quot;</span></code>. The names depend on the platform:
+<code class="docutils literal notranslate"><span class="pre">&quot;cufft_static&quot;</span></code> is Linux-only.</p>
 </dd></dl>
 
 </section>
