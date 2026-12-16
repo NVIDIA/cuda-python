@@ -100,6 +100,7 @@ class LaunchConfig:
             nonzero value outside this range raises :class:`ValueError`.
             When omitted (or 0), the launch uses the stream's priority.
         """
+    def __setattr__(self, name: str, value: Any) -> None: ...
     def _identity(self) -> tuple[Any, ...]: ...
     def __repr__(self) -> str:
         """Return string representation of LaunchConfig."""

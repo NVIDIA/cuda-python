@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from libc.string cimport memset
+from libc.string cimport memcpy, memset
 
 from typing import Any
 
@@ -188,6 +188,17 @@ cdef class LaunchConfig:
         if self.is_cooperative and not Device().properties.cooperative_launch:
             raise CUDAError("cooperative kernels are not supported on this device")
 
+        self._rebuild_native_config()
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        old = getattr(self, name)
+        object.__setattr__(self, name, value)
+        try:
+            self._rebuild_native_config()
+        except BaseException:
+            object.__setattr__(self, name, old)
+            raise
+
     def _identity(self) -> tuple[Any, ...]:
         return tuple(getattr(self, attr) for attr in _LAUNCH_CONFIG_ATTRS)
 
@@ -225,13 +236,14 @@ cdef class LaunchConfig:
             self.cluster_scheduling_policy_preference
         ]
 
-    cdef cydriver.CUlaunchConfig _to_native_launch_config(self):
+    cdef void _rebuild_native_config(self) except *:
         cdef cydriver.CUlaunchConfig drv_cfg
-        cdef cydriver.CUlaunchAttribute attr
+        cdef cydriver.CUlaunchAttribute new_attrs[_MAX_LAUNCH_ATTRS]
+        cdef unsigned int n = 0
         memset(&drv_cfg, 0, sizeof(drv_cfg))
-        self._attrs.resize(0)
 
-        # Handle grid dimensions and cluster configuration
+        # Build into stack-local structs first so a failed lookup/conversion
+        # during attribute mutation leaves the cached config untouched.
         if self.cluster is not None:
             # Convert grid from cluster units to block units
             drv_cfg.gridDimX = self.grid[0] * self.cluster[0]
@@ -239,41 +251,59 @@ cdef class LaunchConfig:
             drv_cfg.gridDimZ = self.grid[2] * self.cluster[2]
 
             # Set up cluster attribute
-            attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_CLUSTER_DIMENSION
-            attr.value.clusterDim.x, attr.value.clusterDim.y, attr.value.clusterDim.z = self.cluster
-            self._attrs.push_back(attr)
+            memset(&new_attrs[n], 0, sizeof(cydriver.CUlaunchAttribute))
+            new_attrs[n].id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_CLUSTER_DIMENSION
+            new_attrs[n].value.clusterDim.x = self.cluster[0]
+            new_attrs[n].value.clusterDim.y = self.cluster[1]
+            new_attrs[n].value.clusterDim.z = self.cluster[2]
+            n += 1
         else:
-            drv_cfg.gridDimX, drv_cfg.gridDimY, drv_cfg.gridDimZ = self.grid
+            drv_cfg.gridDimX = self.grid[0]
+            drv_cfg.gridDimY = self.grid[1]
+            drv_cfg.gridDimZ = self.grid[2]
 
-        drv_cfg.blockDimX, drv_cfg.blockDimY, drv_cfg.blockDimZ = self.block
+        drv_cfg.blockDimX = self.block[0]
+        drv_cfg.blockDimY = self.block[1]
+        drv_cfg.blockDimZ = self.block[2]
         drv_cfg.sharedMemBytes = self.shmem_size
 
         if self.is_cooperative:
-            attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_COOPERATIVE
-            attr.value.cooperative = 1
-            self._attrs.push_back(attr)
+            memset(&new_attrs[n], 0, sizeof(cydriver.CUlaunchAttribute))
+            new_attrs[n].id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_COOPERATIVE
+            new_attrs[n].value.cooperative = 1
+            n += 1
 
         if self.programmatic_stream_serialization:
-            attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_STREAM_SERIALIZATION
-            attr.value.programmaticStreamSerializationAllowed = 1
-            self._attrs.push_back(attr)
+            memset(&new_attrs[n], 0, sizeof(cydriver.CUlaunchAttribute))
+            new_attrs[n].id = (
+                cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_STREAM_SERIALIZATION
+            )
+            new_attrs[n].value.programmaticStreamSerializationAllowed = 1
+            n += 1
 
         if self.cluster_scheduling_policy_preference is not None:
-            attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_CLUSTER_SCHEDULING_POLICY_PREFERENCE
-            attr.value.clusterSchedulingPolicyPreference = int(
+            memset(&new_attrs[n], 0, sizeof(cydriver.CUlaunchAttribute))
+            new_attrs[n].id = (
+                cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_CLUSTER_SCHEDULING_POLICY_PREFERENCE
+            )
+            new_attrs[n].value.clusterSchedulingPolicyPreference = int(
                 self._cluster_sched_policy_driver_value()
             )
-            self._attrs.push_back(attr)
+            n += 1
 
         if self.priority:
-            attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PRIORITY
-            attr.value.priority = self.priority
-            self._attrs.push_back(attr)
+            memset(&new_attrs[n], 0, sizeof(cydriver.CUlaunchAttribute))
+            new_attrs[n].id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PRIORITY
+            new_attrs[n].value.priority = self.priority
+            n += 1
 
-        drv_cfg.numAttrs = <unsigned int>self._attrs.size()
-        drv_cfg.attrs = self._attrs.data()
-
-        return drv_cfg
+        if n > 0:
+            memcpy(self._attrs, new_attrs, n * sizeof(cydriver.CUlaunchAttribute))
+            drv_cfg.attrs = self._attrs
+        else:
+            drv_cfg.attrs = NULL
+        drv_cfg.numAttrs = n
+        self._drv_cfg = drv_cfg
 
 
 # TODO: once all modules are cythonized, this function can be dropped in favor of the cdef method above
