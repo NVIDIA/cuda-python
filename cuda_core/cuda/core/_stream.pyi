@@ -122,8 +122,8 @@ class Stream:
 
         Note
         ----
-        A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        A default stream (:obj:`LEGACY_DEFAULT_STREAM`, :obj:`PER_THREAD_DEFAULT_STREAM`
+        or the NULL stream, handle 0) carries no context of its own; it
         refers to whichever context is current, so a newly created event is
         associated with the current context at call time.
 
@@ -151,8 +151,8 @@ class Stream:
 
         Note
         ----
-        A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        A default stream (:obj:`LEGACY_DEFAULT_STREAM`, :obj:`PER_THREAD_DEFAULT_STREAM`
+        or the NULL stream, handle 0) carries no context of its own; it
         refers to whichever context is current, so this returns the device for
         the current context at call time.
 
@@ -167,8 +167,8 @@ class Stream:
 
         Note
         ----
-        A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        A default stream (:obj:`LEGACY_DEFAULT_STREAM`, :obj:`PER_THREAD_DEFAULT_STREAM`
+        or the NULL stream, handle 0) carries no context of its own; it
         refers to whichever context is current, so this returns the current
         context at call time.
 
@@ -183,8 +183,8 @@ class Stream:
 
         Note
         ----
-        A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        A default stream (:obj:`LEGACY_DEFAULT_STREAM`, :obj:`PER_THREAD_DEFAULT_STREAM`
+        or the NULL stream, handle 0) carries no context of its own; it
         refers to whichever context is current, so this queries the current
         context at call time.
 

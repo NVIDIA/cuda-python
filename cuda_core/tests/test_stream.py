@@ -554,7 +554,10 @@ def _skip_unless_multi_gpu():
 
 
 @pytest.mark.agent_authored(model="claude-opus-5")
-@pytest.mark.parametrize("stream", [LEGACY_DEFAULT_STREAM, PER_THREAD_DEFAULT_STREAM])
+@pytest.mark.parametrize(
+    "stream",
+    [LEGACY_DEFAULT_STREAM, PER_THREAD_DEFAULT_STREAM, pytest.param(Stream.from_handle(0), id="null")],
+)
 def test_default_stream_follows_current_context(stream):
     """A default-stream token denotes whatever context is current, so its
     queries follow a context switch instead of reporting the first context
