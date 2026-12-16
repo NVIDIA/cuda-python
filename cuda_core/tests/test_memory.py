@@ -824,7 +824,7 @@ def test_from_handle_mr_default_stream_requires_context(init_cuda, buffer_type):
 @pytest.mark.agent_authored(model="gpt-5.6")
 @pytest.mark.parametrize("buffer_type", [Buffer, ManagedBuffer])
 def test_from_handle_mr_explicit_stream_without_current_context(buffer_type):
-    """A context-bound stream makes owning from_handle context-independent."""
+    """A created stream makes owning from_handle independent of the current context."""
     device = Device()
     device.set_current()
     stream = device.create_stream()

@@ -334,8 +334,12 @@ cdef class Event:
             return Device(dev_id)
 
     @property
-    def context(self) -> Context:
-        """Return this event's owning :obj:`~_context.Context`, the context it was created in."""
+    def context(self) -> Context | None:
+        """Return this event's owning :obj:`~_context.Context`, the context it was created in.
+
+        Returns ``None`` for an event imported through IPC, which has no
+        owning context in this process.
+        """
         Event_check_open(self)
         cdef ContextHandle h_ctx = get_event_context(self._h_event)
         cdef int dev_id = get_event_device_id(self._h_event)

@@ -1274,8 +1274,8 @@ class Device:
         device is already current. Otherwise, it makes the supplied context,
         such as a green context, current. In either case, it replaces the top
         of the calling thread's context stack if the stack is not empty. The
-        context made current also becomes the device's bound context (see
-        :attr:`context`).
+        context made current also becomes the bound context (see
+        :attr:`context`) of the device it belongs to.
 
         If ``ctx`` was created on a different device than this receiver, the call
         is delegated to that device's own :meth:`set_current`. This keeps that

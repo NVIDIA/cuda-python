@@ -139,8 +139,12 @@ class Event:
 
         """
     @property
-    def context(self) -> Context:
-        """Return this event's owning :obj:`~_context.Context`, the context it was created in."""
+    def context(self) -> Context | None:
+        """Return this event's owning :obj:`~_context.Context`, the context it was created in.
+
+        Returns ``None`` for an event imported through IPC, which has no
+        owning context in this process.
+        """
 
 class IPCEventDescriptor:
     """Serializable object describing an event that can be shared between processes."""
