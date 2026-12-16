@@ -6,6 +6,27 @@
 ``cuda.core`` 1.4.0 Release Notes
 =================================
 
+New features
+------------
+
+- Added the ``KernelAttributes.virtual_arch`` and ``KernelAttributes.binary_arch``
+  properties. ``virtual_arch`` is the virtual architecture the kernel's PTX was
+  generated for (the ``.target`` directive, for example ``86`` for
+  ``.target sm_86``), and ``binary_arch`` is the architecture of the binary
+  code loaded for the device. Neither is the PTX ISA version given by the
+  ``.version`` directive, which the CUDA driver does not expose.
+  (`#627 <https://github.com/NVIDIA/cuda-python/issues/627>`__)
+
+Deprecations
+------------
+
+- ``KernelAttributes.ptx_version`` and ``KernelAttributes.binary_version`` are
+  deprecated in favor of ``KernelAttributes.virtual_arch`` and
+  ``KernelAttributes.binary_arch``, which return the same values. Accessing the
+  old names emits a :class:`DeprecationWarning`; they will be removed in
+  ``cuda.core`` 2.0.0.
+  (`#627 <https://github.com/NVIDIA/cuda-python/issues/627>`__)
+
 Fixes and enhancements
 ----------------------
 
