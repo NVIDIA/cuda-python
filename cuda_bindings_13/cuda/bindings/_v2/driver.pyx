@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=870895229bb2e80b772d99150a3cf5aaf52625f5dfb9019213ba37e9146d9cea
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a371a7209690f4ecf971fa11a5c99e8e6507840cf382ec2767cbd1349f995bfb
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -18,6 +18,7 @@ from cpython.buffer cimport (
     Py_buffer as _cyb_Py_buffer,
 )
 from cpython.memoryview cimport PyMemoryView_FromMemory as _cyb_PyMemoryView_FromMemory
+from cpython.number cimport PyNumber_Index as _cyb_PyNumber_Index
 from cuda.bindings._internal.utils cimport (
     get_resource_ptr as _cyb_get_resource_ptr,
     get_resource_ptrs as _cyb_get_resource_ptrs,
@@ -38,6 +39,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 from libcpp.vector cimport vector as _cyb_vector
 
@@ -75,8 +77,8 @@ cdef class _cyb_BufferGuard:
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
             adj = ""
             if not readonly:
@@ -84,7 +86,7 @@ cdef class _cyb_BufferGuard:
             if wrap_errors:
                 size_msg = ""
                 if check_size:
-                    size_msg = f", of size {size}"
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
@@ -131,9 +133,6 @@ cdef class _cyb_MemoryHolder:
         buffer.strides = &self._itemsize
         buffer.suboffsets = NULL
 
-    def __releasebuffer__(self, _cyb_cpython.Py_buffer *buffer):
-        pass
-
 cdef _cyb___getbuffer(object self, _cyb_cpython.Py_buffer *buffer, void *ptr, int size, bint readonly):
     buffer.buf = <char *>ptr
     buffer.format = 'b'
@@ -172,7 +171,9 @@ cdef _cyb_from_buffer(buffer, size, lowpp_type):
             raise ValueError("buffer itemsize must be 1 byte")
         if view.len != size:
             raise ValueError(f"buffer length must be {size} bytes")
-        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, buffer)
+        # The memoryview keeps the buffer export active for as long as the wrapper borrows the
+        # storage, so that the exporter (e.g. a bytearray) cannot be resized or freed under it.
+        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, memoryview(buffer))
     finally:
         _cyb_cpython.PyBuffer_Release(&view)
 
@@ -193,13 +194,18 @@ cdef _cyb_from_data(data, dtype_name, expected_dtype, lowpp_type):
 
 cimport cython  # NOQA
 from cpython.buffer cimport (Py_buffer, PyObject_GetBuffer, PyBuffer_Release,
-                              PyBUF_ANY_CONTIGUOUS, PyObject_CheckBuffer,
+                              PyBUF_ANY_CONTIGUOUS, PyBUF_WRITABLE, PyObject_CheckBuffer,
                               PyBUF_SIMPLE)
 from libc.string cimport memcpy as c_memcpy, memset
 
 from cpython.mem cimport PyMem_Calloc, PyMem_Malloc, PyMem_Free
 from cpython.number cimport PyNumber_Index
 
+from libcpp.vector cimport vector
+
+from cuda.bindings._internal.utils cimport (
+    acquire_contiguous_buffer, get_resource_ptr, get_resource_ptrs, nullable_unique_ptr,
+)
 from cuda.bindings._internal._fast_enum import FastEnum as _FastEnum
 import ctypes as _ctypes
 
@@ -1665,7 +1671,7 @@ class MemCpySrcAccessOrder(_cyb_FastEnum):
     ANY = (cydriver.CUmemcpySrcAccessOrder_enum.CU_MEMCPY_SRC_ACCESS_ORDER_ANY, "Indicates that access to the source pointer can be out of stream order and the accesses can happen even after the API call returns. This flag is suited for host pointers allocated outside CUDA (ex., via malloc) when it's known that no prior operations in the stream can be accessing the memory. Specifying this flag allows the driver to optimize the copy on certain platforms.")
     MAX = cydriver.CUmemcpySrcAccessOrder_enum.CU_MEMCPY_SRC_ACCESS_ORDER_MAX
 
-class MemCpy3DOperandType(_cyb_FastEnum):
+class MemCpy3dOperandType(_cyb_FastEnum):
     r"""
     These flags allow applications to convey the operand type for
     individual copies specified in `cuMemcpy3DBatchAsync`.
@@ -2384,6 +2390,7 @@ globals()['CU_IPC_HANDLE_SIZE'] = cydriver.CU_IPC_HANDLE_SIZE
 globals()['CU_TENSOR_MAP_NUM_QWORDS'] = cydriver.CU_TENSOR_MAP_NUM_QWORDS
 globals()['CU_LAUNCH_KERNEL_REQUIRED_BLOCK_DIM'] = cydriver.CU_LAUNCH_KERNEL_REQUIRED_BLOCK_DIM
 globals()['CUDA_EGL_INFINITE_TIMEOUT'] = cydriver.CUDA_EGL_INFINITE_TIMEOUT
+globals()['CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY'] = cydriver.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY
 globals()['MAX_PLANES'] = cydriver.MAX_PLANES
 
 
@@ -2907,6 +2914,9 @@ cdef class Uuid:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Uuid other_
         if not isinstance(other, Uuid):
@@ -2916,6 +2926,10 @@ cdef class Uuid:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUuuid), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUuuid))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -2993,6 +3007,8 @@ cdef class Uuid:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Uuid):
+            obj._owner = (owner, (<Uuid>owner)._owner)
         return obj
 
 
@@ -3045,6 +3061,9 @@ cdef class MemFabricHandle_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemFabricHandle_v1 other_
         if not isinstance(other, MemFabricHandle_v1):
@@ -3054,6 +3073,10 @@ cdef class MemFabricHandle_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUmemFabricHandle_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUmemFabricHandle_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -3071,8 +3094,8 @@ cdef class MemFabricHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemFabricHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3081,9 +3104,13 @@ cdef class MemFabricHandle_v1:
     @property
     def data_(self):
         r"""~_numpy.uint8: (array of length 64)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(64,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].data))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].data)),
+            sizeof(unsigned char) * 64,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @data_.setter
     def data_(self, val):
@@ -3129,6 +3156,8 @@ cdef class MemFabricHandle_v1:
             obj._ptr = <CUmemFabricHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemFabricHandle_v1):
+            obj._owner = (owner, (<MemFabricHandle_v1>owner)._owner)
         return obj
 
 
@@ -3181,6 +3210,9 @@ cdef class IpcEventHandle_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef IpcEventHandle_v1 other_
         if not isinstance(other, IpcEventHandle_v1):
@@ -3190,6 +3222,10 @@ cdef class IpcEventHandle_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUipcEventHandle_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUipcEventHandle_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -3207,8 +3243,8 @@ cdef class IpcEventHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUipcEventHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3248,6 +3284,8 @@ cdef class IpcEventHandle_v1:
             obj._ptr = <CUipcEventHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, IpcEventHandle_v1):
+            obj._owner = (owner, (<IpcEventHandle_v1>owner)._owner)
         return obj
 
 
@@ -3300,6 +3338,9 @@ cdef class IpcMemHandle_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef IpcMemHandle_v1 other_
         if not isinstance(other, IpcMemHandle_v1):
@@ -3309,6 +3350,10 @@ cdef class IpcMemHandle_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUipcMemHandle_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUipcMemHandle_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -3326,8 +3371,8 @@ cdef class IpcMemHandle_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUipcMemHandle_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -3367,6 +3412,8 @@ cdef class IpcMemHandle_v1:
             obj._ptr = <CUipcMemHandle_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, IpcMemHandle_v1):
+            obj._owner = (owner, (<IpcMemHandle_v1>owner)._owner)
         return obj
 
 
@@ -3430,6 +3477,9 @@ cdef class StreamMemOpFlushRemoteWritesParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StreamMemOpFlushRemoteWritesParams other_
         if not isinstance(other, StreamMemOpFlushRemoteWritesParams):
@@ -3439,6 +3489,10 @@ cdef class StreamMemOpFlushRemoteWritesParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUstreamMemOpFlushRemoteWritesParams_st), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUstreamMemOpFlushRemoteWritesParams_st))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -3521,6 +3575,8 @@ cdef class StreamMemOpFlushRemoteWritesParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpFlushRemoteWritesParams):
+            obj._owner = (owner, (<StreamMemOpFlushRemoteWritesParams>owner)._owner)
         return obj
 
 
@@ -3584,6 +3640,9 @@ cdef class StreamMemOpMemoryBarrierParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StreamMemOpMemoryBarrierParams other_
         if not isinstance(other, StreamMemOpMemoryBarrierParams):
@@ -3593,6 +3652,10 @@ cdef class StreamMemOpMemoryBarrierParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUstreamMemOpMemoryBarrierParams_st), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUstreamMemOpMemoryBarrierParams_st))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -3675,6 +3738,8 @@ cdef class StreamMemOpMemoryBarrierParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpMemoryBarrierParams):
+            obj._owner = (owner, (<StreamMemOpMemoryBarrierParams>owner)._owner)
         return obj
 
 
@@ -3743,6 +3808,9 @@ cdef class StreamMemOpAtomicReductionParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StreamMemOpAtomicReductionParams other_
         if not isinstance(other, StreamMemOpAtomicReductionParams):
@@ -3752,6 +3820,10 @@ cdef class StreamMemOpAtomicReductionParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUstreamMemOpAtomicReductionParams_st), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUstreamMemOpAtomicReductionParams_st))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -3889,6 +3961,8 @@ cdef class StreamMemOpAtomicReductionParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpAtomicReductionParams):
+            obj._owner = (owner, (<StreamMemOpAtomicReductionParams>owner)._owner)
         return obj
 
 
@@ -3951,6 +4025,9 @@ cdef class _py_anon_pod3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod3 other_
         if not isinstance(other, _py_anon_pod3):
@@ -3960,6 +4037,10 @@ cdef class _py_anon_pod3:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod3), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod3))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -4031,6 +4112,8 @@ cdef class _py_anon_pod3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod3):
+            obj._owner = (owner, (<_py_anon_pod3>owner)._owner)
         return obj
 
 
@@ -4092,6 +4175,9 @@ cdef class DevProp_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DevProp_v1 other_
         if not isinstance(other, DevProp_v1):
@@ -4101,6 +4187,10 @@ cdef class DevProp_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUdevprop_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUdevprop_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -4118,8 +4208,8 @@ cdef class DevProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUdevprop_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4139,9 +4229,13 @@ cdef class DevProp_v1:
     @property
     def max_threads_dim(self):
         r"""~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxThreadsDim))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxThreadsDim)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_threads_dim.setter
     def max_threads_dim(self, val):
@@ -4156,9 +4250,13 @@ cdef class DevProp_v1:
     @property
     def max_grid_size(self):
         r"""~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].maxGridSize))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].maxGridSize)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @max_grid_size.setter
     def max_grid_size(self, val):
@@ -4281,6 +4379,8 @@ cdef class DevProp_v1:
             obj._ptr = <CUdevprop_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevProp_v1):
+            obj._owner = (owner, (<DevProp_v1>owner)._owner)
         return obj
 
 
@@ -4337,6 +4437,9 @@ cdef class AccessPolicyWindow_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef AccessPolicyWindow_v1 other_
         if not isinstance(other, AccessPolicyWindow_v1):
@@ -4346,6 +4449,10 @@ cdef class AccessPolicyWindow_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUaccessPolicyWindow_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUaccessPolicyWindow_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -4363,8 +4470,8 @@ cdef class AccessPolicyWindow_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUaccessPolicyWindow_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4459,6 +4566,8 @@ cdef class AccessPolicyWindow_v1:
             obj._ptr = <CUaccessPolicyWindow_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AccessPolicyWindow_v1):
+            obj._owner = (owner, (<AccessPolicyWindow_v1>owner)._owner)
         return obj
 
 
@@ -4522,6 +4631,9 @@ cdef class KernelNodeParams_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef KernelNodeParams_v2 other_
         if not isinstance(other, KernelNodeParams_v2):
@@ -4531,6 +4643,10 @@ cdef class KernelNodeParams_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_KERNEL_NODE_PARAMS_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_KERNEL_NODE_PARAMS_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -4548,8 +4664,8 @@ cdef class KernelNodeParams_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_KERNEL_NODE_PARAMS_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -4721,6 +4837,8 @@ cdef class KernelNodeParams_v2:
             obj._ptr = <CUDA_KERNEL_NODE_PARAMS_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, KernelNodeParams_v2):
+            obj._owner = (owner, (<KernelNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -4794,6 +4912,9 @@ cdef class KernelNodeParams_v3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef KernelNodeParams_v3 other_
         if not isinstance(other, KernelNodeParams_v3):
@@ -4803,6 +4924,10 @@ cdef class KernelNodeParams_v3:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_KERNEL_NODE_PARAMS_v3), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_KERNEL_NODE_PARAMS_v3))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -4995,6 +5120,8 @@ cdef class KernelNodeParams_v3:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, KernelNodeParams_v3):
+            obj._owner = (owner, (<KernelNodeParams_v3>owner)._owner)
         return obj
 
 
@@ -5052,6 +5179,9 @@ cdef class MemSetNodeParams_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemSetNodeParams_v1 other_
         if not isinstance(other, MemSetNodeParams_v1):
@@ -5061,6 +5191,10 @@ cdef class MemSetNodeParams_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEMSET_NODE_PARAMS_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEMSET_NODE_PARAMS_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -5078,8 +5212,8 @@ cdef class MemSetNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMSET_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5185,6 +5319,8 @@ cdef class MemSetNodeParams_v1:
             obj._ptr = <CUDA_MEMSET_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemSetNodeParams_v1):
+            obj._owner = (owner, (<MemSetNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -5253,6 +5389,9 @@ cdef class MemSetNodeParams_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemSetNodeParams_v2 other_
         if not isinstance(other, MemSetNodeParams_v2):
@@ -5262,6 +5401,10 @@ cdef class MemSetNodeParams_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEMSET_NODE_PARAMS_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEMSET_NODE_PARAMS_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -5399,6 +5542,8 @@ cdef class MemSetNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemSetNodeParams_v2):
+            obj._owner = (owner, (<MemSetNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -5452,6 +5597,9 @@ cdef class HostNodeParams_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef HostNodeParams_v1 other_
         if not isinstance(other, HostNodeParams_v1):
@@ -5461,6 +5609,10 @@ cdef class HostNodeParams_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_HOST_NODE_PARAMS_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_HOST_NODE_PARAMS_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -5478,8 +5630,8 @@ cdef class HostNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_HOST_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -5541,6 +5693,8 @@ cdef class HostNodeParams_v1:
             obj._ptr = <CUDA_HOST_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, HostNodeParams_v1):
+            obj._owner = (owner, (<HostNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -5607,6 +5761,9 @@ cdef class ConditionalNodeParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ConditionalNodeParams other_
         if not isinstance(other, ConditionalNodeParams):
@@ -5616,6 +5773,10 @@ cdef class ConditionalNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_CONDITIONAL_NODE_PARAMS), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_CONDITIONAL_NODE_PARAMS))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -5731,6 +5892,8 @@ cdef class ConditionalNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ConditionalNodeParams):
+            obj._owner = (owner, (<ConditionalNodeParams>owner)._owner)
         return obj
 
 
@@ -5796,6 +5959,9 @@ cdef class GraphEdgeData:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -5807,6 +5973,10 @@ cdef class GraphEdgeData:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -5973,6 +6143,9 @@ cdef class GraphInstantiateParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GraphInstantiateParams other_
         if not isinstance(other, GraphInstantiateParams):
@@ -5982,6 +6155,10 @@ cdef class GraphInstantiateParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_GRAPH_INSTANTIATE_PARAMS), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_GRAPH_INSTANTIATE_PARAMS))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -5999,8 +6176,8 @@ cdef class GraphInstantiateParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_GRAPH_INSTANTIATE_PARAMS))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -6084,6 +6261,8 @@ cdef class GraphInstantiateParams:
             obj._ptr = <CUDA_GRAPH_INSTANTIATE_PARAMS *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphInstantiateParams):
+            obj._owner = (owner, (<GraphInstantiateParams>owner)._owner)
         return obj
 
 
@@ -6147,6 +6326,9 @@ cdef class LaunchMemSyncDomainMap:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef LaunchMemSyncDomainMap other_
         if not isinstance(other, LaunchMemSyncDomainMap):
@@ -6156,6 +6338,10 @@ cdef class LaunchMemSyncDomainMap:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUlaunchMemSyncDomainMap), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUlaunchMemSyncDomainMap))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -6238,6 +6424,8 @@ cdef class LaunchMemSyncDomainMap:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchMemSyncDomainMap):
+            obj._owner = (owner, (<LaunchMemSyncDomainMap>owner)._owner)
         return obj
 
 
@@ -6302,6 +6490,9 @@ cdef class _py_anon_pod5:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod5 other_
         if not isinstance(other, _py_anon_pod5):
@@ -6311,6 +6502,10 @@ cdef class _py_anon_pod5:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod5), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod5))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -6404,6 +6599,8 @@ cdef class _py_anon_pod5:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod5):
+            obj._owner = (owner, (<_py_anon_pod5>owner)._owner)
         return obj
 
 
@@ -6468,6 +6665,9 @@ cdef class _py_anon_pod6:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod6 other_
         if not isinstance(other, _py_anon_pod6):
@@ -6477,6 +6677,10 @@ cdef class _py_anon_pod6:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod6), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod6))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -6570,6 +6774,8 @@ cdef class _py_anon_pod6:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod6):
+            obj._owner = (owner, (<_py_anon_pod6>owner)._owner)
         return obj
 
 
@@ -6633,6 +6839,9 @@ cdef class _py_anon_pod7:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod7 other_
         if not isinstance(other, _py_anon_pod7):
@@ -6642,6 +6851,10 @@ cdef class _py_anon_pod7:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod7), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod7))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -6724,6 +6937,8 @@ cdef class _py_anon_pod7:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod7):
+            obj._owner = (owner, (<_py_anon_pod7>owner)._owner)
         return obj
 
 
@@ -6788,6 +7003,9 @@ cdef class _py_anon_pod8:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod8 other_
         if not isinstance(other, _py_anon_pod8):
@@ -6797,6 +7015,10 @@ cdef class _py_anon_pod8:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod8), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod8))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -6890,6 +7112,8 @@ cdef class _py_anon_pod8:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod8):
+            obj._owner = (owner, (<_py_anon_pod8>owner)._owner)
         return obj
 
 
@@ -6953,6 +7177,9 @@ cdef class _py_anon_pod9:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod9 other_
         if not isinstance(other, _py_anon_pod9):
@@ -6962,6 +7189,10 @@ cdef class _py_anon_pod9:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod9), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod9))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7044,6 +7275,8 @@ cdef class _py_anon_pod9:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod9):
+            obj._owner = (owner, (<_py_anon_pod9>owner)._owner)
         return obj
 
 
@@ -7096,6 +7329,9 @@ cdef class ExecAffinitySmCount_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExecAffinitySmCount_v1 other_
         if not isinstance(other, ExecAffinitySmCount_v1):
@@ -7105,6 +7341,10 @@ cdef class ExecAffinitySmCount_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUexecAffinitySmCount_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUexecAffinitySmCount_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7122,8 +7362,8 @@ cdef class ExecAffinitySmCount_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUexecAffinitySmCount_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7174,6 +7414,8 @@ cdef class ExecAffinitySmCount_v1:
             obj._ptr = <CUexecAffinitySmCount_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExecAffinitySmCount_v1):
+            obj._owner = (owner, (<ExecAffinitySmCount_v1>owner)._owner)
         return obj
 
 
@@ -7227,6 +7469,9 @@ cdef class CtxCigParam:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CtxCigParam other_
         if not isinstance(other, CtxCigParam):
@@ -7236,6 +7481,10 @@ cdef class CtxCigParam:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUctxCigParam), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUctxCigParam))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7253,8 +7502,8 @@ cdef class CtxCigParam:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUctxCigParam))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7316,6 +7565,8 @@ cdef class CtxCigParam:
             obj._ptr = <CUctxCigParam *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CtxCigParam):
+            obj._owner = (owner, (<CtxCigParam>owner)._owner)
         return obj
 
 
@@ -7371,6 +7622,9 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef LibraryHostUniversalFunctionAndDataTable other_
         if not isinstance(other, LibraryHostUniversalFunctionAndDataTable):
@@ -7380,6 +7634,10 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUlibraryHostUniversalFunctionAndDataTable), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUlibraryHostUniversalFunctionAndDataTable))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7397,8 +7655,8 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlibraryHostUniversalFunctionAndDataTable))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7482,6 +7740,8 @@ cdef class LibraryHostUniversalFunctionAndDataTable:
             obj._ptr = <CUlibraryHostUniversalFunctionAndDataTable *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LibraryHostUniversalFunctionAndDataTable):
+            obj._owner = (owner, (<LibraryHostUniversalFunctionAndDataTable>owner)._owner)
         return obj
 
 
@@ -7549,6 +7809,9 @@ cdef class MemCpy2d_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemCpy2d_v2 other_
         if not isinstance(other, MemCpy2d_v2):
@@ -7558,6 +7821,10 @@ cdef class MemCpy2d_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEMCPY2D_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEMCPY2D_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7575,8 +7842,8 @@ cdef class MemCpy2d_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY2D_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -7792,6 +8059,8 @@ cdef class MemCpy2d_v2:
             obj._ptr = <CUDA_MEMCPY2D_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy2d_v2):
+            obj._owner = (owner, (<MemCpy2d_v2>owner)._owner)
         return obj
 
 
@@ -7868,6 +8137,9 @@ cdef class MemCpy3d_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemCpy3d_v2 other_
         if not isinstance(other, MemCpy3d_v2):
@@ -7877,6 +8149,10 @@ cdef class MemCpy3d_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEMCPY3D_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEMCPY3D_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -7894,8 +8170,8 @@ cdef class MemCpy3d_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY3D_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8188,6 +8464,8 @@ cdef class MemCpy3d_v2:
             obj._ptr = <CUDA_MEMCPY3D_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3d_v2):
+            obj._owner = (owner, (<MemCpy3d_v2>owner)._owner)
         return obj
 
 
@@ -8264,6 +8542,9 @@ cdef class MemCpy3dPeer_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemCpy3dPeer_v1 other_
         if not isinstance(other, MemCpy3dPeer_v1):
@@ -8273,6 +8554,10 @@ cdef class MemCpy3dPeer_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEMCPY3D_PEER_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEMCPY3D_PEER_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -8290,8 +8575,8 @@ cdef class MemCpy3dPeer_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEMCPY3D_PEER_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8606,6 +8891,8 @@ cdef class MemCpy3dPeer_v1:
             obj._ptr = <CUDA_MEMCPY3D_PEER_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3dPeer_v1):
+            obj._owner = (owner, (<MemCpy3dPeer_v1>owner)._owner)
         return obj
 
 
@@ -8661,6 +8948,9 @@ cdef class ArrayDescriptor_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ArrayDescriptor_v2 other_
         if not isinstance(other, ArrayDescriptor_v2):
@@ -8670,6 +8960,10 @@ cdef class ArrayDescriptor_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_ARRAY_DESCRIPTOR_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_ARRAY_DESCRIPTOR_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -8687,8 +8981,8 @@ cdef class ArrayDescriptor_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_DESCRIPTOR_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8772,6 +9066,8 @@ cdef class ArrayDescriptor_v2:
             obj._ptr = <CUDA_ARRAY_DESCRIPTOR_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArrayDescriptor_v2):
+            obj._owner = (owner, (<ArrayDescriptor_v2>owner)._owner)
         return obj
 
 
@@ -8829,6 +9125,9 @@ cdef class Array3dDescriptor_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Array3dDescriptor_v2 other_
         if not isinstance(other, Array3dDescriptor_v2):
@@ -8838,6 +9137,10 @@ cdef class Array3dDescriptor_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_ARRAY3D_DESCRIPTOR_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_ARRAY3D_DESCRIPTOR_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -8855,8 +9158,8 @@ cdef class Array3dDescriptor_v2:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY3D_DESCRIPTOR_v2))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -8962,6 +9265,8 @@ cdef class Array3dDescriptor_v2:
             obj._ptr = <CUDA_ARRAY3D_DESCRIPTOR_v2 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Array3dDescriptor_v2):
+            obj._owner = (owner, (<Array3dDescriptor_v2>owner)._owner)
         return obj
 
 
@@ -9026,6 +9331,9 @@ cdef class _py_anon_pod11:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod11 other_
         if not isinstance(other, _py_anon_pod11):
@@ -9035,6 +9343,10 @@ cdef class _py_anon_pod11:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod11), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod11))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -9128,6 +9440,8 @@ cdef class _py_anon_pod11:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod11):
+            obj._owner = (owner, (<_py_anon_pod11>owner)._owner)
         return obj
 
 
@@ -9182,6 +9496,9 @@ cdef class ArrayMemoryRequirements_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ArrayMemoryRequirements_v1 other_
         if not isinstance(other, ArrayMemoryRequirements_v1):
@@ -9191,6 +9508,10 @@ cdef class ArrayMemoryRequirements_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_ARRAY_MEMORY_REQUIREMENTS_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_ARRAY_MEMORY_REQUIREMENTS_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -9208,8 +9529,8 @@ cdef class ArrayMemoryRequirements_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_MEMORY_REQUIREMENTS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -9271,6 +9592,8 @@ cdef class ArrayMemoryRequirements_v1:
             obj._ptr = <CUDA_ARRAY_MEMORY_REQUIREMENTS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArrayMemoryRequirements_v1):
+            obj._owner = (owner, (<ArrayMemoryRequirements_v1>owner)._owner)
         return obj
 
 
@@ -9333,6 +9656,9 @@ cdef class _py_anon_pod13:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod13 other_
         if not isinstance(other, _py_anon_pod13):
@@ -9342,6 +9668,10 @@ cdef class _py_anon_pod13:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod13), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod13))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -9413,6 +9743,8 @@ cdef class _py_anon_pod13:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod13):
+            obj._owner = (owner, (<_py_anon_pod13>owner)._owner)
         return obj
 
 
@@ -9475,6 +9807,9 @@ cdef class _py_anon_pod14:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod14 other_
         if not isinstance(other, _py_anon_pod14):
@@ -9484,6 +9819,10 @@ cdef class _py_anon_pod14:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod14), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod14))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -9555,6 +9894,8 @@ cdef class _py_anon_pod14:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod14):
+            obj._owner = (owner, (<_py_anon_pod14>owner)._owner)
         return obj
 
 
@@ -9620,6 +9961,9 @@ cdef class _py_anon_pod15:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod15 other_
         if not isinstance(other, _py_anon_pod15):
@@ -9629,6 +9973,10 @@ cdef class _py_anon_pod15:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod15), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod15))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -9733,6 +10081,8 @@ cdef class _py_anon_pod15:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod15):
+            obj._owner = (owner, (<_py_anon_pod15>owner)._owner)
         return obj
 
 
@@ -9800,6 +10150,9 @@ cdef class _py_anon_pod16:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod16 other_
         if not isinstance(other, _py_anon_pod16):
@@ -9809,6 +10162,10 @@ cdef class _py_anon_pod16:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod16), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod16))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -9935,6 +10292,8 @@ cdef class _py_anon_pod16:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod16):
+            obj._owner = (owner, (<_py_anon_pod16>owner)._owner)
         return obj
 
 
@@ -9997,6 +10356,9 @@ cdef class _py_anon_pod17:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod17 other_
         if not isinstance(other, _py_anon_pod17):
@@ -10006,6 +10368,10 @@ cdef class _py_anon_pod17:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod17), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod17))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -10066,6 +10432,8 @@ cdef class _py_anon_pod17:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod17):
+            obj._owner = (owner, (<_py_anon_pod17>owner)._owner)
         return obj
 
 
@@ -10127,6 +10495,9 @@ cdef class TextureDesc_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef TextureDesc_v1 other_
         if not isinstance(other, TextureDesc_v1):
@@ -10136,6 +10507,10 @@ cdef class TextureDesc_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_TEXTURE_DESC_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_TEXTURE_DESC_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -10153,8 +10528,8 @@ cdef class TextureDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_TEXTURE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10163,9 +10538,13 @@ cdef class TextureDesc_v1:
     @property
     def address_mode(self):
         r"""~_numpy.int32: (array of length 3)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].addressMode))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].addressMode)),
+            sizeof(int) * 3,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.int32)
 
     @address_mode.setter
     def address_mode(self, val):
@@ -10173,9 +10552,9 @@ cdef class TextureDesc_v1:
             raise ValueError("This TextureDesc_v1 instance is read-only")
         if len(val) != 3:
             raise ValueError(f"Expected length { 3 } for field address_mode, got {len(val)}")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(intptr_t), format="q", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.intp)
-        _cyb_memcpy(<void *>(&(self._ptr[0].addressMode)), <void *>(arr.data), sizeof(intptr_t) * len(val))
+        cdef _cyb_view.array arr = _cyb_view.array(shape=(3,), itemsize=sizeof(int), format="i", mode="c")
+        arr[:] = _numpy.asarray(val, dtype=_numpy.int32)
+        _cyb_memcpy(<void *>(&(self._ptr[0].addressMode)), <void *>(arr.data), sizeof(int) * len(val))
 
     @property
     def filter_mode(self):
@@ -10257,9 +10636,13 @@ cdef class TextureDesc_v1:
     @property
     def border_color(self):
         r"""~_numpy.float32: (array of length 4)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(4,), itemsize=sizeof(float), format="f", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].borderColor))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].borderColor)),
+            sizeof(float) * 4,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.float32)
 
     @border_color.setter
     def border_color(self, val):
@@ -10305,6 +10688,8 @@ cdef class TextureDesc_v1:
             obj._ptr = <CUDA_TEXTURE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, TextureDesc_v1):
+            obj._owner = (owner, (<TextureDesc_v1>owner)._owner)
         return obj
 
 
@@ -10365,6 +10750,9 @@ cdef class ResourceViewDesc_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ResourceViewDesc_v1 other_
         if not isinstance(other, ResourceViewDesc_v1):
@@ -10374,6 +10762,10 @@ cdef class ResourceViewDesc_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_RESOURCE_VIEW_DESC_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_RESOURCE_VIEW_DESC_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -10391,8 +10783,8 @@ cdef class ResourceViewDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_RESOURCE_VIEW_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10520,6 +10912,8 @@ cdef class ResourceViewDesc_v1:
             obj._ptr = <CUDA_RESOURCE_VIEW_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ResourceViewDesc_v1):
+            obj._owner = (owner, (<ResourceViewDesc_v1>owner)._owner)
         return obj
 
 
@@ -10572,6 +10966,9 @@ cdef class TensorMap:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef TensorMap other_
         if not isinstance(other, TensorMap):
@@ -10581,6 +10978,10 @@ cdef class TensorMap:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUtensorMap), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUtensorMap))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -10598,8 +10999,8 @@ cdef class TensorMap:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUtensorMap))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10608,9 +11009,13 @@ cdef class TensorMap:
     @property
     def opaque(self):
         r"""~_numpy.uint64: (array of length 16)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(intptr_t), format="q", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].opaque))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].opaque)),
+            sizeof(uint64_t) * 16,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint64)
 
     @opaque.setter
     def opaque(self, val):
@@ -10618,9 +11023,9 @@ cdef class TensorMap:
             raise ValueError("This TensorMap instance is read-only")
         if len(val) != 16:
             raise ValueError(f"Expected length { 16 } for field opaque, got {len(val)}")
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(intptr_t), format="q", mode="c")
-        arr[:] = _numpy.asarray(val, dtype=_numpy.intp)
-        _cyb_memcpy(<void *>(&(self._ptr[0].opaque)), <void *>(arr.data), sizeof(intptr_t) * len(val))
+        cdef _cyb_view.array arr = _cyb_view.array(shape=(16,), itemsize=sizeof(uint64_t), format="Q", mode="c")
+        arr[:] = _numpy.asarray(val, dtype=_numpy.uint64)
+        _cyb_memcpy(<void *>(&(self._ptr[0].opaque)), <void *>(arr.data), sizeof(uint64_t) * len(val))
 
     @staticmethod
     def from_buffer(buffer):
@@ -10656,6 +11061,8 @@ cdef class TensorMap:
             obj._ptr = <CUtensorMap *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, TensorMap):
+            obj._owner = (owner, (<TensorMap>owner)._owner)
         return obj
 
 
@@ -10709,6 +11116,9 @@ cdef class PointerAttributeP2PTokens_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef PointerAttributeP2PTokens_v1 other_
         if not isinstance(other, PointerAttributeP2PTokens_v1):
@@ -10718,6 +11128,10 @@ cdef class PointerAttributeP2PTokens_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -10735,8 +11149,8 @@ cdef class PointerAttributeP2PTokens_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -10798,6 +11212,8 @@ cdef class PointerAttributeP2PTokens_v1:
             obj._ptr = <CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, PointerAttributeP2PTokens_v1):
+            obj._owner = (owner, (<PointerAttributeP2PTokens_v1>owner)._owner)
         return obj
 
 
@@ -10869,6 +11285,9 @@ cdef class LaunchParams_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -10880,6 +11299,10 @@ cdef class LaunchParams_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -11145,6 +11568,9 @@ cdef class _py_anon_pod19:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod19 other_
         if not isinstance(other, _py_anon_pod19):
@@ -11154,6 +11580,10 @@ cdef class _py_anon_pod19:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod19), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod19))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -11236,6 +11666,8 @@ cdef class _py_anon_pod19:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod19):
+            obj._owner = (owner, (<_py_anon_pod19>owner)._owner)
         return obj
 
 
@@ -11291,6 +11723,9 @@ cdef class ExternalMemoryBufferDesc_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExternalMemoryBufferDesc_v1 other_
         if not isinstance(other, ExternalMemoryBufferDesc_v1):
@@ -11300,6 +11735,10 @@ cdef class ExternalMemoryBufferDesc_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -11317,8 +11756,8 @@ cdef class ExternalMemoryBufferDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -11391,6 +11830,8 @@ cdef class ExternalMemoryBufferDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryBufferDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryBufferDesc_v1>owner)._owner)
         return obj
 
 
@@ -11454,6 +11895,9 @@ cdef class _py_anon_pod21:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod21 other_
         if not isinstance(other, _py_anon_pod21):
@@ -11463,6 +11907,10 @@ cdef class _py_anon_pod21:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod21), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod21))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -11545,6 +11993,8 @@ cdef class _py_anon_pod21:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod21):
+            obj._owner = (owner, (<_py_anon_pod21>owner)._owner)
         return obj
 
 
@@ -11607,6 +12057,9 @@ cdef class _py_anon_pod23:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod23 other_
         if not isinstance(other, _py_anon_pod23):
@@ -11616,6 +12069,10 @@ cdef class _py_anon_pod23:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod23), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod23))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -11687,6 +12144,8 @@ cdef class _py_anon_pod23:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod23):
+            obj._owner = (owner, (<_py_anon_pod23>owner)._owner)
         return obj
 
 
@@ -11750,6 +12209,9 @@ cdef class _py_anon_pod24:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod24 other_
         if not isinstance(other, _py_anon_pod24):
@@ -11759,6 +12221,10 @@ cdef class _py_anon_pod24:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod24), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod24))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -11830,6 +12296,8 @@ cdef class _py_anon_pod24:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod24):
+            obj._owner = (owner, (<_py_anon_pod24>owner)._owner)
         return obj
 
 
@@ -11892,6 +12360,9 @@ cdef class _py_anon_pod25:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod25 other_
         if not isinstance(other, _py_anon_pod25):
@@ -11901,6 +12372,10 @@ cdef class _py_anon_pod25:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod25), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod25))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -11972,6 +12447,8 @@ cdef class _py_anon_pod25:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod25):
+            obj._owner = (owner, (<_py_anon_pod25>owner)._owner)
         return obj
 
 
@@ -12034,6 +12511,9 @@ cdef class _py_anon_pod27:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod27 other_
         if not isinstance(other, _py_anon_pod27):
@@ -12043,6 +12523,10 @@ cdef class _py_anon_pod27:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod27), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod27))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -12114,6 +12598,8 @@ cdef class _py_anon_pod27:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod27):
+            obj._owner = (owner, (<_py_anon_pod27>owner)._owner)
         return obj
 
 
@@ -12177,6 +12663,9 @@ cdef class _py_anon_pod28:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod28 other_
         if not isinstance(other, _py_anon_pod28):
@@ -12186,6 +12675,10 @@ cdef class _py_anon_pod28:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod28), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod28))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -12257,6 +12750,8 @@ cdef class _py_anon_pod28:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod28):
+            obj._owner = (owner, (<_py_anon_pod28>owner)._owner)
         return obj
 
 
@@ -12320,6 +12815,9 @@ cdef class _py_anon_pod29:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod29 other_
         if not isinstance(other, _py_anon_pod29):
@@ -12329,6 +12827,10 @@ cdef class _py_anon_pod29:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod29), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod29))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -12411,6 +12913,8 @@ cdef class _py_anon_pod29:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod29):
+            obj._owner = (owner, (<_py_anon_pod29>owner)._owner)
         return obj
 
 
@@ -12474,6 +12978,9 @@ cdef class _py_anon_pod32:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod32 other_
         if not isinstance(other, _py_anon_pod32):
@@ -12483,6 +12990,10 @@ cdef class _py_anon_pod32:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod32), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod32))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -12565,6 +13076,8 @@ cdef class _py_anon_pod32:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod32):
+            obj._owner = (owner, (<_py_anon_pod32>owner)._owner)
         return obj
 
 
@@ -12634,6 +13147,9 @@ cdef class _py_anon_pod34:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod34 other_
         if not isinstance(other, _py_anon_pod34):
@@ -12643,6 +13159,10 @@ cdef class _py_anon_pod34:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod34), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod34))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -12791,6 +13311,8 @@ cdef class _py_anon_pod34:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod34):
+            obj._owner = (owner, (<_py_anon_pod34>owner)._owner)
         return obj
 
 
@@ -12855,6 +13377,9 @@ cdef class _py_anon_pod35:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod35 other_
         if not isinstance(other, _py_anon_pod35):
@@ -12864,6 +13389,10 @@ cdef class _py_anon_pod35:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod35), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod35))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -12957,6 +13486,8 @@ cdef class _py_anon_pod35:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod35):
+            obj._owner = (owner, (<_py_anon_pod35>owner)._owner)
         return obj
 
 
@@ -13019,6 +13550,9 @@ cdef class _py_anon_pod36:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod36 other_
         if not isinstance(other, _py_anon_pod36):
@@ -13028,6 +13562,10 @@ cdef class _py_anon_pod36:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod36), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod36))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13099,6 +13637,8 @@ cdef class _py_anon_pod36:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod36):
+            obj._owner = (owner, (<_py_anon_pod36>owner)._owner)
         return obj
 
 
@@ -13162,6 +13702,9 @@ cdef class _py_anon_pod38:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod38 other_
         if not isinstance(other, _py_anon_pod38):
@@ -13171,6 +13714,10 @@ cdef class _py_anon_pod38:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod38), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod38))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13253,6 +13800,8 @@ cdef class _py_anon_pod38:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod38):
+            obj._owner = (owner, (<_py_anon_pod38>owner)._owner)
         return obj
 
 
@@ -13318,6 +13867,9 @@ cdef class _py_anon_pod39:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod39 other_
         if not isinstance(other, _py_anon_pod39):
@@ -13327,6 +13879,10 @@ cdef class _py_anon_pod39:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod39), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod39))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13420,6 +13976,8 @@ cdef class _py_anon_pod39:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod39):
+            obj._owner = (owner, (<_py_anon_pod39>owner)._owner)
         return obj
 
 
@@ -13475,6 +14033,9 @@ cdef class MulticastObjectProp_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MulticastObjectProp_v1 other_
         if not isinstance(other, MulticastObjectProp_v1):
@@ -13484,6 +14045,10 @@ cdef class MulticastObjectProp_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUmulticastObjectProp_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUmulticastObjectProp_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13501,8 +14066,8 @@ cdef class MulticastObjectProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmulticastObjectProp_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13586,6 +14151,8 @@ cdef class MulticastObjectProp_v1:
             obj._ptr = <CUmulticastObjectProp_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MulticastObjectProp_v1):
+            obj._owner = (owner, (<MulticastObjectProp_v1>owner)._owner)
         return obj
 
 
@@ -13640,6 +14207,9 @@ cdef class GraphExecUpdateResultInfo_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GraphExecUpdateResultInfo_v1 other_
         if not isinstance(other, GraphExecUpdateResultInfo_v1):
@@ -13649,6 +14219,10 @@ cdef class GraphExecUpdateResultInfo_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUgraphExecUpdateResultInfo_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUgraphExecUpdateResultInfo_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13666,8 +14240,8 @@ cdef class GraphExecUpdateResultInfo_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUgraphExecUpdateResultInfo_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13740,6 +14314,8 @@ cdef class GraphExecUpdateResultInfo_v1:
             obj._ptr = <CUgraphExecUpdateResultInfo_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphExecUpdateResultInfo_v1):
+            obj._owner = (owner, (<GraphExecUpdateResultInfo_v1>owner)._owner)
         return obj
 
 
@@ -13792,6 +14368,9 @@ cdef class MemPoolPtrExportData_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemPoolPtrExportData_v1 other_
         if not isinstance(other, MemPoolPtrExportData_v1):
@@ -13801,6 +14380,10 @@ cdef class MemPoolPtrExportData_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUmemPoolPtrExportData_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUmemPoolPtrExportData_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13818,8 +14401,8 @@ cdef class MemPoolPtrExportData_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemPoolPtrExportData_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13859,6 +14442,8 @@ cdef class MemPoolPtrExportData_v1:
             obj._ptr = <CUmemPoolPtrExportData_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemPoolPtrExportData_v1):
+            obj._owner = (owner, (<MemPoolPtrExportData_v1>owner)._owner)
         return obj
 
 
@@ -13882,7 +14467,7 @@ cdef _get_offset3d_v1_dtype_offsets():
 
 offset3d_v1_dtype = _get_offset3d_v1_dtype_offsets()
 
-cdef class Offset3D_v1:
+cdef class Offset3d_v1:
     r"""Empty-initialize an instance of `CUoffset3D_v1`.
 
 
@@ -13900,7 +14485,7 @@ cdef class Offset3D_v1:
         self._readonly = False
 
     def __repr__(self):
-        return f"<{__name__}.Offset3D_v1 object at {hex(id(self))}>"
+        return f"<{__name__}.Offset3d_v1 object at {hex(id(self))}>"
 
     @property
     def ptr(self):
@@ -13913,15 +14498,22 @@ cdef class Offset3D_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
-        cdef Offset3D_v1 other_
-        if not isinstance(other, Offset3D_v1):
+        cdef Offset3d_v1 other_
+        if not isinstance(other, Offset3d_v1):
             return False
         other_ = other
         return (_cyb_memcmp(<void *><intptr_t>(self._ptr), <void *><intptr_t>(other_._ptr), sizeof(CUoffset3D_v1)) == 0)
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUoffset3D_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUoffset3D_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -13930,7 +14522,7 @@ cdef class Offset3D_v1:
         cdef _cyb_Py_buffer view
         if key == 0:
             if self._readonly:
-                raise ValueError("This Offset3D_v1 instance is read-only")
+                raise ValueError("This Offset3d_v1 instance is read-only")
             _cyb_PyObject_GetBuffer(val, &view, _cyb_PyBUF_SIMPLE)
             try:
                 if <size_t>view.len < sizeof(CUoffset3D_v1):
@@ -13939,8 +14531,8 @@ cdef class Offset3D_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUoffset3D_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -13954,7 +14546,7 @@ cdef class Offset3D_v1:
     @x.setter
     def x(self, val):
         if self._readonly:
-            raise ValueError("This Offset3D_v1 instance is read-only")
+            raise ValueError("This Offset3d_v1 instance is read-only")
         self._ptr[0].x = val
 
     @property
@@ -13965,7 +14557,7 @@ cdef class Offset3D_v1:
     @y.setter
     def y(self, val):
         if self._readonly:
-            raise ValueError("This Offset3D_v1 instance is read-only")
+            raise ValueError("This Offset3d_v1 instance is read-only")
         self._ptr[0].y = val
 
     @property
@@ -13976,26 +14568,26 @@ cdef class Offset3D_v1:
     @z.setter
     def z(self, val):
         if self._readonly:
-            raise ValueError("This Offset3D_v1 instance is read-only")
+            raise ValueError("This Offset3d_v1 instance is read-only")
         self._ptr[0].z = val
 
     @staticmethod
     def from_buffer(buffer):
-        r"""Create an Offset3D_v1 instance with the memory from the given buffer."""
-        return _cyb_from_buffer(buffer, sizeof(CUoffset3D_v1), Offset3D_v1)
+        r"""Create an Offset3d_v1 instance with the memory from the given buffer."""
+        return _cyb_from_buffer(buffer, sizeof(CUoffset3D_v1), Offset3d_v1)
 
     @staticmethod
     def from_data(data):
-        r"""Create an Offset3D_v1 instance wrapping the given NumPy array.
+        r"""Create an Offset3d_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `offset3d_v1_dtype` holding the data.
         """
-        return _cyb_from_data(data, "offset3d_v1_dtype", offset3d_v1_dtype, Offset3D_v1)
+        return _cyb_from_data(data, "offset3d_v1_dtype", offset3d_v1_dtype, Offset3d_v1)
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        r"""Create an Offset3D_v1 instance wrapping the given pointer.
+        r"""Create an Offset3d_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14004,7 +14596,7 @@ cdef class Offset3D_v1:
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
-        cdef Offset3D_v1 obj = Offset3D_v1.__new__(Offset3D_v1)
+        cdef Offset3d_v1 obj = Offset3d_v1.__new__(Offset3d_v1)
         if owner is None:
             _cyb_memcpy(<void*>&obj._data, <void*>ptr, sizeof(CUoffset3D_v1))
             obj._ptr = &obj._data
@@ -14013,6 +14605,8 @@ cdef class Offset3D_v1:
             obj._ptr = <CUoffset3D_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Offset3d_v1):
+            obj._owner = (owner, (<Offset3d_v1>owner)._owner)
         return obj
 
 
@@ -14036,7 +14630,7 @@ cdef _get_extent3d_v1_dtype_offsets():
 
 extent3d_v1_dtype = _get_extent3d_v1_dtype_offsets()
 
-cdef class Extent3D_v1:
+cdef class Extent3d_v1:
     r"""Empty-initialize an instance of `CUextent3D_v1`.
 
 
@@ -14054,7 +14648,7 @@ cdef class Extent3D_v1:
         self._readonly = False
 
     def __repr__(self):
-        return f"<{__name__}.Extent3D_v1 object at {hex(id(self))}>"
+        return f"<{__name__}.Extent3d_v1 object at {hex(id(self))}>"
 
     @property
     def ptr(self):
@@ -14067,15 +14661,22 @@ cdef class Extent3D_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
-        cdef Extent3D_v1 other_
-        if not isinstance(other, Extent3D_v1):
+        cdef Extent3d_v1 other_
+        if not isinstance(other, Extent3d_v1):
             return False
         other_ = other
         return (_cyb_memcmp(<void *><intptr_t>(self._ptr), <void *><intptr_t>(other_._ptr), sizeof(CUextent3D_v1)) == 0)
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUextent3D_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUextent3D_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -14084,7 +14685,7 @@ cdef class Extent3D_v1:
         cdef _cyb_Py_buffer view
         if key == 0:
             if self._readonly:
-                raise ValueError("This Extent3D_v1 instance is read-only")
+                raise ValueError("This Extent3d_v1 instance is read-only")
             _cyb_PyObject_GetBuffer(val, &view, _cyb_PyBUF_SIMPLE)
             try:
                 if <size_t>view.len < sizeof(CUextent3D_v1):
@@ -14093,8 +14694,8 @@ cdef class Extent3D_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUextent3D_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14108,7 +14709,7 @@ cdef class Extent3D_v1:
     @width.setter
     def width(self, val):
         if self._readonly:
-            raise ValueError("This Extent3D_v1 instance is read-only")
+            raise ValueError("This Extent3d_v1 instance is read-only")
         self._ptr[0].width = val
 
     @property
@@ -14119,7 +14720,7 @@ cdef class Extent3D_v1:
     @height.setter
     def height(self, val):
         if self._readonly:
-            raise ValueError("This Extent3D_v1 instance is read-only")
+            raise ValueError("This Extent3d_v1 instance is read-only")
         self._ptr[0].height = val
 
     @property
@@ -14130,26 +14731,26 @@ cdef class Extent3D_v1:
     @depth.setter
     def depth(self, val):
         if self._readonly:
-            raise ValueError("This Extent3D_v1 instance is read-only")
+            raise ValueError("This Extent3d_v1 instance is read-only")
         self._ptr[0].depth = val
 
     @staticmethod
     def from_buffer(buffer):
-        r"""Create an Extent3D_v1 instance with the memory from the given buffer."""
-        return _cyb_from_buffer(buffer, sizeof(CUextent3D_v1), Extent3D_v1)
+        r"""Create an Extent3d_v1 instance with the memory from the given buffer."""
+        return _cyb_from_buffer(buffer, sizeof(CUextent3D_v1), Extent3d_v1)
 
     @staticmethod
     def from_data(data):
-        r"""Create an Extent3D_v1 instance wrapping the given NumPy array.
+        r"""Create an Extent3d_v1 instance wrapping the given NumPy array.
 
         Args:
             data (_numpy.ndarray): a single-element array of dtype `extent3d_v1_dtype` holding the data.
         """
-        return _cyb_from_data(data, "extent3d_v1_dtype", extent3d_v1_dtype, Extent3D_v1)
+        return _cyb_from_data(data, "extent3d_v1_dtype", extent3d_v1_dtype, Extent3d_v1)
 
     @staticmethod
     def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        r"""Create an Extent3D_v1 instance wrapping the given pointer.
+        r"""Create an Extent3d_v1 instance wrapping the given pointer.
 
         Args:
             ptr (intptr_t): pointer address as Python :class:`int` to the data.
@@ -14158,7 +14759,7 @@ cdef class Extent3D_v1:
         """
         if ptr == 0:
             raise ValueError("ptr must not be null (0)")
-        cdef Extent3D_v1 obj = Extent3D_v1.__new__(Extent3D_v1)
+        cdef Extent3d_v1 obj = Extent3d_v1.__new__(Extent3d_v1)
         if owner is None:
             _cyb_memcpy(<void*>&obj._data, <void*>ptr, sizeof(CUextent3D_v1))
             obj._ptr = &obj._data
@@ -14167,6 +14768,8 @@ cdef class Extent3D_v1:
             obj._ptr = <CUextent3D_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, Extent3d_v1):
+            obj._owner = (owner, (<Extent3d_v1>owner)._owner)
         return obj
 
 
@@ -14229,6 +14832,9 @@ cdef class MemFreeNodeParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemFreeNodeParams other_
         if not isinstance(other, MemFreeNodeParams):
@@ -14238,6 +14844,10 @@ cdef class MemFreeNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEM_FREE_NODE_PARAMS), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEM_FREE_NODE_PARAMS))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -14309,6 +14919,8 @@ cdef class MemFreeNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemFreeNodeParams):
+            obj._owner = (owner, (<MemFreeNodeParams>owner)._owner)
         return obj
 
 
@@ -14372,6 +14984,9 @@ cdef class ChildGraphNodeParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ChildGraphNodeParams other_
         if not isinstance(other, ChildGraphNodeParams):
@@ -14381,6 +14996,10 @@ cdef class ChildGraphNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_CHILD_GRAPH_NODE_PARAMS), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_CHILD_GRAPH_NODE_PARAMS))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -14463,6 +15082,8 @@ cdef class ChildGraphNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ChildGraphNodeParams):
+            obj._owner = (owner, (<ChildGraphNodeParams>owner)._owner)
         return obj
 
 
@@ -14525,6 +15146,9 @@ cdef class EventWaitNodeParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EventWaitNodeParams other_
         if not isinstance(other, EventWaitNodeParams):
@@ -14534,6 +15158,10 @@ cdef class EventWaitNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EVENT_WAIT_NODE_PARAMS), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EVENT_WAIT_NODE_PARAMS))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -14605,6 +15233,8 @@ cdef class EventWaitNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventWaitNodeParams):
+            obj._owner = (owner, (<EventWaitNodeParams>owner)._owner)
         return obj
 
 
@@ -14659,6 +15289,9 @@ cdef class CheckpointLockArgs:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CheckpointLockArgs other_
         if not isinstance(other, CheckpointLockArgs):
@@ -14668,6 +15301,10 @@ cdef class CheckpointLockArgs:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUcheckpointLockArgs), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUcheckpointLockArgs))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -14685,8 +15322,8 @@ cdef class CheckpointLockArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointLockArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14737,6 +15374,8 @@ cdef class CheckpointLockArgs:
             obj._ptr = <CUcheckpointLockArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointLockArgs):
+            obj._owner = (owner, (<CheckpointLockArgs>owner)._owner)
         return obj
 
 
@@ -14789,6 +15428,9 @@ cdef class CheckpointUnlockArgs:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CheckpointUnlockArgs other_
         if not isinstance(other, CheckpointUnlockArgs):
@@ -14798,6 +15440,10 @@ cdef class CheckpointUnlockArgs:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUcheckpointUnlockArgs), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUcheckpointUnlockArgs))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -14815,8 +15461,8 @@ cdef class CheckpointUnlockArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointUnlockArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -14856,6 +15502,8 @@ cdef class CheckpointUnlockArgs:
             obj._ptr = <CUcheckpointUnlockArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointUnlockArgs):
+            obj._owner = (owner, (<CheckpointUnlockArgs>owner)._owner)
         return obj
 
 
@@ -14924,6 +15572,9 @@ cdef class MemDecompressParams:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -14935,6 +15586,10 @@ cdef class MemDecompressParams:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -15151,6 +15806,9 @@ cdef class DevSmResource:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DevSmResource other_
         if not isinstance(other, DevSmResource):
@@ -15160,6 +15818,10 @@ cdef class DevSmResource:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUdevSmResource), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUdevSmResource))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -15275,6 +15937,8 @@ cdef class DevSmResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevSmResource):
+            obj._owner = (owner, (<DevSmResource>owner)._owner)
         return obj
 
 
@@ -15339,6 +16003,9 @@ cdef class DevWorkqueueConfigResource:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DevWorkqueueConfigResource other_
         if not isinstance(other, DevWorkqueueConfigResource):
@@ -15348,6 +16015,10 @@ cdef class DevWorkqueueConfigResource:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUdevWorkqueueConfigResource), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUdevWorkqueueConfigResource))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -15441,6 +16112,8 @@ cdef class DevWorkqueueConfigResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevWorkqueueConfigResource):
+            obj._owner = (owner, (<DevWorkqueueConfigResource>owner)._owner)
         return obj
 
 
@@ -15503,6 +16176,9 @@ cdef class DevWorkqueueResource:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DevWorkqueueResource other_
         if not isinstance(other, DevWorkqueueResource):
@@ -15512,6 +16188,10 @@ cdef class DevWorkqueueResource:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUdevWorkqueueResource), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUdevWorkqueueResource))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -15572,6 +16252,8 @@ cdef class DevWorkqueueResource:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, DevWorkqueueResource):
+            obj._owner = (owner, (<DevWorkqueueResource>owner)._owner)
         return obj
 
 
@@ -15639,6 +16321,9 @@ cdef class DevSmResourceGroupParams:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -15650,6 +16335,10 @@ cdef class DevSmResourceGroupParams:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -15840,6 +16529,9 @@ cdef class StreamCigParam:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StreamCigParam other_
         if not isinstance(other, StreamCigParam):
@@ -15849,6 +16541,10 @@ cdef class StreamCigParam:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUstreamCigParam), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUstreamCigParam))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -15866,8 +16562,8 @@ cdef class StreamCigParam:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUstreamCigParam))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -15929,6 +16625,8 @@ cdef class StreamCigParam:
             obj._ptr = <CUstreamCigParam *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamCigParam):
+            obj._owner = (owner, (<StreamCigParam>owner)._owner)
         return obj
 
 
@@ -15981,6 +16679,9 @@ cdef class LogicalEndpointFabricHandle:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef LogicalEndpointFabricHandle other_
         if not isinstance(other, LogicalEndpointFabricHandle):
@@ -15990,6 +16691,10 @@ cdef class LogicalEndpointFabricHandle:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUlogicalEndpointFabricHandle), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUlogicalEndpointFabricHandle))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16007,8 +16712,8 @@ cdef class LogicalEndpointFabricHandle:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlogicalEndpointFabricHandle))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16017,9 +16722,13 @@ cdef class LogicalEndpointFabricHandle:
     @property
     def data_(self):
         r"""~_numpy.uint8: (array of length 64)."""
-        cdef _cyb_view.array arr = _cyb_view.array(shape=(64,), itemsize=sizeof(unsigned char), format="B", mode="c", allocate_buffer=False)
-        arr.data = <char *>(&(self._ptr[0].data))
-        return _numpy.asarray(arr)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(
+            <intptr_t>(&(self._ptr[0].data)),
+            sizeof(unsigned char) * 64,
+            self._readonly,
+            (self, self._owner),
+        )
+        return _numpy.frombuffer(buf, dtype=_numpy.uint8)
 
     @data_.setter
     def data_(self, val):
@@ -16065,6 +16774,8 @@ cdef class LogicalEndpointFabricHandle:
             obj._ptr = <CUlogicalEndpointFabricHandle *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LogicalEndpointFabricHandle):
+            obj._owner = (owner, (<LogicalEndpointFabricHandle>owner)._owner)
         return obj
 
 
@@ -16127,6 +16838,9 @@ cdef class _py_anon_pod47:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod47 other_
         if not isinstance(other, _py_anon_pod47):
@@ -16136,6 +16850,10 @@ cdef class _py_anon_pod47:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod47), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod47))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16207,6 +16925,8 @@ cdef class _py_anon_pod47:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod47):
+            obj._owner = (owner, (<_py_anon_pod47>owner)._owner)
         return obj
 
 
@@ -16269,6 +16989,9 @@ cdef class _py_anon_pod48:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod48 other_
         if not isinstance(other, _py_anon_pod48):
@@ -16278,6 +17001,10 @@ cdef class _py_anon_pod48:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod48), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod48))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16349,6 +17076,8 @@ cdef class _py_anon_pod48:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod48):
+            obj._owner = (owner, (<_py_anon_pod48>owner)._owner)
         return obj
 
 
@@ -16412,6 +17141,9 @@ cdef class CliqueInfo:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -16423,6 +17155,10 @@ cdef class CliqueInfo:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -16574,6 +17310,9 @@ cdef class CheckpointGpuPair:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CheckpointGpuPair other_
         if not isinstance(other, CheckpointGpuPair):
@@ -16583,6 +17322,10 @@ cdef class CheckpointGpuPair:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUcheckpointGpuPair), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUcheckpointGpuPair))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16600,8 +17343,8 @@ cdef class CheckpointGpuPair:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointGpuPair))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -16613,7 +17356,7 @@ cdef class CheckpointGpuPair:
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].oldUuid),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @old_uuid.setter
@@ -16629,7 +17372,7 @@ cdef class CheckpointGpuPair:
         return Uuid.from_ptr(
             <intptr_t>&(self._ptr[0].newUuid),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @new_uuid.setter
@@ -16673,6 +17416,8 @@ cdef class CheckpointGpuPair:
             obj._ptr = <CUcheckpointGpuPair *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointGpuPair):
+            obj._owner = (owner, (<CheckpointGpuPair>owner)._owner)
         return obj
 
 
@@ -16740,6 +17485,9 @@ cdef class StreamMemOpWaitValueParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StreamMemOpWaitValueParams other_
         if not isinstance(other, StreamMemOpWaitValueParams):
@@ -16749,6 +17497,10 @@ cdef class StreamMemOpWaitValueParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUstreamMemOpWaitValueParams_st), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUstreamMemOpWaitValueParams_st))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -16875,6 +17627,8 @@ cdef class StreamMemOpWaitValueParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpWaitValueParams):
+            obj._owner = (owner, (<StreamMemOpWaitValueParams>owner)._owner)
         return obj
 
 
@@ -16942,6 +17696,9 @@ cdef class StreamMemOpWriteValueParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StreamMemOpWriteValueParams other_
         if not isinstance(other, StreamMemOpWriteValueParams):
@@ -16951,6 +17708,10 @@ cdef class StreamMemOpWriteValueParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUstreamMemOpWriteValueParams_st), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUstreamMemOpWriteValueParams_st))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -17077,6 +17838,8 @@ cdef class StreamMemOpWriteValueParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamMemOpWriteValueParams):
+            obj._owner = (owner, (<StreamMemOpWriteValueParams>owner)._owner)
         return obj
 
 
@@ -17139,6 +17902,9 @@ cdef class _py_anon_pod2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod2 other_
         if not isinstance(other, _py_anon_pod2):
@@ -17148,6 +17914,10 @@ cdef class _py_anon_pod2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -17176,7 +17946,7 @@ cdef class _py_anon_pod2:
         return _py_anon_pod3.from_ptr(
             <intptr_t>&(self._ptr[0].overBudget),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @over_budget.setter
@@ -17224,6 +17994,8 @@ cdef class _py_anon_pod2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod2):
+            obj._owner = (owner, (<_py_anon_pod2>owner)._owner)
         return obj
 
 
@@ -17290,6 +18062,9 @@ cdef class HostNodeParams_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef HostNodeParams_v2 other_
         if not isinstance(other, HostNodeParams_v2):
@@ -17299,6 +18074,10 @@ cdef class HostNodeParams_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_HOST_NODE_PARAMS_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_HOST_NODE_PARAMS_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -17414,6 +18193,8 @@ cdef class HostNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, HostNodeParams_v2):
+            obj._owner = (owner, (<HostNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -17493,6 +18274,9 @@ cdef class LaunchAttributeValue:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef LaunchAttributeValue other_
         if not isinstance(other, LaunchAttributeValue):
@@ -17502,6 +18286,10 @@ cdef class LaunchAttributeValue:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUlaunchAttributeValue), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUlaunchAttributeValue))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -17530,7 +18318,7 @@ cdef class LaunchAttributeValue:
         return AccessPolicyWindow_v1.from_ptr(
             <intptr_t>&(self._ptr[0].accessPolicyWindow),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @access_policy_window.setter
@@ -17546,7 +18334,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod5.from_ptr(
             <intptr_t>&(self._ptr[0].clusterDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @cluster_dim.setter
@@ -17562,7 +18350,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod6.from_ptr(
             <intptr_t>&(self._ptr[0].programmaticEvent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @programmatic_event.setter
@@ -17578,7 +18366,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod7.from_ptr(
             <intptr_t>&(self._ptr[0].launchCompletionEvent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @launch_completion_event.setter
@@ -17594,7 +18382,7 @@ cdef class LaunchAttributeValue:
         return LaunchMemSyncDomainMap.from_ptr(
             <intptr_t>&(self._ptr[0].memSyncDomainMap),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mem_sync_domain_map.setter
@@ -17610,7 +18398,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod8.from_ptr(
             <intptr_t>&(self._ptr[0].preferredClusterDim),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @preferred_cluster_dim.setter
@@ -17626,7 +18414,7 @@ cdef class LaunchAttributeValue:
         return _py_anon_pod9.from_ptr(
             <intptr_t>&(self._ptr[0].deviceUpdatableKernelNode),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @device_updatable_kernel_node.setter
@@ -17784,6 +18572,8 @@ cdef class LaunchAttributeValue:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchAttributeValue):
+            obj._owner = (owner, (<LaunchAttributeValue>owner)._owner)
         return obj
 
 
@@ -17846,6 +18636,9 @@ cdef class _py_anon_pod10:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod10 other_
         if not isinstance(other, _py_anon_pod10):
@@ -17855,6 +18648,10 @@ cdef class _py_anon_pod10:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod10), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod10))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -17883,7 +18680,7 @@ cdef class _py_anon_pod10:
         return ExecAffinitySmCount_v1.from_ptr(
             <intptr_t>&(self._ptr[0].smCount),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @sm_count.setter
@@ -17931,6 +18728,8 @@ cdef class _py_anon_pod10:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod10):
+            obj._owner = (owner, (<_py_anon_pod10>owner)._owner)
         return obj
 
 
@@ -17996,6 +18795,9 @@ cdef class MemCpyNodeParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemCpyNodeParams other_
         if not isinstance(other, MemCpyNodeParams):
@@ -18005,6 +18807,10 @@ cdef class MemCpyNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEMCPY_NODE_PARAMS), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEMCPY_NODE_PARAMS))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -18033,7 +18839,7 @@ cdef class MemCpyNodeParams:
         return MemCpy3d_v2.from_ptr(
             <intptr_t>&(self._ptr[0].copyParams),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @copy_params.setter
@@ -18103,6 +18909,8 @@ cdef class MemCpyNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpyNodeParams):
+            obj._owner = (owner, (<MemCpyNodeParams>owner)._owner)
         return obj
 
 
@@ -18158,6 +18966,9 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExternalMemoryMipmappedArrayDesc_v1 other_
         if not isinstance(other, ExternalMemoryMipmappedArrayDesc_v1):
@@ -18167,6 +18978,10 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -18184,8 +18999,8 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18197,7 +19012,7 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
         return Array3dDescriptor_v2.from_ptr(
             <intptr_t>&(self._ptr[0].arrayDesc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array_desc.setter
@@ -18263,6 +19078,8 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryMipmappedArrayDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryMipmappedArrayDesc_v1>owner)._owner)
         return obj
 
 
@@ -18319,6 +19136,9 @@ cdef class ArraySparseProperties_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ArraySparseProperties_v1 other_
         if not isinstance(other, ArraySparseProperties_v1):
@@ -18328,6 +19148,10 @@ cdef class ArraySparseProperties_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_ARRAY_SPARSE_PROPERTIES_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_ARRAY_SPARSE_PROPERTIES_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -18345,8 +19169,8 @@ cdef class ArraySparseProperties_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_ARRAY_SPARSE_PROPERTIES_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -18358,7 +19182,7 @@ cdef class ArraySparseProperties_v1:
         return _py_anon_pod11.from_ptr(
             <intptr_t>&(self._ptr[0].tileExtent),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @tile_extent.setter
@@ -18435,6 +19259,8 @@ cdef class ArraySparseProperties_v1:
             obj._ptr = <CUDA_ARRAY_SPARSE_PROPERTIES_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ArraySparseProperties_v1):
+            obj._owner = (owner, (<ArraySparseProperties_v1>owner)._owner)
         return obj
 
 
@@ -18501,6 +19327,9 @@ cdef class _py_anon_pod12:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod12 other_
         if not isinstance(other, _py_anon_pod12):
@@ -18510,6 +19339,10 @@ cdef class _py_anon_pod12:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod12), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod12))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -18538,7 +19371,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod13.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array.setter
@@ -18554,7 +19387,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod14.from_ptr(
             <intptr_t>&(self._ptr[0].mipmap),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mipmap.setter
@@ -18570,7 +19403,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod15.from_ptr(
             <intptr_t>&(self._ptr[0].linear),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @linear.setter
@@ -18586,7 +19419,7 @@ cdef class _py_anon_pod12:
         return _py_anon_pod16.from_ptr(
             <intptr_t>&(self._ptr[0].pitch2D),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pitch2d.setter
@@ -18634,6 +19467,8 @@ cdef class _py_anon_pod12:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod12):
+            obj._owner = (owner, (<_py_anon_pod12>owner)._owner)
         return obj
 
 
@@ -18698,6 +19533,9 @@ cdef class _py_anon_pod18:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod18 other_
         if not isinstance(other, _py_anon_pod18):
@@ -18707,6 +19545,10 @@ cdef class _py_anon_pod18:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod18), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod18))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -18735,7 +19577,7 @@ cdef class _py_anon_pod18:
         return _py_anon_pod19.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @win32.setter
@@ -18805,6 +19647,8 @@ cdef class _py_anon_pod18:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod18):
+            obj._owner = (owner, (<_py_anon_pod18>owner)._owner)
         return obj
 
 
@@ -18869,6 +19713,9 @@ cdef class _py_anon_pod20:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod20 other_
         if not isinstance(other, _py_anon_pod20):
@@ -18878,6 +19725,10 @@ cdef class _py_anon_pod20:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod20), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod20))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -18906,7 +19757,7 @@ cdef class _py_anon_pod20:
         return _py_anon_pod21.from_ptr(
             <intptr_t>&(self._ptr[0].win32),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @win32.setter
@@ -18976,6 +19827,8 @@ cdef class _py_anon_pod20:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod20):
+            obj._owner = (owner, (<_py_anon_pod20>owner)._owner)
         return obj
 
 
@@ -19041,6 +19894,9 @@ cdef class _py_anon_pod22:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod22 other_
         if not isinstance(other, _py_anon_pod22):
@@ -19050,6 +19906,10 @@ cdef class _py_anon_pod22:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod22), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod22))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -19078,7 +19938,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod23.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fence.setter
@@ -19094,7 +19954,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod24.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @nv_sci_sync.setter
@@ -19110,7 +19970,7 @@ cdef class _py_anon_pod22:
         return _py_anon_pod25.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @keyed_mutex.setter
@@ -19158,6 +20018,8 @@ cdef class _py_anon_pod22:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod22):
+            obj._owner = (owner, (<_py_anon_pod22>owner)._owner)
         return obj
 
 
@@ -19223,6 +20085,9 @@ cdef class _py_anon_pod26:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod26 other_
         if not isinstance(other, _py_anon_pod26):
@@ -19232,6 +20097,10 @@ cdef class _py_anon_pod26:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod26), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod26))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -19260,7 +20129,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod27.from_ptr(
             <intptr_t>&(self._ptr[0].fence),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fence.setter
@@ -19276,7 +20145,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod28.from_ptr(
             <intptr_t>&(self._ptr[0].nvSciSync),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @nv_sci_sync.setter
@@ -19292,7 +20161,7 @@ cdef class _py_anon_pod26:
         return _py_anon_pod29.from_ptr(
             <intptr_t>&(self._ptr[0].keyedMutex),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @keyed_mutex.setter
@@ -19340,6 +20209,8 @@ cdef class _py_anon_pod26:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod26):
+            obj._owner = (owner, (<_py_anon_pod26>owner)._owner)
         return obj
 
 
@@ -19403,6 +20274,9 @@ cdef class _py_anon_pod33:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod33 other_
         if not isinstance(other, _py_anon_pod33):
@@ -19412,6 +20286,10 @@ cdef class _py_anon_pod33:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod33), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod33))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -19440,7 +20318,7 @@ cdef class _py_anon_pod33:
         return _py_anon_pod34.from_ptr(
             <intptr_t>&(self._ptr[0].sparseLevel),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @sparse_level.setter
@@ -19456,7 +20334,7 @@ cdef class _py_anon_pod33:
         return _py_anon_pod35.from_ptr(
             <intptr_t>&(self._ptr[0].miptail),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @miptail.setter
@@ -19504,6 +20382,8 @@ cdef class _py_anon_pod33:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod33):
+            obj._owner = (owner, (<_py_anon_pod33>owner)._owner)
         return obj
 
 
@@ -19567,6 +20447,9 @@ cdef class _py_anon_pod42:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod42 other_
         if not isinstance(other, _py_anon_pod42):
@@ -19576,6 +20459,10 @@ cdef class _py_anon_pod42:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod42), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod42))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -19600,18 +20487,18 @@ cdef class _py_anon_pod42:
 
     @property
     def offset(self):
-        r"""Offset3D_v1: """
-        return Offset3D_v1.from_ptr(
+        r"""Offset3d_v1: """
+        return Offset3d_v1.from_ptr(
             <intptr_t>&(self._ptr[0].offset),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @offset.setter
     def offset(self, val):
         if self._readonly:
             raise ValueError("This _py_anon_pod42 instance is read-only")
-        cdef Offset3D_v1 val_ = val
+        cdef Offset3d_v1 val_ = val
         _cyb_memcpy(<void *>&(self._ptr[0].offset), <void *>(val_._get_ptr()), sizeof(CUoffset3D) * 1)
 
     @property
@@ -19663,6 +20550,8 @@ cdef class _py_anon_pod42:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod42):
+            obj._owner = (owner, (<_py_anon_pod42>owner)._owner)
         return obj
 
 
@@ -19727,6 +20616,9 @@ cdef class EventRecordNodeParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef EventRecordNodeParams other_
         if not isinstance(other, EventRecordNodeParams):
@@ -19736,6 +20628,10 @@ cdef class EventRecordNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EVENT_RECORD_NODE_PARAMS), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EVENT_RECORD_NODE_PARAMS))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -19829,6 +20725,8 @@ cdef class EventRecordNodeParams:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, EventRecordNodeParams):
+            obj._owner = (owner, (<EventRecordNodeParams>owner)._owner)
         return obj
 
 
@@ -19895,6 +20793,9 @@ cdef class FabricCpyBatchNodeParamsV1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef FabricCpyBatchNodeParamsV1 other_
         if not isinstance(other, FabricCpyBatchNodeParamsV1):
@@ -19904,6 +20805,10 @@ cdef class FabricCpyBatchNodeParamsV1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -20019,6 +20924,8 @@ cdef class FabricCpyBatchNodeParamsV1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, FabricCpyBatchNodeParamsV1):
+            obj._owner = (owner, (<FabricCpyBatchNodeParamsV1>owner)._owner)
         return obj
 
 
@@ -20071,6 +20978,9 @@ cdef class StreamCigCaptureParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StreamCigCaptureParams other_
         if not isinstance(other, StreamCigCaptureParams):
@@ -20080,6 +20990,10 @@ cdef class StreamCigCaptureParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUstreamCigCaptureParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUstreamCigCaptureParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -20097,8 +21011,8 @@ cdef class StreamCigCaptureParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUstreamCigCaptureParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20149,6 +21063,8 @@ cdef class StreamCigCaptureParams:
             obj._ptr = <CUstreamCigCaptureParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, StreamCigCaptureParams):
+            obj._owner = (owner, (<StreamCigCaptureParams>owner)._owner)
         return obj
 
 
@@ -20222,6 +21138,9 @@ cdef class StreamBatchMemOpParams_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -20233,6 +21152,10 @@ cdef class StreamBatchMemOpParams_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -20511,6 +21434,9 @@ cdef class AsyncNotificationInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef AsyncNotificationInfo other_
         if not isinstance(other, AsyncNotificationInfo):
@@ -20520,6 +21446,10 @@ cdef class AsyncNotificationInfo:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUasyncNotificationInfo), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUasyncNotificationInfo))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -20537,8 +21467,8 @@ cdef class AsyncNotificationInfo:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUasyncNotificationInfo))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20550,7 +21480,7 @@ cdef class AsyncNotificationInfo:
         return _py_anon_pod2.from_ptr(
             <intptr_t>&(self._ptr[0].info),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @info.setter
@@ -20605,6 +21535,8 @@ cdef class AsyncNotificationInfo:
             obj._ptr = <CUasyncNotificationInfo *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, AsyncNotificationInfo):
+            obj._owner = (owner, (<AsyncNotificationInfo>owner)._owner)
         return obj
 
 
@@ -20658,6 +21590,9 @@ cdef class LaunchAttribute:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef LaunchAttribute other_
         if not isinstance(other, LaunchAttribute):
@@ -20667,6 +21602,10 @@ cdef class LaunchAttribute:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUlaunchAttribute), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUlaunchAttribute))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -20684,8 +21623,8 @@ cdef class LaunchAttribute:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlaunchAttribute))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -20697,7 +21636,7 @@ cdef class LaunchAttribute:
         return LaunchAttributeValue.from_ptr(
             <intptr_t>&(self._ptr[0].value),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @value.setter
@@ -20752,6 +21691,8 @@ cdef class LaunchAttribute:
             obj._ptr = <CUlaunchAttribute *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchAttribute):
+            obj._owner = (owner, (<LaunchAttribute>owner)._owner)
         return obj
 
 
@@ -20816,6 +21757,9 @@ cdef class ExecAffinityParam_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -20827,6 +21771,10 @@ cdef class ExecAffinityParam_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -20994,6 +21942,9 @@ cdef class ResourceDesc_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ResourceDesc_v1 other_
         if not isinstance(other, ResourceDesc_v1):
@@ -21003,6 +21954,10 @@ cdef class ResourceDesc_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_RESOURCE_DESC_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_RESOURCE_DESC_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -21020,8 +21975,8 @@ cdef class ResourceDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_RESOURCE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21033,7 +21988,7 @@ cdef class ResourceDesc_v1:
         return _py_anon_pod12.from_ptr(
             <intptr_t>&(self._ptr[0].res),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @res.setter
@@ -21099,6 +22054,8 @@ cdef class ResourceDesc_v1:
             obj._ptr = <CUDA_RESOURCE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ResourceDesc_v1):
+            obj._owner = (owner, (<ResourceDesc_v1>owner)._owner)
         return obj
 
 
@@ -21155,6 +22112,9 @@ cdef class ExternalMemoryHandleDesc_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExternalMemoryHandleDesc_v1 other_
         if not isinstance(other, ExternalMemoryHandleDesc_v1):
@@ -21164,6 +22124,10 @@ cdef class ExternalMemoryHandleDesc_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -21181,8 +22145,8 @@ cdef class ExternalMemoryHandleDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21194,7 +22158,7 @@ cdef class ExternalMemoryHandleDesc_v1:
         return _py_anon_pod18.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @handle.setter
@@ -21271,6 +22235,8 @@ cdef class ExternalMemoryHandleDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_MEMORY_HANDLE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalMemoryHandleDesc_v1):
+            obj._owner = (owner, (<ExternalMemoryHandleDesc_v1>owner)._owner)
         return obj
 
 
@@ -21326,6 +22292,9 @@ cdef class ExternalSemaphoreHandleDesc_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExternalSemaphoreHandleDesc_v1 other_
         if not isinstance(other, ExternalSemaphoreHandleDesc_v1):
@@ -21335,6 +22304,10 @@ cdef class ExternalSemaphoreHandleDesc_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -21352,8 +22325,8 @@ cdef class ExternalSemaphoreHandleDesc_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -21365,7 +22338,7 @@ cdef class ExternalSemaphoreHandleDesc_v1:
         return _py_anon_pod20.from_ptr(
             <intptr_t>&(self._ptr[0].handle),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @handle.setter
@@ -21431,6 +22404,8 @@ cdef class ExternalSemaphoreHandleDesc_v1:
             obj._ptr = <CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExternalSemaphoreHandleDesc_v1):
+            obj._owner = (owner, (<ExternalSemaphoreHandleDesc_v1>owner)._owner)
         return obj
 
 
@@ -21495,6 +22470,9 @@ cdef class ExternalSemaphoreSignalParams_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -21506,6 +22484,10 @@ cdef class ExternalSemaphoreSignalParams_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -21666,6 +22648,9 @@ cdef class ExternalSemaphoreWaitParams_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -21677,6 +22662,10 @@ cdef class ExternalSemaphoreWaitParams_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -21848,6 +22837,9 @@ cdef class ArrayMapInfo_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -21859,6 +22851,10 @@ cdef class ArrayMapInfo_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -22170,6 +23166,9 @@ cdef class MemLocation_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -22181,6 +23180,10 @@ cdef class MemLocation_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -22343,6 +23346,9 @@ cdef class CheckpointCheckpointArgs:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CheckpointCheckpointArgs other_
         if not isinstance(other, CheckpointCheckpointArgs):
@@ -22352,6 +23358,10 @@ cdef class CheckpointCheckpointArgs:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUcheckpointCheckpointArgs), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUcheckpointCheckpointArgs))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -22369,8 +23379,8 @@ cdef class CheckpointCheckpointArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointCheckpointArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22421,6 +23431,8 @@ cdef class CheckpointCheckpointArgs:
             obj._ptr = <CUcheckpointCheckpointArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointCheckpointArgs):
+            obj._owner = (owner, (<CheckpointCheckpointArgs>owner)._owner)
         return obj
 
 
@@ -22477,6 +23489,9 @@ cdef class CheckpointRestoreArgs:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CheckpointRestoreArgs other_
         if not isinstance(other, CheckpointRestoreArgs):
@@ -22486,6 +23501,10 @@ cdef class CheckpointRestoreArgs:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUcheckpointRestoreArgs), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUcheckpointRestoreArgs))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -22503,8 +23522,8 @@ cdef class CheckpointRestoreArgs:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUcheckpointRestoreArgs))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22577,6 +23596,8 @@ cdef class CheckpointRestoreArgs:
             obj._ptr = <CUcheckpointRestoreArgs *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CheckpointRestoreArgs):
+            obj._owner = (owner, (<CheckpointRestoreArgs>owner)._owner)
         return obj
 
 
@@ -22648,6 +23669,9 @@ cdef class DevResource_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -22659,6 +23683,10 @@ cdef class DevResource_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -22920,6 +23948,9 @@ cdef class LogicalEndpointProp:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef LogicalEndpointProp other_
         if not isinstance(other, LogicalEndpointProp):
@@ -22929,6 +23960,10 @@ cdef class LogicalEndpointProp:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUlogicalEndpointProp), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUlogicalEndpointProp))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -22946,8 +23981,8 @@ cdef class LogicalEndpointProp:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlogicalEndpointProp))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -22959,7 +23994,7 @@ cdef class LogicalEndpointProp:
         return _py_anon_pod47.from_ptr(
             <intptr_t>&(self._ptr[0].unicast),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @unicast.setter
@@ -22975,7 +24010,7 @@ cdef class LogicalEndpointProp:
         return _py_anon_pod48.from_ptr(
             <intptr_t>&(self._ptr[0].multicast),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @multicast.setter
@@ -23063,6 +24098,8 @@ cdef class LogicalEndpointProp:
             obj._ptr = <CUlogicalEndpointProp *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LogicalEndpointProp):
+            obj._owner = (owner, (<LogicalEndpointProp>owner)._owner)
         return obj
 
 
@@ -23118,6 +24155,9 @@ cdef class BatchMemOpNodeParams_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef BatchMemOpNodeParams_v1 other_
         if not isinstance(other, BatchMemOpNodeParams_v1):
@@ -23127,6 +24167,10 @@ cdef class BatchMemOpNodeParams_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -23144,8 +24188,8 @@ cdef class BatchMemOpNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23229,6 +24273,8 @@ cdef class BatchMemOpNodeParams_v1:
             obj._ptr = <CUDA_BATCH_MEM_OP_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BatchMemOpNodeParams_v1):
+            obj._owner = (owner, (<BatchMemOpNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -23294,6 +24340,9 @@ cdef class BatchMemOpNodeParams_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef BatchMemOpNodeParams_v2 other_
         if not isinstance(other, BatchMemOpNodeParams_v2):
@@ -23303,6 +24352,10 @@ cdef class BatchMemOpNodeParams_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -23407,6 +24460,8 @@ cdef class BatchMemOpNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, BatchMemOpNodeParams_v2):
+            obj._owner = (owner, (<BatchMemOpNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -23468,6 +24523,9 @@ cdef class LaunchConfig:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef LaunchConfig other_
         if not isinstance(other, LaunchConfig):
@@ -23477,6 +24535,10 @@ cdef class LaunchConfig:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUlaunchConfig), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUlaunchConfig))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -23494,8 +24556,8 @@ cdef class LaunchConfig:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUlaunchConfig))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23645,6 +24707,8 @@ cdef class LaunchConfig:
             obj._ptr = <CUlaunchConfig *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, LaunchConfig):
+            obj._owner = (owner, (<LaunchConfig>owner)._owner)
         return obj
 
 
@@ -23699,6 +24763,9 @@ cdef class CtxCreateParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef CtxCreateParams other_
         if not isinstance(other, CtxCreateParams):
@@ -23708,6 +24775,10 @@ cdef class CtxCreateParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUctxCreateParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUctxCreateParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -23725,8 +24796,8 @@ cdef class CtxCreateParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUctxCreateParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23799,6 +24870,8 @@ cdef class CtxCreateParams:
             obj._ptr = <CUctxCreateParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, CtxCreateParams):
+            obj._owner = (owner, (<CtxCreateParams>owner)._owner)
         return obj
 
 
@@ -23853,6 +24926,9 @@ cdef class ExtSemSignalNodeParams_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExtSemSignalNodeParams_v1 other_
         if not isinstance(other, ExtSemSignalNodeParams_v1):
@@ -23862,6 +24938,10 @@ cdef class ExtSemSignalNodeParams_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -23879,8 +24959,8 @@ cdef class ExtSemSignalNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -23953,6 +25033,8 @@ cdef class ExtSemSignalNodeParams_v1:
             obj._ptr = <CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemSignalNodeParams_v1):
+            obj._owner = (owner, (<ExtSemSignalNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -24019,6 +25101,9 @@ cdef class ExtSemSignalNodeParams_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExtSemSignalNodeParams_v2 other_
         if not isinstance(other, ExtSemSignalNodeParams_v2):
@@ -24028,6 +25113,10 @@ cdef class ExtSemSignalNodeParams_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -24143,6 +25232,8 @@ cdef class ExtSemSignalNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemSignalNodeParams_v2):
+            obj._owner = (owner, (<ExtSemSignalNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -24197,6 +25288,9 @@ cdef class ExtSemWaitNodeParams_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExtSemWaitNodeParams_v1 other_
         if not isinstance(other, ExtSemWaitNodeParams_v1):
@@ -24206,6 +25300,10 @@ cdef class ExtSemWaitNodeParams_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -24223,8 +25321,8 @@ cdef class ExtSemWaitNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24297,6 +25395,8 @@ cdef class ExtSemWaitNodeParams_v1:
             obj._ptr = <CUDA_EXT_SEM_WAIT_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemWaitNodeParams_v1):
+            obj._owner = (owner, (<ExtSemWaitNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -24363,6 +25463,9 @@ cdef class ExtSemWaitNodeParams_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExtSemWaitNodeParams_v2 other_
         if not isinstance(other, ExtSemWaitNodeParams_v2):
@@ -24372,6 +25475,10 @@ cdef class ExtSemWaitNodeParams_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -24487,6 +25594,8 @@ cdef class ExtSemWaitNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, ExtSemWaitNodeParams_v2):
+            obj._owner = (owner, (<ExtSemWaitNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -24543,6 +25652,9 @@ cdef class MemAllocationProp_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemAllocationProp_v1 other_
         if not isinstance(other, MemAllocationProp_v1):
@@ -24552,6 +25664,10 @@ cdef class MemAllocationProp_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUmemAllocationProp_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUmemAllocationProp_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -24569,8 +25685,8 @@ cdef class MemAllocationProp_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemAllocationProp_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24582,7 +25698,7 @@ cdef class MemAllocationProp_v1:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].location),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @location.setter
@@ -24598,7 +25714,7 @@ cdef class MemAllocationProp_v1:
         return _py_anon_pod39.from_ptr(
             <intptr_t>&(self._ptr[0].allocFlags),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @alloc_flags.setter
@@ -24675,6 +25791,8 @@ cdef class MemAllocationProp_v1:
             obj._ptr = <CUmemAllocationProp_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocationProp_v1):
+            obj._owner = (owner, (<MemAllocationProp_v1>owner)._owner)
         return obj
 
 
@@ -24739,6 +25857,9 @@ cdef class MemAccessDesc_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -24750,6 +25871,10 @@ cdef class MemAccessDesc_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -24922,6 +26047,9 @@ cdef class MemPoolProps_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemPoolProps_v1 other_
         if not isinstance(other, MemPoolProps_v1):
@@ -24931,6 +26059,10 @@ cdef class MemPoolProps_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUmemPoolProps_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUmemPoolProps_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -24948,8 +26080,8 @@ cdef class MemPoolProps_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemPoolProps_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -24961,7 +26093,7 @@ cdef class MemPoolProps_v1:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].location),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @location.setter
@@ -25071,6 +26203,8 @@ cdef class MemPoolProps_v1:
             obj._ptr = <CUmemPoolProps_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemPoolProps_v1):
+            obj._owner = (owner, (<MemPoolProps_v1>owner)._owner)
         return obj
 
 
@@ -25136,6 +26270,9 @@ cdef class MemCpyAttributes_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -25147,6 +26284,10 @@ cdef class MemCpyAttributes_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -25332,6 +26473,9 @@ cdef class _py_anon_pod41:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod41 other_
         if not isinstance(other, _py_anon_pod41):
@@ -25341,6 +26485,10 @@ cdef class _py_anon_pod41:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod41), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod41))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -25369,7 +26517,7 @@ cdef class _py_anon_pod41:
         return MemLocation_v1.from_ptr(
             <intptr_t>&(self._ptr[0].locHint),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @loc_hint.setter
@@ -25450,6 +26598,8 @@ cdef class _py_anon_pod41:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod41):
+            obj._owner = (owner, (<_py_anon_pod41>owner)._owner)
         return obj
 
 
@@ -25506,6 +26656,9 @@ cdef class MemAllocNodeParams_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemAllocNodeParams_v1 other_
         if not isinstance(other, MemAllocNodeParams_v1):
@@ -25515,6 +26668,10 @@ cdef class MemAllocNodeParams_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -25532,8 +26689,8 @@ cdef class MemAllocNodeParams_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -25545,7 +26702,7 @@ cdef class MemAllocNodeParams_v1:
         return MemPoolProps_v1.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pool_props.setter
@@ -25633,6 +26790,8 @@ cdef class MemAllocNodeParams_v1:
             obj._ptr = <CUDA_MEM_ALLOC_NODE_PARAMS_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocNodeParams_v1):
+            obj._owner = (owner, (<MemAllocNodeParams_v1>owner)._owner)
         return obj
 
 
@@ -25699,6 +26858,9 @@ cdef class MemAllocNodeParams_v2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemAllocNodeParams_v2 other_
         if not isinstance(other, MemAllocNodeParams_v2):
@@ -25708,6 +26870,10 @@ cdef class MemAllocNodeParams_v2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -25736,7 +26902,7 @@ cdef class MemAllocNodeParams_v2:
         return MemPoolProps_v1.from_ptr(
             <intptr_t>&(self._ptr[0].poolProps),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @pool_props.setter
@@ -25828,6 +26994,8 @@ cdef class MemAllocNodeParams_v2:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemAllocNodeParams_v2):
+            obj._owner = (owner, (<MemAllocNodeParams_v2>owner)._owner)
         return obj
 
 
@@ -25898,6 +27066,9 @@ cdef class MemcpyBatchNodeParamsV1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemcpyBatchNodeParamsV1 other_
         if not isinstance(other, MemcpyBatchNodeParamsV1):
@@ -25907,6 +27078,10 @@ cdef class MemcpyBatchNodeParamsV1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -26066,6 +27241,8 @@ cdef class MemcpyBatchNodeParamsV1:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemcpyBatchNodeParamsV1):
+            obj._owner = (owner, (<MemcpyBatchNodeParamsV1>owner)._owner)
         return obj
 
 
@@ -26129,6 +27306,9 @@ cdef class _py_anon_pod40:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod40 other_
         if not isinstance(other, _py_anon_pod40):
@@ -26138,6 +27318,10 @@ cdef class _py_anon_pod40:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod40), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod40))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -26166,7 +27350,7 @@ cdef class _py_anon_pod40:
         return _py_anon_pod41.from_ptr(
             <intptr_t>&(self._ptr[0].ptr),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ptr_.setter
@@ -26182,7 +27366,7 @@ cdef class _py_anon_pod40:
         return _py_anon_pod42.from_ptr(
             <intptr_t>&(self._ptr[0].array),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @array.setter
@@ -26230,6 +27414,8 @@ cdef class _py_anon_pod40:
             obj._owns_ptr = False
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod40):
+            obj._owner = (owner, (<_py_anon_pod40>owner)._owner)
         return obj
 
 
@@ -26283,6 +27469,9 @@ cdef class MemCpy3dOperand_v1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef MemCpy3dOperand_v1 other_
         if not isinstance(other, MemCpy3dOperand_v1):
@@ -26292,6 +27481,10 @@ cdef class MemCpy3dOperand_v1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUmemcpy3DOperand_v1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUmemcpy3DOperand_v1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -26309,8 +27502,8 @@ cdef class MemCpy3dOperand_v1:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUmemcpy3DOperand_v1))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26322,7 +27515,7 @@ cdef class MemCpy3dOperand_v1:
         return _py_anon_pod40.from_ptr(
             <intptr_t>&(self._ptr[0].op),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @op.setter
@@ -26377,6 +27570,8 @@ cdef class MemCpy3dOperand_v1:
             obj._ptr = <CUmemcpy3DOperand_v1 *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, MemCpy3dOperand_v1):
+            obj._owner = (owner, (<MemCpy3dOperand_v1>owner)._owner)
         return obj
 
 
@@ -26448,6 +27643,9 @@ cdef class GraphNodeParams:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef GraphNodeParams other_
         if not isinstance(other, GraphNodeParams):
@@ -26457,6 +27655,10 @@ cdef class GraphNodeParams:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUgraphNodeParams), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUgraphNodeParams))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -26474,8 +27676,8 @@ cdef class GraphNodeParams:
                     )
                 _cyb_memmove(<void*>&self._data, view.buf, sizeof(CUgraphNodeParams))
                 self._ptr = &self._data
-                self._owner = None
                 self._readonly = view.readonly != 0
+                self._owner = None
             finally:
                 _cyb_PyBuffer_Release(&view)
         else:
@@ -26487,7 +27689,7 @@ cdef class GraphNodeParams:
         return KernelNodeParams_v3.from_ptr(
             <intptr_t>&(self._ptr[0].kernel),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @kernel.setter
@@ -26503,7 +27705,7 @@ cdef class GraphNodeParams:
         return MemCpyNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].memcpy),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memcpy.setter
@@ -26519,7 +27721,7 @@ cdef class GraphNodeParams:
         return MemSetNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].memset),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memset.setter
@@ -26535,7 +27737,7 @@ cdef class GraphNodeParams:
         return HostNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].host),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @host.setter
@@ -26551,7 +27753,7 @@ cdef class GraphNodeParams:
         return ChildGraphNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].graph),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @graph.setter
@@ -26567,7 +27769,7 @@ cdef class GraphNodeParams:
         return EventWaitNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventWait),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @event_wait.setter
@@ -26583,7 +27785,7 @@ cdef class GraphNodeParams:
         return EventRecordNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].eventRecord),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @event_record.setter
@@ -26599,7 +27801,7 @@ cdef class GraphNodeParams:
         return ExtSemSignalNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemSignal),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ext_sem_signal.setter
@@ -26615,7 +27817,7 @@ cdef class GraphNodeParams:
         return ExtSemWaitNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].extSemWait),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @ext_sem_wait.setter
@@ -26631,7 +27833,7 @@ cdef class GraphNodeParams:
         return MemAllocNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].alloc),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @alloc.setter
@@ -26647,7 +27849,7 @@ cdef class GraphNodeParams:
         return MemFreeNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].free),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @free.setter
@@ -26663,7 +27865,7 @@ cdef class GraphNodeParams:
         return BatchMemOpNodeParams_v2.from_ptr(
             <intptr_t>&(self._ptr[0].memOp),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @mem_op.setter
@@ -26679,7 +27881,7 @@ cdef class GraphNodeParams:
         return ConditionalNodeParams.from_ptr(
             <intptr_t>&(self._ptr[0].conditional),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @conditional.setter
@@ -26695,7 +27897,7 @@ cdef class GraphNodeParams:
         return MemcpyBatchNodeParamsV1.from_ptr(
             <intptr_t>&(self._ptr[0].memcpyBatch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @memcpy_batch.setter
@@ -26711,7 +27913,7 @@ cdef class GraphNodeParams:
         return FabricCpyBatchNodeParamsV1.from_ptr(
             <intptr_t>&(self._ptr[0].fabricCpyBatch),
             readonly=self._readonly,
-            owner=self,
+            owner=(self, self._owner),
         )
 
     @fabric_cpy_batch.setter
@@ -26783,6 +27985,8 @@ cdef class GraphNodeParams:
             obj._ptr = <CUgraphNodeParams *>ptr
             obj._owner = owner
         obj._readonly = readonly
+        if isinstance(owner, GraphNodeParams):
+            obj._owner = (owner, (<GraphNodeParams>owner)._owner)
         return obj
 
 
@@ -26852,6 +28056,9 @@ cdef class MemCpy3dBatchOp_v1:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -26863,6 +28070,10 @@ cdef class MemCpy3dBatchOp_v1:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -26925,7 +28136,7 @@ cdef class MemCpy3dBatchOp_v1:
 
     @property
     def extent(self):
-        r"""Extent3D_v1: """
+        r"""Extent3d_v1: """
         if self._extent is None:
             extent_list = list()
             extent_base = _cyb_array_ptr(self._data)
@@ -26934,7 +28145,7 @@ cdef class MemCpy3dBatchOp_v1:
             extent_readonly = not self._data.flags.writeable
             for i in range(self._data.size):
                 addr = extent_base + i * extent_stride + extent_offset
-                extent_obj = Extent3D_v1.from_ptr(addr, owner=self._data, readonly=extent_readonly)
+                extent_obj = Extent3d_v1.from_ptr(addr, owner=self._data, readonly=extent_readonly)
                 extent_list.append(extent_obj)
             self._extent = tuple(extent_list)
         if self._data.size == 1:
@@ -26945,7 +28156,7 @@ cdef class MemCpy3dBatchOp_v1:
     def extent(self, val):
         if not self._data.flags.writeable:
             raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        cdef Extent3D_v1 val_ = val
+        cdef Extent3d_v1 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].extent = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["extent"][1]
@@ -27052,16 +28263,6 @@ cdef class MemCpy3dBatchOp_v1:
 # Wrapper functions
 ###############################################################################
 
-cdef void _acquire_buffer(object obj, Py_buffer* view) except *:
-    r"""Acquire a buffer view of obj, copying to C-contiguous if not already contiguous."""
-    cdef object _cont_
-    try:
-        PyObject_GetBuffer(obj, view, PyBUF_ANY_CONTIGUOUS)
-    except BufferError:
-        _cont_ = _numpy.ascontiguousarray(obj)
-        PyObject_GetBuffer(_cont_, view, PyBUF_ANY_CONTIGUOUS)
-
-
 cdef Py_ssize_t _buffer_item_count(const Py_buffer* view, size_t itemsize, str name, bint allow_raw_bytes=False) except -1:
     r"""Return the number of items in `view`, which must hold items of exactly `itemsize` bytes.
 
@@ -27107,7 +28308,7 @@ cpdef object device_get_host_atomic_capabilities(object operations, int dev):
     cdef unsigned int count
     cdef object capabilities
     cdef intptr_t caps_ptr
-    _acquire_buffer(operations, &_ops_view_)
+    acquire_contiguous_buffer(operations, &_ops_view_)
     try:
         count = _buffer_item_count(&_ops_view_, sizeof(CUatomicOperation), "operations")
         capabilities = _numpy.empty(count, dtype=_numpy.uint32)
@@ -27229,7 +28430,7 @@ cpdef intptr_t device_get_nv_sci_sync_attributes(intptr_t nv_sci_sync_attr_list,
     return nv_sci_sync_attr_list
 
 
-cpdef object gl_get_devices_v2(int device_list):
+cpdef object gl_get_devices_v2(int device_list, unsigned int max_devices=64):
     r"""Gets the CUDA devices associated with the current OpenGL context.
 
     Returns the CUDA-compatible devices for the current OpenGL context. If any
@@ -27244,10 +28445,11 @@ cpdef object gl_get_devices_v2(int device_list):
     .. note::
         This function is not supported on macOS.
 
-    Uses a fixed 64-element buffer; returns only the devices actually present.
-
     Args:
         device_list (int): The set of devices to return (one of ``CU_GL_DEVICE_LIST_ALL``, ``CU_GL_DEVICE_LIST_CURRENT_FRAME`` or ``CU_GL_DEVICE_LIST_NEXT_FRAME``).
+        max_devices (unsigned int): The maximum number of device ordinals to return.
+            If more devices than this are associated with the context, the result
+            is truncated to the first ``max_devices`` ordinals.
 
     Returns:
         object: numpy ``int32`` array of the CUDA device ordinals associated with
@@ -27256,15 +28458,15 @@ cpdef object gl_get_devices_v2(int device_list):
     .. seealso:: `cuGLGetDevices`
     """
     cdef unsigned int count = 0
-    cdef CUdevice buf[64]
+    cdef object result = _numpy.empty(max_devices, dtype=_numpy.intc)
+    cdef intptr_t result_ptr = result.ctypes.data
     with nogil:
-        __status__ = cuGLGetDevices(&count, buf, 64, <CUGLDeviceList>device_list)
+        __status__ = cuGLGetDevices(&count, <CUdevice*>result_ptr, max_devices, <CUGLDeviceList>device_list)
     check_status(__status__)
-    cdef object result = _numpy.empty(count, dtype=_numpy.int32)
-    cdef unsigned int i
-    for i in range(count):
-        result[i] = buf[i]
-    return result
+    # CUDA writes at most max_devices ordinals, even if more devices match.
+    if count > max_devices:
+        count = max_devices
+    return result[:count]
 
 
 cpdef memcpy_batch_async(object dsts, object srcs, object sizes,
@@ -27321,18 +28523,18 @@ cpdef memcpy_batch_async(object dsts, object srcs, object sizes,
     cdef bint _attrs_acq_ = False, _attrs_idxs_acq_ = False
     cdef void* _attrs_ptr_ = NULL
     cdef void* _attrs_idxs_ptr_ = NULL
-    PyObject_GetBuffer(dsts, &_dsts_view_, PyBUF_ANY_CONTIGUOUS)
+    acquire_contiguous_buffer(dsts, &_dsts_view_)
     try:
-        PyObject_GetBuffer(srcs, &_srcs_view_, PyBUF_ANY_CONTIGUOUS)
+        acquire_contiguous_buffer(srcs, &_srcs_view_)
         try:
-            PyObject_GetBuffer(sizes, &_sizes_view_, PyBUF_ANY_CONTIGUOUS)
+            acquire_contiguous_buffer(sizes, &_sizes_view_)
             try:
                 if attrs is not None:
-                    PyObject_GetBuffer(attrs, &_attrs_view_, PyBUF_ANY_CONTIGUOUS)
+                    acquire_contiguous_buffer(attrs, &_attrs_view_)
                     _attrs_acq_ = True
                     _attrs_ptr_ = _attrs_view_.buf
                 if attrs_idxs is not None:
-                    PyObject_GetBuffer(attrs_idxs, &_attrs_idxs_view_, PyBUF_ANY_CONTIGUOUS)
+                    acquire_contiguous_buffer(attrs_idxs, &_attrs_idxs_view_)
                     _attrs_idxs_acq_ = True
                     _attrs_idxs_ptr_ = _attrs_idxs_view_.buf
                 count = _buffer_item_count(&_dsts_view_, sizeof(CUdeviceptr), "dsts")
@@ -27723,6 +28925,35 @@ cpdef object mem_pool_get_attribute(intptr_t pool, int attr):
     return _attr_slot_to_python(kind, &slot)
 
 
+cpdef mem_pool_set_attribute(intptr_t pool, int attr, value):
+    r"""Set an attribute of a memory pool.
+
+    Args:
+        pool (intptr_t): Memory pool handle.
+        attr (int): A :class:`MemPoolAttribute` value.
+        value (int): The value to set. It is converted to the type that the attribute has (an
+            ``unsigned long long`` for ``RELEASE_THRESHOLD`` and the high watermarks, which can only be reset
+            by setting them to 0; an ``int`` for the ``REUSE_*`` attributes).
+
+    Raises :class:`OverflowError` if ``value`` does not fit the type of the attribute (for example a negative
+    value for an ``unsigned long long`` attribute, or one beyond the range of an ``int``), and :class:`TypeError`
+    if ``attr`` is not an attribute that this function supports.
+
+    .. seealso:: `cuMemPoolSetAttribute`
+    """
+    cdef _AttrKind kind = _mem_pool_attribute_kind(attr)
+    cdef _AttrSlot slot
+    cdef CUresult status
+    memset(&slot, 0, sizeof(slot))
+    if kind == _ATTR_ULL:
+        slot.ull = value
+    else:
+        slot.i = value
+    with nogil:
+        status = cuMemPoolSetAttribute(<CUmemoryPool>pool, <CUmemPool_attribute>attr, &slot)
+    check_status(status)
+
+
 cpdef unsigned long long device_get_graph_mem_attribute(int device, int attr) except? 0:
     r"""Return a graph memory attribute of a device, in bytes.
 
@@ -27749,6 +28980,30 @@ cpdef unsigned long long device_get_graph_mem_attribute(int device, int attr) ex
         status = cuDeviceGetGraphMemAttribute(<CUdevice>device, <CUgraphMem_attribute>attr, &value)
     check_status(status)
     return value
+
+
+cpdef device_set_graph_mem_attribute(int device, int attr, unsigned long long value):
+    r"""Set a graph memory attribute of a device.
+
+    Args:
+        device (int): Device ordinal.
+        attr (int): A :class:`GraphMemAttribute` value (``USED_MEM_HIGH`` or ``RESERVED_MEM_HIGH``;
+            the high watermarks can only be reset, by setting them to 0).
+        value (int): The value to set, in bytes.
+
+    .. seealso:: `cuDeviceSetGraphMemAttribute`
+    """
+    cdef CUresult status
+    if not (
+        attr == CU_GRAPH_MEM_ATTR_USED_MEM_CURRENT
+        or attr == CU_GRAPH_MEM_ATTR_USED_MEM_HIGH
+        or attr == CU_GRAPH_MEM_ATTR_RESERVED_MEM_CURRENT
+        or attr == CU_GRAPH_MEM_ATTR_RESERVED_MEM_HIGH
+    ):
+        raise TypeError(f"Unsupported graph memory attribute: {attr}")
+    with nogil:
+        status = cuDeviceSetGraphMemAttribute(<CUdevice>device, <CUgraphMem_attribute>attr, &value)
+    check_status(status)
 
 
 cdef bint _mem_range_attribute_is_list(int attribute) except -1:
@@ -27790,6 +29045,9 @@ cpdef object mem_range_get_attribute(size_t data_size, int attribute, uint64_t d
     .. seealso:: `cuMemRangeGetAttribute`
     """
     _mem_range_attribute_is_list(attribute)  # validates the attribute
+    # The scalar attributes need `data_size == 4`, which the driver validates (it rejects anything else before
+    # writing). As in the legacy API, which reads a scalar from an internal `int`, the buffer always has room for
+    # one, so reading the scalar below stays in bounds whatever `data_size` is.
     cdef size_t size = data_size
     if size < sizeof(int):
         size = sizeof(int)
@@ -27844,7 +29102,8 @@ cpdef list mem_range_get_attributes(data_sizes, attributes, uint64_t dev_ptr, si
         for i in range(n):
             c_sizes[i] = sizes[i]
             c_attrs[i] = <CUmem_range_attribute>attrs[i]
-            # Every result needs room for at least one int
+            # Every result needs room for at least one int, so reading a scalar attribute stays in bounds
+            # whatever size was given (the driver rejects a size other than 4 for those).
             data[i] = PyMem_Calloc(1, max(sizes[i], <int>sizeof(int)))
             if data[i] == NULL:
                 raise MemoryError("Failed to allocate the attribute buffer")
@@ -27962,6 +29221,211 @@ cpdef object logical_endpoint_export(uint32_t le_id, int handle_type):
     return slot.i
 
 
+cdef int _get_host_buffer(object buf, Py_buffer* view, bint writable, void** ptr, Py_ssize_t* nbytes) except -1:
+    r"""Get the address (and size) of a host memory argument: a buffer, an address (an ``int``) or ``None`` (NULL).
+
+    Returns 1 if a buffer export was acquired in `view`, which the caller must release with `PyBuffer_Release`, and
+    0 otherwise. The memory is never copied, since CUDA works on the memory of the object itself. `writable` says
+    whether the buffer must be writable; a read-only buffer is accepted otherwise.
+    """
+    cdef int flags = PyBUF_ANY_CONTIGUOUS
+    ptr[0] = NULL
+    nbytes[0] = 0
+    if buf is None:
+        return 0
+    if isinstance(buf, int):
+        ptr[0] = <void*><intptr_t>buf
+        return 0
+    if writable:
+        flags |= PyBUF_WRITABLE
+    PyObject_GetBuffer(buf, view, flags)
+    ptr[0] = view.buf
+    nbytes[0] = view.len
+    return 1
+
+
+cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags):
+    r"""Registers an existing host memory range for use by CUDA.
+
+    Page-locks the memory range specified by ``p`` and ``bytesize`` and maps it for
+    the device(s) as specified by ``flags``. The memory must be unregistered with
+    :func:`mem_host_unregister`.
+
+    Args:
+        p (bytes): Host pointer to memory to page-lock: a buffer, an address (an
+            ``int``) or ``None``. The buffer must be writable, unless ``flags``
+            has :attr:`MemHostRegisterFlags.READ_ONLY`, in which case a read-only
+            buffer (such as ``bytes``) is also accepted.
+        bytesize (size_t): Size in bytes of the address range to page-lock. A
+            buffer must be at least this large.
+        flags (unsigned int): Flags for allocation request.
+
+    .. seealso:: `cuMemHostRegister_v2`
+    """
+    cdef Py_buffer view
+    cdef void* host_ptr
+    cdef Py_ssize_t nbytes
+    cdef bint held = _get_host_buffer(p, &view, not (flags & CU_MEMHOSTREGISTER_READ_ONLY), &host_ptr, &nbytes)
+    try:
+        if held and <size_t>nbytes < bytesize:
+            raise ValueError("buffer is smaller than the expected size")
+        with nogil:
+            __status__ = cuMemHostRegister(host_ptr, bytesize, flags)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+
+
+cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0:
+    r"""Create a user object.
+
+    Create a user object with the specified destructor callback and initial
+    reference count. The initial references are owned by the caller.
+    Destructor callbacks cannot make CUDA API calls and should avoid blocking
+    behavior, as they are executed by a shared internal thread. Another thread may
+    be signaled to perform such actions, if it does not block forward progress of
+    tasks scheduled through CUDA.
+    See CUDA User Objects in the CUDA C++ Programming Guide for more information on
+    user objects.
+
+    Args:
+        ptr (bytes): The pointer to pass to the destroy function: a buffer (which can
+            be read-only, since CUDA does not write to it), an address (an ``int``)
+            or ``None``.
+        destroy (intptr_t): Callback to free the user object when it is no
+            longer in use.
+        initial_refcount (unsigned int): The initial refcount to create
+            the object with, typically 1. The initial references are owned
+            by the calling thread.
+        flags (unsigned int): Currently it is required to pass
+            ``CU_USER_OBJECT_NO_DESTRUCTOR_SYNC``, which is the only defined
+            flag. This indicates that the destroy callback cannot be
+            waited on by any CUDA API. Users requiring synchronization of
+            the callback should signal its completion manually.
+
+    Returns:
+        intptr_t: Location to return the user object handle.
+
+    .. warning::
+       CUDA keeps ``ptr`` and passes it to ``destroy`` after this function returns. If ``ptr`` is a buffer, it is
+       only held for the duration of the call, so the caller must keep the buffer alive (and not resized) until
+       the destroy callback has run; otherwise the callback receives a dangling pointer.
+
+    .. seealso:: `cuUserObjectCreate`
+    """
+    cdef Py_buffer view
+    cdef void* user_ptr
+    cdef Py_ssize_t nbytes
+    cdef CUuserObject object_out
+    cdef bint held = _get_host_buffer(ptr, &view, False, &user_ptr, &nbytes)
+    _cyb_memset(&object_out, 0, sizeof(object_out))
+    try:
+        with nogil:
+            __status__ = cuUserObjectCreate(&object_out, user_ptr, <CUhostFn>destroy, initial_refcount, flags)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+    return <intptr_t>object_out
+
+
+cpdef mem_host_unregister(p):
+    r"""Unregisters a memory range that was registered with cuMemHostRegister.
+
+    Unmaps the memory range whose base address is specified by ``p``, and makes it
+    pageable again. The base address must be the same one specified to
+    :func:`mem_host_register_v2`.
+
+    Args:
+        p (bytes): Host pointer to memory to unregister: a buffer (which can be
+            read-only, since CUDA does not write to it), an address (an ``int``)
+            or ``None``.
+
+    .. seealso:: `cuMemHostUnregister`
+    """
+    cdef Py_buffer view
+    cdef void* host_ptr
+    cdef Py_ssize_t nbytes
+    cdef bint held = _get_host_buffer(p, &view, False, &host_ptr, &nbytes)
+    try:
+        with nogil:
+            __status__ = cuMemHostUnregister(host_ptr)
+        check_status(__status__)
+    finally:
+        if held:
+            PyBuffer_Release(&view)
+
+
+cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
+    r"""Splits a ``CU_DEV_RESOURCE_TYPE_SM`` resource into structured groups.
+
+    Splits ``input`` into ``len(group_params)`` structured device resource groups
+    (the ``result`` array), as well as an optional ``remainder``, according to the
+    requirements in ``group_params``. The ``smCount`` field of an entry that is 0
+    is filled in with the SM count that CUDA derives from the other fields of the
+    entry (discovery), so ``group_params`` is updated in place and must be
+    writable.
+
+    .. note::
+       This wrapper always passes a ``result`` array with ``len(group_params)``
+       entries to CUDA, so the discovery mode that omits ``result`` (NULL) and
+       only updates ``group_params`` is not available. Discovery with an
+       ``smCount`` of 0 is only possible when the discovered group is not empty.
+
+    Args:
+        input (intptr_t): Input SM resource to be split. Must be a valid
+            ``CU_DEV_RESOURCE_TYPE_SM`` resource.
+        flags (unsigned int): Flags specifying how the API should behave.
+            The value should be 0 for now.
+        group_params (DevSmResourceGroupParams): Description of how the
+            SMs should be split and assigned to the corresponding result
+            entry. It must be a writable :class:`DevSmResourceGroupParams`, or
+            ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+        - :class:`DevResource_v1`: The ``result`` resources, one per entry of
+          ``group_params``.
+        - :class:`DevResource_v1`: The remainder, if splitting the input
+          leaves any SMs.
+
+    .. seealso:: `cuDevSmResourceSplit`
+    """
+    cdef intptr_t _input_ptr_ = 0 if input is None else PyNumber_Index(input)
+    cdef Py_buffer _view_
+    cdef bint _held_ = False
+    cdef void* _params_ptr_ = NULL
+    cdef Py_ssize_t _count_ = 0
+    cdef unsigned int nb_groups
+    cdef DevResource_v1 result
+    cdef CUdevResource_v1 *result_ptr
+    cdef DevResource_v1 remainder_py = DevResource_v1()
+    cdef CUdevResource *remainder = <CUdevResource *><intptr_t>(remainder_py._get_ptr())
+    if group_params is not None:
+        (<DevSmResourceGroupParams?>group_params)
+        # CUDA writes the discovered smCount into the entries, so the export must be writable. This raises
+        # ValueError for a read-only wrapper and TypeError for a view that is not contiguous.
+        PyObject_GetBuffer(group_params, &_view_, PyBUF_WRITABLE | PyBUF_ANY_CONTIGUOUS)
+        _held_ = True
+        _params_ptr_ = _view_.buf
+        _count_ = _view_.len // sizeof(CU_DEV_SM_RESOURCE_GROUP_PARAMS)
+    try:
+        nb_groups = <unsigned int>_count_
+        if <Py_ssize_t>nb_groups != _count_:
+            raise OverflowError(
+                f"The length of group_params, {_count_}, does not fit in 'nbGroups' (a unsigned int)"
+            )
+        result = DevResource_v1(nb_groups)
+        result_ptr = <CUdevResource_v1 *><intptr_t>(result._get_ptr())
+        with nogil:
+            __status__ = cuDevSmResourceSplit(result_ptr, nb_groups, <const CUdevResource*>_input_ptr_, remainder, flags, <CU_DEV_SM_RESOURCE_GROUP_PARAMS*>_params_ptr_)
+        check_status(__status__)
+    finally:
+        if _held_:
+            PyBuffer_Release(&_view_)
+    return (result, remainder_py)
+
 cpdef int mem_get_handle_for_address_range(uint64_t dptr, size_t size, int handle_type, unsigned long long flags) except? -1:
     r"""Return a handle (a dma-buf file descriptor) for an address range.
 
@@ -28010,6 +29474,9 @@ cpdef intptr_t link_create_v2(options, option_values) except? 0:
     point to (for example, a log buffer) are not copied, and must remain valid for
     the life of the ``CUlinkState``. The values that the driver writes back (for
     example, the accumulated log sizes) are not returned.
+    Destroy the state with :func:`link_destroy`, which also releases the copy. The
+    ``cuLinkDestroy`` of ``cuda.bindings.driver`` does not know about the copy, so
+    destroying a state that this function created with it leaves the copy allocated.
 
     Args:
         options (object): Array of linker and compiler options. It must be:
@@ -28038,6 +29505,7 @@ cpdef intptr_t link_create_v2(options, option_values) except? 0:
     cdef void** c_values = NULL
     cdef CUlinkState state_out
     cdef CUresult status
+    cdef bint created = False
     if (options is None) != (option_values is None):
         raise ValueError("options and option_values must both be given, or both be None")
     if options is not None:
@@ -28060,13 +29528,19 @@ cpdef intptr_t link_create_v2(options, option_values) except? 0:
         with nogil:
             status = cuLinkCreate(<unsigned int>n, c_options, c_values, &state_out)
         check_status(status)
+        created = True
+        if c_values != NULL:
+            # Can raise MemoryError. The caller would not get the handle, so the state must not outlive it.
+            _link_option_values[<intptr_t>state_out] = <intptr_t>c_values
     except:
+        if created:
+            # Destroy the state before freeing the values, since the driver can still write into them
+            with nogil:
+                status = cuLinkDestroy(state_out)
         PyMem_Free(c_values)
         raise
     finally:
         PyMem_Free(c_options)
-    if c_values != NULL:
-        _link_option_values[<intptr_t>state_out] = <intptr_t>c_values
     return <intptr_t>state_out
 
 
@@ -28225,7 +29699,7 @@ cpdef list tex_ref_get_border_color(intptr_t h_tex_ref):
     return [color[0], color[1], color[2], color[3]]
 
 
-cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags) except? 0:
+cpdef object logs_dump_to_file(iterator, bytes path_to_file, unsigned int flags):
     r"""Dump the driver's error log buffer to a file.
 
     Args:
@@ -28235,7 +29709,9 @@ cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int 
         flags (unsigned int): Reserved, must be zero.
 
     Returns:
-        int: The updated iterator, which can be passed to the next call to continue from there.
+        int | None: The updated iterator, which can be passed to the next call to continue from
+            there, if ``iterator`` was given. ``None`` if ``iterator`` was ``None``, because the whole
+            buffer was dumped and there is nothing to continue from.
 
     .. seealso:: `cuLogsDumpToFile`
     """
@@ -28249,7 +29725,160 @@ cpdef unsigned int logs_dump_to_file(iterator, bytes path_to_file, unsigned int 
     with nogil:
         status = cuLogsDumpToFile(it_ptr, c_path, flags)
     check_status(status)
+    if it_ptr == NULL:
+        return None
     return it
+
+
+cdef void _noop_logs_callback(void* data, CUlogLevel log_level, char* message, size_t length) noexcept nogil:
+    # `message` is never read: it is not documented to be NUL-terminated.
+    pass
+
+
+cpdef intptr_t logs_register_callback(callback_func, intptr_t user_data) except? 0:
+    r"""Register a callback function to receive error log messages.
+
+    Args:
+        callback_func (int | None): Address of a C function of type ``CUlogsCallback`` to register
+            as a callback, or ``None`` to register a callback that ignores the messages. The driver
+            rejects a NULL callback, so ``None`` is not passed to it as such.
+        user_data (intptr_t): A generic pointer to user data. This is
+            passed into the callback function.
+
+    Returns:
+        intptr_t: The callback handle, to pass to :func:`logs_unregister_callback`.
+
+    .. seealso:: `cuLogsRegisterCallback`
+    """
+    cdef CUlogsCallback callback
+    cdef CUlogsCallbackHandle callback_out
+    _cyb_memset(&callback_out, 0, sizeof(callback_out))
+    if callback_func is None:
+        callback = <CUlogsCallback>_noop_logs_callback
+    else:
+        callback = <CUlogsCallback><intptr_t>PyNumber_Index(callback_func)
+    with nogil:
+        __status__ = cuLogsRegisterCallback(callback, <void*>user_data, &callback_out)
+    check_status(__status__)
+    return <intptr_t>callback_out
+
+
+cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph):
+    r"""Check whether an executable graph can be updated with a graph and perform the update if possible.
+
+    Unlike most functions of this module, a failed update does not raise an exception when the cause is that
+    the graph violates the constraints of graph update (``Result.ERROR_GRAPH_EXEC_UPDATE_FAILURE``), since the
+    returned info says why it failed. Any other error raises.
+
+    Updates the node parameters in the instantiated graph specified by
+    ``h_graph_exec`` with the node parameters in a topologically identical graph
+    specified by ``h_graph``.
+    Limitations:.
+
+    - Kernel nodes:.
+    - The owning context of the function cannot change.
+    - A node whose function originally did not use CUDA dynamic parallelism
+      cannot be updated to a function which uses CDP.
+    - A node whose function originally did not make device-side update calls
+      cannot be updated to a function which makes device-side update calls.
+    - A cooperative node cannot be updated to a non-cooperative node, and
+      vice-versa.
+    - If the graph was instantiated with
+      CUDA_GRAPH_INSTANTIATE_FLAG_USE_NODE_PRIORITY, the priority attribute
+      cannot change. Equality is checked on the originally requested priority
+      values, before they are clamped to the device's supported range.
+    - If ``h_graph_exec`` was not instantiated for device launch, a node whose
+      function originally did not use device-side cudaGraphLaunch() cannot be
+      updated to a function which uses device-side cudaGraphLaunch() unless the
+      node resides on the same context as nodes which contained such calls at
+      instantiate-time. If no such calls were present at instantiation, these
+      updates cannot be performed at all.
+    - Neither ``h_graph`` nor ``h_graph_exec`` may contain device-updatable
+      kernel nodes.
+    - Memset and memcpy nodes:.
+    - The CUDA device(s) to which the operand(s) was allocated/mapped cannot
+      change.
+    - The source/destination memory must be allocated from the same contexts as
+      the original source/destination memory.
+    - For 2d memsets, only address and assigned value may be updated.
+    - For 1d memsets, updating dimensions is also allowed, but may fail if the
+      resulting operation doesn't map onto the work resources already allocated
+      for the node.
+    - Additional memcpy node restrictions:.
+    - Changing either the source or destination memory type(i.e.
+      CU_MEMORYTYPE_DEVICE, CU_MEMORYTYPE_ARRAY, etc.) is not supported.
+    - External semaphore wait nodes and record nodes:.
+    - Changing the number of semaphores is not supported.
+    - Conditional nodes:.
+    - Changing node parameters is not supported.
+    - Changing parameters of nodes within the conditional body graph is subject
+      to the rules above.
+    - Conditional handle flags and default values are updated as part of the
+      graph update.
+
+    Note: The API may add further restrictions in future releases. The return code
+    should always be checked.
+    cuGraphExecUpdate sets the result member of ``result_info`` to
+    CU_GRAPH_EXEC_UPDATE_ERROR_TOPOLOGY_CHANGED under the following conditions:.
+
+    - The count of nodes directly in ``h_graph_exec`` and ``h_graph`` differ, in
+      which case result_info->errorNode is set to NULL.
+    - ``h_graph`` has more exit nodes than ``h_graph``, in which case
+      result_info->errorNode is set to one of the exit nodes in h_graph.
+    - A node in ``h_graph`` has a different number of dependencies than the node
+      from ``h_graph_exec`` it is paired with, in which case result_info->errorNode
+      is set to the node from ``h_graph``.
+    - A node in ``h_graph`` has a dependency that does not match with the
+      corresponding dependency of the paired node from ``h_graph_exec``.
+      result_info->errorNode will be set to the node from ``h_graph``.
+      result_info->errorFromNode will be set to the mismatched dependency. The
+      dependencies are paired based on edge order and a dependency does not match
+      when the nodes are already paired based on other edges examined in the graph.
+
+    cuGraphExecUpdate sets the result member of ``result_info`` to:.
+
+    - CU_GRAPH_EXEC_UPDATE_ERROR if passed an invalid value.
+    - CU_GRAPH_EXEC_UPDATE_ERROR_TOPOLOGY_CHANGED if the graph topology changed.
+    - CU_GRAPH_EXEC_UPDATE_ERROR_NODE_TYPE_CHANGED if the type of a node changed,
+      in which case ``hErrorNode_out`` is set to the node from ``h_graph``.
+    - CU_GRAPH_EXEC_UPDATE_ERROR_UNSUPPORTED_FUNCTION_CHANGE if the function
+      changed in an unsupported way(see note above), in which case
+      ``hErrorNode_out`` is set to the node from ``h_graph``.
+    - CU_GRAPH_EXEC_UPDATE_ERROR_PARAMETERS_CHANGED if any parameters to a node
+      changed in a way that is not supported, in which case ``hErrorNode_out`` is
+      set to the node from ``h_graph``.
+    - CU_GRAPH_EXEC_UPDATE_ERROR_ATTRIBUTES_CHANGED if any attributes of a node
+      changed in a way that is not supported, in which case ``hErrorNode_out`` is
+      set to the node from ``h_graph``.
+    - CU_GRAPH_EXEC_UPDATE_ERROR_NOT_SUPPORTED if something about a node is
+      unsupported, like the node's type or configuration, in which case
+      ``hErrorNode_out`` is set to the node from ``h_graph``.
+
+    If the update fails for a reason not listed above, the result member of
+    ``result_info`` will be set to CU_GRAPH_EXEC_UPDATE_ERROR. If the update
+    succeeds, the result member will be set to CU_GRAPH_EXEC_UPDATE_SUCCESS.
+    cuGraphExecUpdate returns CUDA_SUCCESS when the updated was performed
+    successfully. It returns CUDA_ERROR_GRAPH_EXEC_UPDATE_FAILURE if the graph
+    update was not performed because it included changes which violated constraints
+    specific to instantiated graph update.
+
+    Args:
+        h_graph_exec (intptr_t): The instantiated graph to be updated.
+        h_graph (intptr_t): The graph containing the updated parameters.
+
+    Returns:
+        CUgraphExecUpdateResultInfo_v1: the error info structure.
+
+    .. seealso:: `cuGraphExecUpdate_v2`
+    """
+    cdef GraphExecUpdateResultInfo_v1 result_info = GraphExecUpdateResultInfo_v1()
+    cdef CUgraphExecUpdateResultInfo* result_info_ptr = <CUgraphExecUpdateResultInfo*><intptr_t>(result_info._get_ptr())
+    cdef CUresult status
+    with nogil:
+        status = cuGraphExecUpdate(<CUgraphExec>h_graph_exec, <CUgraph>h_graph, result_info_ptr)
+    if status != CUDA_SUCCESS and status != CUDA_ERROR_GRAPH_EXEC_UPDATE_FAILURE:
+        check_status(status)
+    return result_info
 
 
 ###############################################################################
@@ -28448,6 +30077,454 @@ cdef class _HelperKernelParams:
         return <intptr_t>self._ckernelParams
 
 
+cdef class _OptionArrays:
+    r"""Options and their values, converted for a call to CUDA that reads them, and writes outputs into the values.
+
+    The call gets the converted copies, so the sequences that were passed in are not modified, and the count is the
+    size of the converted copies, so it always matches the pointers, even if a sequence is changed by another thread.
+    The outputs of the options are read back with `values_list` after the call.
+    """
+    cdef nullable_unique_ptr[vector[int]] _options
+    cdef nullable_unique_ptr[vector[void*]] _values
+    cdef unsigned int count
+
+    def __cinit__(self, options, option_values, str options_name, str values_name,
+                  bint options_needed_for_values=False):
+        cdef Py_ssize_t num_options = 0
+        cdef Py_ssize_t num_values = 0
+        cdef Py_ssize_t num
+        for name, value in ((options_name, options), (values_name, option_values)):
+            if isinstance(value, int):
+                raise TypeError(
+                    f"{name} must be a sequence of the elements or None, not an address, since its length is needed"
+                )
+        if options_needed_for_values and options is None and option_values is not None:
+            raise ValueError(f"{options_name} cannot be None when {values_name} is given")
+        get_resource_ptr[int](self._options, options, <int*>NULL)
+        get_resource_ptrs[void](self._values, option_values, <void*>NULL)
+        if self._options.get() != NULL:
+            num_options = <Py_ssize_t>self._options.get().size()
+        if self._values.get() != NULL:
+            num_values = <Py_ssize_t>self._values.get().size()
+        if self._options.get() != NULL and self._values.get() != NULL and num_options != num_values:
+            raise ValueError(
+                f"{values_name} must have the same length as {options_name}, which has {num_options} "
+                f"elements, got {num_values}"
+            )
+        num = num_options
+        if self._options.get() == NULL:
+            num = num_values
+        if num > <Py_ssize_t>0xFFFFFFFF:
+            raise OverflowError(f"The number of options, {num}, does not fit in an unsigned int")
+        self.count = <unsigned int>num
+
+    cdef void* options_data(self):
+        return self._options.data()
+
+    cdef void* values_data(self):
+        return self._values.data()
+
+    cdef object values_list(self):
+        r"""The values after the call, as integers, or None if there are no values."""
+        cdef Py_ssize_t i
+        if self._values.get() == NULL:
+            return None
+        return [<intptr_t>self._values.get()[0][i] for i in range(<Py_ssize_t>self._values.get().size())]
+
+
+cdef int _acquire_input(obj, Py_buffer* view, const void** ptr) except -1:
+    r"""Get the pointer to an input that is None (NULL), an address, or a buffer.
+
+    Returns 1 if a buffer was acquired, which the caller must release with `PyBuffer_Release`.
+    """
+    ptr[0] = NULL
+    if obj is None:
+        return 0
+    if isinstance(obj, int):
+        ptr[0] = <const void*><intptr_t>obj
+        return 0
+    acquire_contiguous_buffer(obj, view)
+    ptr[0] = view.buf
+    return 1
+
+
+cdef tuple _library_load(bint from_file, bint data_copied, const void* data, jit_options, jit_options_values,
+                         library_options, library_option_values):
+    r"""The part of `library_load_data` and `library_load_from_file` that is the same.
+
+    ``data`` is the code (for ``from_file`` false) or the NUL-terminated file name (for ``from_file`` true).
+    ``data_copied`` is true if ``data`` points into a temporary copy of the code that is released after the call.
+    """
+    cdef _OptionArrays jit = _OptionArrays(jit_options, jit_options_values, "jit_options", "jit_options_values")
+    cdef _OptionArrays lib = _OptionArrays(
+        library_options, library_option_values, "library_options", "library_option_values",
+        options_needed_for_values=True)
+    cdef Py_ssize_t i
+    if data_copied and lib._options.get() != NULL:
+        for i in range(<Py_ssize_t>lib._options.get().size()):
+            if lib._options.get()[0][i] == <int>CU_LIBRARY_BINARY_IS_PRESERVED:
+                # The library may read the code until it is unloaded, but the copy is released when this returns
+                raise ValueError(
+                    "The code is not contiguous, so it would be copied, but the library may read it until it is "
+                    "unloaded when BINARY_IS_PRESERVED is given. Pass a contiguous buffer instead."
+                )
+    cdef void* jit_options_data = jit.options_data()
+    cdef void* jit_values_data = jit.values_data()
+    cdef void* lib_options_data = lib.options_data()
+    cdef void* lib_values_data = lib.values_data()
+    cdef unsigned int num_jit_options = jit.count
+    cdef unsigned int num_library_options = lib.count
+    cdef CUlibrary library
+    cdef CUresult status
+    if from_file:
+        with nogil:
+            status = cuLibraryLoadFromFile(
+                &library, <const char*>data, <CUjit_option*>jit_options_data, <void**>jit_values_data,
+                num_jit_options, <CUlibraryOption*>lib_options_data, <void**>lib_values_data, num_library_options)
+    else:
+        with nogil:
+            status = cuLibraryLoadData(
+                &library, data, <CUjit_option*>jit_options_data, <void**>jit_values_data,
+                num_jit_options, <CUlibraryOption*>lib_options_data, <void**>lib_values_data, num_library_options)
+    check_status(status)
+    return (<intptr_t>library, jit.values_list())
+
+
+cpdef tuple library_load_data(code, jit_options, jit_options_values, library_options, library_option_values):
+    r"""Load a library with specified code and options.
+
+    Takes a pointer ``code`` and loads the corresponding library ``library`` based
+    on the application defined library loading mode:.
+
+    - If module loading is set to EAGER, via the environment variables described in
+      "Module loading", ``library`` is loaded eagerly into all contexts at the time
+      of the call and future contexts at the time of creation until the library is
+      unloaded with :func:`library_unload`.
+    - If the environment variables are set to LAZY, ``library`` is not immediately
+      loaded onto all existent contexts and will only be loaded when a function is
+      needed for that context, such as a kernel launch.
+
+    These environment variables are described in the CUDA programming guide under
+    the "CUDA environment variables" section.
+    The ``code`` may be a ``cubin`` or ``fatbin`` as output by nvcc, or a
+    NULL-terminated ``PTX``, either as output by nvcc or hand-written, or ``Tile``
+    IR data. A fatbin should also contain relocatable code when doing separate
+    compilation.
+    Options are passed as an array via ``jit_options`` and any corresponding
+    parameters are passed in ``jit_options_values``. The number of total JIT options
+    is supplied via ``len(jit_options)``. Any outputs are returned as the second
+    element of the returned tuple.
+    Library load options are passed as an array via ``library_options`` and any
+    corresponding parameters are passed in ``library_option_values``. The number of
+    total library load options is supplied via ``len(library_options)``.
+
+    Args:
+        code (bytes): Code to load.
+        jit_options (object): Options for JIT. It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        jit_options_values (object): Option values for JIT. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
+        library_option_values (object): Option values for loading. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+
+        - intptr_t: Returned library.
+        - list | None: The values of ``jit_options_values`` after the call, as integers, which is where
+          the driver writes the outputs of the options. ``None`` if ``jit_options_values`` is ``None``. The
+          sequence that is passed in is not modified.
+
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the second element of the returned tuple. They are a list of
+        integers, or ``None`` if no option values were passed.
+    .. note::
+        ``code`` may be a non-contiguous buffer, which is copied for the call. With ``BINARY_IS_PRESERVED`` the
+        library may read ``code`` until it is unloaded, so then ``code`` must be contiguous (otherwise ``ValueError``
+        is raised), and it must be kept alive until :func:`library_unload`.
+    .. seealso:: `cuLibraryLoadData`
+    """
+    cdef Py_buffer code_view
+    cdef const void* code_ptr
+    cdef bint acquired = _acquire_input(code, &code_view, &code_ptr)
+    try:
+        # A copy of a non-contiguous buffer exports a new object rather than `code`
+        return _library_load(
+            False, acquired and <object>code_view.obj is not code, code_ptr, jit_options, jit_options_values,
+            library_options, library_option_values)
+    finally:
+        if acquired:
+            PyBuffer_Release(&code_view)
+
+
+cpdef tuple library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values):
+    r"""Load a library with specified file and options.
+
+    Takes a pointer ``code`` and loads the corresponding library ``library`` based
+    on the application defined library loading mode:.
+
+    - If module loading is set to EAGER, via the environment variables described in
+      "Module loading", ``library`` is loaded eagerly into all contexts at the time
+      of the call and future contexts at the time of creation until the library is
+      unloaded with :func:`library_unload`.
+    - If the environment variables are set to LAZY, ``library`` is not immediately
+      loaded onto all existent contexts and will only be loaded when a function is
+      needed for that context, such as a kernel launch.
+
+    These environment variables are described in the CUDA programming guide under
+    the "CUDA environment variables" section.
+    The file should be a ``cubin`` file as output by nvcc, or a ``PTX`` file either
+    as output by nvcc or handwritten, or a ``fatbin`` file as output by nvcc or
+    hand-written, or ``Tile`` IR file. A fatbin should also contain relocatable
+    code when doing separate compilation.
+    Options are passed as an array via ``jit_options`` and any corresponding
+    parameters are passed in ``jit_options_values``. The number of total options is
+    supplied via ``len(jit_options)``. Any outputs are returned as the second
+    element of the returned tuple.
+    Library load options are passed as an array via ``library_options`` and any
+    corresponding parameters are passed in ``library_option_values``. The number of
+    total library load options is supplied via ``len(library_options)``.
+
+    Args:
+        file_name (bytes): File to load from. It must be a ``bytes`` object, or ``None`` for NULL.
+        jit_options (object): Options for JIT. It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        jit_options_values (object): Option values for JIT. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
+        library_option_values (object): Option values for loading. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+
+        - intptr_t: Returned library.
+        - list | None: The values of ``jit_options_values`` after the call, as integers, which is where
+          the driver writes the outputs of the options. ``None`` if ``jit_options_values`` is ``None``. The
+          sequence that is passed in is not modified.
+
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the second element of the returned tuple. They are a list of
+        integers, or ``None`` if no option values were passed.
+    .. seealso:: `cuLibraryLoadFromFile`
+    """
+    cdef const char* file_name_ptr = NULL
+    if file_name is not None:
+        if not isinstance(file_name, bytes):
+            raise TypeError("file_name must be bytes or None")
+        file_name_ptr = <bytes>file_name
+    return _library_load(True, False, file_name_ptr, jit_options, jit_options_values, library_options, library_option_values)
+
+
+cpdef tuple module_load_data_ex(image, options, option_values):
+    r"""Load a module's data with options.
+
+    Takes a pointer ``image`` and loads the corresponding module ``module`` into
+    the current context. The ``image`` may be a ``cubin`` or ``fatbin`` as output
+    by nvcc, or a NULL-terminated ``PTX``, either as output by nvcc or
+    hand-written, or ``Tile`` IR data.
+
+    Args:
+        image (bytes): Module data to load.
+        options (object): Options for JIT. It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        option_values (object): Option values for JIT. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        A 2-tuple containing:
+
+        - intptr_t: Returned module.
+        - list | None: The values of ``option_values`` after the call, as integers, which is where
+          the driver writes the outputs of the options. ``None`` if ``option_values`` is ``None``. The
+          sequence that is passed in is not modified.
+
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the second element of the returned tuple. They are a list of
+        integers, or ``None`` if no option values were passed.
+    .. seealso:: `cuModuleLoadDataEx`
+    """
+    cdef Py_buffer image_view
+    cdef const void* image_ptr
+    cdef bint acquired = _acquire_input(image, &image_view, &image_ptr)
+    cdef _OptionArrays arrays
+    cdef void* options_data
+    cdef void* values_data
+    cdef unsigned int num_options
+    cdef CUmodule module
+    cdef CUresult status
+    try:
+        arrays = _OptionArrays(options, option_values, "options", "option_values")
+        options_data = arrays.options_data()
+        values_data = arrays.values_data()
+        num_options = arrays.count
+        with nogil:
+            status = cuModuleLoadDataEx(
+                &module, image_ptr, num_options, <CUjit_option*>options_data, <void**>values_data)
+        check_status(status)
+        return (<intptr_t>module, arrays.values_list())
+    finally:
+        if acquired:
+            PyBuffer_Release(&image_view)
+
+
+cpdef object link_add_data_v2(intptr_t state, int type, data, name, options, option_values):
+    r"""Add an input to a pending linker invocation.
+
+    Ownership of ``data`` is retained by the caller. No reference is retained to
+    any inputs after this call returns.
+    This method accepts only compiler options, which are used if the data must be
+    compiled from PTX, and does not accept any of ``CU_JIT_WALL_TIME``,
+    ``CU_JIT_INFO_LOG_BUFFER``, ``CU_JIT_ERROR_LOG_BUFFER``,
+    ``CU_JIT_TARGET_FROM_CUCONTEXT``, or ``CU_JIT_TARGET``.
+
+    Args:
+        state (intptr_t): A pending linker action.
+        type (JitInputType): The type of the input data.
+        data (bytes): The input data, a buffer. PTX must be NULL-terminated.
+        name (bytes): An optional name for this input in log messages. It must be a ``bytes`` object,
+            or ``None``.
+        options (object): Options to be applied only for this input
+            (overrides options from ``cuLinkCreate``). It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        option_values (object): Array of option values, each cast to void
+            \*. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        list | None: The values of ``option_values`` after the call, as integers, which is where
+        the driver writes the outputs of the options. ``None`` if ``option_values`` is ``None``. The
+        sequence that is passed in is not modified.
+
+    .. note::
+        For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be
+        accepted.
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the output. They are a list of integers, or ``None`` if no option
+        values were passed.
+    .. seealso:: `cuLinkAddData_v2`
+    """
+    cdef Py_buffer data_view
+    cdef const char* name_ptr = NULL
+    cdef _OptionArrays arrays
+    cdef void* options_data
+    cdef void* values_data
+    cdef unsigned int num_options
+    cdef size_t size
+    cdef CUresult status
+    if name is not None:
+        if not isinstance(name, bytes):
+            raise TypeError("name must be bytes or None")
+        name_ptr = <bytes>name
+    acquire_contiguous_buffer(data, &data_view)
+    try:
+        arrays = _OptionArrays(options, option_values, "options", "option_values")
+        options_data = arrays.options_data()
+        values_data = arrays.values_data()
+        num_options = arrays.count
+        size = <size_t>data_view.len
+        with nogil:
+            status = cuLinkAddData(
+                <CUlinkState>state, <CUjitInputType>type, data_view.buf, size, name_ptr, num_options,
+                <CUjit_option*>options_data, <void**>values_data)
+        check_status(status)
+        return arrays.values_list()
+    finally:
+        PyBuffer_Release(&data_view)
+
+
+cpdef object link_add_file_v2(intptr_t state, int type, path, options, option_values):
+    r"""Add a file input to a pending linker invocation.
+
+    No reference is retained to any inputs after this call returns.
+    This method accepts only compiler options, which are used if the input must be
+    compiled from PTX, and does not accept any of ``CU_JIT_WALL_TIME``,
+    ``CU_JIT_INFO_LOG_BUFFER``, ``CU_JIT_ERROR_LOG_BUFFER``,
+    ``CU_JIT_TARGET_FROM_CUCONTEXT``, or ``CU_JIT_TARGET``.
+    This method is equivalent to invoking ``cuLinkAddData`` on the contents of the
+    file.
+
+    Args:
+        state (intptr_t): A pending linker action.
+        type (JitInputType): The type of the input data.
+        path (bytes): Path to the input file. It must be a ``bytes`` object, or ``None`` for NULL.
+        options (object): Options to be applied only for this input
+            (overrides options from ``cuLinkCreate``). It must be:
+
+            - a Python sequence of ``JitOption``, or
+            - ``None`` for NULL.
+        option_values (object): Array of option values, each cast to void
+            \*. It must be:
+
+            - a Python sequence of integers (as pointer addresses), or
+            - ``None`` for NULL.
+
+    Returns:
+        list | None: The values of ``option_values`` after the call, as integers, which is where
+        the driver writes the outputs of the options. ``None`` if ``option_values`` is ``None``. The
+        sequence that is passed in is not modified.
+
+    .. note::
+        For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be
+        accepted.
+    .. note::
+        The driver writes the outputs of the JIT options (for example, the sizes of the log buffers) into the
+        option values. It is passed a converted copy, so the sequence that is passed in is not modified, and the
+        values after the call are returned as the output. They are a list of integers, or ``None`` if no option
+        values were passed.
+    .. seealso:: `cuLinkAddFile_v2`
+    """
+    cdef const char* path_ptr = NULL
+    cdef _OptionArrays arrays
+    cdef void* options_data
+    cdef void* values_data
+    cdef unsigned int num_options
+    cdef CUresult status
+    if path is not None:
+        if not isinstance(path, bytes):
+            raise TypeError("path must be bytes or None")
+        path_ptr = <bytes>path
+    arrays = _OptionArrays(options, option_values, "options", "option_values")
+    options_data = arrays.options_data()
+    values_data = arrays.values_data()
+    num_options = arrays.count
+    with nogil:
+        status = cuLinkAddFile(
+            <CUlinkState>state, <CUjitInputType>type, path_ptr, num_options,
+            <CUjit_option*>options_data, <void**>values_data)
+    check_status(status)
+    return arrays.values_list()
+
+
 cpdef str get_error_string(int error):
     r"""Gets the string description of an error code.
 
@@ -28527,6 +30604,7 @@ cpdef int driver_get_version() except? -1:
     .. seealso:: `cuDriverGetVersion`
     """
     cdef int driver_version
+    _cyb_memset(&driver_version, 0, sizeof(driver_version))
     with nogil:
         __status__ = cuDriverGetVersion(&driver_version)
     check_status(__status__)
@@ -28548,6 +30626,7 @@ cpdef int device_get(int ordinal) except? -1:
     .. seealso:: `cuDeviceGet`
     """
     cdef CUdevice device
+    _cyb_memset(&device, 0, sizeof(device))
     with nogil:
         __status__ = cuDeviceGet(&device, ordinal)
     check_status(__status__)
@@ -28567,6 +30646,7 @@ cpdef int device_get_count() except? -1:
     .. seealso:: `cuDeviceGetCount`
     """
     cdef int count
+    _cyb_memset(&count, 0, sizeof(count))
     with nogil:
         __status__ = cuDeviceGetCount(&count)
     check_status(__status__)
@@ -28639,6 +30719,7 @@ cpdef tuple device_get_luid(int dev):
     """
     cdef char[8] luid
     cdef unsigned int device_node_mask
+    _cyb_memset(&device_node_mask, 0, sizeof(device_node_mask))
     with nogil:
         __status__ = cuDeviceGetLuid(luid, &device_node_mask, <CUdevice>dev)
     check_status(__status__)
@@ -28660,6 +30741,7 @@ cpdef size_t device_total_mem_v2(int dev) except? 0:
     .. seealso:: `cuDeviceTotalMem_v2`
     """
     cdef size_t bytes
+    _cyb_memset(&bytes, 0, sizeof(bytes))
     with nogil:
         __status__ = cuDeviceTotalMem(&bytes, <CUdevice>dev)
     check_status(__status__)
@@ -28684,6 +30766,7 @@ cpdef size_t device_get_texture_1d_linear_max_width(int format, unsigned num_cha
     .. seealso:: `cuDeviceGetTexture1DLinearMaxWidth`
     """
     cdef size_t max_width_in_elements
+    _cyb_memset(&max_width_in_elements, 0, sizeof(max_width_in_elements))
     with nogil:
         __status__ = cuDeviceGetTexture1DLinearMaxWidth(&max_width_in_elements, <CUarray_format>format, num_channels, <CUdevice>dev)
     check_status(__status__)
@@ -28706,6 +30789,7 @@ cpdef int device_get_attribute(int attrib, int dev) except? -1:
     .. seealso:: `cuDeviceGetAttribute`
     """
     cdef int pi
+    _cyb_memset(&pi, 0, sizeof(pi))
     with nogil:
         __status__ = cuDeviceGetAttribute(&pi, <CUdevice_attribute>attrib, <CUdevice>dev)
     check_status(__status__)
@@ -28751,6 +30835,7 @@ cpdef intptr_t device_get_mem_pool(int dev) except? 0:
     .. seealso:: `cuDeviceGetMemPool`
     """
     cdef CUmemoryPool pool
+    _cyb_memset(&pool, 0, sizeof(pool))
     with nogil:
         __status__ = cuDeviceGetMemPool(&pool, <CUdevice>dev)
     check_status(__status__)
@@ -28771,6 +30856,7 @@ cpdef intptr_t device_get_default_mem_pool(int dev) except? 0:
     .. seealso:: `cuDeviceGetDefaultMemPool`
     """
     cdef CUmemoryPool pool_out
+    _cyb_memset(&pool_out, 0, sizeof(pool_out))
     with nogil:
         __status__ = cuDeviceGetDefaultMemPool(&pool_out, <CUdevice>dev)
     check_status(__status__)
@@ -28797,6 +30883,7 @@ cpdef int device_get_exec_affinity_support(int type, int dev) except? -1:
     .. seealso:: `cuDeviceGetExecAffinitySupport`
     """
     cdef int pi
+    _cyb_memset(&pi, 0, sizeof(pi))
     with nogil:
         __status__ = cuDeviceGetExecAffinitySupport(&pi, <CUexecAffinityType>type, <CUdevice>dev)
     check_status(__status__)
@@ -28902,7 +30989,9 @@ cpdef tuple device_compute_capability(int dev):
     .. seealso:: `cuDeviceComputeCapability`
     """
     cdef int major
+    _cyb_memset(&major, 0, sizeof(major))
     cdef int minor
+    _cyb_memset(&minor, 0, sizeof(minor))
     with nogil:
         __status__ = cuDeviceComputeCapability(&major, &minor, <CUdevice>dev)
     check_status(__status__)
@@ -28936,6 +31025,7 @@ cpdef intptr_t device_primary_ctx_retain(int dev) except? 0:
     .. seealso:: `cuDevicePrimaryCtxRetain`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuDevicePrimaryCtxRetain(&pctx, <CUdevice>dev)
     check_status(__status__)
@@ -29059,7 +31149,9 @@ cpdef tuple device_primary_ctx_get_state(int dev):
     .. seealso:: `cuDevicePrimaryCtxGetState`
     """
     cdef unsigned int flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     cdef int active
+    _cyb_memset(&active, 0, sizeof(active))
     with nogil:
         __status__ = cuDevicePrimaryCtxGetState(<CUdevice>dev, &flags, &active)
     check_status(__status__)
@@ -29197,14 +31289,12 @@ cpdef intptr_t ctx_create_v3(params_array, unsigned int flags, int dev) except? 
 
     .. seealso:: `cuCtxCreate_v3`
     """
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<ExecAffinityParam_v1?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(CUexecAffinityParam)
     cdef Py_ssize_t _num_params_length_ = 0
     cdef bint _num_params_is_set_ = False
     if params_array is not None:
@@ -29216,6 +31306,7 @@ cpdef intptr_t ctx_create_v3(params_array, unsigned int flags, int dev) except? 
             f"The length of (params_array), {_num_params_length_}, does not fit in 'numParams' (a int)"
         )
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxCreate_v3(&pctx, <CUexecAffinityParam*>_params_array_ptr_, num_params, flags, <CUdevice>dev)
     check_status(__status__)
@@ -29352,8 +31443,9 @@ cpdef intptr_t ctx_create_v4(ctx_create_params, unsigned int flags, int dev) exc
 
     .. seealso:: `cuCtxCreate_v4`
     """
-    cdef intptr_t _ctx_create_params_ptr_ = 0 if ctx_create_params is None else int(ctx_create_params)
+    cdef intptr_t _ctx_create_params_ptr_ = 0 if ctx_create_params is None else _cyb_PyNumber_Index(ctx_create_params)
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxCreate(&pctx, <CUctxCreateParams*>_ctx_create_params_ptr_, flags, <CUdevice>dev)
     check_status(__status__)
@@ -29433,6 +31525,7 @@ cpdef intptr_t ctx_pop_current_v2() except? 0:
     .. seealso:: `cuCtxPopCurrent_v2`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxPopCurrent(&pctx)
     check_status(__status__)
@@ -29473,6 +31566,7 @@ cpdef intptr_t ctx_get_current() except? 0:
     .. seealso:: `cuCtxGetCurrent`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxGetCurrent(&pctx)
     check_status(__status__)
@@ -29490,6 +31584,7 @@ cpdef int ctx_get_device() except? -1:
     .. seealso:: `cuCtxGetDevice`
     """
     cdef CUdevice device
+    _cyb_memset(&device, 0, sizeof(device))
     with nogil:
         __status__ = cuCtxGetDevice(&device)
     check_status(__status__)
@@ -29508,6 +31603,7 @@ cpdef unsigned int ctx_get_flags() except? 0:
     .. seealso:: `cuCtxGetFlags`
     """
     cdef unsigned int flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuCtxGetFlags(&flags)
     check_status(__status__)
@@ -29547,6 +31643,7 @@ cpdef unsigned long long ctx_get_id(intptr_t ctx) except? 0:
     .. seealso:: `cuCtxGetId`
     """
     cdef unsigned long long ctx_id
+    _cyb_memset(&ctx_id, 0, sizeof(ctx_id))
     with nogil:
         __status__ = cuCtxGetId(<CUcontext>ctx, &ctx_id)
     check_status(__status__)
@@ -29675,6 +31772,7 @@ cpdef size_t ctx_get_limit(int limit) except? 0:
     .. seealso:: `cuCtxGetLimit`
     """
     cdef size_t pvalue
+    _cyb_memset(&pvalue, 0, sizeof(pvalue))
     with nogil:
         __status__ = cuCtxGetLimit(&pvalue, <CUlimit>limit)
     check_status(__status__)
@@ -29708,6 +31806,7 @@ cpdef int ctx_get_cache_config() except? -1:
     .. seealso:: `cuCtxGetCacheConfig`
     """
     cdef CUfunc_cache pconfig
+    _cyb_memset(&pconfig, 0, sizeof(pconfig))
     with nogil:
         __status__ = cuCtxGetCacheConfig(&pconfig)
     check_status(__status__)
@@ -29773,6 +31872,7 @@ cpdef unsigned int ctx_get_api_version(intptr_t ctx) except? 0:
     .. seealso:: `cuCtxGetApiVersion`
     """
     cdef unsigned int version
+    _cyb_memset(&version, 0, sizeof(version))
     with nogil:
         __status__ = cuCtxGetApiVersion(<CUcontext>ctx, &version)
     check_status(__status__)
@@ -29807,7 +31907,9 @@ cpdef tuple ctx_get_stream_priority_range():
     .. seealso:: `cuCtxGetStreamPriorityRange`
     """
     cdef int least_priority
+    _cyb_memset(&least_priority, 0, sizeof(least_priority))
     cdef int greatest_priority
+    _cyb_memset(&greatest_priority, 0, sizeof(greatest_priority))
     with nogil:
         __status__ = cuCtxGetStreamPriorityRange(&least_priority, &greatest_priority)
     check_status(__status__)
@@ -29930,6 +32032,7 @@ cpdef intptr_t ctx_attach(unsigned int flags) except? 0:
     .. seealso:: `cuCtxAttach`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuCtxAttach(&pctx, flags)
     check_status(__status__)
@@ -29979,6 +32082,7 @@ cpdef int ctx_get_shared_mem_config() except? -1:
     .. seealso:: `cuCtxGetSharedMemConfig`
     """
     cdef CUsharedconfig p_config
+    _cyb_memset(&p_config, 0, sizeof(p_config))
     with nogil:
         __status__ = cuCtxGetSharedMemConfig(&p_config)
     check_status(__status__)
@@ -30041,6 +32145,7 @@ cpdef intptr_t module_load(fname) except? 0:
     cdef _cyb_BufferGuard _fname_guard_ = _cyb_BufferGuard(fname, 0, False, True, True)
     cdef void* _fname_ = _fname_guard_.ptr
     cdef CUmodule module
+    _cyb_memset(&module, 0, sizeof(module))
     with nogil:
         __status__ = cuModuleLoad(&module, <const char*>_fname_)
     check_status(__status__)
@@ -30066,72 +32171,9 @@ cpdef intptr_t module_load_data(image) except? 0:
     cdef _cyb_BufferGuard _image_guard_ = _cyb_BufferGuard(image, 0, False, True, True)
     cdef void* _image_ = _image_guard_.ptr
     cdef CUmodule module
+    _cyb_memset(&module, 0, sizeof(module))
     with nogil:
         __status__ = cuModuleLoadData(&module, <const void*>_image_)
-    check_status(__status__)
-    return <intptr_t>module
-
-
-cpdef intptr_t module_load_data_ex(image, options, option_values) except? 0:
-    r"""Load a module's data with options.
-
-    Takes a pointer ``image`` and loads the corresponding module ``module`` into
-    the current context. The ``image`` may be a ``cubin`` or ``fatbin`` as output
-    by nvcc, or a NULL-terminated ``PTX``, either as output by nvcc or
-    hand-written, or ``Tile`` IR data.
-
-    Args:
-        image (bytes): Module data to load.
-        options (object): Options for JIT. It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        option_values (object): Option values for JIT. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    Returns:
-        intptr_t: Returned module.
-
-    .. seealso:: `cuModuleLoadDataEx`
-    """
-    cdef _cyb_BufferGuard _image_guard_ = _cyb_BufferGuard(image, 0, False, True, True)
-    cdef void* _image_ = _image_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _options_
-    if isinstance(options, int):
-        raise TypeError(
-            "options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _options_len_ = 0
-    _cyb_get_resource_ptr[int](_options_, options, <int*>NULL)
-    if _options_.get() != NULL:
-        _options_len_ = <Py_ssize_t>_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _option_values_
-    if isinstance(option_values, int):
-        raise TypeError(
-            "option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_option_values_, option_values, <void*>NULL)
-    if _option_values_.get() != NULL:
-        _option_values_len_ = <Py_ssize_t>_option_values_.get().size()
-    cdef Py_ssize_t _num_options_length_ = 0
-    cdef bint _num_options_is_set_ = False
-    if options is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _options_len_, "options", "options, option_values")
-        _num_options_is_set_ = True
-    if option_values is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _option_values_len_, "option_values", "options, option_values")
-        _num_options_is_set_ = True
-    cdef unsigned int num_options = <unsigned int>_num_options_length_
-    if <Py_ssize_t>num_options != _num_options_length_:
-        raise OverflowError(
-            f"The length of (options, option_values), {_num_options_length_}, does not fit in 'numOptions' (a unsigned int)"
-        )
-    cdef CUmodule module
-    with nogil:
-        __status__ = cuModuleLoadDataEx(&module, <const void*>_image_, num_options, <CUjit_option*>(_options_.data()), <void**>(_option_values_.data()))
     check_status(__status__)
     return <intptr_t>module
 
@@ -30159,6 +32201,7 @@ cpdef intptr_t module_load_fat_binary(fat_cubin) except? 0:
     cdef _cyb_BufferGuard _fat_cubin_guard_ = _cyb_BufferGuard(fat_cubin, 0, False, True, True)
     cdef void* _fat_cubin_ = _fat_cubin_guard_.ptr
     cdef CUmodule module
+    _cyb_memset(&module, 0, sizeof(module))
     with nogil:
         __status__ = cuModuleLoadFatBinary(&module, <const void*>_fat_cubin_)
     check_status(__status__)
@@ -30194,6 +32237,7 @@ cpdef int module_get_loading_mode() except? -1:
     .. seealso:: `cuModuleGetLoadingMode`
     """
     cdef CUmoduleLoadingMode mode
+    _cyb_memset(&mode, 0, sizeof(mode))
     with nogil:
         __status__ = cuModuleGetLoadingMode(&mode)
     check_status(__status__)
@@ -30219,6 +32263,7 @@ cpdef intptr_t module_get_function(intptr_t hmod, name) except? 0:
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUfunction hfunc
+    _cyb_memset(&hfunc, 0, sizeof(hfunc))
     with nogil:
         __status__ = cuModuleGetFunction(&hfunc, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
@@ -30239,6 +32284,7 @@ cpdef unsigned int module_get_function_count(intptr_t mod) except? 0:
     .. seealso:: `cuModuleGetFunctionCount`
     """
     cdef unsigned int count
+    _cyb_memset(&count, 0, sizeof(count))
     with nogil:
         __status__ = cuModuleGetFunctionCount(&count, <CUmodule>mod)
     check_status(__status__)
@@ -30272,6 +32318,7 @@ cpdef object module_enumerate_functions(intptr_t mod):
     cdef _cyb_view.array _functions_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_functions, 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *functions_ptr = <intptr_t *>(_functions_alloc_.data)
     cdef object functions = _functions_alloc_[:num_functions]
+    _cyb_memset(<void *>functions_ptr, 0, max(<Py_ssize_t>num_functions, 1) * sizeof(intptr_t))
     if num_functions != 0:
         with nogil:
             __status__ = cuModuleEnumerateFunctions(<CUfunction*>functions_ptr, num_functions, <CUmodule>mod)
@@ -30301,164 +32348,13 @@ cpdef tuple module_get_global_v2(intptr_t hmod, name):
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     cdef size_t bytes
+    _cyb_memset(&bytes, 0, sizeof(bytes))
     with nogil:
         __status__ = cuModuleGetGlobal(&dptr, &bytes, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
     return (<uint64_t>dptr, bytes)
-
-
-cpdef link_add_data_v2(intptr_t state, int type, data, name, options, option_values):
-    r"""Add an input to a pending linker invocation.
-
-    Ownership of ``data`` is retained by the caller. No reference is retained to
-    any inputs after this call returns.
-    This method accepts only compiler options, which are used if the data must be
-    compiled from PTX, and does not accept any of ``CU_JIT_WALL_TIME``,
-    ``CU_JIT_INFO_LOG_BUFFER``, ``CU_JIT_ERROR_LOG_BUFFER``,
-    ``CU_JIT_TARGET_FROM_CUCONTEXT``, or ``CU_JIT_TARGET``.
-
-    Args:
-        state (intptr_t): A pending linker action.
-        type (JitInputType): The type of the input data.
-        data (bytes): The input data. PTX must be NULL-terminated.
-        name (bytes): An optional name for this input in log messages.
-        options (object): Options to be applied only for this input
-            (overrides options from ``cuLinkCreate``). It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        option_values (object): Array of option values, each cast to void
-            \*. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    .. note::
-        For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be
-        accepted.
-    .. seealso:: `cuLinkAddData_v2`
-    """
-    if isinstance(data, int):
-        raise TypeError("data must be a buffer or None, not an address, since its size is needed")
-    cdef _cyb_BufferGuard _data_guard_ = _cyb_BufferGuard(data, 0, False, True, False)
-    cdef Py_ssize_t _data_len_ = _data_guard_.nbytes
-    cdef void* _data_ = _data_guard_.ptr
-    cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
-    cdef void* _name_ = _name_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _options_
-    if isinstance(options, int):
-        raise TypeError(
-            "options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _options_len_ = 0
-    _cyb_get_resource_ptr[int](_options_, options, <int*>NULL)
-    if _options_.get() != NULL:
-        _options_len_ = <Py_ssize_t>_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _option_values_
-    if isinstance(option_values, int):
-        raise TypeError(
-            "option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_option_values_, option_values, <void*>NULL)
-    if _option_values_.get() != NULL:
-        _option_values_len_ = <Py_ssize_t>_option_values_.get().size()
-    cdef Py_ssize_t _size_length_ = 0
-    cdef bint _size_is_set_ = False
-    if data is not None:
-        _size_length_ = _cyb_check_same_length(_size_is_set_, _size_length_, _data_len_, "data", "data")
-        _size_is_set_ = True
-    cdef size_t size = <size_t>_size_length_
-    if <Py_ssize_t>size != _size_length_:
-        raise OverflowError(
-            f"The length of (data), {_size_length_}, does not fit in 'size' (a size_t)"
-        )
-    cdef Py_ssize_t _num_options_length_ = 0
-    cdef bint _num_options_is_set_ = False
-    if options is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _options_len_, "options", "options, option_values")
-        _num_options_is_set_ = True
-    if option_values is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _option_values_len_, "option_values", "options, option_values")
-        _num_options_is_set_ = True
-    cdef unsigned int num_options = <unsigned int>_num_options_length_
-    if <Py_ssize_t>num_options != _num_options_length_:
-        raise OverflowError(
-            f"The length of (options, option_values), {_num_options_length_}, does not fit in 'numOptions' (a unsigned int)"
-        )
-    with nogil:
-        __status__ = cuLinkAddData(<CUlinkState>state, <CUjitInputType>type, <void*>_data_, size, <const char*>_name_, num_options, <CUjit_option*>(_options_.data()), <void**>(_option_values_.data()))
-    check_status(__status__)
-
-
-cpdef link_add_file_v2(intptr_t state, int type, path, options, option_values):
-    r"""Add a file input to a pending linker invocation.
-
-    No reference is retained to any inputs after this call returns.
-    This method accepts only compiler options, which are used if the input must be
-    compiled from PTX, and does not accept any of ``CU_JIT_WALL_TIME``,
-    ``CU_JIT_INFO_LOG_BUFFER``, ``CU_JIT_ERROR_LOG_BUFFER``,
-    ``CU_JIT_TARGET_FROM_CUCONTEXT``, or ``CU_JIT_TARGET``.
-    This method is equivalent to invoking ``cuLinkAddData`` on the contents of the
-    file.
-
-    Args:
-        state (intptr_t): A pending linker action.
-        type (JitInputType): The type of the input data.
-        path (bytes): Path to the input file.
-        options (object): Options to be applied only for this input
-            (overrides options from ``cuLinkCreate``). It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        option_values (object): Array of option values, each cast to void
-            \*. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    .. note::
-        For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be
-        accepted.
-    .. seealso:: `cuLinkAddFile_v2`
-    """
-    cdef _cyb_BufferGuard _path_guard_ = _cyb_BufferGuard(path, 0, False, True, True)
-    cdef void* _path_ = _path_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _options_
-    if isinstance(options, int):
-        raise TypeError(
-            "options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _options_len_ = 0
-    _cyb_get_resource_ptr[int](_options_, options, <int*>NULL)
-    if _options_.get() != NULL:
-        _options_len_ = <Py_ssize_t>_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _option_values_
-    if isinstance(option_values, int):
-        raise TypeError(
-            "option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_option_values_, option_values, <void*>NULL)
-    if _option_values_.get() != NULL:
-        _option_values_len_ = <Py_ssize_t>_option_values_.get().size()
-    cdef Py_ssize_t _num_options_length_ = 0
-    cdef bint _num_options_is_set_ = False
-    if options is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _options_len_, "options", "options, option_values")
-        _num_options_is_set_ = True
-    if option_values is not None:
-        _num_options_length_ = _cyb_check_same_length(_num_options_is_set_, _num_options_length_, _option_values_len_, "option_values", "options, option_values")
-        _num_options_is_set_ = True
-    cdef unsigned int num_options = <unsigned int>_num_options_length_
-    if <Py_ssize_t>num_options != _num_options_length_:
-        raise OverflowError(
-            f"The length of (options, option_values), {_num_options_length_}, does not fit in 'numOptions' (a unsigned int)"
-        )
-    with nogil:
-        __status__ = cuLinkAddFile(<CUlinkState>state, <CUjitInputType>type, <const char*>_path_, num_options, <CUjit_option*>(_options_.data()), <void**>(_option_values_.data()))
-    check_status(__status__)
 
 
 cpdef bytes link_complete(intptr_t state):
@@ -30507,6 +32403,7 @@ cpdef intptr_t module_get_tex_ref(intptr_t hmod, name) except? 0:
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUtexref p_tex_ref
+    _cyb_memset(&p_tex_ref, 0, sizeof(p_tex_ref))
     with nogil:
         __status__ = cuModuleGetTexRef(&p_tex_ref, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
@@ -30533,250 +32430,11 @@ cpdef intptr_t module_get_surf_ref(intptr_t hmod, name) except? 0:
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUsurfref p_surf_ref
+    _cyb_memset(&p_surf_ref, 0, sizeof(p_surf_ref))
     with nogil:
         __status__ = cuModuleGetSurfRef(&p_surf_ref, <CUmodule>hmod, <const char*>_name_)
     check_status(__status__)
     return <intptr_t>p_surf_ref
-
-
-cpdef intptr_t library_load_data(code, jit_options, jit_options_values, library_options, library_option_values) except? 0:
-    r"""Load a library with specified code and options.
-
-    Takes a pointer ``code`` and loads the corresponding library ``library`` based
-    on the application defined library loading mode:.
-
-    - If module loading is set to EAGER, via the environment variables described in
-      "Module loading", ``library`` is loaded eagerly into all contexts at the time
-      of the call and future contexts at the time of creation until the library is
-      unloaded with :func:`library_unload`.
-    - If the environment variables are set to LAZY, ``library`` is not immediately
-      loaded onto all existent contexts and will only be loaded when a function is
-      needed for that context, such as a kernel launch.
-
-    These environment variables are described in the CUDA programming guide under
-    the "CUDA environment variables" section.
-    The ``code`` may be a ``cubin`` or ``fatbin`` as output by nvcc, or a
-    NULL-terminated ``PTX``, either as output by nvcc or hand-written, or ``Tile``
-    IR data. A fatbin should also contain relocatable code when doing separate
-    compilation.
-    Options are passed as an array via ``jit_options`` and any corresponding
-    parameters are passed in ``jit_optionsValues``. The number of total JIT options
-    is supplied via ``len(jit_options)``. Any outputs will be returned via
-    ``jit_optionsValues``.
-    Library load options are passed as an array via ``library_options`` and any
-    corresponding parameters are passed in ``library_option_values``. The number of
-    total library load options is supplied via ``len(library_options)``.
-
-    Args:
-        code (bytes): Code to load.
-        jit_options (object): Options for JIT. It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        jit_options_values (object): Option values for JIT. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
-        library_option_values (object): Option values for loading. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    Returns:
-        intptr_t: Returned library.
-
-    .. note::
-        If the library contains managed variables and no device in the system supports
-        managed variables this call is expected to return ``CUDA_ERROR_NOT_SUPPORTED``.
-    .. seealso:: `cuLibraryLoadData`
-    """
-    cdef _cyb_BufferGuard _code_guard_ = _cyb_BufferGuard(code, 0, False, True, True)
-    cdef void* _code_ = _code_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _jit_options_
-    if isinstance(jit_options, int):
-        raise TypeError(
-            "jit_options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _jit_options_len_ = 0
-    _cyb_get_resource_ptr[int](_jit_options_, jit_options, <int*>NULL)
-    if _jit_options_.get() != NULL:
-        _jit_options_len_ = <Py_ssize_t>_jit_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _jit_options_values_
-    if isinstance(jit_options_values, int):
-        raise TypeError(
-            "jit_options_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _jit_options_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_jit_options_values_, jit_options_values, <void*>NULL)
-    if _jit_options_values_.get() != NULL:
-        _jit_options_values_len_ = <Py_ssize_t>_jit_options_values_.get().size()
-    if isinstance(library_options, int):
-        raise TypeError("library_options must be a sequence of the elements or None, not an address")
-    if library_options is None and library_option_values is not None:
-        raise ValueError("library_options cannot be None when library_option_values is given")
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _library_options_
-    _cyb_get_resource_ptr[int](_library_options_, library_options, <int*>NULL)
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _library_option_values_
-    if isinstance(library_option_values, int):
-        raise TypeError(
-            "library_option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _library_option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_library_option_values_, library_option_values, <void*>NULL)
-    if _library_option_values_.get() != NULL:
-        _library_option_values_len_ = <Py_ssize_t>_library_option_values_.get().size()
-    cdef Py_ssize_t _num_jit_options_length_ = 0
-    cdef bint _num_jit_options_is_set_ = False
-    if jit_options is not None:
-        _num_jit_options_length_ = _cyb_check_same_length(_num_jit_options_is_set_, _num_jit_options_length_, _jit_options_len_, "jit_options", "jit_options, jit_options_values")
-        _num_jit_options_is_set_ = True
-    if jit_options_values is not None:
-        _num_jit_options_length_ = _cyb_check_same_length(_num_jit_options_is_set_, _num_jit_options_length_, _jit_options_values_len_, "jit_options_values", "jit_options, jit_options_values")
-        _num_jit_options_is_set_ = True
-    cdef unsigned int num_jit_options = <unsigned int>_num_jit_options_length_
-    if <Py_ssize_t>num_jit_options != _num_jit_options_length_:
-        raise OverflowError(
-            f"The length of (jit_options, jit_options_values), {_num_jit_options_length_}, does not fit in 'numJitOptions' (a unsigned int)"
-        )
-    cdef Py_ssize_t _num_library_options_length_ = 0
-    cdef bint _num_library_options_is_set_ = False
-    if library_options is not None:
-        _num_library_options_length_ = _cyb_check_same_length(_num_library_options_is_set_, _num_library_options_length_, len(library_options), "library_options", "library_options, library_option_values")
-        _num_library_options_is_set_ = True
-    if library_option_values is not None:
-        _num_library_options_length_ = _cyb_check_same_length(_num_library_options_is_set_, _num_library_options_length_, _library_option_values_len_, "library_option_values", "library_options, library_option_values")
-        _num_library_options_is_set_ = True
-    cdef unsigned int num_library_options = <unsigned int>_num_library_options_length_
-    if <Py_ssize_t>num_library_options != _num_library_options_length_:
-        raise OverflowError(
-            f"The length of (library_options, library_option_values), {_num_library_options_length_}, does not fit in 'numLibraryOptions' (a unsigned int)"
-        )
-    cdef CUlibrary library
-    with nogil:
-        __status__ = cuLibraryLoadData(&library, <const void*>_code_, <CUjit_option*>(_jit_options_.data()), <void**>(_jit_options_values_.data()), num_jit_options, <CUlibraryOption*>(_library_options_.data()), <void**>(_library_option_values_.data()), num_library_options)
-    check_status(__status__)
-    return <intptr_t>library
-
-
-cpdef intptr_t library_load_from_file(file_name, jit_options, jit_options_values, library_options, library_option_values) except? 0:
-    r"""Load a library with specified file and options.
-
-    Takes a pointer ``code`` and loads the corresponding library ``library`` based
-    on the application defined library loading mode:.
-
-    - If module loading is set to EAGER, via the environment variables described in
-      "Module loading", ``library`` is loaded eagerly into all contexts at the time
-      of the call and future contexts at the time of creation until the library is
-      unloaded with :func:`library_unload`.
-    - If the environment variables are set to LAZY, ``library`` is not immediately
-      loaded onto all existent contexts and will only be loaded when a function is
-      needed for that context, such as a kernel launch.
-
-    These environment variables are described in the CUDA programming guide under
-    the "CUDA environment variables" section.
-    The file should be a ``cubin`` file as output by nvcc, or a ``PTX`` file either
-    as output by nvcc or handwritten, or a ``fatbin`` file as output by nvcc or
-    hand-written, or ``Tile`` IR file. A fatbin should also contain relocatable
-    code when doing separate compilation.
-    Options are passed as an array via ``jit_options`` and any corresponding
-    parameters are passed in ``jit_optionsValues``. The number of total options is
-    supplied via ``len(jit_options)``. Any outputs will be returned via
-    ``jit_optionsValues``.
-    Library load options are passed as an array via ``library_options`` and any
-    corresponding parameters are passed in ``library_option_values``. The number of
-    total library load options is supplied via ``len(library_options)``.
-
-    Args:
-        file_name (bytes): File to load from.
-        jit_options (object): Options for JIT. It must be:
-
-            - a Python sequence of ``JitOption``, or
-            - ``None`` for NULL.
-        jit_options_values (object): Option values for JIT. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-        library_options (object): Options for loading. It must be a Python sequence of ``LibraryOption``, or ``None`` (NULL) if ``library_option_values`` is also ``None``.
-        library_option_values (object): Option values for loading. It must be:
-
-            - a Python sequence of :class:`int`\s (as pointer addresses), or
-            - ``None`` for NULL.
-
-    Returns:
-        intptr_t: Returned library.
-
-    .. note::
-        If the library contains managed variables and no device in the system supports
-        managed variables this call is expected to return ``CUDA_ERROR_NOT_SUPPORTED``.
-    .. seealso:: `cuLibraryLoadFromFile`
-    """
-    cdef _cyb_BufferGuard _file_name_guard_ = _cyb_BufferGuard(file_name, 0, False, True, True)
-    cdef void* _file_name_ = _file_name_guard_.ptr
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _jit_options_
-    if isinstance(jit_options, int):
-        raise TypeError(
-            "jit_options must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _jit_options_len_ = 0
-    _cyb_get_resource_ptr[int](_jit_options_, jit_options, <int*>NULL)
-    if _jit_options_.get() != NULL:
-        _jit_options_len_ = <Py_ssize_t>_jit_options_.get().size()
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _jit_options_values_
-    if isinstance(jit_options_values, int):
-        raise TypeError(
-            "jit_options_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _jit_options_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_jit_options_values_, jit_options_values, <void*>NULL)
-    if _jit_options_values_.get() != NULL:
-        _jit_options_values_len_ = <Py_ssize_t>_jit_options_values_.get().size()
-    if isinstance(library_options, int):
-        raise TypeError("library_options must be a sequence of the elements or None, not an address")
-    if library_options is None and library_option_values is not None:
-        raise ValueError("library_options cannot be None when library_option_values is given")
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[int] ] _library_options_
-    _cyb_get_resource_ptr[int](_library_options_, library_options, <int*>NULL)
-    cdef _cyb_nullable_unique_ptr[ _cyb_vector[void*] ] _library_option_values_
-    if isinstance(library_option_values, int):
-        raise TypeError(
-            "library_option_values must be a sequence of the elements or None, not an address, since its length is needed"
-        )
-    cdef Py_ssize_t _library_option_values_len_ = 0
-    _cyb_get_resource_ptrs[void](_library_option_values_, library_option_values, <void*>NULL)
-    if _library_option_values_.get() != NULL:
-        _library_option_values_len_ = <Py_ssize_t>_library_option_values_.get().size()
-    cdef Py_ssize_t _num_jit_options_length_ = 0
-    cdef bint _num_jit_options_is_set_ = False
-    if jit_options is not None:
-        _num_jit_options_length_ = _cyb_check_same_length(_num_jit_options_is_set_, _num_jit_options_length_, _jit_options_len_, "jit_options", "jit_options, jit_options_values")
-        _num_jit_options_is_set_ = True
-    if jit_options_values is not None:
-        _num_jit_options_length_ = _cyb_check_same_length(_num_jit_options_is_set_, _num_jit_options_length_, _jit_options_values_len_, "jit_options_values", "jit_options, jit_options_values")
-        _num_jit_options_is_set_ = True
-    cdef unsigned int num_jit_options = <unsigned int>_num_jit_options_length_
-    if <Py_ssize_t>num_jit_options != _num_jit_options_length_:
-        raise OverflowError(
-            f"The length of (jit_options, jit_options_values), {_num_jit_options_length_}, does not fit in 'numJitOptions' (a unsigned int)"
-        )
-    cdef Py_ssize_t _num_library_options_length_ = 0
-    cdef bint _num_library_options_is_set_ = False
-    if library_options is not None:
-        _num_library_options_length_ = _cyb_check_same_length(_num_library_options_is_set_, _num_library_options_length_, len(library_options), "library_options", "library_options, library_option_values")
-        _num_library_options_is_set_ = True
-    if library_option_values is not None:
-        _num_library_options_length_ = _cyb_check_same_length(_num_library_options_is_set_, _num_library_options_length_, _library_option_values_len_, "library_option_values", "library_options, library_option_values")
-        _num_library_options_is_set_ = True
-    cdef unsigned int num_library_options = <unsigned int>_num_library_options_length_
-    if <Py_ssize_t>num_library_options != _num_library_options_length_:
-        raise OverflowError(
-            f"The length of (library_options, library_option_values), {_num_library_options_length_}, does not fit in 'numLibraryOptions' (a unsigned int)"
-        )
-    cdef CUlibrary library
-    with nogil:
-        __status__ = cuLibraryLoadFromFile(&library, <const char*>_file_name_, <CUjit_option*>(_jit_options_.data()), <void**>(_jit_options_values_.data()), num_jit_options, <CUlibraryOption*>(_library_options_.data()), <void**>(_library_option_values_.data()), num_library_options)
-    check_status(__status__)
-    return <intptr_t>library
 
 
 cpdef library_unload(intptr_t library):
@@ -30813,6 +32471,7 @@ cpdef intptr_t library_get_kernel(intptr_t library, name) except? 0:
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUkernel p_kernel
+    _cyb_memset(&p_kernel, 0, sizeof(p_kernel))
     with nogil:
         __status__ = cuLibraryGetKernel(&p_kernel, <CUlibrary>library, <const char*>_name_)
     check_status(__status__)
@@ -30833,6 +32492,7 @@ cpdef unsigned int library_get_kernel_count(intptr_t lib) except? 0:
     .. seealso:: `cuLibraryGetKernelCount`
     """
     cdef unsigned int count
+    _cyb_memset(&count, 0, sizeof(count))
     with nogil:
         __status__ = cuLibraryGetKernelCount(&count, <CUlibrary>lib)
     check_status(__status__)
@@ -30861,6 +32521,7 @@ cpdef object library_enumerate_kernels(intptr_t lib):
     cdef _cyb_view.array _kernels_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_kernels, 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *kernels_ptr = <intptr_t *>(_kernels_alloc_.data)
     cdef object kernels = _kernels_alloc_[:num_kernels]
+    _cyb_memset(<void *>kernels_ptr, 0, max(<Py_ssize_t>num_kernels, 1) * sizeof(intptr_t))
     if num_kernels != 0:
         with nogil:
             __status__ = cuLibraryEnumerateKernels(<CUkernel*>kernels_ptr, num_kernels, <CUlibrary>lib)
@@ -30884,6 +32545,7 @@ cpdef intptr_t library_get_module(intptr_t library) except? 0:
     .. seealso:: `cuLibraryGetModule`
     """
     cdef CUmodule p_mod
+    _cyb_memset(&p_mod, 0, sizeof(p_mod))
     with nogil:
         __status__ = cuLibraryGetModule(&p_mod, <CUlibrary>library)
     check_status(__status__)
@@ -30907,6 +32569,7 @@ cpdef intptr_t kernel_get_function(intptr_t kernel) except? 0:
     .. seealso:: `cuKernelGetFunction`
     """
     cdef CUfunction p_func
+    _cyb_memset(&p_func, 0, sizeof(p_func))
     with nogil:
         __status__ = cuKernelGetFunction(&p_func, <CUkernel>kernel)
     check_status(__status__)
@@ -30928,6 +32591,7 @@ cpdef intptr_t kernel_get_library(intptr_t kernel) except? 0:
     .. seealso:: `cuKernelGetLibrary`
     """
     cdef CUlibrary p_lib
+    _cyb_memset(&p_lib, 0, sizeof(p_lib))
     with nogil:
         __status__ = cuKernelGetLibrary(&p_lib, <CUkernel>kernel)
     check_status(__status__)
@@ -30958,7 +32622,9 @@ cpdef tuple library_get_global(intptr_t library, name):
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     cdef size_t bytes
+    _cyb_memset(&bytes, 0, sizeof(bytes))
     with nogil:
         __status__ = cuLibraryGetGlobal(&dptr, &bytes, <CUlibrary>library, <const char*>_name_)
     check_status(__status__)
@@ -30990,7 +32656,9 @@ cpdef tuple library_get_managed(intptr_t library, name):
     cdef _cyb_BufferGuard _name_guard_ = _cyb_BufferGuard(name, 0, False, True, True)
     cdef void* _name_ = _name_guard_.ptr
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     cdef size_t bytes
+    _cyb_memset(&bytes, 0, sizeof(bytes))
     with nogil:
         __status__ = cuLibraryGetManaged(&dptr, &bytes, <CUlibrary>library, <const char*>_name_)
     check_status(__status__)
@@ -31019,6 +32687,7 @@ cpdef intptr_t library_get_unified_function(intptr_t library, symbol) except? 0:
     cdef _cyb_BufferGuard _symbol_guard_ = _cyb_BufferGuard(symbol, 0, False, True, True)
     cdef void* _symbol_ = _symbol_guard_.ptr
     cdef void* fptr
+    _cyb_memset(&fptr, 0, sizeof(fptr))
     with nogil:
         __status__ = cuLibraryGetUnifiedFunction(&fptr, <CUlibrary>library, <const char*>_symbol_)
     check_status(__status__)
@@ -31102,6 +32771,7 @@ cpdef int kernel_get_attribute(int attrib, intptr_t kernel, int dev) except? -1:
     .. seealso:: `cuKernelGetAttribute`
     """
     cdef int pi
+    _cyb_memset(&pi, 0, sizeof(pi))
     with nogil:
         __status__ = cuKernelGetAttribute(&pi, <CUfunction_attribute>attrib, <CUkernel>kernel, <CUdevice>dev)
     check_status(__status__)
@@ -31278,7 +32948,9 @@ cpdef tuple kernel_get_param_info(intptr_t kernel, size_t param_index):
     .. seealso:: `cuKernelGetParamInfo`
     """
     cdef size_t param_offset
+    _cyb_memset(&param_offset, 0, sizeof(param_offset))
     cdef size_t param_size
+    _cyb_memset(&param_size, 0, sizeof(param_size))
     with nogil:
         __status__ = cuKernelGetParamInfo(<CUkernel>kernel, param_index, &param_offset, &param_size)
     check_status(__status__)
@@ -31310,7 +32982,9 @@ cpdef tuple mem_get_info_v2():
     .. seealso:: `cuMemGetInfo_v2`
     """
     cdef size_t free
+    _cyb_memset(&free, 0, sizeof(free))
     cdef size_t total
+    _cyb_memset(&total, 0, sizeof(total))
     with nogil:
         __status__ = cuMemGetInfo(&free, &total)
     check_status(__status__)
@@ -31334,6 +33008,7 @@ cpdef uint64_t mem_alloc_v2(size_t bytesize) except? 0:
     .. seealso:: `cuMemAlloc_v2`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     with nogil:
         __status__ = cuMemAlloc(&dptr, bytesize)
     check_status(__status__)
@@ -31382,7 +33057,9 @@ cpdef tuple mem_alloc_pitch_v2(size_t width_in_bytes, size_t height, unsigned in
     .. seealso:: `cuMemAllocPitch_v2`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     cdef size_t p_pitch
+    _cyb_memset(&p_pitch, 0, sizeof(p_pitch))
     with nogil:
         __status__ = cuMemAllocPitch(&dptr, &p_pitch, width_in_bytes, height, element_size_bytes)
     check_status(__status__)
@@ -31432,7 +33109,9 @@ cpdef tuple mem_get_address_range_v2(uint64_t dptr):
     .. seealso:: `cuMemGetAddressRange_v2`
     """
     cdef CUdeviceptr pbase
+    _cyb_memset(&pbase, 0, sizeof(pbase))
     cdef size_t psize
+    _cyb_memset(&psize, 0, sizeof(psize))
     with nogil:
         __status__ = cuMemGetAddressRange(&pbase, &psize, <CUdeviceptr>dptr)
     check_status(__status__)
@@ -31472,6 +33151,7 @@ cpdef intptr_t mem_alloc_host_v2(size_t bytesize) except? 0:
     .. seealso:: `cuMemAllocHost_v2`
     """
     cdef void* pp
+    _cyb_memset(&pp, 0, sizeof(pp))
     with nogil:
         __status__ = cuMemAllocHost(&pp, bytesize)
     check_status(__status__)
@@ -31555,6 +33235,7 @@ cpdef intptr_t mem_host_alloc(size_t bytesize, unsigned int flags) except? 0:
     .. seealso:: `cuMemHostAlloc`
     """
     cdef void* pp
+    _cyb_memset(&pp, 0, sizeof(pp))
     with nogil:
         __status__ = cuMemHostAlloc(&pp, bytesize, flags)
     check_status(__status__)
@@ -31596,6 +33277,7 @@ cpdef uint64_t mem_host_get_device_pointer_v2(intptr_t p, unsigned int flags) ex
     .. seealso:: `cuMemHostGetDevicePointer_v2`
     """
     cdef CUdeviceptr pdptr
+    _cyb_memset(&pdptr, 0, sizeof(pdptr))
     with nogil:
         __status__ = cuMemHostGetDevicePointer(&pdptr, <void*>p, flags)
     check_status(__status__)
@@ -31619,6 +33301,7 @@ cpdef unsigned int mem_host_get_flags(intptr_t p) except? 0:
     .. seealso:: `cuMemHostGetFlags`
     """
     cdef unsigned int p_flags
+    _cyb_memset(&p_flags, 0, sizeof(p_flags))
     with nogil:
         __status__ = cuMemHostGetFlags(&p_flags, <void*>p)
     check_status(__status__)
@@ -31722,6 +33405,7 @@ cpdef uint64_t mem_alloc_managed(size_t bytesize, unsigned int flags) except? 0:
     .. seealso:: `cuMemAllocManaged`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     with nogil:
         __status__ = cuMemAllocManaged(&dptr, bytesize, flags)
     check_status(__status__)
@@ -31757,6 +33441,7 @@ cpdef intptr_t device_register_async_notification(int device, intptr_t callback_
     .. seealso:: `cuDeviceRegisterAsyncNotification`
     """
     cdef CUasyncCallbackHandle callback
+    _cyb_memset(&callback, 0, sizeof(callback))
     with nogil:
         __status__ = cuDeviceRegisterAsyncNotification(<CUdevice>device, <CUasyncCallback>callback_func, <void*>user_data, &callback)
     check_status(__status__)
@@ -31799,6 +33484,7 @@ cpdef int device_get_by_pci_bus_id(pci_bus_id) except? -1:
     cdef _cyb_BufferGuard _pci_bus_id_guard_ = _cyb_BufferGuard(pci_bus_id, 0, False, True, True)
     cdef void* _pci_bus_id_ = _pci_bus_id_guard_.ptr
     cdef CUdevice dev
+    _cyb_memset(&dev, 0, sizeof(dev))
     with nogil:
         __status__ = cuDeviceGetByPCIBusId(&dev, <const char*>_pci_bus_id_)
     check_status(__status__)
@@ -31894,8 +33580,13 @@ cpdef intptr_t ipc_open_event_handle(handle) except? 0:
 
     .. seealso:: `cuIpcOpenEventHandle`
     """
-    cdef intptr_t _handle_ptr_ = (<IpcEventHandle_v1?>handle)._get_ptr()
+    if handle is None:
+        raise TypeError("handle must not be None")
+    cdef intptr_t _handle_ptr_ = _cyb_PyNumber_Index(handle)
+    if _handle_ptr_ == 0:
+        raise ValueError("handle must not be a null pointer")
     cdef CUevent ph_event
+    _cyb_memset(&ph_event, 0, sizeof(ph_event))
     with nogil:
         __status__ = cuIpcOpenEventHandle(&ph_event, (<CUipcEventHandle_v1*>_handle_ptr_)[0])
     check_status(__status__)
@@ -31975,8 +33666,13 @@ cpdef uint64_t ipc_open_mem_handle_v2(handle, unsigned int flags) except? 0:
         multiple processes may not receive the same address for the same ``handle``.
     .. seealso:: `cuIpcOpenMemHandle_v2`
     """
-    cdef intptr_t _handle_ptr_ = (<IpcMemHandle_v1?>handle)._get_ptr()
+    if handle is None:
+        raise TypeError("handle must not be None")
+    cdef intptr_t _handle_ptr_ = _cyb_PyNumber_Index(handle)
+    if _handle_ptr_ == 0:
+        raise ValueError("handle must not be a null pointer")
     cdef CUdeviceptr pdptr
+    _cyb_memset(&pdptr, 0, sizeof(pdptr))
     with nogil:
         __status__ = cuIpcOpenMemHandle(&pdptr, (<CUipcMemHandle_v1*>_handle_ptr_)[0], flags)
     check_status(__status__)
@@ -32006,102 +33702,6 @@ cpdef ipc_close_mem_handle(uint64_t dptr):
     """
     with nogil:
         __status__ = cuIpcCloseMemHandle(<CUdeviceptr>dptr)
-    check_status(__status__)
-
-
-cpdef mem_host_register_v2(p, size_t bytesize, unsigned int flags):
-    r"""Registers an existing host memory range for use by CUDA.
-
-    Page-locks the memory range specified by ``p`` and ``bytesize`` and maps it for
-    the device(s) as specified by ``flags``. This memory range also is added to the
-    same tracking mechanism as ``cuMemHostAlloc`` to automatically accelerate calls
-    to functions such as ``cuMemcpyHtoD()``. Since the memory can be accessed
-    directly by the device, it can be read or written with much higher bandwidth
-    than pageable memory that has not been registered. Page-locking excessive
-    amounts of memory may degrade system performance, since it reduces the amount
-    of memory available to the system for paging. As a result, this function is
-    best used sparingly to register staging areas for data exchange between host
-    and device.
-    On systems where
-    ``CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES`` is true,
-    ``cuMemHostRegister`` will not page-lock the memory range specified by ``ptr``
-    but only populate unpopulated pages.
-    The ``flags`` parameter enables different options to be specified that affect
-    the allocation, as follows.
-
-    - ``CU_MEMHOSTREGISTER_PORTABLE``: The memory returned by this call will be
-      considered as pinned memory by all CUDA contexts, not just the one that
-      performed the allocation.
-    - ``CU_MEMHOSTREGISTER_DEVICEMAP``: Maps the allocation into the CUDA address
-      space. The device pointer to the memory may be obtained by calling
-      ``cuMemHostGetDevicePointer()``.
-    - ``CU_MEMHOSTREGISTER_IOMEMORY``: The pointer is treated as pointing to some
-      I/O memory space, e.g. the PCI Express resource of a 3rd party device.
-    - ``CU_MEMHOSTREGISTER_READ_ONLY``: The pointer is treated as pointing to
-      memory that is considered read-only by the device. On platforms without
-      ``CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES``, this
-      flag is required in order to register memory mapped to the CPU as read-only.
-      Support for the use of this flag can be queried from the device attribute
-      ``CU_DEVICE_ATTRIBUTE_READ_ONLY_HOST_REGISTER_SUPPORTED``. Using this flag
-      with a current context associated with a device that does not have this
-      attribute set will cause ``cuMemHostRegister`` to error with
-      CUDA_ERROR_NOT_SUPPORTED.
-
-    All of these flags are orthogonal to one another: a developer may page-lock
-    memory that is portable or mapped with no restrictions.
-    The ``CU_MEMHOSTREGISTER_DEVICEMAP`` flag may be specified on CUDA contexts for
-    devices that do not support mapped pinned memory. The failure is deferred to
-    ``cuMemHostGetDevicePointer()`` because the memory may be mapped into other
-    CUDA contexts via the ``CU_MEMHOSTREGISTER_PORTABLE`` flag.
-    For devices that have a non-zero value for the device attribute
-    ``CU_DEVICE_ATTRIBUTE_CAN_USE_HOST_POINTER_FOR_REGISTERED_MEM``, the memory can
-    also be accessed from the device using the host pointer ``p``. The device
-    pointer returned by ``cuMemHostGetDevicePointer()`` may or may not match the
-    original host pointer ``ptr`` and depends on the devices visible to the
-    application. If all devices visible to the application have a non-zero value
-    for the device attribute, the device pointer returned by
-    ``cuMemHostGetDevicePointer()`` will match the original pointer ``ptr``. If any
-    device visible to the application has a zero value for the device attribute,
-    the device pointer returned by ``cuMemHostGetDevicePointer()`` will not match
-    the original host pointer ``ptr``, but it will be suitable for use on all
-    devices provided Unified Virtual Addressing is enabled. In such systems, it is
-    valid to access the memory using either pointer on devices that have a non-zero
-    value for the device attribute. Note however that such devices should access
-    the memory using only of the two pointers and not both.
-    The memory page-locked by this function must be unregistered with
-    :func:`mem_host_unregister`.
-
-    Args:
-        p (bytes): Host pointer to memory to page-lock.
-        bytesize (size_t): Size in bytes of the address range to
-            page-lock.
-        flags (unsigned int): flags for allocation request.
-
-    .. seealso:: `cuMemHostRegister_v2`
-    """
-    cdef _cyb_BufferGuard _p_guard_ = _cyb_BufferGuard(p, 0, False, False, True)
-    cdef void* _p_ = _p_guard_.ptr
-    with nogil:
-        __status__ = cuMemHostRegister(<void*>_p_, bytesize, flags)
-    check_status(__status__)
-
-
-cpdef mem_host_unregister(p):
-    r"""Unregisters a memory range that was registered with cuMemHostRegister.
-
-    Unmaps the memory range whose base address is specified by ``p``, and makes it
-    pageable again.
-    The base address must be the same one specified to ``cuMemHostRegister()``.
-
-    Args:
-        p (bytes): Host pointer to memory to unregister.
-
-    .. seealso:: `cuMemHostUnregister`
-    """
-    cdef _cyb_BufferGuard _p_guard_ = _cyb_BufferGuard(p, 0, False, False, True)
-    cdef void* _p_ = _p_guard_.ptr
-    with nogil:
-        __status__ = cuMemHostUnregister(<void*>_p_)
     check_status(__status__)
 
 
@@ -32164,7 +33764,7 @@ cpdef memcpy_htod_v2(uint64_t dst_device, src_host, size_t byte_count):
 
     .. seealso:: `cuMemcpyHtoD_v2`
     """
-    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, byte_count, True, True, True)
     cdef void* _src_host_ = _src_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyHtoD(<CUdeviceptr>dst_device, <const void*>_src_host_, byte_count)
@@ -32185,7 +33785,7 @@ cpdef memcpy_dtoh_v2(dst_host, uint64_t src_device, size_t byte_count):
 
     .. seealso:: `cuMemcpyDtoH_v2`
     """
-    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, byte_count, True, False, True)
     cdef void* _dst_host_ = _dst_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyDtoH(<void*>_dst_host_, <CUdeviceptr>src_device, byte_count)
@@ -32271,7 +33871,7 @@ cpdef memcpy_htoa_v2(intptr_t dst_array, size_t dst_offset, src_host, size_t byt
 
     .. seealso:: `cuMemcpyHtoA_v2`
     """
-    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, byte_count, True, True, True)
     cdef void* _src_host_ = _src_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyHtoA(<CUarray>dst_array, dst_offset, <const void*>_src_host_, byte_count)
@@ -32294,7 +33894,7 @@ cpdef memcpy_atoh_v2(dst_host, intptr_t src_array, size_t src_offset, size_t byt
 
     .. seealso:: `cuMemcpyAtoH_v2`
     """
-    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, byte_count, True, False, True)
     cdef void* _dst_host_ = _dst_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyAtoH(<void*>_dst_host_, <CUarray>src_array, src_offset, byte_count)
@@ -32405,7 +34005,7 @@ cpdef memcpy_2d_v2(p_copy):
 
     .. seealso:: `cuMemcpy2D_v2`
     """
-    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else int(p_copy)
+    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else _cyb_PyNumber_Index(p_copy)
     with nogil:
         __status__ = cuMemcpy2D(<const CUDA_MEMCPY2D*>_p_copy_ptr_)
     check_status(__status__)
@@ -32490,7 +34090,7 @@ cpdef memcpy_2d_unaligned_v2(p_copy):
 
     .. seealso:: `cuMemcpy2DUnaligned_v2`
     """
-    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else int(p_copy)
+    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else _cyb_PyNumber_Index(p_copy)
     with nogil:
         __status__ = cuMemcpy2DUnaligned(<const CUDA_MEMCPY2D*>_p_copy_ptr_)
     check_status(__status__)
@@ -32576,7 +34176,7 @@ cpdef memcpy_3d_v2(p_copy):
 
     .. seealso:: `cuMemcpy3D_v2`
     """
-    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else int(p_copy)
+    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else _cyb_PyNumber_Index(p_copy)
     with nogil:
         __status__ = cuMemcpy3D(<const CUDA_MEMCPY3D*>_p_copy_ptr_)
     check_status(__status__)
@@ -32594,7 +34194,7 @@ cpdef memcpy_3d_peer(p_copy):
 
     .. seealso:: `cuMemcpy3DPeer`
     """
-    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else int(p_copy)
+    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else _cyb_PyNumber_Index(p_copy)
     with nogil:
         __status__ = cuMemcpy3DPeer(<const CUDA_MEMCPY3D_PEER*>_p_copy_ptr_)
     check_status(__status__)
@@ -32662,7 +34262,7 @@ cpdef memcpy_htod_async_v2(uint64_t dst_device, src_host, size_t byte_count, int
 
     .. seealso:: `cuMemcpyHtoDAsync_v2`
     """
-    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, byte_count, True, True, True)
     cdef void* _src_host_ = _src_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyHtoDAsync(<CUdeviceptr>dst_device, <const void*>_src_host_, byte_count, <CUstream>h_stream)
@@ -32684,7 +34284,7 @@ cpdef memcpy_dtoh_async_v2(dst_host, uint64_t src_device, size_t byte_count, int
 
     .. seealso:: `cuMemcpyDtoHAsync_v2`
     """
-    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, byte_count, True, False, True)
     cdef void* _dst_host_ = _dst_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyDtoHAsync(<void*>_dst_host_, <CUdeviceptr>src_device, byte_count, <CUstream>h_stream)
@@ -32728,7 +34328,7 @@ cpdef memcpy_htoa_async_v2(intptr_t dst_array, size_t dst_offset, src_host, size
 
     .. seealso:: `cuMemcpyHtoAAsync_v2`
     """
-    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, 0, False, True, True)
+    cdef _cyb_BufferGuard _src_host_guard_ = _cyb_BufferGuard(src_host, byte_count, True, True, True)
     cdef void* _src_host_ = _src_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyHtoAAsync(<CUarray>dst_array, dst_offset, <const void*>_src_host_, byte_count, <CUstream>h_stream)
@@ -32752,7 +34352,7 @@ cpdef memcpy_atoh_async_v2(dst_host, intptr_t src_array, size_t src_offset, size
 
     .. seealso:: `cuMemcpyAtoHAsync_v2`
     """
-    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, 0, False, False, True)
+    cdef _cyb_BufferGuard _dst_host_guard_ = _cyb_BufferGuard(dst_host, byte_count, True, False, True)
     cdef void* _dst_host_ = _dst_host_guard_.ptr
     with nogil:
         __status__ = cuMemcpyAtoHAsync(<void*>_dst_host_, <CUarray>src_array, src_offset, byte_count, <CUstream>h_stream)
@@ -32843,7 +34443,7 @@ cpdef memcpy_2d_async_v2(p_copy, intptr_t h_stream):
 
     .. seealso:: `cuMemcpy2DAsync_v2`
     """
-    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else int(p_copy)
+    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else _cyb_PyNumber_Index(p_copy)
     with nogil:
         __status__ = cuMemcpy2DAsync(<const CUDA_MEMCPY2D*>_p_copy_ptr_, <CUstream>h_stream)
     check_status(__status__)
@@ -32930,7 +34530,7 @@ cpdef memcpy_3d_async_v2(p_copy, intptr_t h_stream):
 
     .. seealso:: `cuMemcpy3DAsync_v2`
     """
-    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else int(p_copy)
+    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else _cyb_PyNumber_Index(p_copy)
     with nogil:
         __status__ = cuMemcpy3DAsync(<const CUDA_MEMCPY3D*>_p_copy_ptr_, <CUstream>h_stream)
     check_status(__status__)
@@ -32949,7 +34549,7 @@ cpdef memcpy_3d_peer_async(p_copy, intptr_t h_stream):
 
     .. seealso:: `cuMemcpy3DPeerAsync`
     """
-    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else int(p_copy)
+    cdef intptr_t _p_copy_ptr_ = 0 if p_copy is None else _cyb_PyNumber_Index(p_copy)
     with nogil:
         __status__ = cuMemcpy3DPeerAsync(<const CUDA_MEMCPY3D_PEER*>_p_copy_ptr_, <CUstream>h_stream)
     check_status(__status__)
@@ -33247,8 +34847,9 @@ cpdef intptr_t array_create_v2(p_allocate_array) except? 0:
 
     .. seealso:: `cuArrayCreate_v2`
     """
-    cdef intptr_t _p_allocate_array_ptr_ = 0 if p_allocate_array is None else int(p_allocate_array)
+    cdef intptr_t _p_allocate_array_ptr_ = 0 if p_allocate_array is None else _cyb_PyNumber_Index(p_allocate_array)
     cdef CUarray p_handle
+    _cyb_memset(&p_handle, 0, sizeof(p_handle))
     with nogil:
         __status__ = cuArrayCreate(&p_handle, <const CUDA_ARRAY_DESCRIPTOR*>_p_allocate_array_ptr_)
     check_status(__status__)
@@ -33435,6 +35036,7 @@ cpdef intptr_t array_get_plane(intptr_t h_array, unsigned int plane_idx) except?
     .. seealso:: `cuArrayGetPlane`
     """
     cdef CUarray p_plane_array
+    _cyb_memset(&p_plane_array, 0, sizeof(p_plane_array))
     with nogil:
         __status__ = cuArrayGetPlane(&p_plane_array, <CUarray>h_array, plane_idx)
     check_status(__status__)
@@ -33538,8 +35140,9 @@ cpdef intptr_t array_3d_create_v2(p_allocate_array) except? 0:
 
     .. seealso:: `cuArray3DCreate_v2`
     """
-    cdef intptr_t _p_allocate_array_ptr_ = 0 if p_allocate_array is None else int(p_allocate_array)
+    cdef intptr_t _p_allocate_array_ptr_ = 0 if p_allocate_array is None else _cyb_PyNumber_Index(p_allocate_array)
     cdef CUarray p_handle
+    _cyb_memset(&p_handle, 0, sizeof(p_handle))
     with nogil:
         __status__ = cuArray3DCreate(&p_handle, <const CUDA_ARRAY3D_DESCRIPTOR*>_p_allocate_array_ptr_)
     check_status(__status__)
@@ -33647,8 +35250,9 @@ cpdef intptr_t mipmapped_array_create(p_mipmapped_array_desc, unsigned int num_m
 
     .. seealso:: `cuMipmappedArrayCreate`
     """
-    cdef intptr_t _p_mipmapped_array_desc_ptr_ = 0 if p_mipmapped_array_desc is None else int(p_mipmapped_array_desc)
+    cdef intptr_t _p_mipmapped_array_desc_ptr_ = 0 if p_mipmapped_array_desc is None else _cyb_PyNumber_Index(p_mipmapped_array_desc)
     cdef CUmipmappedArray p_handle
+    _cyb_memset(&p_handle, 0, sizeof(p_handle))
     with nogil:
         __status__ = cuMipmappedArrayCreate(&p_handle, <const CUDA_ARRAY3D_DESCRIPTOR*>_p_mipmapped_array_desc_ptr_, num_mipmap_levels)
     check_status(__status__)
@@ -33673,6 +35277,7 @@ cpdef intptr_t mipmapped_array_get_level(intptr_t h_mipmapped_array, unsigned in
     .. seealso:: `cuMipmappedArrayGetLevel`
     """
     cdef CUarray p_level_array
+    _cyb_memset(&p_level_array, 0, sizeof(p_level_array))
     with nogil:
         __status__ = cuMipmappedArrayGetLevel(&p_level_array, <CUmipmappedArray>h_mipmapped_array, level)
     check_status(__status__)
@@ -33742,14 +35347,12 @@ cpdef size_t mem_batch_decompress_async(params_array, unsigned int flags, intptr
 
     .. seealso:: `cuMemBatchDecompressAsync`
     """
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<MemDecompressParams?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(CUmemDecompressParams)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if params_array is not None:
@@ -33761,6 +35364,7 @@ cpdef size_t mem_batch_decompress_async(params_array, unsigned int flags, intptr
             f"The length of (params_array), {_count_length_}, does not fit in 'count' (a size_t)"
         )
     cdef size_t error_index
+    _cyb_memset(&error_index, 0, sizeof(error_index))
     with nogil:
         __status__ = cuMemBatchDecompressAsync(<CUmemDecompressParams*>_params_array_ptr_, count, flags, &error_index, <CUstream>stream)
     check_status(__status__)
@@ -33793,6 +35397,7 @@ cpdef uint64_t mem_address_reserve(size_t size, size_t alignment, uint64_t addr,
     .. seealso:: `cuMemAddressReserve`
     """
     cdef CUdeviceptr ptr
+    _cyb_memset(&ptr, 0, sizeof(ptr))
     with nogil:
         __status__ = cuMemAddressReserve(&ptr, size, alignment, <CUdeviceptr>addr, flags)
     check_status(__status__)
@@ -33889,8 +35494,9 @@ cpdef uint64_t mem_create(size_t size, prop, unsigned long long flags) except? 0
         ``CU_MEM_LOCATION_TYPE_DEVICE``.
     .. seealso:: `cuMemCreate`
     """
-    cdef intptr_t _prop_ptr_ = 0 if prop is None else int(prop)
+    cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef CUmemGenericAllocationHandle handle
+    _cyb_memset(&handle, 0, sizeof(handle))
     with nogil:
         __status__ = cuMemCreate(&handle, size, <const CUmemAllocationProp*>_prop_ptr_, flags)
     check_status(__status__)
@@ -34071,14 +35677,12 @@ cpdef mem_map_array_async(map_info_list, intptr_t h_stream):
 
     .. seealso:: `cuMemMapArrayAsync`
     """
-    cdef intptr_t _map_info_list_ptr_ = 0
-    cdef Py_ssize_t _map_info_list_len_ = 0
-    if map_info_list is None:
-        pass
-    else:
+    if map_info_list is not None:
         (<ArrayMapInfo_v1?>map_info_list)
-        _map_info_list_ptr_ = int(map_info_list)
-        _map_info_list_len_ = len(map_info_list)
+        int(map_info_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _map_info_list_guard_ = _cyb_BufferGuard(map_info_list, 0, False, True, False)
+    cdef intptr_t _map_info_list_ptr_ = <intptr_t>_map_info_list_guard_.ptr
+    cdef Py_ssize_t _map_info_list_len_ = _map_info_list_guard_.nbytes // sizeof(CUarrayMapInfo)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if map_info_list is not None:
@@ -34147,14 +35751,12 @@ cpdef mem_set_access(uint64_t ptr, size_t size, desc):
 
     .. seealso:: `cuMemSetAccess`
     """
-    cdef intptr_t _desc_ptr_ = 0
-    cdef Py_ssize_t _desc_len_ = 0
-    if desc is None:
-        pass
-    else:
+    if desc is not None:
         (<MemAccessDesc_v1?>desc)
-        _desc_ptr_ = int(desc)
-        _desc_len_ = len(desc)
+        int(desc)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _desc_guard_ = _cyb_BufferGuard(desc, 0, False, True, False)
+    cdef intptr_t _desc_ptr_ = <intptr_t>_desc_guard_.ptr
+    cdef Py_ssize_t _desc_len_ = _desc_guard_.nbytes // sizeof(CUmemAccessDesc)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if desc is not None:
@@ -34183,8 +35785,9 @@ cpdef unsigned long long mem_get_access(location, uint64_t ptr) except? 0:
 
     .. seealso:: `cuMemGetAccess`
     """
-    cdef intptr_t _location_ptr_ = 0 if location is None else int(location)
+    cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     cdef unsigned long long flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuMemGetAccess(&flags, <const CUmemLocation*>_location_ptr_, <CUdeviceptr>ptr)
     check_status(__status__)
@@ -34218,6 +35821,7 @@ cpdef uint64_t mem_import_from_shareable_handle(intptr_t os_handle, int sh_handl
     .. seealso:: `cuMemImportFromShareableHandle`
     """
     cdef CUmemGenericAllocationHandle handle
+    _cyb_memset(&handle, 0, sizeof(handle))
     with nogil:
         __status__ = cuMemImportFromShareableHandle(&handle, <void*>os_handle, <CUmemAllocationHandleType>sh_handle_type)
     check_status(__status__)
@@ -34242,8 +35846,9 @@ cpdef size_t mem_get_allocation_granularity(prop, int option) except? 0:
 
     .. seealso:: `cuMemGetAllocationGranularity`
     """
-    cdef intptr_t _prop_ptr_ = 0 if prop is None else int(prop)
+    cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef size_t granularity
+    _cyb_memset(&granularity, 0, sizeof(granularity))
     with nogil:
         __status__ = cuMemGetAllocationGranularity(&granularity, <const CUmemAllocationProp*>_prop_ptr_, <CUmemAllocationGranularity_flags>option)
     check_status(__status__)
@@ -34291,6 +35896,7 @@ cpdef uint64_t mem_retain_allocation_handle(intptr_t addr) except? 0:
     .. seealso:: `cuMemRetainAllocationHandle`
     """
     cdef CUmemGenericAllocationHandle handle
+    _cyb_memset(&handle, 0, sizeof(handle))
     with nogil:
         __status__ = cuMemRetainAllocationHandle(&handle, <void*>addr)
     check_status(__status__)
@@ -34351,6 +35957,7 @@ cpdef uint64_t mem_alloc_async(size_t bytesize, intptr_t h_stream) except? 0:
     .. seealso:: `cuMemAllocAsync`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     with nogil:
         __status__ = cuMemAllocAsync(&dptr, bytesize, <CUstream>h_stream)
     check_status(__status__)
@@ -34385,48 +35992,6 @@ cpdef mem_pool_trim_to(intptr_t pool, size_t min_bytes_to_keep):
     check_status(__status__)
 
 
-cpdef mem_pool_set_attribute(intptr_t pool, int attr, intptr_t value):
-    r"""Sets attributes of a memory pool.
-
-    Supported attributes are:.
-
-    - ``CU_MEMPOOL_ATTR_RELEASE_THRESHOLD``: (value type = ``cuuint64_t``) Amount
-      of reserved memory in bytes to hold onto before trying to release memory back
-      to the OS. When more than the release threshold bytes of memory are held by
-      the memory pool, the allocator will try to release memory back to the OS on
-      the next call to stream, event or context synchronize. (default 0).
-    - ``CU_MEMPOOL_ATTR_REUSE_FOLLOW_EVENT_DEPENDENCIES``: (value type = int) Allow
-      ``cuMemAllocAsync`` to use memory asynchronously freed in another stream as
-      long as a stream ordering dependency of the allocating stream on the free
-      action exists. Cuda events and null stream interactions can create the
-      required stream ordered dependencies. (default enabled).
-    - ``CU_MEMPOOL_ATTR_REUSE_ALLOW_OPPORTUNISTIC``: (value type = int) Allow reuse
-      of already completed frees when there is no dependency between the free and
-      allocation. (default enabled).
-    - ``CU_MEMPOOL_ATTR_REUSE_ALLOW_INTERNAL_DEPENDENCIES``: (value type = int)
-      Allow ``cuMemAllocAsync`` to insert new stream dependencies in order to
-      establish the stream ordering required to reuse a piece of memory released by
-      ``cuMemFreeAsync`` (default enabled).
-    - ``CU_MEMPOOL_ATTR_RESERVED_MEM_HIGH``: (value type = ``cuuint64_t``) Reset
-      the high watermark that tracks the amount of backing memory that was
-      allocated for the memory pool. It is illegal to set this attribute to a
-      non-zero value.
-    - ``CU_MEMPOOL_ATTR_USED_MEM_HIGH``: (value type = ``cuuint64_t``) Reset the
-      high watermark that tracks the amount of used memory that was allocated for
-      the memory pool.
-
-    Args:
-        pool (intptr_t): The memory pool to modify.
-        attr (MemPoolAttribute): The attribute to modify.
-        value (intptr_t): Pointer to the value to assign.
-
-    .. seealso:: `cuMemPoolSetAttribute`
-    """
-    with nogil:
-        __status__ = cuMemPoolSetAttribute(<CUmemoryPool>pool, <CUmemPool_attribute>attr, <void*>value)
-    check_status(__status__)
-
-
 cpdef mem_pool_set_access(intptr_t pool, map):
     r"""Controls visibility of pools between devices.
 
@@ -34441,14 +36006,12 @@ cpdef mem_pool_set_access(intptr_t pool, map):
 
     .. seealso:: `cuMemPoolSetAccess`
     """
-    cdef intptr_t _map_ptr_ = 0
-    cdef Py_ssize_t _map_len_ = 0
-    if map is None:
-        pass
-    else:
+    if map is not None:
         (<MemAccessDesc_v1?>map)
-        _map_ptr_ = int(map)
-        _map_len_ = len(map)
+        int(map)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _map_guard_ = _cyb_BufferGuard(map, 0, False, True, False)
+    cdef intptr_t _map_ptr_ = <intptr_t>_map_guard_.ptr
+    cdef Py_ssize_t _map_len_ = _map_guard_.nbytes // sizeof(CUmemAccessDesc)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if map is not None:
@@ -34478,8 +36041,9 @@ cpdef int mem_pool_get_access(intptr_t mem_pool, location) except? 0:
 
     .. seealso:: `cuMemPoolGetAccess`
     """
-    cdef intptr_t _location_ptr_ = 0 if location is None else int(location)
+    cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     cdef CUmemAccess_flags flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuMemPoolGetAccess(&flags, <CUmemoryPool>mem_pool, <CUmemLocation*>_location_ptr_)
     check_status(__status__)
@@ -34565,8 +36129,9 @@ cpdef intptr_t mem_pool_create(pool_props) except? 0:
         IPC.
     .. seealso:: `cuMemPoolCreate`
     """
-    cdef intptr_t _pool_props_ptr_ = 0 if pool_props is None else int(pool_props)
+    cdef intptr_t _pool_props_ptr_ = 0 if pool_props is None else _cyb_PyNumber_Index(pool_props)
     cdef CUmemoryPool pool
+    _cyb_memset(&pool, 0, sizeof(pool))
     with nogil:
         __status__ = cuMemPoolCreate(&pool, <const CUmemPoolProps*>_pool_props_ptr_)
     check_status(__status__)
@@ -34628,6 +36193,7 @@ cpdef uint64_t mem_alloc_from_pool_async(size_t bytesize, intptr_t pool, intptr_
     .. seealso:: `cuMemAllocFromPoolAsync`
     """
     cdef CUdeviceptr dptr
+    _cyb_memset(&dptr, 0, sizeof(dptr))
     with nogil:
         __status__ = cuMemAllocFromPoolAsync(&dptr, bytesize, <CUmemoryPool>pool, <CUstream>h_stream)
     check_status(__status__)
@@ -34659,6 +36225,7 @@ cpdef intptr_t mem_pool_import_from_shareable_handle(intptr_t handle, int handle
     .. seealso:: `cuMemPoolImportFromShareableHandle`
     """
     cdef CUmemoryPool pool_out
+    _cyb_memset(&pool_out, 0, sizeof(pool_out))
     with nogil:
         __status__ = cuMemPoolImportFromShareableHandle(&pool_out, <void*>handle, <CUmemAllocationHandleType>handle_type, flags)
     check_status(__status__)
@@ -34713,8 +36280,9 @@ cpdef uint64_t mem_pool_import_pointer(intptr_t pool, share_data) except? 0:
         importing process's cuMemFreeAsync.
     .. seealso:: `cuMemPoolImportPointer`
     """
-    cdef intptr_t _share_data_ptr_ = 0 if share_data is None else int(share_data)
+    cdef intptr_t _share_data_ptr_ = 0 if share_data is None else _cyb_PyNumber_Index(share_data)
     cdef CUdeviceptr ptr_out
+    _cyb_memset(&ptr_out, 0, sizeof(ptr_out))
     with nogil:
         __status__ = cuMemPoolImportPointer(&ptr_out, <CUmemoryPool>pool, <CUmemPoolPtrExportData*>_share_data_ptr_)
     check_status(__status__)
@@ -34754,8 +36322,9 @@ cpdef uint64_t multicast_create(prop) except? 0:
 
     .. seealso:: `cuMulticastCreate`
     """
-    cdef intptr_t _prop_ptr_ = 0 if prop is None else int(prop)
+    cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef CUmemGenericAllocationHandle mc_handle
+    _cyb_memset(&mc_handle, 0, sizeof(mc_handle))
     with nogil:
         __status__ = cuMulticastCreate(&mc_handle, <const CUmulticastObjectProp*>_prop_ptr_)
     check_status(__status__)
@@ -34964,8 +36533,9 @@ cpdef size_t multicast_get_granularity(prop, int option) except? 0:
 
     .. seealso:: `cuMulticastGetGranularity`
     """
-    cdef intptr_t _prop_ptr_ = 0 if prop is None else int(prop)
+    cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef size_t granularity
+    _cyb_memset(&granularity, 0, sizeof(granularity))
     with nogil:
         __status__ = cuMulticastGetGranularity(&granularity, <const CUmulticastObjectProp*>_prop_ptr_, <CUmulticastGranularity_flags>option)
     check_status(__status__)
@@ -35039,7 +36609,11 @@ cpdef mem_prefetch_async_v2(uint64_t dev_ptr, size_t count, location, unsigned i
 
     .. seealso:: `cuMemPrefetchAsync_v2`
     """
-    cdef intptr_t _location_ptr_ = (<MemLocation_v1?>location)._get_ptr()
+    if location is None:
+        raise TypeError("location must not be None")
+    cdef intptr_t _location_ptr_ = _cyb_PyNumber_Index(location)
+    if _location_ptr_ == 0:
+        raise ValueError("location must not be a null pointer")
     with nogil:
         __status__ = cuMemPrefetchAsync(<CUdeviceptr>dev_ptr, count, (<CUmemLocation_v1*>_location_ptr_)[0], flags, <CUstream>h_stream)
     check_status(__status__)
@@ -35192,7 +36766,11 @@ cpdef mem_advise_v2(uint64_t dev_ptr, size_t count, int advice, location):
 
     .. seealso:: `cuMemAdvise_v2`
     """
-    cdef intptr_t _location_ptr_ = (<MemLocation_v1?>location)._get_ptr()
+    if location is None:
+        raise TypeError("location must not be None")
+    cdef intptr_t _location_ptr_ = _cyb_PyNumber_Index(location)
+    if _location_ptr_ == 0:
+        raise ValueError("location must not be a null pointer")
     with nogil:
         __status__ = cuMemAdvise(<CUdeviceptr>dev_ptr, count, <CUmem_advise>advice, (<CUmemLocation_v1*>_location_ptr_)[0])
     check_status(__status__)
@@ -35250,6 +36828,7 @@ cpdef intptr_t stream_create(unsigned int flags) except? 0:
     .. seealso:: `cuStreamCreate`
     """
     cdef CUstream ph_stream
+    _cyb_memset(&ph_stream, 0, sizeof(ph_stream))
     with nogil:
         __status__ = cuStreamCreate(&ph_stream, flags)
     check_status(__status__)
@@ -35292,6 +36871,7 @@ cpdef intptr_t stream_create_with_priority(unsigned int flags, int priority) exc
     .. seealso:: `cuStreamCreateWithPriority`
     """
     cdef CUstream ph_stream
+    _cyb_memset(&ph_stream, 0, sizeof(ph_stream))
     with nogil:
         __status__ = cuStreamCreateWithPriority(&ph_stream, flags, priority)
     check_status(__status__)
@@ -35318,6 +36898,7 @@ cpdef int stream_get_priority(intptr_t h_stream) except? -1:
     .. seealso:: `cuStreamGetPriority`
     """
     cdef int priority
+    _cyb_memset(&priority, 0, sizeof(priority))
     with nogil:
         __status__ = cuStreamGetPriority(<CUstream>h_stream, &priority)
     check_status(__status__)
@@ -35338,6 +36919,7 @@ cpdef int stream_get_device(intptr_t h_stream) except? -1:
     .. seealso:: `cuStreamGetDevice`
     """
     cdef CUdevice device
+    _cyb_memset(&device, 0, sizeof(device))
     with nogil:
         __status__ = cuStreamGetDevice(<CUstream>h_stream, &device)
     check_status(__status__)
@@ -35363,6 +36945,7 @@ cpdef unsigned int stream_get_flags(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamGetFlags`
     """
     cdef unsigned int flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuStreamGetFlags(<CUstream>h_stream, &flags)
     check_status(__status__)
@@ -35395,6 +36978,7 @@ cpdef unsigned long long stream_get_id(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamGetId`
     """
     cdef unsigned long long stream_id
+    _cyb_memset(&stream_id, 0, sizeof(stream_id))
     with nogil:
         __status__ = cuStreamGetId(<CUstream>h_stream, &stream_id)
     check_status(__status__)
@@ -35432,6 +37016,7 @@ cpdef intptr_t stream_get_ctx(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamGetCtx`
     """
     cdef CUcontext pctx
+    _cyb_memset(&pctx, 0, sizeof(pctx))
     with nogil:
         __status__ = cuStreamGetCtx(<CUstream>h_stream, &pctx)
     check_status(__status__)
@@ -35481,7 +37066,9 @@ cpdef tuple stream_get_ctx_v2(intptr_t h_stream):
     .. seealso:: `cuStreamGetCtx_v2`
     """
     cdef CUcontext p_ctx
+    _cyb_memset(&p_ctx, 0, sizeof(p_ctx))
     cdef CUgreenCtx p_green_ctx
+    _cyb_memset(&p_green_ctx, 0, sizeof(p_green_ctx))
     with nogil:
         __status__ = cuStreamGetCtx_v2(<CUstream>h_stream, &p_ctx, &p_green_ctx)
     check_status(__status__)
@@ -35649,14 +37236,12 @@ cpdef stream_begin_capture_to_graph(intptr_t h_stream, intptr_t h_graph, depende
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -35695,6 +37280,7 @@ cpdef intptr_t stream_end_capture(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamEndCapture`
     """
     cdef CUgraph ph_graph
+    _cyb_memset(&ph_graph, 0, sizeof(ph_graph))
     with nogil:
         __status__ = cuStreamEndCapture(<CUstream>h_stream, &ph_graph)
     check_status(__status__)
@@ -35732,6 +37318,7 @@ cpdef int stream_is_capturing(intptr_t h_stream) except? -1:
     .. seealso:: `cuStreamIsCapturing`
     """
     cdef CUstreamCaptureStatus capture_status
+    _cyb_memset(&capture_status, 0, sizeof(capture_status))
     with nogil:
         __status__ = cuStreamIsCapturing(<CUstream>h_stream, &capture_status)
     check_status(__status__)
@@ -35783,14 +37370,17 @@ cpdef tuple stream_get_capture_info_v2(intptr_t h_stream):
     .. seealso:: `cuStreamGetCaptureInfo_v2`
     """
     cdef CUstreamCaptureStatus capture_status_out
+    _cyb_memset(&capture_status_out, 0, sizeof(capture_status_out))
     cdef cuuint64_t id_out
+    _cyb_memset(&id_out, 0, sizeof(id_out))
     cdef CUgraph graph_out
+    _cyb_memset(&graph_out, 0, sizeof(graph_out))
     cdef size_t[1] num_dependencies_out = [0]
     cdef const CUgraphNode* dependencies_out = NULL
     with nogil:
         __status__ = cuStreamGetCaptureInfo_v2(<CUstream>h_stream, &capture_status_out, &id_out, &graph_out, &dependencies_out, <size_t*>num_dependencies_out)
     check_status(__status__)
-    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphNode)), _cyb_PyBUF_READ), dtype=_numpy.intp)))
+    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphNode)), _cyb_PyBUF_READ), dtype=_numpy.intp).copy()))
 
 
 cpdef tuple stream_get_capture_info_v3(intptr_t h_stream):
@@ -35850,15 +37440,18 @@ cpdef tuple stream_get_capture_info_v3(intptr_t h_stream):
     .. seealso:: `cuStreamGetCaptureInfo_v3`
     """
     cdef CUstreamCaptureStatus capture_status_out
+    _cyb_memset(&capture_status_out, 0, sizeof(capture_status_out))
     cdef cuuint64_t id_out
+    _cyb_memset(&id_out, 0, sizeof(id_out))
     cdef CUgraph graph_out
+    _cyb_memset(&graph_out, 0, sizeof(graph_out))
     cdef size_t[1] num_dependencies_out = [0]
     cdef const CUgraphNode* dependencies_out = NULL
     cdef const CUgraphEdgeData* edge_data_out = NULL
     with nogil:
         __status__ = cuStreamGetCaptureInfo(<CUstream>h_stream, &capture_status_out, &id_out, &graph_out, &dependencies_out, &edge_data_out, <size_t*>num_dependencies_out)
     check_status(__status__)
-    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphNode)), _cyb_PyBUF_READ), dtype=_numpy.intp)), (_numpy.empty(0, dtype=graph_edge_data_dtype) if num_dependencies_out[0] == 0 or edge_data_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>edge_data_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphEdgeData)), _cyb_PyBUF_READ), dtype=graph_edge_data_dtype)))
+    return (<int>capture_status_out, id_out, <intptr_t>graph_out, (_numpy.empty(0, dtype=_numpy.intp) if num_dependencies_out[0] == 0 or dependencies_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>dependencies_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphNode)), _cyb_PyBUF_READ), dtype=_numpy.intp).copy()), (_numpy.empty(0, dtype=graph_edge_data_dtype) if num_dependencies_out[0] == 0 or edge_data_out == NULL else _numpy.frombuffer(_cyb_PyMemoryView_FromMemory(<char*>edge_data_out, <Py_ssize_t>(num_dependencies_out[0] * sizeof(CUgraphEdgeData)), _cyb_PyBUF_READ), dtype=graph_edge_data_dtype).copy()))
 
 
 cpdef stream_update_capture_dependencies_v2(intptr_t h_stream, dependencies, dependency_data, unsigned int flags):
@@ -35900,14 +37493,12 @@ cpdef stream_update_capture_dependencies_v2(intptr_t h_stream, dependencies, dep
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -36015,6 +37606,29 @@ cpdef stream_query(intptr_t h_stream):
         __status__ = cuStreamQuery(<CUstream>h_stream)
     check_status(__status__)
 
+cpdef stream_query_no_raise(intptr_t h_stream):
+    r"""Determine status of a compute stream.
+
+    This is the ``no_raise`` variant of :func:`stream_query`. Instead of raising an
+    exception when the underlying C API call fails, it returns the raw status code.
+
+    Returns ``CUDA_SUCCESS`` if all operations in the stream specified by
+    ``h_stream`` have completed, or ``CUDA_ERROR_NOT_READY`` if not.
+    For the purposes of Unified Memory, a return value of ``CUDA_SUCCESS`` is
+    equivalent to having called :func:`stream_synchronize`.
+
+    Args:
+        h_stream (intptr_t): Stream to query status of.
+
+    Returns:
+        int: The raw status code returned by the underlying C API.
+
+    .. seealso:: `cuStreamQuery`
+    """
+    with nogil:
+        __status__ = cuStreamQuery(<CUstream>h_stream)
+    return __status__
+
 
 cpdef stream_synchronize(intptr_t h_stream):
     r"""Wait until a stream's tasks are completed.
@@ -36109,7 +37723,7 @@ cpdef stream_set_attribute(intptr_t h_stream, int attr, value):
 
     .. seealso:: `cuStreamSetAttribute`
     """
-    cdef intptr_t _value_ptr_ = 0 if value is None else int(value)
+    cdef intptr_t _value_ptr_ = 0 if value is None else _cyb_PyNumber_Index(value)
     with nogil:
         __status__ = cuStreamSetAttribute(<CUstream>h_stream, <CUstreamAttrID>attr, <const CUstreamAttrValue*>_value_ptr_)
     check_status(__status__)
@@ -36143,6 +37757,7 @@ cpdef intptr_t event_create(unsigned int flags) except? 0:
     .. seealso:: `cuEventCreate`
     """
     cdef CUevent ph_event
+    _cyb_memset(&ph_event, 0, sizeof(ph_event))
     with nogil:
         __status__ = cuEventCreate(&ph_event, flags)
     check_status(__status__)
@@ -36232,6 +37847,31 @@ cpdef event_query(intptr_t h_event):
         __status__ = cuEventQuery(<CUevent>h_event)
     check_status(__status__)
 
+cpdef event_query_no_raise(intptr_t h_event):
+    r"""Queries an event's status.
+
+    This is the ``no_raise`` variant of :func:`event_query`. Instead of raising an
+    exception when the underlying C API call fails, it returns the raw status code.
+
+    Queries the status of all work currently captured by ``h_event``. See
+    :func:`event_record` for details on what is captured by an event.
+    Returns ``CUDA_SUCCESS`` if all captured work has been completed, or
+    ``CUDA_ERROR_NOT_READY`` if any captured work is incomplete.
+    For the purposes of Unified Memory, a return value of ``CUDA_SUCCESS`` is
+    equivalent to having called :func:`event_synchronize`.
+
+    Args:
+        h_event (intptr_t): Event to query.
+
+    Returns:
+        int: The raw status code returned by the underlying C API.
+
+    .. seealso:: `cuEventQuery`
+    """
+    with nogil:
+        __status__ = cuEventQuery(<CUevent>h_event)
+    return __status__
+
 
 cpdef event_synchronize(intptr_t h_event):
     r"""Waits for an event to complete.
@@ -36305,6 +37945,7 @@ cpdef float event_elapsed_time_v2(intptr_t h_start, intptr_t h_end) except? -1.0
     .. seealso:: `cuEventElapsedTime_v2`
     """
     cdef float p_milliseconds
+    _cyb_memset(&p_milliseconds, 0, sizeof(p_milliseconds))
     with nogil:
         __status__ = cuEventElapsedTime(&p_milliseconds, <CUevent>h_start, <CUevent>h_end)
     check_status(__status__)
@@ -36426,8 +38067,9 @@ cpdef intptr_t import_external_memory(mem_handle_desc) except? 0:
         "Synchronization and Cache Control" chapter from Vulkan specification.
     .. seealso:: `cuImportExternalMemory`
     """
-    cdef intptr_t _mem_handle_desc_ptr_ = 0 if mem_handle_desc is None else int(mem_handle_desc)
+    cdef intptr_t _mem_handle_desc_ptr_ = 0 if mem_handle_desc is None else _cyb_PyNumber_Index(mem_handle_desc)
     cdef CUexternalMemory ext_mem_out
+    _cyb_memset(&ext_mem_out, 0, sizeof(ext_mem_out))
     with nogil:
         __status__ = cuImportExternalMemory(&ext_mem_out, <const CUDA_EXTERNAL_MEMORY_HANDLE_DESC*>_mem_handle_desc_ptr_)
     check_status(__status__)
@@ -36466,8 +38108,9 @@ cpdef uint64_t external_memory_get_mapped_buffer(intptr_t ext_mem, buffer_desc) 
 
     .. seealso:: `cuExternalMemoryGetMappedBuffer`
     """
-    cdef intptr_t _buffer_desc_ptr_ = 0 if buffer_desc is None else int(buffer_desc)
+    cdef intptr_t _buffer_desc_ptr_ = 0 if buffer_desc is None else _cyb_PyNumber_Index(buffer_desc)
     cdef CUdeviceptr dev_ptr
+    _cyb_memset(&dev_ptr, 0, sizeof(dev_ptr))
     with nogil:
         __status__ = cuExternalMemoryGetMappedBuffer(&dev_ptr, <CUexternalMemory>ext_mem, <const CUDA_EXTERNAL_MEMORY_BUFFER_DESC*>_buffer_desc_ptr_)
     check_status(__status__)
@@ -36511,8 +38154,9 @@ cpdef intptr_t external_memory_get_mapped_mipmapped_array(intptr_t ext_mem, mipm
 
     .. seealso:: `cuExternalMemoryGetMappedMipmappedArray`
     """
-    cdef intptr_t _mipmap_desc_ptr_ = 0 if mipmap_desc is None else int(mipmap_desc)
+    cdef intptr_t _mipmap_desc_ptr_ = 0 if mipmap_desc is None else _cyb_PyNumber_Index(mipmap_desc)
     cdef CUmipmappedArray mipmap
+    _cyb_memset(&mipmap, 0, sizeof(mipmap))
     with nogil:
         __status__ = cuExternalMemoryGetMappedMipmappedArray(&mipmap, <CUexternalMemory>ext_mem, <const CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC*>_mipmap_desc_ptr_)
     check_status(__status__)
@@ -36634,8 +38278,9 @@ cpdef intptr_t import_external_semaphore(sem_handle_desc) except? 0:
 
     .. seealso:: `cuImportExternalSemaphore`
     """
-    cdef intptr_t _sem_handle_desc_ptr_ = 0 if sem_handle_desc is None else int(sem_handle_desc)
+    cdef intptr_t _sem_handle_desc_ptr_ = 0 if sem_handle_desc is None else _cyb_PyNumber_Index(sem_handle_desc)
     cdef CUexternalSemaphore ext_sem_out
+    _cyb_memset(&ext_sem_out, 0, sizeof(ext_sem_out))
     with nogil:
         __status__ = cuImportExternalSemaphore(&ext_sem_out, <const CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC*>_sem_handle_desc_ptr_)
     check_status(__status__)
@@ -36738,14 +38383,12 @@ cpdef signal_external_semaphores_async(ext_sem_array, params_array, intptr_t str
     _cyb_get_resource_ptrs[void](_ext_sem_array_, ext_sem_array, <void*>NULL)
     if _ext_sem_array_.get() != NULL:
         _ext_sem_array_len_ = <Py_ssize_t>_ext_sem_array_.get().size()
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<ExternalSemaphoreSignalParams_v1?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS)
     cdef Py_ssize_t _num_ext_sems_length_ = 0
     cdef bint _num_ext_sems_is_set_ = False
     if ext_sem_array is not None:
@@ -36839,14 +38482,12 @@ cpdef wait_external_semaphores_async(ext_sem_array, params_array, intptr_t strea
     _cyb_get_resource_ptrs[void](_ext_sem_array_, ext_sem_array, <void*>NULL)
     if _ext_sem_array_.get() != NULL:
         _ext_sem_array_len_ = <Py_ssize_t>_ext_sem_array_.get().size()
-    cdef intptr_t _params_array_ptr_ = 0
-    cdef Py_ssize_t _params_array_len_ = 0
-    if params_array is None:
-        pass
-    else:
+    if params_array is not None:
         (<ExternalSemaphoreWaitParams_v1?>params_array)
-        _params_array_ptr_ = int(params_array)
-        _params_array_len_ = len(params_array)
+        int(params_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _params_array_guard_ = _cyb_BufferGuard(params_array, 0, False, True, False)
+    cdef intptr_t _params_array_ptr_ = <intptr_t>_params_array_guard_.ptr
+    cdef Py_ssize_t _params_array_len_ = _params_array_guard_.nbytes // sizeof(CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS)
     cdef Py_ssize_t _num_ext_sems_length_ = 0
     cdef bint _num_ext_sems_is_set_ = False
     if ext_sem_array is not None:
@@ -37024,14 +38665,12 @@ cpdef stream_batch_mem_op_v2(intptr_t stream, param_array, unsigned int flags):
         does not serialize them in an improper order.
     .. seealso:: `cuStreamBatchMemOp_v2`
     """
-    cdef intptr_t _param_array_ptr_ = 0
-    cdef Py_ssize_t _param_array_len_ = 0
-    if param_array is None:
-        pass
-    else:
+    if param_array is not None:
         (<StreamBatchMemOpParams_v1?>param_array)
-        _param_array_ptr_ = int(param_array)
-        _param_array_len_ = len(param_array)
+        int(param_array)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _param_array_guard_ = _cyb_BufferGuard(param_array, 0, False, True, False)
+    cdef intptr_t _param_array_ptr_ = <intptr_t>_param_array_guard_.ptr
+    cdef Py_ssize_t _param_array_len_ = _param_array_guard_.nbytes // sizeof(CUstreamBatchMemOpParams)
     cdef Py_ssize_t _count_length_ = 0
     cdef bint _count_is_set_ = False
     if param_array is not None:
@@ -37131,6 +38770,7 @@ cpdef int func_get_attribute(int attrib, intptr_t hfunc) except? -1:
     .. seealso:: `cuFuncGetAttribute`
     """
     cdef int pi
+    _cyb_memset(&pi, 0, sizeof(pi))
     with nogil:
         __status__ = cuFuncGetAttribute(&pi, <CUfunction_attribute>attrib, <CUfunction>hfunc)
     check_status(__status__)
@@ -37253,6 +38893,7 @@ cpdef intptr_t func_get_module(intptr_t hfunc) except? 0:
     .. seealso:: `cuFuncGetModule`
     """
     cdef CUmodule hmod
+    _cyb_memset(&hmod, 0, sizeof(hmod))
     with nogil:
         __status__ = cuFuncGetModule(&hmod, <CUfunction>hfunc)
     check_status(__status__)
@@ -37311,7 +38952,9 @@ cpdef tuple func_get_param_info(intptr_t func, size_t param_index):
     .. seealso:: `cuFuncGetParamInfo`
     """
     cdef size_t param_offset
+    _cyb_memset(&param_offset, 0, sizeof(param_offset))
     cdef size_t param_size
+    _cyb_memset(&param_size, 0, sizeof(param_size))
     with nogil:
         __status__ = cuFuncGetParamInfo(<CUfunction>func, param_index, &param_offset, &param_size)
     check_status(__status__)
@@ -37332,6 +38975,7 @@ cpdef int func_is_loaded(intptr_t function) except? -1:
     .. seealso:: `cuFuncIsLoaded`
     """
     cdef CUfunctionLoadingState state
+    _cyb_memset(&state, 0, sizeof(state))
     with nogil:
         __status__ = cuFuncIsLoaded(&state, <CUfunction>function)
     check_status(__status__)
@@ -37583,7 +39227,7 @@ cpdef launch_kernel_ex(config, intptr_t f, kernel_params, intptr_t extra):
 
     .. seealso:: `cuLaunchKernelEx`
     """
-    cdef intptr_t _config_ptr_ = 0 if config is None else int(config)
+    cdef intptr_t _config_ptr_ = 0 if config is None else _cyb_PyNumber_Index(config)
     cdef object _kp_ = _HelperKernelParams(kernel_params)
     cdef intptr_t _kernel_params__ptr = <intptr_t>_kp_.ckernelParams
     with nogil:
@@ -37759,14 +39403,12 @@ cpdef launch_cooperative_kernel_multi_device(launch_params_list, unsigned int fl
 
     .. seealso:: `cuLaunchCooperativeKernelMultiDevice`
     """
-    cdef intptr_t _launch_params_list_ptr_ = 0
-    cdef Py_ssize_t _launch_params_list_len_ = 0
-    if launch_params_list is None:
-        pass
-    else:
+    if launch_params_list is not None:
         (<LaunchParams_v1?>launch_params_list)
-        _launch_params_list_ptr_ = int(launch_params_list)
-        _launch_params_list_len_ = len(launch_params_list)
+        int(launch_params_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _launch_params_list_guard_ = _cyb_BufferGuard(launch_params_list, 0, False, True, False)
+    cdef intptr_t _launch_params_list_ptr_ = <intptr_t>_launch_params_list_guard_.ptr
+    cdef Py_ssize_t _launch_params_list_len_ = _launch_params_list_guard_.nbytes // sizeof(CUDA_LAUNCH_PARAMS)
     cdef Py_ssize_t _num_devices_length_ = 0
     cdef bint _num_devices_is_set_ = False
     if launch_params_list is not None:
@@ -38124,6 +39766,7 @@ cpdef intptr_t graph_create(unsigned int flags) except? 0:
     .. seealso:: `cuGraphCreate`
     """
     cdef CUgraph ph_graph
+    _cyb_memset(&ph_graph, 0, sizeof(ph_graph))
     with nogil:
         __status__ = cuGraphCreate(&ph_graph, flags)
     check_status(__status__)
@@ -38206,7 +39849,7 @@ cpdef intptr_t graph_add_kernel_node_v2(intptr_t h_graph, dependencies, node_par
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -38218,6 +39861,7 @@ cpdef intptr_t graph_add_kernel_node_v2(intptr_t h_graph, dependencies, node_par
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddKernelNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_KERNEL_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -38269,7 +39913,7 @@ cpdef graph_kernel_node_set_params_v2(intptr_t h_node, node_params):
         ``cuGraph_nodeSetParams``.
     .. seealso:: `cuGraphKernelNodeSetParams_v2`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphKernelNodeSetParams(<CUgraphNode>h_node, <const CUDA_KERNEL_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -38320,7 +39964,7 @@ cpdef intptr_t graph_add_memcpy_node(intptr_t h_graph, dependencies, copy_params
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _copy_params_ptr_ = 0 if copy_params is None else int(copy_params)
+    cdef intptr_t _copy_params_ptr_ = 0 if copy_params is None else _cyb_PyNumber_Index(copy_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -38332,6 +39976,7 @@ cpdef intptr_t graph_add_memcpy_node(intptr_t h_graph, dependencies, copy_params
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddMemcpyNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_MEMCPY3D*>_copy_params_ptr_, <CUcontext>ctx)
     check_status(__status__)
@@ -38376,7 +40021,7 @@ cpdef graph_memcpy_node_set_params(intptr_t h_node, node_params):
         ``cuGraph_nodeSetParams``.
     .. seealso:: `cuGraphMemcpyNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphMemcpyNodeSetParams(<CUgraphNode>h_node, <const CUDA_MEMCPY3D*>_node_params_ptr_)
     check_status(__status__)
@@ -38419,7 +40064,7 @@ cpdef intptr_t graph_add_memset_node(intptr_t h_graph, dependencies, memset_para
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _memset_params_ptr_ = 0 if memset_params is None else int(memset_params)
+    cdef intptr_t _memset_params_ptr_ = 0 if memset_params is None else _cyb_PyNumber_Index(memset_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -38431,6 +40076,7 @@ cpdef intptr_t graph_add_memset_node(intptr_t h_graph, dependencies, memset_para
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddMemsetNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_MEMSET_NODE_PARAMS*>_memset_params_ptr_, <CUcontext>ctx)
     check_status(__status__)
@@ -38475,7 +40121,7 @@ cpdef graph_memset_node_set_params(intptr_t h_node, node_params):
         ``cuGraph_nodeSetParams``.
     .. seealso:: `cuGraphMemsetNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphMemsetNodeSetParams(<CUgraphNode>h_node, <const CUDA_MEMSET_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -38518,7 +40164,7 @@ cpdef intptr_t graph_add_host_node(intptr_t h_graph, dependencies, node_params) 
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -38530,6 +40176,7 @@ cpdef intptr_t graph_add_host_node(intptr_t h_graph, dependencies, node_params) 
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddHostNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_HOST_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -38574,7 +40221,7 @@ cpdef graph_host_node_set_params(intptr_t h_node, node_params):
         ``cuGraph_nodeSetParams``.
     .. seealso:: `cuGraphHostNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphHostNodeSetParams(<CUgraphNode>h_node, <const CUDA_HOST_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -38629,6 +40276,7 @@ cpdef intptr_t graph_add_child_graph_node(intptr_t h_graph, dependencies, intptr
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddChildGraphNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUgraph>child_graph)
     check_status(__status__)
@@ -38656,6 +40304,7 @@ cpdef intptr_t graph_child_graph_node_get_graph(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphChildGraphNodeGetGraph`
     """
     cdef CUgraph ph_graph
+    _cyb_memset(&ph_graph, 0, sizeof(ph_graph))
     with nogil:
         __status__ = cuGraphChildGraphNodeGetGraph(<CUgraphNode>h_node, &ph_graph)
     check_status(__status__)
@@ -38710,6 +40359,7 @@ cpdef intptr_t graph_add_empty_node(intptr_t h_graph, dependencies) except? 0:
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddEmptyNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies)
     check_status(__status__)
@@ -38764,6 +40414,7 @@ cpdef intptr_t graph_add_event_record_node(intptr_t h_graph, dependencies, intpt
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddEventRecordNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUevent>event)
     check_status(__status__)
@@ -38787,6 +40438,7 @@ cpdef intptr_t graph_event_record_node_get_event(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphEventRecordNodeGetEvent`
     """
     cdef CUevent event_out
+    _cyb_memset(&event_out, 0, sizeof(event_out))
     with nogil:
         __status__ = cuGraphEventRecordNodeGetEvent(<CUgraphNode>h_node, &event_out)
     check_status(__status__)
@@ -38863,6 +40515,7 @@ cpdef intptr_t graph_add_event_wait_node(intptr_t h_graph, dependencies, intptr_
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddEventWaitNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUevent>event)
     check_status(__status__)
@@ -38886,6 +40539,7 @@ cpdef intptr_t graph_event_wait_node_get_event(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphEventWaitNodeGetEvent`
     """
     cdef CUevent event_out
+    _cyb_memset(&event_out, 0, sizeof(event_out))
     with nogil:
         __status__ = cuGraphEventWaitNodeGetEvent(<CUgraphNode>h_node, &event_out)
     check_status(__status__)
@@ -38949,7 +40603,7 @@ cpdef intptr_t graph_add_external_semaphores_signal_node(intptr_t h_graph, depen
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -38961,6 +40615,7 @@ cpdef intptr_t graph_add_external_semaphores_signal_node(intptr_t h_graph, depen
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddExternalSemaphoresSignalNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39012,7 +40667,7 @@ cpdef graph_external_semaphores_signal_node_set_params(intptr_t h_node, node_par
         ``cuGraph_nodeSetParams``.
     .. seealso:: `cuGraphExternalSemaphoresSignalNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphExternalSemaphoresSignalNodeSetParams(<CUgraphNode>h_node, <const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39056,7 +40711,7 @@ cpdef intptr_t graph_add_external_semaphores_wait_node(intptr_t h_graph, depende
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -39068,6 +40723,7 @@ cpdef intptr_t graph_add_external_semaphores_wait_node(intptr_t h_graph, depende
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddExternalSemaphoresWaitNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_EXT_SEM_WAIT_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39119,7 +40775,7 @@ cpdef graph_external_semaphores_wait_node_set_params(intptr_t h_node, node_param
         ``cuGraph_nodeSetParams``.
     .. seealso:: `cuGraphExternalSemaphoresWaitNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphExternalSemaphoresWaitNodeSetParams(<CUgraphNode>h_node, <const CUDA_EXT_SEM_WAIT_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39168,7 +40824,7 @@ cpdef intptr_t graph_add_batch_mem_op_node(intptr_t h_graph, dependencies, node_
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -39180,6 +40836,7 @@ cpdef intptr_t graph_add_batch_mem_op_node(intptr_t h_graph, dependencies, node_
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddBatchMemOpNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <const CUDA_BATCH_MEM_OP_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39231,7 +40888,7 @@ cpdef graph_batch_mem_op_node_set_params(intptr_t h_node, node_params):
         ``cuGraph_nodeSetParams``.
     .. seealso:: `cuGraphBatchMemOpNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphBatchMemOpNodeSetParams(<CUgraphNode>h_node, <const CUDA_BATCH_MEM_OP_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39268,7 +40925,7 @@ cpdef graph_exec_batch_mem_op_node_set_params(intptr_t h_graph_exec, intptr_t h_
         ``cuGraphExecNodeSetParams``.
     .. seealso:: `cuGraphExecBatchMemOpNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphExecBatchMemOpNodeSetParams(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, <const CUDA_BATCH_MEM_OP_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39341,7 +40998,7 @@ cpdef intptr_t graph_add_mem_alloc_node(intptr_t h_graph, dependencies, node_par
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -39353,6 +41010,7 @@ cpdef intptr_t graph_add_mem_alloc_node(intptr_t h_graph, dependencies, node_par
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddMemAllocNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUDA_MEM_ALLOC_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -39447,6 +41105,7 @@ cpdef intptr_t graph_add_mem_free_node(intptr_t h_graph, dependencies, uint64_t 
             f"The length of (dependencies), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddMemFreeNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), num_dependencies, <CUdeviceptr>dptr)
     check_status(__status__)
@@ -39470,6 +41129,7 @@ cpdef uint64_t graph_mem_free_node_get_params(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphMemFreeNodeGetParams`
     """
     cdef CUdeviceptr dptr_out
+    _cyb_memset(&dptr_out, 0, sizeof(dptr_out))
     with nogil:
         __status__ = cuGraphMemFreeNodeGetParams(<CUgraphNode>h_node, &dptr_out)
     check_status(__status__)
@@ -39489,29 +41149,6 @@ cpdef device_graph_mem_trim(int device):
     """
     with nogil:
         __status__ = cuDeviceGraphMemTrim(<CUdevice>device)
-    check_status(__status__)
-
-
-cpdef device_set_graph_mem_attribute(int device, int attr, intptr_t value):
-    r"""Set asynchronous allocation attributes related to graphs.
-
-    Valid attributes are:.
-
-    - ``CU_GRAPH_MEM_ATTR_USED_MEM_HIGH``: High watermark of memory, in bytes,
-      associated with graphs since the last time it was reset. High watermark can
-      only be reset to zero.
-    - ``CU_GRAPH_MEM_ATTR_RESERVED_MEM_HIGH``: High watermark of memory, in bytes,
-      currently allocated for use by the CUDA graphs asynchronous allocator.
-
-    Args:
-        device (int): Specifies the scope of the query.
-        attr (GraphMemAttribute): attribute to get.
-        value (intptr_t): pointer to value to set.
-
-    .. seealso:: `cuDeviceSetGraphMemAttribute`
-    """
-    with nogil:
-        __status__ = cuDeviceSetGraphMemAttribute(<CUdevice>device, <CUgraphMem_attribute>attr, <void*>value)
     check_status(__status__)
 
 
@@ -39535,6 +41172,7 @@ cpdef intptr_t graph_clone(intptr_t original_graph) except? 0:
     .. seealso:: `cuGraphClone`
     """
     cdef CUgraph ph_graph_clone
+    _cyb_memset(&ph_graph_clone, 0, sizeof(ph_graph_clone))
     with nogil:
         __status__ = cuGraphClone(&ph_graph_clone, <CUgraph>original_graph)
     check_status(__status__)
@@ -39562,6 +41200,7 @@ cpdef intptr_t graph_node_find_in_clone(intptr_t h_original_node, intptr_t h_clo
     .. seealso:: `cuGraphNodeFindInClone`
     """
     cdef CUgraphNode ph_node
+    _cyb_memset(&ph_node, 0, sizeof(ph_node))
     with nogil:
         __status__ = cuGraphNodeFindInClone(&ph_node, <CUgraphNode>h_original_node, <CUgraph>h_cloned_graph)
     check_status(__status__)
@@ -39582,6 +41221,7 @@ cpdef int graph_node_get_type(intptr_t h_node) except? -1:
     .. seealso:: `cuGraphNodeGetType`
     """
     cdef CUgraphNodeType type
+    _cyb_memset(&type, 0, sizeof(type))
     with nogil:
         __status__ = cuGraphNodeGetType(<CUgraphNode>h_node, &type)
     check_status(__status__)
@@ -39612,6 +41252,7 @@ cpdef object graph_get_nodes(intptr_t h_graph):
     cdef _cyb_view.array _nodes_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_nodes[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *nodes_ptr = <intptr_t *>(_nodes_alloc_.data)
     cdef object nodes = _nodes_alloc_[:num_nodes[0]]
+    _cyb_memset(<void *>nodes_ptr, 0, max(<Py_ssize_t>num_nodes[0], 1) * sizeof(intptr_t))
     if num_nodes[0] != 0:
         with nogil:
             __status__ = cuGraphGetNodes(<CUgraph>h_graph, <CUgraphNode*>nodes_ptr, <size_t*>num_nodes)
@@ -39644,6 +41285,7 @@ cpdef object graph_get_root_nodes(intptr_t h_graph):
     cdef _cyb_view.array _root_nodes_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_root_nodes[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *root_nodes_ptr = <intptr_t *>(_root_nodes_alloc_.data)
     cdef object root_nodes = _root_nodes_alloc_[:num_root_nodes[0]]
+    _cyb_memset(<void *>root_nodes_ptr, 0, max(<Py_ssize_t>num_root_nodes[0], 1) * sizeof(intptr_t))
     if num_root_nodes[0] != 0:
         with nogil:
             __status__ = cuGraphGetRootNodes(<CUgraph>h_graph, <CUgraphNode*>root_nodes_ptr, <size_t*>num_root_nodes)
@@ -39685,9 +41327,11 @@ cpdef tuple graph_get_edges_v2(intptr_t h_graph):
     cdef _cyb_view.array _from__alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_edges[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *from__ptr = <intptr_t *>(_from__alloc_.data)
     cdef object from_ = _from__alloc_[:num_edges[0]]
+    _cyb_memset(<void *>from__ptr, 0, max(<Py_ssize_t>num_edges[0], 1) * sizeof(intptr_t))
     cdef _cyb_view.array _to_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_edges[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *to_ptr = <intptr_t *>(_to_alloc_.data)
     cdef object to = _to_alloc_[:num_edges[0]]
+    _cyb_memset(<void *>to_ptr, 0, max(<Py_ssize_t>num_edges[0], 1) * sizeof(intptr_t))
     cdef GraphEdgeData edge_data = GraphEdgeData(num_edges[0])
     cdef CUgraphEdgeData *edge_data_ptr = <CUgraphEdgeData *><intptr_t>(edge_data._get_ptr())
     if not (num_edges[0] == 0):
@@ -39728,6 +41372,7 @@ cpdef tuple graph_node_get_dependencies_v2(intptr_t h_node):
     cdef _cyb_view.array _dependencies_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_dependencies[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *dependencies_ptr = <intptr_t *>(_dependencies_alloc_.data)
     cdef object dependencies = _dependencies_alloc_[:num_dependencies[0]]
+    _cyb_memset(<void *>dependencies_ptr, 0, max(<Py_ssize_t>num_dependencies[0], 1) * sizeof(intptr_t))
     cdef GraphEdgeData edge_data = GraphEdgeData(num_dependencies[0])
     cdef CUgraphEdgeData *edge_data_ptr = <CUgraphEdgeData *><intptr_t>(edge_data._get_ptr())
     if not (num_dependencies[0] == 0):
@@ -39769,6 +41414,7 @@ cpdef tuple graph_node_get_dependent_nodes_v2(intptr_t h_node):
     cdef _cyb_view.array _dependent_nodes_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>num_dependent_nodes[0], 1),), itemsize=sizeof(intptr_t), format="q", mode="c")
     cdef intptr_t *dependent_nodes_ptr = <intptr_t *>(_dependent_nodes_alloc_.data)
     cdef object dependent_nodes = _dependent_nodes_alloc_[:num_dependent_nodes[0]]
+    _cyb_memset(<void *>dependent_nodes_ptr, 0, max(<Py_ssize_t>num_dependent_nodes[0], 1) * sizeof(intptr_t))
     cdef GraphEdgeData edge_data = GraphEdgeData(num_dependent_nodes[0])
     cdef CUgraphEdgeData *edge_data_ptr = <CUgraphEdgeData *><intptr_t>(edge_data._get_ptr())
     if not (num_dependent_nodes[0] == 0):
@@ -39823,14 +41469,12 @@ cpdef graph_add_dependencies_v2(intptr_t h_graph, from_, to, edge_data):
     _cyb_get_resource_ptrs[void](_to_, to, <void*>NULL)
     if _to_.get() != NULL:
         _to_len_ = <Py_ssize_t>_to_.get().size()
-    cdef intptr_t _edge_data_ptr_ = 0
-    cdef Py_ssize_t _edge_data_len_ = 0
-    if edge_data is None:
-        pass
-    else:
+    if edge_data is not None:
         (<GraphEdgeData?>edge_data)
-        _edge_data_ptr_ = int(edge_data)
-        _edge_data_len_ = len(edge_data)
+        int(edge_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _edge_data_guard_ = _cyb_BufferGuard(edge_data, 0, False, True, False)
+    cdef intptr_t _edge_data_ptr_ = <intptr_t>_edge_data_guard_.ptr
+    cdef Py_ssize_t _edge_data_len_ = _edge_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if from_ is not None:
@@ -39901,14 +41545,12 @@ cpdef graph_remove_dependencies_v2(intptr_t h_graph, from_, to, edge_data):
     _cyb_get_resource_ptrs[void](_to_, to, <void*>NULL)
     if _to_.get() != NULL:
         _to_len_ = <Py_ssize_t>_to_.get().size()
-    cdef intptr_t _edge_data_ptr_ = 0
-    cdef Py_ssize_t _edge_data_len_ = 0
-    if edge_data is None:
-        pass
-    else:
+    if edge_data is not None:
         (<GraphEdgeData?>edge_data)
-        _edge_data_ptr_ = int(edge_data)
-        _edge_data_len_ = len(edge_data)
+        int(edge_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _edge_data_guard_ = _cyb_BufferGuard(edge_data, 0, False, True, False)
+    cdef intptr_t _edge_data_ptr_ = <intptr_t>_edge_data_guard_.ptr
+    cdef Py_ssize_t _edge_data_len_ = _edge_data_guard_.nbytes // sizeof(CUgraphEdgeData)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if from_ is not None:
@@ -40008,6 +41650,7 @@ cpdef intptr_t graph_instantiate_with_flags(intptr_t h_graph, unsigned long long
     .. seealso:: `cuGraphInstantiateWithFlags`
     """
     cdef CUgraphExec ph_graph_exec
+    _cyb_memset(&ph_graph_exec, 0, sizeof(ph_graph_exec))
     with nogil:
         __status__ = cuGraphInstantiate(&ph_graph_exec, <CUgraph>h_graph, flags)
     check_status(__status__)
@@ -40103,8 +41746,9 @@ cpdef intptr_t graph_instantiate_with_params(intptr_t h_graph, instantiate_param
 
     .. seealso:: `cuGraphInstantiateWithParams`
     """
-    cdef intptr_t _instantiate_params_ptr_ = 0 if instantiate_params is None else int(instantiate_params)
+    cdef intptr_t _instantiate_params_ptr_ = 0 if instantiate_params is None else _cyb_PyNumber_Index(instantiate_params)
     cdef CUgraphExec ph_graph_exec
+    _cyb_memset(&ph_graph_exec, 0, sizeof(ph_graph_exec))
     with nogil:
         __status__ = cuGraphInstantiateWithParams(&ph_graph_exec, <CUgraph>h_graph, <CUDA_GRAPH_INSTANTIATE_PARAMS*>_instantiate_params_ptr_)
     check_status(__status__)
@@ -40127,6 +41771,7 @@ cpdef uint64_t graph_exec_get_flags(intptr_t h_graph_exec) except? 0:
     .. seealso:: `cuGraphExecGetFlags`
     """
     cdef cuuint64_t flags
+    _cyb_memset(&flags, 0, sizeof(flags))
     with nogil:
         __status__ = cuGraphExecGetFlags(<CUgraphExec>h_graph_exec, &flags)
     check_status(__status__)
@@ -40175,7 +41820,7 @@ cpdef graph_exec_kernel_node_set_params_v2(intptr_t h_graph_exec, intptr_t h_nod
         ``cuGraphExecNodeSetParams``.
     .. seealso:: `cuGraphExecKernelNodeSetParams_v2`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphExecKernelNodeSetParams(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, <const CUDA_KERNEL_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -40211,7 +41856,7 @@ cpdef graph_exec_memcpy_node_set_params(intptr_t h_graph_exec, intptr_t h_node, 
         ``cuGraphExecNodeSetParams``.
     .. seealso:: `cuGraphExecMemcpyNodeSetParams`
     """
-    cdef intptr_t _copy_params_ptr_ = 0 if copy_params is None else int(copy_params)
+    cdef intptr_t _copy_params_ptr_ = 0 if copy_params is None else _cyb_PyNumber_Index(copy_params)
     with nogil:
         __status__ = cuGraphExecMemcpyNodeSetParams(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, <const CUDA_MEMCPY3D*>_copy_params_ptr_, <CUcontext>ctx)
     check_status(__status__)
@@ -40251,7 +41896,7 @@ cpdef graph_exec_memset_node_set_params(intptr_t h_graph_exec, intptr_t h_node, 
         ``cuGraphExecNodeSetParams``.
     .. seealso:: `cuGraphExecMemsetNodeSetParams`
     """
-    cdef intptr_t _memset_params_ptr_ = 0 if memset_params is None else int(memset_params)
+    cdef intptr_t _memset_params_ptr_ = 0 if memset_params is None else _cyb_PyNumber_Index(memset_params)
     with nogil:
         __status__ = cuGraphExecMemsetNodeSetParams(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, <const CUDA_MEMSET_NODE_PARAMS*>_memset_params_ptr_, <CUcontext>ctx)
     check_status(__status__)
@@ -40280,7 +41925,7 @@ cpdef graph_exec_host_node_set_params(intptr_t h_graph_exec, intptr_t h_node, no
         ``cuGraphExecNodeSetParams``.
     .. seealso:: `cuGraphExecHostNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphExecHostNodeSetParams(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, <const CUDA_HOST_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -40399,7 +42044,7 @@ cpdef graph_exec_external_semaphores_signal_node_set_params(intptr_t h_graph_exe
         ``cuGraphExecNodeSetParams``.
     .. seealso:: `cuGraphExecExternalSemaphoresSignalNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphExecExternalSemaphoresSignalNodeSetParams(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, <const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -40429,7 +42074,7 @@ cpdef graph_exec_external_semaphores_wait_node_set_params(intptr_t h_graph_exec,
         ``cuGraphExecNodeSetParams``.
     .. seealso:: `cuGraphExecExternalSemaphoresWaitNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphExecExternalSemaphoresWaitNodeSetParams(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, <const CUDA_EXT_SEM_WAIT_NODE_PARAMS*>_node_params_ptr_)
     check_status(__status__)
@@ -40490,6 +42135,7 @@ cpdef unsigned int graph_node_get_enabled(intptr_t h_graph_exec, intptr_t h_node
     .. seealso:: `cuGraphNodeGetEnabled`
     """
     cdef unsigned int is_enabled
+    _cyb_memset(&is_enabled, 0, sizeof(is_enabled))
     with nogil:
         __status__ = cuGraphNodeGetEnabled(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, &is_enabled)
     check_status(__status__)
@@ -40572,118 +42218,6 @@ cpdef graph_destroy(intptr_t h_graph):
     check_status(__status__)
 
 
-cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph):
-    r"""Check whether an executable graph can be updated with a graph and perform the update if possible.
-
-    Updates the node parameters in the instantiated graph specified by
-    ``h_graph_exec`` with the node parameters in a topologically identical graph
-    specified by ``h_graph``.
-    Limitations:.
-
-    - Kernel nodes:.
-    - The owning context of the function cannot change.
-    - A node whose function originally did not use CUDA dynamic parallelism
-      cannot be updated to a function which uses CDP.
-    - A node whose function originally did not make device-side update calls
-      cannot be updated to a function which makes device-side update calls.
-    - A cooperative node cannot be updated to a non-cooperative node, and
-      vice-versa.
-    - If the graph was instantiated with
-      CUDA_GRAPH_INSTANTIATE_FLAG_USE_NODE_PRIORITY, the priority attribute
-      cannot change. Equality is checked on the originally requested priority
-      values, before they are clamped to the device's supported range.
-    - If ``h_graph_exec`` was not instantiated for device launch, a node whose
-      function originally did not use device-side cudaGraphLaunch() cannot be
-      updated to a function which uses device-side cudaGraphLaunch() unless the
-      node resides on the same context as nodes which contained such calls at
-      instantiate-time. If no such calls were present at instantiation, these
-      updates cannot be performed at all.
-    - Neither ``h_graph`` nor ``h_graph_exec`` may contain device-updatable
-      kernel nodes.
-    - Memset and memcpy nodes:.
-    - The CUDA device(s) to which the operand(s) was allocated/mapped cannot
-      change.
-    - The source/destination memory must be allocated from the same contexts as
-      the original source/destination memory.
-    - For 2d memsets, only address and assigned value may be updated.
-    - For 1d memsets, updating dimensions is also allowed, but may fail if the
-      resulting operation doesn't map onto the work resources already allocated
-      for the node.
-    - Additional memcpy node restrictions:.
-    - Changing either the source or destination memory type(i.e.
-      CU_MEMORYTYPE_DEVICE, CU_MEMORYTYPE_ARRAY, etc.) is not supported.
-    - External semaphore wait nodes and record nodes:.
-    - Changing the number of semaphores is not supported.
-    - Conditional nodes:.
-    - Changing node parameters is not supported.
-    - Changing parameters of nodes within the conditional body graph is subject
-      to the rules above.
-    - Conditional handle flags and default values are updated as part of the
-      graph update.
-
-    Note: The API may add further restrictions in future releases. The return code
-    should always be checked.
-    cuGraphExecUpdate sets the result member of ``result_info`` to
-    CU_GRAPH_EXEC_UPDATE_ERROR_TOPOLOGY_CHANGED under the following conditions:.
-
-    - The count of nodes directly in ``h_graph_exec`` and ``h_graph`` differ, in
-      which case result_info->errorNode is set to NULL.
-    - ``h_graph`` has more exit nodes than ``h_graph``, in which case
-      result_info->errorNode is set to one of the exit nodes in h_graph.
-    - A node in ``h_graph`` has a different number of dependencies than the node
-      from ``h_graph_exec`` it is paired with, in which case result_info->errorNode
-      is set to the node from ``h_graph``.
-    - A node in ``h_graph`` has a dependency that does not match with the
-      corresponding dependency of the paired node from ``h_graph_exec``.
-      result_info->errorNode will be set to the node from ``h_graph``.
-      result_info->errorFromNode will be set to the mismatched dependency. The
-      dependencies are paired based on edge order and a dependency does not match
-      when the nodes are already paired based on other edges examined in the graph.
-
-    cuGraphExecUpdate sets the result member of ``result_info`` to:.
-
-    - CU_GRAPH_EXEC_UPDATE_ERROR if passed an invalid value.
-    - CU_GRAPH_EXEC_UPDATE_ERROR_TOPOLOGY_CHANGED if the graph topology changed.
-    - CU_GRAPH_EXEC_UPDATE_ERROR_NODE_TYPE_CHANGED if the type of a node changed,
-      in which case ``hErrorNode_out`` is set to the node from ``h_graph``.
-    - CU_GRAPH_EXEC_UPDATE_ERROR_UNSUPPORTED_FUNCTION_CHANGE if the function
-      changed in an unsupported way(see note above), in which case
-      ``hErrorNode_out`` is set to the node from ``h_graph``.
-    - CU_GRAPH_EXEC_UPDATE_ERROR_PARAMETERS_CHANGED if any parameters to a node
-      changed in a way that is not supported, in which case ``hErrorNode_out`` is
-      set to the node from ``h_graph``.
-    - CU_GRAPH_EXEC_UPDATE_ERROR_ATTRIBUTES_CHANGED if any attributes of a node
-      changed in a way that is not supported, in which case ``hErrorNode_out`` is
-      set to the node from ``h_graph``.
-    - CU_GRAPH_EXEC_UPDATE_ERROR_NOT_SUPPORTED if something about a node is
-      unsupported, like the node's type or configuration, in which case
-      ``hErrorNode_out`` is set to the node from ``h_graph``.
-
-    If the update fails for a reason not listed above, the result member of
-    ``result_info`` will be set to CU_GRAPH_EXEC_UPDATE_ERROR. If the update
-    succeeds, the result member will be set to CU_GRAPH_EXEC_UPDATE_SUCCESS.
-    cuGraphExecUpdate returns CUDA_SUCCESS when the updated was performed
-    successfully. It returns CUDA_ERROR_GRAPH_EXEC_UPDATE_FAILURE if the graph
-    update was not performed because it included changes which violated constraints
-    specific to instantiated graph update.
-
-    Args:
-        h_graph_exec (intptr_t): The instantiated graph to be updated.
-        h_graph (intptr_t): The graph containing the updated parameters.
-
-    Returns:
-        CUgraphExecUpdateResultInfo_v1: the error info structure.
-
-    .. seealso:: `cuGraphExecUpdate_v2`
-    """
-    cdef GraphExecUpdateResultInfo_v1 result_info_py = GraphExecUpdateResultInfo_v1()
-    cdef CUgraphExecUpdateResultInfo *result_info = <CUgraphExecUpdateResultInfo *><intptr_t>(result_info_py._get_ptr())
-    with nogil:
-        __status__ = cuGraphExecUpdate(<CUgraphExec>h_graph_exec, <CUgraph>h_graph, result_info)
-    check_status(__status__)
-    return result_info_py
-
-
 cpdef graph_kernel_node_copy_attributes(intptr_t dst, intptr_t src):
     r"""Copies attributes from source node to destination node.
 
@@ -40738,7 +42272,7 @@ cpdef graph_kernel_node_set_attribute(intptr_t h_node, int attr, value):
 
     .. seealso:: `cuGraphKernelNodeSetAttribute`
     """
-    cdef intptr_t _value_ptr_ = 0 if value is None else int(value)
+    cdef intptr_t _value_ptr_ = 0 if value is None else _cyb_PyNumber_Index(value)
     with nogil:
         __status__ = cuGraphKernelNodeSetAttribute(<CUgraphNode>h_node, <CUkernelNodeAttrID>attr, <const CUkernelNodeAttrValue*>_value_ptr_)
     check_status(__status__)
@@ -40766,45 +42300,6 @@ cpdef graph_debug_dot_print(intptr_t h_graph, path, unsigned int flags):
     with nogil:
         __status__ = cuGraphDebugDotPrint(<CUgraph>h_graph, <const char*>_path_, flags)
     check_status(__status__)
-
-
-cpdef intptr_t user_object_create(ptr, intptr_t destroy, unsigned int initial_refcount, unsigned int flags) except? 0:
-    r"""Create a user object.
-
-    Create a user object with the specified destructor callback and initial
-    reference count. The initial references are owned by the caller.
-    Destructor callbacks cannot make CUDA API calls and should avoid blocking
-    behavior, as they are executed by a shared internal thread. Another thread may
-    be signaled to perform such actions, if it does not block forward progress of
-    tasks scheduled through CUDA.
-    See CUDA User Objects in the CUDA C++ Programming Guide for more information on
-    user objects.
-
-    Args:
-        ptr (bytes): The pointer to pass to the destroy function.
-        destroy (intptr_t): Callback to free the user object when it is no
-            longer in use.
-        initial_refcount (unsigned int): The initial refcount to create
-            the object with, typically 1. The initial references are owned
-            by the calling thread.
-        flags (unsigned int): Currently it is required to pass
-            ``CU_USER_OBJECT_NO_DESTRUCTOR_SYNC``, which is the only
-            defined flag. This indicates that the destroy callback cannot
-            be waited on by any CUDA API. Users requiring synchronization
-            of the callback should signal its completion manually.
-
-    Returns:
-        intptr_t: Location to return the user object handle.
-
-    .. seealso:: `cuUserObjectCreate`
-    """
-    cdef _cyb_BufferGuard _ptr_guard_ = _cyb_BufferGuard(ptr, 0, False, False, True)
-    cdef void* _ptr_ = _ptr_guard_.ptr
-    cdef CUuserObject object_out
-    with nogil:
-        __status__ = cuUserObjectCreate(&object_out, <void*>_ptr_, <CUhostFn>destroy, initial_refcount, flags)
-    check_status(__status__)
-    return <intptr_t>object_out
 
 
 cpdef user_object_retain(intptr_t object, unsigned int count):
@@ -40939,15 +42434,13 @@ cpdef intptr_t graph_add_node_v2(intptr_t h_graph, dependencies, dependency_data
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(CUgraphEdgeData)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -40962,6 +42455,7 @@ cpdef intptr_t graph_add_node_v2(intptr_t h_graph, dependencies, dependency_data
             f"The length of (dependencies, dependency_data), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddNode(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), <const CUgraphEdgeData*>_dependency_data_ptr_, num_dependencies, <CUgraphNodeParams*>_node_params_ptr_)
     check_status(__status__)
@@ -40984,7 +42478,7 @@ cpdef graph_node_set_params(intptr_t h_node, node_params):
 
     .. seealso:: `cuGraphNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphNodeSetParams(<CUgraphNode>h_node, <CUgraphNodeParams*>_node_params_ptr_)
     check_status(__status__)
@@ -41012,7 +42506,7 @@ cpdef graph_exec_node_set_params(intptr_t h_graph_exec, intptr_t h_node, node_pa
 
     .. seealso:: `cuGraphExecNodeSetParams`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphExecNodeSetParams(<CUgraphExec>h_graph_exec, <CUgraphNode>h_node, <CUgraphNodeParams*>_node_params_ptr_)
     check_status(__status__)
@@ -41046,6 +42540,7 @@ cpdef uint64_t graph_conditional_handle_create(intptr_t h_graph, intptr_t ctx, u
     .. seealso:: `cuGraphConditionalHandleCreate`
     """
     cdef CUgraphConditionalHandle p_handle_out
+    _cyb_memset(&p_handle_out, 0, sizeof(p_handle_out))
     with nogil:
         __status__ = cuGraphConditionalHandleCreate(&p_handle_out, <CUgraph>h_graph, <CUcontext>ctx, default_launch_value, flags)
     check_status(__status__)
@@ -41075,6 +42570,7 @@ cpdef int occupancy_max_active_blocks_per_multiprocessor(intptr_t func, int bloc
     .. seealso:: `cuOccupancyMaxActiveBlocksPerMultiprocessor`
     """
     cdef int num_blocks
+    _cyb_memset(&num_blocks, 0, sizeof(num_blocks))
     with nogil:
         __status__ = cuOccupancyMaxActiveBlocksPerMultiprocessor(&num_blocks, <CUfunction>func, block_size, dynamic_s_mem_size)
     check_status(__status__)
@@ -41120,6 +42616,7 @@ cpdef int occupancy_max_active_blocks_per_multiprocessor_with_flags(intptr_t fun
     .. seealso:: `cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags`
     """
     cdef int num_blocks
+    _cyb_memset(&num_blocks, 0, sizeof(num_blocks))
     with nogil:
         __status__ = cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(&num_blocks, <CUfunction>func, block_size, dynamic_s_mem_size, flags)
     check_status(__status__)
@@ -41173,7 +42670,9 @@ cpdef tuple occupancy_max_potential_block_size(intptr_t func, intptr_t block_siz
     .. seealso:: `cuOccupancyMaxPotentialBlockSize`
     """
     cdef int min_grid_size
+    _cyb_memset(&min_grid_size, 0, sizeof(min_grid_size))
     cdef int block_size
+    _cyb_memset(&block_size, 0, sizeof(block_size))
     with nogil:
         __status__ = cuOccupancyMaxPotentialBlockSize(&min_grid_size, &block_size, <CUfunction>func, <CUoccupancyB2DSize>block_size_to_dynamic_s_mem_size, dynamic_s_mem_size, block_size_limit)
     check_status(__status__)
@@ -41227,7 +42726,9 @@ cpdef tuple occupancy_max_potential_block_size_with_flags(intptr_t func, intptr_
     .. seealso:: `cuOccupancyMaxPotentialBlockSizeWithFlags`
     """
     cdef int min_grid_size
+    _cyb_memset(&min_grid_size, 0, sizeof(min_grid_size))
     cdef int block_size
+    _cyb_memset(&block_size, 0, sizeof(block_size))
     with nogil:
         __status__ = cuOccupancyMaxPotentialBlockSizeWithFlags(&min_grid_size, &block_size, <CUfunction>func, <CUoccupancyB2DSize>block_size_to_dynamic_s_mem_size, dynamic_s_mem_size, block_size_limit, flags)
     check_status(__status__)
@@ -41256,6 +42757,7 @@ cpdef size_t occupancy_available_dynamic_smem_per_block(intptr_t func, int num_b
     .. seealso:: `cuOccupancyAvailableDynamicSMemPerBlock`
     """
     cdef size_t dynamic_smem_size
+    _cyb_memset(&dynamic_smem_size, 0, sizeof(dynamic_smem_size))
     with nogil:
         __status__ = cuOccupancyAvailableDynamicSMemPerBlock(&dynamic_smem_size, <CUfunction>func, num_blocks, block_size)
     check_status(__status__)
@@ -41291,8 +42793,9 @@ cpdef int occupancy_max_potential_cluster_size(intptr_t func, config) except? -1
 
     .. seealso:: `cuOccupancyMaxPotentialClusterSize`
     """
-    cdef intptr_t _config_ptr_ = 0 if config is None else int(config)
+    cdef intptr_t _config_ptr_ = 0 if config is None else _cyb_PyNumber_Index(config)
     cdef int cluster_size
+    _cyb_memset(&cluster_size, 0, sizeof(cluster_size))
     with nogil:
         __status__ = cuOccupancyMaxPotentialClusterSize(&cluster_size, <CUfunction>func, <const CUlaunchConfig*>_config_ptr_)
     check_status(__status__)
@@ -41328,8 +42831,9 @@ cpdef int occupancy_max_active_clusters(intptr_t func, config) except? -1:
 
     .. seealso:: `cuOccupancyMaxActiveClusters`
     """
-    cdef intptr_t _config_ptr_ = 0 if config is None else int(config)
+    cdef intptr_t _config_ptr_ = 0 if config is None else _cyb_PyNumber_Index(config)
     cdef int num_clusters
+    _cyb_memset(&num_clusters, 0, sizeof(num_clusters))
     with nogil:
         __status__ = cuOccupancyMaxActiveClusters(&num_clusters, <CUfunction>func, <const CUlaunchConfig*>_config_ptr_)
     check_status(__status__)
@@ -41414,6 +42918,7 @@ cpdef size_t tex_ref_set_address_v2(intptr_t h_tex_ref, uint64_t dptr, size_t by
     .. seealso:: `cuTexRefSetAddress_v2`
     """
     cdef size_t byte_offset
+    _cyb_memset(&byte_offset, 0, sizeof(byte_offset))
     with nogil:
         __status__ = cuTexRefSetAddress(&byte_offset, <CUtexref>h_tex_ref, <CUdeviceptr>dptr, bytes)
     check_status(__status__)
@@ -41456,7 +42961,7 @@ cpdef tex_ref_set_address2d_v3(intptr_t h_tex_ref, desc, uint64_t dptr, size_t p
 
     .. seealso:: `cuTexRefSetAddress2D_v3`
     """
-    cdef intptr_t _desc_ptr_ = 0 if desc is None else int(desc)
+    cdef intptr_t _desc_ptr_ = 0 if desc is None else _cyb_PyNumber_Index(desc)
     with nogil:
         __status__ = cuTexRefSetAddress2D(<CUtexref>h_tex_ref, <const CUDA_ARRAY_DESCRIPTOR*>_desc_ptr_, <CUdeviceptr>dptr, pitch)
     check_status(__status__)
@@ -41685,6 +43190,7 @@ cpdef uint64_t tex_ref_get_address_v2(intptr_t h_tex_ref) except? 0:
     .. seealso:: `cuTexRefGetAddress_v2`
     """
     cdef CUdeviceptr pdptr
+    _cyb_memset(&pdptr, 0, sizeof(pdptr))
     with nogil:
         __status__ = cuTexRefGetAddress(&pdptr, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41708,6 +43214,7 @@ cpdef intptr_t tex_ref_get_array(intptr_t h_tex_ref) except? 0:
     .. seealso:: `cuTexRefGetArray`
     """
     cdef CUarray ph_array
+    _cyb_memset(&ph_array, 0, sizeof(ph_array))
     with nogil:
         __status__ = cuTexRefGetArray(&ph_array, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41731,6 +43238,7 @@ cpdef intptr_t tex_ref_get_mipmapped_array(intptr_t h_tex_ref) except? 0:
     .. seealso:: `cuTexRefGetMipmappedArray`
     """
     cdef CUmipmappedArray ph_mipmapped_array
+    _cyb_memset(&ph_mipmapped_array, 0, sizeof(ph_mipmapped_array))
     with nogil:
         __status__ = cuTexRefGetMipmappedArray(&ph_mipmapped_array, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41755,6 +43263,7 @@ cpdef int tex_ref_get_address_mode(intptr_t h_tex_ref, int dim) except? -1:
     .. seealso:: `cuTexRefGetAddressMode`
     """
     cdef CUaddress_mode pam
+    _cyb_memset(&pam, 0, sizeof(pam))
     with nogil:
         __status__ = cuTexRefGetAddressMode(&pam, <CUtexref>h_tex_ref, dim)
     check_status(__status__)
@@ -41776,6 +43285,7 @@ cpdef int tex_ref_get_filter_mode(intptr_t h_tex_ref) except? -1:
     .. seealso:: `cuTexRefGetFilterMode`
     """
     cdef CUfilter_mode pfm
+    _cyb_memset(&pfm, 0, sizeof(pfm))
     with nogil:
         __status__ = cuTexRefGetFilterMode(&pfm, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41801,7 +43311,9 @@ cpdef tuple tex_ref_get_format(intptr_t h_tex_ref):
     .. seealso:: `cuTexRefGetFormat`
     """
     cdef CUarray_format p_format
+    _cyb_memset(&p_format, 0, sizeof(p_format))
     cdef int p_num_channels
+    _cyb_memset(&p_num_channels, 0, sizeof(p_num_channels))
     with nogil:
         __status__ = cuTexRefGetFormat(&p_format, &p_num_channels, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41824,6 +43336,7 @@ cpdef int tex_ref_get_mipmap_filter_mode(intptr_t h_tex_ref) except? -1:
     .. seealso:: `cuTexRefGetMipmapFilterMode`
     """
     cdef CUfilter_mode pfm
+    _cyb_memset(&pfm, 0, sizeof(pfm))
     with nogil:
         __status__ = cuTexRefGetMipmapFilterMode(&pfm, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41846,6 +43359,7 @@ cpdef float tex_ref_get_mipmap_level_bias(intptr_t h_tex_ref) except? -1.0:
     .. seealso:: `cuTexRefGetMipmapLevelBias`
     """
     cdef float pbias
+    _cyb_memset(&pbias, 0, sizeof(pbias))
     with nogil:
         __status__ = cuTexRefGetMipmapLevelBias(&pbias, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41871,7 +43385,9 @@ cpdef tuple tex_ref_get_mipmap_level_clamp(intptr_t h_tex_ref):
     .. seealso:: `cuTexRefGetMipmapLevelClamp`
     """
     cdef float pmin_mipmap_level_clamp
+    _cyb_memset(&pmin_mipmap_level_clamp, 0, sizeof(pmin_mipmap_level_clamp))
     cdef float pmax_mipmap_level_clamp
+    _cyb_memset(&pmax_mipmap_level_clamp, 0, sizeof(pmax_mipmap_level_clamp))
     with nogil:
         __status__ = cuTexRefGetMipmapLevelClamp(&pmin_mipmap_level_clamp, &pmax_mipmap_level_clamp, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41894,6 +43410,7 @@ cpdef int tex_ref_get_max_anisotropy(intptr_t h_tex_ref) except? -1:
     .. seealso:: `cuTexRefGetMaxAnisotropy`
     """
     cdef int pmax_aniso
+    _cyb_memset(&pmax_aniso, 0, sizeof(pmax_aniso))
     with nogil:
         __status__ = cuTexRefGetMaxAnisotropy(&pmax_aniso, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41915,6 +43432,7 @@ cpdef unsigned int tex_ref_get_flags(intptr_t h_tex_ref) except? 0:
     .. seealso:: `cuTexRefGetFlags`
     """
     cdef unsigned int p_flags
+    _cyb_memset(&p_flags, 0, sizeof(p_flags))
     with nogil:
         __status__ = cuTexRefGetFlags(&p_flags, <CUtexref>h_tex_ref)
     check_status(__status__)
@@ -41938,6 +43456,7 @@ cpdef intptr_t tex_ref_create() except? 0:
     .. seealso:: `cuTexRefCreate`
     """
     cdef CUtexref p_tex_ref
+    _cyb_memset(&p_tex_ref, 0, sizeof(p_tex_ref))
     with nogil:
         __status__ = cuTexRefCreate(&p_tex_ref)
     check_status(__status__)
@@ -41999,6 +43518,7 @@ cpdef intptr_t surf_ref_get_array(intptr_t h_surf_ref) except? 0:
     .. seealso:: `cuSurfRefGetArray`
     """
     cdef CUarray ph_array
+    _cyb_memset(&ph_array, 0, sizeof(ph_array))
     with nogil:
         __status__ = cuSurfRefGetArray(&ph_array, <CUsurfref>h_surf_ref)
     check_status(__status__)
@@ -42163,10 +43683,11 @@ cpdef uint64_t tex_object_create(p_res_desc, p_tex_desc, p_res_view_desc) except
 
     .. seealso:: `cuTexObjectCreate`
     """
-    cdef intptr_t _p_res_desc_ptr_ = 0 if p_res_desc is None else int(p_res_desc)
-    cdef intptr_t _p_tex_desc_ptr_ = 0 if p_tex_desc is None else int(p_tex_desc)
-    cdef intptr_t _p_res_view_desc_ptr_ = 0 if p_res_view_desc is None else int(p_res_view_desc)
+    cdef intptr_t _p_res_desc_ptr_ = 0 if p_res_desc is None else _cyb_PyNumber_Index(p_res_desc)
+    cdef intptr_t _p_tex_desc_ptr_ = 0 if p_tex_desc is None else _cyb_PyNumber_Index(p_tex_desc)
+    cdef intptr_t _p_res_view_desc_ptr_ = 0 if p_res_view_desc is None else _cyb_PyNumber_Index(p_res_view_desc)
     cdef CUtexObject p_tex_object
+    _cyb_memset(&p_tex_object, 0, sizeof(p_tex_object))
     with nogil:
         __status__ = cuTexObjectCreate(&p_tex_object, <const CUDA_RESOURCE_DESC*>_p_res_desc_ptr_, <const CUDA_TEXTURE_DESC*>_p_tex_desc_ptr_, <const CUDA_RESOURCE_VIEW_DESC*>_p_res_view_desc_ptr_)
     check_status(__status__)
@@ -42275,8 +43796,9 @@ cpdef uint64_t surf_object_create(p_res_desc) except? 0:
 
     .. seealso:: `cuSurfObjectCreate`
     """
-    cdef intptr_t _p_res_desc_ptr_ = 0 if p_res_desc is None else int(p_res_desc)
+    cdef intptr_t _p_res_desc_ptr_ = 0 if p_res_desc is None else _cyb_PyNumber_Index(p_res_desc)
     cdef CUsurfObject p_surf_object
+    _cyb_memset(&p_surf_object, 0, sizeof(p_surf_object))
     with nogil:
         __status__ = cuSurfObjectCreate(&p_surf_object, <const CUDA_RESOURCE_DESC*>_p_res_desc_ptr_)
     check_status(__status__)
@@ -42862,7 +44384,7 @@ cpdef tensor_map_replace_address(tensor_map, intptr_t global_address):
 
     .. seealso:: `cuTensorMapReplaceAddress`
     """
-    cdef intptr_t _tensor_map_ptr_ = 0 if tensor_map is None else int(tensor_map)
+    cdef intptr_t _tensor_map_ptr_ = 0 if tensor_map is None else _cyb_PyNumber_Index(tensor_map)
     with nogil:
         __status__ = cuTensorMapReplaceAddress(<CUtensorMap*>_tensor_map_ptr_, <void*>global_address)
     check_status(__status__)
@@ -42888,6 +44410,7 @@ cpdef int device_can_access_peer(int dev, int peer_dev) except? -1:
     .. seealso:: `cuDeviceCanAccessPeer`
     """
     cdef int can_access_peer
+    _cyb_memset(&can_access_peer, 0, sizeof(can_access_peer))
     with nogil:
         __status__ = cuDeviceCanAccessPeer(&can_access_peer, <CUdevice>dev, <CUdevice>peer_dev)
     check_status(__status__)
@@ -42988,6 +44511,7 @@ cpdef int device_get_p2p_attribute(int attrib, int src_device, int dst_device) e
     .. seealso:: `cuDeviceGetP2PAttribute`
     """
     cdef int value
+    _cyb_memset(&value, 0, sizeof(value))
     with nogil:
         __status__ = cuDeviceGetP2PAttribute(&value, <CUdevice_P2PAttribute>attrib, <CUdevice>src_device, <CUdevice>dst_device)
     check_status(__status__)
@@ -43040,6 +44564,7 @@ cpdef intptr_t graphics_sub_resource_get_mapped_array(intptr_t resource, unsigne
     .. seealso:: `cuGraphicsSubResourceGetMappedArray`
     """
     cdef CUarray p_array
+    _cyb_memset(&p_array, 0, sizeof(p_array))
     with nogil:
         __status__ = cuGraphicsSubResourceGetMappedArray(&p_array, <CUgraphicsResource>resource, array_index, mip_level)
     check_status(__status__)
@@ -43066,6 +44591,7 @@ cpdef intptr_t graphics_resource_get_mapped_mipmapped_array(intptr_t resource) e
     .. seealso:: `cuGraphicsResourceGetMappedMipmappedArray`
     """
     cdef CUmipmappedArray p_mipmapped_array
+    _cyb_memset(&p_mipmapped_array, 0, sizeof(p_mipmapped_array))
     with nogil:
         __status__ = cuGraphicsResourceGetMappedMipmappedArray(&p_mipmapped_array, <CUgraphicsResource>resource)
     check_status(__status__)
@@ -43096,7 +44622,9 @@ cpdef tuple graphics_resource_get_mapped_pointer_v2(intptr_t resource):
     .. seealso:: `cuGraphicsResourceGetMappedPointer_v2`
     """
     cdef CUdeviceptr p_dev_ptr
+    _cyb_memset(&p_dev_ptr, 0, sizeof(p_dev_ptr))
     cdef size_t p_size
+    _cyb_memset(&p_size, 0, sizeof(p_size))
     with nogil:
         __status__ = cuGraphicsResourceGetMappedPointer(&p_dev_ptr, &p_size, <CUgraphicsResource>resource)
     check_status(__status__)
@@ -43298,7 +44826,9 @@ cpdef tuple get_proc_address_v2(symbol, int cuda_version, uint64_t flags):
     cdef _cyb_BufferGuard _symbol_guard_ = _cyb_BufferGuard(symbol, 0, False, True, True)
     cdef void* _symbol_ = _symbol_guard_.ptr
     cdef void* pfn
+    _cyb_memset(&pfn, 0, sizeof(pfn))
     cdef CUdriverProcAddressQueryResult symbol_status
+    _cyb_memset(&symbol_status, 0, sizeof(symbol_status))
     with nogil:
         __status__ = cuGetProcAddress(<const char*>_symbol_, &pfn, cuda_version, <cuuint64_t>flags, &symbol_status)
     check_status(__status__)
@@ -43306,8 +44836,9 @@ cpdef tuple get_proc_address_v2(symbol, int cuda_version, uint64_t flags):
 
 
 cpdef intptr_t get_export_table(p_export_table_id) except? 0:
-    cdef intptr_t _p_export_table_id_ptr_ = 0 if p_export_table_id is None else int(p_export_table_id)
+    cdef intptr_t _p_export_table_id_ptr_ = 0 if p_export_table_id is None else _cyb_PyNumber_Index(p_export_table_id)
     cdef const void* pp_export_table
+    _cyb_memset(&pp_export_table, 0, sizeof(pp_export_table))
     with nogil:
         __status__ = cuGetExportTable(&pp_export_table, <const CUuuid*>_p_export_table_id_ptr_)
     check_status(__status__)
@@ -43348,6 +44879,7 @@ cpdef intptr_t green_ctx_create(intptr_t desc, int dev, unsigned int flags) exce
     .. seealso:: `cuGreenCtxCreate`
     """
     cdef CUgreenCtx ph_ctx
+    _cyb_memset(&ph_ctx, 0, sizeof(ph_ctx))
     with nogil:
         __status__ = cuGreenCtxCreate(&ph_ctx, <CUdevResourceDesc>desc, <CUdevice>dev, flags)
     check_status(__status__)
@@ -43419,6 +44951,7 @@ cpdef intptr_t ctx_from_green_ctx(intptr_t h_ctx) except? 0:
     .. seealso:: `cuCtxFromGreenCtx`
     """
     cdef CUcontext p_context
+    _cyb_memset(&p_context, 0, sizeof(p_context))
     with nogil:
         __status__ = cuCtxFromGreenCtx(&p_context, <CUgreenCtx>h_ctx)
     check_status(__status__)
@@ -43565,7 +45098,7 @@ cpdef tuple dev_sm_resource_split_by_count(input, unsigned int flags, unsigned i
 
     .. seealso:: `cuDevSmResourceSplitByCount`
     """
-    cdef intptr_t _input_ptr_ = 0 if input is None else int(input)
+    cdef intptr_t _input_ptr_ = 0 if input is None else _cyb_PyNumber_Index(input)
     cdef unsigned int[1] nb_groups = [0]
     cdef DevResource_v1 remainder_py = DevResource_v1()
     cdef CUdevResource *remainder = <CUdevResource *><intptr_t>(remainder_py._get_ptr())
@@ -43617,14 +45150,12 @@ cpdef intptr_t dev_resource_generate_desc(resources) except? 0:
 
     .. seealso:: `cuDevResourceGenerateDesc`
     """
-    cdef intptr_t _resources_ptr_ = 0
-    cdef Py_ssize_t _resources_len_ = 0
-    if resources is None:
-        pass
-    else:
+    if resources is not None:
         (<DevResource_v1?>resources)
-        _resources_ptr_ = int(resources)
-        _resources_len_ = len(resources)
+        int(resources)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _resources_guard_ = _cyb_BufferGuard(resources, 0, False, True, False)
+    cdef intptr_t _resources_ptr_ = <intptr_t>_resources_guard_.ptr
+    cdef Py_ssize_t _resources_len_ = _resources_guard_.nbytes // sizeof(CUdevResource)
     cdef Py_ssize_t _nb_resources_length_ = 0
     cdef bint _nb_resources_is_set_ = False
     if resources is not None:
@@ -43636,6 +45167,7 @@ cpdef intptr_t dev_resource_generate_desc(resources) except? 0:
             f"The length of (resources), {_nb_resources_length_}, does not fit in 'nbResources' (a unsigned int)"
         )
     cdef CUdevResourceDesc ph_desc
+    _cyb_memset(&ph_desc, 0, sizeof(ph_desc))
     with nogil:
         __status__ = cuDevResourceGenerateDesc(&ph_desc, <CUdevResource*>_resources_ptr_, nb_resources)
     check_status(__status__)
@@ -43723,6 +45255,7 @@ cpdef intptr_t stream_get_green_ctx(intptr_t h_stream) except? 0:
     .. seealso:: `cuStreamGetGreenCtx`
     """
     cdef CUgreenCtx ph_ctx
+    _cyb_memset(&ph_ctx, 0, sizeof(ph_ctx))
     with nogil:
         __status__ = cuStreamGetGreenCtx(<CUstream>h_stream, &ph_ctx)
     check_status(__status__)
@@ -43774,32 +45307,11 @@ cpdef intptr_t green_ctx_stream_create(intptr_t green_ctx, unsigned int flags, i
     .. seealso:: `cuGreenCtxStreamCreate`
     """
     cdef CUstream ph_stream
+    _cyb_memset(&ph_stream, 0, sizeof(ph_stream))
     with nogil:
         __status__ = cuGreenCtxStreamCreate(&ph_stream, <CUgreenCtx>green_ctx, flags, priority)
     check_status(__status__)
     return <intptr_t>ph_stream
-
-
-cpdef intptr_t logs_register_callback(intptr_t callback_func, intptr_t user_data) except? 0:
-    r"""Register a callback function to receive error log messages.
-
-
-    Args:
-        callback_func (intptr_t): The function to register as a callback.
-        user_data (intptr_t): A generic pointer to user data. This is
-            passed into the callback function.
-
-    Returns:
-        intptr_t: Optional location to store the callback handle after it
-            is registered.
-
-    .. seealso:: `cuLogsRegisterCallback`
-    """
-    cdef CUlogsCallbackHandle callback_out
-    with nogil:
-        __status__ = cuLogsRegisterCallback(<CUlogsCallback>callback_func, <void*>user_data, &callback_out)
-    check_status(__status__)
-    return <intptr_t>callback_out
 
 
 cpdef logs_unregister_callback(intptr_t callback):
@@ -43831,6 +45343,7 @@ cpdef unsigned int logs_current(unsigned int flags) except? 0:
     .. seealso:: `cuLogsCurrent`
     """
     cdef CUlogIterator iterator_out
+    _cyb_memset(&iterator_out, 0, sizeof(iterator_out))
     with nogil:
         __status__ = cuLogsCurrent(&iterator_out, flags)
     check_status(__status__)
@@ -43894,6 +45407,7 @@ cpdef int checkpoint_process_get_restore_thread_id(int pid) except? -1:
     .. seealso:: `cuCheckpointProcessGetRestoreThreadId`
     """
     cdef int tid
+    _cyb_memset(&tid, 0, sizeof(tid))
     with nogil:
         __status__ = cuCheckpointProcessGetRestoreThreadId(pid, &tid)
     check_status(__status__)
@@ -43915,6 +45429,7 @@ cpdef int checkpoint_process_get_state(int pid) except? -1:
     .. seealso:: `cuCheckpointProcessGetState`
     """
     cdef CUprocessState state
+    _cyb_memset(&state, 0, sizeof(state))
     with nogil:
         __status__ = cuCheckpointProcessGetState(pid, &state)
     check_status(__status__)
@@ -43936,7 +45451,7 @@ cpdef checkpoint_process_lock(int pid, args):
 
     .. seealso:: `cuCheckpointProcessLock`
     """
-    cdef intptr_t _args_ptr_ = 0 if args is None else int(args)
+    cdef intptr_t _args_ptr_ = 0 if args is None else _cyb_PyNumber_Index(args)
     with nogil:
         __status__ = cuCheckpointProcessLock(pid, <CUcheckpointLockArgs*>_args_ptr_)
     check_status(__status__)
@@ -43996,7 +45511,7 @@ cpdef checkpoint_process_checkpoint(int pid, args):
 
     .. seealso:: `cuCheckpointProcessCheckpoint`
     """
-    cdef intptr_t _args_ptr_ = 0 if args is None else int(args)
+    cdef intptr_t _args_ptr_ = 0 if args is None else _cyb_PyNumber_Index(args)
     with nogil:
         __status__ = cuCheckpointProcessCheckpoint(pid, <CUcheckpointCheckpointArgs*>_args_ptr_)
     check_status(__status__)
@@ -44057,7 +45572,7 @@ cpdef checkpoint_process_restore(int pid, args):
 
     .. seealso:: `cuCheckpointProcessRestore`
     """
-    cdef intptr_t _args_ptr_ = 0 if args is None else int(args)
+    cdef intptr_t _args_ptr_ = 0 if args is None else _cyb_PyNumber_Index(args)
     with nogil:
         __status__ = cuCheckpointProcessRestore(pid, <CUcheckpointRestoreArgs*>_args_ptr_)
     check_status(__status__)
@@ -44076,7 +45591,7 @@ cpdef checkpoint_process_unlock(int pid, args):
 
     .. seealso:: `cuCheckpointProcessUnlock`
     """
-    cdef intptr_t _args_ptr_ = 0 if args is None else int(args)
+    cdef intptr_t _args_ptr_ = 0 if args is None else _cyb_PyNumber_Index(args)
     with nogil:
         __status__ = cuCheckpointProcessUnlock(pid, <CUcheckpointUnlockArgs*>_args_ptr_)
     check_status(__status__)
@@ -44125,6 +45640,7 @@ cpdef intptr_t graphics_egl_register_image(intptr_t image, unsigned int flags) e
     .. seealso:: `cuGraphicsEGLRegisterImage`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsEGLRegisterImage(&p_cuda_resource, <EGLImageKHR>image, flags)
     check_status(__status__)
@@ -44147,6 +45663,7 @@ cpdef intptr_t egl_stream_consumer_connect(intptr_t stream) except? 0:
     .. seealso:: `cuEGLStreamConsumerConnect`
     """
     cdef CUeglStreamConnection conn
+    _cyb_memset(&conn, 0, sizeof(conn))
     with nogil:
         __status__ = cuEGLStreamConsumerConnect(&conn, <EGLStreamKHR>stream)
     check_status(__status__)
@@ -44172,6 +45689,7 @@ cpdef intptr_t egl_stream_consumer_connect_with_flags(intptr_t stream, unsigned 
     .. seealso:: `cuEGLStreamConsumerConnectWithFlags`
     """
     cdef CUeglStreamConnection conn
+    _cyb_memset(&conn, 0, sizeof(conn))
     with nogil:
         __status__ = cuEGLStreamConsumerConnectWithFlags(&conn, <EGLStreamKHR>stream, flags)
     check_status(__status__)
@@ -44223,6 +45741,7 @@ cpdef intptr_t egl_stream_consumer_acquire_frame(intptr_t conn, intptr_t p_strea
     cdef CUeglStreamConnection _conn_ = <CUeglStreamConnection>conn
     cdef CUstream _p_stream_ = <CUstream>p_stream
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuEGLStreamConsumerAcquireFrame(&_conn_, &p_cuda_resource, &_p_stream_, timeout)
     check_status(__status__)
@@ -44272,6 +45791,7 @@ cpdef intptr_t egl_stream_producer_connect(intptr_t stream, unsigned int width, 
     .. seealso:: `cuEGLStreamProducerConnect`
     """
     cdef CUeglStreamConnection conn
+    _cyb_memset(&conn, 0, sizeof(conn))
     with nogil:
         __status__ = cuEGLStreamProducerConnect(&conn, <EGLStreamKHR>stream, <EGLint>width, <EGLint>height)
     check_status(__status__)
@@ -44323,6 +45843,7 @@ cpdef intptr_t event_create_from_egl_sync(intptr_t egl_sync, unsigned int flags)
     .. seealso:: `cuEventCreateFromEGLSync`
     """
     cdef CUevent ph_event
+    _cyb_memset(&ph_event, 0, sizeof(ph_event))
     with nogil:
         __status__ = cuEventCreateFromEGLSync(&ph_event, <EGLSyncKHR>egl_sync, flags)
     check_status(__status__)
@@ -44356,6 +45877,7 @@ cpdef intptr_t graphics_gl_register_buffer(GLuint buffer, unsigned int flags) ex
     .. seealso:: `cuGraphicsGLRegisterBuffer`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsGLRegisterBuffer(&p_cuda_resource, buffer, flags)
     check_status(__status__)
@@ -44415,6 +45937,7 @@ cpdef intptr_t graphics_gl_register_image(GLuint image, GLenum target, unsigned 
     .. seealso:: `cuGraphicsGLRegisterImage`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsGLRegisterImage(&p_cuda_resource, image, target, flags)
     check_status(__status__)
@@ -44472,6 +45995,7 @@ cpdef int vdpau_get_device(VdpDevice vdp_device, intptr_t vdp_get_proc_address) 
     .. seealso:: `cuVDPAUGetDevice`
     """
     cdef CUdevice p_device
+    _cyb_memset(&p_device, 0, sizeof(p_device))
     with nogil:
         __status__ = cuVDPAUGetDevice(&p_device, vdp_device, <VdpGetProcAddress*>vdp_get_proc_address)
     check_status(__status__)
@@ -44500,6 +46024,7 @@ cpdef intptr_t vdpau_ctx_create_v2(unsigned int flags, int device, VdpDevice vdp
     .. seealso:: `cuVDPAUCtxCreate_v2`
     """
     cdef CUcontext p_ctx
+    _cyb_memset(&p_ctx, 0, sizeof(p_ctx))
     with nogil:
         __status__ = cuVDPAUCtxCreate(&p_ctx, flags, <CUdevice>device, vdp_device, <VdpGetProcAddress*>vdp_get_proc_address)
     check_status(__status__)
@@ -44539,6 +46064,7 @@ cpdef intptr_t graphics_vdpau_register_video_surface(VdpVideoSurface vdp_surface
     .. seealso:: `cuGraphicsVDPAURegisterVideoSurface`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsVDPAURegisterVideoSurface(&p_cuda_resource, vdp_surface, flags)
     check_status(__status__)
@@ -44578,6 +46104,7 @@ cpdef intptr_t graphics_vdpau_register_output_surface(VdpOutputSurface vdp_surfa
     .. seealso:: `cuGraphicsVDPAURegisterOutputSurface`
     """
     cdef CUgraphicsResource p_cuda_resource
+    _cyb_memset(&p_cuda_resource, 0, sizeof(p_cuda_resource))
     with nogil:
         __status__ = cuGraphicsVDPAURegisterOutputSurface(&p_cuda_resource, vdp_surface, flags)
     check_status(__status__)
@@ -44599,6 +46126,7 @@ cpdef int ctx_get_device_v2(intptr_t ctx) except? -1:
     .. seealso:: `cuCtxGetDevice_v2`
     """
     cdef CUdevice device
+    _cyb_memset(&device, 0, sizeof(device))
     with nogil:
         __status__ = cuCtxGetDevice_v2(&device, <CUcontext>ctx)
     check_status(__status__)
@@ -44714,6 +46242,12 @@ cpdef memcpy_batch_async_v2(dsts, srcs, sizes, attrs, attrs_idxs, intptr_t h_str
             not be legacy NULL stream.
 
     .. seealso:: `cuMemcpyBatchAsync_v2`
+
+    .. note::
+       CUDA requires an attribute set for every copy of a non-empty batch, so ``attrs`` and ``attrs_idxs`` must
+       be given whenever ``dsts`` is not empty (for example one ``MemCpyAttributes_v1`` and ``[0]`` to apply it to
+       all the copies). ``None`` for both is only valid for an empty batch; otherwise CUDA raises
+       ``InvalidValueError``.
     """
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _dsts_
     if isinstance(dsts, int):
@@ -44742,14 +46276,12 @@ cpdef memcpy_batch_async_v2(dsts, srcs, sizes, attrs, attrs_idxs, intptr_t h_str
     _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
     if _sizes_.get() != NULL:
         _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
-    cdef intptr_t _attrs_ptr_ = 0
-    cdef Py_ssize_t _attrs_len_ = 0
-    if attrs is None:
-        pass
-    else:
+    if attrs is not None:
         (<MemCpyAttributes_v1?>attrs)
-        _attrs_ptr_ = int(attrs)
-        _attrs_len_ = len(attrs)
+        int(attrs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _attrs_guard_ = _cyb_BufferGuard(attrs, 0, False, True, False)
+    cdef intptr_t _attrs_ptr_ = <intptr_t>_attrs_guard_.ptr
+    cdef Py_ssize_t _attrs_len_ = _attrs_guard_.nbytes // sizeof(CUmemcpyAttributes)
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _attrs_idxs_
     if isinstance(attrs_idxs, int):
         raise TypeError(
@@ -44873,14 +46405,12 @@ cpdef memcpy_3d_batch_async_v2(op_list, unsigned long long flags, intptr_t h_str
 
     .. seealso:: `cuMemcpy3DBatchAsync_v2`
     """
-    cdef intptr_t _op_list_ptr_ = 0
-    cdef Py_ssize_t _op_list_len_ = 0
-    if op_list is None:
-        pass
-    else:
+    if op_list is not None:
         (<MemCpy3dBatchOp_v1?>op_list)
-        _op_list_ptr_ = int(op_list)
-        _op_list_len_ = len(op_list)
+        int(op_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _op_list_guard_ = _cyb_BufferGuard(op_list, 0, False, True, False)
+    cdef intptr_t _op_list_ptr_ = <intptr_t>_op_list_guard_.ptr
+    cdef Py_ssize_t _op_list_len_ = _op_list_guard_.nbytes // sizeof(CUDA_MEMCPY3D_BATCH_OP)
     cdef Py_ssize_t _num_ops_length_ = 0
     cdef bint _num_ops_is_set_ = False
     if op_list is not None:
@@ -44920,8 +46450,9 @@ cpdef intptr_t mem_get_default_mem_pool(location, int type) except? 0:
 
     .. seealso:: `cuMemGetDefaultMemPool`
     """
-    cdef intptr_t _location_ptr_ = 0 if location is None else int(location)
+    cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     cdef CUmemoryPool pool_out
+    _cyb_memset(&pool_out, 0, sizeof(pool_out))
     with nogil:
         __status__ = cuMemGetDefaultMemPool(&pool_out, <CUmemLocation*>_location_ptr_, <CUmemAllocationType>type)
     check_status(__status__)
@@ -44960,8 +46491,9 @@ cpdef intptr_t mem_get_mem_pool(location, int type) except? 0:
 
     .. seealso:: `cuMemGetMemPool`
     """
-    cdef intptr_t _location_ptr_ = 0 if location is None else int(location)
+    cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     cdef CUmemoryPool pool
+    _cyb_memset(&pool, 0, sizeof(pool))
     with nogil:
         __status__ = cuMemGetMemPool(&pool, <CUmemLocation*>_location_ptr_, <CUmemAllocationType>type)
     check_status(__status__)
@@ -45004,7 +46536,7 @@ cpdef mem_set_mem_pool(location, int type, intptr_t pool):
         device different than the one the stream runs on.
     .. seealso:: `cuMemSetMemPool`
     """
-    cdef intptr_t _location_ptr_ = 0 if location is None else int(location)
+    cdef intptr_t _location_ptr_ = 0 if location is None else _cyb_PyNumber_Index(location)
     with nogil:
         __status__ = cuMemSetMemPool(<CUmemLocation*>_location_ptr_, <CUmemAllocationType>type, <CUmemoryPool>pool)
     check_status(__status__)
@@ -45091,14 +46623,12 @@ cpdef mem_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch_loc_idxs, u
     _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
     if _sizes_.get() != NULL:
         _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
-    cdef intptr_t _prefetch_locs_ptr_ = 0
-    cdef Py_ssize_t _prefetch_locs_len_ = 0
-    if prefetch_locs is None:
-        pass
-    else:
+    if prefetch_locs is not None:
         (<MemLocation_v1?>prefetch_locs)
-        _prefetch_locs_ptr_ = int(prefetch_locs)
-        _prefetch_locs_len_ = len(prefetch_locs)
+        int(prefetch_locs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _prefetch_locs_guard_ = _cyb_BufferGuard(prefetch_locs, 0, False, True, False)
+    cdef intptr_t _prefetch_locs_ptr_ = <intptr_t>_prefetch_locs_guard_.ptr
+    cdef Py_ssize_t _prefetch_locs_len_ = _prefetch_locs_guard_.nbytes // sizeof(CUmemLocation)
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _prefetch_loc_idxs_
     if isinstance(prefetch_loc_idxs, int):
         raise TypeError(
@@ -45302,14 +46832,12 @@ cpdef mem_discard_and_prefetch_batch_async(dptrs, sizes, prefetch_locs, prefetch
     _cyb_get_resource_ptr[size_t](_sizes_, sizes, <size_t*>NULL)
     if _sizes_.get() != NULL:
         _sizes_len_ = <Py_ssize_t>_sizes_.get().size()
-    cdef intptr_t _prefetch_locs_ptr_ = 0
-    cdef Py_ssize_t _prefetch_locs_len_ = 0
-    if prefetch_locs is None:
-        pass
-    else:
+    if prefetch_locs is not None:
         (<MemLocation_v1?>prefetch_locs)
-        _prefetch_locs_ptr_ = int(prefetch_locs)
-        _prefetch_locs_len_ = len(prefetch_locs)
+        int(prefetch_locs)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _prefetch_locs_guard_ = _cyb_BufferGuard(prefetch_locs, 0, False, True, False)
+    cdef intptr_t _prefetch_locs_ptr_ = <intptr_t>_prefetch_locs_guard_.ptr
+    cdef Py_ssize_t _prefetch_locs_len_ = _prefetch_locs_guard_.nbytes // sizeof(CUmemLocation)
     cdef _cyb_nullable_unique_ptr[ _cyb_vector[size_t] ] _prefetch_loc_idxs_
     if isinstance(prefetch_loc_idxs, int):
         raise TypeError(
@@ -45400,6 +46928,7 @@ cpdef object device_get_p2p_atomic_capabilities(operations, int src_device, int 
     cdef _cyb_view.array _capabilities_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>count, 1),), itemsize=sizeof(unsigned int), format="I", mode="c")
     cdef unsigned int *capabilities_ptr = <unsigned int *>(_capabilities_alloc_.data)
     cdef object capabilities = _capabilities_alloc_[:count]
+    _cyb_memset(<void *>capabilities_ptr, 0, max(<Py_ssize_t>count, 1) * sizeof(unsigned int))
     with nogil:
         __status__ = cuDeviceGetP2PAtomicCapabilities(capabilities_ptr, <const CUatomicOperation*>(_operations_.data()), count, <CUdevice>src_device, <CUdevice>dst_device)
     check_status(__status__)
@@ -45423,6 +46952,7 @@ cpdef unsigned long long green_ctx_get_id(intptr_t green_ctx) except? 0:
     .. seealso:: `cuGreenCtxGetId`
     """
     cdef unsigned long long green_ctx_id
+    _cyb_memset(&green_ctx_id, 0, sizeof(green_ctx_id))
     with nogil:
         __status__ = cuGreenCtxGetId(<CUgreenCtx>green_ctx, &green_ctx_id)
     check_status(__status__)
@@ -45591,6 +47121,7 @@ cpdef intptr_t graph_node_get_containing_graph(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphNodeGetContainingGraph`
     """
     cdef CUgraph ph_graph
+    _cyb_memset(&ph_graph, 0, sizeof(ph_graph))
     with nogil:
         __status__ = cuGraphNodeGetContainingGraph(<CUgraphNode>h_node, &ph_graph)
     check_status(__status__)
@@ -45613,6 +47144,7 @@ cpdef unsigned int graph_node_get_local_id(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphNodeGetLocalId`
     """
     cdef unsigned int node_id
+    _cyb_memset(&node_id, 0, sizeof(node_id))
     with nogil:
         __status__ = cuGraphNodeGetLocalId(<CUgraphNode>h_node, &node_id)
     check_status(__status__)
@@ -45632,6 +47164,7 @@ cpdef unsigned long long graph_node_get_tools_id(intptr_t h_node) except? 0:
     .. seealso:: `cuGraphNodeGetToolsId`
     """
     cdef unsigned long long tools_node_id
+    _cyb_memset(&tools_node_id, 0, sizeof(tools_node_id))
     with nogil:
         __status__ = cuGraphNodeGetToolsId(<CUgraphNode>h_node, &tools_node_id)
     check_status(__status__)
@@ -45653,6 +47186,7 @@ cpdef unsigned int graph_get_id(intptr_t h_graph) except? 0:
     .. seealso:: `cuGraphGetId`
     """
     cdef unsigned int graph_id
+    _cyb_memset(&graph_id, 0, sizeof(graph_id))
     with nogil:
         __status__ = cuGraphGetId(<CUgraph>h_graph, &graph_id)
     check_status(__status__)
@@ -45674,165 +47208,11 @@ cpdef unsigned int graph_exec_get_id(intptr_t h_graph_exec) except? 0:
     .. seealso:: `cuGraphExecGetId`
     """
     cdef unsigned int graph_id
+    _cyb_memset(&graph_id, 0, sizeof(graph_id))
     with nogil:
         __status__ = cuGraphExecGetId(<CUgraphExec>h_graph_exec, &graph_id)
     check_status(__status__)
     return graph_id
-
-
-cpdef tuple dev_sm_resource_split(input, unsigned int flags, group_params):
-    r"""Splits a ``CU_DEV_RESOURCE_TYPE_SM`` resource into structured groups.
-
-    This API will split a resource of ``CU_DEV_RESOURCE_TYPE_SM`` into
-    ``len(group_params)`` structured device resource groups (the ``result`` array),
-    as well as an optional ``remainder``, according to a set of requirements
-    specified in the ``group_params`` array. The term “structured” is a trait that
-    specifies the ``result`` has SMs that are co-scheduled together. This
-    co-scheduling can be specified via the ``coscheduledSmCount`` field of the
-    ``group_params`` structure, while the ``smCount`` will specify how many SMs are
-    required in total for that result. The remainder is always “unstructured”, it
-    does not have any set guarantees with respect to co-scheduling and those
-    properties will need to either be queried via the occupancy set of APIs or
-    further split into structured groups by this API.
-    The API has a discovery mode for use cases where it is difficult to know ahead
-    of time what the SM count should be. Discovery happens when the ``smCount``
-    field of a given ``group_params`` array entry is set to 0 - the smCount will be
-    filled in by the API with the derived SM count according to the provided
-    ``group_params`` fields and constraints. Discovery can be used with both a
-    valid result array and with a NULL ``result`` pointer value. The latter is
-    useful in situations where the smCount will end up being zero, which is an
-    invalid value to create a result entry with, but allowed for discovery purposes
-    when the ``result`` is NULL.
-    The ``group_params`` array is evaluated from index 0 to ``len(group_params)`` -
-    1. For each index in the ``group_params`` array, the API will evaluate which
-    SMs may be a good fit based on constraints and assign those SMs to ``result``.
-    This evaluation order is important to consider when using discovery mode, as it
-    helps discover the remaining SMs.
-    For a valid call:.
-
-    - ``result`` should point to a ``CUdevResource`` array of size
-      ``len(group_params)``, or alternatively, may be NULL, if the developer wishes
-      for only the group_params entries to be updated.
-    - ``input`` should be a valid ``CU_DEV_RESOURCE_TYPE_SM`` resource that
-      originates from querying the green context, device context, or device.
-    - The ``remainder`` group may be NULL.
-    - There are no API ``flags`` at this time, so the value passed in should be 0.
-    - A ``CU_DEV_SM_RESOURCE_GROUP_PARAMS`` array of size ``len(group_params)``.
-      Each entry must be zero-initialized.
-    - ``smCount:`` must be either 0 or in the range of [2,inputSmCount] where
-      inputSmCount is the amount of SMs the ``input`` resource has. ``smCount``
-      must be a multiple of 2, as well as a multiple of ``coscheduledSmCount`` if
-      it is nonzero. When assigning SMs to a group (and if results are expected
-      by having the ``result`` parameter set), ``smCount`` cannot end up with 0
-      or a value less than ``coscheduledSmCount`` otherwise
-      CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION will be returned.
-    - ``coscheduledSmCount:`` allows grouping SMs together in order to be able to
-      launch clusters on Compute Architecture 9.0+. The default value may be
-      queried from the device’s ``CU_DEV_RESOURCE_TYPE_SM`` resource (8 on
-      Compute Architecture 9.0+ and 2 otherwise). The maximum is 32 on Compute
-      Architecture 9.0+ and 2 otherwise. A ``coscheduledSmCount`` of 0 uses the
-      default value internally while preserving 0 in ``group_params``. Cluster
-      occupancy will be derived from the resulting SM topology.
-    - ``preferredCoscheduledSmCount:`` Attempts to merge ``coscheduledSmCount``
-      groups into larger groups, in order to make use of
-      ``preferredClusterDimensions`` on Compute Architecture 10.0+. The default
-      value is set to ``coscheduledSmCount``.
-    - ``flags:``.
-    - ``CU_DEV_SM_RESOURCE_GROUP_BACKFILL:`` Treats constraints as a hint,
-      ignoring them if necessary to reach the requested ``smCount``. Lets
-      ``smCount`` be a non-multiple of ``coscheduledSmCount``, filling the
-      difference between SM count and already assigned co-scheduled groupings
-      with other SMs. This lets any resulting group behave similar to the
-      ``remainder`` group for example. When used with
-      ``CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID``, backfill fills up to the
-      requested ``smCount`` using the target locality domain first, then SMs
-      not attributed to any locality domain, then SMs from other locality
-      domains. If no SMs can be found in the requested locality domain,
-      CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION is returned. When used with
-      ``CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS``, backfill
-      follows the same behavior after first consuming all SMs from the target
-      locality domain.
-    - ``CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID:`` Specifies that the SM
-      partition should be localized to the specified ``localityDomainId``.
-    - ``CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS:`` Modifier
-      to ``CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID`` which allows selection
-      of SMs in the locality domain exceeding the ``CUdevice_attribute.CU_DEVIC
-      E_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT``.
-    - ``localityDomainId:`` Specifies the locality domain that the partitioned
-      SMs must be located on. Only valid when
-      ``CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID`` is set in flags. The
-      special value ``CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY`` specifies
-      that the partitioned SMs must be selected from the union of all available
-      locality domains in the input SM resource.
-
-    Example params and their effect:.
-    A group_params array element is defined in the following order:.
-    \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-    \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-    \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-    \*\*View CUDA Toolkit Documentation for a C++ code example*\*.
-    The difference between a catch-all param group as the last entry and the
-    remainder is in two aspects:.
-
-    - The remainder may be NULL / _TYPE_INVALID (if there are no SMs remaining),
-      while a result group must always be valid.
-    - The remainder does not have a structure, while the result group will always
-      need to adhere to a structure of coscheduledSmCount (even if its just 2), and
-      therefore must always have enough coscheduled SMs to cover that requirement
-      (even with the ``CU_DEV_SM_RESOURCE_GROUP_BACKFILL`` flag enabled).
-
-    Splitting an input into N groups, can be accomplished by repeatedly splitting
-    off 1 group and re-splitting the remainder (a bisect operation). However, it's
-    recommended to accomplish this with a single call wherever possible.
-
-    Args:
-        input (intptr_t): Input SM resource to be split. Must be a valid
-            ``CU_DEV_RESOURCE_TYPE_SM`` resource.
-        flags (unsigned int): Flags specifying how the API should behave.
-            The value should be 0 for now.
-        group_params (DevSmResourceGroupParams): Description of how the
-            SMs should be split and assigned to the corresponding result
-            entry. It must be:
-
-            - a :class:`DevSmResourceGroupParams`, or
-            - ``None`` for NULL.
-
-    Returns:
-        A 2-tuple containing:
-        - CUdevResource_v1: Output array of ``CUdevResource`` resources. Can
-                be NULL, alongside an smCount of 0, for discovery purpose.
-        - CUdevResource_v1: If splitting the input resource leaves any SMs,
-                the remainder is placed in here.
-
-    .. seealso:: `cuDevSmResourceSplit`
-    """
-    cdef intptr_t _input_ptr_ = 0 if input is None else int(input)
-    cdef intptr_t _group_params_ptr_ = 0
-    cdef Py_ssize_t _group_params_len_ = 0
-    if group_params is None:
-        pass
-    else:
-        (<DevSmResourceGroupParams?>group_params)
-        _group_params_ptr_ = int(group_params)
-        _group_params_len_ = len(group_params)
-    cdef Py_ssize_t _nb_groups_length_ = 0
-    cdef bint _nb_groups_is_set_ = False
-    if group_params is not None:
-        _nb_groups_length_ = _cyb_check_same_length(_nb_groups_is_set_, _nb_groups_length_, _group_params_len_, "group_params", "group_params")
-        _nb_groups_is_set_ = True
-    cdef unsigned int nb_groups = <unsigned int>_nb_groups_length_
-    if <Py_ssize_t>nb_groups != _nb_groups_length_:
-        raise OverflowError(
-            f"The length of (group_params), {_nb_groups_length_}, does not fit in 'nbGroups' (a unsigned int)"
-        )
-    cdef DevResource_v1 result = DevResource_v1(nb_groups)
-    cdef CUdevResource_v1 *result_ptr = <CUdevResource_v1 *><intptr_t>(result._get_ptr())
-    cdef DevResource_v1 remainder_py = DevResource_v1()
-    cdef CUdevResource *remainder = <CUdevResource *><intptr_t>(remainder_py._get_ptr())
-    with nogil:
-        __status__ = cuDevSmResourceSplit(result_ptr, nb_groups, <const CUdevResource*>_input_ptr_, remainder, flags, <CU_DEV_SM_RESOURCE_GROUP_PARAMS*>_group_params_ptr_)
-    check_status(__status__)
-    return (result, remainder_py)
 
 
 cpdef object stream_get_dev_resource(intptr_t h_stream, int type):
@@ -45876,6 +47256,7 @@ cpdef size_t kernel_get_param_count(intptr_t kernel) except? 0:
     .. seealso:: `cuKernelGetParamCount`
     """
     cdef size_t param_count
+    _cyb_memset(&param_count, 0, sizeof(param_count))
     with nogil:
         __status__ = cuKernelGetParamCount(<CUkernel>kernel, &param_count)
     check_status(__status__)
@@ -45901,7 +47282,7 @@ cpdef memcpy_with_attributes_async(uint64_t dst, uint64_t src, size_t size, attr
 
     .. seealso:: `cuMemcpyWithAttributesAsync`
     """
-    cdef intptr_t _attr_ptr_ = 0 if attr is None else int(attr)
+    cdef intptr_t _attr_ptr_ = 0 if attr is None else _cyb_PyNumber_Index(attr)
     with nogil:
         __status__ = cuMemcpyWithAttributesAsync(<CUdeviceptr>dst, <CUdeviceptr>src, size, <CUmemcpyAttributes*>_attr_ptr_, <CUstream>h_stream)
     check_status(__status__)
@@ -45923,7 +47304,7 @@ cpdef memcpy_3d_with_attributes_async(op, unsigned long long flags, intptr_t h_s
 
     .. seealso:: `cuMemcpy3DWithAttributesAsync`
     """
-    cdef intptr_t _op_ptr_ = 0 if op is None else int(op)
+    cdef intptr_t _op_ptr_ = 0 if op is None else _cyb_PyNumber_Index(op)
     with nogil:
         __status__ = cuMemcpy3DWithAttributesAsync(<CUDA_MEMCPY3D_BATCH_OP*>_op_ptr_, flags, <CUstream>h_stream)
     check_status(__status__)
@@ -45986,7 +47367,7 @@ cpdef stream_begin_capture_to_cig(intptr_t h_stream, stream_cig_capture_params):
 
     .. seealso:: `cuStreamBeginCaptureToCig`
     """
-    cdef intptr_t _stream_cig_capture_params_ptr_ = 0 if stream_cig_capture_params is None else int(stream_cig_capture_params)
+    cdef intptr_t _stream_cig_capture_params_ptr_ = 0 if stream_cig_capture_params is None else _cyb_PyNumber_Index(stream_cig_capture_params)
     with nogil:
         __status__ = cuStreamBeginCaptureToCig(<CUstream>h_stream, <CUstreamCigCaptureParams*>_stream_cig_capture_params_ptr_)
     check_status(__status__)
@@ -46030,6 +47411,7 @@ cpdef size_t func_get_param_count(intptr_t func) except? 0:
     .. seealso:: `cuFuncGetParamCount`
     """
     cdef size_t param_count
+    _cyb_memset(&param_count, 0, sizeof(param_count))
     with nogil:
         __status__ = cuFuncGetParamCount(<CUfunction>func, &param_count)
     check_status(__status__)
@@ -46139,6 +47521,7 @@ cpdef intptr_t coredump_register_start_callback(intptr_t callback, intptr_t user
     .. seealso:: `cuCoredumpRegisterStartCallback`
     """
     cdef CUcoredumpCallbackHandle callback_out
+    _cyb_memset(&callback_out, 0, sizeof(callback_out))
     with nogil:
         __status__ = cuCoredumpRegisterStartCallback(<CUcoredumpStatusCallback>callback, <void*>user_data, &callback_out)
     check_status(__status__)
@@ -46168,6 +47551,7 @@ cpdef intptr_t coredump_register_complete_callback(intptr_t callback, intptr_t u
     .. seealso:: `cuCoredumpRegisterCompleteCallback`
     """
     cdef CUcoredumpCallbackHandle callback_out
+    _cyb_memset(&callback_out, 0, sizeof(callback_out))
     with nogil:
         __status__ = cuCoredumpRegisterCompleteCallback(<CUcoredumpStatusCallback>callback, <void*>user_data, &callback_out)
     check_status(__status__)
@@ -46237,6 +47621,7 @@ cpdef uint32_t logical_endpoint_id_reserve(uint32_t count) except? 0:
     .. seealso:: `cuLogicalEndpointIdReserve`
     """
     cdef CUlogicalEndpointId base_le_id
+    _cyb_memset(&base_le_id, 0, sizeof(base_le_id))
     with nogil:
         __status__ = cuLogicalEndpointIdReserve(&base_le_id, <cuuint32_t>count)
     check_status(__status__)
@@ -46299,7 +47684,7 @@ cpdef logical_endpoint_create(uint32_t le_id, prop):
 
     .. seealso:: `cuLogicalEndpointCreate`
     """
-    cdef intptr_t _prop_ptr_ = 0 if prop is None else int(prop)
+    cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     with nogil:
         __status__ = cuLogicalEndpointCreate(<CUlogicalEndpointId>le_id, <const CUlogicalEndpointProp*>_prop_ptr_)
     check_status(__status__)
@@ -46542,9 +47927,11 @@ cpdef tuple logical_endpoint_get_limits(prop):
 
     .. seealso:: `cuLogicalEndpointGetLimits`
     """
-    cdef intptr_t _prop_ptr_ = 0 if prop is None else int(prop)
+    cdef intptr_t _prop_ptr_ = 0 if prop is None else _cyb_PyNumber_Index(prop)
     cdef cuuint64_t bind_alignment
+    _cyb_memset(&bind_alignment, 0, sizeof(bind_alignment))
     cdef cuuint64_t max_size
+    _cyb_memset(&max_size, 0, sizeof(max_size))
     with nogil:
         __status__ = cuLogicalEndpointGetLimits(&bind_alignment, &max_size, <const CUlogicalEndpointProp*>_prop_ptr_)
     check_status(__status__)
@@ -46581,6 +47968,7 @@ cpdef int logical_endpoint_query(uint32_t le_id, uint32_t count) except? -1:
     .. seealso:: `cuLogicalEndpointQuery`
     """
     cdef int query_status
+    _cyb_memset(&query_status, 0, sizeof(query_status))
     with nogil:
         __status__ = cuLogicalEndpointQuery(<CUlogicalEndpointId>le_id, <cuuint32_t>count, &query_status)
     check_status(__status__)
@@ -46661,6 +48049,7 @@ cpdef size_t device_get_clique_count(int dev) except? 0:
     .. seealso:: `cuDeviceGetCliqueCount`
     """
     cdef size_t count
+    _cyb_memset(&count, 0, sizeof(count))
     with nogil:
         __status__ = cuDeviceGetCliqueCount(&count, <CUdevice>dev)
     check_status(__status__)
@@ -46741,15 +48130,13 @@ cpdef intptr_t graph_add_node_v3(intptr_t h_graph, dependencies, dependency_data
     _cyb_get_resource_ptrs[void](_dependencies_, dependencies, <void*>NULL)
     if _dependencies_.get() != NULL:
         _dependencies_len_ = <Py_ssize_t>_dependencies_.get().size()
-    cdef intptr_t _dependency_data_ptr_ = 0
-    cdef Py_ssize_t _dependency_data_len_ = 0
-    if dependency_data is None:
-        pass
-    else:
+    if dependency_data is not None:
         (<GraphEdgeData?>dependency_data)
-        _dependency_data_ptr_ = int(dependency_data)
-        _dependency_data_len_ = len(dependency_data)
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+        int(dependency_data)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _dependency_data_guard_ = _cyb_BufferGuard(dependency_data, 0, False, True, False)
+    cdef intptr_t _dependency_data_ptr_ = <intptr_t>_dependency_data_guard_.ptr
+    cdef Py_ssize_t _dependency_data_len_ = _dependency_data_guard_.nbytes // sizeof(CUgraphEdgeData)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     cdef Py_ssize_t _num_dependencies_length_ = 0
     cdef bint _num_dependencies_is_set_ = False
     if dependencies is not None:
@@ -46764,6 +48151,7 @@ cpdef intptr_t graph_add_node_v3(intptr_t h_graph, dependencies, dependency_data
             f"The length of (dependencies, dependency_data), {_num_dependencies_length_}, does not fit in 'numDependencies' (a size_t)"
         )
     cdef CUgraphNode ph_graph_node
+    _cyb_memset(&ph_graph_node, 0, sizeof(ph_graph_node))
     with nogil:
         __status__ = cuGraphAddNode_v3(&ph_graph_node, <CUgraph>h_graph, <const CUgraphNode*>(_dependencies_.data()), <const CUgraphEdgeData*>_dependency_data_ptr_, num_dependencies, <CUgraphNodeParams*>_node_params_ptr_)
     check_status(__status__)
@@ -46790,7 +48178,7 @@ cpdef graph_node_set_params_v2(intptr_t h_node, node_params):
 
     .. seealso:: `cuGraphNodeSetParams_v2`
     """
-    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else int(node_params)
+    cdef intptr_t _node_params_ptr_ = 0 if node_params is None else _cyb_PyNumber_Index(node_params)
     with nogil:
         __status__ = cuGraphNodeSetParams_v2(<CUgraphNode>h_node, <CUgraphNodeParams*>_node_params_ptr_)
     check_status(__status__)
@@ -46926,7 +48314,7 @@ cpdef tensor_map_set_allocation_class(tensor_map, int alloc_class, intptr_t out_
 
     .. seealso:: `cuTensorMapSetAllocationClass`
     """
-    cdef intptr_t _tensor_map_ptr_ = 0 if tensor_map is None else int(tensor_map)
+    cdef intptr_t _tensor_map_ptr_ = 0 if tensor_map is None else _cyb_PyNumber_Index(tensor_map)
     with nogil:
         __status__ = cuTensorMapSetAllocationClass(<CUtensorMap*>_tensor_map_ptr_, <CUtensorMapAllocClass>alloc_class, <CUtensorMapAllocClass*>out_alloc_class)
     check_status(__status__)

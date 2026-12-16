@@ -56,11 +56,10 @@ on:
         required: false
         type: string
         default: ""
-      dry-run-docs-branch:
-        description: "Dry-run only: optional gh-pages-* preview branch prefix; each run appends its run ID and attempt"
-        required: false
-        type: string
-        default: ""
+      create-gh-pages-dry-run-branch:
+        description: "Create a dry-run branch with the rendered docs"
+        type: boolean
+        default: true
       reuse-testpypi:
         description: "Tagged release recovery: allow duplicate uploads to TestPyPI after matching all wheel digests"
         type: boolean
@@ -89,7 +88,6 @@ jobs:
           RELEASE_ACTION: ${{ inputs.release-action }}
           RELEASE_GIT_TAG: ${{ inputs.git-tag }}
           COMMIT_REF: ${{ inputs.commit-ref }}
-          DRY_RUN_DOCS_BRANCH: ${{ inputs.dry-run-docs-branch }}
           REUSE_TESTPYPI: ${{ inputs.reuse-testpypi }}
         run: |
           if [[ -n "$RELEASE_GIT_TAG" && -n "$COMMIT_REF" ]]; then
@@ -102,14 +100,6 @@ jobs:
           fi
           if [[ "$RELEASE_ACTION" != "dry-run" && -n "$COMMIT_REF" ]]; then
             echo "error: commit-ref is only valid with release-action=dry-run" >&2
-            exit 1
-          fi
-          if [[ "$RELEASE_ACTION" == "full-release" && -n "$DRY_RUN_DOCS_BRANCH" ]]; then
-            echo "error: dry-run-docs-branch is only valid with release-action=dry-run" >&2
-            exit 1
-          fi
-          if [[ -n "$DRY_RUN_DOCS_BRANCH" && ! "$DRY_RUN_DOCS_BRANCH" =~ ^gh-pages-[[:alnum:]._/-]+$ ]]; then
-            echo "error: dry-run-docs-branch must be a non-production gh-pages-* branch" >&2
             exit 1
           fi
           if [[ "$REUSE_TESTPYPI" == "true" && -z "$RELEASE_GIT_TAG" ]]; then
@@ -142,7 +132,9 @@ jobs:
 
       - name: Resolve immutable source SHA
         id: source
-        run: echo "sha=$(git -C release-source rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        run: |
+          source_sha=$(git -C release-source rev-parse HEAD)
+          printf 'sha=%s\n' "$source_sha" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: ./.github/actions/setup-hardened-python
@@ -411,9 +403,8 @@ jobs:
       commit-ref: ${{ inputs.commit-ref != '' && needs.resolve-bindings-package.outputs.source-sha || '' }}
       run-id: ${{ needs.determine-run-id.outputs.run-id }}
       is-release: true
-      deploy-docs: ${{ inputs.release-action == 'full-release' || inputs.dry-run-docs-branch != '' }}
-      # A fresh branch per attempt keeps earlier rehearsal files out of this preview.
-      docs-branch: ${{ (inputs.release-action == 'dry-run' && inputs.dry-run-docs-branch != '' && format('{0}-{1}-{2}', inputs.dry-run-docs-branch, github.run_id, github.run_attempt)) || 'gh-pages' }}
+      deploy-docs: ${{ inputs.release-action == 'full-release' || inputs.create-gh-pages-dry-run-branch }}
+      release-dry-run: ${{ inputs.release-action == 'dry-run' }}
       bindings-package: ${{ needs.resolve-bindings-package.outputs.bindings-package }}
 
   prepare-artifacts:

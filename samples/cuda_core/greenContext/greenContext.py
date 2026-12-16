@@ -515,9 +515,6 @@ def run_green_context(
             f"expected {long_count}+{critical_count}"
         )
 
-    # Create the large ctx last so it's closed first: order matters only for
-    # ensuring we never try to close a ctx that's currently the thread's
-    # active ctx.
     ctx_long = device.create_context(ContextOptions(resources=[long_group]))
     ctx_crit = None
     out = None
@@ -547,8 +544,8 @@ def run_green_context(
     finally:
         if out is not None:
             out.close()
-        # Streams must be released before their owning ctx; letting them go out
-        # of scope here is sufficient since no references escape this frame.
+        # Streams hold a reference to their ctx, so the ctx can be closed
+        # before or after them.
         if ctx_crit is not None:
             ctx_crit.close()
         ctx_long.close()

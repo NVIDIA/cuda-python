@@ -102,6 +102,7 @@ namespace cuda_core::rt {
     X(cuLibraryUnload, 12000)                                                   \
     X(cuLibraryGetKernel, 12000)                                                \
     /* Graph */                                                                 \
+    X(cuGraphClone, 10000)                                                      \
     X(cuGraphDestroy, 10000)                                                    \
     X(cuGraphInstantiateWithParams, 12000)                                      \
     X(cuGraphExecUpdate, 12000)                                                 \

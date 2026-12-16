@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.4.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=90f4ca6e8f3eed74edaca874c488368542c3f8ea08d4dae881aad511229ccdfe
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=7d32bfe3954f20fb81c37fdda4c6e1225f06f5833e9396d08f4e84e14ce6bfe1
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -14,6 +14,7 @@ from cuda.bindings._internal.utils cimport (
     nested_resource as _cyb_nested_resource,
 )
 from libc.stdint cimport intptr_t
+from libc.string cimport memset as _cyb_memset
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
@@ -38,8 +39,8 @@ cdef class _cyb_BufferGuard:
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
             adj = ""
             if not readonly:
@@ -47,7 +48,7 @@ cdef class _cyb_BufferGuard:
             if wrap_errors:
                 size_msg = ""
                 if check_size:
-                    size_msg = f", of size {size}"
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
@@ -81,7 +82,7 @@ from libcpp.vector cimport vector
 ###############################################################################
 
 class Result(_cyb_FastEnum):
-    """
+    r"""
     The enumerated type `nvFatbinResult` defines API call result codes.
     nvFatbin APIs return `nvFatbinResult` codes to indicate the result.
 
@@ -136,7 +137,7 @@ cdef int check_status(int status) except 1 nogil:
 ###############################################################################
 
 cpdef destroy(intptr_t handle):
-    """nvFatbinDestroy frees the memory associated with the given handle.
+    r"""nvFatbinDestroy frees the memory associated with the given handle.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -150,7 +151,7 @@ cpdef destroy(intptr_t handle):
 
 
 cpdef str get_error_string(int result):
-    """nvFatbinGetErrorString returns an error description string for each error code.
+    r"""nvFatbinGetErrorString returns an error description string for each error code.
 
     Args:
         result (Result): error code.
@@ -169,7 +170,7 @@ cpdef str get_error_string(int result):
 
 
 cpdef intptr_t create(options, size_t options_count) except -1:
-    """nvFatbinCreate creates a new handle.
+    r"""nvFatbinCreate creates a new handle.
 
     Args:
         options (object): An array of strings, each containing a single
@@ -189,6 +190,7 @@ cpdef intptr_t create(options, size_t options_count) except -1:
     cdef _cyb_nested_resource[ char ] _options_
     _cyb_get_nested_resource_ptr[char](_options_, options, <char*>NULL)
     cdef Handle handle_indirect
+    _cyb_memset(&handle_indirect, 0, sizeof(handle_indirect))
     with nogil:
         __status__ = nvFatbinCreate(&handle_indirect, <const char**>(_options_.ptrs.data()), options_count)
     check_status(__status__)
@@ -196,7 +198,7 @@ cpdef intptr_t create(options, size_t options_count) except -1:
 
 
 cpdef add_ptx(intptr_t handle, code, size_t size, arch, identifier, options_cmd_line):
-    """nvFatbinAddPTX adds PTX to the fatbinary.
+    r"""nvFatbinAddPTX adds PTX to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -230,7 +232,7 @@ cpdef add_ptx(intptr_t handle, code, size_t size, arch, identifier, options_cmd_
 
 
 cpdef add_cubin(intptr_t handle, code, size_t size, arch, identifier):
-    """nvFatbinAddCubin adds a CUDA binary to the fatbinary.
+    r"""nvFatbinAddCubin adds a CUDA binary to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -259,7 +261,7 @@ cpdef add_cubin(intptr_t handle, code, size_t size, arch, identifier):
 
 
 cpdef add_ltoir(intptr_t handle, code, size_t size, arch, identifier, options_cmd_line):
-    """nvFatbinAddLTOIR adds LTOIR to the fatbinary.
+    r"""nvFatbinAddLTOIR adds LTOIR to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -293,7 +295,7 @@ cpdef add_ltoir(intptr_t handle, code, size_t size, arch, identifier, options_cm
 
 
 cpdef size_t size(intptr_t handle) except? 0:
-    """nvFatbinSize returns the fatbinary's size.
+    r"""nvFatbinSize returns the fatbinary's size.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -304,6 +306,7 @@ cpdef size_t size(intptr_t handle) except? 0:
     .. seealso:: `nvFatbinSize`
     """
     cdef size_t size
+    _cyb_memset(&size, 0, sizeof(size))
     with nogil:
         __status__ = nvFatbinSize(<Handle>handle, &size)
     check_status(__status__)
@@ -311,7 +314,7 @@ cpdef size_t size(intptr_t handle) except? 0:
 
 
 cpdef get(intptr_t handle, buffer):
-    """nvFatbinGet returns the completed fatbinary.
+    r"""nvFatbinGet returns the completed fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -327,7 +330,7 @@ cpdef get(intptr_t handle, buffer):
 
 
 cpdef tuple version():
-    """nvFatbinVersion returns the current version of nvFatbin.
+    r"""nvFatbinVersion returns the current version of nvFatbin.
 
     Returns:
         A 2-tuple containing:
@@ -337,7 +340,9 @@ cpdef tuple version():
     .. seealso:: `nvFatbinVersion`
     """
     cdef unsigned int major
+    _cyb_memset(&major, 0, sizeof(major))
     cdef unsigned int minor
+    _cyb_memset(&minor, 0, sizeof(minor))
     with nogil:
         __status__ = nvFatbinVersion(&major, &minor)
     check_status(__status__)
@@ -345,7 +350,7 @@ cpdef tuple version():
 
 
 cpdef add_index(intptr_t handle, code, size_t size, identifier):
-    """nvFatbinAddIndex adds an index file to the fatbinary.
+    r"""nvFatbinAddIndex adds an index file to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -368,7 +373,7 @@ cpdef add_index(intptr_t handle, code, size_t size, identifier):
 
 
 cpdef add_reloc(intptr_t handle, code, size_t size):
-    """nvFatbinAddReloc adds relocatable PTX entries from a host object to the fatbinary.
+    r"""nvFatbinAddReloc adds relocatable PTX entries from a host object to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.
@@ -385,7 +390,7 @@ cpdef add_reloc(intptr_t handle, code, size_t size):
 
 
 cpdef add_tile_ir(intptr_t handle, code, size_t size, identifier, options_cmd_line):
-    """nvFatbinAddTileIR adds Tile IR to the fatbinary.
+    r"""nvFatbinAddTileIR adds Tile IR to the fatbinary.
 
     Args:
         handle (intptr_t): nvFatbin handle.

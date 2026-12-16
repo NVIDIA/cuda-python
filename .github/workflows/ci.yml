@@ -339,6 +339,78 @@ jobs:
       host-platform: ${{ matrix.host-platform }}
       workplan: ${{ needs.detect-changes.outputs.workplan }}
 
+  # Vulnerability-scan the py3.12 linux-64 wheels built above; nothing is rebuilt.
+  # One wheelhouse per CUDA major: both bindings majors share a distribution name.
+  # The scanner accepts prebuilt wheels only on main, its registered branch.
+  vuln-scan-wheels:
+    name: Collect wheels for the vulnerability scan (CUDA ${{ matrix.cuda-major }})
+    needs: build-linux-64
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.repository == 'NVIDIA/cuda-python' ||
+       vars.CI_CUSTOMIZATIONS_SECURITY_SUITE_ENABLED == 'true')
+    strategy:
+      matrix:
+        cuda-major: ["12", "13"]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-hardened-python
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: cuda-pathfinder-wheel
+          path: wheelhouse
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: cuda-core-python312-linux-64-${{ github.sha }}
+          path: wheelhouse
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: cuda-bindings-python312-cuda${{ matrix.cuda-major }}.*-linux-64-${{ github.sha }}
+          path: wheelhouse
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: cuda-python-wheel-cuda${{ matrix.cuda-major }}.*
+          path: wheelhouse
+          merge-multiple: true
+      - name: Add runtime dependency wheels
+        # The scanner installs offline.
+        run: |
+          python -m pip download --only-binary=:all: --dest wheelhouse wheelhouse/*.whl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: python-wheels-cu${{ matrix.cuda-major }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  vuln-scan:
+    name: Vulnerability scan (wheels, CUDA ${{ matrix.cuda-major }})
+    needs: vuln-scan-wheels
+    strategy:
+      fail-fast: false
+      matrix:
+        cuda-major: ["12", "13"]
+    permissions:
+      contents: read
+      id-token: write
+    uses: NVIDIA/security-workflows/.github/workflows/vuln-scan-pulse-oss.yml@ddcc8a3be26106f8cbef3ce01ea03b0bacd6c378  # v0.7.0
+    with:
+      runs-on: linux-amd64-cpu4
+      nspect_id: ${{ vars.NSPECT_ID }}
+      # The Security Suite's source scan is the persistent one; this one only reports.
+      scan_mode: rapid
+      python_wheels_artifact: python-wheels-cu${{ matrix.cuda-major }}
+      python_project: cuda-python
+      upload_report: true
+
   # See build-linux-64 for why build jobs are split by platform.
   build-linux-aarch64:
     needs:

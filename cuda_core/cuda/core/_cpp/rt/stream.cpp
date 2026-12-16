@@ -66,7 +66,8 @@ get_box(const StreamHandle &h) noexcept
     return reinterpret_cast<const StreamBox *>(reinterpret_cast<const char *>(p) - offsetof(StreamBox, resource));
 }
 
-// See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle)
+// Holds only streams that cuda.core owns. See REGISTRY_DESIGN.md
+// (Level 1: Driver Handle -> Resource Handle).
 // Never destroyed: a thread still in nogil code, or a handle deleter, can reach
 // it during static destruction. See "Process-wide state" in REGISTRY_DESIGN.md.
 HandleRegistry<CUstream, StreamHandle> &
@@ -124,18 +125,8 @@ create_stream_handle_ref(CUstream stream)
     if (auto h = stream_registry().lookup(stream)) {
         return h;
     }
-    // clang-format off
-    auto box = std::shared_ptr<const StreamBox>(
-        new StreamBox{stream, {}},
-        [](const StreamBox *b) {
-            stream_registry().unregister_handle(b->resource);
-            delete b;
-        }
-    );
-    // clang-format on
-    StreamHandle h(box, &box->resource);
-    stream_registry().register_handle(stream, h);
-    return h;
+    auto box = std::make_shared<const StreamBox>(StreamBox{stream, {}});
+    return StreamHandle(box, &box->resource);
 }
 
 StreamHandle
