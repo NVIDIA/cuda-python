@@ -31,6 +31,13 @@ def callableBinary(name):
     return shutil.which(name) is not None
 
 
+# Canary for ci/tools/find_skipped_tests.py: it must be reported as skipped in
+# every CI configuration, which shows that this suite ran. Do not remove.
+@pytest.mark.skipif(True, reason="Always skip!")
+def test_always_skip():
+    pass
+
+
 def test_cuda_memcpy():
     # Init CUDA
     (err,) = cuda.cuInit(0)

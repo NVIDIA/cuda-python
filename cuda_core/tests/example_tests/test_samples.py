@@ -13,8 +13,12 @@ _SUITE = SampleSuite(DEFAULT_SAMPLES_DIR, SAMPLE_NAMESPACE, DEFAULT_CONFIG)
 
 # Samples launch full GPU workloads in their own subprocess, so keep them
 # serialized when the suite is run under pytest-run-parallel.
-# For sample_key values: cuda_core/glInteropFluidNumbaCudaMlir, cuda_core/greenContext:
-# This test is not currently run in any CI job
+@pytest.mark.known_to_never_run_in_ci(
+    cases=[
+        "cuda_core/glInteropFluidNumbaCudaMlir",
+        "cuda_core/greenContext",
+    ]
+)
 @pytest.mark.parallel_threads_limit(1)
 @pytest.mark.parametrize("sample_key", _SUITE.keys)
 @pytest.mark.samples

@@ -31,15 +31,8 @@ requires successful draft metadata preparation. Existing tags stay immutable.
 
 The default `dry-run` action validates preparation, builds docs, and
 collects release artifacts without creating a GitHub Release or publishing
-packages. It can be dispatched from a development branch; use
-`dry-run-docs-branch` only when a preview deployment is needed. This input is a
-branch **prefix**: `gh-pages-dry-run`, for example, deploys to
-`gh-pages-dry-run-<run-id>-<run-attempt>`. Each rehearsal and retry gets its own
-branch, so files from an earlier preview cannot leak into a later one. This
-applies to both tagged and commit dry-runs and keeps their documentation URL
-layout unchanged. The release operator owns the generated preview branches
-and should retire them when review is complete. Existing preview branches
-from before this convention are not reused or automatically cleaned.
+packages. It can be dispatched from a development branch and deploys an
+isolated [docs preview](RELEASE-bindings.md#release-docs-previews) by default.
 
 To rehearse an untagged commit, set `release-action=dry-run`, leave `git-tag`
 empty, and set `commit-ref` to the commit SHA or branch. These two source fields
@@ -78,7 +71,7 @@ Commit archives include the selected component's SCM describe metadata; the
 workflow extracts the archive and checks its version against the validated
 wheels. As with tagged archives, building `cuda-python` requires
 `CUDA_PYTHON_BUILD_MAJOR` for the selected bindings line.
-Opt-in docs previews wait for successful artifact validation and applicable
+Docs previews wait for successful artifact validation and applicable
 metapackage dependency tests, so a failed rehearsal cannot update the preview
 branch before those checks pass.
 Tagged dry-runs and full releases still require exact-tag CI and release wheel
@@ -273,8 +266,8 @@ PyPI.
    - **What to run**: `dry-run`
 
    Leave `run-id` blank to exercise automatic lookup of the successful
-   tag-triggered CI run. Leave `dry-run-docs-branch` blank to validate the docs
-   without deploying them.
+   tag-triggered CI run. To build only the docs artifact, uncheck **Create a
+   dry-run branch with the rendered docs**.
 
 2. Review the completed dry run, then approve publication under the team's
    release procedure and run the workflow for the same component and tag with
