@@ -4,6 +4,8 @@
 Release Notes
 =============
 
+.. draft-release-notes::
+
 .. toctree::
    :maxdepth: 3
    :glob:

@@ -3,9 +3,6 @@
 
 .. currentmodule:: cuda.core
 
-``cuda.core`` 1.4.0 Release Notes
-=================================
-
 New features
 ------------
 

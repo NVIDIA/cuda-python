@@ -89,7 +89,7 @@ def test_sphinx_release_index_links_public_prereleases(tmp_path, monkeypatch):
         "-D",
         "root_doc=release",
         "-D",
-        "extensions=release_toc",
+        "extensions=release_toc,release_drafts",
         str(source),
         str(rendered),
     ]
@@ -102,6 +102,66 @@ def test_sphinx_release_index_links_public_prereleases(tmp_path, monkeypatch):
         assert f'href="release/{visible}-notes.html"' in index
     for internal in ("13.6.0a1", "13.6.1.dev1"):
         assert f'href="release/{internal}-notes.html"' not in index
+
+
+@pytest.mark.parametrize("draft_mode", (None, "BUILD_LATEST", "BUILD_PREVIEW"), ids=("versioned", "latest", "preview"))
+@pytest.mark.agent_authored(model="GPT-6")
+def test_sphinx_draft_notes_in_development_docs(tmp_path, monkeypatch, draft_mode):
+    repo = Path(__file__).resolve().parents[3]
+    monkeypatch.syspath_prepend(str(repo / "cuda_python/docs/exts"))
+    for flag in ("BUILD_LATEST", "BUILD_PREVIEW"):
+        monkeypatch.delenv(flag, raising=False)
+    if draft_mode:
+        monkeypatch.setenv(draft_mode, "1")
+
+    source = tmp_path / "source"
+    rendered = tmp_path / "html"
+    notes_dir = source / "release"
+    notes_dir.mkdir(parents=True)
+    release_index = repo / "cuda_python/docs/source/release.rst"
+    (source / "release.rst").write_text(release_index.read_text(encoding="utf-8"), encoding="utf-8")
+
+    drafts = ("unreleased-notes", "13.X.Y-notes", "13.5.X-notes")
+    body = "Fixes\n-----\n\nA change to the documented API.\n"
+    for draft in drafts:
+        (notes_dir / f"{draft}.rst").write_text(body, encoding="utf-8")
+    (notes_dir / "13.5.2-notes.rst").write_text(
+        "13.5.2 Release Notes\n====================\n\n" + body, encoding="utf-8"
+    )
+
+    args = [
+        "-q",
+        "-W",
+        "-C",
+        "-D",
+        "root_doc=release",
+        "-D",
+        "extensions=release_toc,release_drafts",
+        str(source),
+        str(rendered),
+    ]
+    assert build_main(args) == 0
+    index = (rendered / "release.html").read_text(encoding="utf-8")
+    search = (rendered / "searchindex.js").read_text(encoding="utf-8")
+    for draft in drafts:
+        docname = f"release/{draft}"
+        page = rendered / f"{docname}.html"
+        if draft_mode:
+            html = page.read_text(encoding="utf-8")
+            assert f'href="{docname}.html">Unreleased Developments</a>' in index
+            assert "<h1>Unreleased Developments" in html
+            assert "These changes are in development and may change before release." in html
+            assert "A change to the documented API." in html
+            assert docname in search
+        else:
+            assert not page.exists()
+            assert docname not in index
+            assert docname not in search
+            assert not (rendered / "_sources" / f"{docname}.rst.txt").exists()
+
+    final = (rendered / "release/13.5.2-notes.html").read_text(encoding="utf-8")
+    assert "13.5.2 Release Notes" in final
+    assert "<h1>Unreleased Developments" not in final
 
 
 @pytest.mark.agent_authored(model="gpt-6")

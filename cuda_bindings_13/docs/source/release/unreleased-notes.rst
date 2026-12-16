@@ -3,9 +3,6 @@
 
 .. module:: cuda.bindings
 
-``cuda-bindings`` 13.6.0 Release notes
-======================================
-
 Changes
 -------
 

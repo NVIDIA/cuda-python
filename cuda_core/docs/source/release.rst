@@ -4,8 +4,10 @@
 Release Notes
 =============
 
+.. draft-release-notes::
+
 .. toctree::
    :maxdepth: 3
    :glob:
 
-   release/*-notes
+   release/*[0-9]-notes
