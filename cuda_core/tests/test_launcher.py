@@ -1157,3 +1157,144 @@ def test_launch_buffer_subclasses_preserve_kernel_arguments(init_cuda, allocatio
             if buffer is not None:
                 cleanup.callback(buffer.close)
             stream.sync()
+
+
+# A pre-packed parameter array is the CUDA driver's `kernelParams` layout: an
+# array of pointers, one per kernel parameter, each pointing to that
+# parameter's value. These helpers build one from ctypes the way a caller with
+# its own packing code would.
+def _pack_params(values):
+    """Return (keepalive, address) for a kernelParams array over `values`."""
+    array = (ctypes.c_void_p * len(values))(*[ctypes.cast(ctypes.byref(v), ctypes.c_void_p) for v in values])
+    # `values` must outlive the array it is pointed to from, so hand both back.
+    return (values, array), ctypes.addressof(array)
+
+
+@pytest.fixture(scope="module")
+def add_four_module():
+    arch = "".join(f"{i}" for i in Device(0).compute_capability)
+    code = 'extern "C" __global__ void add_four(float *out, float a, float b, float c) '
+    code += "{ out[0] = a + b + c; }"
+    program = Program(code, code_type="c++", options=ProgramOptions(arch=f"sm_{arch}"))
+    yield program.compile("cubin")
+    program.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_launch_params_matches_kernel_args(init_cuda, add_four_module):
+    """A pre-packed parameter array launches the same as positional args."""
+    dev = init_cuda
+    ker = add_four_module.get_kernel("add_four")
+    mr = LegacyPinnedMemoryResource()
+    b = mr.allocate(np.dtype(np.float32).itemsize)
+    out = np.from_dlpack(b).view(np.float32)
+    stream = dev.create_stream()
+    config = LaunchConfig(grid=1, block=1)
+
+    out[:] = 0
+    launch(stream, config, ker, out.ctypes.data, np.float32(1.5), np.float32(2.25), np.float32(3.0))
+    stream.sync()
+    expected = float(out[0])
+    assert expected == 6.75
+
+    out[:] = 0
+    keepalive, address = _pack_params(
+        [
+            ctypes.c_void_p(out.ctypes.data),
+            ctypes.c_float(1.5),
+            ctypes.c_float(2.25),
+            ctypes.c_float(3.0),
+        ]
+    )
+    launch(stream, config, ker, params=address)
+    stream.sync()
+    assert float(out[0]) == expected
+    del keepalive
+    stream.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_launch_params_expands_one_argument_into_several(init_cuda):
+    """One logical array can occupy several kernel parameters.
+
+    This is the layout `*kernel_args` cannot express: an ABI that splits a
+    single array into a pointer, a length, and a stride, which the caller
+    packs itself.
+    """
+    dev = init_cuda
+    code = 'extern "C" __global__ void strided_sum(float *out, float *data, long long n, long long stride) '
+    code += "{ float s = 0; for (long long i = 0; i < n; ++i) s += data[i * stride]; out[0] = s; }"
+    program = Program(code, SourceCodeType.CXX)
+    mod = program.compile(ObjectCodeFormatType.CUBIN)
+    ker = mod.get_kernel("strided_sum")
+
+    mr = LegacyPinnedMemoryResource()
+    b_out = mr.allocate(np.dtype(np.float32).itemsize)
+    out = np.from_dlpack(b_out).view(np.float32)
+    b_data = mr.allocate(6 * np.dtype(np.float32).itemsize)
+    data = np.from_dlpack(b_data).view(np.float32)
+    data[:] = [1, 100, 2, 100, 3, 100]  # every other element sums to 6
+    out[:] = 0
+
+    stream = dev.create_stream()
+    keepalive, address = _pack_params(
+        [
+            ctypes.c_void_p(out.ctypes.data),
+            ctypes.c_void_p(data.ctypes.data),
+            ctypes.c_longlong(3),
+            ctypes.c_longlong(2),
+        ]
+    )
+    launch(stream, LaunchConfig(grid=1, block=1), ker, params=address)
+    stream.sync()
+    assert float(out[0]) == 6.0
+    del keepalive
+    stream.close()
+    program.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_launch_params_zero_is_no_arguments(init_cuda):
+    """Address zero is a kernel with no parameters, as the driver defines it."""
+    dev = init_cuda
+    program = Program('extern "C" __global__ void nop() {}', SourceCodeType.CXX)
+    ker = program.compile(ObjectCodeFormatType.CUBIN).get_kernel("nop")
+    stream = dev.create_stream()
+    launch(stream, LaunchConfig(grid=1, block=1), ker, params=0)
+    stream.sync()
+    stream.close()
+    program.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_launch_params_rejects_kernel_args(init_cuda, add_four_module):
+    ker = add_four_module.get_kernel("add_four")
+    stream = init_cuda.create_stream()
+    with pytest.raises(ValueError, match="not both"):
+        launch(stream, LaunchConfig(grid=1, block=1), ker, np.float32(1.0), params=0)
+    stream.close()
+
+
+# Each of these converts to an integer somewhere in Python, so without an
+# explicit check it would reach the driver as a pointer instead of an error.
+@pytest.mark.parametrize(
+    "bad",
+    [1.5, True, False, "0", [0], ctypes.c_void_p(0), np.int64(0), None.__class__],
+    ids=["float", "true", "false", "str", "list", "c_void_p", "numpy_int", "type"],
+)
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_launch_params_rejects_non_int(init_cuda, add_four_module, bad):
+    ker = add_four_module.get_kernel("add_four")
+    stream = init_cuda.create_stream()
+    with pytest.raises(TypeError, match="params must be an int address"):
+        launch(stream, LaunchConfig(grid=1, block=1), ker, params=bad)
+    stream.close()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_launch_params_rejects_negative(init_cuda, add_four_module):
+    ker = add_four_module.get_kernel("add_four")
+    stream = init_cuda.create_stream()
+    with pytest.raises(OverflowError):
+        launch(stream, LaunchConfig(grid=1, block=1), ker, params=-1)
+    stream.close()

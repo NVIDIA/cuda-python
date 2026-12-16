@@ -6,6 +6,23 @@
 ``cuda.core`` 1.4.0 Release Notes
 =================================
 
+Highlights
+----------
+
+- :func:`launch` accepts a pre-packed kernel parameter array through a new ``params`` keyword,
+  for callers that already build one.
+
+New features
+------------
+
+- :func:`launch` accepts ``params``, the address of an array of pointers to the kernel's
+  parameter values. This is the ``kernelParams`` layout the CUDA driver expects, and the same
+  layout ``cuda.core`` builds internally from positional ``kernel_args``; passing it directly
+  lets a caller use an argument layout that a Python argument list cannot express, such as one
+  array that occupies several consecutive kernel parameters. ``params`` and ``kernel_args``
+  are mutually exclusive. The caller owns the array and the values it points to, and
+  ``cuda.core`` cannot check either against the kernel's signature.
+
 Fixes and enhancements
 ----------------------
 

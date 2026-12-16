@@ -35,7 +35,8 @@ def launch(
     stream: Stream | GraphBuilder | IsStreamType,
     LaunchConfig config not None: LaunchConfig,
     Kernel kernel not None: Kernel,
-    *kernel_args
+    *kernel_args,
+    params: int | None = None,
 ) -> None:
     """Launches a :obj:`~_module.Kernel`
     object with launch-time configuration.
@@ -52,16 +53,60 @@ def launch(
         Kernel to launch.
     *kernel_args : Any
         Variable length argument list that is provided to the
-        launching kernel.
+        launching kernel. Mutually exclusive with ``params``.
+    params : int, optional
+        Address of a pre-packed kernel parameter array, for callers that
+        already build one. The address must refer to an array of pointers,
+        one per kernel parameter in declaration order, each pointing to that
+        parameter's value; this is the ``kernelParams`` layout the CUDA driver
+        expects, and the same layout ``cuda.core`` builds internally from
+        ``kernel_args``. It is passed to the driver as is.
+
+        The caller owns the array and the values it points to, and must keep
+        both valid and unmoved until this call returns. ``cuda.core`` does not
+        copy, validate, or take a reference to either: it cannot see how many
+        parameters the array holds or what they point to, so a wrong address,
+        a short array, or a mismatch against the kernel's signature is
+        undefined behavior rather than an exception. Prefer ``kernel_args``
+        unless you are packing an ABI that a Python argument list cannot
+        express, such as one array expanding into several kernel parameters.
+
+        Mutually exclusive with ``kernel_args``.
+
+    Raises
+    ------
+    ValueError
+        If both ``kernel_args`` and ``params`` are given.
 
     """
     cdef Stream s = Stream_accept(stream, allow_stream_protocol=True)
     cdef LaunchConfig conf = check_or_create_options(LaunchConfig, config, "launch config")
 
-    # TODO: can we ensure kernel_args is valid/safe to use here?
-    # TODO: merge with HelperKernelParams?
-    cdef ParamHolder ker_args = ParamHolder(kernel_args)
-    cdef void** args_ptr = <void**><uintptr_t>(ker_args.ptr)
+    cdef ParamHolder ker_args = None
+    cdef void** args_ptr
+
+    if params is None:
+        # TODO: can we ensure kernel_args is valid/safe to use here?
+        # TODO: merge with HelperKernelParams?
+        ker_args = ParamHolder(kernel_args)
+        args_ptr = <void**><uintptr_t>(ker_args.ptr)
+    else:
+        if len(kernel_args) != 0:
+            raise ValueError(
+                "launch() accepts either positional kernel_args or params=, not both; "
+                "a pre-packed parameter array already holds every kernel parameter"
+            )
+        # Only an exact int is an address. bool, numpy integers, and ctypes
+        # values all convert to one silently, and a float would truncate to a
+        # near-null pointer, so each becomes a crash rather than an error.
+        if type(params) is not int:
+            raise TypeError(
+                f"params must be an int address, not {type(params).__name__}; "
+                "pass int(addr) for an address"
+            )
+        # The driver reads the array; it is the caller's to keep alive. Nothing
+        # here can check its length against the kernel's signature.
+        args_ptr = <void**><uintptr_t>params
 
     cdef cydriver.CUfunction func_handle = <cydriver.CUfunction>as_cu(kernel._h_kernel)
 
