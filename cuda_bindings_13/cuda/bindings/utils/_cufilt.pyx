@@ -36,6 +36,10 @@ def demangle(name: str | bytes) -> str:
         If ``name`` contains a NUL character or is not a valid mangled name.
     MemoryError
         If the demangler fails to allocate memory.
+
+    Notes
+    -----
+    Currently available on Linux only.
     """
     cdef bytes name_bytes
     if isinstance(name, str):

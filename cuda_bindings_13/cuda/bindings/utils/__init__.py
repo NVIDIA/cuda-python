@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 import numbers
+import sys
 from collections.abc import Callable
 from typing import Any
 
@@ -8,6 +9,10 @@ from ._envvar import envvar_bool
 from ._nvvm_utils import check_nvvm_compiler_options
 from ._ptx_utils import get_minimal_required_cuda_ver_from_ptx_ver, get_ptx_ver
 from ._version_check import warn_if_cuda_major_version_mismatch
+
+if sys.platform != "win32":
+    # TODO(#1571): build _cufilt on Windows and export demangle there too.
+    from ._cufilt import demangle
 
 _handle_getters: dict[type, Callable[[Any], int]] = {}
 
