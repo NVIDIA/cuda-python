@@ -8,7 +8,11 @@ from cuda.bindings cimport cydriver
 
 from cuda.core._host_callback cimport _resolve_host_callback
 from cuda.core._launch_config cimport LaunchConfig
-from cuda.core._kernel_arg_handler cimport ParamHolder
+from cuda.core._kernel_arg_handler cimport (
+    ParamHolder,
+    release_launch_param_buffers,
+    try_pack_launch_params,
+)
 from cuda.core._module cimport Kernel
 from cuda.core._rt cimport as_cu, launch_host_function, OpaqueHandle
 from cuda.core._stream cimport Stream_accept, Stream
@@ -60,17 +64,27 @@ def launch(
 
     # TODO: can we ensure kernel_args is valid/safe to use here?
     # TODO: merge with HelperKernelParams?
-    cdef ParamHolder ker_args = ParamHolder(kernel_args)
-    cdef void** args_ptr = <void**><uintptr_t>(ker_args.ptr)
+    cdef ParamHolder ker_args = None
+    cdef void** args_ptr = NULL
+    cdef bint using_tls_buffers = False
+    if len(kernel_args) > 0:
+        using_tls_buffers = try_pack_launch_params(kernel_args, &args_ptr)
+        if not using_tls_buffers:
+            ker_args = ParamHolder(kernel_args)
+            args_ptr = <void**><uintptr_t>(ker_args.ptr)
 
     cdef cydriver.CUfunction func_handle = <cydriver.CUfunction>as_cu(kernel._h_kernel)
 
-    drv_cfg = conf._to_native_launch_config()
-    drv_cfg.hStream = as_cu(s._h_stream)
-    if conf.is_cooperative:
-        _check_cooperative_launch(kernel, conf, s)
-    with nogil:
-        HANDLE_RETURN(cydriver.cuLaunchKernelEx(&drv_cfg, func_handle, args_ptr, NULL))
+    try:
+        drv_cfg = conf._to_native_launch_config()
+        drv_cfg.hStream = as_cu(s._h_stream)
+        if conf.is_cooperative:
+            _check_cooperative_launch(kernel, conf, s)
+        with nogil:
+            HANDLE_RETURN(cydriver.cuLaunchKernelEx(&drv_cfg, func_handle, args_ptr, NULL))
+    finally:
+        if using_tls_buffers:
+            release_launch_param_buffers()
 
 
 def host_launch(stream: Stream | GraphBuilder | IsStreamType, fn: Callable[..., object], *, user_data: int | BufferProtocol | None = None) -> None:

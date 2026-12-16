@@ -2,14 +2,14 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from cpython.mem cimport PyMem_Malloc, PyMem_Free
+from cpython.ref cimport PyObject
+from cpython.tuple cimport PyTuple_GET_ITEM, PyTuple_GET_SIZE
 from libc.stdint cimport (intptr_t,
                           int8_t, int16_t, int32_t, int64_t,
                           uint8_t, uint16_t, uint32_t, uint64_t,)
+from libc.string cimport memcpy
 from libcpp cimport bool as cpp_bool
 from libcpp.complex cimport complex as cpp_complex
-from libcpp cimport nullptr
-from libcpp cimport vector
 
 import ctypes
 from typing import Sequence, Any
@@ -18,6 +18,7 @@ import numpy
 
 from cuda.core._memory import Buffer
 from cuda.core._memory._buffer cimport Buffer as cyBuffer, Buffer_check_open
+from cuda.core._rt cimport as_intptr
 from cuda.core._tensor_map import TensorMapDescriptor as _TensorMapDescriptor_py
 from cuda.core._tensor_map cimport TensorMapDescriptor
 from cuda.core.graph._graph_definition cimport GraphCondition
@@ -29,31 +30,22 @@ ctypedef cpp_complex.complex[float] cpp_single_complex
 ctypedef cpp_complex.complex[double] cpp_double_complex
 
 
-# We need an identifier for fp16 for copying scalars on the host. This is a minimal
-# implementation borrowed from cuda_fp16.h.
-cdef extern from *:
-    """
-    #if __cplusplus >= 201103L
-    #define __CUDA_ALIGN__(n) alignas(n)    /* C++11 kindly gives us a keyword for this */
-    #else
-    #if defined(__GNUC__)
-    #define __CUDA_ALIGN__(n) __attribute__ ((aligned(n)))
-    #elif defined(_MSC_VER)
-    #define __CUDA_ALIGN__(n) __declspec(align(n))
-    #else
-    #define __CUDA_ALIGN__(n)
-    #endif /* defined(__GNUC__) */
-    #endif /* __cplusplus >= 201103L */
-
-    typedef struct __CUDA_ALIGN__(2) {
-        /**
-         * Storage field contains bits representation of the \p half floating-point number.
-         */
-        unsigned short x;
-    } __half_raw;
-    """
-    ctypedef struct __half_raw:
+cdef extern from "_cpp/kernel_arg_handler/param_buffers.hpp" namespace "cuda_core::kernel_arg_handler":
+    ctypedef struct HalfRaw:
         unsigned short x
+
+    cdef struct LaunchParamBuffers:
+        cpp_bool in_use
+        void resize_safe_extract_data(size_t n, ParamSlot** out_values, void*** out_ptrs) except +
+
+    LaunchParamBuffers& tls_launch_param_buffers() noexcept nogil
+    Py_ssize_t pack_primitive_params(
+        PyObject* tuple_obj,
+        ParamSlot* values,
+        void** ptrs,
+        Py_ssize_t start,
+        Py_ssize_t n,
+    ) except -1
 
 
 ctypedef fused supported_type:
@@ -66,7 +58,7 @@ ctypedef fused supported_type:
     uint16_t
     uint32_t
     uint64_t
-    __half_raw
+    HalfRaw
     float
     double
     intptr_t
@@ -105,36 +97,32 @@ cdef object numpy_complex128 = numpy.complex128
 cdef object tensor_map_descriptor_type = _TensorMapDescriptor_py
 
 
-# limitation due to cython/cython#534
-ctypedef void* voidptr
-
-
 # Cython can't infer the overload without at least one input argument with fused type
 cdef inline int prepare_arg(
-        vector.vector[void*]& data,
-        vector.vector[void*]& data_addresses,
+        ParamSlot* slots,
+        void** data_addresses,
         arg,  # important: keep it a Python object and don't cast
         const size_t idx,
         const supported_type* __unused=NULL) except -1:
-    cdef void* ptr = PyMem_Malloc(sizeof(supported_type))
+    cdef supported_type val
+    cdef void* ptr = slots[idx].bytes
     # note: this should also work once ctypes has complex support:
     # python/cpython#121248
     if supported_type is cpp_single_complex:
-        (<supported_type*>ptr)[0] = cpp_complex.complex[float](arg.real, arg.imag)
+        val = cpp_complex.complex[float](arg.real, arg.imag)
     elif supported_type is cpp_double_complex:
-        (<supported_type*>ptr)[0] = cpp_complex.complex[double](arg.real, arg.imag)
-    elif supported_type is __half_raw:
-        (<supported_type*>ptr).x = <int16_t>(arg.view(numpy_int16))
+        val = cpp_complex.complex[double](arg.real, arg.imag)
+    elif supported_type is HalfRaw:
+        val.x = <int16_t>(arg.view(numpy_int16))
     else:
-        (<supported_type*>ptr)[0] = <supported_type>(arg)
-    data_addresses[idx] = ptr  # take the address to the scalar
-    data[idx] = ptr  # for later dealloc
+        val = <supported_type>(arg)
+    memcpy(ptr, &val, sizeof(supported_type))
+    data_addresses[idx] = ptr
     return 0
 
 
 cdef inline int prepare_tensor_map_arg(
-        vector.vector[void*]& data,
-        vector.vector[void*]& data_addresses,
+        void** data_addresses,
         TensorMapDescriptor arg,
         const size_t idx) except -1:
     # cuLaunchKernel copies argument bytes during launch, so a TensorMap
@@ -144,225 +132,268 @@ cdef inline int prepare_tensor_map_arg(
 
 
 cdef inline int prepare_ctypes_arg(
-        vector.vector[void*]& data,
-        vector.vector[void*]& data_addresses,
+        ParamSlot* slots,
+        void** data_addresses,
         arg,
         const size_t idx) except -1:
     cdef object arg_type = type(arg)
     if arg_type is ctypes_bool:
-        return prepare_arg[cpp_bool](data, data_addresses, arg.value, idx)
+        return prepare_arg[cpp_bool](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_int8:
-        return prepare_arg[int8_t](data, data_addresses, arg.value, idx)
+        return prepare_arg[int8_t](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_int16:
-        return prepare_arg[int16_t](data, data_addresses, arg.value, idx)
+        return prepare_arg[int16_t](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_int32:
-        return prepare_arg[int32_t](data, data_addresses, arg.value, idx)
+        return prepare_arg[int32_t](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_int64:
-        return prepare_arg[int64_t](data, data_addresses, arg.value, idx)
+        return prepare_arg[int64_t](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_uint8:
-        return prepare_arg[uint8_t](data, data_addresses, arg.value, idx)
+        return prepare_arg[uint8_t](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_uint16:
-        return prepare_arg[uint16_t](data, data_addresses, arg.value, idx)
+        return prepare_arg[uint16_t](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_uint32:
-        return prepare_arg[uint32_t](data, data_addresses, arg.value, idx)
+        return prepare_arg[uint32_t](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_uint64:
-        return prepare_arg[uint64_t](data, data_addresses, arg.value, idx)
+        return prepare_arg[uint64_t](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_float:
-        return prepare_arg[float](data, data_addresses, arg.value, idx)
+        return prepare_arg[float](slots, data_addresses, arg.value, idx)
     elif arg_type is ctypes_double:
-        return prepare_arg[double](data, data_addresses, arg.value, idx)
+        return prepare_arg[double](slots, data_addresses, arg.value, idx)
     else:
         # If no exact types are found, fallback to slower `isinstance` check
         if isinstance(arg, ctypes_bool):
-            return prepare_arg[cpp_bool](data, data_addresses, arg.value, idx)
+            return prepare_arg[cpp_bool](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_int8):
-            return prepare_arg[int8_t](data, data_addresses, arg.value, idx)
+            return prepare_arg[int8_t](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_int16):
-            return prepare_arg[int16_t](data, data_addresses, arg.value, idx)
+            return prepare_arg[int16_t](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_int32):
-            return prepare_arg[int32_t](data, data_addresses, arg.value, idx)
+            return prepare_arg[int32_t](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_int64):
-            return prepare_arg[int64_t](data, data_addresses, arg.value, idx)
+            return prepare_arg[int64_t](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_uint8):
-            return prepare_arg[uint8_t](data, data_addresses, arg.value, idx)
+            return prepare_arg[uint8_t](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_uint16):
-            return prepare_arg[uint16_t](data, data_addresses, arg.value, idx)
+            return prepare_arg[uint16_t](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_uint32):
-            return prepare_arg[uint32_t](data, data_addresses, arg.value, idx)
+            return prepare_arg[uint32_t](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_uint64):
-            return prepare_arg[uint64_t](data, data_addresses, arg.value, idx)
+            return prepare_arg[uint64_t](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_float):
-            return prepare_arg[float](data, data_addresses, arg.value, idx)
+            return prepare_arg[float](slots, data_addresses, arg.value, idx)
         elif isinstance(arg, ctypes_double):
-            return prepare_arg[double](data, data_addresses, arg.value, idx)
+            return prepare_arg[double](slots, data_addresses, arg.value, idx)
         else:
             return 1
 
 
 cdef inline int prepare_numpy_arg(
-        vector.vector[void*]& data,
-        vector.vector[void*]& data_addresses,
+        ParamSlot* slots,
+        void** data_addresses,
         arg,
         const size_t idx) except -1:
     cdef object arg_type = type(arg)
-    if arg_type is numpy_bool:
-        return prepare_arg[cpp_bool](data, data_addresses, arg, idx)
-    elif arg_type is numpy_int8:
-        return prepare_arg[int8_t](data, data_addresses, arg, idx)
-    elif arg_type is numpy_int16:
-        return prepare_arg[int16_t](data, data_addresses, arg, idx)
-    elif arg_type is numpy_int32:
-        return prepare_arg[int32_t](data, data_addresses, arg, idx)
+    if arg_type is numpy_int32:
+        return prepare_arg[int32_t](slots, data_addresses, arg, idx)
     elif arg_type is numpy_int64:
-        return prepare_arg[int64_t](data, data_addresses, arg, idx)
-    elif arg_type is numpy_uint8:
-        return prepare_arg[uint8_t](data, data_addresses, arg, idx)
-    elif arg_type is numpy_uint16:
-        return prepare_arg[uint16_t](data, data_addresses, arg, idx)
-    elif arg_type is numpy_uint32:
-        return prepare_arg[uint32_t](data, data_addresses, arg, idx)
-    elif arg_type is numpy_uint64:
-        return prepare_arg[uint64_t](data, data_addresses, arg, idx)
-    elif arg_type is numpy_float16:
-        return prepare_arg[__half_raw](data, data_addresses, arg, idx)
+        return prepare_arg[int64_t](slots, data_addresses, arg, idx)
     elif arg_type is numpy_float32:
-        return prepare_arg[float](data, data_addresses, arg, idx)
+        return prepare_arg[float](slots, data_addresses, arg, idx)
     elif arg_type is numpy_float64:
-        return prepare_arg[double](data, data_addresses, arg, idx)
+        return prepare_arg[double](slots, data_addresses, arg, idx)
+    elif arg_type is numpy_uint64:
+        return prepare_arg[uint64_t](slots, data_addresses, arg, idx)
+    elif arg_type is numpy_uint32:
+        return prepare_arg[uint32_t](slots, data_addresses, arg, idx)
+    elif arg_type is numpy_bool:
+        return prepare_arg[cpp_bool](slots, data_addresses, arg, idx)
+    elif arg_type is numpy_int8:
+        return prepare_arg[int8_t](slots, data_addresses, arg, idx)
+    elif arg_type is numpy_int16:
+        return prepare_arg[int16_t](slots, data_addresses, arg, idx)
+    elif arg_type is numpy_uint8:
+        return prepare_arg[uint8_t](slots, data_addresses, arg, idx)
+    elif arg_type is numpy_uint16:
+        return prepare_arg[uint16_t](slots, data_addresses, arg, idx)
+    elif arg_type is numpy_float16:
+        return prepare_arg[HalfRaw](slots, data_addresses, arg, idx)
     elif arg_type is numpy_complex64:
-        return prepare_arg[cpp_single_complex](data, data_addresses, arg, idx)
+        return prepare_arg[cpp_single_complex](slots, data_addresses, arg, idx)
     elif arg_type is numpy_complex128:
-        return prepare_arg[cpp_double_complex](data, data_addresses, arg, idx)
+        return prepare_arg[cpp_double_complex](slots, data_addresses, arg, idx)
     else:
         # If no exact types are found, fallback to slower `isinstance` check
         if isinstance(arg, numpy_bool):
-            return prepare_arg[cpp_bool](data, data_addresses, arg, idx)
+            return prepare_arg[cpp_bool](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_int8):
-            return prepare_arg[int8_t](data, data_addresses, arg, idx)
+            return prepare_arg[int8_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_int16):
-            return prepare_arg[int16_t](data, data_addresses, arg, idx)
+            return prepare_arg[int16_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_int32):
-            return prepare_arg[int32_t](data, data_addresses, arg, idx)
+            return prepare_arg[int32_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_int64):
-            return prepare_arg[int64_t](data, data_addresses, arg, idx)
+            return prepare_arg[int64_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_uint8):
-            return prepare_arg[uint8_t](data, data_addresses, arg, idx)
+            return prepare_arg[uint8_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_uint16):
-            return prepare_arg[uint16_t](data, data_addresses, arg, idx)
+            return prepare_arg[uint16_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_uint32):
-            return prepare_arg[uint32_t](data, data_addresses, arg, idx)
+            return prepare_arg[uint32_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_uint64):
-            return prepare_arg[uint64_t](data, data_addresses, arg, idx)
+            return prepare_arg[uint64_t](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_float16):
-            return prepare_arg[__half_raw](data, data_addresses, arg, idx)
+            return prepare_arg[HalfRaw](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_float32):
-            return prepare_arg[float](data, data_addresses, arg, idx)
+            return prepare_arg[float](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_float64):
-            return prepare_arg[double](data, data_addresses, arg, idx)
+            return prepare_arg[double](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_complex64):
-            return prepare_arg[cpp_single_complex](data, data_addresses, arg, idx)
+            return prepare_arg[cpp_single_complex](slots, data_addresses, arg, idx)
         elif isinstance(arg, numpy_complex128):
-            return prepare_arg[cpp_double_complex](data, data_addresses, arg, idx)
+            return prepare_arg[cpp_double_complex](slots, data_addresses, arg, idx)
         else:
             return 1
+
+
+cdef inline int _pack_arg(
+        ParamSlot* slots,
+        void** data_addresses,
+        arg,
+        const size_t idx) except -1:
+    cdef object arg_type = type(arg)
+    cdef int not_prepared
+    cdef intptr_t buf_ptr
+    cdef object handle
+
+    if arg_type is Buffer:
+        Buffer_check_open(<cyBuffer>arg)
+        buf_ptr = as_intptr((<cyBuffer>arg)._h_ptr)
+        memcpy(slots[idx].bytes, &buf_ptr, sizeof(intptr_t))
+        data_addresses[idx] = slots[idx].bytes
+        return 0
+    elif arg_type is bool:
+        return prepare_arg[cpp_bool](slots, data_addresses, arg, idx)
+    elif arg_type is int:
+        # Here's the dilemma: We want to have a fast path to pass in Python
+        # integers as pointer addresses, but one could also (mistakenly) pass
+        # it with the intention of passing a scalar integer. It's a mistake
+        # because a Python int is ambiguous (arbitrary width). Our judgement
+        # call here is to treat it as a pointer address, without any warning!
+        return prepare_arg[intptr_t](slots, data_addresses, arg, idx)
+    elif arg_type is float:
+        return prepare_arg[double](slots, data_addresses, arg, idx)
+    elif arg_type is complex:
+        return prepare_arg[cpp_double_complex](slots, data_addresses, arg, idx)
+    elif arg_type is tensor_map_descriptor_type:
+        return prepare_tensor_map_arg(data_addresses, <TensorMapDescriptor>arg, idx)
+
+    not_prepared = prepare_numpy_arg(slots, data_addresses, arg, idx)
+    if not_prepared:
+        not_prepared = prepare_ctypes_arg(slots, data_addresses, arg, idx)
+    if not_prepared:
+        # TODO: revisit this treatment if we decide to cythonize cuda.core
+        if arg_type is driver.CUgraphConditionalHandle:
+            return prepare_arg[cydriver.CUgraphConditionalHandle](
+                slots, data_addresses, <intptr_t>int(arg), idx
+            )
+        elif arg_type is GraphCondition:
+            return prepare_arg[cydriver.CUgraphConditionalHandle](
+                slots,
+                data_addresses,
+                <intptr_t><unsigned long long>(<GraphCondition>arg)._c_handle,
+                idx,
+            )
+        # If no exact types are found, fallback to slower `isinstance` check
+        elif isinstance(arg, Buffer):
+            Buffer_check_open(<cyBuffer>arg)
+            handle = arg.handle
+            if isinstance(handle, int):
+                return prepare_arg[intptr_t](slots, data_addresses, handle, idx)
+            else:
+                data_addresses[idx] = <void*><intptr_t>(handle.getPtr())
+                return 0
+        elif isinstance(arg, bool):
+            return prepare_arg[cpp_bool](slots, data_addresses, arg, idx)
+        elif isinstance(arg, int):
+            return prepare_arg[intptr_t](slots, data_addresses, arg, idx)
+        elif isinstance(arg, float):
+            return prepare_arg[double](slots, data_addresses, arg, idx)
+        elif isinstance(arg, complex):
+            return prepare_arg[cpp_double_complex](slots, data_addresses, arg, idx)
+        elif isinstance(arg, driver.CUgraphConditionalHandle):
+            return prepare_arg[cydriver.CUgraphConditionalHandle](
+                slots, data_addresses, arg, idx
+            )
+        elif isinstance(arg, GraphCondition):
+            return prepare_arg[cydriver.CUgraphConditionalHandle](
+                slots,
+                data_addresses,
+                <intptr_t><unsigned long long>(<GraphCondition>arg)._c_handle,
+                idx,
+            )
+        # TODO: support ctypes/numpy struct
+        raise TypeError("the argument is of unsupported type: " + str(type(arg)))
+    return 0
+
+
+cdef bint try_pack_launch_params(tuple kernel_args, void*** out_ptrs) except -1:
+    """Pack *kernel_args* into the thread-local launch parameter buffers.
+
+    Uses inline storage for up to 512 arguments and grows reusable overflow
+    vectors on demand for wider kernels.
+
+    Returns True when the thread-local buffers were acquired and populated
+    (caller must call ``release_launch_param_buffers()`` in a ``finally`` block
+    after the driver call returns). Returns False when the buffers cannot be
+    used (empty args, or a reentrant call on the same thread), in which case
+    the caller falls back to an owned ``ParamHolder``.
+    """
+    cdef Py_ssize_t n_args = PyTuple_GET_SIZE(kernel_args)
+    if n_args == 0:
+        out_ptrs[0] = NULL
+        return False
+    cdef LaunchParamBuffers* bufs = &tls_launch_param_buffers()
+    if bufs.in_use:
+        return False
+
+    cdef ParamSlot* values = NULL
+    cdef void** ptrs = NULL
+    bufs.resize_safe_extract_data(<size_t>n_args, &values, &ptrs)
+
+    cdef Py_ssize_t i = 0
+    bufs.in_use = True
+    try:
+        while i < n_args:
+            i = pack_primitive_params(<PyObject*>kernel_args, values, ptrs, i, n_args)
+            if i < n_args:
+                _pack_arg(values, ptrs, <object>PyTuple_GET_ITEM(kernel_args, i), i)
+                i += 1
+    except BaseException:
+        bufs.in_use = False
+        raise
+    out_ptrs[0] = ptrs
+    return True
+
+
+cdef void release_launch_param_buffers() noexcept nogil:
+    tls_launch_param_buffers().in_use = False
 
 
 cdef class ParamHolder:
 
     def __init__(self, kernel_args: Sequence[Any]) -> None:
-        if len(kernel_args) == 0:
+        cdef size_t n_args = len(kernel_args)
+        if n_args == 0:
             self.ptr = 0
             return
 
-        cdef size_t n_args = len(kernel_args)
         cdef size_t i
-        cdef int not_prepared
-        cdef object arg_type
-        self.data = vector.vector[voidptr](n_args, nullptr)
-        self.data_addresses = vector.vector[voidptr](n_args)
+        self.data.resize(n_args)
+        self.data_addresses.resize(n_args)
+        cdef ParamSlot* slots = self.data.data()
+        cdef void** addrs = self.data_addresses.data()
         for i, arg in enumerate(kernel_args):
-            arg_type = type(arg)
-            if arg_type is Buffer:
-                Buffer_check_open(<cyBuffer>arg)
-                # we need the address of where the actual buffer address is stored
-                if type(arg.handle) is int:
-                    # see note below on handling int arguments
-                    prepare_arg[intptr_t](self.data, self.data_addresses, arg.handle, i)
-                    continue
-                else:
-                    # it's a CUdeviceptr:
-                    self.data_addresses[i] = <void*><intptr_t>(arg.handle.getPtr())
-                continue
-            elif arg_type is bool:
-                prepare_arg[cpp_bool](self.data, self.data_addresses, arg, i)
-                continue
-            elif arg_type is int:
-                # Here's the dilemma: We want to have a fast path to pass in Python
-                # integers as pointer addresses, but one could also (mistakenly) pass
-                # it with the intention of passing a scalar integer. It's a mistake
-                # bacause a Python int is ambiguous (arbitrary width). Our judgement
-                # call here is to treat it as a pointer address, without any warning!
-                prepare_arg[intptr_t](self.data, self.data_addresses, arg, i)
-                continue
-            elif arg_type is float:
-                prepare_arg[double](self.data, self.data_addresses, arg, i)
-                continue
-            elif arg_type is complex:
-                prepare_arg[cpp_double_complex](self.data, self.data_addresses, arg, i)
-                continue
-            elif arg_type is tensor_map_descriptor_type:
-                prepare_tensor_map_arg(self.data, self.data_addresses, <TensorMapDescriptor>arg, i)
-                continue
-
-            not_prepared = prepare_numpy_arg(self.data, self.data_addresses, arg, i)
-            if not_prepared:
-                not_prepared = prepare_ctypes_arg(self.data, self.data_addresses, arg, i)
-            if not_prepared:
-                # TODO: revisit this treatment if we decide to cythonize cuda.core
-                if arg_type is driver.CUgraphConditionalHandle:
-                    prepare_arg[cydriver.CUgraphConditionalHandle](self.data, self.data_addresses, <intptr_t>int(arg), i)
-                    continue
-                elif arg_type is GraphCondition:
-                    prepare_arg[cydriver.CUgraphConditionalHandle](
-                        self.data, self.data_addresses,
-                        <intptr_t><unsigned long long>(<GraphCondition>arg)._c_handle, i)
-                    continue
-                # If no exact types are found, fallback to slower `isinstance` check
-                elif isinstance(arg, Buffer):
-                    Buffer_check_open(<cyBuffer>arg)
-                    if isinstance(arg.handle, int):
-                        prepare_arg[intptr_t](self.data, self.data_addresses, arg.handle, i)
-                        continue
-                    else:
-                        self.data_addresses[i] = <void*><intptr_t>(arg.handle.getPtr())
-                        continue
-                elif isinstance(arg, bool):
-                    prepare_arg[cpp_bool](self.data, self.data_addresses, arg, i)
-                    continue
-                elif isinstance(arg, int):
-                    prepare_arg[intptr_t](self.data, self.data_addresses, arg, i)
-                    continue
-                elif isinstance(arg, float):
-                    prepare_arg[double](self.data, self.data_addresses, arg, i)
-                    continue
-                elif isinstance(arg, complex):
-                    prepare_arg[cpp_double_complex](self.data, self.data_addresses, arg, i)
-                    continue
-                elif isinstance(arg, driver.CUgraphConditionalHandle):
-                    prepare_arg[cydriver.CUgraphConditionalHandle](self.data, self.data_addresses, arg, i)
-                    continue
-                elif isinstance(arg, GraphCondition):
-                    prepare_arg[cydriver.CUgraphConditionalHandle](
-                        self.data, self.data_addresses,
-                        <intptr_t><unsigned long long>(<GraphCondition>arg)._c_handle, i)
-                    continue
-                # TODO: support ctypes/numpy struct
-                raise TypeError("the argument is of unsupported type: " + str(type(arg)))
+            _pack_arg(slots, addrs, arg, i)
 
         self.kernel_args = kernel_args
-        self.ptr = <intptr_t>self.data_addresses.data()
-
-    def __dealloc__(self) -> None:
-        for data in self.data:
-            if data:
-                PyMem_Free(data)
+        self.ptr = <intptr_t>addrs
