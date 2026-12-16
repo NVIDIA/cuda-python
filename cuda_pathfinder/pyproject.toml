@@ -96,7 +96,7 @@ Documentation = "https://nvidia.github.io/cuda-python/"
 packages = { find = { include = ["cuda*"] } }
 
 [tool.setuptools.dynamic]
-readme = { file = ["DESCRIPTION.rst"], content-type = "text/x-rst" }
+readme = { file = ["README.rst"], content-type = "text/x-rst" }
 
 [build-system]
 # Keep requires in sync with dependency-groups.build.
