@@ -609,8 +609,9 @@ class Device:
         If set, returns a per-thread default stream. Otherwise returns
         the legacy stream.
 
-        A default-stream token uses the device that is current when the token
-        is used.
+        The token has no owning context. It resolves against the CUDA context
+        current on the calling thread when used, regardless of which
+        :class:`Device` returned it.
 
         """
     def __int__(self) -> int:

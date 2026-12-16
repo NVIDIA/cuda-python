@@ -128,22 +128,21 @@ class Event:
             handle, call ``int(Event.handle)``.
         """
     @property
-    def device(self) -> Device:
-        """Return the :obj:`~_device.Device` singleton associated with this event.
+    def device(self) -> Device | None:
+        """Return the :obj:`~_device.Device` singleton for the device this event was created on.
 
-        Note
-        ----
-        The current context on the device may differ from this
-        event's context. This case occurs when a different CUDA
-        context is set current after a event is created.
+        The event's owning context may differ from the context current on the
+        calling thread.
 
+        Returns ``None`` if the device is unknown, for example for an event
+        imported through IPC.
         """
     @property
     def context(self) -> Context | None:
         """Return this event's owning :obj:`~_context.Context`, the context it was created in.
 
-        Returns ``None`` for an event imported through IPC, which has no
-        owning context in this process.
+        Returns ``None`` if the owning context is unknown, for example for an
+        event imported through IPC.
         """
 
 class IPCEventDescriptor:

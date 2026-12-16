@@ -390,9 +390,8 @@ cdef class Stream:
         refers to whichever context is current, so this returns the device for
         the current context at call time.
 
-        For a created stream, the current context on the device may differ from
-        this stream's context. That case occurs when a different CUDA context is
-        set current after the stream is created.
+        For a created stream, its owning context may differ from the context
+        current on the calling thread.
 
         """
         Stream_check_open(self)

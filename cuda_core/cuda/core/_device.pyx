@@ -1197,7 +1197,7 @@ class Device:
         """
         self._check_context_initialized()
         # Hand out a wrapper of its own: closing it must not drop the reference
-        # this Device keeps for its current context (#3534).
+        # this Device keeps for its bound context (#3534).
         cdef Context ctx = self._context
         return Context._from_handle(Context, ctx._h_context, ctx._device_id)
 
@@ -1241,8 +1241,9 @@ class Device:
         If set, returns a per-thread default stream. Otherwise returns
         the legacy stream.
 
-        A default-stream token uses the device that is current when the token
-        is used.
+        The token has no owning context. It resolves against the CUDA context
+        current on the calling thread when used, regardless of which
+        :class:`Device` returned it.
 
         """
         return default_stream()
@@ -1317,16 +1318,15 @@ class Device:
             if ctx._device_id != self._device_id:
                 # The CUDA context stack is per-thread, not per-Device-object,
                 # so pushing/popping a foreign-device context is delegated to
-                # the device that owns it; its own bookkeeping (_context,
-                # _has_inited) is what should track this push, not ours.
+                # the device that owns it. Its bookkeeping (_context,
+                # _has_inited) is updated for the new bound context; ours is not.
                 return Device(ctx._device_id).set_current(ctx)
             if self._has_inited and self._context is not None:
                 prev_owned = self._context
-            # Keep a reference of our own, not the caller's object. Closing the
-            # caller's Context, possibly on another thread, then drops only
-            # the caller's reference, and a green context stays alive until
-            # this thread switches away from it (#3534). Take it before the
-            # GIL is released, so a close() on another thread cannot empty
+            # Keep our own reference to the bound context so closing the
+            # caller's Context does not destroy a cuda.core green context
+            # while it is still bound (#3534). Take the reference before
+            # releasing the GIL so a close() on another thread cannot empty
             # the caller's handle between the switch and the copy.
             own_ctx = Context._from_handle(Context, ctx._h_context, ctx._device_id)
             curr_ctx = as_cu(own_ctx._h_context)
