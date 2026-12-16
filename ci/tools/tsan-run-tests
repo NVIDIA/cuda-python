@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Run the cuda.core tests under ThreadSanitizer and summarize the reports.
+#
+# Usage: tsan-run-tests <python-prefix> <wheel-dir> <log-dir> [pytest args...]
+#
+# Run from the repository root, on a machine with a GPU. The job is advisory:
+# TSAN reports and test failures are summarized but do not change the exit
+# code, unless TSAN_FAIL_ON_REPORTS=1. Setup errors always fail the script.
+
+set -euo pipefail
+
+if [[ $# -lt 3 ]]; then
+  echo "Usage: $0 <python-prefix> <wheel-dir> <log-dir> [pytest args...]" >&2
+  exit 2
+fi
+PREFIX="$1"
+WHEEL_DIR="$(cd "$2" && pwd)"
+LOG_DIR="$(mkdir -p "$3" && cd "$3" && pwd)"
+shift 3
+ROOT="$(pwd)"
+
+VENV="${LOG_DIR}/../tsan-venv"
+"${PREFIX}/bin/python3.14t" -m venv "${VENV}"
+PY="${VENV}/bin/python"
+"${PY}" -m pip install --upgrade pip
+(cd "${ROOT}/cuda_core" && "${PY}" -m pip install \
+  "${WHEEL_DIR}"/cuda_pathfinder-*.whl \
+  "${WHEEL_DIR}"/cuda_bindings-*.whl \
+  "${WHEEL_DIR}"/cuda_core-*.whl \
+  --group test --group test-ft)
+"${PY}" -c 'import sys; assert not sys._is_gil_enabled()'
+
+# TSAN takes a single suppressions file.
+SUPPRESSIONS="${LOG_DIR}/suppressions.txt"
+cat "${PREFIX}/share/tsan/suppressions_free_threading.txt" \
+  "${ROOT}/ci/tsan-suppressions.txt" > "${SUPPRESSIONS}"
+
+# Newer kernels use more ASLR entropy than TSAN supports. Lowering it needs
+# privileges; ignore failure and let TSAN complain if it is still too high.
+sysctl -w vm.mmap_rnd_bits=28 2>/dev/null || echo "Could not set vm.mmap_rnd_bits; continuing"
+
+# exitcode=0: TSAN would otherwise turn any report into exit status 66. The
+# reports are read from the log files instead.
+export TSAN_OPTIONS="suppressions=${SUPPRESSIONS} halt_on_error=0 exitcode=0 history_size=7 report_signal_unsafe=0 log_path=${LOG_DIR}/tsan"
+export PYTHONFAULTHANDLER=1
+
+PYTEST_ARGS=(-rsxXfE -v --randomly-dont-reorganize --parallel-threads=4 -o faulthandler_timeout=600)
+if [[ $# -gt 0 ]]; then
+  PYTEST_ARGS+=("$@")
+else
+  PYTEST_ARGS+=(tests/)
+fi
+
+# -P keeps the working directory off sys.path. Without it, python -m pytest
+# would import the unbuilt cuda_core/cuda source tree instead of the wheel.
+set +e
+(cd "${ROOT}/cuda_core" && "${PY}" -P -m pytest "${PYTEST_ARGS[@]}") 2>&1 | tee "${LOG_DIR}/pytest.log"
+PYTEST_RC=${PIPESTATUS[0]}
+set -e
+
+# One SUMMARY line per report: "data race <file>:<line> in <function>".
+shopt -s nullglob
+LOGS=("${LOG_DIR}"/tsan.*)
+REPORTS=0
+if [[ ${#LOGS[@]} -gt 0 ]]; then
+  REPORTS=$(cat "${LOGS[@]}" | grep -c '^SUMMARY: ThreadSanitizer' || true)
+fi
+UNIQUE="${LOG_DIR}/unique-reports.txt"
+if [[ ${#LOGS[@]} -gt 0 ]]; then
+  cat "${LOGS[@]}" | grep -h '^SUMMARY: ThreadSanitizer' | sort | uniq -c | sort -rn > "${UNIQUE}" || true
+else
+  : > "${UNIQUE}"
+fi
+UNIQUE_COUNT=$(wc -l < "${UNIQUE}")
+
+{
+  echo "### TSAN cuda.core (advisory)"
+  echo
+  echo "- pytest exit code: ${PYTEST_RC}"
+  echo "- TSAN reports (libcuda suppressed): ${REPORTS} (${UNIQUE_COUNT} distinct)"
+  if [[ "${UNIQUE_COUNT}" -gt 0 ]]; then
+    echo
+    echo '```'
+    head -50 "${UNIQUE}"
+    echo '```'
+    echo "Full reports are in the tsan-logs artifact."
+  fi
+} | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+if [[ "${REPORTS}" -gt 0 ]]; then
+  echo "::warning title=TSAN::${UNIQUE_COUNT} distinct ThreadSanitizer report(s) in cuda.core tests; see the job summary"
+fi
+if [[ "${PYTEST_RC}" -ne 0 ]]; then
+  echo "::warning title=TSAN::pytest exited with ${PYTEST_RC} under TSAN"
+fi
+if [[ "${TSAN_FAIL_ON_REPORTS:-0}" == 1 && "${REPORTS}" -gt 0 ]]; then
+  exit 1
+fi
