@@ -221,7 +221,6 @@ cdef GreenCtxHandle get_context_green_ctx(const ContextHandle& h) noexcept nogil
 cdef GreenCtxHandle create_green_ctx_handle(
     cydriver.CUdevResource* resources, unsigned int nbResources,
     cydriver.CUdevice dev, unsigned int flags) except+ nogil
-cdef GreenCtxHandle create_green_ctx_handle_ref(cydriver.CUgreenCtx ctx) except+ nogil
 cdef ContextHandle get_primary_context(int device_id) except+ nogil
 cdef ContextHandle get_current_context() except+ nogil
 cdef cydriver.CUresult context_synchronize(

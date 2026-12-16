@@ -72,8 +72,6 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
     GreenCtxHandle create_green_ctx_handle "cuda_core::rt::create_green_ctx_handle" (
         cydriver.CUdevResource* resources, unsigned int nbResources,
         cydriver.CUdevice dev, unsigned int flags) except+ nogil
-    GreenCtxHandle create_green_ctx_handle_ref "cuda_core::rt::create_green_ctx_handle_ref" (
-        cydriver.CUgreenCtx ctx) except+ nogil
     ContextHandle get_primary_context "cuda_core::rt::get_primary_context" (
         int device_id) except+ nogil
     ContextHandle get_current_context "cuda_core::rt::get_current_context" () except+ nogil
