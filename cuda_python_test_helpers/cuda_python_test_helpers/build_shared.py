@@ -76,6 +76,47 @@ class ResolveToolchainMixin:
         assert os.environ["CC"] == "sccache cc"
         assert os.environ["CXX"] == "sccache c++"
 
+    @pytest.mark.agent_authored(model="deepseek")
+    def test_probe_compiler_family_detects_clang(self, monkeypatch):
+        seen = []
+
+        class Result:
+            returncode = 0
+            stdout = "#define __GNUC__ 1\n#define __clang__ 1\n"
+
+        monkeypatch.setattr(
+            self.build_shared.subprocess,
+            "run",
+            lambda command, **_kwargs: seen.append(command) or Result(),
+        )
+        probe = self.build_shared._probe_compiler_family
+        probe.cache_clear()
+        try:
+            assert probe("ccache clang++") == "llvm"
+        finally:
+            probe.cache_clear()
+        assert seen == [["ccache", "clang++", "-dM", "-E", "-x", "c++", "-"]]
+
+    @pytest.mark.agent_authored(model="deepseek")
+    def test_cxx_override_selects_clang_flags(self, monkeypatch):
+        monkeypatch.setattr(sys, "platform", "linux")
+        monkeypatch.delenv("CUDA_PYTHON_TOOLCHAIN", raising=False)
+        monkeypatch.setenv("CXX", "ccache clang++")
+        seen = []
+        monkeypatch.setattr(
+            self.build_shared,
+            "_probe_compiler_family",
+            lambda command: seen.append(command) or "llvm",
+        )
+
+        name, _cc, _cxx, cargs, largs = self._resolve()
+
+        assert name == "llvm"
+        assert seen == ["ccache clang++"]
+        assert "-fuse-ld=lld" in largs
+        assert "-pedantic" not in cargs
+        assert os.environ["CXX"] == "ccache clang++"
+
     @pytest.mark.agent_authored(model="glm-5.2")
     def test_case_insensitive(self, monkeypatch):
         if sys.platform == "win32":

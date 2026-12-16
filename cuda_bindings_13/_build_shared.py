@@ -34,6 +34,7 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import sysconfig
 import uuid
@@ -114,12 +115,41 @@ _TOOLCHAIN_COMPILERS = {
 }
 
 
+@functools.cache
+def _probe_compiler_family(command):
+    """Return ``gnu`` or ``llvm`` for a compiler command, or None on failure."""
+    try:
+        result = subprocess.run(  # noqa: S603
+            [*shlex.split(command), "-dM", "-E", "-x", "c++", "-"],
+            input="",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except (OSError, ValueError):
+        return None
+    if result.returncode != 0:
+        return None
+    macros = {
+        line.split(maxsplit=2)[1]
+        for line in result.stdout.splitlines()
+        if line.startswith("#define ") and len(line.split(maxsplit=2)) > 1
+    }
+    if "__clang__" in macros:
+        return "llvm"
+    if "__GNUC__" in macros:
+        return "gnu"
+    return None
+
+
 def _resolve_toolchain_name():
     """Read CUDA_PYTHON_TOOLCHAIN, validate it, return (name, allowed, cc, cxx).
 
     The default toolchain (gnu on Linux, msvc on Windows) is the first entry
-    of the platform's allowed tuple. cc/cxx are the compiler binaries for the
-    toolchain (None for msvc, which distutils discovers via the MSVC env).
+    of the platform's allowed tuple. When no toolchain is explicitly selected,
+    probe the configured C++ compiler so an overridden CXX (including through
+    a launcher) selects matching flag families. cc/cxx are the compiler binaries
+    for the toolchain (None for msvc, which distutils discovers via the MSVC env).
     """
     if sys.platform == "win32":
         platform_key, allowed = "win32", _TOOLCHAINS_WINDOWS
@@ -130,8 +160,13 @@ def _resolve_toolchain_name():
         raise RuntimeError(
             f"CUDA_PYTHON_TOOLCHAIN={name!r} is not supported on {platform_key}. Valid values: {', '.join(allowed)}."
         )
-    cc, cxx = _TOOLCHAIN_COMPILERS[name]
     explicit = bool(os.environ.get("CUDA_PYTHON_TOOLCHAIN", "").strip())
+    if not explicit and name != "msvc":
+        compiler = os.environ.get("CXX", "").strip() or _TOOLCHAIN_COMPILERS[name][1]
+        detected = _probe_compiler_family(compiler)
+        if detected is not None:
+            name = detected
+    cc, cxx = _TOOLCHAIN_COMPILERS[name]
     return name, allowed, cc, cxx, explicit
 
 
