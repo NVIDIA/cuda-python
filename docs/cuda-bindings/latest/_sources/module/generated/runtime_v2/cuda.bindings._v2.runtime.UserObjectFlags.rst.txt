@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.UserObjectFlags
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: UserObjectFlags

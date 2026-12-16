@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graphics\_map\_resources
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graphics_map_resources

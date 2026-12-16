@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.runtime.ExternalMemoryMipmappedArrayDesc
+===========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ExternalMemoryMipmappedArrayDesc
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ExternalMemoryMipmappedArrayDesc.__init__
+      ~ExternalMemoryMipmappedArrayDesc.from_buffer
+      ~ExternalMemoryMipmappedArrayDesc.from_data
+      ~ExternalMemoryMipmappedArrayDesc.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ExternalMemoryMipmappedArrayDesc.extent
+      ~ExternalMemoryMipmappedArrayDesc.flags_
+      ~ExternalMemoryMipmappedArrayDesc.format_desc
+      ~ExternalMemoryMipmappedArrayDesc.num_levels
+      ~ExternalMemoryMipmappedArrayDesc.offset
+      ~ExternalMemoryMipmappedArrayDesc.ptr
+   
+   

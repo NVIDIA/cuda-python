@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_get\_id
+=========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_get_id

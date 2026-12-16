@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.ArrayFlags
+=====================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: ArrayFlags

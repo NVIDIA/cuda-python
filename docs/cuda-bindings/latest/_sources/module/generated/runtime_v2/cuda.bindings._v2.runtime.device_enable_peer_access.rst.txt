@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_enable\_peer\_access
+=======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_enable_peer_access

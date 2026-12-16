@@ -1,0 +1,45 @@
+﻿cuda.bindings.\_v2.runtime.GraphNodeParams
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: GraphNodeParams
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~GraphNodeParams.__init__
+      ~GraphNodeParams.from_buffer
+      ~GraphNodeParams.from_data
+      ~GraphNodeParams.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GraphNodeParams.alloc
+      ~GraphNodeParams.conditional
+      ~GraphNodeParams.event_record
+      ~GraphNodeParams.event_wait
+      ~GraphNodeParams.ext_sem_signal
+      ~GraphNodeParams.ext_sem_wait
+      ~GraphNodeParams.free
+      ~GraphNodeParams.graph
+      ~GraphNodeParams.host
+      ~GraphNodeParams.kernel
+      ~GraphNodeParams.memcpy
+      ~GraphNodeParams.memcpy_batch
+      ~GraphNodeParams.memset
+      ~GraphNodeParams.ptr
+      ~GraphNodeParams.type
+   
+   

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.AtomicOperation
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: AtomicOperation

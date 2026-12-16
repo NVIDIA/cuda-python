@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.AlreadyAcquiredError
+===============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoexception:: AlreadyAcquiredError

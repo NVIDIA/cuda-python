@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.stream\_wait\_event
+==============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: stream_wait_event

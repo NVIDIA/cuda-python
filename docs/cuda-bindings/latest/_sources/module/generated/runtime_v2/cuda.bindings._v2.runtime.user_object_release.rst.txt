@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.user\_object\_release
+================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: user_object_release

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.FabricNotReadyError
+==============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoexception:: FabricNotReadyError

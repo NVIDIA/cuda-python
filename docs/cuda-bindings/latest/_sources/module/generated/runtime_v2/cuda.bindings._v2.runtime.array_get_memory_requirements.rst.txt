@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.array\_get\_memory\_requirements
+===========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: array_get_memory_requirements

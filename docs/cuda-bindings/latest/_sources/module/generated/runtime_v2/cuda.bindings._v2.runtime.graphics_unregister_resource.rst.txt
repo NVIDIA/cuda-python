@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graphics\_unregister\_resource
+=========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graphics_unregister_resource

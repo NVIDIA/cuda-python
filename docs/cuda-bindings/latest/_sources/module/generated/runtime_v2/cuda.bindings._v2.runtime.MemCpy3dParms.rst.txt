@@ -1,0 +1,39 @@
+﻿cuda.bindings.\_v2.runtime.MemCpy3dParms
+========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: MemCpy3dParms
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemCpy3dParms.__init__
+      ~MemCpy3dParms.from_buffer
+      ~MemCpy3dParms.from_data
+      ~MemCpy3dParms.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemCpy3dParms.dst_array
+      ~MemCpy3dParms.dst_pos
+      ~MemCpy3dParms.dst_ptr
+      ~MemCpy3dParms.extent
+      ~MemCpy3dParms.kind
+      ~MemCpy3dParms.ptr
+      ~MemCpy3dParms.src_array
+      ~MemCpy3dParms.src_pos
+      ~MemCpy3dParms.src_ptr
+   
+   

@@ -1,0 +1,44 @@
+﻿cuda.bindings.\_v2.runtime.TextureDesc
+======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: TextureDesc
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~TextureDesc.__init__
+      ~TextureDesc.from_buffer
+      ~TextureDesc.from_data
+      ~TextureDesc.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TextureDesc.address_mode
+      ~TextureDesc.border_color
+      ~TextureDesc.disable_trilinear_optimization
+      ~TextureDesc.filter_mode
+      ~TextureDesc.max_anisotropy
+      ~TextureDesc.max_mipmap_level_clamp
+      ~TextureDesc.min_mipmap_level_clamp
+      ~TextureDesc.mipmap_filter_mode
+      ~TextureDesc.mipmap_level_bias
+      ~TextureDesc.normalized_coords
+      ~TextureDesc.ptr
+      ~TextureDesc.read_mode
+      ~TextureDesc.s_rgb
+      ~TextureDesc.seamless_cubemap
+   
+   

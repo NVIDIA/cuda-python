@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_get\_p2p\_atomic\_capabilities
+=================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_get_p2p_atomic_capabilities

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.func\_set\_cache\_config
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: func_set_cache_config

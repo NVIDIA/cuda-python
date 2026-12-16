@@ -1,0 +1,34 @@
+﻿cuda.bindings.\_v2.runtime.Pos
+==============================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: Pos
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Pos.__init__
+      ~Pos.from_buffer
+      ~Pos.from_data
+      ~Pos.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Pos.ptr
+      ~Pos.x
+      ~Pos.y
+      ~Pos.z
+   
+   

@@ -1,0 +1,41 @@
+﻿cuda.bindings.\_v2.runtime.KernelNodeParamsV2
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: KernelNodeParamsV2
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~KernelNodeParamsV2.__init__
+      ~KernelNodeParamsV2.from_buffer
+      ~KernelNodeParamsV2.from_data
+      ~KernelNodeParamsV2.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~KernelNodeParamsV2.block_dim
+      ~KernelNodeParamsV2.ctx
+      ~KernelNodeParamsV2.cu_func
+      ~KernelNodeParamsV2.extra
+      ~KernelNodeParamsV2.func
+      ~KernelNodeParamsV2.function_type
+      ~KernelNodeParamsV2.grid_dim
+      ~KernelNodeParamsV2.kern
+      ~KernelNodeParamsV2.kernel_params
+      ~KernelNodeParamsV2.ptr
+      ~KernelNodeParamsV2.shared_mem_bytes
+   
+   

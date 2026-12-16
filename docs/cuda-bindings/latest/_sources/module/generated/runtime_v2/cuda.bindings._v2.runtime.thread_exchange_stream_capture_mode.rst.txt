@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.thread\_exchange\_stream\_capture\_mode
+==================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: thread_exchange_stream_capture_mode

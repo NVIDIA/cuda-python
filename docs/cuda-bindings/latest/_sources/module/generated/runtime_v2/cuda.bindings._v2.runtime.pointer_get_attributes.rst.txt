@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.pointer\_get\_attributes
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: pointer_get_attributes

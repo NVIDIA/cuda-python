@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.MemAccessFlags
+=========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: MemAccessFlags

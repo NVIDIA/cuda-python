@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.stream\_set\_attribute
+=================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: stream_set_attribute

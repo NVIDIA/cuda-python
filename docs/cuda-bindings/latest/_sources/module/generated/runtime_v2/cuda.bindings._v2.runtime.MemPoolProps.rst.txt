@@ -1,0 +1,37 @@
+﻿cuda.bindings.\_v2.runtime.MemPoolProps
+=======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: MemPoolProps
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemPoolProps.__init__
+      ~MemPoolProps.from_buffer
+      ~MemPoolProps.from_data
+      ~MemPoolProps.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemPoolProps.alloc_type
+      ~MemPoolProps.handle_types
+      ~MemPoolProps.location
+      ~MemPoolProps.max_size
+      ~MemPoolProps.ptr
+      ~MemPoolProps.usage
+      ~MemPoolProps.win32security_attributes
+   
+   

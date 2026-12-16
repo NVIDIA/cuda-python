@@ -1,0 +1,33 @@
+﻿cuda.bindings.\_v2.runtime.LaunchAttribute
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: LaunchAttribute
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~LaunchAttribute.__init__
+      ~LaunchAttribute.from_buffer
+      ~LaunchAttribute.from_data
+      ~LaunchAttribute.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~LaunchAttribute.id
+      ~LaunchAttribute.ptr
+      ~LaunchAttribute.val
+   
+   

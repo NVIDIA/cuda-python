@@ -1,0 +1,34 @@
+﻿cuda.bindings.\_v2.runtime.GraphExecUpdateResultInfo
+====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: GraphExecUpdateResultInfo
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~GraphExecUpdateResultInfo.__init__
+      ~GraphExecUpdateResultInfo.from_buffer
+      ~GraphExecUpdateResultInfo.from_data
+      ~GraphExecUpdateResultInfo.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GraphExecUpdateResultInfo.error_from_node
+      ~GraphExecUpdateResultInfo.error_node
+      ~GraphExecUpdateResultInfo.ptr
+      ~GraphExecUpdateResultInfo.result
+   
+   

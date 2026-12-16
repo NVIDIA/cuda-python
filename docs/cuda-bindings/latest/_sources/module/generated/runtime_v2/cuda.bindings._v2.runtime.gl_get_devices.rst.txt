@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.gl\_get\_devices
+===========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: gl_get_devices

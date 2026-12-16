@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.execution\_ctx\_wait\_event
+======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: execution_ctx_wait_event

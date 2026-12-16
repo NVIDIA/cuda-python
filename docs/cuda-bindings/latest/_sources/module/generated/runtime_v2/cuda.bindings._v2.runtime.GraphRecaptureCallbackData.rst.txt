@@ -1,0 +1,33 @@
+﻿cuda.bindings.\_v2.runtime.GraphRecaptureCallbackData
+=====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: GraphRecaptureCallbackData
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~GraphRecaptureCallbackData.__init__
+      ~GraphRecaptureCallbackData.from_buffer
+      ~GraphRecaptureCallbackData.from_data
+      ~GraphRecaptureCallbackData.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GraphRecaptureCallbackData.callback_func
+      ~GraphRecaptureCallbackData.ptr
+      ~GraphRecaptureCallbackData.user_data
+   
+   

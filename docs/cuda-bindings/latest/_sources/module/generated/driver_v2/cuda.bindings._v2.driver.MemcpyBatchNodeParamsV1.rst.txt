@@ -1,0 +1,40 @@
+﻿cuda.bindings.\_v2.driver.MemcpyBatchNodeParamsV1
+=================================================
+
+.. currentmodule:: cuda.bindings._v2.driver
+
+.. autoclass:: MemcpyBatchNodeParamsV1
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemcpyBatchNodeParamsV1.__init__
+      ~MemcpyBatchNodeParamsV1.from_buffer
+      ~MemcpyBatchNodeParamsV1.from_data
+      ~MemcpyBatchNodeParamsV1.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemcpyBatchNodeParamsV1.attrs
+      ~MemcpyBatchNodeParamsV1.attrs_idxs
+      ~MemcpyBatchNodeParamsV1.count
+      ~MemcpyBatchNodeParamsV1.ctx
+      ~MemcpyBatchNodeParamsV1.dsts
+      ~MemcpyBatchNodeParamsV1.g_ctx
+      ~MemcpyBatchNodeParamsV1.num_attrs
+      ~MemcpyBatchNodeParamsV1.ptr
+      ~MemcpyBatchNodeParamsV1.sizes
+      ~MemcpyBatchNodeParamsV1.srcs
+   
+   

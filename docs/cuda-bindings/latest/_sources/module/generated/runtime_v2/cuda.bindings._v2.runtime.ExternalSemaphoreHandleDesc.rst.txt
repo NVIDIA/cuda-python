@@ -1,0 +1,34 @@
+﻿cuda.bindings.\_v2.runtime.ExternalSemaphoreHandleDesc
+======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ExternalSemaphoreHandleDesc
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ExternalSemaphoreHandleDesc.__init__
+      ~ExternalSemaphoreHandleDesc.from_buffer
+      ~ExternalSemaphoreHandleDesc.from_data
+      ~ExternalSemaphoreHandleDesc.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ExternalSemaphoreHandleDesc.flags_
+      ~ExternalSemaphoreHandleDesc.handle
+      ~ExternalSemaphoreHandleDesc.ptr
+      ~ExternalSemaphoreHandleDesc.type
+   
+   

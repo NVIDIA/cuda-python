@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.driver.tensor\_map\_set\_allocation\_class
+=============================================================
+
+.. currentmodule:: cuda.bindings._v2.driver
+
+.. autofunction:: tensor_map_set_allocation_class

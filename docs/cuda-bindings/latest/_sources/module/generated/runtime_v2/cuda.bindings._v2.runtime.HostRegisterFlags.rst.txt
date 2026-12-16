@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.HostRegisterFlags
+============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: HostRegisterFlags

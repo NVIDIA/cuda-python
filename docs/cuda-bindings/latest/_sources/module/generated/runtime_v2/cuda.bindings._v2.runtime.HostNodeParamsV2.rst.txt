@@ -1,0 +1,35 @@
+﻿cuda.bindings.\_v2.runtime.HostNodeParamsV2
+===========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: HostNodeParamsV2
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~HostNodeParamsV2.__init__
+      ~HostNodeParamsV2.from_buffer
+      ~HostNodeParamsV2.from_data
+      ~HostNodeParamsV2.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~HostNodeParamsV2.ctx
+      ~HostNodeParamsV2.fn
+      ~HostNodeParamsV2.ptr
+      ~HostNodeParamsV2.sync_mode
+      ~HostNodeParamsV2.user_data
+   
+   

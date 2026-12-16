@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_reset
+========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_reset

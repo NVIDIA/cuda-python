@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.stream\_is\_capturing
+================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: stream_is_capturing

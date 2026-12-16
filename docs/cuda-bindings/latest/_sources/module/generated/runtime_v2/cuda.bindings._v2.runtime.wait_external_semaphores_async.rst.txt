@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.wait\_external\_semaphores\_async
+============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: wait_external_semaphores_async

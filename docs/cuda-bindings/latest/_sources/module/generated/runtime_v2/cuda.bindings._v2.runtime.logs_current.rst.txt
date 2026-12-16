@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.logs\_current
+========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: logs_current

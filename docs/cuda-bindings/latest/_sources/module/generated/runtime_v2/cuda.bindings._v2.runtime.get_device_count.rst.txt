@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_device\_count
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_device_count

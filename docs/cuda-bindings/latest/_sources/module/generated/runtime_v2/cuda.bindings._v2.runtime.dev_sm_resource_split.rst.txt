@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.dev\_sm\_resource\_split
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: dev_sm_resource_split

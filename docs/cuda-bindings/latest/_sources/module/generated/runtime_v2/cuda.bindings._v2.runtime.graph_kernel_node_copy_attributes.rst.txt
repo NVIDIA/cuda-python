@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_kernel\_node\_copy\_attributes
+================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_kernel_node_copy_attributes

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_export\_table
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_export_table

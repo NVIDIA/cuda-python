@@ -1,0 +1,35 @@
+﻿cuda.bindings.\_v2.runtime.ExternalSemaphoreSignalNodeParamsV2
+==============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ExternalSemaphoreSignalNodeParamsV2
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ExternalSemaphoreSignalNodeParamsV2.__init__
+      ~ExternalSemaphoreSignalNodeParamsV2.from_buffer
+      ~ExternalSemaphoreSignalNodeParamsV2.from_data
+      ~ExternalSemaphoreSignalNodeParamsV2.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ExternalSemaphoreSignalNodeParamsV2.ctx
+      ~ExternalSemaphoreSignalNodeParamsV2.ext_sem_array
+      ~ExternalSemaphoreSignalNodeParamsV2.num_ext_sems
+      ~ExternalSemaphoreSignalNodeParamsV2.params_array
+      ~ExternalSemaphoreSignalNodeParamsV2.ptr
+   
+   

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.SynchronizationPolicy
+================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: SynchronizationPolicy

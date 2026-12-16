@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_node\_get\_containing\_graph
+==============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_node_get_containing_graph

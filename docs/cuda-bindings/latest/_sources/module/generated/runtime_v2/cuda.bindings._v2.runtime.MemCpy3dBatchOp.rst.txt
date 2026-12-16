@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.runtime.MemCpy3dBatchOp
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: MemCpy3dBatchOp
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemCpy3dBatchOp.__init__
+      ~MemCpy3dBatchOp.from_buffer
+      ~MemCpy3dBatchOp.from_data
+      ~MemCpy3dBatchOp.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemCpy3dBatchOp.dst
+      ~MemCpy3dBatchOp.extent
+      ~MemCpy3dBatchOp.flags_
+      ~MemCpy3dBatchOp.ptr
+      ~MemCpy3dBatchOp.src
+      ~MemCpy3dBatchOp.src_access_order
+   
+   

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.create\_texture\_object
+==================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: create_texture_object

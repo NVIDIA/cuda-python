@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.event\_destroy
+=========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: event_destroy

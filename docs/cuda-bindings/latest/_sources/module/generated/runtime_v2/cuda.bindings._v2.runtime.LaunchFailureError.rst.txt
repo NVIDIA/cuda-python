@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.LaunchFailureError
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoexception:: LaunchFailureError

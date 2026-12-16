@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.profiler\_stop
+=========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: profiler_stop

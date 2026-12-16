@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.mem\_range\_get\_attribute
+=====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: mem_range_get_attribute

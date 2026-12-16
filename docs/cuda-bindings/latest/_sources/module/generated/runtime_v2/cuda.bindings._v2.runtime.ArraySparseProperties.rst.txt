@@ -1,0 +1,35 @@
+﻿cuda.bindings.\_v2.runtime.ArraySparseProperties
+================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ArraySparseProperties
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ArraySparseProperties.__init__
+      ~ArraySparseProperties.from_buffer
+      ~ArraySparseProperties.from_data
+      ~ArraySparseProperties.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ArraySparseProperties.flags_
+      ~ArraySparseProperties.miptail_first_level
+      ~ArraySparseProperties.miptail_size
+      ~ArraySparseProperties.ptr
+      ~ArraySparseProperties.tile_extent
+   
+   

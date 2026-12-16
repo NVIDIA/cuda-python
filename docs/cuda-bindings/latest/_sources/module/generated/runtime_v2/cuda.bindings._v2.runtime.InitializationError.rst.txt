@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.InitializationError
+==============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoexception:: InitializationError

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_texture\_object\_texture\_desc
+==============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_texture_object_texture_desc

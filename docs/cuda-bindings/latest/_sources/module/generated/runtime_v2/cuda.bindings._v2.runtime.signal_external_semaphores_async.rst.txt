@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.signal\_external\_semaphores\_async
+==============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: signal_external_semaphores_async

@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.runtime.ChannelFormatDesc
+============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ChannelFormatDesc
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ChannelFormatDesc.__init__
+      ~ChannelFormatDesc.from_buffer
+      ~ChannelFormatDesc.from_data
+      ~ChannelFormatDesc.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ChannelFormatDesc.f
+      ~ChannelFormatDesc.ptr
+      ~ChannelFormatDesc.w
+      ~ChannelFormatDesc.x
+      ~ChannelFormatDesc.y
+      ~ChannelFormatDesc.z
+   
+   

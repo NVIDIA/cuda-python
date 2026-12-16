@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.host\_alloc
+======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: host_alloc

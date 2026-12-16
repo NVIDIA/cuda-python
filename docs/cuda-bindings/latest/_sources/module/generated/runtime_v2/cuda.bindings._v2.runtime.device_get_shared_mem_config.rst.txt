@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_get\_shared\_mem\_config
+===========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_get_shared_mem_config

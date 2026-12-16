@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.stream\_update\_capture\_dependencies
+================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: stream_update_capture_dependencies

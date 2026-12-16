@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.ipc\_get\_mem\_handle
+================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: ipc_get_mem_handle

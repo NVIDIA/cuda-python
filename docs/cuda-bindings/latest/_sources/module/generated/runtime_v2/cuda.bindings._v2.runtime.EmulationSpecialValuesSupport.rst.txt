@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.EmulationSpecialValuesSupport
+========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: EmulationSpecialValuesSupport

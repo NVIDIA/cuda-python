@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.DeviceFlags
+======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: DeviceFlags

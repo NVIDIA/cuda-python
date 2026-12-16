@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_set\_graph\_mem\_attribute
+=============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_set_graph_mem_attribute

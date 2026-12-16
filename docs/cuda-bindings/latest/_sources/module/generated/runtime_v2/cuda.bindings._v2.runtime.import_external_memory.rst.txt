@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.import\_external\_memory
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: import_external_memory

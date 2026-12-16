@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_exec\_event\_record\_node\_set\_event
+=======================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_exec_event_record_node_set_event

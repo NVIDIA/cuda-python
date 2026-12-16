@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.dev\_resource\_generate\_desc
+========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: dev_resource_generate_desc

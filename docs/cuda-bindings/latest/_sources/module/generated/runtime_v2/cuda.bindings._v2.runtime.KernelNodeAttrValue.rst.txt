@@ -1,0 +1,48 @@
+﻿cuda.bindings.\_v2.runtime.KernelNodeAttrValue
+==============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: KernelNodeAttrValue
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~KernelNodeAttrValue.__init__
+      ~KernelNodeAttrValue.from_buffer
+      ~KernelNodeAttrValue.from_data
+      ~KernelNodeAttrValue.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~KernelNodeAttrValue.access_policy_window
+      ~KernelNodeAttrValue.cluster_dim
+      ~KernelNodeAttrValue.cluster_scheduling_policy_preference
+      ~KernelNodeAttrValue.cooperative
+      ~KernelNodeAttrValue.device_updatable_kernel_node
+      ~KernelNodeAttrValue.launch_completion_event
+      ~KernelNodeAttrValue.mem_sync_domain
+      ~KernelNodeAttrValue.mem_sync_domain_map
+      ~KernelNodeAttrValue.nvlink_util_centric_scheduling
+      ~KernelNodeAttrValue.portable_cluster_size_mode
+      ~KernelNodeAttrValue.preferred_cluster_dim
+      ~KernelNodeAttrValue.priority
+      ~KernelNodeAttrValue.programmatic_event
+      ~KernelNodeAttrValue.programmatic_stream_serialization_allowed
+      ~KernelNodeAttrValue.ptr
+      ~KernelNodeAttrValue.shared_mem_carveout
+      ~KernelNodeAttrValue.shared_memory_mode
+      ~KernelNodeAttrValue.sync_policy
+   
+   

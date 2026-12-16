@@ -1,0 +1,33 @@
+﻿cuda.bindings.\_v2.runtime.ArrayMemoryRequirements
+==================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ArrayMemoryRequirements
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ArrayMemoryRequirements.__init__
+      ~ArrayMemoryRequirements.from_buffer
+      ~ArrayMemoryRequirements.from_data
+      ~ArrayMemoryRequirements.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ArrayMemoryRequirements.alignment
+      ~ArrayMemoryRequirements.ptr
+      ~ArrayMemoryRequirements.size_
+   
+   

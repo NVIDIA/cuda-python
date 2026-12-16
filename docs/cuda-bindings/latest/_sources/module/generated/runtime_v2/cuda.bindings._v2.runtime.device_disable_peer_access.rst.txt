@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_disable\_peer\_access
+========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_disable_peer_access

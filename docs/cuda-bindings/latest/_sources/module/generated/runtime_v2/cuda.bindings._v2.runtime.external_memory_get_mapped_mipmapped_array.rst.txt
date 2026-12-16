@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.external\_memory\_get\_mapped\_mipmapped\_array
+==========================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: external_memory_get_mapped_mipmapped_array

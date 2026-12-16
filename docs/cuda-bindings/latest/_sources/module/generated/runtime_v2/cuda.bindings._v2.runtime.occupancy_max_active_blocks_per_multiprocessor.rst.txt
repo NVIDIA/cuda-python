@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.occupancy\_max\_active\_blocks\_per\_multiprocessor
+==============================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: occupancy_max_active_blocks_per_multiprocessor

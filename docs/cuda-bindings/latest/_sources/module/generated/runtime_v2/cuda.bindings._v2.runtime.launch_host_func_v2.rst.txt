@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.launch\_host\_func\_v2
+=================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: launch_host_func_v2

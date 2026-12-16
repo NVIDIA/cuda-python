@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.runtime.PointerAttributes
+============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: PointerAttributes
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~PointerAttributes.__init__
+      ~PointerAttributes.from_buffer
+      ~PointerAttributes.from_data
+      ~PointerAttributes.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PointerAttributes.device_
+      ~PointerAttributes.device_pointer
+      ~PointerAttributes.host_pointer
+      ~PointerAttributes.locality_domain_ordinal
+      ~PointerAttributes.ptr
+      ~PointerAttributes.type
+   
+   

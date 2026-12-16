@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.import\_external\_semaphore
+======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: import_external_semaphore

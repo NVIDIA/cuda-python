@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.vdpau\_set\_vdpau\_device
+====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: vdpau_set_vdpau_device

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.malloc\_mipmapped\_array
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: malloc_mipmapped_array

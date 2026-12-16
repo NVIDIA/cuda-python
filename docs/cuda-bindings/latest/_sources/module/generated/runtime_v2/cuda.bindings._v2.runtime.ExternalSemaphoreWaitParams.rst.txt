@@ -1,0 +1,33 @@
+﻿cuda.bindings.\_v2.runtime.ExternalSemaphoreWaitParams
+======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ExternalSemaphoreWaitParams
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ExternalSemaphoreWaitParams.__init__
+      ~ExternalSemaphoreWaitParams.from_buffer
+      ~ExternalSemaphoreWaitParams.from_data
+      ~ExternalSemaphoreWaitParams.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ExternalSemaphoreWaitParams.flags_
+      ~ExternalSemaphoreWaitParams.params
+      ~ExternalSemaphoreWaitParams.ptr
+   
+   

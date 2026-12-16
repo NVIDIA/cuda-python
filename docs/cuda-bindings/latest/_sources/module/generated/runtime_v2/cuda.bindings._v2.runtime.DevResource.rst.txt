@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.runtime.DevResource
+======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: DevResource
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~DevResource.__init__
+      ~DevResource.from_buffer
+      ~DevResource.from_data
+      ~DevResource.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DevResource.next_resource
+      ~DevResource.ptr
+      ~DevResource.sm
+      ~DevResource.type
+      ~DevResource.wq
+      ~DevResource.wq_config
+   
+   

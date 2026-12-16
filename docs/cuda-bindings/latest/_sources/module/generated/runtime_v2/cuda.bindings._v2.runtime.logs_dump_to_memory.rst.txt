@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.logs\_dump\_to\_memory
+=================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: logs_dump_to_memory

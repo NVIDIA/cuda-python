@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_error\_name
+===========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_error_name

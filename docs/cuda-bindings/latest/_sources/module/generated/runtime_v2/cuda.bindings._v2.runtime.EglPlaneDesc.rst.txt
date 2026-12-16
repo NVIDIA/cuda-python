@@ -1,0 +1,37 @@
+﻿cuda.bindings.\_v2.runtime.EglPlaneDesc
+=======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: EglPlaneDesc
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~EglPlaneDesc.__init__
+      ~EglPlaneDesc.from_buffer
+      ~EglPlaneDesc.from_data
+      ~EglPlaneDesc.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~EglPlaneDesc.channel_desc
+      ~EglPlaneDesc.depth
+      ~EglPlaneDesc.height
+      ~EglPlaneDesc.num_channels
+      ~EglPlaneDesc.pitch
+      ~EglPlaneDesc.ptr
+      ~EglPlaneDesc.width
+   
+   

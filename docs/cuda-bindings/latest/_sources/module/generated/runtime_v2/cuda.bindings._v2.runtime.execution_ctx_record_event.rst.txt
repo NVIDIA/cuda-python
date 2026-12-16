@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.execution\_ctx\_record\_event
+========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: execution_ctx_record_event

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.mem\_prefetch\_async
+===============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: mem_prefetch_async

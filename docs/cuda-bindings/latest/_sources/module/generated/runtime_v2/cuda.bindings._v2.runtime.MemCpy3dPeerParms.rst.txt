@@ -1,0 +1,40 @@
+﻿cuda.bindings.\_v2.runtime.MemCpy3dPeerParms
+============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: MemCpy3dPeerParms
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemCpy3dPeerParms.__init__
+      ~MemCpy3dPeerParms.from_buffer
+      ~MemCpy3dPeerParms.from_data
+      ~MemCpy3dPeerParms.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemCpy3dPeerParms.dst_array
+      ~MemCpy3dPeerParms.dst_device
+      ~MemCpy3dPeerParms.dst_pos
+      ~MemCpy3dPeerParms.dst_ptr
+      ~MemCpy3dPeerParms.extent
+      ~MemCpy3dPeerParms.ptr
+      ~MemCpy3dPeerParms.src_array
+      ~MemCpy3dPeerParms.src_device
+      ~MemCpy3dPeerParms.src_pos
+      ~MemCpy3dPeerParms.src_ptr
+   
+   

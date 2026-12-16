@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_graph\_mem\_trim
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_graph_mem_trim

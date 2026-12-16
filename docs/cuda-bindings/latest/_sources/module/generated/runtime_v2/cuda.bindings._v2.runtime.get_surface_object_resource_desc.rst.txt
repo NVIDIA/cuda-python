@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_surface\_object\_resource\_desc
+===============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_surface_object_resource_desc

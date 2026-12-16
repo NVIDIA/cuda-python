@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.logs\_unregister\_callback
+=====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: logs_unregister_callback

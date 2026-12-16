@@ -1,0 +1,33 @@
+﻿cuda.bindings.\_v2.runtime.MemCpy3dOperand
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: MemCpy3dOperand
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemCpy3dOperand.__init__
+      ~MemCpy3dOperand.from_buffer
+      ~MemCpy3dOperand.from_data
+      ~MemCpy3dOperand.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemCpy3dOperand.op
+      ~MemCpy3dOperand.ptr
+      ~MemCpy3dOperand.type
+   
+   

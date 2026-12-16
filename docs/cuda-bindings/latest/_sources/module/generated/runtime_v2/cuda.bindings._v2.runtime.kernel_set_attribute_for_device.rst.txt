@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.kernel\_set\_attribute\_for\_device
+==============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: kernel_set_attribute_for_device

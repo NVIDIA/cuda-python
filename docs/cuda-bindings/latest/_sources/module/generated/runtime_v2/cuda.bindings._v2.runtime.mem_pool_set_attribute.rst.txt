@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.mem\_pool\_set\_attribute
+====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: mem_pool_set_attribute

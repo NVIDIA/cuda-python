@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.stream\_add\_callback
+================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: stream_add_callback

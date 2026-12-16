@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.execution\_ctx\_synchronize
+======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: execution_ctx_synchronize

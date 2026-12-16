@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_conditional\_handle\_create\_v2
+=================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_conditional_handle_create_v2

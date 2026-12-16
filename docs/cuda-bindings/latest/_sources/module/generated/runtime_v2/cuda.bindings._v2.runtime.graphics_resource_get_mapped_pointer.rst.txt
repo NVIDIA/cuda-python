@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graphics\_resource\_get\_mapped\_pointer
+===================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graphics_resource_get_mapped_pointer

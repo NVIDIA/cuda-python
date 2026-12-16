@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.StreamCaptureStatus
+==============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: StreamCaptureStatus

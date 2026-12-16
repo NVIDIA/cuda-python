@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_last\_error
+===========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_last_error

@@ -1,0 +1,33 @@
+﻿cuda.bindings.\_v2.runtime.ExternalSemaphoreSignalParams
+========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ExternalSemaphoreSignalParams
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ExternalSemaphoreSignalParams.__init__
+      ~ExternalSemaphoreSignalParams.from_buffer
+      ~ExternalSemaphoreSignalParams.from_data
+      ~ExternalSemaphoreSignalParams.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ExternalSemaphoreSignalParams.flags_
+      ~ExternalSemaphoreSignalParams.params
+      ~ExternalSemaphoreSignalParams.ptr
+   
+   

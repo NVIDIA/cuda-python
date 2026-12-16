@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graphics\_gl\_register\_buffer
+=========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graphics_gl_register_buffer

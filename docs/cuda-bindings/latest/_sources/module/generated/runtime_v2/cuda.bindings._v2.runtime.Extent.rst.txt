@@ -1,0 +1,34 @@
+﻿cuda.bindings.\_v2.runtime.Extent
+=================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: Extent
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Extent.__init__
+      ~Extent.from_buffer
+      ~Extent.from_data
+      ~Extent.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Extent.depth
+      ~Extent.height
+      ~Extent.ptr
+      ~Extent.width
+   
+   

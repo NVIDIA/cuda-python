@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.set\_device\_flags
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: set_device_flags

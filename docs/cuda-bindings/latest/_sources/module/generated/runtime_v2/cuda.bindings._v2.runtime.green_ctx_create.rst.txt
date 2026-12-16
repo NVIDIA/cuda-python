@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.green\_ctx\_create
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: green_ctx_create

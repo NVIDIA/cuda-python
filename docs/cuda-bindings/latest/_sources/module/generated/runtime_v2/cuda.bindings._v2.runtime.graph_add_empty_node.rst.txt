@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_add\_empty\_node
+==================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_add_empty_node

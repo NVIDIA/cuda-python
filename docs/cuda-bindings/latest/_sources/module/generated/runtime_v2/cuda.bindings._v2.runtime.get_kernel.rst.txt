@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_kernel
+======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_kernel

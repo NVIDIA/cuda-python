@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.memcpy\_2d\_from\_array\_async
+=========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: memcpy_2d_from_array_async

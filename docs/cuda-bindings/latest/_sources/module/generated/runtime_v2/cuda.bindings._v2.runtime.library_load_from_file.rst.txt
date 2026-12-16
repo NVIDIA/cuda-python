@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.library\_load\_from\_file
+====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: library_load_from_file

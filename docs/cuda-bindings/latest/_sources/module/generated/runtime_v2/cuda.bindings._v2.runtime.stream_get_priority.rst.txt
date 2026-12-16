@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.stream\_get\_priority
+================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: stream_get_priority

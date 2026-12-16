@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.event\_create\_with\_flags
+=====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: event_create_with_flags

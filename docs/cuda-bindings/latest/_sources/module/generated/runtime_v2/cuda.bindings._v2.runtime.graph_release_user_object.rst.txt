@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_release\_user\_object
+=======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_release_user_object

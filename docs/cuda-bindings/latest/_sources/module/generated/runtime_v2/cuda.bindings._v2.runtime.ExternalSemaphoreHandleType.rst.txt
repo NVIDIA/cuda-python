@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.ExternalSemaphoreHandleType
+======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoenum:: ExternalSemaphoreHandleType

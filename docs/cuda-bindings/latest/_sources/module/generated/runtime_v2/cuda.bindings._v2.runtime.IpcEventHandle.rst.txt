@@ -1,0 +1,31 @@
+﻿cuda.bindings.\_v2.runtime.IpcEventHandle
+=========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: IpcEventHandle
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~IpcEventHandle.__init__
+      ~IpcEventHandle.from_buffer
+      ~IpcEventHandle.from_data
+      ~IpcEventHandle.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~IpcEventHandle.ptr
+   
+   

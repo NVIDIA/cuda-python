@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graphics\_resource\_set\_map\_flags
+==============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graphics_resource_set_map_flags

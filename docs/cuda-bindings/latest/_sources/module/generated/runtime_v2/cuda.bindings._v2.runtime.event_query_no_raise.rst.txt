@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.event\_query\_no\_raise
+==================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: event_query_no_raise

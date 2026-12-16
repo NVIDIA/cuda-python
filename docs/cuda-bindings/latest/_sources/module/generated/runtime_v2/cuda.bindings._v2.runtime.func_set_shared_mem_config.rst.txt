@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.func\_set\_shared\_mem\_config
+=========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: func_set_shared_mem_config

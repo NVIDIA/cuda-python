@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.memset\_2d
+=====================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: memset_2d

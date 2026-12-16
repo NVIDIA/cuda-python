@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.runtime.MemAllocNodeParams
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: MemAllocNodeParams
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemAllocNodeParams.__init__
+      ~MemAllocNodeParams.from_buffer
+      ~MemAllocNodeParams.from_data
+      ~MemAllocNodeParams.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemAllocNodeParams.access_desc_count
+      ~MemAllocNodeParams.access_descs
+      ~MemAllocNodeParams.bytesize
+      ~MemAllocNodeParams.dptr
+      ~MemAllocNodeParams.pool_props
+      ~MemAllocNodeParams.ptr
+   
+   

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.runtime\_get\_version
+================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: runtime_get_version

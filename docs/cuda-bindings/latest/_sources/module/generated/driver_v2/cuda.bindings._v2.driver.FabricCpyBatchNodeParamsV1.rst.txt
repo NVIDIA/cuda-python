@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.driver.FabricCpyBatchNodeParamsV1
+====================================================
+
+.. currentmodule:: cuda.bindings._v2.driver
+
+.. autoclass:: FabricCpyBatchNodeParamsV1
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~FabricCpyBatchNodeParamsV1.__init__
+      ~FabricCpyBatchNodeParamsV1.from_buffer
+      ~FabricCpyBatchNodeParamsV1.from_data
+      ~FabricCpyBatchNodeParamsV1.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~FabricCpyBatchNodeParamsV1.ctx
+      ~FabricCpyBatchNodeParamsV1.flags_
+      ~FabricCpyBatchNodeParamsV1.g_ctx
+      ~FabricCpyBatchNodeParamsV1.num_ops
+      ~FabricCpyBatchNodeParamsV1.op_list
+      ~FabricCpyBatchNodeParamsV1.ptr
+   
+   

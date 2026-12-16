@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.destroy\_external\_semaphore
+=======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: destroy_external_semaphore

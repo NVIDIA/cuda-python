@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.runtime.AccessPolicyWindow
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: AccessPolicyWindow
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~AccessPolicyWindow.__init__
+      ~AccessPolicyWindow.from_buffer
+      ~AccessPolicyWindow.from_data
+      ~AccessPolicyWindow.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~AccessPolicyWindow.base_ptr
+      ~AccessPolicyWindow.hit_prop
+      ~AccessPolicyWindow.hit_ratio
+      ~AccessPolicyWindow.miss_prop
+      ~AccessPolicyWindow.num_bytes
+      ~AccessPolicyWindow.ptr
+   
+   

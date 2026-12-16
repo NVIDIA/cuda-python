@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_unregister\_async\_notification
+==================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_unregister_async_notification

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.host\_unregister
+===========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: host_unregister

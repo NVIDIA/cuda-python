@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.LossyQueryError
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoexception:: LossyQueryError

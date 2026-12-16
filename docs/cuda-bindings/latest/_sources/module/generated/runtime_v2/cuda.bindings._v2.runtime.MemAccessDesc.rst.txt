@@ -1,0 +1,33 @@
+﻿cuda.bindings.\_v2.runtime.MemAccessDesc
+========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: MemAccessDesc
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemAccessDesc.__init__
+      ~MemAccessDesc.from_buffer
+      ~MemAccessDesc.from_data
+      ~MemAccessDesc.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemAccessDesc.flags_
+      ~MemAccessDesc.location
+      ~MemAccessDesc.ptr
+   
+   

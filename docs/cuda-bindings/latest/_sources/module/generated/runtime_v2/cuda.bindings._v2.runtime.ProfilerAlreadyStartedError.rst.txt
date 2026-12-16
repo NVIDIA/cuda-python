@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.ProfilerAlreadyStartedError
+======================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoexception:: ProfilerAlreadyStartedError

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_driver\_entry\_point
+====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_driver_entry_point

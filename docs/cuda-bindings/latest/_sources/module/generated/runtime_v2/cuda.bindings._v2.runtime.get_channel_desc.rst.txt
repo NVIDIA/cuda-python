@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.get\_channel\_desc
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: get_channel_desc

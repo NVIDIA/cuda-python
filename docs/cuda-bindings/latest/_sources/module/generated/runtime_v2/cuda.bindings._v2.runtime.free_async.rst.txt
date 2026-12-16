@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.free\_async
+======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: free_async

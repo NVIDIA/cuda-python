@@ -1,0 +1,35 @@
+﻿cuda.bindings.\_v2.runtime.ExternalMemoryHandleDesc
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ExternalMemoryHandleDesc
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ExternalMemoryHandleDesc.__init__
+      ~ExternalMemoryHandleDesc.from_buffer
+      ~ExternalMemoryHandleDesc.from_data
+      ~ExternalMemoryHandleDesc.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ExternalMemoryHandleDesc.flags_
+      ~ExternalMemoryHandleDesc.handle
+      ~ExternalMemoryHandleDesc.ptr
+      ~ExternalMemoryHandleDesc.size_
+      ~ExternalMemoryHandleDesc.type
+   
+   

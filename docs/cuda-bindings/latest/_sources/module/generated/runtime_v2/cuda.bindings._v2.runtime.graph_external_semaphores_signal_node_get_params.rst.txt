@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_external\_semaphores\_signal\_node\_get\_params
+=================================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_external_semaphores_signal_node_get_params

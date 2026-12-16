@@ -1,0 +1,39 @@
+﻿cuda.bindings.\_v2.runtime.ResourceViewDesc
+===========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: ResourceViewDesc
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ResourceViewDesc.__init__
+      ~ResourceViewDesc.from_buffer
+      ~ResourceViewDesc.from_data
+      ~ResourceViewDesc.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ResourceViewDesc.depth
+      ~ResourceViewDesc.first_layer
+      ~ResourceViewDesc.first_mipmap_level
+      ~ResourceViewDesc.format
+      ~ResourceViewDesc.height
+      ~ResourceViewDesc.last_layer
+      ~ResourceViewDesc.last_mipmap_level
+      ~ResourceViewDesc.ptr
+      ~ResourceViewDesc.width
+   
+   

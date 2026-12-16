@@ -1,0 +1,49 @@
+﻿cuda.bindings.\_v2.runtime.FuncAttributes
+=========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: FuncAttributes
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~FuncAttributes.__init__
+      ~FuncAttributes.from_buffer
+      ~FuncAttributes.from_data
+      ~FuncAttributes.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~FuncAttributes.binary_version
+      ~FuncAttributes.cache_mode_ca
+      ~FuncAttributes.cluster_dim_must_be_set
+      ~FuncAttributes.cluster_scheduling_policy_preference
+      ~FuncAttributes.const_size_bytes
+      ~FuncAttributes.device_node_update_status
+      ~FuncAttributes.local_size_bytes
+      ~FuncAttributes.max_dynamic_shared_size_bytes
+      ~FuncAttributes.max_threads_per_block
+      ~FuncAttributes.non_portable_cluster_size_allowed
+      ~FuncAttributes.num_regs
+      ~FuncAttributes.preferred_shmem_carveout
+      ~FuncAttributes.ptr
+      ~FuncAttributes.ptx_version
+      ~FuncAttributes.required_cluster_depth
+      ~FuncAttributes.required_cluster_height
+      ~FuncAttributes.required_cluster_width
+      ~FuncAttributes.shared_memory_mode
+      ~FuncAttributes.shared_size_bytes
+   
+   

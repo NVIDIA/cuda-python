@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.device\_flush\_gpu\_direct\_rdma\_writes
+===================================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: device_flush_gpu_direct_rdma_writes

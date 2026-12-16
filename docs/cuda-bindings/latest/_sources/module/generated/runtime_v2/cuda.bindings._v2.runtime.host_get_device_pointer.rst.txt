@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.host\_get\_device\_pointer
+=====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: host_get_device_pointer

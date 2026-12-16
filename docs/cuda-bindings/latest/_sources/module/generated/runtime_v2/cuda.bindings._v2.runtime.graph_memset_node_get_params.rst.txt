@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_memset\_node\_get\_params
+===========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_memset_node_get_params

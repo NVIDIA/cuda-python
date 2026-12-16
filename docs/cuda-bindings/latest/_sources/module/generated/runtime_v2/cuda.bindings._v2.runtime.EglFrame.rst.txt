@@ -1,0 +1,36 @@
+﻿cuda.bindings.\_v2.runtime.EglFrame
+===================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: EglFrame
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~EglFrame.__init__
+      ~EglFrame.from_buffer
+      ~EglFrame.from_data
+      ~EglFrame.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~EglFrame.egl_color_format
+      ~EglFrame.frame
+      ~EglFrame.frame_type
+      ~EglFrame.plane_count
+      ~EglFrame.plane_desc
+      ~EglFrame.ptr
+   
+   

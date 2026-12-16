@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.malloc\_from\_pool\_async
+====================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: malloc_from_pool_async

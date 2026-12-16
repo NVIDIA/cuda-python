@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.ctx\_reset\_persisting\_l2cache
+==========================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: ctx_reset_persisting_l2cache

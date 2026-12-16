@@ -1,0 +1,48 @@
+﻿cuda.bindings.\_v2.runtime.StreamAttrValue
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: StreamAttrValue
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~StreamAttrValue.__init__
+      ~StreamAttrValue.from_buffer
+      ~StreamAttrValue.from_data
+      ~StreamAttrValue.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~StreamAttrValue.access_policy_window
+      ~StreamAttrValue.cluster_dim
+      ~StreamAttrValue.cluster_scheduling_policy_preference
+      ~StreamAttrValue.cooperative
+      ~StreamAttrValue.device_updatable_kernel_node
+      ~StreamAttrValue.launch_completion_event
+      ~StreamAttrValue.mem_sync_domain
+      ~StreamAttrValue.mem_sync_domain_map
+      ~StreamAttrValue.nvlink_util_centric_scheduling
+      ~StreamAttrValue.portable_cluster_size_mode
+      ~StreamAttrValue.preferred_cluster_dim
+      ~StreamAttrValue.priority
+      ~StreamAttrValue.programmatic_event
+      ~StreamAttrValue.programmatic_stream_serialization_allowed
+      ~StreamAttrValue.ptr
+      ~StreamAttrValue.shared_mem_carveout
+      ~StreamAttrValue.shared_memory_mode
+      ~StreamAttrValue.sync_policy
+   
+   

@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.graph\_debug\_dot\_print
+===================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: graph_debug_dot_print

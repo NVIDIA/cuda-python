@@ -1,0 +1,35 @@
+﻿cuda.bindings.\_v2.runtime.PitchedPtr
+=====================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: PitchedPtr
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~PitchedPtr.__init__
+      ~PitchedPtr.from_buffer
+      ~PitchedPtr.from_data
+      ~PitchedPtr.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PitchedPtr.pitch
+      ~PitchedPtr.ptr
+      ~PitchedPtr.ptr_
+      ~PitchedPtr.xsize
+      ~PitchedPtr.ysize
+   
+   

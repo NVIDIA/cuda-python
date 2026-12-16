@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.InvalidSymbolError
+=============================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoexception:: InvalidSymbolError

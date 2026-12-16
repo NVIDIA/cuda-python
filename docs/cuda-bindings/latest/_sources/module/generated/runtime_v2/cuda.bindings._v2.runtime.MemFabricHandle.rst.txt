@@ -1,0 +1,31 @@
+﻿cuda.bindings.\_v2.runtime.MemFabricHandle
+==========================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: MemFabricHandle
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MemFabricHandle.__init__
+      ~MemFabricHandle.from_buffer
+      ~MemFabricHandle.from_data
+      ~MemFabricHandle.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemFabricHandle.ptr
+   
+   

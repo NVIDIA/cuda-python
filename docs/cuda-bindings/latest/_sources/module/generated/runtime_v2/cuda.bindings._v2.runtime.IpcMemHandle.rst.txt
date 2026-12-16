@@ -1,0 +1,31 @@
+﻿cuda.bindings.\_v2.runtime.IpcMemHandle
+=======================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: IpcMemHandle
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~IpcMemHandle.__init__
+      ~IpcMemHandle.from_buffer
+      ~IpcMemHandle.from_data
+      ~IpcMemHandle.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~IpcMemHandle.ptr
+   
+   

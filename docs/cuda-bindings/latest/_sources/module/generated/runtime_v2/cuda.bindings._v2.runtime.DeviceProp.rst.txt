@@ -1,0 +1,123 @@
+﻿cuda.bindings.\_v2.runtime.DeviceProp
+=====================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autoclass:: DeviceProp
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~DeviceProp.__init__
+      ~DeviceProp.from_buffer
+      ~DeviceProp.from_data
+      ~DeviceProp.from_ptr
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DeviceProp.access_policy_max_window_size
+      ~DeviceProp.async_engine_count
+      ~DeviceProp.can_map_host_memory
+      ~DeviceProp.can_use_host_pointer_for_registered_mem
+      ~DeviceProp.cluster_launch
+      ~DeviceProp.compute_preemption_supported
+      ~DeviceProp.concurrent_kernels
+      ~DeviceProp.concurrent_managed_access
+      ~DeviceProp.cooperative_launch
+      ~DeviceProp.deferred_mapping_cuda_array_supported
+      ~DeviceProp.device_numa_config
+      ~DeviceProp.device_numa_id
+      ~DeviceProp.direct_managed_mem_access_from_host
+      ~DeviceProp.ecc_enabled
+      ~DeviceProp.global_l1cache_supported
+      ~DeviceProp.gpu_direct_rdma_flush_writes_options
+      ~DeviceProp.gpu_direct_rdma_supported
+      ~DeviceProp.gpu_direct_rdma_writes_ordering
+      ~DeviceProp.gpu_pci_device_id
+      ~DeviceProp.gpu_pci_subsystem_id
+      ~DeviceProp.host_native_atomic_supported
+      ~DeviceProp.host_numa_id
+      ~DeviceProp.host_numa_multinode_ipc_supported
+      ~DeviceProp.host_register_read_only_supported
+      ~DeviceProp.host_register_supported
+      ~DeviceProp.integrated
+      ~DeviceProp.ipc_event_supported
+      ~DeviceProp.is_multi_gpu_board
+      ~DeviceProp.l2cache_size
+      ~DeviceProp.local_l1cache_supported
+      ~DeviceProp.luid
+      ~DeviceProp.luid_device_node_mask
+      ~DeviceProp.major
+      ~DeviceProp.managed_memory
+      ~DeviceProp.max_blocks_per_multi_processor
+      ~DeviceProp.max_grid_size
+      ~DeviceProp.max_surface1d
+      ~DeviceProp.max_surface1d_layered
+      ~DeviceProp.max_surface2d
+      ~DeviceProp.max_surface2d_layered
+      ~DeviceProp.max_surface3d
+      ~DeviceProp.max_surface_cubemap
+      ~DeviceProp.max_surface_cubemap_layered
+      ~DeviceProp.max_texture1d
+      ~DeviceProp.max_texture1d_layered
+      ~DeviceProp.max_texture1d_mipmap
+      ~DeviceProp.max_texture2d
+      ~DeviceProp.max_texture2d_gather
+      ~DeviceProp.max_texture2d_layered
+      ~DeviceProp.max_texture2d_linear
+      ~DeviceProp.max_texture2d_mipmap
+      ~DeviceProp.max_texture3d
+      ~DeviceProp.max_texture3d_alt
+      ~DeviceProp.max_texture_cubemap
+      ~DeviceProp.max_texture_cubemap_layered
+      ~DeviceProp.max_threads_dim
+      ~DeviceProp.max_threads_per_block
+      ~DeviceProp.max_threads_per_multi_processor
+      ~DeviceProp.mem_pitch
+      ~DeviceProp.memory_bus_width
+      ~DeviceProp.memory_pool_supported_handle_types
+      ~DeviceProp.memory_pools_supported
+      ~DeviceProp.minor
+      ~DeviceProp.mps_enabled
+      ~DeviceProp.multi_gpu_board_group_id
+      ~DeviceProp.multi_processor_count
+      ~DeviceProp.name
+      ~DeviceProp.pageable_memory_access
+      ~DeviceProp.pageable_memory_access_uses_host_page_tables
+      ~DeviceProp.pci_bus_id
+      ~DeviceProp.pci_device_id
+      ~DeviceProp.pci_domain_id
+      ~DeviceProp.persisting_l2cache_max_size
+      ~DeviceProp.ptr
+      ~DeviceProp.regs_per_block
+      ~DeviceProp.regs_per_multiprocessor
+      ~DeviceProp.reserved_shared_mem_per_block
+      ~DeviceProp.shared_mem_per_block
+      ~DeviceProp.shared_mem_per_block_optin
+      ~DeviceProp.shared_mem_per_multiprocessor
+      ~DeviceProp.sparse_cuda_array_supported
+      ~DeviceProp.stream_priorities_supported
+      ~DeviceProp.surface_alignment
+      ~DeviceProp.tcc_driver
+      ~DeviceProp.texture_alignment
+      ~DeviceProp.texture_pitch_alignment
+      ~DeviceProp.timeline_semaphore_interop_supported
+      ~DeviceProp.total_const_mem
+      ~DeviceProp.total_global_mem
+      ~DeviceProp.unified_addressing
+      ~DeviceProp.unified_function_pointers
+      ~DeviceProp.uuid
+      ~DeviceProp.warp_size
+   
+   

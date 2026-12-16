@@ -1,0 +1,6 @@
+﻿cuda.bindings.\_v2.runtime.stream\_begin\_capture\_to\_graph
+============================================================
+
+.. currentmodule:: cuda.bindings._v2.runtime
+
+.. autofunction:: stream_begin_capture_to_graph
