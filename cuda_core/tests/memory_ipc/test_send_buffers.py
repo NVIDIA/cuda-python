@@ -28,7 +28,8 @@ class TestIpcSendBuffers:
         # Set up several IPC-enabled memory resources.
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
-        stream = device.default_stream
+        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+        stream = device.create_stream()
 
         with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
             drain_on_exit(stack, stream)
@@ -85,7 +86,8 @@ class TestIpcReexport:
 
         # Allocate, fill a buffer.
         mr = ipc_pool_memory_resource
-        stream = device.default_stream
+        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+        stream = device.create_stream()
         pgen = PatternGen(device, NBYTES, stream=stream)
         # Stop children before closing their shared buffers, including on failure.
         with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:

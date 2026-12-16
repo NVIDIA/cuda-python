@@ -40,7 +40,8 @@ class TestIpcWorkerPool:
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+        stream = device.create_stream()
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
@@ -72,7 +73,8 @@ class TestIpcWorkerPoolUsingIPCDescriptors:
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+        stream = device.create_stream()
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
@@ -112,7 +114,8 @@ class TestIpcWorkerPoolUsingRegistry:
         device = ipc_device
         mrs = [ipc_pool_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+        stream = device.create_stream()
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]

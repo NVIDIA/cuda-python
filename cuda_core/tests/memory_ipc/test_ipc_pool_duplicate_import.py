@@ -53,7 +53,8 @@ class TestIpcPoolDuplicateImport:
     @pytest.fixture
     def exported_buffer(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        stream = ipc_device.default_stream
+        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+        stream = ipc_device.create_stream()
         buffer = ipc_pool_memory_resource.allocate(NBYTES, stream=stream)
         stream.sync()
         yield buffer

@@ -527,16 +527,18 @@ class TestTensorMapReplaceAddress:
         skip_if_managed_mempool_unsupported(dev1)
 
         dev1.set_current()
+        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+        stream = dev1.create_stream()
         options = ManagedMemoryResourceOptions(preferred_location=dev1.device_id)
         with (
-            dev1.allocate(1024 * 4, stream=dev1.default_stream) as buf,
+            dev1.allocate(1024 * 4, stream=stream) as buf,
             closing(create_managed_memory_resource_or_skip(options)) as mr,
         ):
             desc = _as_view(buf).as_tensor_map(
                 box_dim=(64,),
                 data_type=TensorMapDataType.FLOAT32,
             )
-            managed_buf = mr.allocate(1024 * 4, stream=dev1.default_stream)
+            managed_buf = mr.allocate(1024 * 4, stream=stream)
 
             desc.replace_address(managed_buf)
             managed_buf.close()
@@ -625,9 +627,11 @@ class TestTensorMapMultiDeviceValidation:
         skip_if_managed_mempool_unsupported(dev1)
 
         dev1.set_current()
+        # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+        stream = dev1.create_stream()
         options = ManagedMemoryResourceOptions(preferred_location=dev1.device_id)
         with closing(create_managed_memory_resource_or_skip(options)) as mr:
-            managed_buf = mr.allocate(1024 * 4, stream=dev1.default_stream)
+            managed_buf = mr.allocate(1024 * 4, stream=stream)
 
             desc = _as_view(managed_buf).as_tensor_map(
                 box_dim=(64,),

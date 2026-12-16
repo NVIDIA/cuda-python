@@ -216,8 +216,10 @@ def test_reconstructed_body_survives_parent_deletion(init_cuda):
 def test_destroying_conditional_node_releases_branch_attachments(init_cuda, builder, expected_count):
     """Destroying a conditional owner releases every branch attachment."""
     dev = Device()
-    with dev.allocate(4, stream=dev.default_stream) as buf:
-        dev.default_stream.sync()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
+    with dev.allocate(4, stream=stream) as buf:
+        stream.sync()
         dptr = int(buf.handle)
         graph_def = GraphDefinition()
         condition = try_create_condition(graph_def)
@@ -903,9 +905,11 @@ def test_inflight_launch_retains_attachments_until_completion(init_cuda, make_mr
     from cuda.core._utils._testing import weak_handle
 
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = make_mr(dev)
-    buf = mr.allocate(8, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(8, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
     allocation_weak = weak_handle(buf)
     # The close() during the launch is under test, so hold it on the host.
@@ -1427,11 +1431,13 @@ def test_kernel_args_buffer_lifetime(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
     add_one = compile_common_kernels().get_kernel("add_one")
-    buf = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=dev.default_stream)
-    buf.fill(0, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=pool_stream)
+    buf.fill(0, stream=pool_stream)
+    pool_stream.sync()
     buf_weak = weakref.ref(buf)
     dptr = int(buf.handle)
 
@@ -1464,11 +1470,13 @@ def test_kernel_args_survive_graph_clone(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
     add_one = compile_common_kernels().get_kernel("add_one")
-    buf = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=dev.default_stream)
-    buf.fill(0, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=pool_stream)
+    buf.fill(0, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
 
     g = GraphDefinition()
@@ -1502,9 +1510,11 @@ def test_memset_buffer_lifetime(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
 
     g = GraphDefinition()
@@ -1529,9 +1539,11 @@ def test_memset_buffer_survives_close(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
 
     g = GraphDefinition()
@@ -1554,11 +1566,13 @@ def test_memcpy_buffer_lifetime(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     dst_dptr = int(dst.handle)
 
     g = GraphDefinition()
@@ -1583,11 +1597,13 @@ def test_memcpy_buffer_survives_close(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     dst_dptr = int(dst.handle)
 
     g = GraphDefinition()
@@ -1619,10 +1635,12 @@ def test_memcpy_buffer_allocations_released_after_graph_destroyed(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=stream)
+    dst = mr.allocate(4, stream=stream)
+    stream.sync()
 
     g = GraphDefinition()
     g.memcpy(dst, src, 4)
@@ -1646,11 +1664,13 @@ def test_memcpy_buffers_survive_graph_clone(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     dst_dptr = int(dst.handle)
 
     g = GraphDefinition()
@@ -1684,9 +1704,11 @@ def test_memset_raw_ptr_with_dst_owner(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
 
     g = GraphDefinition()
@@ -1714,9 +1736,11 @@ def test_attachment_owners_released_after_graph_destroyed(init_cuda):
     """
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(8, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(8, stream=stream)
+    stream.sync()
     dptr = int(buf.handle)
 
     dst_owner = _Sentinel()
@@ -1743,9 +1767,11 @@ def test_deleted_memcpy_bundle_survives_in_existing_exec(init_cuda):
     """Both memcpy owners remain together until an existing exec releases them."""
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(8, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(8, stream=stream)
+    stream.sync()
     dptr = int(buf.handle)
 
     dst_owner = _Sentinel()
@@ -1774,11 +1800,13 @@ def test_memcpy_raw_ptrs_with_owners(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     src_dptr = int(src.handle)
     dst_dptr = int(dst.handle)
 
@@ -1803,11 +1831,13 @@ def test_memcpy_mixed_buffer_and_raw_owner(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    pool_stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     src_dptr = int(src.handle)
     dst_dptr = int(dst.handle)
 
@@ -1830,9 +1860,11 @@ def test_memset_closed_buffer_rejected(init_cuda):
     """Memset rejects a closed Buffer."""
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
     buf.close()
 
     g = GraphDefinition()
@@ -1845,9 +1877,11 @@ def test_memset_closed_buffer_dst_owner_rejected(init_cuda):
     """Memset rejects a closed Buffer passed as dst_owner."""
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
     dptr = int(buf.handle)
     buf.close()
 
@@ -1861,9 +1895,11 @@ def test_memcpy_closed_buffer_src_owner_rejected(init_cuda):
     """Memcpy rejects a closed Buffer passed as src_owner."""
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
     dptr = int(buf.handle)
     buf.close()
 
@@ -1877,9 +1913,11 @@ def test_memcpy_buffer_and_dst_owner_rejected(init_cuda):
     """dst_owner cannot be combined with a Buffer dst operand."""
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
 
     g = GraphDefinition()
     with pytest.raises(ValueError, match="dst_owner cannot be used when dst is a Buffer"):
@@ -1891,9 +1929,11 @@ def test_memcpy_buffer_and_src_owner_rejected(init_cuda):
     """src_owner cannot be combined with a Buffer src operand."""
     skip_if_mempool_unsupported()
     dev = Device()
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = dev.create_stream()
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
 
     g = GraphDefinition()
     with pytest.raises(ValueError, match="src_owner cannot be used when src is a Buffer"):

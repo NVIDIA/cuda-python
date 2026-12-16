@@ -81,7 +81,9 @@ def sample_memory_resource(sample_device):
 @pytest.fixture
 def sample_buffer(sample_device, sample_memory_resource):
     """A sample Buffer object."""
-    with sample_memory_resource.allocate(64, stream=sample_device.default_stream) as buffer:
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = sample_device.create_stream()
+    with sample_memory_resource.allocate(64, stream=stream) as buffer:
         yield buffer
 
 
@@ -211,7 +213,9 @@ def sample_context_alt(sample_device_alt):
 @pytest.fixture
 def sample_buffer_alt(sample_device, sample_memory_resource):
     """An alternate Buffer object."""
-    with sample_memory_resource.allocate(1024, stream=sample_device.default_stream) as buffer:
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = sample_device.create_stream()
+    with sample_memory_resource.allocate(1024, stream=stream) as buffer:
         yield buffer
 
 
@@ -244,7 +248,9 @@ def sample_ipc_buffer_descriptor(ipc_device):
     """An IPCBufferDescriptor."""
     options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
     mr = DeviceMemoryResource(ipc_device, options=options)
-    buf = mr.allocate(64, stream=ipc_device.default_stream)
+    # Own stream: the shared legacy default stream can hang libcuda when tests run in threads.
+    stream = ipc_device.create_stream()
+    buf = mr.allocate(64, stream=stream)
     descriptor = buf.ipc_descriptor
     buf.close()
     # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
