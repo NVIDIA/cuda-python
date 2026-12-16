@@ -394,6 +394,11 @@ LibraryHandle get_kernel_library(const KernelHandle &h) noexcept;
 // Create the owning handle for a root graph and its hierarchy.
 GraphHandle create_graph_handle(CUgraph graph);
 
+// Stage ownership and attachment metadata before cloning. On a later failure,
+// out_clone still owns the unpublished root for the caller's rollback.
+CUresult clone_graph_definition(const GraphHandle &h_source, GraphHandle *out_clone);
+CUresult rollback_graph_clone(GraphHandle &h_clone) noexcept;
+
 // Create the canonical handle for a graph whose CUDA lifetime is owned by a
 // node in h_parent.
 GraphHandle create_child_graph_handle(CUgraph child_graph, const GraphHandle &h_parent, CUgraphNode owner_node);

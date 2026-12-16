@@ -9,6 +9,13 @@
 Fixes and enhancements
 ----------------------
 
+- :meth:`graph.GraphDefinition.clone` creates an independent copy of a graph
+  definition, including its nested child graphs. The source and clone retain
+  referenced resources independently. Use :meth:`graph.GraphDefinition.find_node`
+  on the clone to look up the counterpart of a source node. CUDA rejects
+  cloning graphs with allocation, free, or conditional nodes.
+  (`#3461 <https://github.com/NVIDIA/cuda-python/pull/3461>`__)
+
 - ``StridedMemoryView`` now verifies the actual Tensor type before using the
   PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
   name and a ``data_ptr`` attribute now use their declared data exchange
