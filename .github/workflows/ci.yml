@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Note: This name is referred to in the test job, so make sure any changes are sync'd up!
-# Further this is referencing a run in the backport branch to fetch old bindings.
 name: "CI"
 
 concurrency:
@@ -27,214 +26,214 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  ci-vars:
-    runs-on: ubuntu-latest
-    outputs:
-      CUDA_BUILD_VER: ${{ steps.get-vars.outputs.cuda_build_ver }}
-      CUDA_PREV_BUILD_VER: ${{ steps.get-vars.outputs.cuda_prev_build_ver }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          fetch-depth: 1
-      - name: Get CUDA build versions
-        id: get-vars
-        run: |
-          cuda_build_ver=$(yq '.cuda.build.version' ci/versions.yml)
-          echo "cuda_build_ver=$cuda_build_ver" >> $GITHUB_OUTPUT
-
-          cuda_prev_build_ver=$(yq '.cuda.prev_build.version' ci/versions.yml)
-          echo "cuda_prev_build_ver=$cuda_prev_build_ver" >> $GITHUB_OUTPUT
-
   should-skip:
+    if: ${{ github.repository_owner == 'nvidia' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       skip: ${{ steps.get-should-skip.outputs.skip }}
       doc-only: ${{ steps.get-should-skip.outputs.doc_only }}
+      base-ref: ${{ steps.get-should-skip.outputs.base_ref }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+      - name: Checkout tag source for release notes
+        if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Check tagged component release notes exist
+        if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+        id: tag-release-notes
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 -m ci.tools.check_tagged_release_notes \
+            --tag-ci --git-tag "$RELEASE_TAG"
+
       - name: Compute whether to skip builds and tests
         id: get-should-skip
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euxo pipefail
           if ${{ startsWith(github.ref_name, 'pull-request/') }}; then
             pr_number="$(grep -Po '(\d+)$' <<< '${{ github.ref_name }}')"
-            pr_title="$(gh pr view "${pr_number}" --json title --jq '.title')"
+            pr="$(gh pr view "${pr_number}" --json baseRefName,title)"
+            pr_title="$(jq -r '.title' <<< "${pr}")"
+            base_ref="$(jq -r '.baseRefName' <<< "${pr}")"
             skip="$(echo "${pr_title}" | grep -q '\[no-ci\]' && echo true || echo false)"
             doc_only="$(echo "${pr_title}" | grep -q '\[doc-only\]' && echo true || echo false)"
           else
             skip=false
             doc_only=false
+            base_ref=""
           fi
           echo "skip=${skip}" >> "$GITHUB_OUTPUT"
           echo "doc_only=${doc_only}" >> "$GITHUB_OUTPUT"
+          echo "base_ref=${base_ref}" >> "$GITHUB_OUTPUT"
 
-  # Detect which top-level modules were touched by the PR so downstream build
-  # and test jobs can avoid rebuilding/retesting modules unaffected by the
-  # change. See issue #299.
+  # Detect which packages were touched by the PR so downstream build and test
+  # jobs can avoid rebuilding/retesting packages unaffected by the change.
+  # See issue #299.
   #
   # Dependency graph (verified in pyproject.toml files):
   #   cuda_pathfinder   -> (no internal deps)
-  #   cuda_bindings     -> cuda_pathfinder
+  #   cuda.bindings (both versions) -> cuda_pathfinder
   #   cuda_core         -> cuda_pathfinder, cuda_bindings
-  #   cuda_python       -> cuda_bindings (meta package)
+  #   cuda_python       -> cuda_pathfinder, cuda_bindings, cuda_core (meta package)
   #
   # A change to cuda_pathfinder (or shared infra) forces a rebuild of every
-  # downstream module. A change to cuda_bindings forces rebuild of cuda_core.
-  # A change to cuda_core alone skips rebuilding/retesting cuda_bindings.
-  # On push to main, tag refs, schedule, or workflow_dispatch events we
-  # unconditionally run everything because there is no meaningful "changed
-  # paths" baseline for those events.
+  # downstream module. A bindings-only change rebuilds its bindings and
+  # metapackage, then tests them with the unchanged Core wheel from the baseline.
+  # Core source changes rebuild both CUDA variants.
+  # A change to cuda_core alone skips rebuilding/retesting cuda_bindings and
+  # cuda_pathfinder, but still retests the downstream cuda-python metapackage.
+  # Shared build/orchestration changes run the full pipeline; test-only CI
+  # infrastructure runs every test suite without rebuilding package wheels.
+  # On pushes to main, schedule, workflow_dispatch, or non-bindings release
+  # tags we unconditionally run everything because there is no meaningful
+  # "changed paths" baseline for those events. Bare bindings tags select the
+  # corresponding registered cuda.bindings package root and cuda-python build.
   detect-changes:
+    if: ${{ github.repository_owner == 'nvidia' }}
     runs-on: ubuntu-latest
+    needs: should-skip
+    permissions:
+      actions: read
+      contents: read
     outputs:
-      bindings: ${{ steps.compose.outputs.bindings }}
-      core: ${{ steps.compose.outputs.core }}
-      pathfinder: ${{ steps.compose.outputs.pathfinder }}
-      python_meta: ${{ steps.compose.outputs.python_meta }}
-      test_helpers: ${{ steps.compose.outputs.test_helpers }}
-      shared: ${{ steps.compose.outputs.shared }}
-      build_bindings: ${{ steps.compose.outputs.build_bindings }}
-      build_core: ${{ steps.compose.outputs.build_core }}
-      build_pathfinder: ${{ steps.compose.outputs.build_pathfinder }}
-      test_bindings: ${{ steps.compose.outputs.test_bindings }}
-      test_core: ${{ steps.compose.outputs.test_core }}
-      test_pathfinder: ${{ steps.compose.outputs.test_pathfinder }}
-      pr_merge_base: ${{ steps.filter.outputs.merge_base }}
+      bindings-config: ${{ steps.workplan.outputs.bindings-config }}
+      workplan: ${{ steps.workplan.outputs.workplan }}
+      platform-linux: ${{ steps.workplan.outputs.platform-linux }}
+      platform-windows: ${{ steps.workplan.outputs.platform-windows }}
+      windows-arm64-build: ${{ steps.workplan.outputs.windows-arm64-build }}
+      windows-arm64-single-cuda-major: ${{ steps.workplan.outputs.windows-arm64-single-cuda-major }}
+      sdist-tests: ${{ steps.workplan.outputs.sdist-tests }}
+      core-api-checks: ${{ steps.workplan.outputs.core-api-checks }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          # Treeless clone: commit graph is needed for `git merge-base` and
-          # `git diff --name-only` below, but historical blobs aren't.
-          fetch-depth: 0
+          # Only PR mirrors need full ancestry to find their merge base.
+          fetch-depth: ${{ startsWith(github.ref_name, 'pull-request/') && '0' || '1' }}
           filter: blob:none
 
-      # copy-pr-bot pushes every PR (whether it targets main or a backport
-      # branch such as 12.9.x) to pull-request/<N>, so the base branch
-      # cannot be inferred from github.ref_name. Look it up via the
-      # upstream PR metadata so the diff below is rooted at the right place.
-      - name: Resolve PR base branch
-        id: pr-info
-        if: ${{ startsWith(github.ref_name, 'pull-request/') }}
-        uses: nv-gha-runners/get-pr-info@main
+      - name: Set up Python for CI tools
+        uses: ./.github/actions/setup-hardened-python
+        with:
+          python-version: "3.11"
 
-      - name: Detect changed paths
-        id: filter
+      - name: Install CI tool test dependencies
+        run: python3 -m pip install -e './ci[test]'
+
+      - name: Resolve PR merge base
+        id: merge-base
         if: ${{ startsWith(github.ref_name, 'pull-request/') }}
         env:
-          # GitHub Actions evaluates step-level `env:` expressions eagerly —
-          # the step's `if:` gate does NOT short-circuit them. On non-PR
-          # events (push/tag/schedule), `pr-info` is skipped and its outputs
-          # are empty strings, so `fromJSON('')` would raise a template error
-          # and fail the step despite `if:` being false. Guard the
-          # `fromJSON` call with a short-circuit so the expression resolves
-          # to an empty string on non-PR events; the step is still gated
-          # off by `if:`, so `BASE_REF` is never consumed there.
-          BASE_REF: ${{ steps.pr-info.outputs.pr-info && fromJSON(steps.pr-info.outputs.pr-info).base.ref || '' }}
+          BASE_REF: ${{ needs.should-skip.outputs.base-ref }}
         run: |
-          # Diff against the merge base with the PR's actual target branch.
-          # Uses merge-base so diverged branches only show files changed on
-          # the PR side, not upstream commits.
+          set -euo pipefail
           if [[ -z "${BASE_REF}" ]]; then
-            echo "Could not resolve PR base branch from get-pr-info output" >&2
+            echo "Could not resolve PR base branch" >&2
             exit 1
           fi
-          base=$(git merge-base HEAD "origin/${BASE_REF}")
-          changed=$(git diff --name-only "$base"...HEAD)
 
-          has_match() {
-            grep -qE "$1" <<< "$changed" && echo true || echo false
+          base=$(git merge-base HEAD "origin/${BASE_REF}")
+          echo "sha=${base}" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve reusable base artifacts
+        id: baseline
+        if: ${{ startsWith(github.ref_name, 'pull-request/') }}
+        env:
+          BASE_REF: ${{ needs.should-skip.outputs.base-ref }}
+          MERGE_BASE: ${{ steps.merge-base.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+
+          unavailable() {
+            echo "No complete reusable artifact set was found; this run will build and test everything." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           }
 
-          {
-            echo "bindings=$(has_match '^cuda_bindings/')"
-            echo "core=$(has_match '^cuda_core/')"
-            echo "pathfinder=$(has_match '^cuda_pathfinder/')"
-            echo "python_meta=$(has_match '^cuda_python/')"
-            echo "test_helpers=$(has_match '^cuda_python_test_helpers/')"
-            echo "shared=$(has_match '^(\.github/|ci/|scripts/|toolshed/|conftest\.py$|pyproject\.toml$|pixi\.(toml|lock)$|pytest\.ini$|ruff\.toml$)')"
-            echo "merge_base=${base}"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Compose gating outputs
-        id: compose
-        env:
-          IS_PR: ${{ startsWith(github.ref_name, 'pull-request/') }}
-          BINDINGS: ${{ steps.filter.outputs.bindings || 'false' }}
-          CORE: ${{ steps.filter.outputs.core || 'false' }}
-          PATHFINDER: ${{ steps.filter.outputs.pathfinder || 'false' }}
-          PYTHON_META: ${{ steps.filter.outputs.python_meta || 'false' }}
-          TEST_HELPERS: ${{ steps.filter.outputs.test_helpers || 'false' }}
-          SHARED: ${{ steps.filter.outputs.shared || 'false' }}
-        run: |
-          set -euxo pipefail
-          # Non-PR events (push to main, tag push, schedule, workflow_dispatch)
-          # always exercise the full pipeline because there is no baseline for
-          # a meaningful diff.
-          if [[ "${IS_PR}" != "true" ]]; then
-            bindings=true
-            core=true
-            pathfinder=true
-            python_meta=true
-            test_helpers=true
-            shared=true
-          else
-            bindings="${BINDINGS}"
-            core="${CORE}"
-            pathfinder="${PATHFINDER}"
-            python_meta="${PYTHON_META}"
-            test_helpers="${TEST_HELPERS}"
-            shared="${SHARED}"
+          if [[ -z "${BASE_REF}" ]]; then
+            unavailable
           fi
 
-          or_flag() {
-            for v in "$@"; do
-              if [[ "${v}" == "true" ]]; then
-                echo "true"
-                return
-              fi
-            done
-            echo "false"
-          }
+          merge_base="${MERGE_BASE}"
+          if [[ -z "${merge_base}" ]]; then
+            unavailable
+          fi
+          if ! runs=$(gh run list \
+            --repo "${{ github.repository }}" \
+            --branch "${BASE_REF}" \
+            --commit "${merge_base}" \
+            --event push \
+            --workflow ci.yml \
+            --status success \
+            --limit 1 \
+            --json databaseId,headSha); then
+            unavailable
+          fi
 
-          # Build gating: pathfinder change forces rebuild of bindings and
-          # core; bindings change forces rebuild of core. shared changes force
-          # a full rebuild.
-          build_pathfinder="$(or_flag "${shared}" "${pathfinder}")"
-          build_bindings="$(or_flag "${shared}" "${pathfinder}" "${bindings}")"
-          build_core="$(or_flag "${shared}" "${pathfinder}" "${bindings}" "${core}")"
+          # Reuse only artifacts produced from the exact commit used as the
+          # PR diff base. Using the latest base-branch run is unsafe for a PR
+          # that was opened before newer changes landed on that branch.
+          run_id=$(jq -r '.[0].databaseId // empty' <<< "$runs")
+          run_sha=$(jq -r '.[0].headSha // empty' <<< "$runs")
+          if [[ -z "${run_id}" || "${run_sha}" != "${merge_base}" ]]; then
+            unavailable
+          fi
 
-          # Test gating: tests for a module must run whenever that module, any
-          # of its runtime dependencies, the shared test helper package, or
-          # shared infra changes. pathfinder tests are cheap and always run.
-          test_pathfinder=true
-          test_bindings="$(or_flag "${shared}" "${pathfinder}" "${bindings}" "${test_helpers}")"
-          test_core="$(or_flag "${shared}" "${pathfinder}" "${bindings}" "${core}" "${test_helpers}")"
+          if ! artifact_names=$(gh api \
+            "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
+            --paginate \
+            --jq '.artifacts[] | select(.expired == false) | .name'); then
+            unavailable
+          fi
 
+          if ! expected_artifacts=$(python3 -m ci.tools.ci_artifacts --baseline-sha "$merge_base"); then
+            unavailable
+          fi
+          missing=()
+          while IFS= read -r name; do
+            grep -Fxq "$name" <<< "$artifact_names" || missing+=("$name")
+          done <<< "$expected_artifacts"
+
+          if (( ${#missing[@]} != 0 )); then
+            printf 'Missing reusable artifact: %s\n' "${missing[@]}" >&2
+            unavailable
+          fi
+
+          echo "run_id=${run_id}" >> "$GITHUB_OUTPUT"
           {
-            echo "bindings=${bindings}"
-            echo "core=${core}"
-            echo "pathfinder=${pathfinder}"
-            echo "python_meta=${python_meta}"
-            echo "test_helpers=${test_helpers}"
-            echo "shared=${shared}"
-            echo "build_bindings=${build_bindings}"
-            echo "build_core=${build_core}"
-            echo "build_pathfinder=${build_pathfinder}"
-            echo "test_bindings=${test_bindings}"
-            echo "test_core=${test_core}"
-            echo "test_pathfinder=${test_pathfinder}"
-          } >> "$GITHUB_OUTPUT"
+            echo
+            echo "Reusable artifacts: run \`${run_id}\` at \`${merge_base}\` on \`${BASE_REF}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test CI tools
+        run: |
+          python3 -m pytest -q ci/tools/tests
+
+      - name: Compute CI workplan
+        id: workplan
+        env:
+          MERGE_BASE: ${{ steps.merge-base.outputs.sha }}
+          BASELINE_RUN_ID: ${{ steps.baseline.outputs.run_id }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: python3 -m ci.tools.compute_ci_plan
 
   api-check-core-vs-release:
     name: API check (cuda_core vs. latest release)
     if: >-
       ${{ !fromJSON(needs.should-skip.outputs.skip) &&
-          fromJSON(needs.detect-changes.outputs.core) }}
+          needs.detect-changes.outputs.core-api-checks == 'true' }}
     runs-on: ubuntu-latest
     needs:
       - should-skip
@@ -243,7 +242,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
           filter: blob:none
@@ -285,7 +284,7 @@ jobs:
     if: >-
       ${{ startsWith(github.ref_name, 'pull-request/') &&
           !fromJSON(needs.should-skip.outputs.skip) &&
-          fromJSON(needs.detect-changes.outputs.core) }}
+          needs.detect-changes.outputs.core-api-checks == 'true' }}
     runs-on: ubuntu-latest
     needs:
       - should-skip
@@ -294,7 +293,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
           filter: blob:none
@@ -303,7 +302,7 @@ jobs:
         shell: bash --noprofile --norc -euo pipefail {0}
         run: |
           git fetch --depth=1 --filter=blob:none origin \
-            "${{ needs.detect-changes.outputs.pr_merge_base }}"
+            "${{ fromJSON(needs.detect-changes.outputs.workplan).merge_base }}"
 
       - name: Check cuda_core public API
         id: griffe
@@ -311,100 +310,229 @@ jobs:
         with:
           package-name: cuda.core
           package-dir: cuda_core
-          merge-base: ${{ needs.detect-changes.outputs.pr_merge_base }}
+          merge-base: ${{ fromJSON(needs.detect-changes.outputs.workplan).merge_base }}
 
   # NOTE: Build jobs are intentionally split by platform rather than using a single
-  # matrix. This allows each test job to depend only on its corresponding build,
-  # so faster platforms can proceed through build & test without waiting for slower
-  # ones. Keep these job definitions textually identical except for:
+  # matrix. This lets each test job consume its platform-specific artifacts as
+  # soon as they are ready. ARM64 and Windows tests also wait for linux-64,
+  # which produces the universal pathfinder and cuda-python wheels. Keep these
+  # job definitions textually identical except for:
   #   - host-platform value
   #   - if: condition (build-linux-64 omits doc-only check since it's needed for docs)
   build-linux-64:
     needs:
-      - ci-vars
       - should-skip
+      - detect-changes
     strategy:
       fail-fast: false
       matrix:
         host-platform:
           - linux-64
-    name: Build ${{ matrix.host-platform }}, CUDA ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
+    name: Build (${{ matrix.host-platform }}, CUDA ${{ join(fromJSON(needs.detect-changes.outputs.bindings-config || '{}').package_roots.*.toolkit_version, ' / ') }})
     if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.skip) }}
+    permissions:
+      actions: read
+      contents: read
     secrets: inherit
     uses: ./.github/workflows/build-wheel.yml
     with:
       host-platform: ${{ matrix.host-platform }}
-      cuda-version: ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
-      prev-cuda-version: ${{ needs.ci-vars.outputs.CUDA_PREV_BUILD_VER }}
+      workplan: ${{ needs.detect-changes.outputs.workplan }}
+
+  # Vulnerability-scan the py3.12 linux-64 wheels built above; nothing is rebuilt.
+  # One wheelhouse per CUDA major: both bindings majors share a distribution name.
+  # The scanner accepts prebuilt wheels only on main, its registered branch.
+  vuln-scan-wheels:
+    name: Collect wheels for the vulnerability scan (CUDA ${{ matrix.cuda-major }})
+    needs: build-linux-64
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.repository == 'NVIDIA/cuda-python' ||
+       vars.CI_CUSTOMIZATIONS_SECURITY_SUITE_ENABLED == 'true')
+    strategy:
+      matrix:
+        cuda-major: ["12", "13"]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-hardened-python
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: cuda-pathfinder-wheel
+          path: wheelhouse
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: cuda-core-python312-linux-64-${{ github.sha }}
+          path: wheelhouse
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: cuda-bindings-python312-cuda${{ matrix.cuda-major }}.*-linux-64-${{ github.sha }}
+          path: wheelhouse
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: cuda-python-wheel-cuda${{ matrix.cuda-major }}.*
+          path: wheelhouse
+          merge-multiple: true
+      - name: Add runtime dependency wheels
+        # The scanner installs offline.
+        run: |
+          python -m pip download --only-binary=:all: --dest wheelhouse wheelhouse/*.whl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: python-wheels-cu${{ matrix.cuda-major }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  vuln-scan:
+    name: Vulnerability scan (wheels, CUDA ${{ matrix.cuda-major }})
+    needs: vuln-scan-wheels
+    strategy:
+      fail-fast: false
+      matrix:
+        cuda-major: ["12", "13"]
+    permissions:
+      contents: read
+      id-token: write
+    uses: NVIDIA/security-workflows/.github/workflows/vuln-scan-pulse-oss.yml@ddcc8a3be26106f8cbef3ce01ea03b0bacd6c378  # v0.7.0
+    with:
+      runs-on: linux-amd64-cpu4
+      nspect_id: ${{ vars.NSPECT_ID }}
+      # The Security Suite's source scan is the persistent one; this one only reports.
+      scan_mode: rapid
+      python_wheels_artifact: python-wheels-cu${{ matrix.cuda-major }}
+      python_project: cuda-python
+      upload_report: true
 
   # See build-linux-64 for why build jobs are split by platform.
   build-linux-aarch64:
     needs:
-      - ci-vars
       - should-skip
+      - detect-changes
     strategy:
       fail-fast: false
       matrix:
         host-platform:
           - linux-aarch64
-    name: Build ${{ matrix.host-platform }}, CUDA ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
-    if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.skip) && !fromJSON(needs.should-skip.outputs.doc-only) }}
+    name: Build (${{ matrix.host-platform }}, CUDA ${{ join(fromJSON(needs.detect-changes.outputs.bindings-config || '{}').package_roots.*.toolkit_version, ' / ') }})
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.skip) &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.platform-linux == 'true' }}
+    permissions:
+      actions: read
+      contents: read
     secrets: inherit
     uses: ./.github/workflows/build-wheel.yml
     with:
       host-platform: ${{ matrix.host-platform }}
-      cuda-version: ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
-      prev-cuda-version: ${{ needs.ci-vars.outputs.CUDA_PREV_BUILD_VER }}
+      workplan: ${{ needs.detect-changes.outputs.workplan }}
 
   # See build-linux-64 for why build jobs are split by platform.
   build-windows:
     needs:
-      - ci-vars
       - should-skip
+      - detect-changes
     strategy:
       fail-fast: false
       matrix:
         host-platform:
           - win-64
-    name: Build ${{ matrix.host-platform }}, CUDA ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
-    if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.skip) && !fromJSON(needs.should-skip.outputs.doc-only) }}
+    name: Build (${{ matrix.host-platform }}, CUDA ${{ join(fromJSON(needs.detect-changes.outputs.bindings-config || '{}').package_roots.*.toolkit_version, ' / ') }})
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.skip) &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.platform-windows == 'true' }}
+    permissions:
+      actions: read
+      contents: read
     secrets: inherit
     uses: ./.github/workflows/build-wheel.yml
     with:
       host-platform: ${{ matrix.host-platform }}
-      cuda-version: ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
-      prev-cuda-version: ${{ needs.ci-vars.outputs.CUDA_PREV_BUILD_VER }}
+      workplan: ${{ needs.detect-changes.outputs.workplan }}
+
+  # Windows ARM64 is available starting with CUDA 13.4. While CUDA 13 is current,
+  # build only that major; at 13/14, both configured majors have ARM64 toolkits.
+  build-windows-arm64:
+    needs:
+      - should-skip
+      - detect-changes
+    name: Build (win-arm64, ${{ needs.detect-changes.outputs.windows-arm64-single-cuda-major == 'true' && 'current CUDA only' || format('CUDA {0}', join(fromJSON(needs.detect-changes.outputs.bindings-config || '{}').package_roots.*.toolkit_version, ' / ')) }})
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.skip) &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.windows-arm64-build == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+    secrets: inherit
+    uses: ./.github/workflows/build-wheel.yml
+    with:
+      host-platform: win-arm64
+      workplan: ${{ needs.detect-changes.outputs.workplan }}
+      single-cuda-major: ${{ needs.detect-changes.outputs.windows-arm64-single-cuda-major == 'true' }}
 
   # NOTE: test-sdist jobs are split by platform (mirroring build-* and test-wheel-*)
-  # so platform-specific sources (e.g. cuda_bindings/*_windows.pyx selected by
+  # so platform-specific sources (e.g. cuda_bindings_13/*_windows.pyx selected by
   # build_hooks.py) are exercised on their target OS. Keep these job definitions
   # textually identical except for:
   #   - host-platform value
   #   - uses: (test-sdist-linux.yml vs test-sdist-windows.yml)
   test-sdist-linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.detect-changes.outputs.workplan).jobs.sdist_packages }}
     needs:
-      - ci-vars
       - should-skip
-    name: Test sdist linux-64
-    if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.skip) && !fromJSON(needs.should-skip.outputs.doc-only) }}
+      - detect-changes
+      - build-linux-64
+    name: Sdist ${{ matrix.package.package_root }} (linux-64)
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.skip) &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.sdist-tests == 'true' }}
+    permissions:
+      actions: read
+      contents: read
     secrets: inherit
     uses: ./.github/workflows/test-sdist-linux.yml
     with:
       host-platform: linux-64
-      cuda-version: ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
+      bindings-package: ${{ toJSON(matrix.package) }}
 
   # See test-sdist-linux for why sdist test jobs are split by platform.
   test-sdist-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.detect-changes.outputs.workplan).jobs.sdist_packages }}
     needs:
-      - ci-vars
       - should-skip
-    name: Test sdist win-64
-    if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.skip) && !fromJSON(needs.should-skip.outputs.doc-only) }}
+      - detect-changes
+      - build-linux-64
+      - build-windows
+    name: Sdist ${{ matrix.package.package_root }} (win-64)
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.skip) &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.sdist-tests == 'true' }}
+    permissions:
+      actions: read
+      contents: read
     secrets: inherit
     uses: ./.github/workflows/test-sdist-windows.yml
     with:
       host-platform: win-64
-      cuda-version: ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
+      bindings-package: ${{ toJSON(matrix.package) }}
 
   # NOTE: Test jobs are split by platform for the same reason as build jobs (see
   # build-linux-64). Keep these job definitions textually identical except for:
@@ -418,11 +546,13 @@ jobs:
         host-platform:
           - linux-64
     name: Test ${{ matrix.host-platform }}
-    if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.doc-only) }}
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.platform-linux == 'true' }}
     permissions:
+      actions: read
       contents: read  # This is required for actions/checkout
     needs:
-      - ci-vars
       - should-skip
       - detect-changes
       - build-linux-64
@@ -431,9 +561,9 @@ jobs:
     with:
       build-type: pull-request
       host-platform: ${{ matrix.host-platform }}
-      build-ctk-ver: ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
+      bindings-config: ${{ needs.detect-changes.outputs.bindings-config }}
       nruns: ${{ (github.event_name == 'schedule' && 5) || 1}}
-      skip-bindings-test: ${{ !fromJSON(needs.detect-changes.outputs.test_bindings) }}
+      workplan: ${{ needs.detect-changes.outputs.workplan }}
 
   # See test-linux-64 for why test jobs are split by platform.
   test-linux-aarch64:
@@ -443,22 +573,25 @@ jobs:
         host-platform:
           - linux-aarch64
     name: Test ${{ matrix.host-platform }}
-    if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.doc-only) }}
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.platform-linux == 'true' }}
     permissions:
+      actions: read
       contents: read  # This is required for actions/checkout
     needs:
-      - ci-vars
       - should-skip
       - detect-changes
+      - build-linux-64
       - build-linux-aarch64
     secrets: inherit
     uses: ./.github/workflows/test-wheel-linux.yml
     with:
       build-type: pull-request
       host-platform: ${{ matrix.host-platform }}
-      build-ctk-ver: ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
+      bindings-config: ${{ needs.detect-changes.outputs.bindings-config }}
       nruns: ${{ (github.event_name == 'schedule' && 5) || 1}}
-      skip-bindings-test: ${{ !fromJSON(needs.detect-changes.outputs.test_bindings) }}
+      workplan: ${{ needs.detect-changes.outputs.workplan }}
 
   # See test-linux-64 for why test jobs are split by platform.
   test-windows:
@@ -468,22 +601,25 @@ jobs:
         host-platform:
           - win-64
     name: Test ${{ matrix.host-platform }}
-    if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.doc-only) }}
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.platform-windows == 'true' }}
     permissions:
+      actions: read
       contents: read  # This is required for actions/checkout
     needs:
-      - ci-vars
       - should-skip
       - detect-changes
+      - build-linux-64
       - build-windows
     secrets: inherit
     uses: ./.github/workflows/test-wheel-windows.yml
     with:
       build-type: pull-request
       host-platform: ${{ matrix.host-platform }}
-      build-ctk-ver: ${{ needs.ci-vars.outputs.CUDA_BUILD_VER }}
+      bindings-config: ${{ needs.detect-changes.outputs.bindings-config }}
       nruns: ${{ (github.event_name == 'schedule' && 5) || 1}}
-      skip-bindings-test: ${{ !fromJSON(needs.detect-changes.outputs.test_bindings) }}
+      workplan: ${{ needs.detect-changes.outputs.workplan }}
 
   doc:
     name: Docs
@@ -494,61 +630,42 @@ jobs:
       contents: write
       pull-requests: write
     needs:
-      - ci-vars
       - build-linux-64
     secrets: inherit
     uses: ./.github/workflows/build-docs.yml
     with:
+      # Bare cuda.bindings tags intentionally produce only their matching
+      # cuda.bindings and cuda-python artifacts. Keep tag docs on that focused
+      # artifact set; component-specific release runs build the other docs.
+      component: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && 'cuda-bindings' || 'all' }}
+      git-tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      run-id: ${{ github.run_id }}
       is-release: ${{ github.ref_type == 'tag' }}
-
-  precommit-windows:
-    name: Pre-commit on Windows
-    runs-on: windows-latest
-    if: ${{ github.repository_owner == 'nvidia' && !fromJSON(needs.should-skip.outputs.skip) }}
-    needs:
-      - should-skip
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
-        with:
-          python-version: '3.13'
-
-      - name: Install pre-commit
-        shell: bash
-        run: |
-          set -euxo pipefail
-          python -m pip install --upgrade pip pre-commit
-
-      - name: Run pre-commit
-        shell: bash
-        run: |
-          set -euxo pipefail
-          SKIP=lychee pre-commit run --all-files
+      deploy-docs: ${{ github.ref_type != 'tag' }}
 
   checks:
     name: Check job status
-    if: always()
+    if: ${{ always() && github.repository_owner == 'nvidia' }}
     runs-on: ubuntu-latest
     needs:
       - should-skip
       - detect-changes
+      - build-linux-64
+      - build-linux-aarch64
+      - build-windows
+      - build-windows-arm64
       - test-sdist-linux
       - test-sdist-windows
       - test-linux-64
       - test-linux-aarch64
       - test-windows
+      - api-check-core-vs-release
+      - api-check-core-vs-base
       - doc
-      - precommit-windows
     steps:
       - name: Exit
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
           # GitHub treats `result == 'skipped'` as success for required
           # status checks (see CCCL gate comment + cccl#605). The previous
@@ -565,9 +682,16 @@ jobs:
           fi
 
           doc_only="${{ needs.should-skip.outputs.doc-only }}"
+          linux_selected="${{ needs.detect-changes.outputs.platform-linux }}"
+          windows_selected="${{ needs.detect-changes.outputs.platform-windows }}"
+          windows_arm64_selected="${{ needs.detect-changes.outputs.windows-arm64-build }}"
+          build_selected="${{ needs.detect-changes.outputs.sdist-tests }}"
+          run_core_api_check="${{ needs.detect-changes.outputs.core-api-checks }}"
+          is_pr="${{ startsWith(github.ref_name, 'pull-request/') }}"
           status="success"
           check_result() {
-            name=$1; expected=$2; result=$3
+            local name=$1 expected=$2 result
+            result=$(jq -r --arg name "$name" '.[$name].result // "missing"' <<< "$NEEDS_JSON")
             echo "Checking $name: result='$result' (expected '$expected')"
             if [[ "$result" != "$expected" ]]; then
               echo "::error::$name did not match expected result"
@@ -575,18 +699,51 @@ jobs:
             fi
           }
 
-          # always expected to succeed (even in [doc-only] mode)
-          check_result "should-skip"    "success" "${{ needs.should-skip.result }}"
-          check_result "detect-changes" "success" "${{ needs.detect-changes.result }}"
-          check_result "doc"            "success" "${{ needs.doc.result }}"
-          check_result "precommit-windows" "success" "${{ needs.precommit-windows.result }}"
+          # Control jobs, the universal Linux build, and docs always run.
+          check_result "should-skip"       "success"
+          check_result "detect-changes"    "success"
+          check_result "build-linux-64"    "success"
+          check_result "doc"               "success"
 
-          # [doc-only] flips these from 'success' to 'skipped'
-          if [[ "$doc_only" == "true" ]]; then expected="skipped"; else expected="success"; fi
-          check_result "test-sdist-linux"   "$expected" "${{ needs.test-sdist-linux.result }}"
-          check_result "test-sdist-windows" "$expected" "${{ needs.test-sdist-windows.result }}"
-          check_result "test-linux-64"      "$expected" "${{ needs.test-linux-64.result }}"
-          check_result "test-linux-aarch64" "$expected" "${{ needs.test-linux-aarch64.result }}"
-          check_result "test-windows"       "$expected" "${{ needs.test-windows.result }}"
+          # Optional platform builds and wheel tests share the platform plan.
+          # Only a literal false waives a job; a missing gate must fail.
+          linux_expected="skipped"
+          if [[ "$doc_only" != "true" && "$linux_selected" != "false" ]]; then
+            linux_expected="success"
+          fi
+          windows_expected="skipped"
+          if [[ "$doc_only" != "true" && "$windows_selected" != "false" ]]; then
+            windows_expected="success"
+          fi
+          check_result "build-linux-aarch64" "$linux_expected"
+          check_result "build-windows"       "$windows_expected"
+
+          windows_arm64_expected="skipped"
+          if [[ "$windows_arm64_selected" != "false" ]]; then
+            windows_arm64_expected="$windows_expected"
+          fi
+          check_result "build-windows-arm64" "$windows_arm64_expected"
+
+          # Sdist tests follow build selection; wheel tests follow the platform plan.
+          expected="skipped"
+          if [[ "$doc_only" != "true" && "$build_selected" != "false" ]]; then
+            expected="success"
+          fi
+          check_result "test-sdist-linux"   "$expected"
+          check_result "test-sdist-windows" "$expected"
+
+          check_result "test-linux-64"      "$linux_expected"
+          check_result "test-linux-aarch64" "$linux_expected"
+          check_result "test-windows"       "$windows_expected"
+
+          # API compatibility checks run for cuda_core source changes and for
+          # conservative full runs when reusable base artifacts are unavailable.
+          expected="skipped"
+          if [[ "$run_core_api_check" != "false" ]]; then expected="success"; fi
+          check_result "api-check-core-vs-release" "$expected"
+
+          # API compatibility checks against the merge base (api-check-core-vs-base)
+          # are purely informational, since it is fine for API to drift during development
+          # when it hasn't been released yet.
 
           [[ "$status" == "success" ]]

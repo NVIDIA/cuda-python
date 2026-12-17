@@ -1,0 +1,5 @@
+# textureSample Sample Requirements
+# Install with: pip install -r requirements.txt
+
+cuda-core[cu13]>=1.1.0
+numpy>=1.24

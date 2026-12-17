@@ -17,12 +17,17 @@ from libcpp.vector cimport vector
 
 from cuda.bindings cimport cydriver
 
-from cuda.core._event cimport Event
+from cuda.core._event cimport Event, Event_check_open
 from cuda.core._kernel_arg_handler cimport ParamHolder
 from cuda.core._launch_config cimport LaunchConfig
 from cuda.core._memory._buffer cimport Buffer
+from cuda.core._memory._location cimport cumemlocation_from_id
 from cuda.core._module cimport Kernel
-from cuda.core.graph._graph_definition cimport GraphCondition, GraphDefinition
+from cuda.core.graph._graph_definition cimport (
+    GraphCondition,
+    GraphDefinition,
+    GD_check_valid,
+)
 from cuda.core.graph._subclasses cimport (
     AllocNode,
     ChildGraphNode,
@@ -40,7 +45,8 @@ from cuda.core.graph._subclasses cimport (
     SwitchNode,
     WhileNode,
 )
-from cuda.core._resource_handles cimport (
+from cuda.core._rt cimport attach_rollback_failure
+from cuda.core._rt cimport (
     GraphHandle,
     GraphNodeHandle,
     OpaqueHandle,
@@ -59,8 +65,10 @@ from cuda.core._resource_handles cimport (
     make_opaque_py,
 )
 from cuda.core._utils.cuda_utils cimport HANDLE_RETURN, _parse_fill_value
+IF CUDA_CORE_BUILD_MAJOR >= 13:
+    from cuda.core._utils.version cimport cy_driver_version
 
-from cuda.core.graph._host_callback cimport (
+from cuda.core._host_callback cimport (
     _resolve_host_callback,
 )
 
@@ -73,7 +81,10 @@ from cuda.core._utils.cuda_utils import driver
 from cuda.core.typing import GraphMemoryType
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from cuda.core._device import Device
+    from cuda.core._utils.pycompat import BufferProtocol
 
 __all__ = ['GraphNode']
 
@@ -101,7 +112,9 @@ cdef class GraphNode:
     def __repr__(self) -> str:
         cdef cydriver.CUgraphNode node = as_cu(self._h_node)
         if node == NULL:
-            return "<GraphNode entry>"
+            if self._is_entry and self.is_valid:
+                return "<GraphNode entry>"
+            return "<GraphNode destroyed>"
         return f"<GraphNode handle=0x{<uintptr_t>node:x}>"
 
     def __eq__(self, other: object) -> bool:
@@ -135,6 +148,44 @@ cdef class GraphNode:
         return driver.CUgraphNodeType(<int>node_type)
 
     @property
+    def local_id(self) -> int:
+        """The node's ID within its graph.
+
+        Requires CUDA 13 build and driver 13.1+
+        """
+        GN_check_valid(self)
+        if self._is_entry:
+            raise ValueError("The entry node has no driver-assigned ID")
+        IF CUDA_CORE_BUILD_MAJOR >= 13:
+            cdef unsigned int node_id
+            if cy_driver_version() < (13, 1, 0):
+                raise NotImplementedError("Graph IDs require a CUDA 13 build of cuda.core and CUDA driver 13.1 or newer")
+            with nogil:
+                HANDLE_RETURN(cydriver.cuGraphNodeGetLocalId(as_cu(self._h_node), &node_id))
+            return node_id
+        ELSE:
+            raise NotImplementedError("Graph IDs require a CUDA 13 build of cuda.core and CUDA driver 13.1 or newer")
+
+    @property
+    def tools_id(self) -> int:
+        """The node's ID reported by CUDA profiling and tooling interfaces.
+
+        Requires CUDA 13 build and driver 13.1+
+        """
+        GN_check_valid(self)
+        if self._is_entry:
+            raise ValueError("The entry node has no driver-assigned ID")
+        IF CUDA_CORE_BUILD_MAJOR >= 13:
+            cdef unsigned long long node_id
+            if cy_driver_version() < (13, 1, 0):
+                raise NotImplementedError("Graph IDs require a CUDA 13 build of cuda.core and CUDA driver 13.1 or newer")
+            with nogil:
+                HANDLE_RETURN(cydriver.cuGraphNodeGetToolsId(as_cu(self._h_node), &node_id))
+            return node_id
+        ELSE:
+            raise NotImplementedError("Graph IDs require a CUDA 13 build of cuda.core and CUDA driver 13.1 or newer")
+
+    @property
     def graph(self) -> GraphDefinition:
         """Return the GraphDefinition this node belongs to."""
         return GraphDefinition._from_handle(graph_node_get_graph(self._h_node))
@@ -149,11 +200,14 @@ cdef class GraphNode:
 
     @property
     def is_valid(self) -> bool:
-        """Whether this node is valid (not destroyed).
+        """Whether this node and its graph definition remain valid.
 
         Returns ``False`` after :meth:`destroy` has been called.
         """
-        return as_intptr(self._h_node) != 0
+        return (
+            as_intptr(graph_node_get_graph(self._h_node)) != 0
+            and (self._is_entry or as_intptr(self._h_node) != 0)
+        )
 
     def destroy(self) -> None:
         """Destroy this node and remove all its edges from the parent graph.
@@ -164,7 +218,7 @@ cdef class GraphNode:
         """
         cdef cydriver.CUgraphNode node = as_cu(self._h_node)
         cdef PreparedAttachment prepared
-        if node == NULL:
+        if self._is_entry or node == NULL:
             return
 
         cdef GraphHandle h_graph = graph_node_get_graph(self._h_node)
@@ -204,7 +258,7 @@ cdef class GraphNode:
         s.clear()
         s.update(value)
 
-    def launch(self, config: LaunchConfig, kernel: Kernel, *args) -> KernelNode:
+    def launch(self, LaunchConfig config not None: LaunchConfig, Kernel kernel not None: Kernel, *args) -> KernelNode:
         """Add a kernel launch node depending on this node.
 
         Clustered and cooperative launch configurations are not currently
@@ -231,7 +285,8 @@ cdef class GraphNode:
         KernelNode
             A new KernelNode representing the kernel launch.
         """
-        return GN_launch(self, config, <Kernel>kernel, ParamHolder(args))
+        GN_check_valid(self)
+        return GN_launch(self, config, kernel, ParamHolder(args))
 
     def join(self, *nodes: GraphNode) -> EmptyNode:
         """Create an empty node that depends on this node and all given nodes.
@@ -358,6 +413,7 @@ cdef class GraphNode:
         ValueError
             If ``dst_owner`` is given together with a :class:`Buffer` ``dst``.
         """
+        GN_check_valid(self)
         cdef cydriver.CUdeviceptr c_dst
         cdef unsigned int val
         cdef unsigned int elem_size
@@ -422,6 +478,7 @@ cdef class GraphNode:
             If ``dst_owner`` or ``src_owner`` is given together with a
             :class:`Buffer` ``dst`` or ``src`` respectively.
         """
+        GN_check_valid(self)
         cdef cydriver.CUdeviceptr c_dst
         cdef cydriver.CUdeviceptr c_src
         cdef OpaqueHandle dst_attachment_owner = _resolve_memcpy_operand(
@@ -432,7 +489,7 @@ cdef class GraphNode:
             self, c_dst, dst_attachment_owner,
             c_src, src_attachment_owner, size)
 
-    def embed(self, child: GraphDefinition) -> ChildGraphNode:
+    def embed(self, GraphDefinition child not None: GraphDefinition) -> ChildGraphNode:
         """Add a child graph node depending on this node.
 
         Embeds a clone of the given graph definition as a sub-graph node.
@@ -449,9 +506,9 @@ cdef class GraphNode:
         ChildGraphNode
             A new ChildGraphNode representing the embedded sub-graph.
         """
-        return GN_embed(self, <GraphDefinition>child)
+        return GN_embed(self, child)
 
-    def record(self, event: Event) -> EventRecordNode:
+    def record(self, Event event not None: Event) -> EventRecordNode:
         """Add an event record node depending on this node.
 
         Parameters
@@ -464,9 +521,9 @@ cdef class GraphNode:
         EventRecordNode
             A new EventRecordNode representing the event record operation.
         """
-        return GN_record_event(self, <Event>event)
+        return GN_record_event(self, event)
 
-    def wait(self, event: Event) -> EventWaitNode:
+    def wait(self, Event event not None: Event) -> EventWaitNode:
         """Add an event wait node depending on this node.
 
         Parameters
@@ -479,9 +536,9 @@ cdef class GraphNode:
         EventWaitNode
             A new EventWaitNode representing the event wait operation.
         """
-        return GN_wait_event(self, <Event>event)
+        return GN_wait_event(self, event)
 
-    def callback(self, fn, *, user_data=None) -> object:
+    def callback(self, fn: Callable[..., object], *, user_data: int | BufferProtocol | None = None) -> object:
         """Add a host callback node depending on this node.
 
         The callback runs on the host CPU when the graph reaches this node.
@@ -527,11 +584,12 @@ cdef class GraphNode:
             If ``fn`` is a ctypes function pointer whose declared prototype
             does not match ``CUhostFn``.
         ValueError
-            If ``user_data`` is given for a Python callable.
+            If ``user_data`` is given for a Python callable, or if ``fn`` is
+            :data:`HOST_COPY_FN` and ``user_data`` is not a packed record.
         """
         return GN_callback(self, fn, user_data)
 
-    def if_then(self, condition: GraphCondition) -> IfNode:
+    def if_then(self, GraphCondition condition not None: GraphCondition) -> IfNode:
         """Add an if-conditional node depending on this node.
 
         The body graph executes only when the condition evaluates to
@@ -551,7 +609,7 @@ cdef class GraphNode:
             self, condition,
             cydriver.CU_GRAPH_COND_TYPE_IF, 1, IfNode)
 
-    def if_else(self, condition: GraphCondition) -> IfElseNode:
+    def if_else(self, GraphCondition condition not None: GraphCondition) -> IfElseNode:
         """Add an if-else conditional node depending on this node.
 
         Two body graphs: the first executes when the condition is
@@ -572,7 +630,7 @@ cdef class GraphNode:
             self, condition,
             cydriver.CU_GRAPH_COND_TYPE_IF, 2, IfElseNode)
 
-    def while_loop(self, condition: GraphCondition) -> WhileNode:
+    def while_loop(self, GraphCondition condition not None: GraphCondition) -> WhileNode:
         """Add a while-loop conditional node depending on this node.
 
         The body graph executes repeatedly while the condition
@@ -592,7 +650,7 @@ cdef class GraphNode:
             self, condition,
             cydriver.CU_GRAPH_COND_TYPE_WHILE, 1, WhileNode)
 
-    def switch(self, condition: GraphCondition, unsigned int count) -> SwitchNode:
+    def switch(self, GraphCondition condition not None: GraphCondition, unsigned int count) -> SwitchNode:
         """Add a switch conditional node depending on this node.
 
         The condition value selects which branch to execute. If the
@@ -621,6 +679,7 @@ cdef inline ConditionalNode _make_conditional_node(
         cydriver.CUgraphConditionalNodeType cond_type,
         unsigned int size,
         type node_cls):
+    GN_check_valid(pred)
     if not isinstance(condition, GraphCondition):
         raise TypeError(
             f"condition must be a GraphCondition object (from "
@@ -681,6 +740,7 @@ cdef inline GraphNode GN_create(GraphHandle h_graph, cydriver.CUgraphNode node):
     if node == NULL:
         n = GraphNode.__new__(GraphNode)
         (<GraphNode>n)._h_node = h_node
+        (<GraphNode>n)._is_entry = True
         return n
 
     # Return a registered object or create and register a new one.
@@ -723,7 +783,6 @@ cdef inline GraphNode GN_create_impl(GraphNodeHandle h_node):
         (<GraphNode>n)._h_node = h_node
         return n
 
-
 cdef inline KernelNode GN_launch(GraphNode self, LaunchConfig conf, Kernel ker, ParamHolder ker_args):
     cdef cydriver.CUgraphNode new_node = NULL
     cdef GraphHandle h_graph = graph_node_get_graph(self._h_node)
@@ -733,6 +792,7 @@ cdef inline KernelNode GN_launch(GraphNode self, LaunchConfig conf, Kernel ker, 
     cdef OpaqueHandle args_owner
     cdef PreparedAttachment prepared
 
+    GN_check_valid(self)
     if conf.cluster is not None or conf.is_cooperative:
         raise NotImplementedError(
             "clustered or cooperative graph kernel nodes are not supported")
@@ -786,9 +846,11 @@ cdef inline EmptyNode GN_join(GraphNode self, tuple nodes):
     cdef size_t num_deps = 0
     cdef cydriver.CUgraphNode pred_node = as_cu(self._h_node)
 
+    GN_check_valid(self)
     if pred_node != NULL:
         deps.push_back(pred_node)
     for other in nodes:
+        GN_check_valid(other)
         if as_cu((<GraphNode>other)._h_node) != NULL:
             deps.push_back(as_cu((<GraphNode>other)._h_node))
 
@@ -808,6 +870,7 @@ cdef inline AllocNode GN_alloc(GraphNode self, size_t size, object device,
     cdef int device_id
     cdef cydriver.CUdevice dev
 
+    GN_check_valid(self)
     if device is None:
         with nogil:
             HANDLE_RETURN(cydriver.cuCtxGetDevice(&dev))
@@ -827,6 +890,7 @@ cdef inline AllocNode GN_alloc(GraphNode self, size_t size, object device,
         num_deps = 1
 
     cdef vector[cydriver.CUmemAccessDesc] access_descs
+    cdef cydriver.CUmemAccessDesc access_desc
     cdef int peer_id
     cdef list peer_ids = []
 
@@ -834,13 +898,10 @@ cdef inline AllocNode GN_alloc(GraphNode self, size_t size, object device,
         for peer_dev in peer_access:
             peer_id = getattr(peer_dev, 'device_id', peer_dev)
             peer_ids.append(peer_id)
-            access_descs.push_back(cydriver.CUmemAccessDesc_st(
-                cydriver.CUmemLocation_st(
-                    cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE,
-                    peer_id
-                ),
-                cydriver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
-            ))
+            access_desc.location = cumemlocation_from_id(
+                cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE, peer_id)
+            access_desc.flags = cydriver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
+            access_descs.push_back(access_desc)
 
     cdef str memory_type_str = "device" if memory_type is None else str(memory_type)
 
@@ -885,6 +946,7 @@ cdef inline FreeNode GN_free(GraphNode self, cydriver.CUdeviceptr c_dptr):
     cdef cydriver.CUgraphNode* deps = NULL
     cdef size_t num_deps = 0
 
+    GN_check_valid(self)
     if pred_node != NULL:
         deps = &pred_node
         num_deps = 1
@@ -894,53 +956,6 @@ cdef inline FreeNode GN_free(GraphNode self, cydriver.CUdeviceptr c_dptr):
             &new_node, as_cu(h_graph), deps, num_deps, c_dptr))
 
     return _registered(FreeNode._create_with_params(create_graph_node_handle(new_node, h_graph), c_dptr))
-
-
-cdef inline OpaqueHandle _buffer_attachment_owner(Buffer buf, str label):
-    """Copy a Buffer's device-pointer handle into an attachment owner."""
-    if not buf._h_ptr:
-        raise ValueError(f"{label} Buffer has no active allocation")
-    # The local is required: Cython permits the DevicePtrHandle -> OpaqueHandle
-    # conversion on assignment, but not directly in a return statement.
-    cdef OpaqueHandle attachment_owner = buf._h_ptr
-    return attachment_owner
-
-
-cdef inline OpaqueHandle _resolve_memcpy_operand(
-        object operand, object owner, str side,
-        cydriver.CUdeviceptr* out_ptr) except *:
-    """Resolve an operand to a pointer and optional attachment owner.
-
-    ``operand`` is a :class:`Buffer` or a raw integer address; its device
-    pointer is written to ``out_ptr``. For a :class:`Buffer` operand, returns an
-    owner that retains the underlying allocation (not the wrapper). For a raw
-    pointer, returns an owner built from ``owner`` (or an empty handle when
-    ``owner`` is ``None``).
-
-    Raises
-    ------
-    ValueError
-        If ``operand`` is a :class:`Buffer` and ``owner`` is not ``None``.
-        If a :class:`Buffer` operand or ``*_owner`` has no active allocation.
-    """
-    cdef Buffer buf
-    cdef OpaqueHandle attachment_owner
-
-    if isinstance(operand, Buffer):
-        if owner is not None:
-            raise ValueError(
-                f"{side}_owner cannot be used when {side} is a Buffer"
-            )
-        buf = operand
-        attachment_owner = _buffer_attachment_owner(buf, side)
-        out_ptr[0] = as_cu(buf._h_ptr)
-        return attachment_owner
-    out_ptr[0] = <cydriver.CUdeviceptr><uintptr_t>operand
-    if owner is None:
-        return OpaqueHandle()
-    if isinstance(owner, Buffer):
-        return _buffer_attachment_owner(owner, f"{side}_owner")
-    return make_opaque_py(owner)
 
 
 cdef inline MemsetNode GN_memset(
@@ -954,6 +969,7 @@ cdef inline MemsetNode GN_memset(
     cdef size_t num_deps = 0
     cdef PreparedAttachment prepared
 
+    GN_check_valid(self)
     if pred_node != NULL:
         deps = &pred_node
         num_deps = 1
@@ -1041,6 +1057,7 @@ cdef inline MemcpyNode GN_memcpy(
     cdef size_t num_deps = 0
     cdef PreparedAttachment prepared
 
+    GN_check_valid(self)
     if pred_node != NULL:
         deps = &pred_node
         num_deps = 1
@@ -1071,6 +1088,8 @@ cdef inline ChildGraphNode GN_embed(GraphNode self, GraphDefinition child_def):
     cdef size_t num_deps = 0
     cdef cydriver.CUresult rollback_status
 
+    GN_check_valid(self)
+    GD_check_valid(child_def)
     if pred_node != NULL:
         deps = &pred_node
         num_deps = 1
@@ -1094,6 +1113,12 @@ cdef inline ChildGraphNode GN_embed(GraphNode self, GraphDefinition child_def):
             rollback_status = cydriver.cuGraphDestroyNode(new_node)
         if rollback_status == cydriver.CUDA_SUCCESS:
             invalidate_child_graph_state(h_graph, new_node)
+        else:
+            # The original exception propagates with the failed rollback
+            # attached as a note (error handling policy).
+            attach_rollback_failure(
+                b"cuGraphDestroyNode", rollback_status,
+                b"failed while rolling back a child graph node; the node remains in the graph")
         raise
 
     return _registered(ChildGraphNode._create_with_params(
@@ -1101,6 +1126,8 @@ cdef inline ChildGraphNode GN_embed(GraphNode self, GraphDefinition child_def):
 
 
 cdef inline EventRecordNode GN_record_event(GraphNode self, Event ev):
+    GN_check_valid(self)
+    Event_check_open(ev)
     cdef cydriver.CUgraphNode new_node = NULL
     cdef GraphHandle h_graph = graph_node_get_graph(self._h_node)
     cdef cydriver.CUgraphNode pred_node = as_cu(self._h_node)
@@ -1127,6 +1154,8 @@ cdef inline EventRecordNode GN_record_event(GraphNode self, Event ev):
 
 
 cdef inline EventWaitNode GN_wait_event(GraphNode self, Event ev):
+    GN_check_valid(self)
+    Event_check_open(ev)
     cdef cydriver.CUgraphNode new_node = NULL
     cdef GraphHandle h_graph = graph_node_get_graph(self._h_node)
     cdef cydriver.CUgraphNode pred_node = as_cu(self._h_node)
@@ -1162,6 +1191,7 @@ cdef inline HostCallbackNode GN_callback(GraphNode self, object fn, object user_
     cdef OpaqueHandle fn_owner, data_owner
     cdef PreparedAttachment prepared
 
+    GN_check_valid(self)
     if pred_node != NULL:
         deps = &pred_node
         num_deps = 1
