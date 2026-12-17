@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=a3e296a9"></script>
+    <script src="../_static/documentation_options.js?v=240921bf"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev191';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev198';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -797,9 +797,11 @@
 and specifying dependencies. Once construction is complete, call
 instantiate() to obtain an executable Graph.</p>
 <p class="rubric">Notes</p>
-<p>Definitions that view the same root, child, or conditional graph hierarchy
-share underlying graph state. Mutations anywhere in that hierarchy must be
-externally synchronized.</p>
+<p>Applications must serialize CUDA access to a shared graph hierarchy,
+including read-only calls such as <a class="reference internal" href="#cuda.core.graph.GraphDefinition.clone" title="cuda.core.graph.GraphDefinition.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">clone()</span></code></a> and calls
+through different views of the hierarchy. <a class="reference internal" href="#cuda.core.graph.GraphDefinition.find_node" title="cuda.core.graph.GraphDefinition.find_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">find_node()</span></code></a> requires
+synchronization for both the source and clone hierarchies.
+See <a class="reference internal" href="../concurrency.html#cuda-core-graph-thread-safety"><span class="std std-ref">CUDA graph access</span></a>.</p>
 <p class="rubric">Methods</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cuda.core.graph.GraphDefinition.__init__">
@@ -839,6 +841,33 @@ externally synchronized.</p>
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="cuda.core.graph.HostCallbackNode.html#cuda.core.graph.HostCallbackNode" title="cuda.core.graph.HostCallbackNode"><span class="pre">HostCallbackNode</span></a></span></span><a class="headerlink" href="#cuda.core.graph.GraphDefinition.callback" title="Link to this definition">#</a></dt>
 <dd><p>Add an entry-point host callback node (no dependencies).</p>
 <p>See <a class="reference internal" href="cuda.core.graph.GraphNode.html#cuda.core.graph.GraphNode.callback" title="cuda.core.graph.GraphNode.callback"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GraphNode.callback()</span></code></a> for full documentation.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cuda.core.graph.GraphDefinition.clone">
+<span class="sig-name descname"><span class="pre">clone</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cuda.core.graph.GraphDefinition" title="cuda.core.graph.GraphDefinition"><span class="pre">GraphDefinition</span></a></span></span><a class="headerlink" href="#cuda.core.graph.GraphDefinition.clone" title="Link to this definition">#</a></dt>
+<dd><p>Create an independent copy of this graph definition.</p>
+<p>Nodes, edges, parameters, and nested child graphs are copied. Resources
+referenced by nodes (buffers, kernels, events, and callbacks) are shared
+and independently retained; their contents are not copied. Subsequent
+graph mutations do not affect the other definition or its executables.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>An independently owned graph hierarchy. Use <a class="reference internal" href="#cuda.core.graph.GraphDefinition.find_node" title="cuda.core.graph.GraphDefinition.find_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">find_node()</span></code></a> on
+the clone to obtain the counterparts of source nodes.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cuda.core.graph.GraphDefinition" title="cuda.core.graph.GraphDefinition">GraphDefinition</a></p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>CUDA rejects graphs containing memory allocation, memory free, or
+conditional nodes.
+Attached resources remain alive independently for each graph and are released
+at the appropriate lifetime boundary.
+Driver errors propagate as <a class="reference internal" href="cuda.core.CUDAError.html#cuda.core.CUDAError" title="cuda.core.CUDAError"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAError</span></code></a>.
+Serialize this call with all CUDA access to the underlying graph.
+See <a class="reference internal" href="../concurrency.html#cuda-core-graph-thread-safety"><span class="std std-ref">CUDA graph access</span></a>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -939,6 +968,41 @@ a dependency edge in the graph.</p>
 <dd class="field-even"><p><a class="reference internal" href="cuda.core.graph.EmptyNode.html#cuda.core.graph.EmptyNode" title="cuda.core.graph.EmptyNode">EmptyNode</a></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cuda.core.graph.GraphDefinition.find_node">
+<span class="sig-name descname"><span class="pre">find_node</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">GraphNode</span> <span class="pre">original:</span> <span class="pre">GraphNode</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="cuda.core.graph.GraphNode.html#cuda.core.graph.GraphNode" title="cuda.core.graph.GraphNode"><span class="pre">GraphNode</span></a></span></span><a class="headerlink" href="#cuda.core.graph.GraphDefinition.find_node" title="Link to this definition">#</a></dt>
+<dd><p>Find a source node’s counterpart in this cloned graph.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>original</strong> (<a class="reference internal" href="cuda.core.graph.GraphNode.html#cuda.core.graph.GraphNode" title="cuda.core.graph.GraphNode"><em>GraphNode</em></a>) – A valid node from the source graph that existed when this graph
+was cloned. The corresponding cloned node must still exist.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The corresponding node, with its operation-specific subclass.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="cuda.core.graph.GraphNode.html#cuda.core.graph.GraphNode" title="cuda.core.graph.GraphNode">GraphNode</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">original</span></code> is the synthetic entry node.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If either graph definition is invalid or <code class="docutils literal notranslate"><span class="pre">original</span></code> was destroyed.</p></li>
+<li><p><a class="reference internal" href="cuda.core.CUDAError.html#cuda.core.CUDAError" title="cuda.core.CUDAError"><strong>CUDAError</strong></a> – If CUDA cannot find a counterpart for a valid source node.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Lookup is local to this graph. Serialize this call with all CUDA
+access to either hierarchy. See <a class="reference internal" href="../concurrency.html#cuda-core-graph-thread-safety"><span class="std std-ref">CUDA graph access</span></a>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1180,12 +1244,14 @@ a dependency edge in the graph.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.__init__"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.__init__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.allocate"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.allocate()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.callback"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.callback()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.clone"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.clone()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.create_condition"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.create_condition()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.deallocate"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.deallocate()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.debug_dot_print"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.debug_dot_print()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.edges"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.edges()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.embed"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.embed()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.empty"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.empty()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.find_node"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.find_node()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.if_else"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.if_else()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.if_then"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.if_then()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.core.graph.GraphDefinition.instantiate"><code class="docutils literal notranslate"><span class="pre">GraphDefinition.instantiate()</span></code></a></li>

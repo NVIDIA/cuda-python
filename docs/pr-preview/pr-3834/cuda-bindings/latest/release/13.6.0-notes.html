@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=5d397b49"></script>
+    <script src="../_static/documentation_options.js?v=c79181ef"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev217';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev224';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -603,6 +603,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../module/driver.html">driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/driver_v2.html">driver_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/runtime.html">runtime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../module/runtime_v2.html">runtime_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/nvrtc.html">nvrtc</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/nvrtc_v2.html">nvrtc_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/nvjitlink.html">nvjitlink</a></li>
@@ -699,15 +700,32 @@ that take a buffer, such as those of <code class="docutils literal notranslate">
 arguments and the errors are unchanged.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_clear_field_values</span></code> has some bugfixes: It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for
 an empty <code class="docutils literal notranslate"><span class="pre">values</span></code>. Before, it returned the <code class="docutils literal notranslate"><span class="pre">FieldValue</span></code> that it built.</p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda.bindings.utils.get_cuda_native_handle()</span></code> now accepts a plain <code class="docutils literal notranslate"><span class="pre">int</span></code>
+and returns it unchanged, since the <code class="docutils literal notranslate"><span class="pre">_v2</span></code> bindings represent handles as
+integers.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">cudla</span></code> getters of pointer-array members (<code class="docutils literal notranslate"><span class="pre">SignalEvents.dev_ptrs</span></code>, <code class="docutils literal notranslate"><span class="pre">Task.input_tensor</span></code> and
 <code class="docutils literal notranslate"><span class="pre">Task.output_tensor</span></code>) now return a <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> of <code class="docutils literal notranslate"><span class="pre">int</span></code> instead of a <code class="docutils literal notranslate"><span class="pre">cython.view.array</span></code>, so that they can
 keep the memory alive too. Indexing, slicing, <code class="docutils literal notranslate"><span class="pre">len()</span></code> and conversion with <code class="docutils literal notranslate"><span class="pre">numpy.asarray</span></code> work as before, but
 the other attributes of <code class="docutils literal notranslate"><span class="pre">cython.view.array</span></code>, such as <code class="docutils literal notranslate"><span class="pre">.memview</span></code>, are not available.</p></li>
+<li><p>The struct wrappers of <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code> and <code class="docutils literal notranslate"><span class="pre">cudla</span></code> now define <code class="docutils literal notranslate"><span class="pre">__index__</span></code> (in addition to <code class="docutils literal notranslate"><span class="pre">__int__</span></code>),
+returning the address of the struct, so that they can be used wherever an integer address is expected, such as
+<code class="docutils literal notranslate"><span class="pre">operator.index()</span></code> and <code class="docutils literal notranslate"><span class="pre">hex()</span></code>. <code class="docutils literal notranslate"><span class="pre">int()</span></code> is unchanged. Arguments that take a pointer to a struct (for
+example <code class="docutils literal notranslate"><span class="pre">nvml.device_query_drain_state</span></code>) are now converted with <code class="docutils literal notranslate"><span class="pre">__index__</span></code> instead of <code class="docutils literal notranslate"><span class="pre">int()</span></code>, so they accept
+a struct wrapper or an integer address as before, but a float or a string is now a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.
+Because <code class="docutils literal notranslate"><span class="pre">bytes()</span></code> prefers <code class="docutils literal notranslate"><span class="pre">__index__</span></code> over the buffer protocol, these wrappers also define <code class="docutils literal notranslate"><span class="pre">__bytes__</span></code> so that
+<code class="docutils literal notranslate"><span class="pre">bytes(wrapper)</span></code> still returns the struct’s contents. <code class="docutils literal notranslate"><span class="pre">bytearray(wrapper)</span></code> is not covered and now treats the
+wrapper as a size, so use <code class="docutils literal notranslate"><span class="pre">bytes(memoryview(wrapper))</span></code> or <code class="docutils literal notranslate"><span class="pre">bytearray(memoryview(wrapper))</span></code> instead.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">from_buffer()</span></code> on the struct wrappers of <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code> and <code class="docutils literal notranslate"><span class="pre">cudla</span></code> now keeps the buffer export
+active for as long as the wrapper is alive, as <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> does. Resizing the source (for example <code class="docutils literal notranslate"><span class="pre">bytearray.append()</span></code>) while the wrapper
+exists now raises <code class="docutils literal notranslate"><span class="pre">BufferError</span></code> instead of leaving the wrapper with a dangling address.</p></li>
 </ul>
 </section>
 <section id="bug-fixes">
 <h2>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">#</a></h2>
 <ul class="simple">
+<li><p>Output arguments that the C function does not always write are now zero in the <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code>, <code class="docutils literal notranslate"><span class="pre">cudla</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nvfatbin</span></code>, <code class="docutils literal notranslate"><span class="pre">nvjitlink</span></code> and <code class="docutils literal notranslate"><span class="pre">nvvm</span></code> bindings, and so are the elements of a returned array that the C
+function leaves unwritten. Before, they were uninitialized memory, so the value was unpredictable.</p></li>
 <li><p>NumPy arrays returned by the getters of array members of <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code>, <code class="docutils literal notranslate"><span class="pre">cudla</span></code> and <code class="docutils literal notranslate"><span class="pre">_v2.driver</span></code>
 struct wrappers (for example <code class="docutils literal notranslate"><span class="pre">nvml.PlatformInfo_v2.ib_guid</span></code> or <code class="docutils literal notranslate"><span class="pre">nvml.VgpuPlacementList_v2.placement_ids</span></code>)
 used to alias memory without keeping its owner alive, so reading or writing them after the wrapper was
@@ -745,6 +763,15 @@ wide, so on Linux a value above 2**32 - 1 was truncated when read.
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. A value that cannot be converted still raises, and leaves the member as it was.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
 </ul>
+</section>
+<section id="prerelease-feature">
+<h2>Prerelease feature<a class="headerlink" href="#prerelease-feature" title="Link to this heading">#</a></h2>
+<p>A new version of the <code class="docutils literal notranslate"><span class="pre">runtime</span></code> API is available as
+<code class="docutils literal notranslate"><span class="pre">cuda.bindings._v2.runtime</span></code>.  Like the <code class="docutils literal notranslate"><span class="pre">nvrtc</span></code> and <code class="docutils literal notranslate"><span class="pre">driver</span></code> <code class="docutils literal notranslate"><span class="pre">_v2</span></code> APIs,
+it raises exceptions rather than returning error codes, uses PEP8-compliant
+naming, and is more performant.  This API is still experimental and subject to
+change.</p>
+<p>See the <a class="reference internal" href="../module/v2_migration.html#v2-migration"><span class="std std-ref">v2 migration guide</span></a> for details on migrating to new API.</p>
 </section>
 </section>
 
@@ -799,6 +826,7 @@ wide, so on Linux a value above 2**32 - 1 was truncated when read.
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changes">Changes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-fixes">Bug Fixes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prerelease-feature">Prerelease feature</a></li>
 </ul>
   </nav></div>
 

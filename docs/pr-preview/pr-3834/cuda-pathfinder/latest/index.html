@@ -197,32 +197,63 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="search_order.html">
+    How the search works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="troubleshooting.html">
+    Troubleshooting
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="api.html">
     cuda.pathfinder API Reference
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="contribute.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="contribute.html">
     Contributing
   </a>
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="license.html">
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="license.html">
     Software License Agreement
   </a>
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="release.html">
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="release.html">
     Release Notes
   </a>
 </li>
 
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -362,6 +393,27 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="search_order.html">
+    How the search works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="troubleshooting.html">
+    Troubleshooting
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="api.html">
     cuda.pathfinder API Reference
   </a>
@@ -428,6 +480,9 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="search_order.html">How the search works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api.html"><code class="docutils literal notranslate"><span class="pre">cuda.pathfinder</span></code> API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.get_cuda_path_or_home.html">cuda.pathfinder.get_cuda_path_or_home</a></li>
 <li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES.html">cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES</a></li>
@@ -536,6 +591,35 @@
 <li class="toctree-l2"><a class="reference internal" href="install.html#installing-from-pypi">Installing from PyPI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="install.html#installing-from-conda-conda-forge">Installing from Conda (conda-forge)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="install.html#development-environment">Development environment</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="getting_started.html#load-a-dynamic-library">Load a dynamic library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="getting_started.html#find-headers">Find headers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="getting_started.html#find-a-binary-utility">Find a binary utility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="getting_started.html#find-static-and-bitcode-libraries">Find static and bitcode libraries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="getting_started.html#when-something-is-not-found">When something is not found</a></li>
+<li class="toctree-l2"><a class="reference internal" href="getting_started.html#next-steps">Next steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="search_order.html">How the search works</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="search_order.html#the-places">The places</a></li>
+<li class="toctree-l2"><a class="reference internal" href="search_order.html#the-order-for-each-kind-of-component">The order for each kind of component</a></li>
+<li class="toctree-l2"><a class="reference internal" href="search_order.html#cuda-path-is-a-fallback-not-a-selector"><code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> is a fallback, not a selector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="search_order.html#where-a-component-was-found">Where a component was found</a></li>
+<li class="toctree-l2"><a class="reference internal" href="search_order.html#results-are-cached">Results are cached</a></li>
+<li class="toctree-l2"><a class="reference internal" href="search_order.html#architecture-on-windows">Architecture on Windows</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html#a-component-is-not-found">A component is not found</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html#the-wrong-copy-is-found">The wrong copy is found</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html#found-via-is-was-already-loaded-from-elsewhere"><code class="docutils literal notranslate"><span class="pre">found_via</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;was-already-loaded-from-elsewhere&quot;</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html#a-change-to-an-environment-variable-has-no-effect">A change to an environment variable has no effect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html#a-warning-says-cuda-path-and-cuda-home-differ">A warning says <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> and <code class="docutils literal notranslate"><span class="pre">CUDA_HOME</span></code> differ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html#the-library-loads-but-the-headers-are-not-found">The library loads but the headers are not found</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html#unsupportedarcherror-on-windows"><code class="docutils literal notranslate"><span class="pre">UnsupportedArchError</span></code> on Windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html#reporting-a-problem">Reporting a problem</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api.html"><code class="docutils literal notranslate"><span class="pre">cuda.pathfinder</span></code> API Reference</a><ul>
