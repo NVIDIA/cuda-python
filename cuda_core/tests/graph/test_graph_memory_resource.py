@@ -4,13 +4,19 @@
 
 """Tests for GraphMemoryResource allocation and attributes during graph capture."""
 
-import pytest
-from conftest import xfail_on_graph_mempool_oom
-from helpers.buffers import compare_buffer_to_constant, make_scratch_buffer, set_buffer
+import gc
+import threading
+from contextlib import closing
 
+import pytest
+from helpers.buffers import compare_buffer_to_constant, make_scratch_buffer, set_buffer, thread_unsafe_on_windows
+from helpers.constants import POOL_SIZE
+
+from cuda.bindings import driver
 from cuda.core import (
     Device,
     DeviceMemoryResource,
+    DeviceMemoryResourceOptions,
     GraphMemoryResource,
     LaunchConfig,
     Program,
@@ -20,6 +26,13 @@ from cuda.core import (
 from cuda.core._utils.cuda_utils import CUDAError
 from cuda.core.graph import GraphCompleteOptions
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
+
+# NOTE(seberg): "global" mode seems thread-unsafe even when working on stream
+_GRAPH_MODES = [
+    pytest.param("global", marks=pytest.mark.thread_unsafe(reason="gb instances share stream unsafely")),
+    "thread_local",
+    "relaxed",
+]
 
 
 def _common_kernels_alloc():
@@ -65,9 +78,8 @@ class GraphMemoryTestManager:
     def alloc(self, num, nbytes):
         """Allocate num buffers of size nbytes from graph memory."""
         gb = self.device.create_graph_builder().begin_building(self.mode)
-        with xfail_on_graph_mempool_oom(self.device):
-            buffers = [self.gmr.allocate(nbytes, stream=gb) for _ in range(num)]
-            graph = gb.end_building().complete()
+        buffers = [self.gmr.allocate(nbytes, stream=gb) for _ in range(num)]
+        graph = gb.end_building().complete()
         graph.upload(self.stream)
         graph.launch(self.stream)
         self.stream.sync()
@@ -80,8 +92,9 @@ class GraphMemoryTestManager:
         self.stream.sync()
 
 
-@pytest.mark.parametrize("mode", ["no_graph", "global", "thread_local", "relaxed"])
+@pytest.mark.parametrize("mode", ["no_graph"] + _GRAPH_MODES)
 @pytest.mark.parametrize("action", ["incr", "fill"])
+@thread_unsafe_on_windows
 def test_graph_alloc(mempool_device, mode, action):
     """Test basic graph capture with memory allocated and deallocated by
     GraphMemoryResource.
@@ -92,65 +105,65 @@ def test_graph_alloc(mempool_device, mode, action):
     NBYTES = 64
     device = mempool_device
     stream = device.create_stream()
-    dmr = DeviceMemoryResource(device)
+    # A capped pool rather than the device default pool: together with the
+    # graph memory pool, the two permanent reservations of about twice the
+    # device memory each can exceed a small virtual address space.
+    dmr = DeviceMemoryResource(device, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
     gmr = GraphMemoryResource(device)
-    out = dmr.allocate(NBYTES, stream=stream)
+    with closing(dmr), dmr.allocate(NBYTES, stream=stream) as out:
+        # Get kernels and define the calling sequence.
+        mod = _common_kernels_alloc()
+        set_zero = mod.get_kernel("set_zero")
+        add_one = mod.get_kernel("add_one")
 
-    # Get kernels and define the calling sequence.
-    mod = _common_kernels_alloc()
-    set_zero = mod.get_kernel("set_zero")
-    add_one = mod.get_kernel("add_one")
+        # Initialize out to zero.
+        config = LaunchConfig(grid=1, block=1)
+        launch(stream, config, set_zero, out, NBYTES)
 
-    # Initialize out to zero.
-    config = LaunchConfig(grid=1, block=1)
-    launch(stream, config, set_zero, out, NBYTES)
+        if action == "incr":
+            # Increments out by 3
+            def apply_kernels(mr, stream, out):
+                with mr.allocate(NBYTES, stream=stream) as buffer:
+                    buffer.copy_from(out, stream=stream)
+                    for kernel in [add_one, add_one, add_one]:
+                        launch(stream, config, kernel, buffer, NBYTES)
+                    out.copy_from(buffer, stream=stream)
+        elif action == "fill":
+            # Fills out with 3
+            def apply_kernels(mr, stream, out):
+                with mr.allocate(NBYTES, stream=stream) as buffer:
+                    buffer.fill(3, stream=stream)
+                    out.copy_from(buffer, stream=stream)
 
-    if action == "incr":
-        # Increments out by 3
-        def apply_kernels(mr, stream, out):
-            buffer = mr.allocate(NBYTES, stream=stream)
-            buffer.copy_from(out, stream=stream)
-            for kernel in [add_one, add_one, add_one]:
-                launch(stream, config, kernel, buffer, NBYTES)
-            out.copy_from(buffer, stream=stream)
-            buffer.close()
-    elif action == "fill":
-        # Fills out with 3
-        def apply_kernels(mr, stream, out):
-            buffer = mr.allocate(NBYTES, stream=stream)
-            buffer.fill(3, stream=stream)
-            out.copy_from(buffer, stream=stream)
-            buffer.close()
-
-    # Apply kernels, with or without graph capture.
-    if mode == "no_graph":
-        # Do work without graph capture.
-        apply_kernels(mr=dmr, stream=stream, out=out)
-        stream.sync()
-        assert compare_buffer_to_constant(out, 3)
-    else:
-        # Capture work, then upload and launch.
-        gb = device.create_graph_builder().begin_building(mode)
-        with xfail_on_graph_mempool_oom(device):
+        # Apply kernels, with or without graph capture.
+        if mode == "no_graph":
+            # Do work without graph capture.
+            apply_kernels(mr=dmr, stream=stream, out=out)
+            stream.sync()
+            assert compare_buffer_to_constant(out, 3)
+        else:
+            # Capture work, then upload and launch.
+            gb = stream.create_graph_builder().begin_building(mode)
             apply_kernels(mr=gmr, stream=gb, out=out)
             graph = gb.end_building().complete()
 
-        # First launch.
-        graph.upload(stream)
-        graph.launch(stream)
-        stream.sync()
-        assert compare_buffer_to_constant(out, 3)
-
-        # Second launch.
-        if action == "incr":
+            # First launch.
             graph.upload(stream)
             graph.launch(stream)
             stream.sync()
-            assert compare_buffer_to_constant(out, 6)
+            assert compare_buffer_to_constant(out, 3)
+
+            # Second launch.
+            if action == "incr":
+                graph.upload(stream)
+                graph.launch(stream)
+                stream.sync()
+                assert compare_buffer_to_constant(out, 6)
 
 
 @pytest.mark.skipif(IS_WINDOWS or IS_WSL, reason="auto_free_on_launch not supported on Windows")
-@pytest.mark.parametrize("mode", ["global", "thread_local", "relaxed"])
+@pytest.mark.parametrize("mode", _GRAPH_MODES)
+@thread_unsafe_on_windows
 def test_graph_alloc_with_output(mempool_device, mode):
     """Test for memory allocated in a graph being used outside the graph."""
     NBYTES = 64
@@ -168,18 +181,17 @@ def test_graph_alloc_with_output(mempool_device, mode):
     # Construct a graph to copy and increment the input. It returns a new
     # buffer allocated within the graph.  The auto_free_on_launch option
     # is required to properly use the output buffer.
-    gb = device.create_graph_builder().begin_building(mode)
-    with xfail_on_graph_mempool_oom(device):
-        out = gmr.allocate(NBYTES, stream=gb)
-        out.copy_from(in_, stream=gb)
-        launch(gb, LaunchConfig(grid=1, block=1), add_one, out, NBYTES)
-        options = GraphCompleteOptions(auto_free_on_launch=True)
-        try:
-            graph = gb.end_building().complete(options)
-        except CUDAError as exc:
-            if "CUDA_ERROR_INVALID_VALUE" in str(exc):
-                pytest.skip("auto_free_on_launch not supported on this platform")
-            raise
+    gb = stream.create_graph_builder().begin_building(mode)
+    out = gmr.allocate(NBYTES, stream=gb)
+    out.copy_from(in_, stream=gb)
+    launch(gb, LaunchConfig(grid=1, block=1), add_one, out, NBYTES)
+    options = GraphCompleteOptions(auto_free_on_launch=True)
+    try:
+        graph = gb.end_building().complete(options)
+    except CUDAError as exc:
+        if "CUDA_ERROR_INVALID_VALUE" in str(exc):
+            pytest.skip("auto_free_on_launch not supported on this platform")
+        raise
 
     # Launch the graph. The output buffer is allocated and set to one.
     graph.upload(stream)
@@ -195,15 +207,15 @@ def test_graph_alloc_with_output(mempool_device, mode):
     assert compare_buffer_to_constant(out, 6)
 
 
-@pytest.mark.parametrize("mode", ["global", "thread_local", "relaxed"])
+@pytest.mark.parametrize("mode", _GRAPH_MODES)
+@pytest.mark.thread_unsafe(reason="gb instances share default stream")
 def test_graph_mem_alloc_zero(mempool_device, mode):
     device = mempool_device
     gb = device.create_graph_builder().begin_building(mode)
     stream = device.create_stream()
     gmr = GraphMemoryResource(device)
-    with xfail_on_graph_mempool_oom(device):
-        buffer = gmr.allocate(0, stream=gb)
-        graph = gb.end_building().complete()
+    buffer = gmr.allocate(0, stream=gb)
+    graph = gb.end_building().complete()
     graph.upload(stream)
     graph.launch(stream)
     stream.sync()
@@ -213,7 +225,8 @@ def test_graph_mem_alloc_zero(mempool_device, mode):
     assert buffer.device_id == int(device)
 
 
-@pytest.mark.parametrize("mode", ["global", "thread_local", "relaxed"])
+@pytest.mark.parametrize("mode", _GRAPH_MODES)
+@pytest.mark.thread_unsafe(reason="GMR is shared, so high mark is global")
 def test_graph_mem_set_attributes(mempool_device, mode):
     device = mempool_device
     stream = device.create_stream()
@@ -265,7 +278,7 @@ def test_graph_mem_set_attributes(mempool_device, mode):
     mman.reset()
 
 
-@pytest.mark.parametrize("mode", ["global", "thread_local", "relaxed"])
+@pytest.mark.parametrize("mode", _GRAPH_MODES)
 def test_gmr_check_capture_state(mempool_device, mode):
     """
     Test expected errors (and non-errors) using GraphMemoryResource with graph
@@ -284,10 +297,9 @@ def test_gmr_check_capture_state(mempool_device, mode):
         gmr.allocate(1, stream=stream)
 
     # Capturing
-    gb = device.create_graph_builder().begin_building(mode=mode)
-    with xfail_on_graph_mempool_oom(device):
-        gmr.allocate(1, stream=gb)  # no error
-        gb.end_building().complete()
+    gb = stream.create_graph_builder().begin_building(mode=mode)
+    gmr.allocate(1, stream=gb)  # no error
+    gb.end_building().complete()
 
 
 def test_graph_memory_resource_attributes_direct_init_raises():
@@ -320,7 +332,7 @@ def test_graph_memory_resource_attributes_repr(mempool_device):
     assert "used_mem_high=" in r
 
 
-@pytest.mark.parametrize("mode", ["global", "thread_local", "relaxed"])
+@pytest.mark.parametrize("mode", _GRAPH_MODES)
 def test_dmr_check_capture_state(mempool_device, mode):
     """
     Test expected errors (and non-errors) using DeviceMemoryResource with graph
@@ -334,7 +346,7 @@ def test_dmr_check_capture_state(mempool_device, mode):
     dmr.allocate(1, stream=stream).close()  # no error
 
     # Capturing
-    gb = device.create_graph_builder().begin_building(mode=mode)
+    gb = stream.create_graph_builder().begin_building(mode=mode)
     with pytest.raises(
         RuntimeError,
         match=r"cannot perform memory operations on a capturing "
@@ -342,3 +354,87 @@ def test_dmr_check_capture_state(mempool_device, mode):
     ):
         dmr.allocate(1, stream=gb)
     gb.end_building().complete()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.parametrize("mode", _GRAPH_MODES)
+def test_dmr_init_under_capture_keeps_capture_valid(mempool_device, mode):
+    """Wrapping the driver's pool while this thread is capturing is legal in every mode.
+
+    The constructor applies its release-threshold policy with pool attribute
+    calls that the driver refuses under a global or thread-local capture. It
+    makes them in relaxed capture mode, so the capture stays valid (#2834).
+    """
+    device = mempool_device
+    gb = device.create_stream().create_graph_builder().begin_building(mode=mode)
+    dmr = DeviceMemoryResource(device)
+    assert gb.is_building  # the capture was not invalidated
+    gb.end_building().complete()
+    # The policy was applied for real: the attribute write executed immediately.
+    assert dmr.attributes.release_threshold != 0
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.parametrize("mode", _GRAPH_MODES)
+def test_device_memory_resource_first_touch_under_capture(mempool_device, mode):
+    """The lazy Device.memory_resource construction is legal under capture too.
+
+    Device objects are per thread, so a new thread starts without a cached
+    memory resource and its first access constructs one (#2834).
+    """
+    device_id = mempool_device.device_id
+    result = {}
+
+    def worker():
+        try:
+            device = Device(device_id)
+            device.set_current()
+            # Unrelated buffer finalizers must run before capture, not during it.
+            gc.collect()
+            gb = device.create_stream().create_graph_builder()
+            try:
+                gb.begin_building(mode=mode)
+                device.memory_resource  # noqa: B018 - first touch on this thread constructs the resource
+                result["building"] = gb.is_building
+                gb.end_building().complete()
+            finally:
+                gb.close()
+        except BaseException as exc:
+            result["error"] = exc
+
+    thread = threading.Thread(target=worker)
+    thread.start()
+    thread.join()
+    if "error" in result:
+        raise result["error"]
+    assert result["building"] is True
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.parametrize("mode", _GRAPH_MODES[:2])  # the non-relaxed modes
+def test_dmr_init_restores_capture_mode(mempool_device, mode):
+    """After construction the thread is back in its previous capture mode.
+
+    The constructor switches the thread to relaxed mode around its pool calls
+    (#2834), and must not leave it there.
+    """
+
+    def thread_capture_mode():
+        # The exchange returns the mode it replaces, so exchanging twice reads
+        # the thread's mode without changing it.
+        relaxed = driver.CUstreamCaptureMode.CU_STREAM_CAPTURE_MODE_RELAXED
+        err, current = driver.cuThreadExchangeStreamCaptureMode(relaxed)
+        assert err == driver.CUresult.CUDA_SUCCESS
+        err, _ = driver.cuThreadExchangeStreamCaptureMode(current)
+        assert err == driver.CUresult.CUDA_SUCCESS
+        return current
+
+    device = mempool_device
+    gb = device.create_stream().create_graph_builder().begin_building(mode=mode)
+    try:
+        before = thread_capture_mode()
+        DeviceMemoryResource(device)
+        assert thread_capture_mode() == before
+    finally:
+        # Raises if construction invalidated the capture.
+        gb.end_building()

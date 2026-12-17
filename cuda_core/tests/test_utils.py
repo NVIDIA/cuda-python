@@ -118,6 +118,11 @@ def _arr_dtype(arr):
     return arr.dtype
 
 
+def _torch_param(*values, id):
+    """A pytest.param that needs PyTorch, so the nightly-pytorch CI job selects it."""
+    return pytest.param(*values, id=id, marks=pytest.mark.torch)
+
+
 def _cpu_array_samples():
     samples = [
         np.empty(3, dtype=np.int32),
@@ -132,16 +137,16 @@ def _cpu_array_samples():
     ]
     if torch is not None:
         samples += [
-            pytest.param(torch.arange(12, dtype=torch.float32), id="torch-1d"),
-            pytest.param(torch.arange(24, dtype=torch.float32).reshape(2, 3, 4), id="torch-nd"),
-            pytest.param(torch.tensor(42.0), id="torch-scalar"),
-            pytest.param(torch.empty(0, dtype=torch.float32), id="torch-empty"),
-            pytest.param(
+            _torch_param(torch.arange(12, dtype=torch.float32), id="torch-1d"),
+            _torch_param(torch.arange(24, dtype=torch.float32).reshape(2, 3, 4), id="torch-nd"),
+            _torch_param(torch.tensor(42.0), id="torch-scalar"),
+            _torch_param(torch.empty(0, dtype=torch.float32), id="torch-empty"),
+            _torch_param(
                 torch.arange(12, dtype=torch.float32).reshape(3, 4).t(),
                 id="torch-non-contiguous",
             ),
-            pytest.param(torch.arange(100, dtype=torch.int64)[10:20], id="torch-sliced"),
-            pytest.param(
+            _torch_param(torch.arange(100, dtype=torch.int64)[10:20], id="torch-sliced"),
+            _torch_param(
                 torch.arange(60, dtype=torch.float32).reshape(6, 10)[1:4, 2:7],
                 id="torch-sliced-2d",
             ),
@@ -206,25 +211,25 @@ def gpu_array_samples():
         ]
     if torch is not None:
         samples += [
-            pytest.param(torch.arange(12, dtype=torch.float32, device="cuda"), True, id="torch-1d"),
-            pytest.param(
+            _torch_param(torch.arange(12, dtype=torch.float32, device="cuda"), True, id="torch-1d"),
+            _torch_param(
                 torch.arange(24, dtype=torch.float32, device="cuda").reshape(2, 3, 4),
                 True,
                 id="torch-nd",
             ),
-            pytest.param(torch.tensor(42.0, dtype=torch.float32, device="cuda"), False, id="torch-scalar"),
-            pytest.param(torch.empty(0, dtype=torch.float32, device="cuda"), False, id="torch-empty"),
-            pytest.param(
+            _torch_param(torch.tensor(42.0, dtype=torch.float32, device="cuda"), False, id="torch-scalar"),
+            _torch_param(torch.empty(0, dtype=torch.float32, device="cuda"), False, id="torch-empty"),
+            _torch_param(
                 torch.arange(12, dtype=torch.float32, device="cuda").reshape(3, 4).t(),
                 True,
                 id="torch-non-contiguous",
             ),
-            pytest.param(
+            _torch_param(
                 torch.arange(100, dtype=torch.int64, device="cuda")[10:20],
                 True,
                 id="torch-sliced",
             ),
-            pytest.param(
+            _torch_param(
                 torch.arange(60, dtype=torch.float32, device="cuda").reshape(6, 10)[1:4, 2:7],
                 True,
                 id="torch-sliced-2d",
@@ -388,9 +393,8 @@ def _dense_strides(shape, stride_order):
 @pytest.mark.parametrize("dtype", [np.dtype(np.int8), np.dtype(np.uint32)], ids=str)
 @pytest.mark.parametrize("stride_order", ["C", "F"])
 @pytest.mark.parametrize("readonly", [True, False])
-def test_from_buffer(shape, dtype, stride_order, readonly):
-    dev = Device()
-    dev.set_current()
+def test_from_buffer(init_cuda, shape, dtype, stride_order, readonly):
+    dev = init_cuda
     layout = _StridedLayout.dense(shape=shape, itemsize=dtype.itemsize, stride_order=stride_order)
     required_size = layout.required_size_in_bytes()
     assert required_size == math.prod(shape) * dtype.itemsize
@@ -414,20 +418,18 @@ def test_from_buffer(shape, dtype, stride_order, readonly):
         (None, None, "itemsize or dtype must be specified"),
     ],
 )
-def test_from_buffer_incompatible_dtype_and_itemsize(dtype, itemsize, msg):
+def test_from_buffer_incompatible_dtype_and_itemsize(init_cuda, dtype, itemsize, msg):
     layout = _StridedLayout.dense((5,), 2)
-    device = Device()
-    device.set_current()
+    device = init_cuda
     buffer = device.memory_resource.allocate(layout.required_size_in_bytes(), stream=device.default_stream)
     with pytest.raises(ValueError, match=msg):
         StridedMemoryView.from_buffer(buffer, (5,), dtype=dtype, itemsize=itemsize)
 
 
 @pytest.mark.parametrize("stride_order", ["C", "F"])
-def test_from_buffer_sliced(stride_order):
+def test_from_buffer_sliced(init_cuda, stride_order):
     layout = _StridedLayout.dense((5, 7), 2, stride_order=stride_order)
-    device = Device()
-    device.set_current()
+    device = init_cuda
     buffer = device.memory_resource.allocate(layout.required_size_in_bytes(), stream=device.default_stream)
     view = StridedMemoryView.from_buffer(buffer, (5, 7), dtype=np.dtype(np.int16))
     assert view.shape == (5, 7)
@@ -442,10 +444,9 @@ def test_from_buffer_sliced(stride_order):
     assert int(buffer.handle) + expected_offset * 2 == sliced_view.ptr
 
 
-def test_from_buffer_too_small():
+def test_from_buffer_too_small(init_cuda):
     layout = _StridedLayout.dense((5, 4), 2)
-    d = Device()
-    d.set_current()
+    d = init_cuda
     buffer = d.memory_resource.allocate(20, stream=d.default_stream)
     with pytest.raises(ValueError, match="Expected at least 40 bytes, got 20 bytes."):
         StridedMemoryView.from_buffer(
@@ -456,10 +457,9 @@ def test_from_buffer_too_small():
         )
 
 
-def test_from_buffer_disallowed_negative_offset():
+def test_from_buffer_disallowed_negative_offset(init_cuda):
     layout = _StridedLayout((5, 4), (-4, 1), 1)
-    d = Device()
-    d.set_current()
+    d = init_cuda
     buffer = d.memory_resource.allocate(20, stream=d.default_stream)
     with pytest.raises(ValueError):
         StridedMemoryView.from_buffer(
@@ -584,9 +584,8 @@ def test_view_zero_size_array(init_cuda, api, shape, dtype):
     assert smv.dtype == np.dtype(dtype)
 
 
-def test_from_buffer_with_non_power_of_two_itemsize():
-    dev = Device()
-    dev.set_current()
+def test_from_buffer_with_non_power_of_two_itemsize(init_cuda):
+    dev = init_cuda
     dtype = np.dtype([("a", "int32"), ("b", "int8")])
     shape = (1,)
     layout = _StridedLayout(shape=shape, strides=None, itemsize=dtype.itemsize)
@@ -660,7 +659,7 @@ def test_from_array_interface(x, init_cuda, expected_dtype):
     assert smv.dtype == np.dtype(expected_dtype)
     assert smv.shape == x.shape
     assert smv.ptr == x.ctypes.data
-    assert smv.device_id == init_cuda.device_id
+    assert smv.device_id == -1
     assert smv.is_device_accessible is False
     assert smv.exporting_obj is x
     assert smv.readonly is not x.flags.writeable
@@ -768,6 +767,7 @@ def test_ml_dtypes_bfloat16_dlpack(init_cuda, slices):
 )
 @pytest.mark.skipif(ml_dtypes is None, reason="ml_dtypes is not installed")
 @pytest.mark.skipif(torch is None, reason="PyTorch is not installed")
+@pytest.mark.torch
 def test_ml_dtypes_bfloat16_torch_dlpack(init_cuda, slices):
     a = torch.tensor([1, 2, 3, 4, 5, 6], dtype=torch.bfloat16, device="cuda").reshape(2, 3)[slices]
     smv = StridedMemoryView.from_dlpack(a, stream_ptr=0)
@@ -981,6 +981,7 @@ _torch_skip = pytest.mark.skipif(torch is None, reason="PyTorch is not installed
         ),
     ],
 )
+@pytest.mark.torch
 def test_torch_tensor_bridge_dtypes(init_cuda, dtype):
     """Verify that dtype mapping via the tensor bridge matches torch's own dtype."""
     torch_dtype = getattr(torch, dtype)
@@ -1023,6 +1024,29 @@ def test_strided_memory_view_proxy_cai_only_has_dlpack_false():
     assert proxy.obj is obj
 
 
+@pytest.mark.agent_authored(model="gpt-5.6-sol")
+def test_strided_memory_view_proxy_cai_view(init_cuda):
+    """A CAI-only proxy materializes its view through the CAI branch."""
+    from cuda.core._memoryview import _StridedMemoryViewProxy
+
+    obj = _make_cuda_array_interface_obj(shape=(2,), strides=None)
+    view = _StridedMemoryViewProxy(obj).view(-1)
+    assert view.exporting_obj is obj
+    assert view.shape == (2,)
+    assert view.is_device_accessible is True
+
+
+@pytest.mark.agent_authored(model="gpt-5.6-sol")
+def test_strided_memory_view_view_rejects_dtype_itemsize_mismatch():
+    """Changing dtype cannot change the existing layout's element size."""
+    view = StridedMemoryView.from_any_interface(
+        np.arange(4, dtype=np.int16),
+        stream_ptr=-1,
+    )
+    with pytest.raises(ValueError, match="dtype's itemsize"):
+        view.view(dtype=np.int8)
+
+
 def test_view_as_cai_device_pointer_and_stream_ordering(init_cuda):
     """``view_as_cai`` on a real device pointer resolves the device ordinal via
     ``cuPointerGetAttribute`` and takes the cross-stream branch when the CAI
@@ -1052,6 +1076,16 @@ def test_view_as_cai_device_pointer_and_stream_ordering(init_cuda):
     assert view.device_id == dev.device_id
     assert view.shape == (8,)
     dev.default_stream.sync()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_view_as_cai_rejects_stream_zero(init_cuda):
+    """The CUDA Array Interface does not allow ``stream`` 0."""
+    consumer = init_cuda.create_stream()
+    obj = _make_cuda_array_interface_obj(shape=(4,), strides=None, typestr="<f4", data=(0, False), stream=0)
+
+    with pytest.raises(ValueError, match="reported stream 0"):
+        StridedMemoryView.from_cuda_array_interface(obj, stream_ptr=consumer.handle)
 
 
 def test_strided_memory_view_init_cai_path_deprecated(init_cuda):
@@ -1099,3 +1133,33 @@ def test_strided_memory_view_repr_with_none_dtype(init_cuda):
     r = repr(view)
     assert r.startswith("StridedMemoryView(ptr=")
     assert "dtype=NoneType" in r
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+@pytest.mark.parametrize("protocol", ["array-interface", "dlpack"])
+def test_strided_memory_view_class_exporter_preserves_storage_and_repr(protocol):
+    """A class-based exporter shares array storage and appears by name in repr."""
+    data = np.arange(6, dtype=np.int32)
+
+    class ClassExporter:
+        storage = data
+        __array_interface__ = data.__array_interface__
+
+        @classmethod
+        def __dlpack_device__(cls):
+            return cls.storage.__dlpack_device__()
+
+        @classmethod
+        def __dlpack__(cls, **kwargs):
+            return cls.storage.__dlpack__(**kwargs)
+
+    if protocol == "array-interface":
+        view = StridedMemoryView.from_array_interface(ClassExporter)
+    else:
+        view = StridedMemoryView.from_dlpack(ClassExporter, stream_ptr=-1)
+    actual = np.from_dlpack(view)
+    assert view.exporting_obj is ClassExporter
+    assert view.ptr == data.ctypes.data
+    np.testing.assert_array_equal(actual, data)
+    assert np.shares_memory(actual, data)
+    assert f"exporting_obj={ClassExporter.__module__}.{ClassExporter.__name__}" in repr(view)
