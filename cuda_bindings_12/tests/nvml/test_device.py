@@ -225,12 +225,12 @@ def test_device_set_hostname_v1_longest_hostname(all_devices):
     # hostname can be read back and restored.
     try:
         original_hostname = nvml.device_get_hostname_v1(device)
-    except nvml.NvmlError:
+    except (nvml.NotSupportedError, nvml.NoPermissionError):
         pytest.skip("The hostname of this device cannot be read, so it could not be restored")
 
     try:
         nvml.device_set_hostname_v1(device, "a" * 63)
-    except nvml.NvmlError:
+    except (nvml.NotSupportedError, nvml.NoPermissionError):
         pytest.skip("Setting the hostname needs root and driver support")
     else:
         nvml.device_set_hostname_v1(device, original_hostname)
