@@ -9,7 +9,7 @@ import pytest
 from helpers.buffers import PatternGen
 from helpers.child_processes import CHILD_TIMEOUT_SEC, join_subprocesses, start_subprocesses
 from helpers.ipc_buffer_children import reexport_process_b, reexport_process_c, send_buffers_child
-from helpers.memory import drain_on_exit
+from helpers.memory import drain_on_exit, pool_test_stream
 
 NBYTES = 64
 NMRS = 3
@@ -28,7 +28,7 @@ class TestIpcSendBuffers:
         # Set up several IPC-enabled memory resources.
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
             drain_on_exit(stack, stream)
@@ -82,7 +82,7 @@ class TestIpcReexport:
 
         # Allocate, fill a buffer.
         mr = ipc_pool_memory_resource
-        stream = device.default_stream
+        stream = pool_test_stream(device)
         pgen = PatternGen(device, NBYTES, stream=stream)
         # Stop children before closing their shared buffers, including on failure.
         with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
