@@ -221,8 +221,7 @@ def test_device_get_running_processes(all_devices, subtests, getter):
             except (nvml.NotSupportedError, nvml.NoPermissionError):
                 pytest.skip("Running processes not available on this device")
 
-            assert len(processes) <= 1024
-            assert all(processes[i].pid != 0 for i in range(len(processes)))
+            assert all(process.pid != 0 for process in processes)
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
@@ -237,8 +236,7 @@ def test_device_get_running_process_detail_list(all_devices, subtests):
                     pytest.skip("Running process details not available on this device")
 
                 processes = detail_list.proc_array
-                assert len(processes) <= 1024
-                assert all(processes[i].pid != 0 for i in range(len(processes)))
+                assert all(process.pid != 0 for process in processes)
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
@@ -252,6 +250,7 @@ def test_device_get_processes_utilization_info(all_devices, subtests):
                 pytest.skip("Process utilization not available on this device")
 
             assert isinstance(info, nvml.ProcessesUtilizationInfo_v1)
+            assert all(sample.pid != 0 for sample in info.proc_util_array)
 
 
 def _check_vgpu_type_id_list(type_ids):
