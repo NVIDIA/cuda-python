@@ -47,133 +47,141 @@
   "L": "tests/test_find_nvidia_binaries.py::test_find_windows_nsight_legacy_names_remain_literal_in_early_search[nsight-compute]|run",
   "M": "tests/test_find_nvidia_binaries.py::test_find_windows_nsight_legacy_names_remain_literal_in_early_search[nsight-sys]|run",
   "N": "tests/test_find_nvidia_headers.py::test_find_in_conda_uses_the_library_directory_on_windows|run",
-  "O": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform0-conda_rel_dir0-libcudadevrt.a]|run",
-  "P": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform1-conda_rel_dir1-cudadevrt.lib]|run",
-  "Q": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform2-conda_rel_dir2-cudadevrt.lib]|run",
-  "R": "tests/test_platform_aware.py::test_conda_root_is_the_library_directory_on_windows_only|run",
-  "S": "tests/test_search_steps.py::TestFindInConda::test_found_linux|run",
-  "T": "tests/test_search_steps.py::TestFindInConda::test_found_windows_arm64_prefers_arch_dir|run",
-  "U": "tests/test_search_steps.py::TestFindInConda::test_found_windows|run",
-  "V": "tests/test_search_steps.py::TestFindInConda::test_linux_declared_versioned_soname_found_in_lib_dir|run",
-  "W": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.5.0]|run",
-  "X": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.backup]|run",
-  "Y": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.14]|run",
-  "Z": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so]|run",
-  "0": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_arm64_archive_layout_is_not_assumed_for_other_roots|run",
-  "1": "tests/test_ctk_root_discovery.py::test_canary_finds_nvvm|run",
-  "2": "tests/test_ctk_root_discovery.py::test_canary_fires_only_after_all_earlier_steps_fail|run",
-  "3": "tests/test_ctk_root_discovery.py::test_canary_misses_when_ctk_root_unrecognized|run",
-  "4": "tests/test_ctk_root_discovery.py::test_canary_misses_when_nvvm_not_in_ctk_root|run",
-  "5": "tests/test_ctk_root_discovery.py::test_canary_misses_when_subprocess_probe_fails|run",
-  "6": "tests/test_ctk_root_discovery.py::test_canary_skips_when_abs_path_none|run",
-  "7": "tests/test_ctk_root_discovery.py::test_cuda_home_takes_priority_over_canary|run",
-  "8": "tests/test_ctk_root_discovery.py::test_non_discoverable_lib_skips_canary_probe|run",
-  "9": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_finds_nvvm|run",
-  "!": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_misses_when_dir_missing|run",
-  "#": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
-  "$": "tests/test_cudart.py::test_getLocalRuntimeVersion|run",
-  "%": "tests/test_driver_lib_loading.py::test_load_lib_no_cache_does_not_dispatch_ctk_lib_to_driver_path|run",
-  "'": "tests/test_find_bitcode_lib.py::test_find_bitcode_lib_invalid_name|run",
-  "(": "tests/test_find_bitcode_lib.py::test_find_bitcode_lib_not_found_error_includes_cuda_home_directory_listing|run",
-  ")": "tests/test_find_bitcode_lib.py::test_find_bitcode_lib_not_found_error_without_cuda_home|run",
-  "*": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib[device]|run",
-  "+": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib[nccl_device]|run",
-  ",": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib[nvshmem_device]|run",
-  "-": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_preserves_symlink_parent|run",
-  ".": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_resolves_symlinked_file|run",
-  "/": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_returns_resolved_path_for_relative_root[CUDA_PATH]|run",
-  ":": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_returns_resolved_path_for_relative_root[site-packages]|run",
-  ";": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_targets_the_current_platform|run",
-  "=": "tests/test_find_bitcode_lib.py::test_not_found_error_describes_the_root_that_was_searched|run",
-  "?": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_cwd_is_not_searched|run",
-  "@": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_duplicate_dirs_skipped|run",
-  "[": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_empty_dir_asserts|run",
-  "]": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_first_trusted_dir_wins|run",
-  "^": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_non_executable_file_rejected_on_posix|run",
-  "_": "tests/test_find_nvidia_binaries.py::test_binary_lookup_returns_resolved_path[direct]|run",
-  "`": "tests/test_find_nvidia_binaries.py::test_binary_lookup_returns_resolved_path[symlink-parent]|run",
-  "{": "tests/test_find_nvidia_binaries.py::test_binary_lookup_returns_resolved_path[symlink]|run",
-  "|": "tests/test_find_nvidia_binaries.py::test_caching_per_utility|run",
-  "}": "tests/test_find_nvidia_binaries.py::test_find_binary_cache_negative_result|run",
-  "~": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[bin2c]|run",
-  "ab": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[compute-sanitizer]|run",
-  "bb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[cuda-gdb]|run",
-  "cb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[cuda-gdbserver]|run",
-  "db": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[cuobjdump]|run",
-  "eb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[fatbinary]|run",
-  "fb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[ncu]|run",
-  "gb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nsight-compute]|run",
-  "hb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nsight-sys]|run",
-  "ib": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nsys]|run",
-  "jb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvcc]|run",
-  "kb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvdisasm]|run",
-  "lb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvlink]|run",
-  "mb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvprof]|run",
-  "nb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvprune]|run",
-  "ob": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[ptxas]|run",
-  "pb": "tests/test_find_nvidia_binaries.py::test_resolve_candidate_paths_returns_symlink_target|run",
-  "qb": "tests/test_find_nvidia_binaries.py::test_resolve_names_in_trusted_dirs_returns_absolute_path|run",
-  "rb": "tests/test_find_nvidia_binaries.py::test_unknown_utility_name|run",
-  "sb": "tests/test_find_nvidia_headers.py::test_header_lookup_returns_resolved_path[direct]|run",
-  "tb": "tests/test_find_nvidia_headers.py::test_header_lookup_returns_resolved_path[symlink-parent]|run",
-  "ub": "tests/test_find_nvidia_headers.py::test_header_lookup_returns_resolved_path[symlink]|run",
-  "vb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cccl]|run",
-  "wb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cublas]|run",
-  "xb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cudart]|run",
-  "yb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cudla]|run",
-  "zb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cufft]|run",
-  "Ab": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cufile]|run",
-  "Bb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[curand]|run",
-  "Cb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cusolver]|run",
-  "Db": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cusparse]|run",
-  "Eb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[npp]|run",
-  "Fb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvcc]|run",
-  "Gb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvfatbin]|run",
-  "Hb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvjitlink]|run",
-  "Ib": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvjpeg]|run",
-  "Jb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvrtc]|run",
-  "Kb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvvm]|run",
-  "Lb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[profiler]|run",
-  "Mb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_canary_miss_paths_are_non_fatal|run",
-  "Nb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_canary_probe_errors_are_not_masked|run",
-  "Ob": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_cuda_home_takes_priority_over_canary|run",
-  "Pb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_uses_canary_fallback_when_cuda_home_unset|run",
-  "Qb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cudensitymat]|run",
-  "Rb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cudnn]|run",
-  "Sb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cupauliprop]|run",
-  "Tb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cusolverMp]|run",
-  "Ub": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cusparseLt]|run",
-  "Vb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[custabilizer]|run",
-  "Wb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[custatevec]|run",
-  "Xb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cute]|run",
-  "Yb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cutensor]|run",
-  "Zb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cutensornet]|run",
-  "0b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cutlass]|run",
-  "1b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[mathdx]|run",
-  "2b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[nccl]|run",
-  "3b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[nvshmem]|run",
-  "4b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers_uses_product_root[cudnn-CUDNN_PATH-include]|run",
-  "5b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers_uses_product_root[nccl-NCCL_HOME-build/include]|run",
-  "6b": "tests/test_find_nvidia_headers.py::test_locate_nvidia_header_directory_targets_the_current_platform|run",
-  "7b": "tests/test_find_static_lib.py::test_find_static_lib_invalid_name|run",
-  "8b": "tests/test_find_static_lib.py::test_find_static_lib_not_found_error_includes_cuda_home_directory_listing|run",
-  "9b": "tests/test_find_static_lib.py::test_find_static_lib_not_found_error_without_cuda_home|run",
-  "!b": "tests/test_find_static_lib.py::test_locate_static_lib[cudadevrt]|run",
-  "#b": "tests/test_find_static_lib.py::test_locate_static_lib_preserves_symlink_parent|run",
-  "$b": "tests/test_find_static_lib.py::test_locate_static_lib_resolves_symlinked_file|run",
-  "%b": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[CUDA_PATH]|run",
-  "'b": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[site-packages]|run",
-  "(b": "tests/test_find_static_lib.py::test_locate_static_lib_targets_the_current_platform|run",
-  ")b": "tests/test_lib_descriptor.py::test_supported_libnames_selects_current_platform_and_arch|run",
-  "*b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_skips_the_disk_search_but_loads_dependencies|run",
-  "+b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_survives_unlistable_wheel_dir_of_optional_dependency|run",
-  ",b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cudnn_arm64_archive_layout_reaches_loader|run",
-  "-b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_not_found_raises_error|run",
-  ".b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-found]|run",
-  "/b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-missed]|run",
-  ":b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_unloaded_library_search_failure_precedes_dependency_loading|run",
-  ";b": "tests/test_platform_aware.py::test_current_platform_matches_the_running_interpreter|run",
-  "=b": "tests/test_program.py::test_nvvm_compile_with_libdevice|run"
+  "O": "tests/test_find_static_lib.py::test_locate_cudart_static_next_to_cudadevrt[platform0-conda_rel_dir0-libcudart_static.a]|run",
+  "P": "tests/test_find_static_lib.py::test_locate_cudart_static_next_to_cudadevrt[platform1-conda_rel_dir1-cudart_static.lib]|run",
+  "Q": "tests/test_find_static_lib.py::test_locate_cudart_static_next_to_cudadevrt[platform2-conda_rel_dir2-cudart_static.lib]|run",
+  "R": "tests/test_find_static_lib.py::test_locate_cufft_static_in_conda_targets_dir[ppc64le-linux]|run",
+  "S": "tests/test_find_static_lib.py::test_locate_cufft_static_in_conda_targets_dir[sbsa-linux]|run",
+  "T": "tests/test_find_static_lib.py::test_locate_cufft_static_in_conda_targets_dir[x86_64-linux]|run",
+  "U": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform0-conda_rel_dir0-libcudadevrt.a]|run",
+  "V": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform1-conda_rel_dir1-cudadevrt.lib]|run",
+  "W": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform2-conda_rel_dir2-cudadevrt.lib]|run",
+  "X": "tests/test_platform_aware.py::test_conda_root_is_the_library_directory_on_windows_only|run",
+  "Y": "tests/test_search_steps.py::TestFindInConda::test_found_linux|run",
+  "Z": "tests/test_search_steps.py::TestFindInConda::test_found_windows_arm64_prefers_arch_dir|run",
+  "0": "tests/test_search_steps.py::TestFindInConda::test_found_windows|run",
+  "1": "tests/test_search_steps.py::TestFindInConda::test_linux_declared_versioned_soname_found_in_lib_dir|run",
+  "2": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.5.0]|run",
+  "3": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.backup]|run",
+  "4": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.14]|run",
+  "5": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so]|run",
+  "6": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_arm64_archive_layout_is_not_assumed_for_other_roots|run",
+  "7": "tests/test_ctk_root_discovery.py::test_canary_finds_nvvm|run",
+  "8": "tests/test_ctk_root_discovery.py::test_canary_fires_only_after_all_earlier_steps_fail|run",
+  "9": "tests/test_ctk_root_discovery.py::test_canary_misses_when_ctk_root_unrecognized|run",
+  "!": "tests/test_ctk_root_discovery.py::test_canary_misses_when_nvvm_not_in_ctk_root|run",
+  "#": "tests/test_ctk_root_discovery.py::test_canary_misses_when_subprocess_probe_fails|run",
+  "$": "tests/test_ctk_root_discovery.py::test_canary_skips_when_abs_path_none|run",
+  "%": "tests/test_ctk_root_discovery.py::test_cuda_home_takes_priority_over_canary|run",
+  "'": "tests/test_ctk_root_discovery.py::test_non_discoverable_lib_skips_canary_probe|run",
+  "(": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_finds_nvvm|run",
+  ")": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_misses_when_dir_missing|run",
+  "*": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
+  "+": "tests/test_cudart.py::test_getLocalRuntimeVersion|run",
+  ",": "tests/test_driver_lib_loading.py::test_load_lib_no_cache_does_not_dispatch_ctk_lib_to_driver_path|run",
+  "-": "tests/test_find_bitcode_lib.py::test_find_bitcode_lib_invalid_name|run",
+  ".": "tests/test_find_bitcode_lib.py::test_find_bitcode_lib_not_found_error_includes_cuda_home_directory_listing|run",
+  "/": "tests/test_find_bitcode_lib.py::test_find_bitcode_lib_not_found_error_without_cuda_home|run",
+  ":": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib[device]|run",
+  ";": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib[nccl_device]|run",
+  "=": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib[nvshmem_device]|run",
+  "?": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_preserves_symlink_parent|run",
+  "@": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_resolves_symlinked_file|run",
+  "[": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_returns_resolved_path_for_relative_root[CUDA_PATH]|run",
+  "]": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_returns_resolved_path_for_relative_root[site-packages]|run",
+  "^": "tests/test_find_bitcode_lib.py::test_locate_bitcode_lib_targets_the_current_platform|run",
+  "_": "tests/test_find_bitcode_lib.py::test_not_found_error_describes_the_root_that_was_searched|run",
+  "`": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_cwd_is_not_searched|run",
+  "{": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_duplicate_dirs_skipped|run",
+  "|": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_empty_dir_asserts|run",
+  "}": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_first_trusted_dir_wins|run",
+  "~": "tests/test_find_nvidia_binaries.py::TestResolveInTrustedDirs::test_non_executable_file_rejected_on_posix|run",
+  "ab": "tests/test_find_nvidia_binaries.py::test_binary_lookup_returns_resolved_path[direct]|run",
+  "bb": "tests/test_find_nvidia_binaries.py::test_binary_lookup_returns_resolved_path[symlink-parent]|run",
+  "cb": "tests/test_find_nvidia_binaries.py::test_binary_lookup_returns_resolved_path[symlink]|run",
+  "db": "tests/test_find_nvidia_binaries.py::test_caching_per_utility|run",
+  "eb": "tests/test_find_nvidia_binaries.py::test_find_binary_cache_negative_result|run",
+  "fb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[bin2c]|run",
+  "gb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[compute-sanitizer]|run",
+  "hb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[cuda-gdb]|run",
+  "ib": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[cuda-gdbserver]|run",
+  "jb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[cuobjdump]|run",
+  "kb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[fatbinary]|run",
+  "lb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[ncu]|run",
+  "mb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nsight-compute]|run",
+  "nb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nsight-sys]|run",
+  "ob": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nsys]|run",
+  "pb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvcc]|run",
+  "qb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvdisasm]|run",
+  "rb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvlink]|run",
+  "sb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvprof]|run",
+  "tb": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[nvprune]|run",
+  "ub": "tests/test_find_nvidia_binaries.py::test_find_binary_utilities[ptxas]|run",
+  "vb": "tests/test_find_nvidia_binaries.py::test_resolve_candidate_paths_returns_symlink_target|run",
+  "wb": "tests/test_find_nvidia_binaries.py::test_resolve_names_in_trusted_dirs_returns_absolute_path|run",
+  "xb": "tests/test_find_nvidia_binaries.py::test_unknown_utility_name|run",
+  "yb": "tests/test_find_nvidia_headers.py::test_header_lookup_returns_resolved_path[direct]|run",
+  "zb": "tests/test_find_nvidia_headers.py::test_header_lookup_returns_resolved_path[symlink-parent]|run",
+  "Ab": "tests/test_find_nvidia_headers.py::test_header_lookup_returns_resolved_path[symlink]|run",
+  "Bb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cccl]|run",
+  "Cb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cublas]|run",
+  "Db": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cudart]|run",
+  "Eb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cudla]|run",
+  "Fb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cufft]|run",
+  "Gb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cufile]|run",
+  "Hb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[curand]|run",
+  "Ib": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cusolver]|run",
+  "Jb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[cusparse]|run",
+  "Kb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[npp]|run",
+  "Lb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvcc]|run",
+  "Mb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvfatbin]|run",
+  "Nb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvjitlink]|run",
+  "Ob": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvjpeg]|run",
+  "Pb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvrtc]|run",
+  "Qb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[nvvm]|run",
+  "Rb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers[profiler]|run",
+  "Sb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_canary_miss_paths_are_non_fatal|run",
+  "Tb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_canary_probe_errors_are_not_masked|run",
+  "Ub": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_cuda_home_takes_priority_over_canary|run",
+  "Vb": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_uses_canary_fallback_when_cuda_home_unset|run",
+  "Wb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cudensitymat]|run",
+  "Xb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cudnn]|run",
+  "Yb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cupauliprop]|run",
+  "Zb": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cusolverMp]|run",
+  "0b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cusparseLt]|run",
+  "1b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[custabilizer]|run",
+  "2b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[custatevec]|run",
+  "3b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cute]|run",
+  "4b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cutensor]|run",
+  "5b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cutensornet]|run",
+  "6b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[cutlass]|run",
+  "7b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[mathdx]|run",
+  "8b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[nccl]|run",
+  "9b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers[nvshmem]|run",
+  "!b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers_uses_product_root[cudnn-CUDNN_PATH-include]|run",
+  "#b": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers_uses_product_root[nccl-NCCL_HOME-build/include]|run",
+  "$b": "tests/test_find_nvidia_headers.py::test_locate_nvidia_header_directory_targets_the_current_platform|run",
+  "%b": "tests/test_find_static_lib.py::test_find_static_lib_invalid_name|run",
+  "'b": "tests/test_find_static_lib.py::test_find_static_lib_not_found_error_includes_cuda_home_directory_listing|run",
+  "(b": "tests/test_find_static_lib.py::test_find_static_lib_not_found_error_without_cuda_home|run",
+  ")b": "tests/test_find_static_lib.py::test_locate_static_lib[cudadevrt]|run",
+  "*b": "tests/test_find_static_lib.py::test_locate_static_lib[cudart_static]|run",
+  "+b": "tests/test_find_static_lib.py::test_locate_static_lib[cufft_static]|run",
+  ",b": "tests/test_find_static_lib.py::test_locate_static_lib_preserves_symlink_parent|run",
+  "-b": "tests/test_find_static_lib.py::test_locate_static_lib_resolves_symlinked_file|run",
+  ".b": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[CUDA_PATH]|run",
+  "/b": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[site-packages]|run",
+  ":b": "tests/test_find_static_lib.py::test_locate_static_lib_targets_the_current_platform|run",
+  ";b": "tests/test_lib_descriptor.py::test_supported_libnames_selects_current_platform_and_arch|run",
+  "=b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_skips_the_disk_search_but_loads_dependencies|run",
+  "?b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_survives_unlistable_wheel_dir_of_optional_dependency|run",
+  "@b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cudnn_arm64_archive_layout_reaches_loader|run",
+  "[b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_not_found_raises_error|run",
+  "]b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-found]|run",
+  "^b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-missed]|run",
+  "_b": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_unloaded_library_search_failure_precedes_dependency_loading|run",
+  "`b": "tests/test_platform_aware.py::test_current_platform_matches_the_running_interpreter|run",
+  "{b": "tests/test_program.py::test_nvvm_compile_with_libdevice|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -236,7 +244,7 @@
             <a id="nextFileLink" class="nav" href="z_d6709abc2f7034d5_resolve_path_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-16 01:58 +0000
+            created at 2026-12-17 01:05 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -306,64 +314,68 @@
     <p class="pln"><span class="n"><a id="t53" href="#t53">53</a></span><span class="t">    <span class="nam">executable_suffix</span><span class="op">:</span> <span class="nam">str</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t54" href="#t54">54</a></span><span class="t">    <span class="com">#: Whether a file must have the execute permission bit to count as a utility.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t55" href="#t55">55</a></span><span class="t">    <span class="nam">executables_need_execute_bit</span><span class="op">:</span> <span class="nam">bool</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t56" href="#t56">56</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t57" href="#t57">57</a></span><span class="t">    <span class="key">def</span> <span class="nam">__post_init__</span><span class="op">(</span><span class="nam">self</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs57" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t58" href="#t58">58</a></span><span class="t">        <span class="key">if</span> <span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">os</span> <span class="op">==</span> <span class="str">&quot;windows&quot;</span><span class="op">)</span> <span class="op">!=</span> <span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">windows_arch</span> <span class="key">is</span> <span class="key">not</span> <span class="key">None</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs58"><span class="r"><label for="ctxs58" class="ctx">3 ctx</label></span><span class="ctxs">1abc</span></p>
-    <p class="run"><span class="n"><a id="t59" href="#t59">59</a></span><span class="t">            <span class="key">raise</span> <span class="nam">ValueError</span><span class="op">(</span><span class="fst">f&quot;</span><span class="fst">windows_arch is required on Windows and only there: </span><span class="op">{</span><span class="nam">self</span><span class="op">!</span><span class="nam">r</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs59"><span class="r"><label for="ctxs59" class="ctx">2 ctx</label></span><span class="ctxs">1bc</span></p>
-    <p class="pln"><span class="n"><a id="t60" href="#t60">60</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t61" href="#t61">61</a></span><span class="t">    <span class="key">def</span> <span class="nam">conda_root</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">conda_prefix</span><span class="op">:</span> <span class="nam">str</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">str</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs61" class="ctx">(empty)</label></span></p>
-    <p class="pln"><span class="n"><a id="t62" href="#t62">62</a></span><span class="t">        <span class="str">&quot;&quot;&quot;Return the directory in a conda environment that holds ``bin``, ``lib`` and ``include``.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t63" href="#t63">63</a></span><span class="t">        <span class="key">return</span> <span class="nam">os</span><span class="op">.</span><span class="nam">path</span><span class="op">.</span><span class="nam">join</span><span class="op">(</span><span class="nam">conda_prefix</span><span class="op">,</span> <span class="op">*</span><span class="nam">self</span><span class="op">.</span><span class="nam">conda_root_parts</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs63"><span class="r"><label for="ctxs63" class="ctx">47 ctx</label></span><span class="ctxs">1defghtuvwxyzABCDEFGHIJKLMNijkOPQlmnopRSTUVWXYZ0</span></p>
-    <p class="pln"><span class="n"><a id="t64" href="#t64">64</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t65" href="#t65">65</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t66" href="#t66">66</a></span><span class="t"><span class="nam">LINUX</span> <span class="op">=</span> <span class="nam">Platform</span><span class="op">(</span>&nbsp;</span><span class="r"><label for="ctxs66" class="ctx">(empty)</label></span></p>
-    <p class="run run2"><span class="n"><a id="t67" href="#t67">67</a></span><span class="t">    <span class="nam">os</span><span class="op">=</span><span class="str">&quot;linux&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t68" href="#t68">68</a></span><span class="t">    <span class="nam">display_name</span><span class="op">=</span><span class="str">&quot;Linux&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t69" href="#t69">69</a></span><span class="t">    <span class="nam">conda_root_parts</span><span class="op">=</span><span class="op">(</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t70" href="#t70">70</a></span><span class="t">    <span class="nam">conda_ctk_headers_in_targets</span><span class="op">=</span><span class="key">True</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t71" href="#t71">71</a></span><span class="t">    <span class="nam">lib_searched_for_format</span><span class="op">=</span><span class="str">&quot;{filenames}&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t72" href="#t72">72</a></span><span class="t">    <span class="nam">ctk_bin_subdirs</span><span class="op">=</span><span class="op">(</span><span class="op">(</span><span class="str">&quot;bin&quot;</span><span class="op">,</span><span class="op">)</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t73" href="#t73">73</a></span><span class="t">    <span class="nam">executable_suffix</span><span class="op">=</span><span class="str">&quot;&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t74" href="#t74">74</a></span><span class="t">    <span class="nam">executables_need_execute_bit</span><span class="op">=</span><span class="key">True</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t75" href="#t75">75</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t76" href="#t76">76</a></span><span class="t"><span class="nam">WINDOWS_X64</span> <span class="op">=</span> <span class="nam">Platform</span><span class="op">(</span>&nbsp;</span><span class="r"><label for="ctxs76" class="ctx">(empty)</label></span></p>
-    <p class="run run2"><span class="n"><a id="t77" href="#t77">77</a></span><span class="t">    <span class="nam">os</span><span class="op">=</span><span class="str">&quot;windows&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t78" href="#t78">78</a></span><span class="t">    <span class="nam">windows_arch</span><span class="op">=</span><span class="str">&quot;x64&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t79" href="#t79">79</a></span><span class="t">    <span class="nam">display_name</span><span class="op">=</span><span class="str">&quot;Windows&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t80" href="#t80">80</a></span><span class="t">    <span class="nam">conda_root_parts</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;Library&quot;</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t81" href="#t81">81</a></span><span class="t">    <span class="nam">conda_ctk_headers_in_targets</span><span class="op">=</span><span class="key">False</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t82" href="#t82">82</a></span><span class="t">    <span class="nam">lib_searched_for_format</span><span class="op">=</span><span class="str">&quot;known {name} DLL&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t83" href="#t83">83</a></span><span class="t">    <span class="com"># The function is looked up at call time, so a test can replace it.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t84" href="#t84">84</a></span><span class="t">    <span class="nam">lib_arch_checks</span><span class="op">=</span><span class="op">(</span><span class="key">lambda</span> <span class="nam">path</span><span class="op">:</span> <span class="nam">windows_arch</span><span class="op">.</span><span class="nam">windows_pe_matches_arch</span><span class="op">(</span><span class="nam">path</span><span class="op">,</span> <span class="str">&quot;x64&quot;</span><span class="op">)</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t85" href="#t85">85</a></span><span class="t">    <span class="nam">lib_arch_miss_format</span><span class="op">=</span><span class="str">&quot;No x64-compatible PE file: {lib}&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t86" href="#t86">86</a></span><span class="t">    <span class="nam">ctk_bin_subdirs</span><span class="op">=</span><span class="op">(</span><span class="op">(</span><span class="str">&quot;bin&quot;</span><span class="op">,</span> <span class="str">&quot;x64&quot;</span><span class="op">)</span><span class="op">,</span> <span class="op">(</span><span class="str">&quot;bin&quot;</span><span class="op">,</span> <span class="str">&quot;x86_64&quot;</span><span class="op">)</span><span class="op">,</span> <span class="op">(</span><span class="str">&quot;bin&quot;</span><span class="op">,</span><span class="op">)</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t87" href="#t87">87</a></span><span class="t">    <span class="nam">executable_suffix</span><span class="op">=</span><span class="str">&quot;.exe&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t88" href="#t88">88</a></span><span class="t">    <span class="nam">executables_need_execute_bit</span><span class="op">=</span><span class="key">False</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t89" href="#t89">89</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t90" href="#t90">90</a></span><span class="t"><span class="nam">WINDOWS_ARM64</span> <span class="op">=</span> <span class="nam">dataclasses</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span>&nbsp;</span><span class="r"><label for="ctxs90" class="ctx">(empty)</label></span></p>
-    <p class="run run2"><span class="n"><a id="t91" href="#t91">91</a></span><span class="t">    <span class="nam">WINDOWS_X64</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t92" href="#t92">92</a></span><span class="t">    <span class="nam">windows_arch</span><span class="op">=</span><span class="str">&quot;arm64&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t93" href="#t93">93</a></span><span class="t">    <span class="nam">lib_arch_checks</span><span class="op">=</span><span class="op">(</span><span class="key">lambda</span> <span class="nam">path</span><span class="op">:</span> <span class="nam">windows_arch</span><span class="op">.</span><span class="nam">windows_pe_matches_arch</span><span class="op">(</span><span class="nam">path</span><span class="op">,</span> <span class="str">&quot;arm64&quot;</span><span class="op">)</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t94" href="#t94">94</a></span><span class="t">    <span class="nam">lib_arch_miss_format</span><span class="op">=</span><span class="str">&quot;No arm64-compatible PE file: {lib}&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t95" href="#t95">95</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t97" href="#t97">97</a></span><span class="t"><span class="com">#: The Windows platform for each Python process architecture.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t98" href="#t98">98</a></span><span class="t"><span class="nam">WINDOWS_PLATFORM_BY_ARCH</span> <span class="op">=</span> <span class="op">{</span><span class="str">&quot;x64&quot;</span><span class="op">:</span> <span class="nam">WINDOWS_X64</span><span class="op">,</span> <span class="str">&quot;arm64&quot;</span><span class="op">:</span> <span class="nam">WINDOWS_ARM64</span><span class="op">}</span>&nbsp;</span><span class="r"><label for="ctxs98" class="ctx">(empty)</label></span></p>
-    <p class="pln"><span class="n"><a id="t99" href="#t99">99</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t56" href="#t56">56</a></span><span class="t">    <span class="com">#: The file name of a static library; takes ``name``.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t57" href="#t57">57</a></span><span class="t">    <span class="nam">static_lib_filename_format</span><span class="op">:</span> <span class="nam">str</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t58" href="#t58">58</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t59" href="#t59">59</a></span><span class="t">    <span class="key">def</span> <span class="nam">__post_init__</span><span class="op">(</span><span class="nam">self</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs59" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t60" href="#t60">60</a></span><span class="t">        <span class="key">if</span> <span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">os</span> <span class="op">==</span> <span class="str">&quot;windows&quot;</span><span class="op">)</span> <span class="op">!=</span> <span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">windows_arch</span> <span class="key">is</span> <span class="key">not</span> <span class="key">None</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs60"><span class="r"><label for="ctxs60" class="ctx">3 ctx</label></span><span class="ctxs">1abc</span></p>
+    <p class="run"><span class="n"><a id="t61" href="#t61">61</a></span><span class="t">            <span class="key">raise</span> <span class="nam">ValueError</span><span class="op">(</span><span class="fst">f&quot;</span><span class="fst">windows_arch is required on Windows and only there: </span><span class="op">{</span><span class="nam">self</span><span class="op">!</span><span class="nam">r</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs61"><span class="r"><label for="ctxs61" class="ctx">2 ctx</label></span><span class="ctxs">1bc</span></p>
+    <p class="pln"><span class="n"><a id="t62" href="#t62">62</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t63" href="#t63">63</a></span><span class="t">    <span class="key">def</span> <span class="nam">conda_root</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">conda_prefix</span><span class="op">:</span> <span class="nam">str</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">str</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs63" class="ctx">(empty)</label></span></p>
+    <p class="pln"><span class="n"><a id="t64" href="#t64">64</a></span><span class="t">        <span class="str">&quot;&quot;&quot;Return the directory in a conda environment that holds ``bin``, ``lib`` and ``include``.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t65" href="#t65">65</a></span><span class="t">        <span class="key">return</span> <span class="nam">os</span><span class="op">.</span><span class="nam">path</span><span class="op">.</span><span class="nam">join</span><span class="op">(</span><span class="nam">conda_prefix</span><span class="op">,</span> <span class="op">*</span><span class="nam">self</span><span class="op">.</span><span class="nam">conda_root_parts</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs65"><span class="r"><label for="ctxs65" class="ctx">53 ctx</label></span><span class="ctxs">1defghtuvwxyzABCDEFGHIJKLMNOPQRSTijkUVWlmnopXYZ0123456</span></p>
+    <p class="pln"><span class="n"><a id="t66" href="#t66">66</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t67" href="#t67">67</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t68" href="#t68">68</a></span><span class="t"><span class="nam">LINUX</span> <span class="op">=</span> <span class="nam">Platform</span><span class="op">(</span>&nbsp;</span><span class="r"><label for="ctxs68" class="ctx">(empty)</label></span></p>
+    <p class="run run2"><span class="n"><a id="t69" href="#t69">69</a></span><span class="t">    <span class="nam">os</span><span class="op">=</span><span class="str">&quot;linux&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t70" href="#t70">70</a></span><span class="t">    <span class="nam">display_name</span><span class="op">=</span><span class="str">&quot;Linux&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t71" href="#t71">71</a></span><span class="t">    <span class="nam">conda_root_parts</span><span class="op">=</span><span class="op">(</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t72" href="#t72">72</a></span><span class="t">    <span class="nam">conda_ctk_headers_in_targets</span><span class="op">=</span><span class="key">True</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t73" href="#t73">73</a></span><span class="t">    <span class="nam">lib_searched_for_format</span><span class="op">=</span><span class="str">&quot;{filenames}&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t74" href="#t74">74</a></span><span class="t">    <span class="nam">ctk_bin_subdirs</span><span class="op">=</span><span class="op">(</span><span class="op">(</span><span class="str">&quot;bin&quot;</span><span class="op">,</span><span class="op">)</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t75" href="#t75">75</a></span><span class="t">    <span class="nam">executable_suffix</span><span class="op">=</span><span class="str">&quot;&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t76" href="#t76">76</a></span><span class="t">    <span class="nam">executables_need_execute_bit</span><span class="op">=</span><span class="key">True</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t77" href="#t77">77</a></span><span class="t">    <span class="nam">static_lib_filename_format</span><span class="op">=</span><span class="str">&quot;lib{name}.a&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t78" href="#t78">78</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t79" href="#t79">79</a></span><span class="t"><span class="nam">WINDOWS_X64</span> <span class="op">=</span> <span class="nam">Platform</span><span class="op">(</span>&nbsp;</span><span class="r"><label for="ctxs79" class="ctx">(empty)</label></span></p>
+    <p class="run run2"><span class="n"><a id="t80" href="#t80">80</a></span><span class="t">    <span class="nam">os</span><span class="op">=</span><span class="str">&quot;windows&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t81" href="#t81">81</a></span><span class="t">    <span class="nam">windows_arch</span><span class="op">=</span><span class="str">&quot;x64&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t82" href="#t82">82</a></span><span class="t">    <span class="nam">display_name</span><span class="op">=</span><span class="str">&quot;Windows&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t83" href="#t83">83</a></span><span class="t">    <span class="nam">conda_root_parts</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;Library&quot;</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t84" href="#t84">84</a></span><span class="t">    <span class="nam">conda_ctk_headers_in_targets</span><span class="op">=</span><span class="key">False</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t85" href="#t85">85</a></span><span class="t">    <span class="nam">lib_searched_for_format</span><span class="op">=</span><span class="str">&quot;known {name} DLL&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t86" href="#t86">86</a></span><span class="t">    <span class="com"># The function is looked up at call time, so a test can replace it.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t87" href="#t87">87</a></span><span class="t">    <span class="nam">lib_arch_checks</span><span class="op">=</span><span class="op">(</span><span class="key">lambda</span> <span class="nam">path</span><span class="op">:</span> <span class="nam">windows_arch</span><span class="op">.</span><span class="nam">windows_pe_matches_arch</span><span class="op">(</span><span class="nam">path</span><span class="op">,</span> <span class="str">&quot;x64&quot;</span><span class="op">)</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t88" href="#t88">88</a></span><span class="t">    <span class="nam">lib_arch_miss_format</span><span class="op">=</span><span class="str">&quot;No x64-compatible PE file: {lib}&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t89" href="#t89">89</a></span><span class="t">    <span class="nam">ctk_bin_subdirs</span><span class="op">=</span><span class="op">(</span><span class="op">(</span><span class="str">&quot;bin&quot;</span><span class="op">,</span> <span class="str">&quot;x64&quot;</span><span class="op">)</span><span class="op">,</span> <span class="op">(</span><span class="str">&quot;bin&quot;</span><span class="op">,</span> <span class="str">&quot;x86_64&quot;</span><span class="op">)</span><span class="op">,</span> <span class="op">(</span><span class="str">&quot;bin&quot;</span><span class="op">,</span><span class="op">)</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t90" href="#t90">90</a></span><span class="t">    <span class="nam">executable_suffix</span><span class="op">=</span><span class="str">&quot;.exe&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t91" href="#t91">91</a></span><span class="t">    <span class="nam">executables_need_execute_bit</span><span class="op">=</span><span class="key">False</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t92" href="#t92">92</a></span><span class="t">    <span class="nam">static_lib_filename_format</span><span class="op">=</span><span class="str">&quot;{name}.lib&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t93" href="#t93">93</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t94" href="#t94">94</a></span><span class="t"><span class="nam">WINDOWS_ARM64</span> <span class="op">=</span> <span class="nam">dataclasses</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span>&nbsp;</span><span class="r"><label for="ctxs94" class="ctx">(empty)</label></span></p>
+    <p class="run run2"><span class="n"><a id="t95" href="#t95">95</a></span><span class="t">    <span class="nam">WINDOWS_X64</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t">    <span class="nam">windows_arch</span><span class="op">=</span><span class="str">&quot;arm64&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t97" href="#t97">97</a></span><span class="t">    <span class="nam">lib_arch_checks</span><span class="op">=</span><span class="op">(</span><span class="key">lambda</span> <span class="nam">path</span><span class="op">:</span> <span class="nam">windows_arch</span><span class="op">.</span><span class="nam">windows_pe_matches_arch</span><span class="op">(</span><span class="nam">path</span><span class="op">,</span> <span class="str">&quot;arm64&quot;</span><span class="op">)</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t98" href="#t98">98</a></span><span class="t">    <span class="nam">lib_arch_miss_format</span><span class="op">=</span><span class="str">&quot;No arm64-compatible PE file: {lib}&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t99" href="#t99">99</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t100" href="#t100">100</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t101" href="#t101">101</a></span><span class="t"><span class="key">def</span> <span class="nam">_detect_current_platform</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">Platform</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs101" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t102" href="#t102">102</a></span><span class="t">    <span class="key">if</span> <span class="nam">sys</span><span class="op">.</span><span class="nam">platform</span> <span class="op">!=</span> <span class="str">&quot;win32&quot;</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs102"><span class="r"><label for="ctxs102" class="ctx">4 ctx</label></span><span class="ctxs">1aqrs</span></p>
-    <p class="run"><span class="n"><a id="t103" href="#t103">103</a></span><span class="t">        <span class="key">return</span> <span class="nam">LINUX</span>&nbsp;</span><input type="checkbox" id="ctxs103"><span class="r"><label for="ctxs103" class="ctx">2 ctx</label></span><span class="ctxs">1aq</span></p>
-    <p class="run"><span class="n"><a id="t104" href="#t104">104</a></span><span class="t">    <span class="key">return</span> <span class="nam">WINDOWS_PLATFORM_BY_ARCH</span><span class="op">[</span><span class="nam">windows_arch</span><span class="op">.</span><span class="nam">windows_python_arch</span><span class="op">(</span><span class="op">)</span><span class="op">]</span>&nbsp;</span><input type="checkbox" id="ctxs104"><span class="r"><label for="ctxs104" class="ctx">3 ctx</label></span><span class="ctxs">1ars</span></p>
-    <p class="pln"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t106" href="#t106">106</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t107" href="#t107">107</a></span><span class="t"><span class="com"># Detected at import, so an unsupported Windows Python fails when the package loads.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t"><span class="nam">_CURRENT_PLATFORM</span> <span class="op">=</span> <span class="nam">_detect_current_platform</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"><label for="ctxs108" class="ctx">(empty)</label></span></p>
+    <p class="pln"><span class="n"><a id="t101" href="#t101">101</a></span><span class="t"><span class="com">#: The Windows platform for each Python process architecture.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t102" href="#t102">102</a></span><span class="t"><span class="nam">WINDOWS_PLATFORM_BY_ARCH</span> <span class="op">=</span> <span class="op">{</span><span class="str">&quot;x64&quot;</span><span class="op">:</span> <span class="nam">WINDOWS_X64</span><span class="op">,</span> <span class="str">&quot;arm64&quot;</span><span class="op">:</span> <span class="nam">WINDOWS_ARM64</span><span class="op">}</span>&nbsp;</span><span class="r"><label for="ctxs102" class="ctx">(empty)</label></span></p>
+    <p class="pln"><span class="n"><a id="t103" href="#t103">103</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t104" href="#t104">104</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t"><span class="key">def</span> <span class="nam">_detect_current_platform</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">Platform</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs105" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t106" href="#t106">106</a></span><span class="t">    <span class="key">if</span> <span class="nam">sys</span><span class="op">.</span><span class="nam">platform</span> <span class="op">!=</span> <span class="str">&quot;win32&quot;</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs106"><span class="r"><label for="ctxs106" class="ctx">4 ctx</label></span><span class="ctxs">1aqrs</span></p>
+    <p class="run"><span class="n"><a id="t107" href="#t107">107</a></span><span class="t">        <span class="key">return</span> <span class="nam">LINUX</span>&nbsp;</span><input type="checkbox" id="ctxs107"><span class="r"><label for="ctxs107" class="ctx">2 ctx</label></span><span class="ctxs">1aq</span></p>
+    <p class="run"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t">    <span class="key">return</span> <span class="nam">WINDOWS_PLATFORM_BY_ARCH</span><span class="op">[</span><span class="nam">windows_arch</span><span class="op">.</span><span class="nam">windows_python_arch</span><span class="op">(</span><span class="op">)</span><span class="op">]</span>&nbsp;</span><input type="checkbox" id="ctxs108"><span class="r"><label for="ctxs108" class="ctx">3 ctx</label></span><span class="ctxs">1ars</span></p>
     <p class="pln"><span class="n"><a id="t109" href="#t109">109</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t110" href="#t110">110</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t111" href="#t111">111</a></span><span class="t"><span class="key">def</span> <span class="nam">current_platform</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">Platform</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs111" class="ctx">(empty)</label></span></p>
-    <p class="pln"><span class="n"><a id="t112" href="#t112">112</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return the platform this process runs on.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t113" href="#t113">113</a></span><span class="t">    <span class="key">return</span> <span class="nam">_CURRENT_PLATFORM</span>&nbsp;</span><input type="checkbox" id="ctxs113"><span class="r"><label for="ctxs113" class="ctx">128 ctx</label></span><span class="ctxs">2a 1 2 3 4 5 6 7 8 d 9 ! # $ % ' ( ) * + , - . / e : f g h ; = ? @ [ ] ^ _ ` { | } ~ abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCbDbEbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!bi #b$b%bj 'bk (b)b*b+bl m n ,bo -bp .b/b:b;b=b</span></p>
+    <p class="pln"><span class="n"><a id="t111" href="#t111">111</a></span><span class="t"><span class="com"># Detected at import, so an unsupported Windows Python fails when the package loads.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t112" href="#t112">112</a></span><span class="t"><span class="nam">_CURRENT_PLATFORM</span> <span class="op">=</span> <span class="nam">_detect_current_platform</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"><label for="ctxs112" class="ctx">(empty)</label></span></p>
+    <p class="pln"><span class="n"><a id="t113" href="#t113">113</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t114" href="#t114">114</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t115" href="#t115">115</a></span><span class="t"><span class="key">def</span> <span class="nam">current_platform</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">Platform</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs115" class="ctx">(empty)</label></span></p>
+    <p class="pln"><span class="n"><a id="t116" href="#t116">116</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return the platform this process runs on.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t117" href="#t117">117</a></span><span class="t">    <span class="key">return</span> <span class="nam">_CURRENT_PLATFORM</span>&nbsp;</span><input type="checkbox" id="ctxs117"><span class="r"><label for="ctxs117" class="ctx">130 ctx</label></span><span class="ctxs">2a 7 8 9 ! # $ % ' d ( ) * + , - . / : ; = ? @ [ e ] f g h ^ _ ` { | } ~ abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCbDbEbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+bi ,b-b.bj /bk :b;b=b?bl m n @bo [bp ]b^b_b`b{b</span></p>
 </main>
 <footer>
     <div class="content">
@@ -373,7 +385,7 @@
             <a class="nav" href="z_d6709abc2f7034d5_resolve_path_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-16 01:58 +0000
+            created at 2026-12-17 01:05 +0000
         </p>
     </div>
 </footer>

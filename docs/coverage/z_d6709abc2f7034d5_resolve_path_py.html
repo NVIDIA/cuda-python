@@ -89,57 +89,64 @@
   "@": "tests/test_find_nvidia_headers.py::test_locate_ctk_headers_uses_canary_fallback_when_cuda_home_unset|run",
   "[": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers_uses_product_root[cudnn-CUDNN_PATH-include]|run",
   "]": "tests/test_find_nvidia_headers.py::test_locate_non_ctk_headers_uses_product_root[nccl-NCCL_HOME-build/include]|run",
-  "^": "tests/test_find_static_lib.py::test_locate_static_lib[cudadevrt]|run",
-  "_": "tests/test_find_static_lib.py::test_locate_static_lib_conda_rel_path_fallback|run",
-  "`": "tests/test_find_static_lib.py::test_locate_static_lib_preserves_symlink_parent|run",
-  "{": "tests/test_find_static_lib.py::test_locate_static_lib_resolves_symlinked_file|run",
-  "|": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[CUDA_PATH]|run",
-  "}": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[conda]|run",
-  "~": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[site-packages]|run",
-  "ab": "tests/test_find_static_lib.py::test_locate_static_lib_search_order|run",
-  "bb": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform0-conda_rel_dir0-libcudadevrt.a]|run",
-  "cb": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform1-conda_rel_dir1-cudadevrt.lib]|run",
-  "db": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform2-conda_rel_dir2-cudadevrt.lib]|run",
-  "eb": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[conda]|run",
-  "fb": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cudnn_arm64_archive_layout_reaches_loader|run",
-  "gb": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_found_in_conda|run",
-  "hb": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_search_order_conda_before_cuda_home|run",
-  "ib": "tests/test_program.py::test_nvvm_compile_with_libdevice|run",
-  "jb": "tests/test_search_steps.py::TestAnchorRelDirs::test_nvvm_cuda_home_linux|run",
-  "kb": "tests/test_search_steps.py::TestFindInConda::test_found_linux|run",
-  "lb": "tests/test_search_steps.py::TestFindInConda::test_found_windows_arm64_prefers_arch_dir|run",
-  "mb": "tests/test_search_steps.py::TestFindInConda::test_found_windows|run",
-  "nb": "tests/test_search_steps.py::TestFindInConda::test_linux_declared_versioned_soname_found_in_lib_dir|run",
-  "ob": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.5.0]|run",
-  "pb": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.backup]|run",
-  "qb": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.14]|run",
-  "rb": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so]|run",
-  "sb": "tests/test_search_steps.py::TestFindInCudaHome::test_found_linux|run",
-  "tb": "tests/test_search_steps.py::TestFindInCudaHome::test_found_windows_arm64_prefers_arch_dir|run",
-  "ub": "tests/test_search_steps.py::TestFindInCudaHome::test_found_windows|run",
-  "vb": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[arm64-34404-False]|run",
-  "wb": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[arm64-43620-True]|run",
-  "xb": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[x64-34404-True]|run",
-  "yb": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[x64-43620-False]|run",
-  "zb": "tests/test_search_steps.py::TestFindInCudaHome::test_symlink_parent_root_selects_correct_library|run",
-  "Ab": "tests/test_search_steps.py::TestFindInSitePackages::test_cudnn_wheel_architecture_and_archive_fallback[arm64-x64-CUDNN_PATH]|run",
-  "Bb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_nccl_home_prefers_canonical_installed_layout|run",
-  "Cb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[cudnn-CUDNN_PATH-lib64-libcudnn.so.9]|run",
-  "Db": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[cudnn-CUDNN_PATH-lib-libcudnn.so.9]|run",
-  "Eb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-build/lib-libnccl.so.2]|run",
-  "Fb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-lib64-libnccl.so.2]|run",
-  "Gb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-lib-libnccl.so.2]|run",
-  "Hb": "tests/test_search_steps.py::TestMissReports::test_product_root_miss_reports_each_directory_searched|run",
-  "Ib": "tests/test_search_steps.py::TestMissReports::test_program_files_miss_reports_each_root_searched|run",
-  "Jb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_does_not_cross_architectures[x64-bin/arm64]|run",
-  "Kb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[arm64-bin/arm64]|run",
-  "Lb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[x64-bin/x64]|run",
-  "Mb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[x64-bin]|run",
-  "Nb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_program_files_finds_versioned_cudnn_install|run",
-  "Ob": "tests/test_search_steps.py::TestWindowsInstallRoots::test_program_files_prefers_newest_numeric_cudnn_version_across_layouts|run",
-  "Pb": "tests/test_utils_resolve_path.py::test_resolve_path_anchors_another_drive_current_directory|run",
-  "Qb": "tests/test_utils_resolve_path.py::test_resolve_path_anchors_relative_parts|run",
-  "Rb": "tests/test_utils_resolve_path.py::test_resolve_path_follows_symlink_before_parent|run"
+  "^": "tests/test_find_static_lib.py::test_locate_cudart_static_next_to_cudadevrt[platform0-conda_rel_dir0-libcudart_static.a]|run",
+  "_": "tests/test_find_static_lib.py::test_locate_cudart_static_next_to_cudadevrt[platform1-conda_rel_dir1-cudart_static.lib]|run",
+  "`": "tests/test_find_static_lib.py::test_locate_cudart_static_next_to_cudadevrt[platform2-conda_rel_dir2-cudart_static.lib]|run",
+  "{": "tests/test_find_static_lib.py::test_locate_cufft_static_in_conda_targets_dir[ppc64le-linux]|run",
+  "|": "tests/test_find_static_lib.py::test_locate_cufft_static_in_conda_targets_dir[sbsa-linux]|run",
+  "}": "tests/test_find_static_lib.py::test_locate_cufft_static_in_conda_targets_dir[x86_64-linux]|run",
+  "~": "tests/test_find_static_lib.py::test_locate_static_lib[cudadevrt]|run",
+  "ab": "tests/test_find_static_lib.py::test_locate_static_lib[cudart_static]|run",
+  "bb": "tests/test_find_static_lib.py::test_locate_static_lib_conda_rel_path_fallback|run",
+  "cb": "tests/test_find_static_lib.py::test_locate_static_lib_preserves_symlink_parent|run",
+  "db": "tests/test_find_static_lib.py::test_locate_static_lib_resolves_symlinked_file|run",
+  "eb": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[CUDA_PATH]|run",
+  "fb": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[conda]|run",
+  "gb": "tests/test_find_static_lib.py::test_locate_static_lib_returns_resolved_path_for_relative_root[site-packages]|run",
+  "hb": "tests/test_find_static_lib.py::test_locate_static_lib_search_order|run",
+  "ib": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform0-conda_rel_dir0-libcudadevrt.a]|run",
+  "jb": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform1-conda_rel_dir1-cudadevrt.lib]|run",
+  "kb": "tests/test_find_static_lib.py::test_locate_static_lib_searches_the_layout_of_the_platform_it_is_given[platform2-conda_rel_dir2-cudadevrt.lib]|run",
+  "lb": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[conda]|run",
+  "mb": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cudnn_arm64_archive_layout_reaches_loader|run",
+  "nb": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_found_in_conda|run",
+  "ob": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_search_order_conda_before_cuda_home|run",
+  "pb": "tests/test_program.py::test_nvvm_compile_with_libdevice|run",
+  "qb": "tests/test_search_steps.py::TestAnchorRelDirs::test_nvvm_cuda_home_linux|run",
+  "rb": "tests/test_search_steps.py::TestFindInConda::test_found_linux|run",
+  "sb": "tests/test_search_steps.py::TestFindInConda::test_found_windows_arm64_prefers_arch_dir|run",
+  "tb": "tests/test_search_steps.py::TestFindInConda::test_found_windows|run",
+  "ub": "tests/test_search_steps.py::TestFindInConda::test_linux_declared_versioned_soname_found_in_lib_dir|run",
+  "vb": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.5.0]|run",
+  "wb": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.backup]|run",
+  "xb": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.14]|run",
+  "yb": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so]|run",
+  "zb": "tests/test_search_steps.py::TestFindInCudaHome::test_found_linux|run",
+  "Ab": "tests/test_search_steps.py::TestFindInCudaHome::test_found_windows_arm64_prefers_arch_dir|run",
+  "Bb": "tests/test_search_steps.py::TestFindInCudaHome::test_found_windows|run",
+  "Cb": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[arm64-34404-False]|run",
+  "Db": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[arm64-43620-True]|run",
+  "Eb": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[x64-34404-True]|run",
+  "Fb": "tests/test_search_steps.py::TestFindInCudaHome::test_nvvm_windows_checks_binary_arch[x64-43620-False]|run",
+  "Gb": "tests/test_search_steps.py::TestFindInCudaHome::test_symlink_parent_root_selects_correct_library|run",
+  "Hb": "tests/test_search_steps.py::TestFindInSitePackages::test_cudnn_wheel_architecture_and_archive_fallback[arm64-x64-CUDNN_PATH]|run",
+  "Ib": "tests/test_search_steps.py::TestLinuxInstallRoots::test_nccl_home_prefers_canonical_installed_layout|run",
+  "Jb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[cudnn-CUDNN_PATH-lib64-libcudnn.so.9]|run",
+  "Kb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[cudnn-CUDNN_PATH-lib-libcudnn.so.9]|run",
+  "Lb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-build/lib-libnccl.so.2]|run",
+  "Mb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-lib64-libnccl.so.2]|run",
+  "Nb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-lib-libnccl.so.2]|run",
+  "Ob": "tests/test_search_steps.py::TestMissReports::test_product_root_miss_reports_each_directory_searched|run",
+  "Pb": "tests/test_search_steps.py::TestMissReports::test_program_files_miss_reports_each_root_searched|run",
+  "Qb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_does_not_cross_architectures[x64-bin/arm64]|run",
+  "Rb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[arm64-bin/arm64]|run",
+  "Sb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[x64-bin/x64]|run",
+  "Tb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_path_finds_supported_archive_layouts[x64-bin]|run",
+  "Ub": "tests/test_search_steps.py::TestWindowsInstallRoots::test_program_files_finds_versioned_cudnn_install|run",
+  "Vb": "tests/test_search_steps.py::TestWindowsInstallRoots::test_program_files_prefers_newest_numeric_cudnn_version_across_layouts|run",
+  "Wb": "tests/test_utils_resolve_path.py::test_resolve_path_anchors_another_drive_current_directory|run",
+  "Xb": "tests/test_utils_resolve_path.py::test_resolve_path_anchors_relative_parts|run",
+  "Yb": "tests/test_utils_resolve_path.py::test_resolve_path_follows_symlink_before_parent|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -202,7 +209,7 @@
             <a id="nextFileLink" class="nav" href="z_d6709abc2f7034d5_windows_arch_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-16 01:58 +0000
+            created at 2026-12-17 01:05 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -226,7 +233,7 @@
     <p class="pln"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="key">def</span> <span class="nam">resolve_path</span><span class="op">(</span><span class="op">*</span><span class="nam">parts</span><span class="op">:</span> <span class="nam">str</span> <span class="op">|</span> <span class="nam">os</span><span class="op">.</span><span class="nam">PathLike</span><span class="op">[</span><span class="nam">str</span><span class="op">]</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">str</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs8" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Build a canonical absolute path, resolving symlinks and parent components.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t">    <span class="key">return</span> <span class="nam">str</span><span class="op">(</span><span class="nam">Path</span><span class="op">(</span><span class="op">*</span><span class="nam">parts</span><span class="op">)</span><span class="op">.</span><span class="nam">resolve</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs10"><span class="r"><label for="ctxs10" class="ctx">133 ctx</label></span><span class="ctxs">2a b c d e f g h i j k l m n o p q r s t u v w x y z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 ! # $ % ' ( ) * + , - . / : ; = ? @ [ ] ^ _ ` { | } ~ abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCbDbEbFbGbHbIbJbKbLbMbNbObPbQbRb</span></p>
+    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t">    <span class="key">return</span> <span class="nam">str</span><span class="op">(</span><span class="nam">Path</span><span class="op">(</span><span class="op">*</span><span class="nam">parts</span><span class="op">)</span><span class="op">.</span><span class="nam">resolve</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs10"><span class="r"><label for="ctxs10" class="ctx">140 ctx</label></span><span class="ctxs">2a b c d e f g h i j k l m n o p q r s t u v w x y z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 ! # $ % ' ( ) * + , - . / : ; = ? @ [ ] ^ _ ` { | } ~ abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCbDbEbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYb</span></p>
 </main>
 <footer>
     <div class="content">
@@ -236,7 +243,7 @@
             <a class="nav" href="z_d6709abc2f7034d5_windows_arch_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-16 01:58 +0000
+            created at 2026-12-17 01:05 +0000
         </p>
     </div>
 </footer>

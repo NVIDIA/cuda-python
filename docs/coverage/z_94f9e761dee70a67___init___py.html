@@ -8,28 +8,46 @@
     <script type="text/javascript">
         contexts = {
   "a": "(empty)",
-  "b": "tests/test_utils.py::test_get_handle_error[None]|run",
-  "c": "tests/test_utils.py::test_get_handle_error[target0]|run",
-  "d": "tests/test_utils.py::test_get_handle_error[target1]|run",
-  "e": "tests/test_utils.py::test_get_handle_error[target2]|run",
-  "f": "tests/test_utils.py::test_get_handle[CUcontext]|run",
-  "g": "tests/test_utils.py::test_get_handle[CUevent]|run",
-  "h": "tests/test_utils.py::test_get_handle[CUfunction]|run",
-  "i": "tests/test_utils.py::test_get_handle[CUgraphExec]|run",
-  "j": "tests/test_utils.py::test_get_handle[CUgraphNode]|run",
-  "k": "tests/test_utils.py::test_get_handle[CUgraph]|run",
-  "l": "tests/test_utils.py::test_get_handle[CUkernel]|run",
-  "m": "tests/test_utils.py::test_get_handle[CUlibrary]|run",
-  "n": "tests/test_utils.py::test_get_handle[CUmemoryPool]|run",
-  "o": "tests/test_utils.py::test_get_handle[CUmodule]|run",
-  "p": "tests/test_utils.py::test_get_handle[CUstream]|run",
-  "q": "tests/test_utils.py::test_get_handle[cudaEvent_t]|run",
-  "r": "tests/test_utils.py::test_get_handle[cudaGraphExec_t]|run",
-  "s": "tests/test_utils.py::test_get_handle[cudaGraphNode_t]|run",
-  "t": "tests/test_utils.py::test_get_handle[cudaGraph_t]|run",
-  "u": "tests/test_utils.py::test_get_handle[cudaMemPool_t]|run",
-  "v": "tests/test_utils.py::test_get_handle[cudaStream_t]|run",
-  "w": "tests/test_utils.py::test_get_handle_does_not_report_a_registered_type_as_unknown|run"
+  "b": "tests/legacy_api/test_legacy_utils.py::test_get_handle_error[None]|run",
+  "c": "tests/legacy_api/test_legacy_utils.py::test_get_handle_error[target0]|run",
+  "d": "tests/legacy_api/test_legacy_utils.py::test_get_handle_error[target1]|run",
+  "e": "tests/legacy_api/test_legacy_utils.py::test_get_handle_error[target2]|run",
+  "f": "tests/test_cudart.py::test_cudart_stream_get_capture_info_arrays_are_copies|run",
+  "g": "tests/test_utils.py::test_get_handle_accepts_numpy_integers[int32]|run",
+  "h": "tests/test_utils.py::test_get_handle_accepts_numpy_integers[int64]|run",
+  "i": "tests/test_utils.py::test_get_handle_accepts_numpy_integers[uint64_0]|run",
+  "j": "tests/test_utils.py::test_get_handle_accepts_numpy_integers[uint64_1]|run",
+  "k": "tests/test_utils.py::test_get_handle_error[None]|run",
+  "l": "tests/test_utils.py::test_get_handle_error[target0]|run",
+  "m": "tests/test_utils.py::test_get_handle_error[target1]|run",
+  "n": "tests/test_utils.py::test_get_handle_error[target2]|run",
+  "o": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[1.5_0]|run",
+  "p": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[1.5_1]|run",
+  "q": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[1_0]|run",
+  "r": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[1_1]|run",
+  "s": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[True]|run",
+  "t": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[obj1]|run",
+  "u": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUcontext]|run",
+  "v": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUevent]|run",
+  "w": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUfunction]|run",
+  "x": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUgraphExec]|run",
+  "y": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUgraphNode]|run",
+  "z": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUgraph]|run",
+  "A": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUkernel]|run",
+  "B": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUlibrary]|run",
+  "C": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUmemoryPool]|run",
+  "D": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUmodule]|run",
+  "E": "tests/legacy_api/test_legacy_utils.py::test_get_handle[CUstream]|run",
+  "F": "tests/legacy_api/test_legacy_utils.py::test_get_handle[cudaEvent_t]|run",
+  "G": "tests/legacy_api/test_legacy_utils.py::test_get_handle[cudaGraphExec_t]|run",
+  "H": "tests/legacy_api/test_legacy_utils.py::test_get_handle[cudaGraphNode_t]|run",
+  "I": "tests/legacy_api/test_legacy_utils.py::test_get_handle[cudaGraph_t]|run",
+  "J": "tests/legacy_api/test_legacy_utils.py::test_get_handle[cudaMemPool_t]|run",
+  "K": "tests/legacy_api/test_legacy_utils.py::test_get_handle[cudaStream_t]|run",
+  "L": "tests/legacy_api/test_legacy_utils.py::test_get_handle_does_not_report_a_registered_type_as_unknown|run",
+  "M": "tests/test_utils.py::test_get_handle_does_not_report_a_registered_type_as_unknown|run",
+  "N": "tests/test_utils.py::test_get_handle_v2_int_passthrough|run",
+  "O": "tests/test_utils.py::test_get_handle_v2_real_handles|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -81,8 +99,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">16 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">16<span class="text"> run</span></button>
+            <span class="text">21 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">21<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">0<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
         </h2>
@@ -92,7 +110,7 @@
             <a id="nextFileLink" class="nav" href="z_94f9e761dee70a67__envvar_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-16 01:58 +0000
+            created at 2026-12-17 01:05 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -109,41 +127,53 @@
 <main id="source">
     <p class="pln"><span class="n"><a id="t1" href="#t1">1</a></span><span class="t"><span class="com"># SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2" href="#t2">2</a></span><span class="t"><span class="com"># SPDX-License-Identifier: Apache-2.0</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t3" href="#t3">3</a></span><span class="t"><span class="key">from</span> <span class="nam">collections</span><span class="op">.</span><span class="nam">abc</span> <span class="key">import</span> <span class="nam">Callable</span>&nbsp;</span><span class="r"><label for="ctxs3" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t4" href="#t4">4</a></span><span class="t"><span class="key">from</span> <span class="nam">typing</span> <span class="key">import</span> <span class="nam">Any</span>&nbsp;</span><span class="r"><label for="ctxs4" class="ctx">(empty)</label></span></p>
-    <p class="pln"><span class="n"><a id="t5" href="#t5">5</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">_envvar</span> <span class="key">import</span> <span class="nam">envvar_bool</span>&nbsp;</span><span class="r"><label for="ctxs6" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">_nvvm_utils</span> <span class="key">import</span> <span class="nam">check_nvvm_compiler_options</span>&nbsp;</span><span class="r"><label for="ctxs7" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">_ptx_utils</span> <span class="key">import</span> <span class="nam">get_minimal_required_cuda_ver_from_ptx_ver</span><span class="op">,</span> <span class="nam">get_ptx_ver</span>&nbsp;</span><span class="r"><label for="ctxs8" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">_version_check</span> <span class="key">import</span> <span class="nam">warn_if_cuda_major_version_mismatch</span>&nbsp;</span><span class="r"><label for="ctxs9" class="ctx">(empty)</label></span></p>
-    <p class="pln"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t"><span class="nam">_handle_getters</span><span class="op">:</span> <span class="nam">dict</span><span class="op">[</span><span class="nam">type</span><span class="op">,</span> <span class="nam">Callable</span><span class="op">[</span><span class="op">[</span><span class="nam">Any</span><span class="op">]</span><span class="op">,</span> <span class="nam">int</span><span class="op">]</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="op">}</span>&nbsp;</span><span class="r"><label for="ctxs11" class="ctx">(empty)</label></span></p>
-    <p class="pln"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t3" href="#t3">3</a></span><span class="t"><span class="key">import</span> <span class="nam">numbers</span>&nbsp;</span><span class="r"><label for="ctxs3" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t4" href="#t4">4</a></span><span class="t"><span class="key">from</span> <span class="nam">collections</span><span class="op">.</span><span class="nam">abc</span> <span class="key">import</span> <span class="nam">Callable</span>&nbsp;</span><span class="r"><label for="ctxs4" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t5" href="#t5">5</a></span><span class="t"><span class="key">from</span> <span class="nam">typing</span> <span class="key">import</span> <span class="nam">Any</span>&nbsp;</span><span class="r"><label for="ctxs5" class="ctx">(empty)</label></span></p>
+    <p class="pln"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">_envvar</span> <span class="key">import</span> <span class="nam">envvar_bool</span>&nbsp;</span><span class="r"><label for="ctxs7" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">_nvvm_utils</span> <span class="key">import</span> <span class="nam">check_nvvm_compiler_options</span>&nbsp;</span><span class="r"><label for="ctxs8" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">_ptx_utils</span> <span class="key">import</span> <span class="nam">get_minimal_required_cuda_ver_from_ptx_ver</span><span class="op">,</span> <span class="nam">get_ptx_ver</span>&nbsp;</span><span class="r"><label for="ctxs9" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">_version_check</span> <span class="key">import</span> <span class="nam">warn_if_cuda_major_version_mismatch</span>&nbsp;</span><span class="r"><label for="ctxs10" class="ctx">(empty)</label></span></p>
+    <p class="pln"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t"><span class="nam">_handle_getters</span><span class="op">:</span> <span class="nam">dict</span><span class="op">[</span><span class="nam">type</span><span class="op">,</span> <span class="nam">Callable</span><span class="op">[</span><span class="op">[</span><span class="nam">Any</span><span class="op">]</span><span class="op">,</span> <span class="nam">int</span><span class="op">]</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="op">}</span>&nbsp;</span><span class="r"><label for="ctxs12" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t14" href="#t14">14</a></span><span class="t"><span class="key">def</span> <span class="nam">_add_cuda_native_handle_getter</span><span class="op">(</span><span class="nam">t</span><span class="op">:</span> <span class="nam">type</span><span class="op">,</span> <span class="nam">getter</span><span class="op">:</span> <span class="nam">Callable</span><span class="op">[</span><span class="op">[</span><span class="nam">Any</span><span class="op">]</span><span class="op">,</span> <span class="nam">int</span><span class="op">]</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs14" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t">    <span class="nam">_handle_getters</span><span class="op">[</span><span class="nam">t</span><span class="op">]</span> <span class="op">=</span> <span class="nam">getter</span>&nbsp;</span><span class="r"><label for="ctxs15" class="ctx">(empty)</label></span></p>
-    <p class="pln"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t14" href="#t14">14</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t"><span class="key">def</span> <span class="nam">_add_cuda_native_handle_getter</span><span class="op">(</span><span class="nam">t</span><span class="op">:</span> <span class="nam">type</span><span class="op">,</span> <span class="nam">getter</span><span class="op">:</span> <span class="nam">Callable</span><span class="op">[</span><span class="op">[</span><span class="nam">Any</span><span class="op">]</span><span class="op">,</span> <span class="nam">int</span><span class="op">]</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs15" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t">    <span class="nam">_handle_getters</span><span class="op">[</span><span class="nam">t</span><span class="op">]</span> <span class="op">=</span> <span class="nam">getter</span>&nbsp;</span><span class="r"><label for="ctxs16" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t"><span class="key">def</span> <span class="nam">get_cuda_native_handle</span><span class="op">(</span><span class="nam">obj</span><span class="op">:</span> <span class="nam">Any</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">int</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs18" class="ctx">(empty)</label></span></p>
-    <p class="pln"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Returns the address of the provided CUDA Python object as a Python int.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t"><span class="str">    Parameters</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t"><span class="str">    ----------</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t"><span class="str">    obj : Any</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t"><span class="str">        CUDA Python object</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t"><span class="str">    Returns</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t"><span class="str">    -------</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t"><span class="str">    int : The object address.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">    <span class="nam">obj_type</span> <span class="op">=</span> <span class="nam">type</span><span class="op">(</span><span class="nam">obj</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs30"><span class="r"><label for="ctxs30" class="ctx">22 ctx</label></span><span class="ctxs">1fghijklmnopqrstuvwbcde</span></p>
-    <p class="run"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">    <span class="key">try</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs31"><span class="r"><label for="ctxs31" class="ctx">22 ctx</label></span><span class="ctxs">1fghijklmnopqrstuvwbcde</span></p>
-    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">        <span class="nam">getter</span> <span class="op">=</span> <span class="nam">_handle_getters</span><span class="op">[</span><span class="nam">obj_type</span><span class="op">]</span>&nbsp;</span><input type="checkbox" id="ctxs32"><span class="r"><label for="ctxs32" class="ctx">22 ctx</label></span><span class="ctxs">1fghijklmnopqrstuvwbcde</span></p>
-    <p class="run"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">    <span class="key">except</span> <span class="nam">KeyError</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs33"><span class="r"><label for="ctxs33" class="ctx">4 ctx</label></span><span class="ctxs">1bcde</span></p>
-    <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">        <span class="key">raise</span> <span class="nam">TypeError</span><span class="op">(</span><span class="str">&quot;Unknown type: &quot;</span> <span class="op">+</span> <span class="nam">str</span><span class="op">(</span><span class="nam">obj_type</span><span class="op">)</span><span class="op">)</span> <span class="key">from</span> <span class="key">None</span>&nbsp;</span><input type="checkbox" id="ctxs34"><span class="r"><label for="ctxs34" class="ctx">4 ctx</label></span><span class="ctxs">1bcde</span></p>
-    <p class="pln"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">    <span class="com"># Deliberately outside the try: a KeyError raised by the getter itself is a</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t">    <span class="com"># bug in that getter, not an unregistered type.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t">    <span class="key">return</span> <span class="nam">getter</span><span class="op">(</span><span class="nam">obj</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs37"><span class="r"><label for="ctxs37" class="ctx">18 ctx</label></span><span class="ctxs">1fghijklmnopqrstuvw</span></p>
+    <p class="pln"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t"><span class="key">def</span> <span class="nam">get_cuda_native_handle</span><span class="op">(</span><span class="nam">obj</span><span class="op">:</span> <span class="nam">Any</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">int</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs19" class="ctx">(empty)</label></span></p>
+    <p class="pln"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Returns the address of the provided CUDA Python object as a Python int.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t"><span class="str">    Parameters</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t"><span class="str">    ----------</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t"><span class="str">    obj : Any</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t"><span class="str">        CUDA Python object. A plain :class:`int`, such as a handle returned by</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t"><span class="str">        :mod:`cuda.bindings._v2.driver` or :mod:`cuda.bindings._v2.runtime`, is</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t"><span class="str">        already a native handle and is returned unchanged. Other integer</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t"><span class="str">        scalars, such as the NumPy integers that index the arrays returned by</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t"><span class="str">        the ``_v2`` bindings, are converted to a plain :class:`int`.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t"><span class="str">    Returns</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t"><span class="str">    -------</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t"><span class="str">    int : The object address.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">    <span class="nam">obj_type</span> <span class="op">=</span> <span class="nam">type</span><span class="op">(</span><span class="nam">obj</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs35"><span class="r"><label for="ctxs35" class="ctx">40 ctx</label></span><span class="ctxs">1uvwxyzABCDEFGHIJKLbcdefghijMklmnopqrstNO</span></p>
+    <p class="pln"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t">    <span class="com"># The _v2 bindings represent handles as plain ints.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t">    <span class="key">if</span> <span class="nam">obj_type</span> <span class="key">is</span> <span class="nam">int</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs37"><span class="r"><label for="ctxs37" class="ctx">40 ctx</label></span><span class="ctxs">1uvwxyzABCDEFGHIJKLbcdefghijMklmnopqrstNO</span></p>
+    <p class="run"><span class="n"><a id="t38" href="#t38">38</a></span><span class="t">        <span class="key">return</span> <span class="nam">obj</span>&nbsp;</span><input type="checkbox" id="ctxs38"><span class="r"><label for="ctxs38" class="ctx">2 ctx</label></span><span class="ctxs">1NO</span></p>
+    <p class="run"><span class="n"><a id="t39" href="#t39">39</a></span><span class="t">    <span class="key">try</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs39"><span class="r"><label for="ctxs39" class="ctx">38 ctx</label></span><span class="ctxs">1uvwxyzABCDEFGHIJKLbcdefghijMklmnopqrst</span></p>
+    <p class="run"><span class="n"><a id="t40" href="#t40">40</a></span><span class="t">        <span class="nam">getter</span> <span class="op">=</span> <span class="nam">_handle_getters</span><span class="op">[</span><span class="nam">obj_type</span><span class="op">]</span>&nbsp;</span><input type="checkbox" id="ctxs40"><span class="r"><label for="ctxs40" class="ctx">38 ctx</label></span><span class="ctxs">1uvwxyzABCDEFGHIJKLbcdefghijMklmnopqrst</span></p>
+    <p class="run"><span class="n"><a id="t41" href="#t41">41</a></span><span class="t">    <span class="key">except</span> <span class="nam">KeyError</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs41"><span class="r"><label for="ctxs41" class="ctx">19 ctx</label></span><span class="ctxs">1bcdefghijklmnopqrst</span></p>
+    <p class="pln"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t">        <span class="com"># Integer scalars that are not an exact ``int``, such as the NumPy integers that index the arrays</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t43" href="#t43">43</a></span><span class="t">        <span class="com"># returned by the _v2 bindings. ``bool`` is not a handle.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t44" href="#t44">44</a></span><span class="t">        <span class="key">if</span> <span class="nam">isinstance</span><span class="op">(</span><span class="nam">obj</span><span class="op">,</span> <span class="nam">numbers</span><span class="op">.</span><span class="nam">Integral</span><span class="op">)</span> <span class="key">and</span> <span class="key">not</span> <span class="nam">isinstance</span><span class="op">(</span><span class="nam">obj</span><span class="op">,</span> <span class="nam">bool</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><input type="checkbox" id="ctxs44"><span class="r"><label for="ctxs44" class="ctx">19 ctx</label></span><span class="ctxs">1bcdefghijklmnopqrst</span></p>
+    <p class="run"><span class="n"><a id="t45" href="#t45">45</a></span><span class="t">            <span class="key">return</span> <span class="nam">int</span><span class="op">(</span><span class="nam">obj</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs45"><span class="r"><label for="ctxs45" class="ctx">5 ctx</label></span><span class="ctxs">1fghij</span></p>
+    <p class="run"><span class="n"><a id="t46" href="#t46">46</a></span><span class="t">        <span class="key">raise</span> <span class="nam">TypeError</span><span class="op">(</span><span class="str">&quot;Unknown type: &quot;</span> <span class="op">+</span> <span class="nam">str</span><span class="op">(</span><span class="nam">obj_type</span><span class="op">)</span><span class="op">)</span> <span class="key">from</span> <span class="key">None</span>&nbsp;</span><input type="checkbox" id="ctxs46"><span class="r"><label for="ctxs46" class="ctx">14 ctx</label></span><span class="ctxs">1bcdeklmnopqrst</span></p>
+    <p class="pln"><span class="n"><a id="t47" href="#t47">47</a></span><span class="t">    <span class="com"># Deliberately outside the try: a KeyError raised by the getter itself is a</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t48" href="#t48">48</a></span><span class="t">    <span class="com"># bug in that getter, not an unregistered type.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t49" href="#t49">49</a></span><span class="t">    <span class="key">return</span> <span class="nam">getter</span><span class="op">(</span><span class="nam">obj</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs49"><span class="r"><label for="ctxs49" class="ctx">19 ctx</label></span><span class="ctxs">1uvwxyzABCDEFGHIJKLM</span></p>
 </main>
 <footer>
     <div class="content">
@@ -153,7 +183,7 @@
             <a class="nav" href="z_94f9e761dee70a67__envvar_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-16 01:58 +0000
+            created at 2026-12-17 01:05 +0000
         </p>
     </div>
 </footer>
