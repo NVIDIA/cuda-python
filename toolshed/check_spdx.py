@@ -2,11 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import datetime
-import os
 import re
 import subprocess
 import sys
-from pathlib import PureWindowsPath
+from pathlib import Path, PureWindowsPath
 
 import pathspec
 
@@ -22,24 +21,41 @@ TOP_LEVEL_FILE_LICENSE_IDENTIFIER = "Apache-2.0"
 # Every top-level directory needs to have an entry here, so new paths
 # can't slip in without a reviewed license decision.
 TOP_LEVEL_DIRS_LICENSE_IDENTIFIERS = {
+    ".agents": "Apache-2.0",
     ".github": "Apache-2.0",
     "benchmarks": "Apache-2.0",
     "ci": "Apache-2.0",
-    "cuda_bindings": "Apache-2.0",
+    "cuda_bindings_13": "Apache-2.0",
+    "cuda_bindings_12": "Apache-2.0",
     "cuda_core": "Apache-2.0",
     "cuda_pathfinder": "Apache-2.0",
     "cuda_python": "Apache-2.0",
     "cuda_python_test_helpers": "Apache-2.0",
     "qa": "LicenseRef-NVIDIA-SOFTWARE-LICENSE",
+    "samples": "Apache-2.0",
     "scripts": "Apache-2.0",
+    "skills": "Apache-2.0",
     "toolshed": "Apache-2.0",
 }
 
 SPDX_IGNORE_FILENAME = ".spdx-ignore"
+REPOSITORY_LICENSE_CONTENTS = Path("LICENSE").read_bytes()
+
+
+def license_files_match_repository(filepaths):
+    licenses_match = True
+    for filepath in filepaths:
+        license_path = Path(filepath)
+        if license_path.name != "LICENSE":
+            continue
+        if license_path.read_bytes() != REPOSITORY_LICENSE_CONTENTS:
+            print(f"PACKAGE LICENSE {filepath!r} does not match repository LICENSE")
+            licenses_match = False
+    return licenses_match
 
 
 def load_spdx_ignore():
-    if os.path.exists(SPDX_IGNORE_FILENAME):
+    if Path(SPDX_IGNORE_FILENAME).exists():
         with open(SPDX_IGNORE_FILENAME, encoding="utf-8") as f:
             lines = f.readlines()
     else:
@@ -50,20 +66,30 @@ def load_spdx_ignore():
 
 COPYRIGHT_REGEX = (
     rb"Copyright \(c\) (?P<years>[0-9]{4}(-[0-9]{4})?) "
-    rb"(?P<affiliation>NVIDIA CORPORATION( & AFFILIATES\. All rights reserved\.)?)"
+    rb"(?P<affiliation>NVIDIA CORPORATION & AFFILIATES\. All rights reserved\.)"
 )
 COPYRIGHT_SUB = r"Copyright (c) {} \g<affiliation>"
-CURRENT_YEAR = str(datetime.datetime.now(tz=datetime.timezone.utc).year)
+CURRENT_YEAR = str(datetime.datetime.now(tz=datetime.UTC).year)
 
 
-def is_staged(filepath):
-    # If the file is staged, we need to update it to the current year
-    process = subprocess.run(  # noqa: S603
-        ["git", "diff", "--staged", "--", filepath],  # noqa: S607
+def last_modified_year(filepath):
+    # Staged or unstaged working-tree changes mean the file is being modified now.
+    status = subprocess.run(  # noqa: S603
+        ["git", "status", "--porcelain", "--", filepath],  # noqa: S607
         capture_output=True,
         text=True,
     )
-    return process.stdout.strip() != ""
+    if status.stdout.strip():
+        return int(CURRENT_YEAR)
+    # Use the last commit's UTC year, matching the year for working-tree changes.
+    log = subprocess.run(  # noqa: S603
+        ["git", "log", "-1", "--no-show-signature", "--format=%ct", "--", filepath],  # noqa: S607
+        capture_output=True,
+        text=True,
+    )
+    timestamp = log.stdout.strip()
+    # Fall back to current year for brand-new untracked files with no git history.
+    return datetime.datetime.fromtimestamp(int(timestamp), tz=datetime.UTC).year if timestamp else int(CURRENT_YEAR)
 
 
 def normalize_repo_path(filepath):
@@ -150,13 +176,15 @@ def validate_or_fix_copyright(filepath, blob, fix):
     else:
         start_year = end_year = years
 
-    if not is_staged(filepath) or int(end_year) >= int(CURRENT_YEAR):
+    if int(end_year) >= last_modified_year(filepath):
         return True, blob
 
     print(f"OUTDATED copyright {years!r} (expected {CURRENT_YEAR!r}) in {filepath!r}")
     if not fix:
         return False, blob
 
+    # Always write the current year: committing the fix is itself a change made
+    # this year, so an older year would be stale again immediately.
     new_years = f"{start_year}-{CURRENT_YEAR}"
     return (
         False,
@@ -203,9 +231,12 @@ def main(args):
     else:
         fix = False
 
+    returncode = 0
+    if not license_files_match_repository(args):
+        returncode = 1
+
     ignore_spec = load_spdx_ignore()
 
-    returncode = 0
     for filepath in args:
         if ignore_spec.match_file(filepath):
             continue

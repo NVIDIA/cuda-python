@@ -8,10 +8,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from cuda.bindings cimport cydriver
 from cuda.core._device_resources cimport DeviceResources, SMResource, WorkqueueResource
 from cuda.core._device_resources import SMResource, WorkqueueResource
-from cuda.core._resource_handles cimport (
+from cuda.core._rt cimport (
     ContextHandle,
     GreenCtxHandle,
     as_cu,
@@ -21,7 +20,7 @@ from cuda.core._resource_handles cimport (
     as_intptr,
     as_py,
 )
-from cuda.core._stream import Stream
+from cuda.core._stream import Stream, StreamOptions
 from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
 
 if TYPE_CHECKING:
@@ -54,7 +53,7 @@ cdef class Context:
 
     @staticmethod
     cdef Context _from_green_ctx(type cls, GreenCtxHandle h_green_ctx, int device_id):
-        """Create Context from an owning green context handle."""
+        """Create Context from an owning handle to a green context."""
         cdef ContextHandle h_context = create_context_handle_from_green_ctx(h_green_ctx)
         if not h_context:
             HANDLE_RETURN(get_last_error())
@@ -75,6 +74,11 @@ cdef class Context:
         return self.handle
 
     @property
+    def is_closed(self) -> bool:
+        """Whether this context has been closed."""
+        return self._h_context.get() == NULL
+
+    @property
     def is_green(self) -> bool:
         """True if this context was created from device resources."""
         if not self._h_context:
@@ -91,12 +95,11 @@ cdef class Context:
 
         Raises :class:`RuntimeError` if the context has been closed.
         """
-        if not self._h_context:
-            raise RuntimeError("Cannot query resources on a closed context")
+        Context_check_open(self)
         return DeviceResources._init_from_ctx(self._h_context, self._device_id)
 
-    def create_stream(self, options: object = None) -> Stream:
-        """Create a new stream bound to this green context.
+    def create_stream(self, options: StreamOptions | None = None) -> Stream:
+        """Create a new stream in this green context.
 
         This method is only available on green contexts. For primary
         contexts, use :meth:`Device.create_stream` instead.
@@ -111,8 +114,7 @@ cdef class Context:
         :obj:`~_stream.Stream`
             Newly created stream object.
         """
-        if not self._h_context:
-            raise RuntimeError("Cannot create a stream on a closed context")
+        Context_check_open(self)
         if not self.is_green:
             raise RuntimeError(
                 "Context.create_stream() is only supported on green contexts. "
@@ -122,16 +124,22 @@ cdef class Context:
         return Stream._init(options=options, device_id=self._device_id, ctx=self)
 
     cpdef close(self):
-        """Release this context wrapper's underlying CUDA handles."""
-        cdef cydriver.CUcontext current_ctx
-        if self._h_context and as_cu(self._h_context) != NULL:
-            with nogil:
-                HANDLE_RETURN(cydriver.cuCtxGetCurrent(&current_ctx))
-            if current_ctx == as_cu(self._h_context):
-                raise RuntimeError(
-                    "Cannot close a CUDA context while it is current. "
-                    "Restore a previous context before closing this context."
-                )
+        """Release this context wrapper's underlying CUDA handles.
+
+        The context may be current on any thread, including the calling one.
+        For a green context created by ``cuda.core``, a :class:`Device` keeps
+        its own reference while that context is its bound context. Making
+        another context current does not by itself release that reference.
+        Streams and events created in the context also keep it alive.
+
+        .. warning::
+            Making a context current by other means, such as
+            ``cuCtxSetCurrent`` or another library, does not by itself make
+            ``cuda.core`` keep it alive. Before releasing the last reference
+            to a context, make sure it is no longer current on any thread.
+            Otherwise, later calls on those threads can fail with
+            ``CUDA_ERROR_CONTEXT_IS_DESTROYED``.
+        """
         self._h_context.reset()
 
     def __eq__(self, other: object) -> bool:

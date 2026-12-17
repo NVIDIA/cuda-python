@@ -3,9 +3,10 @@
 
 
 import math
+from contextlib import closing
 
 import pytest
-from helpers.latch import LatchKernel
+from helpers.latch import LatchKernel, hold_stream
 from helpers.nanosleep_kernel import NanosleepKernel
 
 import cuda.core
@@ -14,6 +15,10 @@ from cuda.core import (
     Event,
     EventOptions,
 )
+
+# Short enough that a stalled host call fails fast; long enough that the
+# latch cannot time out on its own during the few calls it guards.
+_LATCH_TIMEOUT_SEC = 10
 
 
 def test_event_init_disabled():
@@ -119,23 +124,25 @@ def test_error_timing_recorded():
 
 
 @pytest.mark.skipif(Device().compute_capability.major < 7, reason="__nanosleep is only available starting Volta (sm70)")
-def test_error_timing_incomplete():
-    device = Device()
-    device.set_current()
-    latch = LatchKernel(device)
+@pytest.mark.thread_unsafe(reason="requires a barrier wait to avoid overlapping pinned latch allocations")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_error_timing_incomplete(init_cuda):
+    device = init_cuda
+    latch = LatchKernel(device, timeout_sec=_LATCH_TIMEOUT_SEC)
     enabled = EventOptions(timing_enabled=True)
     stream = device.create_stream()
 
     event1 = stream.record(options=enabled)
-    latch.launch(stream)
-    event3 = stream.record(options=enabled)
+    # Create event3 before the latch holds the stream, so that no event
+    # creation runs while the stream is held.
+    event3 = device.create_event(options=enabled)
 
-    # event3 will never complete because the latch has not been released
-    with pytest.raises(RuntimeError, match="^One or both events have not completed."):
-        event3 - event1
+    with hold_stream(latch, stream):
+        stream.record(event3)
+        # event3 cannot complete while the latch holds the stream
+        with pytest.raises(RuntimeError, match="^One or both events have not completed."):
+            event3 - event1
 
-    latch.release()
-    event3.sync()
     event3 - event1  # this should work
 
 
@@ -222,17 +229,22 @@ def test_event_ipc_descriptor_non_ipc(init_cuda):
         _ = event.ipc_descriptor
 
 
+@pytest.mark.skipif(Device().compute_capability.major < 7, reason="__nanosleep is only available starting Volta (sm70)")
+@pytest.mark.thread_unsafe(reason="requires a barrier wait to avoid overlapping pinned latch allocations")
 def test_event_is_done_false(init_cuda):
     """Event.is_done returns False when captured work has not yet completed."""
-    device = Device()
-    latch = LatchKernel(device)
-    stream = device.create_stream()
-    latch.launch(stream)
-    event = stream.record()
-    # The latch holds the kernel; the event cannot be done yet.
-    assert event.is_done is False
-    latch.release()
-    event.sync()
+    device = init_cuda
+    # Create the event before the latch holds the stream (see hold_stream).
+    event = device.create_event()
+    with (
+        closing(LatchKernel(device, timeout_sec=_LATCH_TIMEOUT_SEC)) as latch,
+        closing(device.create_stream()) as stream,
+    ):
+        with hold_stream(latch, stream):
+            stream.record(event)
+            # The latch holds the stream; the event cannot be done yet.
+            assert event.is_done is False
+        assert event.is_done
 
 
 def test_import_truncated_event_descriptor():
@@ -353,3 +365,30 @@ def test_event_set_membership(init_cuda):
     # Same event should not add duplicate
     event_set.add(e1)
     assert len(event_set) == 2
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+def test_closed_event_rejected_before_operations(init_cuda):
+    device = Device()
+    stream = device.create_stream()
+    event = device.create_event()
+    other = device.create_event()
+    event.close()
+
+    assert event.is_closed
+    for operation in (
+        event.sync,
+        lambda: event.is_done,
+        lambda: event.is_ipc_enabled,
+        lambda: event.is_timing_enabled,
+        lambda: event.is_blocking_sync,
+        lambda: event.ipc_descriptor,
+        lambda: event.device,
+        lambda: event.context,
+        lambda: stream.record(event),
+        lambda: stream.wait(event),
+        lambda: event - other,
+        lambda: other - event,
+    ):
+        with pytest.raises(RuntimeError, match="Event has been closed"):
+            operation()
