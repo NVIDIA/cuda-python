@@ -151,6 +151,8 @@ Known issues
 
 - :attr:`system.Device.compute_running_processes` can raise ``InsufficientSizeError``
   when a process starts on the device while the property is being read. This is
-  a bug in ``cuda.bindings``. Upgrade ``cuda.bindings`` to 13.6 or later to
-  resolve it.
+  a bug in ``cuda.bindings``. With CUDA 13, upgrade ``cuda.bindings`` to 13.6 or
+  later to resolve it. With CUDA 12, upgrade to the next ``cuda.bindings`` 12.9.x
+  release, because ``cuda.core`` requires ``cuda.bindings`` of the same CUDA major
+  version as its own build.
   (`#3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`__)
