@@ -31,6 +31,7 @@ def test_nvlink_get_link_count(all_devices):
             assert value.value.ui_val <= nvml.NVLINK_MAX_LINKS, f"Unexpected link count {value.value.ui_val}"
 
 
+@pytest.mark.thread_unsafe(reason="Changes the device-wide NVLink low power threshold")
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_device_set_nvlink_device_low_power_threshold(all_devices, subtests):
     """The threshold argument must reach NVML. It used to be dropped, so NVML received
