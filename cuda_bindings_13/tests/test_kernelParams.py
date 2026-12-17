@@ -7,16 +7,7 @@ import numpy as np
 import pytest
 
 import cuda.bindings._v2.nvrtc as nvrtc
-import cuda.bindings.runtime as cudart
-from cuda.bindings._v2 import driver
-
-
-def ASSERT_DRV(err):
-    if isinstance(err, cudart.cudaError_t):
-        if err != cudart.cudaError_t.cudaSuccess:
-            raise RuntimeError(f"Cudart Error: {err}")
-    else:
-        raise RuntimeError(f"Unknown error type: {err}")
+from cuda.bindings._v2 import driver, runtime
 
 
 def common_nvrtc(allKernelStrings, dev):
@@ -352,37 +343,33 @@ def test_kernelParams(use_ctypes_as_values, device):
 def test_kernelParams_types_cuda(device):
     uvaSupported = driver.device_get_attribute(driver.DeviceAttribute.UNIFIED_ADDRESSING, device)
 
-    err, perr = cudart.cudaMalloc(ctypes.sizeof(ctypes.c_int))
-    ASSERT_DRV(err)
-    err, pSurface_host = cudart.cudaHostAlloc(cudart.sizeof(cudart.cudaSurfaceObject_t), cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
-    err, pDim3_host = cudart.cudaHostAlloc(cudart.sizeof(cudart.dim3), cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
+    perr = runtime.malloc(ctypes.sizeof(ctypes.c_int))
+    pSurface_host = runtime.host_alloc(ctypes.sizeof(ctypes.c_ulonglong), runtime.HostAllocFlags.MAPPED)
+    pDim3_host = runtime.host_alloc(ctypes.sizeof(ctypes.c_uint) * 3, runtime.HostAllocFlags.MAPPED)
 
     # Get device pointer if UVM is not enabled
     if uvaSupported:
         kernelValues = (
-            cudart.cudaError_t.cudaErrorUnknown,
+            runtime.Error.ERROR_UNKNOWN,
             perr,  # enums
-            cudart.cudaSurfaceObject_t(248),
-            cudart.cudaSurfaceObject_t(_ptr=pSurface_host),  # typedef of primative
-            cudart.dim3(),
-            cudart.dim3(_ptr=pDim3_host),
+            248,
+            pSurface_host,
+            runtime.Dim3(),
+            pDim3_host,
         )  # struct
     else:
-        err, pSurface_device = cudart.cudaHostGetDevicePointer(pSurface_host, 0)
-        ASSERT_DRV(err)
-        err, pDim3_device = cudart.cudaHostGetDevicePointer(pDim3_host, 0)
-        ASSERT_DRV(err)
+        pSurface_device = runtime.host_get_device_pointer(pSurface_host, 0)
+        pDim3_device = runtime.host_get_device_pointer(pDim3_host, 0)
         kernelValues = (
-            cudart.cudaError_t.cudaErrorUnknown,
+            runtime.Error.ERROR_UNKNOWN,
             perr,  # enums
-            cudart.cudaSurfaceObject_t(248),
-            cudart.cudaSurfaceObject_t(_ptr=pSurface_device),  # typedef of primative
-            cudart.dim3(),
-            cudart.dim3(_ptr=pDim3_device),
+            248,
+            pSurface_device,
+            runtime.Dim3(),
+            pDim3_device,
         )  # struct
-    kernelTypes = (None, ctypes.c_void_p, None, ctypes.c_void_p, None, ctypes.c_void_p)
+    # cudaSurfaceObject_t is a plain integer handle, passed by value as an unsigned long long
+    kernelTypes = (None, ctypes.c_void_p, ctypes.c_ulonglong, ctypes.c_void_p, None, ctypes.c_void_p)
     kernelValues[4].x = 1
     kernelValues[4].y = 2
     kernelValues[4].z = 3
@@ -424,40 +411,29 @@ def test_kernelParams_types_cuda(device):
 
     # Retrieve each dptr
     host_err = ctypes.c_int()
-    (err,) = cudart.cudaMemcpyAsync(
+    runtime.memcpy_async(
         ctypes.addressof(host_err),
         perr,
         ctypes.sizeof(ctypes.c_int()),
-        cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost,
+        runtime.MemCpyKind.DEVICE_TO_HOST,
         stream,
     )
-    ASSERT_DRV(err)
 
     # Validate kernel values
     driver.stream_synchronize(stream)
-    cuda_err = cudart.cudaError_t(host_err.value)
+    cuda_err = runtime.Error(host_err.value)
 
-    if uvaSupported:
-        assert kernelValues[0] == cuda_err
-        assert int(kernelValues[2]) == int(kernelValues[3])
-        assert kernelValues[4].x == kernelValues[5].x
-        assert kernelValues[4].y == kernelValues[5].y
-        assert kernelValues[4].z == kernelValues[5].z
-    else:
-        surface_host = cudart.cudaSurfaceObject_t(_ptr=pSurface_host)
-        dim3_host = cudart.dim3(_ptr=pDim3_host)
-        assert kernelValues[0] == cuda_err
-        assert int(kernelValues[2]) == int(surface_host)
-        assert kernelValues[4].x == dim3_host.x
-        assert kernelValues[4].y == dim3_host.y
-        assert kernelValues[4].z == dim3_host.z
+    surface_host = ctypes.c_ulonglong.from_address(pSurface_host)
+    dim3_host = runtime.Dim3.from_ptr(pDim3_host)
+    assert kernelValues[0] == cuda_err
+    assert kernelValues[2] == surface_host.value
+    assert kernelValues[4].x == dim3_host.x
+    assert kernelValues[4].y == dim3_host.y
+    assert kernelValues[4].z == dim3_host.z
 
-    (err,) = cudart.cudaFree(perr)
-    ASSERT_DRV(err)
-    (err,) = cudart.cudaFreeHost(pSurface_host)
-    ASSERT_DRV(err)
-    (err,) = cudart.cudaFreeHost(pDim3_host)
-    ASSERT_DRV(err)
+    runtime.free(perr)
+    runtime.free_host(pSurface_host)
+    runtime.free_host(pDim3_host)
     driver.stream_destroy_v2(stream)
     driver.module_unload(module)
 
@@ -487,15 +463,13 @@ def test_kernelParams_struct_custom(device):
     class testStruct(ctypes.Structure):
         _fields_ = [("value", ctypes.c_int)]
 
-    err, pStruct_host = cudart.cudaHostAlloc(ctypes.sizeof(testStruct), cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
+    pStruct_host = runtime.host_alloc(ctypes.sizeof(testStruct), runtime.HostAllocFlags.MAPPED)
 
     # Get device pointer if UVM is not enabled
     if uvaSupported:
         kernelValues = (testStruct(5), pStruct_host)
     else:
-        err, pStruct_device = cudart.cudaHostGetDevicePointer(pStruct_host, 0)
-        ASSERT_DRV(err)
+        pStruct_device = runtime.host_get_device_pointer(pStruct_host, 0)
         kernelValues = (testStruct(5), pStruct_device)
     kernelTypes = (None, ctypes.c_void_p)
 
@@ -518,8 +492,7 @@ def test_kernelParams_struct_custom(device):
     struct_shared = testStruct.from_address(pStruct_host)
     assert kernelValues[0].value == struct_shared.value
 
-    (err,) = cudart.cudaFreeHost(pStruct_host)
-    ASSERT_DRV(err)
+    runtime.free_host(pStruct_host)
     driver.stream_destroy_v2(stream)
     driver.module_unload(module)
 
@@ -553,12 +526,9 @@ def test_kernelParams_buffer_protocol(pass_by_address, device):
     class testStruct(ctypes.Structure):
         _fields_ = [("value", ctypes.c_int)]
 
-    err, pInt_host = cudart.cudaHostAlloc(ctypes.sizeof(ctypes.c_int), cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
-    err, pFloat_host = cudart.cudaHostAlloc(ctypes.sizeof(ctypes.c_float), cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
-    err, pStruct_host = cudart.cudaHostAlloc(ctypes.sizeof(testStruct), cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
+    pInt_host = runtime.host_alloc(ctypes.sizeof(ctypes.c_int), runtime.HostAllocFlags.MAPPED)
+    pFloat_host = runtime.host_alloc(ctypes.sizeof(ctypes.c_float), runtime.HostAllocFlags.MAPPED)
+    pStruct_host = runtime.host_alloc(ctypes.sizeof(testStruct), runtime.HostAllocFlags.MAPPED)
 
     # Get device pointer if UVM is not enabled
     if uvaSupported:
@@ -571,12 +541,9 @@ def test_kernelParams_buffer_protocol(pass_by_address, device):
             ctypes.c_void_p(pStruct_host),
         )
     else:
-        err, pInt_device = cudart.cudaHostGetDevicePointer(pInt_host, 0)
-        ASSERT_DRV(err)
-        err, pFloat_device = cudart.cudaHostGetDevicePointer(pFloat_host, 0)
-        ASSERT_DRV(err)
-        err, pStruct_device = cudart.cudaHostGetDevicePointer(pStruct_host, 0)
-        ASSERT_DRV(err)
+        pInt_device = runtime.host_get_device_pointer(pInt_host, 0)
+        pFloat_device = runtime.host_get_device_pointer(pFloat_host, 0)
+        pStruct_device = runtime.host_get_device_pointer(pStruct_host, 0)
         kernelValues = (
             ctypes.c_int(1),
             ctypes.c_void_p(pInt_device),
@@ -609,8 +576,7 @@ def test_kernelParams_buffer_protocol(pass_by_address, device):
     assert kernelValues[2].value == ctypes.c_float.from_address(pFloat_host).value
     assert kernelValues[4].value == testStruct.from_address(pStruct_host).value
 
-    (err,) = cudart.cudaFreeHost(pStruct_host)
-    ASSERT_DRV(err)
+    runtime.free_host(pStruct_host)
     driver.stream_destroy_v2(stream)
     driver.module_unload(module)
 
@@ -642,12 +608,9 @@ def test_kernelParams_buffer_protocol_numpy(device):
     # testkernel kernel
     testStruct = np.dtype([("value", np.int32)])
 
-    err, pInt_host = cudart.cudaHostAlloc(np.dtype(np.int32).itemsize, cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
-    err, pFloat_host = cudart.cudaHostAlloc(np.dtype(np.float32).itemsize, cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
-    err, pStruct_host = cudart.cudaHostAlloc(testStruct.itemsize, cudart.cudaHostAllocMapped)
-    ASSERT_DRV(err)
+    pInt_host = runtime.host_alloc(np.dtype(np.int32).itemsize, runtime.HostAllocFlags.MAPPED)
+    pFloat_host = runtime.host_alloc(np.dtype(np.float32).itemsize, runtime.HostAllocFlags.MAPPED)
+    pStruct_host = runtime.host_alloc(testStruct.itemsize, runtime.HostAllocFlags.MAPPED)
 
     # Get device pointer if UVM is not enabled
     if uvaSupported:
@@ -660,12 +623,9 @@ def test_kernelParams_buffer_protocol_numpy(device):
             np.array([pStruct_host], dtype=np.uint64),
         )
     else:
-        err, pInt_device = cudart.cudaHostGetDevicePointer(pInt_host, 0)
-        ASSERT_DRV(err)
-        err, pFloat_device = cudart.cudaHostGetDevicePointer(pFloat_host, 0)
-        ASSERT_DRV(err)
-        err, pStruct_device = cudart.cudaHostGetDevicePointer(pStruct_host, 0)
-        ASSERT_DRV(err)
+        pInt_device = runtime.host_get_device_pointer(pInt_host, 0)
+        pFloat_device = runtime.host_get_device_pointer(pFloat_host, 0)
+        pStruct_device = runtime.host_get_device_pointer(pStruct_host, 0)
         kernelValues = (
             np.array(1, dtype=np.int32),
             np.array([pInt_device], dtype=np.uint64),
@@ -701,8 +661,7 @@ def test_kernelParams_buffer_protocol_numpy(device):
     assert kernelValues[2] == np.array(numpy_address_wrapper(pFloat_host, "<f4"))
     assert kernelValues[4]["value"] == np.array(numpy_address_wrapper(pStruct_host, "<i4"), dtype=testStruct)["value"]
 
-    (err,) = cudart.cudaFreeHost(pStruct_host)
-    ASSERT_DRV(err)
+    runtime.free_host(pStruct_host)
     driver.stream_destroy_v2(stream)
     driver.module_unload(module)
 

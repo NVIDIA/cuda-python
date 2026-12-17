@@ -137,7 +137,7 @@ knowledge_base:
       - "ci/tools/tests/AGENTS.md"
       - "cuda_bindings_13/README.md"
       - "cuda_core/README.md"
-      - "cuda_pathfinder/DESCRIPTION.rst"
+      - "cuda_pathfinder/README.rst"
       - "cuda_python/DESCRIPTION.rst"
       - "cuda_bindings_13/docs/source/contribute.rst"
       - "cuda_core/docs/source/contribute.rst"
