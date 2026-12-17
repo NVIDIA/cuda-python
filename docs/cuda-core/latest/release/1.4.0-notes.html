@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=564e18d7"></script>
+    <script src="../_static/documentation_options.js?v=96f94c8a"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev203';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev212';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -809,11 +809,16 @@ deprecated in favor of <code class="docutils literal notranslate"><span class="p
 old names emits a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#DeprecationWarning" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a>; they will be removed in
 <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> 2.0.0.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/627">#627</a>)</p></li>
+<li><p>Passing a foreign <code class="docutils literal notranslate"><span class="pre">__cuda_stream__</span></code> object directly to <a class="reference internal" href="../generated/cuda.core.Stream.html#cuda.core.Stream.wait" title="cuda.core.Stream.wait"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Stream.wait()</span></code></a>
+is deprecated. Wrap it once with <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.create_stream" title="cuda.core.Device.create_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.create_stream()</span></code></a> and pass the
+resulting <a class="reference internal" href="../generated/cuda.core.Stream.html#cuda.core.Stream" title="cuda.core.Stream"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stream</span></code></a> to <code class="docutils literal notranslate"><span class="pre">wait()</span></code>.</p></li>
 </ul>
 </section>
 <section id="fixes-and-enhancements">
 <h2>Fixes and enhancements<a class="headerlink" href="#fixes-and-enhancements" title="Link to this heading">#</a></h2>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">EventData.device</span></code> now returns the device from the NVML event payload,
+instead of raising <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> because it read the wrong bindings field.</p></li>
 <li><p><a class="reference internal" href="../generated/cuda.core.graph.GraphDefinition.html#cuda.core.graph.GraphDefinition.clone" title="cuda.core.graph.GraphDefinition.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">graph.GraphDefinition.clone()</span></code></a> creates an independent copy of a graph
 definition, including its nested child graphs. The source and clone retain
 referenced resources independently. Use <a class="reference internal" href="../generated/cuda.core.graph.GraphDefinition.html#cuda.core.graph.GraphDefinition.find_node" title="cuda.core.graph.GraphDefinition.find_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">graph.GraphDefinition.find_node()</span></code></a>
