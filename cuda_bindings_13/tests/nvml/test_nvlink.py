@@ -31,3 +31,18 @@ def test_nvlink_get_link_count(all_devices, subtests):
                 assert value.nvml_return in expected_statuses, (
                     f"Unexpected return {value.nvml_return} for link count field query"
                 )
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_set_nvlink_device_low_power_threshold(all_devices, subtests):
+    """The threshold argument must reach NVML. It used to be dropped, so NVML received
+    uninitialized stack memory instead. Setting the reset value restores the default,
+    so it is safe to run on hardware where the call is permitted.
+    """
+    nvlink_low_power_threshold_reset = 0xFFFFFFFF
+    for device in all_devices:
+        with subtests.test(device_index=nvml.device_get_index(device)):
+            try:
+                nvml.device_set_nvlink_device_low_power_threshold(device, nvlink_low_power_threshold_reset)
+            except (nvml.NoPermissionError, nvml.NotSupportedError, nvml.FunctionNotFoundError):
+                pytest.skip("Setting the NVLink low power threshold needs root and NVLink hardware")
