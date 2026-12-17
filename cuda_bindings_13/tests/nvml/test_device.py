@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
+import contextlib
 from functools import cache
 
 import numpy as np
@@ -238,6 +239,21 @@ def test_device_get_samples_zero_result_returns_tuple(all_devices, subtests):
                 last_seen_timestamp = max(sample.time_stamp for sample in samples)
             else:
                 pytest.skip("NVML continued producing samples before an empty result could be observed")
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_set_hostname_v1_length_limit(all_devices):
+    """The hostname is a null-terminated string in a 64-byte buffer, so at most 63
+    characters fit. A 64-character name used to be accepted without a terminator.
+    """
+    device = all_devices[0]
+    with pytest.raises(ValueError, match="63 characters"):
+        nvml.device_set_hostname_v1(device, "a" * 64)
+
+    # The longest valid hostname gets past the length check. Setting it needs root
+    # and driver support, so any NVML error is acceptable here.
+    with contextlib.suppress(nvml.NvmlError):
+        nvml.device_set_hostname_v1(device, "a" * 63)
 
 
 def _check_vgpu_type_id_list(type_ids):
