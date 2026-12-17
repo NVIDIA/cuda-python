@@ -27,6 +27,10 @@ Deprecations
   ``cuda.core`` 2.0.0.
   (`#627 <https://github.com/NVIDIA/cuda-python/issues/627>`__)
 
+- Passing a foreign ``__cuda_stream__`` object directly to :meth:`Stream.wait`
+  is deprecated. Wrap it once with :meth:`Device.create_stream` and pass the
+  resulting :class:`Stream` to ``wait()``.
+
 Fixes and enhancements
 ----------------------
 
@@ -36,6 +40,9 @@ Fixes and enhancements
   and ``variables_used`` accept tuples, which were ignored. ``name=None`` falls
   back to the default name instead of raising ``AttributeError``.
   (`#2582 <https://github.com/NVIDIA/cuda-python/pull/2582>`__)
+
+- ``EventData.device`` now returns the device from the NVML event payload,
+  instead of raising ``AttributeError`` because it read the wrong bindings field.
 
 - :meth:`graph.GraphDefinition.clone` creates an independent copy of a graph
   definition, including its nested child graphs. The source and clone retain
