@@ -45,6 +45,7 @@ from helpers.memory import (
     create_managed_memory_resource_or_skip,
     create_pinned_memory_resource_or_xfail,
     is_mapped,
+    pool_test_stream,
     skip_if_host_numa_pinned_memory_unsupported,
     skip_if_managed_allocation_unsupported,
     skip_if_managed_mempool_unsupported,
@@ -94,9 +95,9 @@ from cuda.core.utils import StridedMemoryView
 from cuda_python_test_helpers import IS_WINDOWS, IS_WSL
 
 
-def _allocate_pinned_buffer_or_xfail(mr, size, *, device):
+def _allocate_pinned_buffer_or_xfail(mr, size, *, stream):
     try:
-        return mr.allocate(size, stream=device.default_stream)
+        return mr.allocate(size, stream=stream)
     except CUDAError as exc:
         if "CUDA_ERROR_OUT_OF_MEMORY" in str(exc):
             pytest.xfail("TODO(#3472): Resolve CUDA_ERROR_OUT_OF_MEMORY")
@@ -721,13 +722,14 @@ def test_closed_buffer_rejected_before_active_operations():
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_closed_memory_pool_rejected_before_active_operations(mempool_device):
     mr = DeviceMemoryResource(mempool_device)
+    stream = pool_test_stream(mempool_device)
     peer_access = mr.peer_accessible_by
     mr.close()
 
     assert mr.is_closed
     assert bool(mr) is True  # Preserve backward-compatible truthiness after close.
     for operation in (
-        lambda: mr.allocate(16, stream=mempool_device.default_stream),
+        lambda: mr.allocate(16, stream=stream),
         lambda: mr.attributes,
         lambda: mr.peer_accessible_by,
         lambda: len(peer_access),
@@ -791,7 +793,7 @@ def test_from_handle_stream_requires_mr(buffer_type):
 def test_close_with_default_stream_requires_context(init_cuda):
     """Buffer.close(stream=default_stream()) raises when no context is current.
 
-    ``default_stream()`` has no bound context, so the close path must find
+    ``default_stream()`` has no owning context, so the close path must find
     a current context to anchor the free.  Without one it should raise rather
     than silently record an unusable stream handle.
     """
@@ -824,7 +826,7 @@ def test_from_handle_mr_default_stream_requires_context(init_cuda, buffer_type):
 @pytest.mark.agent_authored(model="gpt-5.6")
 @pytest.mark.parametrize("buffer_type", [Buffer, ManagedBuffer])
 def test_from_handle_mr_explicit_stream_without_current_context(buffer_type):
-    """A context-bound stream makes owning from_handle context-independent."""
+    """A created stream makes owning from_handle independent of the current context."""
     device = Device()
     device.set_current()
     stream = device.create_stream()
@@ -1137,9 +1139,10 @@ def test_managed_memory_resource_buffer_dlpack_device_type(init_cuda):
     """
     device = init_cuda
     skip_if_managed_mempool_unsupported(device)
+    stream = pool_test_stream(device)
     options = ManagedMemoryResourceOptions(preferred_location=device.device_id)
     with closing(create_managed_memory_resource_or_skip(options)) as mr:
-        buf = mr.allocate(1024, stream=device.default_stream)
+        buf = mr.allocate(1024, stream=stream)
 
         assert mr.is_managed
         assert buf.is_managed
@@ -1181,10 +1184,11 @@ def test_non_managed_resources_report_not_managed(init_cuda, mr_kind):
         skip_if_pinned_memory_unsupported(device)
         mr = create_pinned_memory_resource_or_xfail(xfail_device=device)
     assert mr.is_managed is False
+    stream = pool_test_stream(device)
     buf = (
-        _allocate_pinned_buffer_or_xfail(mr, 1024, device=device)
+        _allocate_pinned_buffer_or_xfail(mr, 1024, stream=stream)
         if mr_kind == "pinned"
-        else mr.allocate(1024, stream=device.default_stream)
+        else mr.allocate(1024, stream=stream)
     )
     assert buf.is_managed is False
     buf.close()
@@ -1201,6 +1205,7 @@ def test_device_memory_resource_initialization(init_cuda, use_device_object):
 
     if not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
+    stream = pool_test_stream(device)
 
     # This should succeed and configure the memory pool release threshold.
     # The resource can be constructed from either a device or device ordinal.
@@ -1214,7 +1219,7 @@ def test_device_memory_resource_initialization(init_cuda, use_device_object):
     assert not mr.is_ipc_enabled
 
     # Test allocation/deallocation works
-    buffer = mr.allocate(1024, stream=device.default_stream)
+    buffer = mr.allocate(1024, stream=stream)
     assert buffer.size == 1024
     assert buffer.device_id == device.device_id
     buffer.close()
@@ -1225,13 +1230,14 @@ def test_pinned_memory_resource_initialization(init_cuda):
     skip_if_pinned_memory_unsupported(device)
 
     device.set_current()
+    stream = pool_test_stream(device)
 
     mr = create_pinned_memory_resource_or_xfail(xfail_device=device)
     assert mr.is_device_accessible
     assert mr.is_host_accessible
 
     # Test allocation/deallocation works
-    buffer = _allocate_pinned_buffer_or_xfail(mr, 1024, device=device)
+    buffer = _allocate_pinned_buffer_or_xfail(mr, 1024, stream=stream)
     assert buffer.size == 1024
     assert buffer.device_id == -1  # Not bound to any GPU
     assert buffer.is_host_accessible
@@ -1256,6 +1262,7 @@ def test_pinned_memory_resource_kernel_access(init_cuda, pool):
         if numa_id < 0 or not device.properties.host_numa_memory_pools_supported:
             pytest.skip("Device does not support host NUMA memory pools")
         options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, numa_id=numa_id)
+    stream = pool_test_stream(device)
 
     code = r"""
     extern "C" __global__ void double_plus_one(int* data, size_t n) {
@@ -1269,8 +1276,7 @@ def test_pinned_memory_resource_kernel_access(init_cuda, pool):
 
     n = 1024
     mr = create_pinned_memory_resource_or_xfail(options, xfail_device=device)
-    buffer = _allocate_pinned_buffer_or_xfail(mr, n * ctypes.sizeof(ctypes.c_int), device=device)
-    stream = device.default_stream
+    buffer = _allocate_pinned_buffer_or_xfail(mr, n * ctypes.sizeof(ctypes.c_int), stream=stream)
     stream.sync()
     data = (ctypes.c_int * n).from_address(int(buffer.handle))
     data[:] = range(n)
@@ -1298,9 +1304,10 @@ def test_pinned_memory_resource_rejects_unsupported_host_pool(init_cuda):
         if "CUDA_ERROR_NOT_SUPPORTED" in str(exc):
             pytest.skip("PinnedMemoryResource is not supported on this platform/device")
         raise
+    stream = pool_test_stream(device)
     try:
         with pytest.raises(RuntimeError, match="does not support.*LegacyPinnedMemoryResource"):
-            mr.allocate(1024, stream=device.default_stream)
+            mr.allocate(1024, stream=stream)
     finally:
         mr.close()
 
@@ -1310,13 +1317,14 @@ def test_managed_memory_resource_initialization(init_cuda):
     skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
+    stream = pool_test_stream(device)
 
     mr = create_managed_memory_resource_or_skip()
     assert mr.is_device_accessible
     assert mr.is_host_accessible
 
     # Test allocation/deallocation works
-    buffer = mr.allocate(1024, stream=device.default_stream)
+    buffer = mr.allocate(1024, stream=stream)
     assert buffer.size == 1024
     assert buffer.is_host_accessible  # But accessible from host
     assert buffer.memory_resource == mr
@@ -2321,19 +2329,20 @@ def test_device_memory_resource_out_of_memory_is_memory_error(init_cuda):
     if not device.properties.memory_pools_supported:
         pytest.skip("Device does not support mempool operations")
     device.set_current()
+    stream = pool_test_stream(device)
 
     mr = DeviceMemoryResource(device, options=DeviceMemoryResourceOptions(max_size=POOL_SIZE))
     try:
         # Larger than any device, and than the pool's max_size, which the
         # driver rounds up to its allocation granularity.
         with pytest.raises(MemoryError) as e:
-            mr.allocate(1 << 46, stream=device.default_stream)
+            mr.allocate(1 << 46, stream=stream)
         assert isinstance(e.value, CUDAOutOfMemoryError)
         assert isinstance(e.value, CUDAError)
         assert "CUDA_ERROR_OUT_OF_MEMORY" in str(e.value)
 
         # The failed request leaves the pool usable.
-        buffer = mr.allocate(POOL_SIZE // 2, stream=device.default_stream)
+        buffer = mr.allocate(POOL_SIZE // 2, stream=stream)
         buffer.close()
     finally:
         mr.close()
@@ -2345,6 +2354,7 @@ def test_device_memory_resource_with_options(init_cuda):
         pytest.skip("Device does not support mempool operations")
 
     device.set_current()
+    pool_stream = pool_test_stream(device)
 
     # Test basic pool creation
     options = DeviceMemoryResourceOptions(max_size=POOL_SIZE)
@@ -2355,15 +2365,15 @@ def test_device_memory_resource_with_options(init_cuda):
     assert not mr.is_ipc_enabled
 
     # Test allocation and deallocation
-    buffer1 = mr.allocate(1024, stream=device.default_stream)
+    buffer1 = mr.allocate(1024, stream=pool_stream)
     assert buffer1.handle != 0
     assert buffer1.size == 1024
     assert buffer1.memory_resource == mr
     buffer1.close()
 
     # Test multiple allocations
-    buffer1 = mr.allocate(1024, stream=device.default_stream)
-    buffer2 = mr.allocate(2048, stream=device.default_stream)
+    buffer1 = mr.allocate(1024, stream=pool_stream)
+    buffer2 = mr.allocate(2048, stream=pool_stream)
     assert buffer1.handle != buffer2.handle
     assert buffer1.size == 1024
     assert buffer2.size == 2048
@@ -2393,6 +2403,7 @@ def test_pinned_memory_resource_with_options(init_cuda):
     skip_if_pinned_memory_unsupported(device)
 
     device.set_current()
+    stream = pool_test_stream(device)
 
     # Test basic pool creation
     options = PinnedMemoryResourceOptions(max_size=POOL_SIZE)
@@ -2403,15 +2414,15 @@ def test_pinned_memory_resource_with_options(init_cuda):
     assert not mr.is_ipc_enabled
 
     # Test allocation and deallocation
-    buffer1 = mr.allocate(1024, stream=device.default_stream)
+    buffer1 = mr.allocate(1024, stream=stream)
     assert buffer1.handle != 0
     assert buffer1.size == 1024
     assert buffer1.memory_resource == mr
     buffer1.close()
 
     # Test multiple allocations
-    buffer1 = mr.allocate(1024, stream=device.default_stream)
-    buffer2 = mr.allocate(2048, stream=device.default_stream)
+    buffer1 = mr.allocate(1024, stream=stream)
+    buffer2 = mr.allocate(2048, stream=stream)
     assert buffer1.handle != buffer2.handle
     assert buffer1.size == 1024
     assert buffer2.size == 2048
@@ -2441,6 +2452,7 @@ def test_managed_memory_resource_with_options(init_cuda):
     skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
+    pool_stream = pool_test_stream(device)
 
     # Test basic pool creation
     options = ManagedMemoryResourceOptions()
@@ -2450,15 +2462,15 @@ def test_managed_memory_resource_with_options(init_cuda):
         assert not mr.is_ipc_enabled
 
         # Test allocation and deallocation
-        buffer1 = mr.allocate(1024, stream=device.default_stream)
+        buffer1 = mr.allocate(1024, stream=pool_stream)
         assert buffer1.handle != 0
         assert buffer1.size == 1024
         assert buffer1.memory_resource == mr
         buffer1.close()
 
         # Test multiple allocations
-        buffer1 = mr.allocate(1024, stream=device.default_stream)
-        buffer2 = mr.allocate(2048, stream=device.default_stream)
+        buffer1 = mr.allocate(1024, stream=pool_stream)
+        buffer2 = mr.allocate(2048, stream=pool_stream)
         assert buffer1.handle != buffer2.handle
         assert buffer1.size == 1024
         assert buffer2.size == 2048
@@ -2480,6 +2492,52 @@ def test_managed_memory_resource_with_options(init_cuda):
         dst_buffer.close()
         src_buffer.close()
         # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
+        device.sync()
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.thread_unsafe(
+    reason="uses the shared legacy default stream; concurrent pool teardown can hang libcuda (gh-3350)"
+)
+@pytest.mark.parametrize("kind", ["device", "pinned", "managed"])
+def test_pool_resource_default_stream_allocation(init_cuda, kind):
+    """Allocate and free on the legacy default stream for each pool resource type.
+
+    Other pool tests use their own stream (``helpers.memory.pool_test_stream``).
+    This one keeps the default-stream token covered, including closing a buffer
+    with an explicit default stream, which takes a context-binding path that a
+    private stream skips. It is serialized because of gh-3350.
+    """
+    device = init_cuda
+    if kind == "device":
+        if not device.properties.memory_pools_supported:
+            pytest.skip("Device does not support mempool operations")
+        mr = DeviceMemoryResource(device, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
+    elif kind == "pinned":
+        skip_if_pinned_memory_unsupported(device)
+        mr = create_pinned_memory_resource_or_xfail(
+            PinnedMemoryResourceOptions(max_size=POOL_SIZE), xfail_device=device
+        )
+    else:
+        skip_if_managed_mempool_unsupported(device)
+        mr = create_managed_memory_resource_or_skip(ManagedMemoryResourceOptions())
+
+    stream = device.default_stream
+    # Only pinned allocation has the known OOM xfail (#3472).
+    allocate = (
+        _allocate_pinned_buffer_or_xfail
+        if kind == "pinned"
+        else lambda mr, size, *, stream: mr.allocate(size, stream=stream)
+    )
+    with closing(mr):
+        buffer = allocate(mr, 1024, stream=stream)
+        assert buffer.handle != 0
+        assert buffer.size == 1024
+        assert buffer.memory_resource == mr
+        buffer.close()
+
+        buffer = allocate(mr, 1024, stream=stream)
+        buffer.close(stream)
         device.sync()
 
 
@@ -2636,9 +2694,10 @@ def test_managed_memory_resource_host_numa_auto_resolve_failure(init_cuda):
 def test_mempool_ipc_errors(mempool_device):
     """Test error cases when IPC operations are disabled."""
     device = mempool_device
+    stream = pool_test_stream(device)
     options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=False)
     mr = DeviceMemoryResource(device, options=options)
-    buffer = mr.allocate(64, stream=device.default_stream)
+    buffer = mr.allocate(64, stream=stream)
     ipc_error_msg = "Memory resource is not IPC-enabled"
 
     with pytest.raises(RuntimeError, match=ipc_error_msg):
@@ -2649,7 +2708,7 @@ def test_mempool_ipc_errors(mempool_device):
 
     with pytest.raises(RuntimeError, match=ipc_error_msg):
         handle = IPCBufferDescriptor._init(b"", 0)
-        Buffer.from_ipc_descriptor(mr, handle, stream=device.default_stream)
+        Buffer.from_ipc_descriptor(mr, handle, stream=stream)
 
     buffer.close()
     # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
@@ -2667,6 +2726,7 @@ def test_pinned_mempool_ipc_basic(init_cuda):
 
     if not supports_ipc_mempool(device):
         pytest.skip("Driver rejects IPC-enabled mempool creation on this platform")
+    stream = pool_test_stream(device)
 
     # Test IPC-enabled PinnedMemoryResource creation
     options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
@@ -2682,7 +2742,7 @@ def test_pinned_mempool_ipc_basic(init_cuda):
     assert alloc_handle is not None
 
     # Test buffer allocation
-    buffer = mr.allocate(1024, stream=device.default_stream)
+    buffer = mr.allocate(1024, stream=stream)
     assert buffer.size == 1024
     assert buffer.is_device_accessible
     assert buffer.is_host_accessible
@@ -2703,6 +2763,7 @@ def test_pinned_mempool_ipc_errors(init_cuda):
     device = init_cuda
 
     skip_if_pinned_memory_unsupported(device)
+    stream = pool_test_stream(device)
 
     # Test with IPC disabled (default)
     options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=False)
@@ -2711,7 +2772,7 @@ def test_pinned_mempool_ipc_errors(init_cuda):
     assert mr.device_id == -1
     assert mr.numa_id == -1  # Non-IPC uses OS-managed placement
 
-    buffer = mr.allocate(64, stream=device.default_stream)
+    buffer = mr.allocate(64, stream=stream)
     ipc_error_msg = "Memory resource is not IPC-enabled"
 
     with pytest.raises(RuntimeError, match=ipc_error_msg):
@@ -2722,7 +2783,7 @@ def test_pinned_mempool_ipc_errors(init_cuda):
 
     with pytest.raises(RuntimeError, match=ipc_error_msg):
         handle = IPCBufferDescriptor._init(b"", 0)
-        Buffer.from_ipc_descriptor(mr, handle, stream=device.default_stream)
+        Buffer.from_ipc_descriptor(mr, handle, stream=stream)
 
     buffer.close()
     # TODO(seberg): 2026-06: mr close may be unsafe with incomplete `buf.close()`
@@ -2876,8 +2937,9 @@ def test_mempool_attributes(init_cuda, mr, mr_ops, property_name, expected_type,
             # Allocate some memory and check if values increase
             initial_value = value
             buffer = None
+            stream = pool_test_stream(device)
             try:
-                buffer = resource.allocate(1024, stream=device.default_stream)
+                buffer = resource.allocate(1024, stream=stream)
                 new_value = getattr(resource.attributes, property_name)
                 assert new_value >= initial_value, f"{property_name} should increase or stay same after allocation"
             finally:
@@ -3148,6 +3210,7 @@ def test_mempool_attributes_repr(memory_resource_factory):
         skip_if_managed_mempool_unsupported(device)
 
     device.set_current()
+    stream = pool_test_stream(device)
 
     if MR is DeviceMemoryResource:
         mr = MR(device, options=DeviceMemoryResourceOptions(max_size=2048))
@@ -3157,8 +3220,8 @@ def test_mempool_attributes_repr(memory_resource_factory):
         mr = create_managed_memory_resource_or_skip(options=ManagedMemoryResourceOptions())
 
     with closing(mr):
-        buffer1 = mr.allocate(64, stream=device.default_stream)
-        buffer2 = mr.allocate(64, stream=device.default_stream)
+        buffer1 = mr.allocate(64, stream=stream)
+        buffer2 = mr.allocate(64, stream=stream)
         buffer1.close()
         assert re.match(
             r".*Attributes\(release_threshold=\d+, reserved_mem_current=\d+, reserved_mem_high=\d+, "
@@ -3268,9 +3331,10 @@ def test_memory_resource_alloc_zero_bytes(init_cuda, memory_resource_factory):
     else:
         assert MR is DeviceMemoryResource
         mr = MR(device)
+    stream = pool_test_stream(device)
 
     with closing(mr):
-        buffer = mr.allocate(0, stream=device.default_stream)
+        buffer = mr.allocate(0, stream=stream)
         device.sync()
         assert buffer.handle >= 0
         assert buffer.size == 0
@@ -3431,7 +3495,7 @@ def test_synchronous_memory_resource_default_stream_deallocates_in_own_context(d
     current_dev.set_current()
     current_context = current_context_handle()
 
-    buf = mr.allocate(64)  # no explicit stream: records a context-bound default token
+    buf = mr.allocate(64)  # no explicit stream: records a default token with an assigned context
     assert current_context_handle() == current_context
 
     with assert_no_cuda_warning():
@@ -3706,7 +3770,7 @@ def test_dmr_deallocate_frees_pool_pointer(mempool_device):
     """Closing a Buffer.from_handle(..., mr=mr) view frees the pointer via the Python
     _MemPool.deallocate path; the pool's in-use bytes drop back."""
     dev = mempool_device
-    stream = dev.default_stream
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev, DeviceMemoryResourceOptions(max_size=POOL_SIZE))
     size = 256
     # Raw pool allocation owned by nobody else, so exactly one owner frees it (no

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=05779e8f909c0ac6748c8ef0296a2fc30515e851b8b0e8878445db57e495c2b0
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6255cdda76b2ec408214f03f4480036bca105578f82d6131a3aa2bc72cdee77c
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -17,6 +17,7 @@ from libc.stdint cimport (
     intptr_t,
     uint32_t,
 )
+from libc.string cimport memset as _cyb_memset
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
@@ -41,8 +42,8 @@ cdef class _cyb_BufferGuard:
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
             adj = ""
             if not readonly:
@@ -50,7 +51,7 @@ cdef class _cyb_BufferGuard:
             if wrap_errors:
                 size_msg = ""
                 if check_size:
-                    size_msg = f", of size {size}"
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
@@ -192,6 +193,7 @@ cpdef intptr_t create(uint32_t num_options, options) except -1:
     cdef _cyb_nested_resource[ char ] _options_
     _cyb_get_nested_resource_ptr[char](_options_, options, <char*>NULL)
     cdef Handle handle
+    _cyb_memset(&handle, 0, sizeof(handle))
     with nogil:
         __status__ = nvJitLinkCreate(&handle, num_options, <const char**>(_options_.ptrs.data()))
     check_status(__status__)
@@ -269,6 +271,7 @@ cpdef size_t get_linked_cubin_size(intptr_t handle) except? 0:
     .. seealso:: `nvJitLinkGetLinkedCubinSize`
     """
     cdef size_t size
+    _cyb_memset(&size, 0, sizeof(size))
     with nogil:
         __status__ = nvJitLinkGetLinkedCubinSize(<Handle>handle, &size)
     check_status(__status__)
@@ -307,6 +310,7 @@ cpdef size_t get_linked_ptx_size(intptr_t handle) except? 0:
     .. seealso:: `nvJitLinkGetLinkedPtxSize`
     """
     cdef size_t size
+    _cyb_memset(&size, 0, sizeof(size))
     with nogil:
         __status__ = nvJitLinkGetLinkedPtxSize(<Handle>handle, &size)
     check_status(__status__)
@@ -345,6 +349,7 @@ cpdef size_t get_error_log_size(intptr_t handle) except? 0:
     .. seealso:: `nvJitLinkGetErrorLogSize`
     """
     cdef size_t size
+    _cyb_memset(&size, 0, sizeof(size))
     with nogil:
         __status__ = nvJitLinkGetErrorLogSize(<Handle>handle, &size)
     check_status(__status__)
@@ -382,6 +387,7 @@ cpdef size_t get_info_log_size(intptr_t handle) except? 0:
     .. seealso:: `nvJitLinkGetInfoLogSize`
     """
     cdef size_t size
+    _cyb_memset(&size, 0, sizeof(size))
     with nogil:
         __status__ = nvJitLinkGetInfoLogSize(<Handle>handle, &size)
     check_status(__status__)
@@ -418,7 +424,9 @@ cpdef tuple version():
     .. seealso:: `nvJitLinkVersion`
     """
     cdef unsigned int major
+    _cyb_memset(&major, 0, sizeof(major))
     cdef unsigned int minor
+    _cyb_memset(&minor, 0, sizeof(minor))
     with nogil:
         __status__ = nvJitLinkVersion(&major, &minor)
     check_status(__status__)
@@ -440,6 +448,7 @@ cpdef size_t get_linked_ltoir_size(intptr_t handle) except? 0:
     .. seealso:: `nvJitLinkGetLinkedLTOIRSize`
     """
     cdef size_t size
+    _cyb_memset(&size, 0, sizeof(size))
     with nogil:
         __status__ = nvJitLinkGetLinkedLTOIRSize(<Handle>handle, &size)
     check_status(__status__)

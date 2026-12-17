@@ -8,7 +8,7 @@ from contextlib import closing
 import numpy as np
 import pytest
 from helpers.contexts import no_current_context, use_context
-from helpers.memory import create_managed_memory_resource_or_skip, skip_if_managed_mempool_unsupported
+from helpers.memory import create_managed_memory_resource_or_skip, pool_test_stream, skip_if_managed_mempool_unsupported
 
 from cuda.core import (
     ContextOptions,
@@ -527,16 +527,17 @@ class TestTensorMapReplaceAddress:
         skip_if_managed_mempool_unsupported(dev1)
 
         dev1.set_current()
+        stream = pool_test_stream(dev1)
         options = ManagedMemoryResourceOptions(preferred_location=dev1.device_id)
         with (
-            dev1.allocate(1024 * 4, stream=dev1.default_stream) as buf,
+            dev1.allocate(1024 * 4, stream=stream) as buf,
             closing(create_managed_memory_resource_or_skip(options)) as mr,
         ):
             desc = _as_view(buf).as_tensor_map(
                 box_dim=(64,),
                 data_type=TensorMapDataType.FLOAT32,
             )
-            managed_buf = mr.allocate(1024 * 4, stream=dev1.default_stream)
+            managed_buf = mr.allocate(1024 * 4, stream=stream)
 
             desc.replace_address(managed_buf)
             managed_buf.close()
@@ -625,9 +626,10 @@ class TestTensorMapMultiDeviceValidation:
         skip_if_managed_mempool_unsupported(dev1)
 
         dev1.set_current()
+        stream = pool_test_stream(dev1)
         options = ManagedMemoryResourceOptions(preferred_location=dev1.device_id)
         with closing(create_managed_memory_resource_or_skip(options)) as mr:
-            managed_buf = mr.allocate(1024 * 4, stream=dev1.default_stream)
+            managed_buf = mr.allocate(1024 * 4, stream=stream)
 
             desc = _as_view(managed_buf).as_tensor_map(
                 box_dim=(64,),
@@ -871,7 +873,7 @@ def test_tensor_map_replace_address_context_error_preserves_ownership(dev, skip_
             green_context = dev.create_context(ContextOptions(resources=[groups[0]]))
             other_context = use_context(dev, green_context)
         error_match = (
-            "requires an active CUDA context"
+            "requires a current CUDA context"
             if context_kind == "missing"
             else "was created in a different CUDA context"
         )

@@ -26,6 +26,13 @@ from cuda.core._utils.cuda_utils import ComputeCapability, CUDAError, handle_ret
 from cuda.core._utils.version import driver_version
 
 
+# Canary for ci/tools/find_skipped_tests.py: it must be reported as skipped in
+# every CI configuration, which shows that this suite ran. Do not remove.
+@pytest.mark.skipif(True, reason="Always skip!")
+def test_always_skip():
+    pass
+
+
 def test_device_init_disabled():
     with pytest.raises(RuntimeError, match=r"^DeviceProperties cannot be instantiated directly\."):
         cuda.core._device.DeviceProperties()  # Ensure back door is locked.
@@ -278,7 +285,7 @@ def test_set_current_round_trips_through_a_different_device(device_x2):
 @pytest.mark.agent_authored(model="claude-sonnet-5")
 def test_device_sync_waits_for_bound_context_work(device_x2):
     """dev0.sync() must wait for work queued on dev0's bound context even
-    while dev1 is ambient, not just preserve the ambient context (#2311)."""
+    while dev1's context is current, not just preserve the current context (#2311)."""
     dev0, dev1 = device_x2
     if dev0.compute_capability.major < 7:
         pytest.skip("__nanosleep is only available starting Volta (sm70)")
@@ -291,11 +298,11 @@ def test_device_sync_waits_for_bound_context_work(device_x2):
         event = stream.record()
 
         dev1.set_current()
-        ambient_context_handle = current_context_handle()
+        original_context_handle = current_context_handle()
 
         dev0.sync()
         assert event.is_done
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
     finally:
         if event is not None:
             event.close()
@@ -586,16 +593,10 @@ def test_device_equality_reflexive(init_cuda):
     assert device == device, "Device should equal itself"
 
 
-def test_device_inequality_different_id(init_cuda):
+def test_device_inequality_different_id(device_x2):
     """Devices with different device_id should not be equal."""
-    try:
-        dev0 = Device(0)
-        dev1 = Device(1)
-
-        assert dev0 != dev1, "Different devices should not be equal"
-        assert dev0 != dev1, "Different devices should be not-equal"
-    except (ValueError, Exception):
-        pytest.skip("Test requires at least 2 CUDA devices")
+    dev0, dev1 = device_x2
+    assert dev0 != dev1, "Different devices should not be equal"
 
 
 def test_device_type_safety(init_cuda):
@@ -632,18 +633,11 @@ def test_device_equality_same_id_hash(init_cuda):
     assert hash(dev1) == hash(dev2), "Same device_id should hash equal"
 
 
-def test_device_inequality_different_id_hash(init_cuda):
+def test_device_inequality_different_id_hash(device_x2):
     """Devices with different device_id should not be equal."""
-    try:
-        # Only run test when two devices are available.
-        dev0 = Device(0)
-        dev1 = Device(1)
-
-        assert dev0 != dev1, "Different devices should not be equal"
-        assert hash(dev0) != hash(dev1), "Different devices should have different hashes"
-    except (ValueError, Exception):
-        # Test is skipped if only one device available
-        pytest.skip("Test requires at least 2 CUDA devices")
+    dev0, dev1 = device_x2
+    assert dev0 != dev1, "Different devices should not be equal"
+    assert hash(dev0) != hash(dev1), "Different devices should have different hashes"
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")

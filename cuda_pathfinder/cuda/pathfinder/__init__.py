@@ -87,7 +87,8 @@ SUPPORTED_BITCODE_LIBS = _SUPPORTED_BITCODE_LIBS
 
 #: Tuple of supported static library names that can be resolved
 #: via ``locate_static_lib()`` and ``find_static_lib()``.
-#: Example value: ``"cudadevrt"``.
+#: Example value: ``"cudadevrt"``. The names depend on the platform:
+#: ``"cufft_static"`` is Linux-only.
 SUPPORTED_STATIC_LIBS = _SUPPORTED_STATIC_LIBS
 
 # Backward compatibility: _find_nvidia_header_directory was added in release 1.2.2.

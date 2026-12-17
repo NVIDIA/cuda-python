@@ -210,7 +210,6 @@ if [[ "${MODE}" == "branch" ]]; then
         exit 1
     fi
 
-    echo "Found run ID: ${RUN_ID} (sha ${HEAD_SHA:0:12})" >&2
     echo "${RUN_ID}"
 
     if [[ "${HEAD_SHA_FLAG}" == 1 ]]; then
