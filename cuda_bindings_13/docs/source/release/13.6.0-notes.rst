@@ -30,13 +30,34 @@ Changes
 - ``nvml.device_clear_field_values`` has some bugfixes: It returns ``None`` for
   an empty ``values``. Before, it returned the ``FieldValue`` that it built.
 
+- :func:`cuda.bindings.utils.get_cuda_native_handle` now accepts a plain ``int``
+  and returns it unchanged, since the ``_v2`` bindings represent handles as
+  integers.
+
 - The ``cudla`` getters of pointer-array members (``SignalEvents.dev_ptrs``, ``Task.input_tensor`` and
   ``Task.output_tensor``) now return a ``memoryview`` of ``int`` instead of a ``cython.view.array``, so that they can
   keep the memory alive too. Indexing, slicing, ``len()`` and conversion with ``numpy.asarray`` work as before, but
   the other attributes of ``cython.view.array``, such as ``.memview``, are not available.
 
+- The struct wrappers of ``nvml``, ``cufile`` and ``cudla`` now define ``__index__`` (in addition to ``__int__``),
+  returning the address of the struct, so that they can be used wherever an integer address is expected, such as
+  ``operator.index()`` and ``hex()``. ``int()`` is unchanged. Arguments that take a pointer to a struct (for
+  example ``nvml.device_query_drain_state``) are now converted with ``__index__`` instead of ``int()``, so they accept
+  a struct wrapper or an integer address as before, but a float or a string is now a ``TypeError``.
+  Because ``bytes()`` prefers ``__index__`` over the buffer protocol, these wrappers also define ``__bytes__`` so that
+  ``bytes(wrapper)`` still returns the struct's contents. ``bytearray(wrapper)`` is not covered and now treats the
+  wrapper as a size, so use ``bytes(memoryview(wrapper))`` or ``bytearray(memoryview(wrapper))`` instead.
+
+- ``from_buffer()`` on the struct wrappers of ``nvml``, ``cufile`` and ``cudla`` now keeps the buffer export
+  active for as long as the wrapper is alive, as ``memoryview`` does. Resizing the source (for example ``bytearray.append()``) while the wrapper
+  exists now raises ``BufferError`` instead of leaving the wrapper with a dangling address.
+
 Bug Fixes
 ---------
+
+- Output arguments that the C function does not always write are now zero in the ``nvml``, ``cufile``, ``cudla``,
+  ``nvfatbin``, ``nvjitlink`` and ``nvvm`` bindings, and so are the elements of a returned array that the C
+  function leaves unwritten. Before, they were uninitialized memory, so the value was unpredictable.
 
 - NumPy arrays returned by the getters of array members of ``nvml``, ``cufile``, ``cudla`` and ``_v2.driver``
   struct wrappers (for example ``nvml.PlatformInfo_v2.ib_guid`` or ``nvml.VgpuPlacementList_v2.placement_ids``)
@@ -79,3 +100,14 @@ Bug Fixes
   ``VgpuPlacementList_v2.placement_ids``) now sets the member to ``NULL`` with size 0. Before, it raised a
   ``ValueError``. A value that cannot be converted still raises, and leaves the member as it was.
   (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+Prerelease feature
+------------------
+
+A new version of the ``runtime`` API is available as
+``cuda.bindings._v2.runtime``.  Like the ``nvrtc`` and ``driver`` ``_v2`` APIs,
+it raises exceptions rather than returning error codes, uses PEP8-compliant
+naming, and is more performant.  This API is still experimental and subject to
+change.
+
+See the :ref:`v2 migration guide <v2-migration>` for details on migrating to new API.

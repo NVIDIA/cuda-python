@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=1bb439e605b456585dff54ef0582f1b0dc0a4e0855e7b75cc0c42add8350b6dd
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e52ba2d94aa0acbea24823d06cf5f234001d1630346ca1438cb6d18bb080ba91
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -16,6 +16,7 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
+from cpython.number cimport PyNumber_Index as _cyb_PyNumber_Index
 from cython cimport view as _cyb_view
 from libc.stdint cimport (
     intptr_t,
@@ -30,6 +31,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 from libcpp cimport bool as _cyb_bool
 
@@ -96,7 +98,9 @@ cdef _cyb_from_buffer(buffer, size, lowpp_type):
             raise ValueError("buffer itemsize must be 1 byte")
         if view.len != size:
             raise ValueError(f"buffer length must be {size} bytes")
-        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, buffer)
+        # The memoryview keeps the buffer export active for as long as the wrapper borrows the
+        # storage, so that the exporter (e.g. a bytearray) cannot be resized or freed under it.
+        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, memoryview(buffer))
     finally:
         _cyb_cpython.PyBuffer_Release(&view)
 
@@ -188,6 +192,9 @@ cdef class _py_anon_pod1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod1 other_
         if not isinstance(other, _py_anon_pod1):
@@ -197,6 +204,10 @@ cdef class _py_anon_pod1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod1))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -346,6 +357,9 @@ cdef class _py_anon_pod3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod3 other_
         if not isinstance(other, _py_anon_pod3):
@@ -355,6 +369,10 @@ cdef class _py_anon_pod3:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod3), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod3))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -525,6 +543,9 @@ cdef class IOEvents:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -536,6 +557,10 @@ cdef class IOEvents:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -710,6 +735,9 @@ cdef class OpCounter:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef OpCounter other_
         if not isinstance(other, OpCounter):
@@ -719,6 +747,10 @@ cdef class OpCounter:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUfileOpCounter_t), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUfileOpCounter_t))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -894,6 +926,9 @@ cdef class PerGpuStats:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -905,6 +940,10 @@ cdef class PerGpuStats:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -1428,6 +1467,9 @@ cdef class IOVec:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -1439,6 +1481,10 @@ cdef class IOVec:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -1599,6 +1645,9 @@ cdef class _py_anon_pod2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef _py_anon_pod2 other_
         if not isinstance(other, _py_anon_pod2):
@@ -1608,6 +1657,10 @@ cdef class _py_anon_pod2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod2), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_cufile__anon_pod2))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -1802,6 +1855,9 @@ cdef class StatsLevel1:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StatsLevel1 other_
         if not isinstance(other, StatsLevel1):
@@ -1811,6 +1867,10 @@ cdef class StatsLevel1:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUfileStatsLevel1_t), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUfileStatsLevel1_t))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -2657,6 +2717,9 @@ cdef class Descr:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -2668,6 +2731,10 @@ cdef class Descr:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -2843,6 +2910,9 @@ cdef class IOParams:
                             "non-contiguous array, use .ptr")
         return _cyb_array_ptr(self._data)
 
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
     def __len__(self):
         return self._data.size
 
@@ -2854,6 +2924,10 @@ cdef class IOParams:
 
     def __getbuffer__(self, Py_buffer *buffer, int flags):
         _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
 
     def __releasebuffer__(self, Py_buffer *buffer):
         _cyb_cpython.PyBuffer_Release(buffer)
@@ -3053,6 +3127,9 @@ cdef class StatsLevel2:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StatsLevel2 other_
         if not isinstance(other, StatsLevel2):
@@ -3062,6 +3139,10 @@ cdef class StatsLevel2:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUfileStatsLevel2_t), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUfileStatsLevel2_t))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -3236,6 +3317,9 @@ cdef class StatsLevel3:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef StatsLevel3 other_
         if not isinstance(other, StatsLevel3):
@@ -3245,6 +3329,10 @@ cdef class StatsLevel3:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUfileStatsLevel3_t), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUfileStatsLevel3_t))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -3614,8 +3702,9 @@ cpdef intptr_t handle_register(descr) except? 0:
         the file needs to be opened in O_DIRECT mode to support GPUDirect Storage.
     .. seealso:: `cuFileHandleRegister`
     """
-    cdef intptr_t _descr_ptr_ = 0 if descr is None else int(descr)
+    cdef intptr_t _descr_ptr_ = 0 if descr is None else _cyb_PyNumber_Index(descr)
     cdef Handle fh
+    _cyb_memset(&fh, 0, sizeof(fh))
     with nogil:
         __status__ = cuFileHandleRegister(&fh, <CUfileDescr_t*>_descr_ptr_)
     check_status(__status__)
@@ -3780,6 +3869,7 @@ cpdef driver_set_max_pinned_mem_size(size_t max_pinned_size):
 
 cpdef intptr_t batch_io_set_up(unsigned nr) except? 0:
     cdef BatchHandle batch_idp
+    _cyb_memset(&batch_idp, 0, sizeof(batch_idp))
     with nogil:
         __status__ = cuFileBatchIOSetUp(&batch_idp, nr)
     check_status(__status__)
@@ -3787,14 +3877,14 @@ cpdef intptr_t batch_io_set_up(unsigned nr) except? 0:
 
 
 cpdef batch_io_submit(intptr_t batch_idp, unsigned nr, iocbp, unsigned int flags):
-    cdef intptr_t _iocbp_ptr_ = 0 if iocbp is None else int(iocbp)
+    cdef intptr_t _iocbp_ptr_ = 0 if iocbp is None else _cyb_PyNumber_Index(iocbp)
     with nogil:
         __status__ = cuFileBatchIOSubmit(<BatchHandle>batch_idp, nr, <CUfileIOParams_t*>_iocbp_ptr_, flags)
     check_status(__status__)
 
 
 cpdef batch_io_get_status(intptr_t batch_idp, unsigned min_nr, intptr_t nr, iocbp, intptr_t timeout):
-    cdef intptr_t _iocbp_ptr_ = 0 if iocbp is None else int(iocbp)
+    cdef intptr_t _iocbp_ptr_ = 0 if iocbp is None else _cyb_PyNumber_Index(iocbp)
     with nogil:
         __status__ = cuFileBatchIOGetStatus(<BatchHandle>batch_idp, min_nr, <unsigned*>nr, <CUfileIOEvents_t*>_iocbp_ptr_, <timespec*>timeout)
     check_status(__status__)
@@ -3849,6 +3939,7 @@ cpdef int get_version() except? 0:
     .. seealso:: `cuFileGetVersion`
     """
     cdef int version
+    _cyb_memset(&version, 0, sizeof(version))
     with nogil:
         __status__ = cuFileGetVersion(&version)
     check_status(__status__)
@@ -3857,6 +3948,7 @@ cpdef int get_version() except? 0:
 
 cpdef size_t get_parameter_size_t(int param) except? 0:
     cdef size_t value
+    _cyb_memset(&value, 0, sizeof(value))
     with nogil:
         __status__ = cuFileGetParameterSizeT(<_SizeTConfigParameter>param, &value)
     check_status(__status__)
@@ -3865,6 +3957,7 @@ cpdef size_t get_parameter_size_t(int param) except? 0:
 
 cpdef bint get_parameter_bool(int param) except? 0:
     cdef _cyb_bool value
+    _cyb_memset(&value, 0, sizeof(value))
     with nogil:
         __status__ = cuFileGetParameterBool(<_BoolConfigParameter>param, &value)
     check_status(__status__)
@@ -3914,7 +4007,9 @@ cpdef tuple get_parameter_min_max_value(int param):
     .. seealso:: `cuFileGetParameterMinMaxValue`
     """
     cdef size_t min_value
+    _cyb_memset(&min_value, 0, sizeof(min_value))
     cdef size_t max_value
+    _cyb_memset(&max_value, 0, sizeof(max_value))
     with nogil:
         __status__ = cuFileGetParameterMinMaxValue(<_SizeTConfigParameter>param, &min_value, &max_value)
     check_status(__status__)
@@ -3950,6 +4045,7 @@ cpdef int get_stats_level() except? 0:
     .. seealso:: `cuFileGetStatsLevel`
     """
     cdef int level
+    _cyb_memset(&level, 0, sizeof(level))
     with nogil:
         __status__ = cuFileGetStatsLevel(&level)
     check_status(__status__)
@@ -4002,7 +4098,7 @@ cpdef get_stats_l1(stats):
 
     .. seealso:: `cuFileGetStatsL1`
     """
-    cdef intptr_t _stats_ptr_ = 0 if stats is None else int(stats)
+    cdef intptr_t _stats_ptr_ = 0 if stats is None else _cyb_PyNumber_Index(stats)
     with nogil:
         __status__ = cuFileGetStatsL1(<CUfileStatsLevel1_t*>_stats_ptr_)
     check_status(__status__)
@@ -4018,7 +4114,7 @@ cpdef get_stats_l2(stats):
 
     .. seealso:: `cuFileGetStatsL2`
     """
-    cdef intptr_t _stats_ptr_ = 0 if stats is None else int(stats)
+    cdef intptr_t _stats_ptr_ = 0 if stats is None else _cyb_PyNumber_Index(stats)
     with nogil:
         __status__ = cuFileGetStatsL2(<CUfileStatsLevel2_t*>_stats_ptr_)
     check_status(__status__)
@@ -4034,7 +4130,7 @@ cpdef get_stats_l3(stats):
 
     .. seealso:: `cuFileGetStatsL3`
     """
-    cdef intptr_t _stats_ptr_ = 0 if stats is None else int(stats)
+    cdef intptr_t _stats_ptr_ = 0 if stats is None else _cyb_PyNumber_Index(stats)
     with nogil:
         __status__ = cuFileGetStatsL3(<CUfileStatsLevel3_t*>_stats_ptr_)
     check_status(__status__)
@@ -4042,6 +4138,7 @@ cpdef get_stats_l3(stats):
 
 cpdef size_t get_bar_size_in_kb(int gpu_index) except? 0:
     cdef size_t bar_size
+    _cyb_memset(&bar_size, 0, sizeof(bar_size))
     with nogil:
         __status__ = cuFileGetBARSizeInKB(gpu_index, &bar_size)
     check_status(__status__)

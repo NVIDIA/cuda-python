@@ -72,8 +72,6 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
     GreenCtxHandle create_green_ctx_handle "cuda_core::rt::create_green_ctx_handle" (
         cydriver.CUdevResource* resources, unsigned int nbResources,
         cydriver.CUdevice dev, unsigned int flags) except+ nogil
-    GreenCtxHandle create_green_ctx_handle_ref "cuda_core::rt::create_green_ctx_handle_ref" (
-        cydriver.CUgreenCtx ctx) except+ nogil
     ContextHandle get_primary_context "cuda_core::rt::get_primary_context" (
         int device_id) except+ nogil
     ContextHandle get_current_context "cuda_core::rt::get_current_context" () except+ nogil
@@ -109,7 +107,7 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
         const StreamHandle& h) noexcept nogil
     StreamHandle get_legacy_stream "cuda_core::rt::get_legacy_stream" () except+ nogil
     StreamHandle get_per_thread_stream "cuda_core::rt::get_per_thread_stream" () except+ nogil
-    StreamHandle create_context_bound_legacy_stream "cuda_core::rt::create_context_bound_legacy_stream" (
+    StreamHandle create_legacy_stream_for_context "cuda_core::rt::create_legacy_stream_for_context" (
         const ContextHandle& h_context) except+ nogil
 
     # Event handles (note: _create_event_handle* are internal due to C++ overloading)
@@ -227,6 +225,10 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
     # Graph handles
     GraphHandle create_graph_handle "cuda_core::rt::create_graph_handle" (
         cydriver.CUgraph graph) except+ nogil
+    cydriver.CUresult clone_graph_definition "cuda_core::rt::clone_graph_definition" (
+        const GraphHandle& h_source, GraphHandle* out_clone) except+
+    cydriver.CUresult rollback_graph_clone "cuda_core::rt::rollback_graph_clone" (
+        GraphHandle& h_clone) noexcept
     GraphHandle create_child_graph_handle "cuda_core::rt::create_child_graph_handle" (
         cydriver.CUgraph child_graph, const GraphHandle& h_parent,
         cydriver.CUgraphNode owner_node) except+ nogil

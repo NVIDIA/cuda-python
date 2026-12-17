@@ -13,17 +13,17 @@ from ._file import _File, _IOBuffer, _open_file, _Path
 from ._transfer import _BatchOwners, _HostBuffer
 
 _FileOrPath = _File | _Path
-_Entry = tuple[_FileOrPath, _IOBuffer, int] | tuple[_FileOrPath, _IOBuffer, int, int | None]
+_Entry = tuple[_FileOrPath, _IOBuffer, int, int | None]
 _BatchEntry = tuple[_File, Buffer | _HostBuffer, int, int, int]
 
 
 def read_batch(entries: Iterable[_Entry]) -> list[int]:
     """Read several file ranges into host or device buffers using cuFile batches.
 
-    Each entry is ``(file, buffer, offset)`` or ``(file, buffer, offset, size)``.
+    Each entry is ``(file, buffer, offset, size)``.
     A file can be a path or a handle from :func:`cuda.core.storage.open_file`.
     Handles opened for paths are closed when the call exits. Offsets and sizes
-    are in bytes. An omitted or ``None`` size uses the buffer's full size.
+    are in bytes. Pass ``None`` for size to use the buffer's full size.
     Zero-size entries return zero.
 
     Waits on the host and returns byte counts in input order. The operations
@@ -54,10 +54,7 @@ def _batch(entries: Iterable[_Entry], writing: bool) -> list[int]:
         counts: list[int] = []
         host_entries: list[_BatchEntry] = []
         device_entries: list[_BatchEntry] = []
-        for entry in entries:
-            target, buffer, offset, *sizes = entry
-            if len(sizes) > 1:
-                raise TypeError("expected (file or path, buffer, offset[, size])")
+        for target, buffer, offset, requested_size in entries:
             if isinstance(target, _File):
                 file = target
             else:
@@ -69,7 +66,7 @@ def _batch(entries: Iterable[_Entry], writing: bool) -> list[int]:
                     opened[path] = file
             file._check_access(writing)
             target_buffer = file._export_buffer(buffer, writing=writing)
-            offset, size = file._prepare(target_buffer, offset, sizes[0] if sizes else None)
+            offset, size = file._prepare(target_buffer, offset, requested_size)
             file._check_buffer(target_buffer)
             if size:
                 # cuFile compatibility mode can fail on mixed host/device batches.

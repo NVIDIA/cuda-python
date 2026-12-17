@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 # transfer lifetime machinery when they have compatible completion semantics.
 _Path = str | bytes | os.PathLike[str] | os.PathLike[bytes]
 _IOBuffer: TypeAlias = Buffer | BufferProtocol
-_FileEntry = tuple[_IOBuffer, int] | tuple[_IOBuffer, int, int | None]
+_FileEntry = tuple[_IOBuffer, int, int | None]
 _MAX_OFFSET = (1 << 63) - 1
 _MODES = {
     "rb": os.O_RDONLY,
@@ -418,8 +418,9 @@ class _File:
         return self._transfer(buffer, offset, size, writing=True, stream=stream)
 
     def read_batch(self, entries: Iterable[_FileEntry]) -> list[int]:
-        """Read a batch of `(buffer, offset[, size])` entries from this file.
+        """Read a batch of `(buffer, offset, size)` entries from this file.
 
+        Pass ``None`` for size to use the buffer's full size.
         Waits for the batch and returns byte counts in input order. See
         :func:`cuda.core.storage.read_batch` for ordering and error semantics.
         """
@@ -429,8 +430,9 @@ class _File:
         return _call_in_context(self._require_context(), _batch, ((self, *entry) for entry in entries), False)
 
     def write_batch(self, entries: Iterable[_FileEntry]) -> list[int]:
-        """Write a batch of `(buffer, offset[, size])` entries into this file.
+        """Write a batch of `(buffer, offset, size)` entries into this file.
 
+        Pass ``None`` for size to use the buffer's full size.
         Waits for the batch and returns byte counts in input order. See
         :func:`cuda.core.storage.write_batch` for ordering and error semantics.
         """

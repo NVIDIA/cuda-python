@@ -285,11 +285,11 @@ def test_cufile_batch_across_files(tmp_path, cufile_device, init_cuda):
         b = stack.enter_context(device.allocate(4096, stream=stream))
         src.fill(ord("x"), stream=stream)
         stream.sync()
-        assert storage.write_batch([(first, src, 0), (second, src, 4096)]) == [4096, 4096]
-        assert storage.read_batch([(second, b, 4096), (first, a, 0, 0), (first, a, 0)]) == [4096, 0, 4096]
-        assert first.write_batch([(b, 4096), (a, 8192)]) == [4096, 4096]
+        assert storage.write_batch([(first, src, 0, None), (second, src, 4096, None)]) == [4096, 4096]
+        assert storage.read_batch([(second, b, 4096, None), (first, a, 0, 0), (first, a, 0, None)]) == [4096, 0, 4096]
+        assert first.write_batch([(b, 4096, None), (a, 8192, None)]) == [4096, 4096]
         host = bytearray(4096)
-        assert first.read_batch([(a, 8192), (host, 4096)]) == [4096, 4096]
+        assert first.read_batch([(a, 8192, None), (host, 4096, None)]) == [4096, 4096]
         assert host == b"x" * 4096
     assert first_path.read_bytes() == b"x" * 12288
     assert second_path.read_bytes() == b"\0" * 4096 + b"x" * 4096
@@ -379,7 +379,9 @@ def test_batch_path_handles_close_on_validation_error(fake_cufile, file_device, 
     monkeypatch.setattr(backend, "handle_deregister", closed.append)
     with file_device.open_file(first_path) as file:
         with pytest.raises(ValueError, match="file byte range"):
-            storage.read_batch([(file, Buffer(0), 0), (path, Buffer(0), 0), (os.fsencode(path), Buffer(0), -1)])
+            storage.read_batch(
+                [(file, Buffer(0), 0, None), (path, Buffer(0), 0, None), (os.fsencode(path), Buffer(0), -1, None)]
+            )
         assert len(opened) == 2
         assert closed == opened[1:]
         assert not file.closed
@@ -395,8 +397,8 @@ def test_cufile_batch_paths_preserve_existing_data(tmp_path, cufile_device):
     with device.open_file(existing, "rb") as file, device.allocate(4096, stream=stream) as data:
         data.fill(ord("b"), stream=stream)
         stream.sync()
-        assert storage.write_batch([(existing, data, 4096), (str(missing), data, 0)]) == [4096, 4096]
-        assert storage.read_batch([(os.fsencode(missing), data, 0), (file, data, 0, 0)]) == [4096, 0]
+        assert storage.write_batch([(existing, data, 4096, None), (str(missing), data, 0, None)]) == [4096, 4096]
+        assert storage.read_batch([(os.fsencode(missing), data, 0, None), (file, data, 0, 0)]) == [4096, 0]
         assert not file.closed
     assert existing.read_bytes() == b"a" * 4096 + b"b" * 4096 + b"a" * 4096
     assert missing.read_bytes() == b"b" * 4096
@@ -668,8 +670,8 @@ def test_batch_holds_host_buffer_exports(fake_cufile, file_device, monkeypatch, 
     monkeypatch.setattr(backend, "batch_io_destroy", lambda _handle: None, raising=False)
 
     with file_device.open_file(path, "w+b") as file:
-        assert file.write_batch([(source, 0)]) == [4]
-        assert file.read_batch([(target, 0)]) == [4]
+        assert file.write_batch([(source, 0, None)]) == [4]
+        assert file.read_batch([(target, 0, None)]) == [4]
     assert target == source
     target.extend(b"x")
     assert target == b"abcdx"

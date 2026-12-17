@@ -47,9 +47,10 @@ Batch transfers
 ---------------
 
 Use ``file.read_batch()`` or ``file.write_batch()`` for several ranges of
-one file. Each entry is ``(buffer, offset[, size])``. Module-level calls
-take ``(file_or_path, buffer, offset[, size])`` entries and use the caller's
-current CUDA context. They close the files they open for paths. Writing
+one file. Each entry is ``(buffer, offset, size)``. Module-level calls take
+``(file_or_path, buffer, offset, size)`` entries and use the caller's current
+CUDA context. Pass ``None`` for size to transfer the full buffer. Module-level
+calls close the files they open for paths. Writing
 to a path creates a missing file and preserves existing bytes outside
 the written ranges.
 

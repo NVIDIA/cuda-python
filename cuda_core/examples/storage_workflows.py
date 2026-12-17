@@ -28,7 +28,7 @@ def host_io(device: Device, path: Path) -> None:
         header_read = file.readinto(metadata)
         assert header_read == len(header)
         first, second = bytearray(4096), bytearray(4096)
-        counts = file.read_batch([(first, 0), (second, len(header))])
+        counts = file.read_batch([(first, 0, None), (second, len(header), None)])
     assert metadata == first == header
     assert second == payload
     assert counts == [len(header), len(payload)]

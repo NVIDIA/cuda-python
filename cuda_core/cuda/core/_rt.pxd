@@ -221,7 +221,6 @@ cdef GreenCtxHandle get_context_green_ctx(const ContextHandle& h) noexcept nogil
 cdef GreenCtxHandle create_green_ctx_handle(
     cydriver.CUdevResource* resources, unsigned int nbResources,
     cydriver.CUdevice dev, unsigned int flags) except+ nogil
-cdef GreenCtxHandle create_green_ctx_handle_ref(cydriver.CUgreenCtx ctx) except+ nogil
 cdef ContextHandle get_primary_context(int device_id) except+ nogil
 cdef ContextHandle get_current_context() except+ nogil
 cdef cydriver.CUresult enter_context(
@@ -252,7 +251,7 @@ cdef cydriver.CUresult launch_host_function(
 cdef ContextHandle get_stream_context(const StreamHandle& h) noexcept nogil
 cdef StreamHandle get_legacy_stream() except+ nogil
 cdef StreamHandle get_per_thread_stream() except+ nogil
-cdef StreamHandle create_context_bound_legacy_stream(
+cdef StreamHandle create_legacy_stream_for_context(
     const ContextHandle& h_context) except+ nogil
 
 # Event handles
@@ -349,6 +348,9 @@ cdef LibraryHandle get_kernel_library(const KernelHandle& h) noexcept nogil
 
 # Graph handles
 cdef GraphHandle create_graph_handle(cydriver.CUgraph graph) except+ nogil
+cdef cydriver.CUresult clone_graph_definition(
+    const GraphHandle& h_source, GraphHandle* out_clone) except+
+cdef cydriver.CUresult rollback_graph_clone(GraphHandle& h_clone) noexcept
 cdef GraphHandle create_child_graph_handle(
     cydriver.CUgraph child_graph, const GraphHandle& h_parent,
     cydriver.CUgraphNode owner_node) except+ nogil
