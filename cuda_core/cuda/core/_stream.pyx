@@ -323,7 +323,7 @@ cdef class Stream:
             HANDLE_RETURN(cydriver.cuEventRecord(e, as_cu(self._h_stream)))
         return event_obj
 
-    def wait(self, event_or_stream: Event | Stream) -> None:
+    def wait(self, event_or_stream: Event | Stream | IsStreamType) -> None:
         """Wait for a CUDA event or a CUDA stream.
 
         Waiting for an event or a stream establishes a stream order.
@@ -334,10 +334,13 @@ cdef class Stream:
 
         Parameters
         ----------
-        event_or_stream : :obj:`~_event.Event` | :obj:`~_stream.Stream`
-            The event or stream to wait for. Objects supporting the
-            ``__cuda_stream__`` protocol are also accepted and treated as
-            streams.
+        event_or_stream : :obj:`~_event.Event` | :obj:`~_stream.Stream` | :obj:`~_stream.IsStreamType`
+            The event or stream to wait for.
+
+            .. deprecated:: 1.4.0
+                Passing a foreign object that implements the ``__cuda_stream__``
+                protocol directly is deprecated. Wrap it with
+                :meth:`Device.create_stream` before passing it to ``wait()``.
 
         """
         Stream_check_open(self)
@@ -366,6 +369,12 @@ cdef class Stream:
                     "only an Event, Stream, or object supporting __cuda_stream__ can be waited,"
                     f" got {type(event_or_stream)}"
                 ) from e
+            warnings.warn(
+                "Passing foreign stream objects to Stream.wait() via the stream protocol is deprecated. "
+                "Convert the object explicitly using device.create_stream(obj) instead.",
+                category=DeprecationWarning,
+                stacklevel=1,  # The Cython method does not add a Python frame.
+            )
 
         # Wait on stream via a temporary event created in that stream's own
         # context; an event from the current context would be rejected by
@@ -619,7 +628,7 @@ cpdef Stream Stream_accept(arg, bint allow_stream_protocol=False):
         warnings.warn(
             "Passing foreign stream objects to this function via the "
             "stream protocol is deprecated. Convert the object explicitly "
-            "using Stream(obj) instead.",
+            "using device.create_stream(obj) instead.",
             stacklevel=2,
             category=DeprecationWarning,
         )

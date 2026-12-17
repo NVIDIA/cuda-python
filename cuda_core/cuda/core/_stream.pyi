@@ -128,7 +128,7 @@ class Stream:
         associated with the current context at call time.
 
         """
-    def wait(self, event_or_stream: Event | Stream) -> None:
+    def wait(self, event_or_stream: Event | Stream | IsStreamType) -> None:
         """Wait for a CUDA event or a CUDA stream.
 
         Waiting for an event or a stream establishes a stream order.
@@ -139,10 +139,13 @@ class Stream:
 
         Parameters
         ----------
-        event_or_stream : :obj:`~_event.Event` | :obj:`~_stream.Stream`
-            The event or stream to wait for. Objects supporting the
-            ``__cuda_stream__`` protocol are also accepted and treated as
-            streams.
+        event_or_stream : :obj:`~_event.Event` | :obj:`~_stream.Stream` | :obj:`~_stream.IsStreamType`
+            The event or stream to wait for.
+
+            .. deprecated:: 1.4.0
+                Passing a foreign object that implements the ``__cuda_stream__``
+                protocol directly is deprecated. Wrap it with
+                :meth:`Device.create_stream` before passing it to ``wait()``.
 
         """
     @property
