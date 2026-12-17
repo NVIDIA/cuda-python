@@ -8,7 +8,7 @@ from libc.stddef cimport size_t
 from libcpp.vector cimport vector
 from cuda.bindings cimport cydriver
 from cuda.core.graph._graph_node cimport GraphNode, GN_check_valid
-from cuda.core._resource_handles cimport (
+from cuda.core._rt cimport (
     GraphHandle,
     GraphNodeHandle,
     as_cu,
@@ -29,7 +29,7 @@ class AdjacencySetProxy(MutableSet[GraphNode]):
 
     __slots__ = ("_core",)
 
-    def __init__(self, node: GraphNode, bint is_fwd) -> None:
+    def __init__(self, GraphNode node not None: GraphNode, bint is_fwd) -> None:
         self._core = _AdjacencySetCore(node, is_fwd)
 
     # Used by operators such as &|^ to create non-proxy views when needed.
@@ -50,7 +50,7 @@ class AdjacencySetProxy(MutableSet[GraphNode]):
     def __len__(self) -> int:
         return (<_AdjacencySetCore>self._core).count()
 
-    def add(self, value: GraphNode) -> None:
+    def add(self, GraphNode value not None: GraphNode) -> None:
         if not isinstance(value, GraphNode):
             raise TypeError(
                 f"expected GraphNode, got {type(value).__name__}")
@@ -59,7 +59,8 @@ class AdjacencySetProxy(MutableSet[GraphNode]):
             return
         (<_AdjacencySetCore>self._core).add_edge(<GraphNode>value)
 
-    def discard(self, value: GraphNode) -> None:
+    def discard(self, value: object) -> None:
+        # Non-GraphNode values are a no-op, matching MutableSet semantics.
         (<_AdjacencySetCore>self._core).check_owner_mutable()
         if value not in self:
             return

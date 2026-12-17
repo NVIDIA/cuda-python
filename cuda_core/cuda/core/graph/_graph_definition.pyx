@@ -13,16 +13,21 @@ from libcpp.vector cimport vector
 
 from cuda.bindings cimport cydriver
 
-from cuda.core.graph._graph_node cimport GraphNode
-from cuda.core._resource_handles cimport (
+from cuda.core.graph._graph_node cimport GraphNode, GN_check_valid
+from cuda.core._rt cimport (
     GraphHandle,
     as_cu,
     as_intptr,
     as_py,
+    attach_rollback_failure,
+    clone_graph_definition,
     create_graph_handle,
     create_graph_node_handle,
+    rollback_graph_clone,
 )
 from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
+IF CUDA_CORE_BUILD_MAJOR >= 13:
+    from cuda.core._utils.version cimport cy_driver_version
 
 from typing import TYPE_CHECKING
 
@@ -31,11 +36,14 @@ from cuda.core._utils.cuda_utils import driver
 from cuda.core.typing import GraphMemoryType
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from cuda.core._device import Device
     from cuda.core._event import Event
     from cuda.core._launch_config import LaunchConfig
     from cuda.core._memory._buffer import Buffer
     from cuda.core._module import Kernel
+    from cuda.core._utils.pycompat import BufferProtocol
     from cuda.core.graph._graph_builder import (
         Graph,
         GraphCompleteOptions,
@@ -109,9 +117,11 @@ cdef class GraphDefinition:
 
     Notes
     -----
-    Definitions that view the same root, child, or conditional graph hierarchy
-    share underlying graph state. Mutations anywhere in that hierarchy must be
-    externally synchronized.
+    Applications must serialize CUDA access to a shared graph hierarchy,
+    including read-only calls such as :meth:`clone` and calls
+    through different views of the hierarchy. :meth:`find_node` requires
+    synchronization for both the source and clone hierarchies.
+    See :ref:`cuda-core-graph-thread-safety`.
     """
 
     def __init__(self):
@@ -141,6 +151,23 @@ cdef class GraphDefinition:
 
     def __hash__(self) -> int:
         return hash(<uintptr_t>self._h_graph.get())
+
+    @property
+    def id(self) -> int:
+        """The driver-assigned graph ID, as used in GraphViz DOT output.
+
+        Requires CUDA 13 build and driver 13.1+
+        """
+        GD_check_valid(self)
+        IF CUDA_CORE_BUILD_MAJOR >= 13:
+            cdef unsigned int graph_id
+            if cy_driver_version() < (13, 1, 0):
+                raise NotImplementedError("Graph IDs require CUDA 13 build and driver 13.1 or newer")
+            with nogil:
+                HANDLE_RETURN(cydriver.cuGraphGetId(as_cu(self._h_graph), &graph_id))
+            return graph_id
+        ELSE:
+            raise NotImplementedError("Graph IDs require CUDA 13 build and driver 13.1 or newer")
 
     @property
     def is_valid(self) -> bool:
@@ -190,7 +217,7 @@ cdef class GraphDefinition:
             dst, value, width, height=height, pitch=pitch, dst_owner=dst_owner
         )
 
-    def launch(self, config: LaunchConfig, kernel: Kernel, *args) -> KernelNode:
+    def launch(self, config not None: LaunchConfig, kernel not None: Kernel, *args) -> KernelNode:
         """Add an entry-point kernel launch node (no dependencies).
 
         See :meth:`GraphNode.launch` for full documentation.
@@ -229,28 +256,28 @@ cdef class GraphDefinition:
         """
         return self._entry.memcpy(dst, src, size, dst_owner=dst_owner, src_owner=src_owner)
 
-    def embed(self, child: GraphDefinition) -> ChildGraphNode:
+    def embed(self, GraphDefinition child not None: GraphDefinition) -> ChildGraphNode:
         """Add an entry-point child graph node (no dependencies).
 
         See :meth:`GraphNode.embed` for full documentation.
         """
         return self._entry.embed(child)
 
-    def record(self, event: Event) -> EventRecordNode:
+    def record(self, event not None: Event) -> EventRecordNode:
         """Add an entry-point event record node (no dependencies).
 
         See :meth:`GraphNode.record` for full documentation.
         """
         return self._entry.record(event)
 
-    def wait(self, event: Event) -> EventWaitNode:
+    def wait(self, event not None: Event) -> EventWaitNode:
         """Add an entry-point event wait node (no dependencies).
 
         See :meth:`GraphNode.wait` for full documentation.
         """
         return self._entry.wait(event)
 
-    def callback(self, fn, *, user_data=None) -> HostCallbackNode:
+    def callback(self, fn: Callable[..., object], *, user_data: int | BufferProtocol | None = None) -> HostCallbackNode:
         """Add an entry-point host callback node (no dependencies).
 
         See :meth:`GraphNode.callback` for full documentation.
@@ -292,28 +319,28 @@ cdef class GraphDefinition:
 
         return GraphCondition._from_handle(c_handle)
 
-    def if_then(self, condition: GraphCondition) -> IfNode:
+    def if_then(self, GraphCondition condition not None: GraphCondition) -> IfNode:
         """Add an entry-point if-conditional node (no dependencies).
 
         See :meth:`GraphNode.if_then` for full documentation.
         """
         return self._entry.if_then(condition)
 
-    def if_else(self, condition: GraphCondition) -> IfElseNode:
+    def if_else(self, GraphCondition condition not None: GraphCondition) -> IfElseNode:
         """Add an entry-point if-else conditional node (no dependencies).
 
         See :meth:`GraphNode.if_else` for full documentation.
         """
         return self._entry.if_else(condition)
 
-    def while_loop(self, condition: GraphCondition) -> WhileNode:
+    def while_loop(self, GraphCondition condition not None: GraphCondition) -> WhileNode:
         """Add an entry-point while-loop conditional node (no dependencies).
 
         See :meth:`GraphNode.while_loop` for full documentation.
         """
         return self._entry.while_loop(condition)
 
-    def switch(self, condition: GraphCondition, unsigned int count) -> SwitchNode:
+    def switch(self, GraphCondition condition not None: GraphCondition, unsigned int count) -> SwitchNode:
         """Add an entry-point switch conditional node (no dependencies).
 
         See :meth:`GraphNode.switch` for full documentation.
@@ -337,6 +364,82 @@ cdef class GraphDefinition:
         from cuda.core.graph._graph_builder import _instantiate_graph
 
         return _instantiate_graph(self, options)
+
+    def clone(self) -> GraphDefinition:
+        """Create an independent copy of this graph definition.
+
+        Nodes, edges, parameters, and nested child graphs are copied. Resources
+        referenced by nodes (buffers, kernels, events, and callbacks) are shared
+        and independently retained; their contents are not copied. Subsequent
+        graph mutations do not affect the other definition or its executables.
+
+        Returns
+        -------
+        GraphDefinition
+            An independently owned graph hierarchy. Use :meth:`find_node` on
+            the clone to obtain the counterparts of source nodes.
+
+        Notes
+        -----
+        CUDA rejects graphs containing memory allocation, memory free, or
+        conditional nodes.
+        Attached resources remain alive independently for each graph and are released
+        at the appropriate lifetime boundary.
+        Driver errors propagate as :class:`~cuda.core.CUDAError`.
+        Serialize this call with all CUDA access to the underlying graph.
+        See :ref:`cuda-core-graph-thread-safety`.
+        """
+        GD_check_valid(self)
+        cdef GraphDefinition cloned = GraphDefinition.__new__(GraphDefinition)
+        cdef cydriver.CUresult result
+        try:
+            HANDLE_RETURN(clone_graph_definition(self._h_graph, &cloned._h_graph))
+        except:
+            result = rollback_graph_clone(cloned._h_graph)
+            if result != cydriver.CUDA_SUCCESS:
+                attach_rollback_failure(
+                    b"cuGraphDestroy", result,
+                    b"failed while rolling back a cloned graph; CUDA may still retain the clone and its attachments")
+            raise
+        return cloned
+
+    def find_node(self, GraphNode original not None: GraphNode) -> GraphNode:
+        """Find a source node's counterpart in this cloned graph.
+
+        Parameters
+        ----------
+        original : GraphNode
+            A valid node from the source graph that existed when this graph
+            was cloned. The corresponding cloned node must still exist.
+
+        Returns
+        -------
+        GraphNode
+            The corresponding node, with its operation-specific subclass.
+
+        Raises
+        ------
+        ValueError
+            If ``original`` is the synthetic entry node.
+        RuntimeError
+            If either graph definition is invalid or ``original`` was destroyed.
+        CUDAError
+            If CUDA cannot find a counterpart for a valid source node.
+
+        Notes
+        -----
+        Lookup is local to this graph. Serialize this call with all CUDA
+        access to either hierarchy. See :ref:`cuda-core-graph-thread-safety`.
+        """
+        GD_check_valid(self)
+        GN_check_valid(original)
+        if original._is_entry:
+            raise ValueError("The entry node has no cloned counterpart")
+        cdef cydriver.CUgraphNode node = NULL
+        with nogil:
+            HANDLE_RETURN(cydriver.cuGraphNodeFindInClone(
+                &node, as_cu(original._h_node), as_cu(self._h_graph)))
+        return GraphNode._create(self._h_graph, node)
 
     def debug_dot_print(self, path: str, options: GraphDebugPrintOptions | None = None) -> None:
         """Write a GraphViz DOT representation of the graph to a file.

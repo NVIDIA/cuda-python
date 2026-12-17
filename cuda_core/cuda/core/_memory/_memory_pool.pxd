@@ -5,7 +5,7 @@
 from cuda.bindings cimport cydriver
 from cuda.core._memory._buffer cimport Buffer, MemoryResource
 from cuda.core._memory._ipc cimport IPCDataForMR
-from cuda.core._resource_handles cimport MemoryPoolHandle
+from cuda.core._rt cimport MemoryPoolHandle
 from cuda.core._stream cimport Stream
 
 
@@ -35,6 +35,15 @@ cdef int MP_init_current_pool(
 ) except? -1
 
 cdef int MP_raise_release_threshold(_MemPool self) except? -1
+
+cdef int MP_set_access(
+    _MemPool self, const cydriver.CUmemAccessDesc* desc, size_t count,
+    bint retry_already_mapped=*) except? -1
+
+cdef bint MP_location_query_available() except? -1
+
+# Requires MP_location_query_available().
+cdef int MP_get_location(_MemPool self, cydriver.CUmemLocation* loc) except? -1
 
 
 cdef inline int MP_check_open(_MemPool self) except -1:

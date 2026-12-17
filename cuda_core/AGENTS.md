@@ -1,5 +1,5 @@
 This file describes `cuda_core`, the high-level Pythonic CUDA subpackage in the
-`cuda-python` monorepo.
+`cuda-python` monorepo. Test conventions live in `tests/AGENTS.md`.
 
 ## Scope and principles
 
@@ -12,180 +12,110 @@ This file describes `cuda_core`, the high-level Pythonic CUDA subpackage in the
 
 ## Package architecture
 
-- **Main package**: `cuda/core/` contains most Cython modules (`*.pyx`, `*.pxd`)
-  implementing runtime behaviors and public objects.
-- **Subsystems**:
-  - memory/resource stack: `cuda/core/_memory/`
-  - system-level APIs: `cuda/core/system/`
-  - compile/link path: `_program.pyx`, `_linker.pyx`, `_module.pyx`
-  - execution path: `_launcher.pyx`, `_launch_config.pyx`, `_stream.pyx`
-- **C++ helpers**: module-specific C++ implementations live under
-  `cuda/core/_cpp/`.
-- **Build backend**: `build_hooks.py` handles Cython extension setup and build
-  dependency wiring.
+- **Main package**: `cuda/core/` contains most Cython modules (`*.pyx`, `*.pxd`).
+  Memory/resource stack: `cuda/core/_memory/`; system-level APIs:
+  `cuda/core/system/`; compile/link: `_program.pyx`, `_linker.pyx`,
+  `_module.pyx`; execution: `_launcher.pyx`, `_launch_config.pyx`, `_stream.pyx`.
+- **C++ helpers**: module-specific C++ lives under `cuda/core/_cpp/`, either as
+  one `_cpp/<name>.cpp` or as a directory `_cpp/<name>/` whose sources all
+  compile into the `_<name>` extension (`_cpp/rt/` for `_rt`). Design notes
+  for the handle layer are in `_cpp/rt/*.md`.
+- **Build backend**: `build_hooks.py` handles Cython extension setup. Logic
+  shared with `cuda-bindings` lives in `_build_shared.py`.
+  `cuda_bindings_13/_build_shared.py` is canonical; each package-local
+  `_build_shared.py` must be a symlink to it or a byte-for-byte identical copy,
+  including maintenance bindings roots.
 
 ## Build and version coupling
 
-- `build_hooks.py` determines CUDA major version from `CUDA_CORE_BUILD_MAJOR`
-  or CUDA headers (`CUDA_HOME`/`CUDA_PATH`) and uses it for build decisions.
-- Source builds require CUDA headers available through `CUDA_HOME` or
-  `CUDA_PATH`.
-- `cuda_core` expects `cuda.bindings` to be present and version-compatible.
+- `build_hooks.py` takes the CUDA major from `CUDA_CORE_BUILD_MAJOR` or from the
+  CUDA headers in `CUDA_HOME`/`CUDA_PATH`, which source builds require.
+- CCCL headers come from the pinned `cuda_core/third_party/cccl` submodule, not
+  the CTK. There is no fallback: a source build without the submodule fails.
+- `cuda_core` requires `cuda-bindings` at or above a per-major *floor*, and at
+  build time a `cuda.h` of the same major.minor as that `cuda-bindings`
+  (NVIDIA/cuda-python#2783). The floors are declared only in the
+  `minimal-sysctk12`/`minimal-sysctk13` extras in `pyproject.toml`; everything
+  else reads them through `cuda/core/_bindings_floor.py`. Never raise a floor
+  just because a newer release exists.
+- The C++ branches on `CUDA_CORE_BUILD_MAJOR` only. Run-time feature
+  availability depends on the driver alone, never on the `cuda-bindings`
+  version.
 
-## Testing expectations
+## Testing
 
-- **Primary tests**: `pytest tests/`
-- **Cython tests**:
-  - build: `tests/cython/build_tests.sh` (or platform equivalent)
-  - run: `pytest tests/cython/`
-- **Examples**: validate affected examples in `examples/` when changing user
-  workflows or public APIs.
+- All tests, including Cython tests: `pixi run test` (builds the Cython tests
+  first). One module: `pixi run pytest tests/test_foo.py`.
+- Samples: validate affected samples in `../samples/cuda_core/` when changing
+  user workflows or public APIs (`pixi run test-samples`).
 
-## Runtime/build environment notes
+## Environment variables
 
-- Runtime env vars commonly relevant:
-  - `CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM`
-  - `CUDA_PYTHON_DISABLE_MAJOR_VERSION_WARNING`
-- Build env vars commonly relevant:
-  - `CUDA_HOME` / `CUDA_PATH`
-  - `CUDA_CORE_BUILD_MAJOR`
-  - `CUDA_PYTHON_PARALLEL_LEVEL`
-  - `CUDA_PYTHON_COVERAGE`
+- Runtime: `CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM`,
+  `CUDA_PYTHON_DISABLE_MAJOR_VERSION_WARNING`.
+- Build: `CUDA_HOME`/`CUDA_PATH`, `CUDA_CORE_BUILD_MAJOR`,
+  `CUDA_PYTHON_PARALLEL_LEVEL`, `CUDA_PYTHON_COVERAGE`, `CUDA_PYTHON_WERROR`
+  (warnings become errors; CI wheel builds set it), `CUDA_PYTHON_SKIP_CLANG_TIDY`
+  (`1` skips the clang-tidy check of the handwritten C++ sources).
 
 ## Editing guidance
 
-- Keep user-facing behaviors coherent with docs and examples, especially around
+- Keep user-facing behaviors coherent with docs and samples, especially around
   stream semantics, memory ownership, and compile/link flows.
 - Reuse existing shared utilities in `cuda/core/_utils/` before adding new
   helpers.
 - When changing Cython signatures or cimports, verify related `.pxd` and
   call-site consistency.
-- Prefer explicit error propagation over silent fallback paths.
 - If you change public behavior, update tests and docs under `docs/source/`.
+- Do not add test-only hooks (`*_for_testing` functions, test-only globals,
+  parameters, or branches) to production code; see
+  `docs/agents/testing-hooks.md` for the alternatives.
 
-## Concurrency and free-threading
+## Concurrency (summary)
 
-`cuda.core` ships free-threaded (no-GIL) wheels and builds with
-`freethreading_compatible=True`. The user-facing policy lives in
-`docs/source/concurrency.rst`; the invariants below are for contributors. Reviewers
-and agents should flag violations.
+`cuda.core` ships free-threaded wheels. Reviewers and agents should flag
+violations of these invariants.
 
-- **Reads are safe; mutation is the boundary**: concurrent reads of an object are
-  supported, but concurrent mutation of the same public object (e.g., building one
-  graph from two threads, or `close()` racing another call) is the caller's
-  responsibility -- do not add locks to make it safe. Prefer immutable designs to
-  keep the mutable, thread-unsafe surface small. Protecting library-internal state
-  *is* in scope.
-- **Distinct objects can still collide via shared driver state**: operating on
-  separate objects is not automatically safe when they share driver or context
-  state (e.g., changing peer device access while another thread touches affected
-  memory). Synchronizing these cases is the caller's responsibility; do not try to
-  lock around them internally.
-- **Protect internal cached/module-level state**: guard lazily-populated
-  `cdef object` caches and module-level state so concurrent access cannot corrupt
-  interpreter state (CPython reference counts -- a strictly free-threading hazard).
-  Established patterns are `@cython.critical_section` on accessors (#2215), an
-  atomic initialization flag (#2216), and `dict.setdefault` for identity caches
-  (#2217). Guard state only on objects that are legitimately shared between threads;
-  objects that are not meant to be shared (e.g., the thread-local `Device`) do not
-  need such guards (see #2321). Reference-count integrity is guaranteed; cache
-  value-identity/idempotency is not.
-- **Entry points assume the GIL is held**: the helpers in `_cpp/resource_handles.*`
-  are called from Cython with the GIL held and do not re-acquire it. Driver and
-  destructor callbacks run at arbitrary times, so they take the GIL (`with gil`)
-  and probe for interpreter shutdown before touching Python objects.
-- **Lock ordering -- release the GIL before entering the driver**: any CUDA work
-  reachable from a host callback or a retained object's `__del__` must release the
-  GIL before calling the driver, to avoid GIL/driver-lock deadlocks (see the
-  `_py_host_trampoline` path and numba-cuda#321). Objects retained into a graph
-  (kernel arguments, memcpy/memset operands, `dst_owner`/`src_owner`, and
-  host-callback closures) inherit this contract.
+- Concurrent mutation of one public object, or of distinct objects sharing
+  driver state, is the caller's responsibility: do not add locks for it.
+- Do guard library-internal lazily-populated caches and module-level state on
+  shared objects (`@cython.critical_section`, an atomic init flag, or
+  `dict.setdefault`).
+- Release the GIL around driver calls and never acquire it while holding a C++
+  lock. CUDA user-object destructor callbacks never take the GIL; they enqueue
+  deferred cleanup.
+- C++ calls the driver only through `DRIVER_CALL` and never null-checks the
+  pointer; Cython gates optional functions on `cy_driver_version()`.
 
-## API design guidelines
+## Failure handling (summary)
 
-These are some API design guidelines we try to follow when adding new APIs to
-`cuda.core`.  These rules only apply to public APIs.  Private implementation
-details can violate these rules at any time.
+Reviewers and agents should flag violations of these rules.
 
-Public APIs are defined as symbols defined in `__all__` within modules or
-subpackages that are not prefixed with `_`.
+- Raise by default through `HANDLE_RETURN`; never replace a `CUresult` with a
+  generic `RuntimeError`.
+- A failed creating call creates nothing. Every call except
+  `Device.set_current` restores the current context, using the handle layer's
+  scoped-context helpers, never hand-rolled `cuCtxPush/Pop/SetCurrent`.
+- After a driver mutation succeeds, publish what keeps it memory-safe before
+  raising a later error. A leak is always preferred to a use-after-free.
+- Deleters, `__dealloc__` and CUDA callbacks never raise and never drop a
+  status: report through `pw_*`/`report_cuda_error()` (C++) or
+  `warnings.warn(..., CUDAWarning)`. Never call `pw_*` or `report_*` while
+  holding a C++ lock.
+- A failed rollback is attached with `attach_rollback_failure()`; bare
+  `except:` is allowed only for rollback-then-`raise`.
+- Never terminate the process (`abort`, `terminate`, `exit`, `Py_FatalError`,
+  release-build `assert`), and keep `noexcept` code from throwing.
 
-In code reviews, any violations of this section should be considered
-suggestions, not hard rules.  Consistency with existing API design in this code
-base is also important.
+## Detailed guides
 
-### Unintentional exposure of symbols
+Read the matching file in `docs/agents/` before working in that area:
 
-The following things should not be exposed as part of the public API:
-
-- Private symbols (prefixed with `_`)
-- Symbols from a third-party module or the standard library
-- Helper classes that can not be instantiated from Python
-
-### Naming
-
-As a blanket rule, we follow the naming guidelines for capitalization in PEP 8.
-
-Naming should be consistent.  We should use the same English words for the same
-concepts throughout the public API.  When abbreviations are used, they should be
-commonly understood, and they should also be used consistently across the public
-API.
-
-For all attributes of a class:
-
-- Properties and member variables should be nouns
-- Methods should be verbs
-- Methods that take no arguments, are idempotent and cheap (O(1) or trivial),
-  and do not mutate observable state should be properties
-
-Make sure conceptual pairs match, e.g. add/remove, get/set, create/delete,
-alloc/free.
-
-Free functions should be verbs.
-
-### Enumerations
-
-Enumerations from the underlying `cuda_bindings` should not be re-exposed.
-Instead, a new `StrEnum` subclass should be used to define the values.  Anywhere
-a `StrEnum` is accepted as an argument, a `str` should also be acceptable.  An
-invalid value should raise an exception.  When a function returns a `str` drawn
-from a small number of values, return a `StrEnum` subclass instead.
-
-For `__post_init__` validation in frozen dataclasses, use the
-`not isinstance(value, EnumType) → try EnumType(value) except (ValueError,
-TypeError)` pattern (modelled on `_normalize_enum` in
-`cuda/core/texture/_texture.pyx`). This accepts the enum itself or a valid
-string, and raises `ValueError` eagerly for any other type rather than
-silently storing it.
-
-### Exception handling
-
-Raising exceptions is preferred over a C-style return code that must be checked
-by the user.
-
-### Type annotations
-
-Python or Cython type annotations should be included for all public APIs.  Avoid
-the use of `Any` unless absolutely necessary.  The argument and return types as
-defined in the docstrings should match the type annotations.
-
-Python imports should generally be outside of an if typing.TYPE_CHECK: block, even if the imported object is only used in type annotations. Use if typing.TYPE_CHECK: only to avoid creating import cycles. (This guidance maximizes compatibility with the cross-reference mechanisms in Sphinx.)
-
-### Semantics
-
-APIs should exist for both manual resource management (such as `close()`) and
-automatic resource management, using context managers or destructors where
-appropriate.  Context managers should be implemented with `__enter__` and
-`__exit__`, not `contextlib.contextmanager`.  For destructors use `__dealloc__`
-where possible, otherwise `__del__`.
-
-### Documentation
-
-The entirety of the public API should be documented in `api.rst` or one of the
-subpages linked from it.  Classes that are not directly instantiable but which
-may be returned through the public API should be documented in `api_private.rst`
-so that they are documented but don't appear in the main index.
-
-### API stability
-
-Reviews should point out where existing public APIs are broken.
+- `concurrency.md`: locking, GIL handling, shared state, host callbacks,
+  destructors, `_cpp/` handle layer.
+- `failure-handling.md`: error propagation, rollback, cleanup, reporting
+  channels, finalization.
+- `api-design.md`: adding, changing, or reviewing a public API.
+- `bindings-floor.md`: changing a `cuda-bindings` floor or a toolkit pin in
+  `ci/versions.yml`, CUDA Toolkit minor bumps, and relying on a newer
+  `cuda-bindings` API or bug fix (which can require a same-PR floor bump).

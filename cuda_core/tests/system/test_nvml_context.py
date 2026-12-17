@@ -7,43 +7,19 @@ from cuda_python_test_helpers.arch_check import skip_if_nvml_unsupported
 
 pytestmark = skip_if_nvml_unsupported
 
-import multiprocessing as mp
 from platform import uname
 
 import pytest
-
-UNINITIALIZED = 0
-INITIALIZED = 1
-DISABLED_LIBRARY_NOT_FOUND = 2
-
-
-def _run_process(target):
-    p = mp.get_context("spawn").Process(target=target)
-    p.start()
-    p.join()
-    assert not p.exitcode
-
-
-def _test_uninitialized():
-    from cuda.core.system import _nvml_context
-
-    assert _nvml_context._get_nvml_state() == UNINITIALIZED
+from helpers.child_processes import run_child
+from helpers.nvml_context_children import is_initialized_child, uninitialized_child, validate_child
 
 
 def test_uninitialized():
-    _run_process(_test_uninitialized)
-
-
-def _test_is_initialized():
-    from cuda.core.system import _nvml_context
-
-    _nvml_context.initialize()
-    assert _nvml_context._get_nvml_state() == INITIALIZED
-    assert _nvml_context.is_initialized() is True
+    run_child(uninitialized_child)
 
 
 def test_is_initialized():
-    _run_process(_test_is_initialized)
+    run_child(is_initialized_child)
 
 
 @pytest.mark.skipif("microsoft-standard" in uname().release, reason="Probably a WSL system")
@@ -56,13 +32,5 @@ def test_wsl():
     assert "microsoft-standard" in uname().release
 
 
-def _test_validate():
-    from cuda.core.system import _nvml_context
-
-    _nvml_context.initialize()
-
-    assert _nvml_context.validate() is None
-
-
 def test_validate():
-    _run_process(_test_validate)
+    run_child(validate_child)

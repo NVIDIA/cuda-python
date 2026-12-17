@@ -14,6 +14,7 @@ from cuda.core._utils.cuda_utils cimport (
     check_or_create_options,
     HANDLE_RETURN,
 )
+from cuda.core._utils.version cimport cy_driver_version
 
 import cython
 import warnings
@@ -27,7 +28,8 @@ from cuda.core._context cimport (
 from cuda.core._device_resources cimport DeviceResources
 from cuda.core._event import Event, EventOptions
 
-from cuda.core._resource_handles cimport (
+from cuda.core._rt cimport context_get_device
+from cuda.core._rt cimport (
     ContextHandle,
     EventHandle,
     StreamHandle,
@@ -36,7 +38,6 @@ from cuda.core._resource_handles cimport (
     create_stream_handle,
     create_stream_handle_with_owner,
     context_get_stream_priority_range,
-    get_current_context,
     get_last_error,
     get_legacy_stream,
     get_per_thread_stream,
@@ -127,13 +128,11 @@ cdef class Stream:
         return Stream._from_handle(cls, get_per_thread_stream())
 
     @classmethod
-    @cython.annotation_typing(False)
     def _init(cls, obj: IsStreamType | None = None, options: StreamOptions | None = None,
-              device_id: int | None = None, ctx: Context | None = None) -> Stream:
+              device_id: int | None = None, Context ctx: Context | None = None) -> Stream:
         cdef StreamHandle h_stream
         cdef cydriver.CUstream borrowed
         cdef ContextHandle h_context
-        cdef Context context
 
         if obj is not None and options is not None:
             raise ValueError("obj and options cannot be both specified")
@@ -147,9 +146,8 @@ cdef class Stream:
 
         if ctx is None:
             raise RuntimeError("A CUDA context is required to create a stream")
-        context = <Context>ctx
-        Context_check_open(context)
-        h_context = context._h_context
+        Context_check_open(ctx)
+        h_context = ctx._h_context
 
         cdef StreamOptions opts = check_or_create_options(StreamOptions, options, "Stream options")
         nonblocking = opts.nonblocking
@@ -160,7 +158,7 @@ cdef class Stream:
         # TODO: we might want to consider memoizing high/low per CUDA context and avoid this call
         cdef int high, low
         cdef cydriver.CUresult res_code
-        res_code = context_get_stream_priority_range(context._h_context, &high, &low)
+        res_code = context_get_stream_priority_range(ctx._h_context, &high, &low)
         HANDLE_RETURN(res_code)
         cdef int prio
         if priority is not None:
@@ -171,7 +169,14 @@ cdef class Stream:
             prio = high
 
         # C++ creates the stream and returns owning handle with context dependency.
-        # For green contexts, the C++ layer auto-dispatches to cuGreenCtxStreamCreate.
+        # For green contexts, the C++ layer auto-dispatches to cuGreenCtxStreamCreate,
+        # a 12.5 driver API. cuGreenCtxCreate itself is 12.4. The driver alone
+        # decides availability. The gate lives here, not in C++.
+        if ctx.is_green and cy_driver_version() < (12, 5, 0):
+            raise RuntimeError(
+                "Green context stream creation requires CUDA driver 12.5 or newer "
+                f"(current driver: {'.'.join(map(str, cy_driver_version()))})"
+            )
         h_stream = create_stream_handle(h_context, flags, prio)
         if not h_stream:
             res_code = get_last_error()
@@ -181,11 +186,6 @@ cdef class Stream:
                 raise ValueError(
                     "Green context streams must be non-blocking. "
                     "Use StreamOptions(nonblocking=True) or omit the option (True is the default)."
-                )
-            elif res_code == cydriver.CUresult.CUDA_ERROR_NOT_SUPPORTED:
-                raise RuntimeError(
-                    "cuGreenCtxStreamCreate is not available. "
-                    "Green context stream creation requires CUDA 12.5 or newer."
                 )
             else:
                 HANDLE_RETURN(res_code)
@@ -295,7 +295,7 @@ cdef class Stream:
         Note
         ----
         A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        :obj:`PER_THREAD_DEFAULT_STREAM`) has no owning context; it
         refers to whichever context is current, so a newly created event is
         associated with the current context at call time.
 
@@ -386,13 +386,12 @@ cdef class Stream:
         Note
         ----
         A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        :obj:`PER_THREAD_DEFAULT_STREAM`) has no owning context; it
         refers to whichever context is current, so this returns the device for
         the current context at call time.
 
-        For a created stream, the current context on the device may differ from
-        this stream's context. That case occurs when a different CUDA context is
-        set current after the stream is created.
+        For a created stream, its owning context may differ from the context
+        current on the calling thread.
 
         """
         Stream_check_open(self)
@@ -404,12 +403,14 @@ cdef class Stream:
 
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this stream.
+        """Return this stream's owning :obj:`~_context.Context`.
+
+        The owning context is the context the stream was created in.
 
         Note
         ----
         A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        :obj:`PER_THREAD_DEFAULT_STREAM`) has no owning context; it
         refers to whichever context is current, so this returns the current
         context at call time.
 
@@ -431,7 +432,7 @@ cdef class Stream:
         Note
         ----
         A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        :obj:`PER_THREAD_DEFAULT_STREAM`) has no owning context; it
         refers to whichever context is current, so this queries the current
         context at call time.
 
@@ -509,34 +510,13 @@ cpdef Stream default_stream():
 
     cdef int use_ptds = 0
     if use_ptds_raw != NULL:
-        use_ptds = strtol(use_ptds_raw, NULL, 10)
+        use_ptds = <int>strtol(use_ptds_raw, NULL, 10)
 
     # value is non-zero, including for weird stuff like 123foo
     if use_ptds:
         return PER_THREAD_DEFAULT_STREAM
     else:
         return LEGACY_DEFAULT_STREAM
-
-cdef inline bint Stream_is_default_token(Stream self) noexcept nogil:
-    """Return True for CU_STREAM_LEGACY and CU_STREAM_PER_THREAD.
-
-    These tokens carry no context of their own; they refer to whatever context
-    is current, so nothing resolved from one may be cached on the object.
-    """
-    cdef uintptr_t h = <uintptr_t>as_cu(self._h_stream)
-    return h == <uintptr_t>cydriver.CU_STREAM_LEGACY or h == <uintptr_t>cydriver.CU_STREAM_PER_THREAD
-
-
-cdef inline bint Stream_is_legacy_default_token(Stream self) noexcept nogil:
-    """Return True only for CU_STREAM_LEGACY.
-
-    Unlike CU_STREAM_PER_THREAD, the legacy default stream token is rejected
-    outright (CUDA_ERROR_INVALID_VALUE) by cuMemcpyWithAttributesAsync and
-    cuMemcpyBatchAsync; CU_STREAM_PER_THREAD is a real stream to those entry
-    points and is accepted normally. Use this narrower check, not
-    Stream_is_default_token, wherever that distinction matters.
-    """
-    return <uintptr_t>as_cu(self._h_stream) == <uintptr_t>cydriver.CU_STREAM_LEGACY
 
 
 cdef inline int Stream_get_ctx(Stream self, ContextHandle* h_context) except?-1 nogil:
@@ -564,10 +544,7 @@ cdef inline int Stream_get_ctx(Stream self, ContextHandle* h_context) except?-1 
 
 cdef inline int Stream_get_ctx_device(Stream self, ContextHandle* h_context, int* device_id) except?-1:
     """Resolve the stream's context handle and device ID."""
-    cdef cydriver.CUcontext ctx
     cdef cydriver.CUdevice target_dev
-    cdef ContextHandle current_context
-    cdef bint switch_context
     cdef bint is_default = Stream_is_default_token(self)
 
     with nogil:
@@ -575,14 +552,9 @@ cdef inline int Stream_get_ctx_device(Stream self, ContextHandle* h_context, int
         if self._device_id >= 0 and not is_default:
             device_id[0] = self._device_id
         else:
-            # Get device ID from context, switching context temporarily if needed
-            current_context = get_current_context()
-            switch_context = (as_cu(current_context) != as_cu(h_context[0]))
-            if switch_context:
-                HANDLE_RETURN(cydriver.cuCtxPushCurrent(as_cu(h_context[0])))
-            HANDLE_RETURN(cydriver.cuCtxGetDevice(&target_dev))
-            if switch_context:
-                HANDLE_RETURN(cydriver.cuCtxPopCurrent(&ctx))
+            # Query the device with the stream's context current. The handle
+            # layer restores the caller's context, including on failure.
+            HANDLE_RETURN(context_get_device(h_context[0], &target_dev))
             device_id[0] = <int>target_dev
             if not is_default:
                 self._device_id = device_id[0]
