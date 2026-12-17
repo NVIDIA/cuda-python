@@ -22,12 +22,26 @@ _SYSTEM_EVENT_TYPE_MAPPING = {
 _SYSTEM_EVENT_TYPE_INV_MAPPING = {v: k for k, v in _SYSTEM_EVENT_TYPE_MAPPING.items()}
 
 
+def _pci_bus_id_from_gpu_id(gpu_id: int) -> str:
+    """
+    Decode an NVML System Event packed ``gpu_id`` into an NVML-style PCI bus ID
+    string.
+    """
+    domain = (gpu_id >> 16) & 0xFFFF
+    bus = (gpu_id >> 8) & 0xFF
+    device = gpu_id & 0xFF
+    return f"{domain:08X}:{bus:02X}:{device:02X}.0"
+
+
 cdef class SystemEvent:
     """
     Data about a collection of system events.
     """
-    def __init__(self, event_data: nvml.SystemEventData_v1):
-        assert len(event_data) == 1
+    cdef object _event_data
+
+    def __init__(self, event_data not None: nvml.SystemEventData_v1):
+        if len(event_data) != 1:
+            raise ValueError(f"SystemEvent expects exactly one event, got {len(event_data)}")
         self._event_data = event_data
 
     @property
@@ -49,20 +63,22 @@ cdef class SystemEvent:
         """
         The :obj:`~_device.Device` associated with this event.
         """
-        return _device.Device(pci_bus_id=self.gpu_id)
+        return _device.Device(pci_bus_id=_pci_bus_id_from_gpu_id(self.gpu_id))
 
 
 cdef class SystemEvents:
     """
     Data about a collection of system events.
     """
-    def __init__(self, event_data: nvml.SystemEventData_v1):
+    cdef object _event_data
+
+    def __init__(self, event_data not None: nvml.SystemEventData_v1):
         self._event_data = event_data
 
     def __len__(self) -> int:
         return len(self._event_data)
 
-    def __getitem__(self, idx: int) -> SystemEvent:
+    def __getitem__(self, Py_ssize_t idx) -> SystemEvent:
         """
         Get the :obj:`~_system_events.SystemEvent` at the specified index.
         """

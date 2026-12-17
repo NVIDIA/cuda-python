@@ -13,7 +13,8 @@ on:
       host-platform:
         type: string
         required: true
-      build-ctk-ver:
+      bindings-config:
+        description: Normalized bindings registry JSON from the artifact source.
         type: string
         required: true
       matrix_filter:
@@ -22,13 +23,10 @@ on:
       nruns:
         type: number
         default: 1
-      # When true, cuda.bindings tests (and the Cython tests that depend on
-      # them) are skipped even when CTK majors match. Callers set this based
-      # on the output of the detect-changes job in ci.yml so PRs that only
-      # touch unrelated modules avoid the expensive bindings test suite.
-      skip-bindings-test:
-        type: boolean
-        default: false
+      workplan:
+        description: JSON workplan. An empty value tests everything.
+        type: string
+        default: ""
       run-id:
         description: >
           Workflow run ID to download artifacts from.
@@ -38,8 +36,8 @@ on:
       test-mode:
         description: >
           Test mode: 'standard' (default), 'nightly-pytorch',
-          'nightly-numba-cuda', 'nightly-numba-cuda-mlir', or
-          'nightly-cuda-core'.
+          'nightly-numba-cuda', 'nightly-numba-cuda-mlir',
+          'nightly-cuda-core', or 'nightly-samples'.
         type: string
         default: 'standard'
       sha:
@@ -56,42 +54,53 @@ jobs:
       run:
         shell: bash --noprofile --norc -xeuo pipefail {0}
     env:
+      BINDINGS_CONFIG: ${{ inputs.bindings-config }}
       BUILD_TYPE: ${{ inputs.build-type }}
+      WORKPLAN: ${{ inputs.workplan }}
+      TEST_MODE: ${{ inputs.test-mode }}
       ARCH: ${{ (inputs.host-platform == 'win-64' && 'amd64') }}
     outputs:
       MATRIX: ${{ steps.compute-matrix.outputs.MATRIX }}
     steps:
       - name: Checkout ${{ github.event.repository.name }}
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
-      - name: Validate Test Type
-        run: |
-          if [[ "$BUILD_TYPE" != "pull-request" ]] && [[ "$BUILD_TYPE" != "nightly" ]] && [[ "$BUILD_TYPE" != "branch" ]]; then
-              echo "Invalid build type! Must be one of 'nightly', 'pull-request', or 'branch'."
-              exit 1
-          fi
+      - name: Checkout CI tools (workflow revision)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .ci-control
+          sparse-checkout: ci/tools
+          persist-credentials: false
+
       - name: Compute Python Test Matrix
         id: compute-matrix
         run: |
-          # Use the nightly matrix for branch tests
-          MATRIX_TYPE="${BUILD_TYPE}"
-          if [[ "${MATRIX_TYPE}" == "branch" ]]; then
-            MATRIX_TYPE="nightly"
-          fi
-
           # Read base matrix from YAML file for the specific architecture
-          TEST_MATRIX=$(yq -o json ".windows[\"${MATRIX_TYPE}\"] | map(select(.ARCH == \"${ARCH}\"))" ci/test-matrix.yml)
+          TEST_MATRIX=$(yq -o json ".windows[\"${BUILD_TYPE}\"] | map(select(.ARCH == \"${ARCH}\"))" ci/test-matrix.yml)
 
-          # Apply matrix filter; add a RUNNER_DRIVER field that maps any
-          # custom DRIVER version back to 'latest' (install_gpu_driver.ps1
-          # swaps the driver itself, so the runner must be the one that
-          # ships the most recent pre-installed driver); wrap in include.
-          MATRIX=$(echo "$TEST_MATRIX" | jq -c '${{ inputs.matrix_filter }} | map(. + {RUNNER_DRIVER: (if .DRIVER == "latest" or .DRIVER == "earliest" then .DRIVER else "latest" end)}) | if (. | length) > 0 then {include: .} else "Error: Empty matrix\n" | halt_error(1) end')
+          # Apply the caller's free-form jq filter before shared Python selection.
+          MATRIX=$(jq -c '${{ inputs.matrix_filter }}' <<< "$TEST_MATRIX" \
+            | python3 .ci-control/ci/tools/select_test_matrix.py --platform windows)
+
+          {
+            echo '### Selected wheel test coverage'
+            echo '| Suites | Python | CTK | Toolkit source | Bindings source | GPU |'
+            echo '| --- | --- | --- | --- | --- | --- |'
+            jq -r '.include[] | "| \(.SUITES) | \(.PY_VER) | \(.CUDA_VER) | \(if .LOCAL_CTK == "1" then "local CTK" else "wheels" end) | \(if .BINDINGS_SOURCE == "local" then .BINDINGS_SOURCE_DIR else "published floor" end) | \(.GPU) |"' <<< "$MATRIX"
+          } >> "$GITHUB_STEP_SUMMARY"
 
           echo "MATRIX=${MATRIX}" | tee --append "${GITHUB_OUTPUT}"
 
   test:
-    name: Python ${{ matrix.PY_VER }}, CUDA ${{ matrix.CUDA_VER }} (${{ (matrix.LOCAL_CTK == '1' && 'local') || 'wheels' }}), GPU ${{ matrix.GPU }}${{ matrix.GPU_COUNT != '1' && format(' (x{0})', matrix.GPU_COUNT) || '' }} (${{ matrix.DRIVER_MODE }})${{ matrix.ENV.TORCH_VER && format(', {0}+{1}', matrix.ENV.TORCH_VER, matrix.ENV.TORCH_CUDA) || '' }}${{ matrix.ENV.MODE == 'nightly-numba-cuda' && ', latest' || '' }}
+    env:
+      TEST_PATHFINDER: ${{ matrix.TEST_PATHFINDER }}
+      TEST_BINDINGS: ${{ matrix.TEST_BINDINGS }}
+      TEST_CORE: ${{ matrix.TEST_CORE }}
+      TEST_PYTHON: ${{ matrix.TEST_PYTHON }}
+    name: ${{ matrix.SUITES }} / py${{ matrix.PY_VER }}, CTK${{ matrix.CUDA_VER }} (${{ (matrix.LOCAL_CTK == '1' && 'local CTK') || 'wheels' }}; bindings ${{ matrix.BINDINGS_SOURCE == 'local' && 'PR' || 'floor' }}), GPU ${{ matrix.GPU }}${{ matrix.GPU_COUNT != '1' && format(' (x{0})', matrix.GPU_COUNT) || '' }} (${{ matrix.DRIVER_MODE }})${{ matrix.ENV.TORCH_VER && format(', {0}+{1}', matrix.ENV.TORCH_VER, matrix.ENV.TORCH_CUDA) || '' }}${{ matrix.ENV.MODE == 'nightly-numba-cuda' && ', latest' || '' }}
     timeout-minutes: 60
     # The build stage could fail but we want the CI to keep moving.
     needs: compute-matrix
@@ -99,12 +108,25 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.compute-matrix.outputs.MATRIX) }}
     if: ${{ github.repository_owner == 'nvidia' && !cancelled() }}
-    # TODO: remove continue-on-error once 3.15 is officially supported
-    continue-on-error: ${{ startsWith(matrix.PY_VER, '3.15') }}
     runs-on: "windows-${{ matrix.ARCH }}-gpu-${{ matrix.GPU }}-${{ matrix.RUNNER_DRIVER }}-${{ matrix.GPU_COUNT }}"
     steps:
+      - name: Enable Git symlinks (Windows, must precede checkout)
+        run: git config --global core.symlinks true
+
       - name: Checkout ${{ github.event.repository.name }}
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # Test sources must match the wheels under test (nightly runs
+          # reuse wheels built from an older commit of main).
+          ref: ${{ inputs.sha || github.sha }}
+
+      - name: Checkout CI tools (workflow revision)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .ci-control
+          sparse-checkout: ci/tools
+          persist-credentials: false
 
       - name: Setup proxy cache
         uses: nv-gha-runners/setup-proxy-cache@main
@@ -116,15 +138,16 @@ jobs:
         if: ${{ matrix.DRIVER != 'latest' && matrix.DRIVER != 'earliest' }}
         env:
           DRIVER: ${{ matrix.DRIVER }}
+          DRIVER_SHA256: ${{ matrix.DRIVER_SHA256 }}
           GPU_TYPE: ${{ matrix.GPU }}
         run: |
-          ci/tools/install_gpu_driver.ps1
+          .ci-control/ci/tools/install_gpu_driver.ps1
 
       - name: Configure driver mode
         env:
           DRIVER_MODE: ${{ matrix.DRIVER_MODE }}
         run: |
-          ci/tools/configure_driver_mode.ps1
+          .ci-control/ci/tools/configure_driver_mode.ps1
 
       - name: Ensure GPU is working
         run: |
@@ -138,17 +161,27 @@ jobs:
           }
           Write-Output "Driver mode verified: ${{ matrix.DRIVER_MODE }}"
 
+      - name: Set up Python ${{ matrix.PY_VER }}
+        # $/ resolves at the workflow's commit. ./ would resolve against the
+        # inputs.sha checkout, which can predate this action.
+        uses: $/.github/actions/setup-hardened-python
+        with:
+          python-version: ${{ matrix.PY_VER }}
+
       - name: Set environment variables
         env:
-          BUILD_CUDA_VER: ${{ inputs.build-ctk-ver }}
+          BUILD_CUDA_VER: ${{ matrix.BINDINGS_BUILD_VERSION }}
+          CURRENT_BUILD_CUDA_VER: ${{ matrix.CURRENT_BUILD_CUDA_VER }}
+          BINDINGS_SOURCE: ${{ matrix.BINDINGS_SOURCE }}
+          BINDINGS_SOURCE_DIR: ${{ matrix.BINDINGS_SOURCE_DIR }}
           CUDA_VER: ${{ matrix.CUDA_VER }}
           HOST_PLATFORM: ${{ inputs.host-platform }}
           LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
+          PATHFINDER_SOURCE: ${{ matrix.PATHFINDER_SOURCE }}
           PY_VER: ${{ matrix.PY_VER }}
           SHA: ${{ inputs.sha || github.sha }}
-          SKIP_BINDINGS_TEST_OVERRIDE: ${{ inputs.skip-bindings-test && '1' || '0' }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
-        run: ./ci/tools/env-vars test
+        run: python .ci-control/ci/tools/ci_env.py test
 
       - name: Apply extra matrix environment variables
         if: ${{ matrix.ENV }}
@@ -158,7 +191,9 @@ jobs:
         run: echo "$MATRIX_ENV" | jq -r 'to_entries[] | "\(.key)=\(.value)"' >> "$GITHUB_ENV"
 
       - name: Download cuda-pathfinder build artifacts
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        if: ${{ (env.TEST_PATHFINDER == 'true' || env.TEST_BINDINGS == 'true' || env.TEST_CORE == 'true' || env.TEST_PYTHON == 'true') &&
+                env.PATHFINDER_SOURCE == 'artifact' }}
+        uses: $/.github/actions/download-artifact-retry
         with:
           name: cuda-pathfinder-wheel
           path: ./cuda_pathfinder
@@ -166,60 +201,42 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download cuda-python build artifacts
-        if: ${{ env.BINDINGS_SOURCE == 'main' }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        if: ${{ env.TEST_PYTHON == 'true' }}
+        uses: $/.github/actions/download-artifact-retry
         with:
-          name: cuda-python-wheel
+          name: ${{ env.CUDA_PYTHON_ARTIFACT_NAME }}
           path: .
           run-id: ${{ inputs.run-id || github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download cuda.bindings build artifacts
-        if: ${{ env.BINDINGS_SOURCE == 'main' }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        if: ${{ (env.TEST_BINDINGS == 'true' || env.TEST_CORE == 'true' || env.TEST_PYTHON == 'true') &&
+                (env.BINDINGS_SOURCE == 'local' ||
+                 (env.BINDINGS_SOURCE == 'floor' && env.TEST_CORE == 'true' &&
+                  env.TEST_CUDA_MAJOR == env.BUILD_CUDA_MAJOR)) }}
+        uses: $/.github/actions/download-artifact-retry
         with:
           name: ${{ env.CUDA_BINDINGS_ARTIFACT_NAME }}
           path: ${{ env.CUDA_BINDINGS_ARTIFACTS_DIR }}
           run-id: ${{ inputs.run-id || github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Download cuda-python & cuda.bindings build artifacts from the prior branch
-        if: ${{ env.BINDINGS_SOURCE == 'backport' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash --noprofile --norc -xeuo pipefail {0}
-        run: |
-          OLD_BRANCH=$(yq '.backport_branch' ci/versions.yml)
-          OLD_BASENAME="cuda-bindings-python${PYTHON_VERSION_FORMATTED}-cuda*-${{ inputs.host-platform }}*"
-          LATEST_PRIOR_RUN_ID=$(./ci/tools/lookup-run-id --branch "${OLD_BRANCH}" NVIDIA/cuda-python "CI")
-
-          gh run download $LATEST_PRIOR_RUN_ID -p ${OLD_BASENAME} -R NVIDIA/cuda-python
-          rm -rf ${OLD_BASENAME}-tests  # exclude cython test artifacts
-          ls -al $OLD_BASENAME
-          mkdir -p "${{ env.CUDA_BINDINGS_ARTIFACTS_DIR }}"
-          mv $OLD_BASENAME/*.whl "${{ env.CUDA_BINDINGS_ARTIFACTS_DIR }}"/
-          rmdir $OLD_BASENAME
-
-          gh run download $LATEST_PRIOR_RUN_ID -p cuda-python-wheel -R NVIDIA/cuda-python
-          ls -al cuda-python-wheel
-          mv cuda-python-wheel/*.whl .
-          rmdir cuda-python-wheel
-
       - name: Display structure of downloaded cuda-python artifacts
-        if: ${{ env.BINDINGS_SOURCE != 'published' }}
+        if: ${{ env.TEST_PYTHON == 'true' }}
         run: |
           Get-Location
           Get-ChildItem cuda_python*.whl | Select-Object Mode, LastWriteTime, Length, FullName
 
       - name: Display structure of downloaded cuda.bindings artifacts
-        if: ${{ env.BINDINGS_SOURCE != 'published' }}
+        if: ${{ (env.TEST_BINDINGS == 'true' || env.TEST_CORE == 'true' || env.TEST_PYTHON == 'true') &&
+                env.BINDINGS_SOURCE == 'local' }}
         run: |
           Get-Location
           Get-ChildItem -Recurse -Force $env:CUDA_BINDINGS_ARTIFACTS_DIR | Select-Object Mode, LastWriteTime, Length, FullName
 
       - name: Download cuda.bindings Cython tests
-        if: ${{ env.SKIP_CYTHON_TEST == '0' }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        if: ${{ env.TEST_BINDINGS == 'true' }}
+        uses: $/.github/actions/download-artifact-retry
         with:
           name: ${{ env.CUDA_BINDINGS_ARTIFACT_NAME }}-tests
           path: ${{ env.CUDA_BINDINGS_CYTHON_TESTS_DIR }}
@@ -227,13 +244,14 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Display structure of downloaded cuda.bindings Cython tests
-        if: ${{ env.SKIP_CYTHON_TEST == '0' }}
+        if: ${{ env.TEST_BINDINGS == 'true' }}
         run: |
           Get-Location
           Get-ChildItem -Recurse -Force $env:CUDA_BINDINGS_CYTHON_TESTS_DIR | Select-Object Mode, LastWriteTime, Length, FullName
 
       - name: Download cuda.core build artifacts
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        if: ${{ env.TEST_CORE == 'true' }}
+        uses: $/.github/actions/download-artifact-retry
         with:
           name: ${{ env.CUDA_CORE_ARTIFACT_NAME }}
           path: ${{ env.CUDA_CORE_ARTIFACTS_DIR }}
@@ -241,27 +259,29 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Display structure of downloaded cuda.core build artifacts
+        if: ${{ env.TEST_CORE == 'true' }}
         run: |
           Get-Location
           Get-ChildItem -Recurse -Force $env:CUDA_CORE_ARTIFACTS_DIR | Select-Object Mode, LastWriteTime, Length, FullName
 
       - name: Download cuda.core Cython tests
-        if: ${{ env.SKIP_CYTHON_TEST == '0' }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        if: ${{ env.TEST_CORE == 'true' && env.SKIP_CYTHON_TEST == '0' }}
+        uses: $/.github/actions/download-artifact-retry
         with:
-          name: ${{ env.CUDA_CORE_ARTIFACT_NAME }}-tests
+          name: ${{ env.CUDA_CORE_CYTHON_TEST_ARTIFACT_NAME }}
           path: ${{ env.CUDA_CORE_CYTHON_TESTS_DIR }}
           run-id: ${{ inputs.run-id || github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Display structure of downloaded cuda.core Cython tests
-        if: ${{ env.SKIP_CYTHON_TEST == '0' }}
+        if: ${{ env.TEST_CORE == 'true' && env.SKIP_CYTHON_TEST == '0' }}
         run: |
           Get-Location
           Get-ChildItem -Recurse -Force $env:CUDA_CORE_CYTHON_TESTS_DIR | Select-Object Mode, LastWriteTime, Length, FullName
 
       - name: Download cuda.core test binaries
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        if: ${{ env.TEST_CORE == 'true' }}
+        uses: $/.github/actions/download-artifact-retry
         with:
           name: ${{ env.CUDA_CORE_ARTIFACT_NAME }}-test-binaries
           path: ${{ env.CUDA_CORE_TEST_BINARIES_DIR }}
@@ -269,23 +289,10 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Display structure of downloaded cuda.core test binaries
+        if: ${{ env.TEST_CORE == 'true' }}
         run: |
           Get-Location
           Get-ChildItem -Recurse -Force $env:CUDA_CORE_TEST_BINARIES_DIR | Select-Object Mode, LastWriteTime, Length, FullName
-
-      - name: Set up Python ${{ matrix.PY_VER }}
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
-        with:
-          python-version: ${{ matrix.PY_VER }}
-          # TODO: remove allow-prereleases once 3.15 is officially supported
-          allow-prereleases: ${{ startsWith(matrix.PY_VER, '3.15') }}
-
-      - name: Enable Scientific Python Nightly Wheels for Python 3.15
-        if: ${{ startsWith(matrix.PY_VER, '3.15') }}
-        shell: bash --noprofile --norc -xeuo pipefail {0}
-        run: |
-          echo "PIP_EXTRA_INDEX_URL=https://pypi.anaconda.org/scientific-python-nightly-wheels/simple" >> "$GITHUB_ENV"
-          echo "PIP_ONLY_BINARY=numpy" >> "$GITHUB_ENV"
 
       - name: Verify LongPathsEnabled
         run: |
@@ -298,9 +305,10 @@ jobs:
 
       - name: Set up mini CTK
         if: ${{ matrix.LOCAL_CTK == '1' }}
-        uses: ./.github/actions/fetch_ctk
+        uses: $/.github/actions/fetch_ctk
         continue-on-error: false
         with:
+          redistrib-tool: .ci-control/ci/tools/fetch_ctk_redistrib.py
           host-platform: ${{ inputs.host-platform }}
           cuda-version: ${{ matrix.CUDA_VER }}
 
@@ -310,16 +318,30 @@ jobs:
 
       # ── Standard test steps (skipped for nightly modes) ──
       - name: Run cuda.pathfinder tests with see_what_works
-        if: ${{ inputs.test-mode == 'standard' }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
         env:
           CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS: see_what_works
+          CUDA_PATHFINDER_TEST_LOCAL_CTK_VERSION: ${{ matrix.LOCAL_CTK == '1' && matrix.CUDA_VER || '' }}
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS: see_what_works
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_BITCODE_LIB_STRICTNESS: see_what_works
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: run-tests pathfinder
 
+      - name: Check that cuda.pathfinder loads libraries from the mini CTK
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' && matrix.LOCAL_CTK == '1' }}
+        env:
+          CUDA_VER: ${{ matrix.CUDA_VER }}
+        shell: bash --noprofile --norc -xeuo pipefail {0}
+        run: |
+          libs=(nvrtc)
+          # The earlier Pathfinder test reports the known CUPTI load failure.
+          if [[ "$CUDA_VER" != '13.5.1' ]]; then
+            libs+=(cupti)
+          fi
+          python ci/tools/check_pathfinder_ctk_libs.py "${libs[@]}"
+
       - name: Run cuda.bindings tests
-        if: ${{ inputs.test-mode == 'standard' && env.SKIP_CUDA_BINDINGS_TEST == '0' }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_BINDINGS == 'true' }}
         env:
           CUDA_VER: ${{ matrix.CUDA_VER }}
           LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
@@ -327,7 +349,7 @@ jobs:
         run: run-tests bindings
 
       - name: Run cuda.core tests
-        if: ${{ inputs.test-mode == 'standard' }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_CORE == 'true' }}
         env:
           CUDA_VER: ${{ matrix.CUDA_VER }}
           LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
@@ -335,18 +357,31 @@ jobs:
         run: run-tests core
 
       - name: Ensure cuda-python installable
-        if: ${{ inputs.test-mode == 'standard' && env.BINDINGS_SOURCE == 'main' }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PYTHON == 'true' }}
+        env:
+          LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
+        shell: bash --noprofile --norc -xeuo pipefail {0}
         run: |
-          # Subpackages are already installed from CI artifacts; --no-deps keeps
-          # tag-release cuda-core wheels from being replaced by PyPI pins.
-          if ('${{ matrix.LOCAL_CTK }}' -eq '1') {
-            pip install --only-binary=:all: --no-deps (Get-ChildItem -Filter cuda_python*.whl).FullName
-          } else {
-            pip install --only-binary=:all: --no-deps "$((Get-ChildItem -Filter cuda_python*.whl).FullName)[all]"
-          }
+          # Metapackages for CUDA 13 and later also require Core. A bindings-only release
+          # must resolve published Core while preserving the selected wheels.
+          if [[ "$TEST_CORE" == true || ("$TEST_BINDINGS" == true && "$TEST_CUDA_MAJOR" == 12) ]]; then
+            dependency_args=(--no-deps)
+          else
+            dependency_args=("${CUDA_BINDINGS_ARTIFACTS_DIR}"/cuda_bindings-*.whl)
+            if [[ "$PATHFINDER_SOURCE" == artifact ]]; then
+              dependency_args+=(./cuda_pathfinder/cuda_pathfinder-*.whl)
+            else
+              dependency_args+=("$(python -c 'from importlib.metadata import version; print("cuda-pathfinder==" + version("cuda-pathfinder"))')")
+            fi
+          fi
+          python_requirements=(cuda_python*.whl)
+          if [[ "$LOCAL_CTK" != 1 ]]; then
+            python_requirements=("${python_requirements[@]/%/[all]}")
+          fi
+          pip install --only-binary=:all: "${dependency_args[@]}" "${python_requirements[@]}"
 
       - name: Install cuda.pathfinder extra wheels for testing
-        if: ${{ inputs.test-mode == 'standard' }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: |
           pushd cuda_pathfinder
@@ -355,7 +390,7 @@ jobs:
           popd
 
       - name: Run cuda.pathfinder tests with all_must_work
-        if: ${{ inputs.test-mode == 'standard' }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
         env:
           CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS: all_must_work
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS: all_must_work
@@ -364,12 +399,24 @@ jobs:
         run: run-tests pathfinder
 
       # ── Nightly: install wheels + optional dep together ──
-      - name: Install Visual C++ Redistributable (required by PyTorch on Windows)
-        if: ${{ inputs.test-mode == 'nightly-pytorch' }}
+      - name: Install Visual C++ Redistributable (required by PyTorch and TensorFlow on Windows)
+        if: ${{ inputs.test-mode == 'nightly-pytorch' || inputs.test-mode == 'nightly-samples' }}
         run: |
-          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile "vc_redist.x64.exe"
-          Start-Process -FilePath ".\vc_redist.x64.exe" -ArgumentList "/install", "/quiet", "/norestart" -Wait
-          Remove-Item "vc_redist.x64.exe"
+          $redist = Join-Path $env:RUNNER_TEMP "vc_redist.x64.exe"
+          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile $redist
+          $signature = Get-AuthenticodeSignature $redist
+          if ($signature.Status -ne "Valid") { throw "VC++ runtime signature is not valid: $($signature.Status)" }
+          # Compare the parsed organization (OID 2.5.4.10); a substring match on Subject also accepts
+          # e.g. "O=Microsoft Corporation Services Ltd" or a CN containing "O=Microsoft Corporation".
+          $org = @($signature.SignerCertificate.SubjectName.EnumerateRelativeDistinguishedNames() |
+            Where-Object { $_.GetSingleElementType().Value -eq "2.5.4.10" } |
+            ForEach-Object { $_.GetSingleElementValue() })
+          if ($org.Count -ne 1 -or $org[0] -cne "Microsoft Corporation") {
+            throw "VC++ runtime is not signed by Microsoft Corporation: O=$($org -join '|')"
+          }
+          $process = Start-Process $redist -ArgumentList "/install", "/quiet", "/norestart" -Wait -PassThru
+          if ($process.ExitCode -notin 0, 1638, 3010) { throw "VC++ runtime installer failed: $($process.ExitCode)" }
+          Remove-Item $redist
 
       - name: Install cuda-python wheels + PyTorch
         if: ${{ inputs.test-mode == 'nightly-pytorch' }}
@@ -403,23 +450,56 @@ jobs:
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: run-tests nightly-cuda-core
 
+      - name: Install cuda-python wheels + cuda.core sample deps
+        if: ${{ inputs.test-mode == 'nightly-samples' }}
+        env:
+          CUDA_VER: ${{ matrix.CUDA_VER }}
+          LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
+        shell: bash --noprofile --norc -xeuo pipefail {0}
+        run: run-tests nightly-samples
+
       # ── Nightly: run tests ──
       - name: Run PyTorch interop tests
         if: ${{ inputs.test-mode == 'nightly-pytorch' }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: |
           pushd cuda_core
-          pytest -rxXs -v --durations=0 tests/test_utils.py tests/example_tests/
+          pytest -rsxXfE -v --exclude-warning-annotations --junitxml "${GITHUB_WORKSPACE}/test-results/junit-pytorch-interop.xml" -m "torch or samples" tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
           popd
 
-      - name: Run numba-cuda tests
-        if: ${{ inputs.test-mode == 'nightly-numba-cuda' }}
+      - name: Run cuda.core sample tests
+        if: ${{ inputs.test-mode == 'nightly-samples' }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
-        run: python -m numba.runtests numba.cuda.tests
+        run: |
+          pushd cuda_core
+          pytest -rsxXfE -v --exclude-warning-annotations --junitxml "${GITHUB_WORKSPACE}/test-results/junit-samples.xml" -m samples tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
+          popd
+
+      - name: Checkout numba-cuda tests at matching tag
+        if: ${{ inputs.test-mode == 'nightly-numba-cuda' && env.NUMBA_CUDA_VER != '' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: NVIDIA/numba-cuda
+          ref: v${{ env.NUMBA_CUDA_VER }}
+          path: numba-cuda-released
+
+      - name: Run numba-cuda tests
+        if: ${{ inputs.test-mode == 'nightly-numba-cuda' && env.NUMBA_CUDA_VER != '' }}
+        env:
+          LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
+        shell: bash --noprofile --norc -xeuo pipefail {0}
+        run: |
+          if [[ "${LOCAL_CTK}" != 1 ]]; then
+            export NUMBA_CUDA_TEST_WHEEL_ONLY=1
+          fi
+          # See linux step for rationale on running from testing/ and -k.
+          pushd numba-cuda-released/testing
+          pytest -v -k "not TestIpc"
+          popd
 
       - name: Checkout numba-cuda-mlir tests at matching tag
         if: ${{ inputs.test-mode == 'nightly-numba-cuda-mlir' && env.NUMBA_CUDA_MLIR_VER != '' }}
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: NVIDIA/numba-cuda-mlir
           ref: v${{ env.NUMBA_CUDA_MLIR_VER }}
@@ -427,41 +507,29 @@ jobs:
 
       - name: Run numba-cuda-mlir tests
         if: ${{ inputs.test-mode == 'nightly-numba-cuda-mlir' && env.NUMBA_CUDA_MLIR_VER != '' }}
+        env:
+          LOCAL_CTK: ${{ matrix.LOCAL_CTK }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: |
+          if [[ "${LOCAL_CTK}" != 1 ]]; then
+            # Let numba-cuda-mlir skip inputs that require toolkit executables.
+            export NUMBA_CUDA_MLIR_TEST_WHEEL_ONLY=1
+          fi
           pushd numba-cuda-mlir-released
           pip install --upgrade "pip>=25.1"
           pip install --group test
-          # Version-gated deselects — dropped automatically when newer
-          # cuSIMT release ships. See linux step for full rationale.
-          # NVIDIA/numba-cuda-mlir#135 poisons a subset of tests that
-          # varies across runs based on collection order, so we deselect
-          # the full union rather than trying to enumerate what happened
-          # to fail on the most recent nightly.
-          DESELECTS=()
-          if python -c "from packaging.version import Version; import sys; sys.exit(0 if Version('${NUMBA_CUDA_MLIR_VER}') <= Version('0.4.1') else 1)"; then
-            DESELECTS+=(
-              --deselect 'tests/numba_cuda_tests/cudadrv/test_cuda_array_slicing.py::CudaArraySetting::test_no_sync_default_stream'
-              --deselect 'tests/numba_cuda_tests/cudadrv/test_cuda_array_slicing.py::CudaArraySetting::test_no_sync_supplied_stream'
-              --deselect 'tests/numba_cuda_tests/cudadrv/test_cuda_array_slicing.py::CudaArraySetting::test_sync'
-              --deselect 'tests/numba_cuda_tests/cudapy/test_cuda_array_interface.py::TestCudaArrayInterface::test_consume_no_sync'
-              --deselect 'tests/numba_cuda_tests/cudapy/test_cuda_array_interface.py::TestCudaArrayInterface::test_consume_sync'
-              --deselect 'tests/numba_cuda_tests/cudapy/test_cuda_array_interface.py::TestCudaArrayInterface::test_launch_no_sync'
-              --deselect 'tests/numba_cuda_tests/cudapy/test_cuda_array_interface.py::TestCudaArrayInterface::test_launch_sync'
-              --deselect 'tests/numba_cuda_tests/cudapy/test_cuda_array_interface.py::TestCudaArrayInterface::test_launch_sync_two_streams'
-              --deselect 'tests/numba_cuda_tests/cudapy/test_cuda_array_interface.py::TestCudaArrayInterface::test_fortran_contiguous'
-            )
-          fi
-          pytest -rxXs -v --durations=0 \
+          # See linux step for rationale on the --deselect.
+          pytest -rsxXfE -v --exclude-warning-annotations \
+            --junitxml "${GITHUB_WORKSPACE}/test-results/junit-numba-cuda-mlir.xml" \
             --ignore=tests/benchmarks \
             --ignore=tests/doc_examples \
-            "${DESELECTS[@]}" \
-            tests/
+            --deselect 'tests/numba_cuda_tests/cudadrv/test_cuda_devicerecord.py::TestCudaDeviceRecordWithRecord::test_device_record_copy' \
+            tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
           popd
 
       - name: Checkout released cuda-core tests at matching tag
         if: ${{ inputs.test-mode == 'nightly-cuda-core' && env.CUDA_CORE_RELEASED_VER != '' }}
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: cuda-core-v${{ env.CUDA_CORE_RELEASED_VER }}
           path: cuda-core-released
@@ -473,9 +541,6 @@ jobs:
           pushd cuda-core-released/cuda_core
           pip install --upgrade "pip>=25.1"
           pip install --group "${CUDA_CORE_TEST_GROUP}"
-          # Cap pytest below 9.1 — released cuda-core <=1.0.1 has parametrize
-          # patterns that pytest 9.1 rejects (see #2212).
-          pip install "pytest<9.1"
           # Version-gated deselects — dropped automatically when a newer
           # cuda-core release ships. See linux step for full rationale on
           # NvlinkVersion. The Windows-only tests are:
@@ -483,7 +548,7 @@ jobs:
           #   passes on Linux, fails on Windows MCDM.
           # - test_non_managed_resources_report_not_managed[pinned]: same
           #   MCDM mempool OOM v1.0.1 already xfails in
-          #   test_pinned_memory_resource_initialization (TODO(#9999));
+          #   test_pinned_memory_resource_initialization (TODO(#3472));
           #   main fixed the parametrized case via #2139 but v1.0.1 lacks
           #   the fix.
           DESELECTS=()
@@ -494,7 +559,26 @@ jobs:
               --deselect 'tests/test_memory.py::test_non_managed_resources_report_not_managed[pinned]'
             )
           fi
-          pytest -rxXs -v --durations=0 --randomly-dont-reorganize \
+          if python -c "from packaging.version import Version; import sys; sys.exit(0 if Version('${CUDA_CORE_RELEASED_VER}') <= Version('1.2.1') else 1)"; then
+            # See linux step for rationale (#2792 revert).
+            DESELECTS+=(
+              --deselect 'tests/test_utils_enum_explanations_helpers.py::test_frozen_driver_table_covers_all_curesult_members'
+            )
+          fi
+          pytest -rsxXfE -v --randomly-dont-reorganize \
+            --junitxml "${GITHUB_WORKSPACE}/test-results/junit-cuda-core-released.xml" \
             "${DESELECTS[@]}" \
-            tests/
+            tests/ | python "${GITHUB_WORKSPACE}/.ci-control/ci/tools/fold_pytest_sections.py"
           popd
+
+      - name: Upload test results
+        # JUnit XML written by run-tests, one file per suite: a machine-readable
+        # record of the run, kept for 14 days. The name must be unique per job
+        # in the run.
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: test-results-${{ inputs.test-mode }}-${{ inputs.host-platform }}-py${{ matrix.PY_VER }}-cu${{ matrix.CUDA_VER }}-${{ (matrix.LOCAL_CTK == '1' && 'local') || 'wheels' }}-${{ matrix.GPU }}-x${{ matrix.GPU_COUNT }}-${{ matrix.DRIVER }}-${{ matrix.DRIVER_MODE }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14

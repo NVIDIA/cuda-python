@@ -9,7 +9,7 @@ from libc.stddef cimport size_t
 from libc.string cimport memcpy
 from cuda.bindings cimport cydriver
 from cuda.core._context cimport Context
-from cuda.core._resource_handles cimport (
+from cuda.core._rt cimport (
     ContextHandle,
     EventHandle,
     create_event_handle,
@@ -120,9 +120,7 @@ cdef class Event:
             is_blocking_sync = True
         if opts.ipc_enabled:
             if is_free:
-                raise TypeError(
-                    "IPC-enabled events must be bound; use Stream.record for creation."
-                )
+                raise TypeError("Create IPC-enabled events with Stream.record().")
             flags |= cydriver.CUevent_flags.CU_EVENT_INTERPROCESS
             ipc_enabled = True
             if timing_enabled:
@@ -157,22 +155,29 @@ cdef class Event:
         """
         self._h_event.reset()
 
+    @property
+    def is_closed(self) -> bool:
+        """Whether this event has been closed."""
+        return self._h_event.get() == NULL
+
     def __isub__(self, other: object):
         return NotImplemented
 
     def __rsub__(self, other: object):
         return NotImplemented
 
-    def __sub__(self, other: Event) -> float:
+    def __sub__(self, Event other not None: Event) -> float:
         # return self - other (in milliseconds)
+        Event_check_open(self)
+        cdef Event other_event = Event_accept(other)
         cdef float timing
         with nogil:
-            err = cydriver.cuEventElapsedTime(&timing, as_cu((<Event>other)._h_event), as_cu(self._h_event))
+            err = cydriver.cuEventElapsedTime(&timing, as_cu(other_event._h_event), as_cu(self._h_event))
         if err == 0:
             return timing
         else:
             if err == cydriver.CUresult.CUDA_ERROR_INVALID_HANDLE:
-                if not self.is_timing_enabled or not other.is_timing_enabled:
+                if not self.is_timing_enabled or not other_event.is_timing_enabled:
                     explanation = (
                         "Both Events must be created with timing enabled in order to subtract them; "
                         "use EventOptions(timing_enabled=True) when creating both events."
@@ -208,6 +213,7 @@ cdef class Event:
     @property
     def ipc_descriptor(self) -> IPCEventDescriptor:
         """Descriptor for sharing this event with other processes."""
+        Event_check_open(self)
         if self._ipc_descriptor is not None:
             return self._ipc_descriptor
         if not self.is_ipc_enabled:
@@ -220,7 +226,7 @@ cdef class Event:
         return self._ipc_descriptor
 
     @classmethod
-    def from_ipc_descriptor(cls, ipc_descriptor: IPCEventDescriptor) -> Event:
+    def from_ipc_descriptor(cls, IPCEventDescriptor ipc_descriptor not None: IPCEventDescriptor) -> Event:
         """Import an event that was exported from another process.
 
         Parameters
@@ -255,11 +261,13 @@ cdef class Event:
     @property
     def is_ipc_enabled(self) -> bool:
         """Return True if the event can be shared across process boundaries, otherwise False."""
+        Event_check_open(self)
         return get_event_ipc_enabled(self._h_event)
 
     @property
     def is_timing_enabled(self) -> bool:
         """Return True if the event records timing data, otherwise False."""
+        Event_check_open(self)
         return get_event_timing_enabled(self._h_event)
 
     @property
@@ -267,6 +275,7 @@ cdef class Event:
         """Return True if the event uses blocking synchronization (the CPU
         thread blocks on :meth:`sync` instead of busy-waiting), otherwise False.
         """
+        Event_check_open(self)
         return get_event_is_blocking_sync(self._h_event)
 
     def sync(self) -> None:
@@ -278,12 +287,14 @@ cdef class Event:
         thread busy-waits until the event has completed.
 
         """
+        Event_check_open(self)
         with nogil:
             HANDLE_RETURN(cydriver.cuEventSynchronize(as_cu(self._h_event)))
 
     @property
     def is_done(self) -> bool:
         """Return True if all captured works have been completed, otherwise False."""
+        Event_check_open(self)
         with nogil:
             result = cydriver.cuEventQuery(as_cu(self._h_event))
         if result == cydriver.CUresult.CUDA_SUCCESS:
@@ -304,28 +315,40 @@ cdef class Event:
         return as_py(self._h_event)
 
     @property
-    def device(self) -> Device:
-        """Return the :obj:`~_device.Device` singleton associated with this event.
+    def device(self) -> Device | None:
+        """Return the :obj:`~_device.Device` singleton for the device this event was created on.
 
-        Note
-        ----
-        The current context on the device may differ from this
-        event's context. This case occurs when a different CUDA
-        context is set current after a event is created.
+        The event's owning context may differ from the context current on the
+        calling thread.
 
+        Returns ``None`` if the device is unknown, for example for an event
+        imported through IPC.
         """
+        Event_check_open(self)
         cdef int dev_id = get_event_device_id(self._h_event)
         if dev_id >= 0:
             from ._device import Device  # avoid circular import
             return Device(dev_id)
 
     @property
-    def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this event."""
+    def context(self) -> Context | None:
+        """Return this event's owning :obj:`~_context.Context`, the context it was created in.
+
+        Returns ``None`` if the owning context is unknown, for example for an
+        event imported through IPC.
+        """
+        Event_check_open(self)
         cdef ContextHandle h_ctx = get_event_context(self._h_event)
         cdef int dev_id = get_event_device_id(self._h_event)
         if h_ctx and dev_id >= 0:
             return Context._from_handle(Context, h_ctx, dev_id)
+
+cdef Event Event_accept(object arg):
+    if not isinstance(arg, Event):
+        raise TypeError(f"Event expected, got {type(arg).__name__}")
+    cdef Event event = <Event>arg
+    Event_check_open(event)
+    return event
 
 
 cdef class IPCEventDescriptor:
@@ -355,7 +378,7 @@ cdef class IPCEventDescriptor:
         return IPCEventDescriptor._init, (self._reserved, self._is_blocking_sync)
 
 
-def _reduce_event(event: Event) -> tuple[object, ...]:
+def _reduce_event(Event event not None: Event) -> tuple[object, ...]:
     check_multiprocessing_start_method()
     return event.from_ipc_descriptor, (event.ipc_descriptor,)
 

@@ -1,0 +1,7 @@
+# Matrix Multiplication with Shared Memory (GEMM) Requirements
+# Install with: pip install -r requirements.txt
+
+cuda-core[cu13]>=1.0.0
+cupy-cuda13x>=14.0.0
+numpy>=1.24
+nvmath-python[cu13]>=1.0.0

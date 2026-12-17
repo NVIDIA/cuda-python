@@ -14,7 +14,8 @@ from __future__ import annotations
 import abc
 import collections.abc
 import hashlib
-from typing import Any, Callable, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 # Mutual-dependency contract: this module imports ProgramOptions from
 # cuda.core._program at module level, and cuda.core._program imports
@@ -63,10 +64,6 @@ _SUPPORTED_TARGETS_BY_CODE_TYPE = {
 # forcing spurious misses. Single source of truth: every reader iterates
 # this dict, so adding a field here is enough -- there is no parallel
 # field-name list to keep in sync.
-def _gate_presence(v: Any) -> bool:
-    return v is not None
-
-
 def _gate_truthy(v: Any) -> bool:
     return bool(v)
 
@@ -110,7 +107,7 @@ _LINKER_FIELD_GATES = {
     "name": _gate_identity,
     "arch": _gate_identity,
     "max_register_count": _gate_identity,
-    "time": _gate_presence,  # linker emits ``-time`` iff value is not None
+    "time": _gate_truthy,  # linker emits ``-time`` iff value is truthy
     "link_time_optimization": _gate_truthy,
     "debug": _gate_truthy,
     "lineinfo": _gate_truthy,
@@ -499,6 +496,11 @@ class _LinkerBackend(_KeyBackend):
             raise ValueError(
                 "extra_sources is only valid for code_type='nvvm'; Program() rejects it for code_type='ptx'."
             )
+        # ``numba_debug`` is deliberately not rejected here and is absent from
+        # ``_LINKER_FIELD_GATES``: for PTX inputs the linker ignores it (with a
+        # warning from ``_translate_program_options``), so it cannot change the
+        # generated code and must not perturb the key. Two PTX compiles that
+        # differ only in ``numba_debug`` are the same compile.
         # PTX compiles go through the Linker. When the driver (cuLink)
         # backend is selected (nvJitLink unavailable), ``Program.compile``
         # rejects a subset of options that nvJitLink would accept; reject
@@ -507,12 +509,14 @@ class _LinkerBackend(_KeyBackend):
         # tell which backend will run, so skip -- the failed-probe taint
         # in ``hash_version_probe`` already poisons the key.
         if self._decide_driver() is True:
-            # Mirror ``_prepare_driver_options``'s exact gate: ``is not
-            # None`` for these fields, so ``time=False`` or
-            # ``ptxas_options=[]`` is still a rejection. Do NOT use the
-            # truthiness-based ``_option_is_set`` helper here.
+            # Mirror ``_prepare_driver_options``'s exact gates: ``time`` is
+            # rejected only when truthy; the other fields when ``is not
+            # None``, so ``ptxas_options=[]`` is still a rejection. Do NOT
+            # use the truthiness-based ``_option_is_set`` helper here.
             unsupported = [
-                name for name in _DRIVER_LINKER_UNSUPPORTED_FIELDS if getattr(options, name, None) is not None
+                name
+                for name in _DRIVER_LINKER_UNSUPPORTED_FIELDS
+                if (bool(getattr(options, name, None)) if name == "time" else getattr(options, name, None) is not None)
             ]
             if unsupported:
                 raise ValueError(
@@ -538,7 +542,8 @@ class _LinkerBackend(_KeyBackend):
         # so the bytes are still in the digest via ``linker_version``.
         use_driver = self._decide_driver()
         if use_driver is None:
-            assert self._cached_decision_exc is not None
+            if self._cached_decision_exc is None:
+                raise RuntimeError("internal cuda.core error, please report: linker probe failed without an exception")
             _hash_probe_failure(update, "linker", self._cached_decision_exc)
             return
         try:
@@ -606,12 +611,13 @@ class _NvvmBackend(_KeyBackend):
                 if isinstance(item, (tuple, list)) and len(item) == 2:
                     name, src = item
                     update("extra_source_name", str(name).encode("utf-8"))
-                    if isinstance(src, str):
-                        update("extra_source_code", src.encode("utf-8"))
-                    elif isinstance(src, (bytes, bytearray)):
-                        update("extra_source_code", bytes(src))
-                    else:
-                        update("extra_source_code", str(src).encode("utf-8"))
+                    match src:
+                        case str():
+                            update("extra_source_code", src.encode("utf-8"))
+                        case bytes() | bytearray():
+                            update("extra_source_code", bytes(src))
+                        case _:
+                            update("extra_source_code", str(src).encode("utf-8"))
                 else:
                     # Fallback for unexpected format.
                     update("extra_source", str(item).encode("utf-8"))

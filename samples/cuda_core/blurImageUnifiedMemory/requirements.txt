@@ -1,0 +1,5 @@
+# Image Blur with Unified Memory Sample Requirements
+
+cuda-core[cu13]>=1.0.0
+numpy>=2.3.2
+pillow>=10.0.0

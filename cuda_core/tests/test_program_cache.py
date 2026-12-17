@@ -3,10 +3,14 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import abc
+import contextlib
+import functools
 import os
 import time
+from pathlib import Path
 
 import pytest
+from helpers.misc import run_in_threads
 
 from cuda.core import _linker
 
@@ -124,7 +128,7 @@ def _make_key(**overrides):
     unspecified defaults to a valid cubin-from-c++ compile over "a"."""
     from cuda.core.utils import make_program_cache_key
 
-    base = dict(code="a", code_type="c++", options=_opts(), target_type="cubin")
+    base = {"code": "a", "code_type": "c++", "options": _opts(), "target_type": "cubin"}
     return make_program_cache_key(**{**base, **overrides})
 
 
@@ -317,6 +321,20 @@ def test_make_program_cache_key_rejects_extra_sources_outside_nvvm(code_type, co
             target_type=target_type,
             options=_opts(extra_sources=[("foo.cu", "int x = 0;")]),
         )
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+@pytest.mark.parametrize("value", [True, False])
+def test_make_program_cache_key_ignores_numba_debug_for_ptx(value):
+    """``numba_debug`` cannot change PTX-path output -- no linker backend reads
+    it -- so it must not perturb the cache key (#2640).
+
+    If it did, two compiles producing byte-identical cubins would miss each
+    other in the cache.
+    """
+    baseline = _make_key(code=".version 7.0", code_type="ptx", target_type="cubin", options=_opts())
+    with_flag = _make_key(code=".version 7.0", code_type="ptx", target_type="cubin", options=_opts(numba_debug=value))
+    assert with_flag == baseline
 
 
 @pytest.mark.parametrize(
@@ -588,9 +606,8 @@ def test_make_program_cache_key_nvvm_probe_changes_key(monkeypatch):
     "option_kw",
     [
         pytest.param({"time": True}, id="time_true"),
-        # ``_prepare_driver_options`` checks ``is not None``, so even the
-        # "falsy-but-set" cases must still be rejected at key time.
-        pytest.param({"time": False}, id="time_false"),
+        # ``_prepare_driver_options`` checks ``is not None`` for the fields
+        # below, so even their "falsy-but-set" cases must be rejected.
         pytest.param({"ptxas_options": "-v"}, id="ptxas_options_str"),
         pytest.param({"ptxas_options": ["-v", "-O2"]}, id="ptxas_options_list"),
         pytest.param({"ptxas_options": []}, id="ptxas_options_empty_list"),
@@ -615,6 +632,15 @@ def test_make_program_cache_key_ptx_rejects_driver_linker_unsupported(option_kw,
     monkeypatch.setattr(_linker, "_decide_nvjitlink_or_driver", lambda: True)  # driver
     with pytest.raises(ValueError, match="driver linker"):
         _make_key(code=".version 7.0", code_type="ptx", options=_opts(**option_kw))
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_make_program_cache_key_ptx_driver_linker_accepts_time_false(monkeypatch):
+    """``time=False`` emits no flag, so the driver linker accepts it."""
+    from cuda.core import _linker
+
+    monkeypatch.setattr(_linker, "_decide_nvjitlink_or_driver", lambda: True)  # driver
+    _make_key(code=".version 7.0", code_type="ptx", options=_opts(time=False))  # no raise
 
 
 def test_make_program_cache_key_ptx_accepts_driver_linker_unsupported_with_nvjitlink(monkeypatch):
@@ -778,6 +804,9 @@ def test_is_windows_sharing_violation_predicate(monkeypatch):
             exc.winerror = winerror
         exc.errno = errno_value
         return exc
+
+    # Other filesystem errors must not become retryable sharing violations.
+    assert not _program_cache._file_stream._is_windows_sharing_violation(OSError(_errno.EIO, "I/O failure"))
 
     # Sharing winerrors: True regardless of errno.
     for w in _program_cache._file_stream._SHARING_VIOLATION_WINERRORS:
@@ -1131,6 +1160,38 @@ def _fake_object_code(payload: bytes = b"fake-cubin", name: str = "unit"):
     from cuda.core._module import ObjectCode
 
     return ObjectCode._init(payload, "cubin", name=name)
+
+
+class _StatTrap:
+    """Records which path ``_trap_nth_entry_stat`` fired on (``None`` until it fires)."""
+
+    def __init__(self):
+        self.path = None
+
+
+@contextlib.contextmanager
+def _trap_nth_entry_stat(monkeypatch, paths, n, action):
+    """Patch ``Path.stat`` to call ``action(path)`` before the ``n``-th stat of any of ``paths``.
+
+    Only stats of existing files count, and the trap fires once, on whichever
+    path reaches ``n`` first. The patched stat then proceeds normally, so an
+    ``action`` that unlinks the file makes that stat raise ``FileNotFoundError``.
+    """
+    real_stat = Path.stat
+    counts = dict.fromkeys(paths, 0)
+    trap = _StatTrap()
+
+    def _stat(self, *args, **kwargs):
+        if trap.path is None and self in counts and os.path.exists(self):
+            counts[self] += 1
+            if counts[self] == n:
+                trap.path = self
+                action(self)
+        return real_stat(self, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "stat", _stat)
+        yield trap
 
 
 # ---------------------------------------------------------------------------
@@ -1512,41 +1573,18 @@ def test_filestream_cache_rejects_non_positive_size_cap(tmp_path, bad):
         FileStreamProgramCache(tmp_path / "fc", max_size_bytes=bad)
 
 
-def test_default_cache_dir_lives_under_user_cache_root(monkeypatch, tmp_path):
-    """The cache root is platform-specific:
-
-    * Linux: ``$XDG_CACHE_HOME`` or ``~/.cache``.
-    * Windows: ``%LOCALAPPDATA%`` or ``~/AppData/Local``.
-
-    Both branches must end in ``cuda-python/program-cache``; that suffix
-    is what guarantees a stable on-disk layout across releases.
-    """
-    from pathlib import Path
-
+@pytest.mark.agent_authored(model="claude-sonnet-5")
+def test_file_stream_default_cache_dir_appends_program_cache_leaf(monkeypatch, tmp_path):
+    """The file-stream cache's default dir is the shared user-cache root plus a
+    ``program-cache`` leaf, so it can live alongside sibling caches (e.g. NVRTC's
+    bundled-headers cache) under the same ``cuda-python`` vendor directory."""
     from cuda.core.utils import _program_cache
+
+    monkeypatch.setattr(_program_cache._file_stream, "_user_cache_dir", lambda: tmp_path / "root")
+
     from cuda.core.utils._program_cache._file_stream import _default_cache_dir
 
-    # Path must end with cuda-python/program-cache regardless of platform.
-    assert _default_cache_dir().parts[-2:] == ("cuda-python", "program-cache")
-
-    # Linux branch: XDG_CACHE_HOME wins when set.
-    monkeypatch.setattr(_program_cache._file_stream, "_IS_WINDOWS", False)
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
-    assert _default_cache_dir() == tmp_path / "xdg" / "cuda-python" / "program-cache"
-
-    # Linux branch: falls back to ``~/.cache`` when XDG_CACHE_HOME is unset.
-    monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
-    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path / "home"))
-    assert _default_cache_dir() == tmp_path / "home" / ".cache" / "cuda-python" / "program-cache"
-
-    # Windows branch: LOCALAPPDATA wins when set.
-    monkeypatch.setattr(_program_cache._file_stream, "_IS_WINDOWS", True)
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "appdata"))
-    assert _default_cache_dir() == tmp_path / "appdata" / "cuda-python" / "program-cache"
-
-    # Windows branch: falls back to ``~/AppData/Local`` when LOCALAPPDATA is unset.
-    monkeypatch.delenv("LOCALAPPDATA", raising=False)
-    assert _default_cache_dir() == tmp_path / "home" / "AppData" / "Local" / "cuda-python" / "program-cache"
+    assert _default_cache_dir() == tmp_path / "root" / "program-cache"
 
 
 def test_filestream_cache_uses_default_dir_when_path_omitted(tmp_path, monkeypatch):
@@ -1703,60 +1741,64 @@ def test_filestream_cache_clear_does_not_break_concurrent_writer(tmp_path):
     assert target.exists()
 
 
-def test_filestream_cache_size_cap_does_not_unlink_replaced_file(tmp_path):
-    """The PRODUCTION ``_enforce_size_cap`` must compare the snapshot stat
-    to the current stat before unlinking; if the file was replaced under
-    us (a concurrent writer's ``os.replace``), the unlink is skipped.
-
-    Race injection without reimplementing the method: subclass the cache
-    and override only ``_iter_entry_paths`` so that the cleanup code
-    *after* the generator's last yield runs an ``os.replace`` on path_a.
-    Python's for-loop calls ``next()`` until ``StopIteration``; the
-    generator code after its last yield runs at that ``StopIteration``,
-    which is exactly between ``_enforce_size_cap``'s scan loop and its
-    eviction loop. Eviction's per-entry re-stat then sees a different
-    stat for path_a and the production code's stat-guard must skip it.
-    """
-    import os as _os
-
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.stat process-wide")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_filestream_cache_size_cap_does_not_unlink_replaced_file(tmp_path, monkeypatch):
+    """Eviction preserves a concurrent replacement and accounts for its changed size."""
     from cuda.core.utils import FileStreamProgramCache
 
-    # Cap fits two 2000-byte entries (raw payload only -- no per-entry
-    # framing) but not three.
-    cap = 5000
-    root = tmp_path / "fc"
-    with FileStreamProgramCache(root, max_size_bytes=cap) as cache:
-        cache[b"a"] = _fake_object_code(b"A" * 2000, name="a")
-        time.sleep(0.02)
-        cache[b"b"] = _fake_object_code(b"B" * 2000, name="b")
-        path_a = cache._path_for_key(b"a")
-    assert path_a.exists(), "cap too small -- 'a' was evicted before the test ran"
+    values = {b"a": b"a" * 100, b"b": b"b" * 100, b"c": b"c" * 100}
+    replacement = b"replacement" * 3
+    with FileStreamProgramCache(tmp_path / "fc", max_size_bytes=250) as cache:
+        cache[b"a"] = values[b"a"]
+        cache[b"b"] = values[b"b"]
+        paths = {cache._path_for_key(key): key for key in values}
 
-    class _RaceCache(FileStreamProgramCache):
-        race_armed = True
+        def _replace(path):
+            staged = tmp_path / "replacement"
+            staged.write_bytes(replacement)
+            os.replace(staged, path)
 
-        def _iter_entry_paths(self):
-            yield from super()._iter_entry_paths()
-            # Generator cleanup runs at StopIteration, between
-            # _enforce_size_cap's scan and its eviction loop. Fire the race
-            # here exactly once.
-            if _RaceCache.race_armed and path_a.exists():
-                _RaceCache.race_armed = False
-                tmp = path_a.parent / "_inflight"
-                tmp.write_bytes(b"\x80\x05fresh-by-other-writer-" * 32)
-                _os.replace(tmp, path_a)
+        # The size-cap scan stats every entry once; eviction re-stats the entry
+        # it is about to unlink. Which entry that is follows atime, which other
+        # processes (e.g. on-access scanners on relatime mounts) can change.
+        with _trap_nth_entry_stat(monkeypatch, paths, 2, _replace) as trap:
+            cache[b"c"] = values[b"c"]
+        assert trap.path is not None, "replacement did not occur before eviction's re-stat"
+        for path, key in paths.items():
+            assert cache[key] == (replacement if path == trap.path else values[key])
+        assert cache._tracked_size_bytes == len(replacement) + 200
 
-    with _RaceCache(root, max_size_bytes=cap) as cache:
-        # Trigger eviction by adding 'c'; eviction's scan exhausts our
-        # racing generator, the cleanup fires, then the eviction loop's
-        # re-stat sees the new stat and the production stat-guard MUST
-        # refuse to unlink path_a.
-        time.sleep(0.02)
-        cache[b"c"] = _fake_object_code(b"C" * 2000, name="c")
 
-    # The race-injected fresh file must survive: production stat-guard worked.
-    assert path_a.exists(), "stat guard failed -- evicted a concurrently-replaced file"
-    assert path_a.read_bytes().startswith(b"\x80\x05fresh-by-other-writer-")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_eviction_skips_entry_that_vanishes_during_snapshot(tmp_path, monkeypatch):
+    """Eviction tolerates a vanished snapshot entry without deleting surviving entries."""
+    from cuda.core.utils import FileStreamProgramCache
+
+    with FileStreamProgramCache(tmp_path / "fc", max_size_bytes=250) as cache:
+        cache[b"a"] = b"a" * 100
+        cache[b"b"] = b"b" * 100
+        gone = cache._path_for_key(b"a")
+        iter_entry_paths = cache._iter_entry_paths
+        removed = False
+
+        def vanish_during_snapshot():
+            nonlocal removed
+            # Surviving entries must follow the missing entry to exercise continuation.
+            for path in sorted(iter_entry_paths(), key=lambda path: path != gone):
+                if path == gone and not removed:
+                    path.unlink()
+                    removed = True
+                yield path
+
+        with monkeypatch.context() as patch:
+            patch.setattr(cache, "_iter_entry_paths", vanish_during_snapshot)
+            cache[b"c"] = b"c" * 100
+            assert removed, "race injection did not reach the eviction snapshot"
+        assert cache.get(b"a") is None
+        assert cache[b"b"] == b"b" * 100
+        assert cache[b"c"] == b"c" * 100
+        assert cache._tracked_size_bytes == 200
 
 
 def test_filestream_cache_size_cap_counts_tmp_files(tmp_path):
@@ -1978,13 +2020,9 @@ def test_filestream_cache_tracker_clamps_at_zero_under_delete_race(tmp_path):
         a_unlinked.set()
         assert b_reseeded.wait(timeout=5), "thread B didn't reseed in time"
 
-    delete_error: list[BaseException] = []
-
     def thread_a():
         try:
             del cache[b"victim"]
-        except BaseException as exc:  # pragma: no cover - surfaces below
-            delete_error.append(exc)
         finally:
             # Don't strand thread B if __delitem__ raised before the hook ran.
             a_unlinked.set()
@@ -1996,17 +2034,10 @@ def test_filestream_cache_tracker_clamps_at_zero_under_delete_race(tmp_path):
 
     _file_stream._unlink_with_sharing_retry = coordinated_unlink
     try:
-        ta = threading.Thread(target=thread_a)
-        tb = threading.Thread(target=thread_b)
-        ta.start()
-        tb.start()
-        ta.join(timeout=10)
-        tb.join(timeout=10)
+        run_in_threads([thread_a, thread_b], timeout=10)
     finally:
         _file_stream._unlink_with_sharing_retry = real_unlink
 
-    assert not delete_error, f"__delitem__ raised: {delete_error[0]!r}"
-    assert not ta.is_alive() and not tb.is_alive(), "race threads didn't finish"
     # Without the clamp, this would be -800. With it, max(0, 100-900) = 0.
     # The tracker still undercounts disk truth (which holds 'survivor' = 100),
     # but the next reseed will correct that, whereas a negative tracker would
@@ -2504,35 +2535,26 @@ def test_inmemory_cache_concurrent_threads_stay_consistent():
     n_readers = 4
     ops_per_thread = 200
     payload = b"v" * 64
-    errors: list[BaseException] = []
     barrier = threading.Barrier(n_writers + n_readers)
 
     def writer(tid: int) -> None:
-        try:
-            barrier.wait()
-            for i in range(ops_per_thread):
-                cache[f"w{tid}-{i}".encode()] = payload
-        except BaseException as exc:
-            errors.append(exc)
+        barrier.wait()
+        for i in range(ops_per_thread):
+            cache[f"w{tid}-{i}".encode()] = payload
 
     def reader(tid: int) -> None:
-        try:
-            barrier.wait()
-            for i in range(ops_per_thread):
-                # Touch a write key so reads sometimes hit and sometimes miss.
-                cache.get(f"w{i % n_writers}-{i}".encode())
-        except BaseException as exc:
-            errors.append(exc)
+        barrier.wait()
+        for i in range(ops_per_thread):
+            # Touch a write key so reads sometimes hit and sometimes miss.
+            cache.get(f"w{i % n_writers}-{i}".encode())
 
-    threads = [threading.Thread(target=writer, args=(t,)) for t in range(n_writers)]
-    threads += [threading.Thread(target=reader, args=(t,)) for t in range(n_readers)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join(timeout=30)
-        assert not t.is_alive(), "thread deadlocked"
-
-    assert errors == []
+    # A deadlocked thread fails the join timeout.
+    run_in_threads(
+        [functools.partial(writer, t) for t in range(n_writers)]
+        + [functools.partial(reader, t) for t in range(n_readers)],
+        barrier=barrier,
+        timeout=30,
+    )
     # Internal accounting must agree with the cap and with __len__.
     assert cache._total_bytes <= 4096
     assert len(cache) == len(cache._entries)  # no orphan entries
@@ -2543,7 +2565,11 @@ def test_program_cache_tmp_dir_created_owner_only(tmp_path):
     """``tmp`` stages in-flight compiled device code before the atomic rename into
     ``entries``, so it must be created owner-only (0o700) regardless of the inherited
     umask. ``root``/``entries`` intentionally inherit the umask to keep deliberately
-    shared caches working (PR #2399 review), so only ``tmp`` is asserted."""
+    shared caches working (PR #2399 review), so only ``tmp`` is asserted.
+
+    Compare only the access bits (``& 0o777``). A setgid parent makes Linux inherit
+    ``S_ISGID`` onto ``tmp``; that bit does not grant access and must not fail the
+    owner-only check (issue #3214)."""
     import stat
 
     from cuda.core.utils._program_cache._file_stream import FileStreamProgramCache
@@ -2551,7 +2577,7 @@ def test_program_cache_tmp_dir_created_owner_only(tmp_path):
     root = tmp_path / "pc"
     FileStreamProgramCache(path=root)
 
-    mode = stat.S_IMODE(os.stat(root / "tmp").st_mode)
+    mode = stat.S_IMODE(os.stat(root / "tmp").st_mode) & 0o777
     assert mode == 0o700, f"tmp has mode {oct(mode)}"
 
 
@@ -2572,4 +2598,488 @@ def test_program_cache_preexisting_shared_root_used_as_is(tmp_path):
     FileStreamProgramCache(path=root)
 
     assert stat.S_IMODE(os.stat(root).st_mode) == 0o777
-    assert stat.S_IMODE(os.stat(root / "tmp").st_mode) == 0o700
+    assert (stat.S_IMODE(os.stat(root / "tmp").st_mode) & 0o777) == 0o700
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches the process-global NVVM fingerprint probe")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_make_program_cache_key_nvvm_extra_sources_order_and_content(monkeypatch):
+    """NVVM cache keys distinguish source order, names, and content while normalizing byte-like bodies."""
+    from cuda.core.utils import _program_cache
+
+    monkeypatch.setattr(_program_cache._keys, "_nvvm_fingerprint", lambda: "lib=13.3;ir=2.0.0.0")
+    src_a = ("mod_a", "int a = 1;")
+    src_b = ("mod_b", "int b = 2;")
+    # Caller order is part of the NVVM cache-key fingerprint.
+    k_ab = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[src_a, src_b]),
+    )
+    k_ba = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[src_b, src_a]),
+    )
+    assert k_ab != k_ba
+
+    k_renamed = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[("mod_a2", "int a = 1;"), src_b]),
+    )
+    assert k_renamed != k_ab
+
+    k_changed = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[("mod_a", "int a = 99;"), src_b]),
+    )
+    assert k_changed != k_ab
+
+    k_str = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[("mod", "hello")]),
+    )
+    k_bytes = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[("mod", b"hello")]),
+    )
+    k_bytearray = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[("mod", bytearray(b"hello"))]),
+    )
+    assert k_str == k_bytes == k_bytearray
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_make_program_cache_key_nvvm_empty_extra_sources_equals_none():
+    """NVVM cache keys treat empty ``extra_sources`` like no extra sources."""
+    k_none = _make_key(code="abc", code_type="nvvm", target_type="ptx", options=_opts())
+    k_empty = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[]),
+    )
+    k_one = _make_key(
+        code="abc",
+        code_type="nvvm",
+        target_type="ptx",
+        options=_opts(extra_sources=[("mod", "int x;")]),
+    )
+    assert k_none == k_empty
+    assert k_one != k_none
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_make_program_cache_key_nvvm_rejects_non_str_bytes_code():
+    """NVVM cache keys reject source code that is not string or bytes-like."""
+    with pytest.raises(TypeError, match="str or bytes"):
+        _make_key(code=123, code_type="nvvm", target_type="ptx")
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_make_program_cache_key_nvvm_accepts_bytearray_code():
+    """``bytearray`` is encoded the same as ``bytes`` (matching ``Program()``)."""
+    k_bytes = _make_key(code=b"abc", code_type="nvvm", target_type="ptx")
+    k_bytearray = _make_key(code=bytearray(b"abc"), code_type="nvvm", target_type="ptx")
+    assert k_bytes == k_bytearray
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches the process-global NVVM fingerprint probe")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_make_program_cache_key_nvvm_probe_failure_is_stable(monkeypatch):
+    """NVVM cache keys remain stable and distinct when compiler fingerprinting fails."""
+    from cuda.core.utils import _program_cache
+
+    monkeypatch.setattr(_program_cache._keys, "_nvvm_fingerprint", lambda: "lib=13.3,ir=2.0")
+    k_ok = _make_key(code="abc", code_type="nvvm", target_type="ptx")
+    calls = 0
+
+    def _broken():
+        nonlocal calls
+        calls += 1
+        raise RuntimeError(f"nvvm probe failed {calls}")
+
+    monkeypatch.setattr(_program_cache._keys, "_nvvm_fingerprint", _broken)
+    k_broken1 = _make_key(code="abc", code_type="nvvm", target_type="ptx")
+    k_broken2 = _make_key(code="abc", code_type="nvvm", target_type="ptx")
+    assert calls == 2
+    assert k_ok != k_broken1
+    assert k_broken1 == k_broken2
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches process-global linker probes")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_make_program_cache_key_linker_decision_failure_is_stable(monkeypatch):
+    """Failed linker decisions yield stable PTX keys distinct from working backends."""
+    from cuda.core import _linker
+    from cuda.core.utils import _program_cache
+
+    monkeypatch.setattr(_program_cache._keys, "_linker_backend_and_version", lambda _use_driver: ("nvJitLink", "13030"))
+    monkeypatch.setattr(_linker, "_decide_nvjitlink_or_driver", lambda: False)
+    k_ok = _make_key(code=".version 7.0", code_type="ptx")
+    calls = 0
+
+    def _broken():
+        nonlocal calls
+        calls += 1
+        raise RuntimeError("linker decision failed")
+
+    monkeypatch.setattr(_linker, "_decide_nvjitlink_or_driver", _broken)
+    k1 = _make_key(code=".version 7.0", code_type="ptx")
+    k2 = _make_key(code=".version 7.0", code_type="ptx")
+    assert calls == 2
+    assert k_ok != k1
+    assert k1 == k2
+    # The probe cannot know which linker would run, so it cannot apply the
+    # cuLink-specific unsupported-option gate.
+    k_ptxas = _make_key(
+        code=".version 7.0",
+        code_type="ptx",
+        options=_opts(ptxas_options="-v"),
+    )
+    assert calls == 3
+    assert k_ptxas != k1
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches process-global linker, module, and import state")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_make_program_cache_key_cold_nvjitlink_import_tracks_version(monkeypatch):
+    """PTX keys are stable after cold nvJitLink imports and change with its version."""
+    import builtins
+    import sys
+    from types import SimpleNamespace
+
+    from cuda import bindings
+
+    observed = set()
+    real_import = builtins.__import__
+
+    def _use_nvjitlink():
+        observed.add("backend")
+        return False
+
+    def _version():
+        observed.add("version")
+        return version
+
+    fake_module = SimpleNamespace(version=_version)
+
+    def _import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "cuda.bindings" and fromlist and "nvjitlink" in fromlist:
+            observed.add("import")
+            return SimpleNamespace(nvjitlink=fake_module)
+        return real_import(name, globals, locals, fromlist, level)
+
+    keys = []
+    for version in ((13, 3), (13, 3), (13, 4)):
+        observed.clear()
+        with monkeypatch.context() as patch:
+            # Each key must discover the module afresh, including the repeated version.
+            patch.delitem(sys.modules, "cuda.bindings.nvjitlink", raising=False)
+            patch.delattr(bindings, "nvjitlink", raising=False)
+            patch.setattr(_linker, "_decide_nvjitlink_or_driver", _use_nvjitlink)
+            patch.setattr(builtins, "__import__", _import)
+            keys.append(_make_key(code=".version 7.0", code_type="ptx"))
+        assert {"backend", "import", "version"} <= observed
+
+    assert keys[0] == keys[1]
+    assert keys[0] != keys[2]
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.stat process-wide")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_clear_tolerates_entry_vanishing_before_prune(tmp_path, monkeypatch):
+    """``clear`` tolerates an entry vanishing between its snapshot and prune."""
+    from cuda.core.utils import FileStreamProgramCache
+
+    with FileStreamProgramCache(tmp_path / "fc") as cache:
+        cache[b"k"] = _fake_object_code(b"v")
+        path = cache._path_for_key(b"k")
+        with _trap_nth_entry_stat(monkeypatch, [path], 2, Path.unlink) as trap:
+            cache.clear()
+        assert trap.path is not None, "race injection never reached clear()'s prune re-stat"
+        assert not path.exists()
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.unlink process-wide")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_clear_tolerates_unlink_already_gone(tmp_path, monkeypatch):
+    """``clear`` treats a racing unlink as a successful prune."""
+    from pathlib import Path
+
+    from cuda.core.utils import FileStreamProgramCache
+
+    with FileStreamProgramCache(tmp_path / "fc") as cache:
+        cache[b"k"] = _fake_object_code(b"v")
+        path = cache._path_for_key(b"k")
+        real_unlink = Path.unlink
+        unlink_injected = False
+
+        def _already_gone(self, *args, **kwargs):
+            nonlocal unlink_injected
+            if self != path:
+                return real_unlink(self, *args, **kwargs)
+            unlink_injected = True
+            real_unlink(self, *args, **kwargs)
+            raise FileNotFoundError(self)
+
+        monkeypatch.setattr(Path, "unlink", _already_gone)
+        cache.clear()
+        assert unlink_injected, "race injection never reached clear()'s unlink"
+        assert not path.exists()
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.unlink process-wide")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_clear_reraises_non_sharing_permission_error(tmp_path, monkeypatch):
+    """File-cache clear propagates non-sharing permission errors."""
+    import errno
+    from pathlib import Path
+
+    from cuda.core.utils import FileStreamProgramCache, _program_cache
+
+    monkeypatch.setattr(_program_cache._file_stream, "_IS_WINDOWS", True)
+
+    with FileStreamProgramCache(tmp_path / "fc") as cache:
+        cache[b"k"] = _fake_object_code(b"v")
+
+        def _denied(self, *args, **kwargs):
+            exc = PermissionError("user mapped file")
+            exc.winerror = 1224  # ERROR_USER_MAPPED_FILE, not a sharing violation
+            exc.errno = errno.EACCES
+            raise exc
+
+        monkeypatch.setattr(Path, "unlink", _denied)
+        with pytest.raises(PermissionError, match="user mapped file"):
+            cache.clear()
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.stat process-wide")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_read_exhausted_sharing_retry_is_cache_miss(tmp_path, monkeypatch):
+    """Exhausted Windows sharing retries turn file-cache reads into misses."""
+    from pathlib import Path
+
+    from cuda.core.utils import FileStreamProgramCache, _program_cache
+
+    monkeypatch.setattr(_program_cache._file_stream, "_IS_WINDOWS", True)
+    monkeypatch.setattr(_program_cache._file_stream, "_REPLACE_RETRY_DELAYS", (0.0, 0.0))
+
+    with FileStreamProgramCache(tmp_path / "fc") as cache:
+        cache[b"k"] = _fake_object_code(b"v")
+        path = cache._path_for_key(b"k")
+        assert cache[b"k"] == b"v"
+        real_stat = Path.stat
+        attempts = 0
+
+        def _always_sharing(self, *args, **kwargs):
+            nonlocal attempts
+            if self != path:
+                return real_stat(self, *args, **kwargs)
+            attempts += 1
+            exc = PermissionError("sharing violation")
+            exc.winerror = 32
+            raise exc
+
+        monkeypatch.setattr(Path, "stat", _always_sharing)
+        assert cache.get(b"k") is None
+        assert attempts == 2
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches os.scandir process-wide")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_iter_skips_shard_dir_that_vanishes(tmp_path, monkeypatch):
+    """File-cache iteration skips shard directories that vanish during traversal."""
+    import os as _os
+    from pathlib import Path
+
+    from cuda.core.utils import FileStreamProgramCache
+
+    with FileStreamProgramCache(tmp_path / "fc") as cache:
+        cache[b"a"] = _fake_object_code(b"A")
+        cache[b"b"] = _fake_object_code(b"B")
+        assert cache._path_for_key(b"a").parent != cache._path_for_key(b"b").parent
+        real_scandir = _os.scandir
+        entries = cache._entries.resolve()
+        shard_scans = 0
+
+        def _scandir(path):
+            nonlocal shard_scans
+            path_p = Path(_os.fspath(path)).resolve()
+            if path_p.parent == entries:
+                shard_scans += 1
+                if shard_scans == 1:
+                    raise FileNotFoundError(path)
+            return real_scandir(path)
+
+        monkeypatch.setattr(_os, "scandir", _scandir)
+        assert len(cache) == 1
+        assert shard_scans == 2
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.stat process-wide")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_open_with_size_cap_skips_vanished_entries(tmp_path, monkeypatch):
+    """Opening a capped file cache skips entries that vanish during size accounting."""
+    from cuda.core.utils import FileStreamProgramCache
+
+    root = tmp_path / "fc"
+    values = {b"a": b"A" * 32, b"b": b"B" * 48}
+    with FileStreamProgramCache(root) as cache:
+        for key, value in values.items():
+            cache[key] = value
+        paths = {cache._path_for_key(key): key for key in values}
+
+    with _trap_nth_entry_stat(monkeypatch, paths, 1, Path.unlink) as trap:
+        cache = FileStreamProgramCache(root, max_size_bytes=10_000)
+    with cache:
+        assert trap.path is not None, "race injection never reached the startup size scan"
+        assert not trap.path.exists()
+        survivor_key = next(key for path, key in paths.items() if path != trap.path)
+        assert cache._tracked_size_bytes == len(values[survivor_key])
+        assert cache[survivor_key] == values[survivor_key]
+        cache[b"new"] = b"new"
+        assert cache[b"new"] == b"new"
+        assert cache._tracked_size_bytes == len(values[survivor_key]) + len(b"new")
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches os.unlink process-wide")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_sweep_skips_permission_error_on_stale_tmp(tmp_path, monkeypatch):
+    """File-cache startup ignores permission errors while pruning stale temporary files."""
+    import os as _os
+    from pathlib import Path
+
+    from cuda.core.utils import FileStreamProgramCache, _program_cache
+
+    root = tmp_path / "fc"
+    with FileStreamProgramCache(root):
+        pass
+    ancient = root / "tmp" / "entry-ancient"
+    ancient.write_bytes(b"crashed")
+    ancient_mtime = time.time() - _program_cache._file_stream._TMP_STALE_AGE_SECONDS - 60
+    _os.utime(ancient, (ancient_mtime, ancient_mtime))
+
+    real_unlink = _os.unlink
+    denied = []
+
+    def _denied(path):
+        if Path(path) == ancient:
+            denied.append(Path(path))
+            raise PermissionError("locked tmp")
+        return real_unlink(path)
+
+    monkeypatch.setattr(_os, "unlink", _denied)
+    with FileStreamProgramCache(root):
+        pass
+    assert denied == [ancient]
+    assert ancient.exists()
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.stat process-wide")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_clear_skips_entry_that_vanishes_during_snapshot(tmp_path, monkeypatch):
+    """File-cache clear skips entries that vanish during its snapshot scan."""
+    from cuda.core.utils import FileStreamProgramCache
+
+    with FileStreamProgramCache(tmp_path / "fc") as cache:
+        cache[b"a"] = _fake_object_code(b"A")
+        cache[b"b"] = _fake_object_code(b"B")
+        gone = cache._path_for_key(b"a")
+        remaining = cache._path_for_key(b"b")
+        with _trap_nth_entry_stat(monkeypatch, [gone], 1, Path.unlink) as trap:
+            cache.clear()
+        assert trap.path is not None, "race injection never reached clear()'s snapshot stat"
+        assert not gone.exists()
+        assert not remaining.exists()
+        assert cache.get(b"b") is None
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches pathlib.Path.stat process-wide")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_filestream_write_over_cap_skips_vanished_files(tmp_path, monkeypatch):
+    """File-cache eviction skips entries that vanish before unlink."""
+    from cuda.core.utils import FileStreamProgramCache
+
+    values = {b"a": b"a" * 100, b"b": b"b" * 100, b"c": b"c" * 100}
+    with FileStreamProgramCache(tmp_path / "fc", max_size_bytes=250) as cache:
+        cache[b"a"] = values[b"a"]
+        cache[b"b"] = values[b"b"]
+        paths = {cache._path_for_key(key): key for key in values}
+        # The size-cap scan stats every entry once; eviction re-stats the entry
+        # it is about to unlink. Which entry that is follows atime, which other
+        # processes (e.g. on-access scanners on relatime mounts) can change.
+        with _trap_nth_entry_stat(monkeypatch, paths, 2, Path.unlink) as trap:
+            cache[b"c"] = values[b"c"]  # must not raise
+        assert trap.path is not None, "race injection never reached eviction's re-stat"
+        assert not trap.path.exists()
+        for path, key in paths.items():
+            if path != trap.path:
+                assert cache.get(key) == values[key]
+        assert cache._tracked_size_bytes == 200
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_filestream_startup_ignores_temp_that_vanishes_during_accounting(tmp_path, monkeypatch):
+    """Startup accounting skips a vanished temporary file without over-evicting valid entries."""
+    from pathlib import Path
+
+    from cuda.core.utils import FileStreamProgramCache
+
+    root = tmp_path / "cache"
+    with FileStreamProgramCache(root) as cache:
+        cache[b"survivor"] = b"s" * 64
+    inflight = root / "tmp" / "entry-inflight"
+    inflight.write_bytes(b"t" * 64)
+    surviving_temp = root / "tmp" / "entry-survivor"
+    surviving_temp.write_bytes(b"t" * 16)
+    removed = False
+
+    class VanishingEntry:
+        def __init__(self, entry):
+            self.path = entry.path
+
+        def stat(self, *, follow_symlinks=True):
+            nonlocal removed
+            inflight.unlink()
+            removed = True
+            raise FileNotFoundError(self.path)
+
+    class RacingCache(FileStreamProgramCache):
+        def _sum_tmp_sizes(self):
+            iter_tmp_entries = self._iter_tmp_entries
+
+            def entries_with_racing_deletion():
+                # Keep a live temp after the vanished entry to detect an early exit.
+                for entry in sorted(iter_tmp_entries(), key=lambda entry: Path(entry.path) != inflight):
+                    if Path(entry.path) == inflight and not removed:
+                        yield VanishingEntry(entry)
+                    else:
+                        yield entry
+
+            with monkeypatch.context() as patch:
+                patch.setattr(self, "_iter_tmp_entries", entries_with_racing_deletion)
+                return super()._sum_tmp_sizes()
+
+    with RacingCache(root, max_size_bytes=96) as cache:
+        assert removed, "deletion did not reach startup size accounting"
+        assert not inflight.exists()
+        assert cache._tracked_size_bytes == 80
+        cache[b"new"] = b"n" * 16
+        assert cache[b"survivor"] == b"s" * 64
+        assert cache[b"new"] == b"n" * 16
+        assert surviving_temp.read_bytes() == b"t" * 16
+        assert cache._tracked_size_bytes == 96

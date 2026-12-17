@@ -1,0 +1,5 @@
+# Vector Addition Sample Requirements
+
+cuda-core[cu13]>=1.0.0
+cupy-cuda13x>=14.0.0
+nvidia-curand

@@ -5,12 +5,23 @@
 import inspect
 import warnings
 
+import numpy as np
 import pytest
 
-from cuda.core import Device, Linker, LinkerOptions, Program, ProgramOptions, _linker
+from cuda.core import (
+    Device,
+    LaunchConfig,
+    LegacyPinnedMemoryResource,
+    Linker,
+    LinkerOptions,
+    Program,
+    ProgramOptions,
+    _linker,
+    launch,
+)
 from cuda.core._module import ObjectCode
 from cuda.core._program import _can_load_generated_ptx
-from cuda.core._utils.cuda_utils import CUDAError
+from cuda.core._utils.cuda_utils import CUDAError, driver
 
 ARCH = "sm_" + "".join(f"{i}" for i in Device().compute_capability)
 
@@ -27,10 +38,31 @@ if not is_culink_backend:
     from cuda.bindings import nvjitlink
 
     nvJitLinkError = nvjitlink.nvJitLinkError
+    nvjitlink_version = nvjitlink.version()
 else:
+    nvjitlink_version = (0, 0)
 
     class nvJitLinkError(Exception):
         pass
+
+
+@pytest.fixture
+def culink_backend(monkeypatch, init_cuda):
+    """Force the driver (cuLink) linker backend for one test.
+
+    Every CI row has a current nvJitLink, so the driver backend, a supported
+    fallback, is otherwise never selected. Only the backend selection is faked:
+    linking still calls the real cuLink* APIs.
+    """
+    # cuLink JIT-compiles NVRTC's PTX, so the driver must accept its PTX version.
+    if not _can_load_generated_ptx():
+        pytest.skip("PTX version too new for current driver")
+    monkeypatch.setattr(_linker, "_use_nvjitlink_backend", False)
+    monkeypatch.setattr(_linker, "_driver", driver)
+    # Rebuild the driver input-type table on first use; restored on teardown.
+    monkeypatch.setattr(_linker, "_inited", False)
+    monkeypatch.setattr(_linker, "_driver_input_types", None)
+    assert Linker.which_backend() == "driver"
 
 
 @pytest.fixture
@@ -86,8 +118,7 @@ if not is_culink_backend:
         LinkerOptions(arch=ARCH, variables_used=["var1", "var2"]),
         LinkerOptions(arch=ARCH, variables_used=("var1", "var2")),
     ]
-    version = nvjitlink.version()
-    if version >= (12, 5):
+    if nvjitlink_version >= (12, 5):
         options.append(LinkerOptions(arch=ARCH, no_cache=True))
 
 
@@ -115,8 +146,7 @@ def test_linker_link_ptx_nvjitlink(compile_ltoir_functions):
     assert linked_code.name == options.name
 
 
-@pytest.mark.skipif(not is_culink_backend, reason="nvjitlink requires lto for ptx linking")
-def test_linker_link_ptx_culink(compile_ptx_functions):
+def test_linker_link_ptx_culink(culink_backend, compile_ptx_functions):
     options = LinkerOptions(arch=ARCH)
     linker = Linker(*compile_ptx_functions, options=options)
     linked_code = linker.link("ptx")
@@ -194,8 +224,62 @@ def test_linker_options_as_bytes_nvjitlink():
     options_str = [opt.decode() for opt in nvjitlink_options]
     assert "-arch=sm_80" in options_str
     assert "-g" in options_str
-    assert "-ftz=true" in options_str
+    assert "-ftz=1" in options_str
     assert "-maxrregcount=32" in options_str
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5")
+@pytest.mark.skipif(is_culink_backend, reason="ftz/prec_div/prec_sqrt/fma are nvjitlink-only options")
+def test_linker_lto_enabled_runtime_accepts_bool_options(compile_ltoir_functions):
+    """Regression test for nvbug 6621758: actual LTO-enabled link, not just option setter.
+
+    With ``link_time_optimization=True``, ``-ftz``/``-prec-div``/``-prec-sqrt``/``-fma``
+    are forwarded to libnvvm and actually validated at link time, unlike in a non-LTO
+    link where legacy ``true``/``false`` values are silently ignored. Only ``0``/``1``
+    reliably takes effect here on any CUDA version.
+
+    The test checks that Python ``True``/``False`` values are correctly
+    mapped to ``1``/``0`` and accepted by the nvJitLink backend during an LTO-enabled link.
+    """
+    options = LinkerOptions(
+        arch=ARCH,
+        link_time_optimization=True,
+        ftz=True,
+        prec_div=True,
+        prec_sqrt=True,
+        fma=True,
+    )
+    linker = Linker(*compile_ltoir_functions, options=options)
+    linked_code = linker.link("cubin")
+    assert isinstance(linked_code, ObjectCode)
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+@pytest.mark.skipif(is_culink_backend, reason="as_bytes() only supported for nvjitlink backend")
+@pytest.mark.parametrize("value,expected_count", [(None, 0), (False, 0), (True, 1)])
+def test_linker_options_incremental_as_bytes(value, expected_count):
+    options = LinkerOptions(arch="sm_80", incremental=value)
+    assert options.as_bytes().count(b"-r") == expected_count
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+@pytest.mark.skipif(is_culink_backend, reason="as_bytes() only supported for nvjitlink backend")
+@pytest.mark.parametrize(
+    "version,needs_workaround", [((13, 4), True), ((13, 5), True), ((13, 6), False), ((14, 0), False)]
+)
+@pytest.mark.parametrize(
+    "incremental,link_time_optimization", [(False, False), (False, True), (True, False), (True, True)]
+)
+@pytest.mark.parametrize("no_cache", [None, False, True])
+def test_linker_options_incremental_lto_disables_cache(
+    monkeypatch, version, needs_workaround, incremental, link_time_optimization, no_cache
+):
+    options = LinkerOptions(
+        arch="sm_80", incremental=incremental, link_time_optimization=link_time_optimization, no_cache=no_cache
+    )
+    monkeypatch.setattr(_linker, "_nvjitlink_version", version)
+    expected = no_cache is True or (needs_workaround and incremental and link_time_optimization)
+    assert options.as_bytes().count(b"-no-cache") == int(expected)
 
 
 @pytest.mark.parametrize("backend", ("invalid", "driver"))
@@ -220,6 +304,22 @@ def test_linker_logs_cached_after_link(compile_ptx_functions):
     assert linker.get_info_log() == info_log
 
 
+@pytest.mark.agent_authored(model="gpt-5.6")
+def test_closed_linker_rejects_link_but_preserves_cached_logs(compile_ptx_functions):
+    linker = Linker(*compile_ptx_functions, options=LinkerOptions(arch=ARCH))
+    linker.link("cubin")
+    error_log = linker.get_error_log()
+    info_log = linker.get_info_log()
+    linker.close()
+
+    assert linker.is_closed
+    assert bool(linker) is True  # Preserve backward-compatible truthiness after close.
+    assert linker.get_error_log() == error_log
+    assert linker.get_info_log() == info_log
+    with pytest.raises(RuntimeError, match="Linker has been closed"):
+        linker.link("cubin")
+
+
 def test_linker_handle(compile_ptx_functions):
     """Linker.handle returns a non-null handle object."""
     options = LinkerOptions(arch=ARCH)
@@ -230,11 +330,7 @@ def test_linker_handle(compile_ptx_functions):
 
 
 @pytest.mark.agent_authored(model="gpt-5")
-@pytest.mark.skipif(not is_culink_backend, reason="driver backend regression test")
-def test_driver_linker_lifetime_no_heap_corruption(compile_ptx_functions):
-    if not _can_load_generated_ptx():
-        pytest.skip("PTX version too new for current driver")
-
+def test_driver_linker_lifetime_no_heap_corruption(culink_backend, compile_ptx_functions):
     linker = Linker(*compile_ptx_functions, options=LinkerOptions(arch=ARCH))
     linker.link("cubin")
     linker.close()
@@ -249,11 +345,7 @@ def test_driver_linker_lifetime_no_heap_corruption(compile_ptx_functions):
 
 
 @pytest.mark.agent_authored(model="gpt-5")
-@pytest.mark.skipif(not is_culink_backend, reason="driver backend regression test")
-def test_driver_linker_preserves_error_log_after_close(init_cuda):
-    if not _can_load_generated_ptx():
-        pytest.skip("PTX version too new for current driver")
-
+def test_driver_linker_preserves_error_log_after_close(culink_backend):
     bad_kernel = """
 extern __device__ int Z();
 __global__ void A() { int r = Z(); }
@@ -304,18 +396,35 @@ class TestWhichBackendClassmethod:
         assert result == "nvJitLink"
         assert called, "_decide_nvjitlink_or_driver was not called"
 
+    @pytest.mark.agent_authored(model="gpt-5.6")
+    def test_which_backend_caches_nvjitlink_version(self, monkeypatch):
+        class NvJitLink:
+            version_calls = 0
+
+            @classmethod
+            def version(cls):
+                cls.version_calls += 1
+                return (13, 4)
+
+        monkeypatch.setattr(_linker, "_use_nvjitlink_backend", None)
+        monkeypatch.setattr(_linker, "_nvjitlink_version", None)
+        monkeypatch.setattr(_linker, "_nvjitlink_bindings", NvJitLink)
+        monkeypatch.setattr(_linker, "_nvjitlink_has_version_symbol", lambda _nvjitlink: True)
+
+        assert Linker.which_backend() == "nvJitLink"
+        assert _linker._nvjitlink_version == (13, 4)
+        assert NvJitLink.version_calls == 1
+
+        assert Linker.which_backend() == "nvJitLink"
+        assert NvJitLink.version_calls == 1
+
     @pytest.mark.agent_authored(model="grok-4.5")
     def test_which_backend_falls_back_when_nvjitlink_too_old(self, monkeypatch):
         """Regression test for #2408: old nvJitLink must not crash which_backend()."""
         monkeypatch.setattr(_linker, "_use_nvjitlink_backend", None)
         monkeypatch.setattr(_linker, "_driver", None)
+        monkeypatch.setattr(_linker, "_nvjitlink_version", None)
 
-        def fake__optional_cuda_import(modname, probe_function=None):
-            assert modname == "cuda.bindings.nvjitlink"
-            assert probe_function is None
-            return object()
-
-        monkeypatch.setattr(_linker, "_optional_cuda_import", fake__optional_cuda_import)
         monkeypatch.setattr(_linker, "_nvjitlink_has_version_symbol", lambda _nvjitlink: False)
 
         with pytest.warns(RuntimeWarning, match="too old \\(<12.3\\)"):
@@ -330,17 +439,12 @@ class TestWhichBackendClassmethod:
 
         monkeypatch.setattr(_linker, "_use_nvjitlink_backend", None)
         monkeypatch.setattr(_linker, "_driver", None)
+        monkeypatch.setattr(_linker, "_nvjitlink_version", None)
 
         def raise_missing(_nvjitlink):
             raise DynamicLibNotFoundError("missing")
 
-        def fake__optional_cuda_import(modname, probe_function=None):
-            assert modname == "cuda.bindings.nvjitlink"
-            assert probe_function is None
-            return object()
-
         monkeypatch.setattr(_linker, "_nvjitlink_has_version_symbol", raise_missing)
-        monkeypatch.setattr(_linker, "_optional_cuda_import", fake__optional_cuda_import)
 
         with pytest.warns(RuntimeWarning, match="cuda.bindings.nvjitlink is not available"):
             assert Linker.which_backend() == "driver"
@@ -437,6 +541,48 @@ def test_prepare_driver_options_unsupported_raises(driver_binding, kwargs, match
         opts._prepare_driver_options()
 
 
+@pytest.mark.agent_authored(model="gpt-5.6")
+def test_prepare_driver_options_rejects_incremental(driver_binding):
+    options = LinkerOptions(incremental=True)
+    with pytest.raises(ValueError, match="incremental option is not supported by the driver API"):
+        options._prepare_driver_options()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+@pytest.mark.parametrize("value", [True, False])
+def test_numba_debug_warns_and_is_ignored(value):
+    """No linking backend reads ``numba_debug``, so it is ignored -- but not
+    silently, which was the bug in #2640.
+
+    The gate is ``is not None``, not truthiness: it is the field itself that is
+    deprecated, so ``numba_debug=False`` earns the notice too even though it
+    asks for nothing.
+    """
+    with pytest.warns(DeprecationWarning, match="numba_debug is not supported by any linking backend"):
+        opts = LinkerOptions(arch="sm_80", debug=True, numba_debug=value)
+    # Warned, not rejected, and the rest of the option set is untouched.
+    assert opts._prepare_nvjitlink_options(as_bytes=True) == [b"-arch=sm_80", b"-g"]
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_numba_debug_unset_does_not_warn():
+    """The deprecation notice fires only when the field is explicitly set."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        options = LinkerOptions(arch="sm_80", debug=True)._prepare_nvjitlink_options(as_bytes=True)
+    assert options == [b"-arch=sm_80", b"-g"]
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_numba_debug_ignored_by_driver_backend_too(driver_binding):
+    """The cuLink driver API has no CUjit_option for numba_debug either, so it
+    is ignored there as well rather than reaching the driver."""
+    with pytest.warns(DeprecationWarning, match="numba_debug"):
+        opts = LinkerOptions(arch="sm_80", numba_debug=True)
+    formatted_options, option_keys = opts._prepare_driver_options()
+    assert not any("NUMBA" in str(key) for key in option_keys)
+
+
 @pytest.mark.agent_authored(model="claude-opus-5")
 @pytest.mark.parametrize(
     ("field", "flag"),
@@ -509,3 +655,227 @@ def test_as_bytes_nvjitlink_unavailable(monkeypatch):
     opts = LinkerOptions(arch="sm_80")
     with pytest.raises(RuntimeError, match="nvJitLink backend is not available"):
         opts.as_bytes("nvjitlink")
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+def test_require_nvjitlink_version_reports_required_and_detected_versions(monkeypatch):
+    monkeypatch.setattr(_linker, "_nvjitlink_version", (13, 1))
+
+    with pytest.raises(RuntimeError, match=r"requires nvJitLink 13\.2 or newer; found 13\.1"):
+        _linker._require_nvjitlink_version((13, 2), "incremental linking")
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+def test_require_nvjitlink_version_accepts_boundary_version(monkeypatch):
+    monkeypatch.setattr(_linker, "_nvjitlink_version", (13, 2))
+
+    _linker._require_nvjitlink_version((13, 2), "incremental linking")
+
+
+incremental_caller = r"""
+extern "C" __device__ int incremental_helper();
+extern "C" __global__ void incremental_kernel(int* result) {
+    if (threadIdx.x == 0 && blockIdx.x == 0) {
+        *result = incremental_helper();
+    }
+}
+"""
+
+incremental_helper = r"""
+extern "C" __device__ int incremental_helper() { return 42; }
+"""
+
+
+def _compile_incremental_inputs(target_type):
+    if target_type == "ptx":
+        options = ProgramOptions(relocatable_device_code=True)
+    else:
+        options = ProgramOptions(link_time_optimization=True)
+    caller = Program(incremental_caller, "c++", options).compile(target_type)
+    helper = Program(incremental_helper, "c++", options).compile(target_type)
+    return caller, helper
+
+
+def _launch_incrementally_linked_kernel(device, linked_code):
+    kernel = linked_code.get_kernel("incremental_kernel")
+    stream = device.create_stream()
+    try:
+        with LegacyPinnedMemoryResource().allocate(4) as host_buffer:
+            result = np.from_dlpack(host_buffer).view(np.int32)
+            try:
+                with device.memory_resource.allocate(4, stream=stream) as device_buffer:
+                    result[:] = 0
+
+                    launch(stream, LaunchConfig(grid=1, block=1), kernel, device_buffer)
+                    device_buffer.copy_to(host_buffer, stream=stream)
+                    stream.sync()
+                    actual = int(result[0])
+            finally:
+                # Drop the DLPack view before releasing its pinned allocation.
+                result = None
+
+        assert actual == 42
+    finally:
+        try:
+            stream.sync()
+        finally:
+            stream.close()
+
+
+@pytest.mark.human_reviewed
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (13, 2),
+    reason="incremental linking requires nvJitLink 13.2 or newer",
+)
+def test_incremental_cubin_round_trip(init_cuda):
+    caller, helper = _compile_incremental_inputs("ptx")
+
+    partial = Linker(caller, options=LinkerOptions(arch=ARCH, incremental=True)).link("cubin")
+    assert partial.code_type == "cubin"
+
+    resolved_partial = Linker(
+        partial,
+        helper,
+        options=LinkerOptions(arch=ARCH, incremental=True),
+    ).link("cubin")
+    assert resolved_partial.code_type == "cubin"
+    _launch_incrementally_linked_kernel(init_cuda, resolved_partial)
+
+    final = Linker(resolved_partial, options=LinkerOptions(arch=ARCH)).link("cubin")
+    _launch_incrementally_linked_kernel(init_cuda, final)
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (13, 3),
+    reason="linked LTOIR output requires nvJitLink 13.3 or newer and matching cuda-bindings",
+)
+def test_incremental_ltoir_round_trip(init_cuda):
+    caller, helper = _compile_incremental_inputs("ltoir")
+    incremental_options = LinkerOptions(
+        arch=ARCH,
+        incremental=True,
+        link_time_optimization=True,
+    )
+
+    partial = Linker(caller, options=incremental_options).link("ltoir")
+    assert partial.code_type == "ltoir"
+
+    resolved_partial = Linker(partial, helper, options=incremental_options).link("ltoir")
+    assert resolved_partial.code_type == "ltoir"
+
+    final = Linker(
+        resolved_partial,
+        options=LinkerOptions(arch=ARCH, link_time_optimization=True),
+    ).link("cubin")
+    _launch_incrementally_linked_kernel(init_cuda, final)
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (13, 3),
+    reason="linked LTOIR output requires nvJitLink 13.3 or newer and matching cuda-bindings",
+)
+def test_complete_ltoir_round_trip_matches_direct_cubin(init_cuda):
+    caller, helper = _compile_incremental_inputs("ltoir")
+    options = LinkerOptions(arch=ARCH, link_time_optimization=True)
+
+    linked_ltoir = Linker(caller, helper, options=options).link("ltoir")
+    direct_cubin = Linker(caller, helper, options=options).link("cubin")
+    round_trip_cubin = Linker(linked_ltoir, options=options).link("cubin")
+
+    assert linked_ltoir.code_type == "ltoir"
+    assert round_trip_cubin.code == direct_cubin.code
+    _launch_incrementally_linked_kernel(init_cuda, round_trip_cubin)
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (13, 2),
+    reason="incremental linking requires nvJitLink 13.2 or newer",
+)
+def test_incremental_lto_cubin_round_trip(init_cuda):
+    caller, helper = _compile_incremental_inputs("ltoir")
+    partial = Linker(
+        caller,
+        options=LinkerOptions(
+            arch=ARCH,
+            incremental=True,
+            link_time_optimization=True,
+        ),
+    ).link("cubin")
+
+    assert partial.code_type == "cubin"
+    assert partial.code.startswith(b"\x7fELF")
+    assert int.from_bytes(partial.code[16:18], "little") == 1  # ET_REL
+
+    final = Linker(
+        partial,
+        helper,
+        options=LinkerOptions(arch=ARCH, link_time_optimization=True),
+    ).link("cubin")
+    _launch_incrementally_linked_kernel(init_cuda, final)
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (13, 3),
+    reason="linked LTOIR output requires nvJitLink 13.3 or newer and matching cuda-bindings",
+)
+@pytest.mark.parametrize("non_ltoir_type", ("ptx", "cubin"))
+def test_ltoir_output_rejects_inputs_without_ltoir(init_cuda, non_ltoir_type):
+    caller, _ = _compile_incremental_inputs("ltoir")
+    other_kernel = 'extern "C" __global__ void other_kernel() {}'
+    non_ltoir_input = Program(
+        other_kernel,
+        "c++",
+        ProgramOptions(relocatable_device_code=True),
+    ).compile(non_ltoir_type)
+    linker = Linker(
+        caller,
+        non_ltoir_input,
+        options=LinkerOptions(
+            arch=ARCH,
+            incremental=True,
+            link_time_optimization=True,
+        ),
+    )
+
+    with pytest.raises(ValueError, match='LTOIR output is not supported with "ptx" or "cubin" inputs'):
+        linker.link("ltoir")
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (13, 2),
+    reason="incremental linking requires nvJitLink 13.2 or newer",
+)
+def test_incremental_link_rejects_ptx_output(compile_ptx_functions):
+    linker = Linker(
+        *compile_ptx_functions,
+        options=LinkerOptions(arch=ARCH, incremental=True),
+    )
+    with pytest.raises(ValueError, match="PTX output is not supported for incremental linking"):
+        linker.link("ptx")
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+def test_incremental_link_rejects_ptx_option(compile_ptx_functions):
+    with pytest.raises(ValueError, match="incremental and ptx output options cannot be used together"):
+        Linker(
+            *compile_ptx_functions,
+            options=LinkerOptions(
+                arch=ARCH,
+                incremental=True,
+                link_time_optimization=True,
+                ptx=True,
+            ),
+        )
+
+
+@pytest.mark.agent_authored(model="gpt-5.6")
+@pytest.mark.skipif(is_culink_backend, reason="LTOIR output requires nvJitLink")
+def test_ltoir_output_requires_lto(compile_ptx_functions):
+    linker = Linker(*compile_ptx_functions, options=LinkerOptions(arch=ARCH))
+    with pytest.raises(ValueError, match="LTOIR output requires link_time_optimization=True"):
+        linker.link("ltoir")
