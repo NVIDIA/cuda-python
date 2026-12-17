@@ -214,6 +214,7 @@ def test_device_set_hostname_v1_rejects_unterminated_hostname(all_devices):
         nvml.device_set_hostname_v1(all_devices[0], "a" * 64)
 
 
+@pytest.mark.thread_unsafe(reason="Changes the device-wide hostname")
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_device_set_hostname_v1_longest_hostname(all_devices):
     """The longest valid hostname, 63 characters, gets past the length check."""
