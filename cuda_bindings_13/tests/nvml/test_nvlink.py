@@ -46,13 +46,14 @@ def test_device_set_nvlink_device_low_power_threshold(all_devices, subtests):
             fields[0].field_id = nvml.FieldId.DEV_NVLINK_GET_POWER_THRESHOLD
             fields[0].scope_id = 0
             current = nvml.device_get_field_values(device, fields)[0]
-            if current.nvml_return != nvml.Return.SUCCESS:
+            if current.nvml_return in (nvml.Return.ERROR_NOT_SUPPORTED, nvml.Return.ERROR_NO_PERMISSION):
                 pytest.skip("The NVLink low power threshold cannot be read on this device")
+            assert current.nvml_return == nvml.Return.SUCCESS
             initial_threshold = int(current.value.ui_val[0])
 
             try:
                 nvml.device_set_nvlink_device_low_power_threshold(device, initial_threshold)
-            except (nvml.NoPermissionError, nvml.NotSupportedError, nvml.InvalidArgumentError):
+            except (nvml.NoPermissionError, nvml.NotSupportedError):
                 pytest.skip("Setting the NVLink low power threshold needs root and NVLink hardware")
 
             # The first write succeeded, so any later failure is a real failure.
