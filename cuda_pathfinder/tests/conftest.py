@@ -12,8 +12,6 @@ def pytest_configure(config):
 def pytest_terminal_summary(terminalreporter, exitstatus, config):
     if not config.getoption("verbose"):
         return
-    if hasattr(config.option, "iterations"):  # pytest-freethreaded runs all tests at least twice
-        return
     if getattr(config.option, "count", 1) > 1:  # pytest-repeat
         return
 
@@ -36,8 +34,9 @@ def skip_if_missing_libnvcudla_so(libname: str, *, timeout: float) -> None:
         return
     # Keep the import inside the helper so unrelated import issues do not fail
     # pytest collection for the whole test suite.
-    from cuda.pathfinder._dynamic_libs import load_nvidia_dynamic_lib as load_nvidia_dynamic_lib_module
+    from cuda.pathfinder._dynamic_libs.canary_probe import _resolve_system_loaded_abs_path_in_subprocess
 
-    if load_nvidia_dynamic_lib_module._loadable_via_canary_subprocess("nvcudla", timeout=timeout):
+    canary_abs_path = _resolve_system_loaded_abs_path_in_subprocess("nvcudla", timeout=timeout)
+    if canary_abs_path is not None:
         return
     pytest.skip("libnvcudla.so is not loadable via canary subprocess on this host.")

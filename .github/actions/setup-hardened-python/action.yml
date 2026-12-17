@@ -44,7 +44,9 @@ runs:
   using: composite
   steps:
     - name: Install uv
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+      # Its uv 0.13.16 installs CPython 3.14.11 and 3.15.3 with the
+      # timed Thread.join() fix (python/cpython#161712).
+      uses: astral-sh/setup-uv@e170c9abbd78588c35b75a61de4a1fe2908c3cb1  # v10.4.2 + checksum update
       with:
         # The newest uv whose checksum ships inside the pinned setup-uv, so
         # the binary is verified against the SHA-pinned action itself. The uv

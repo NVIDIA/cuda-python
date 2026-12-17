@@ -9,7 +9,7 @@ ci:
     autoupdate_branch: ''
     autoupdate_commit_msg: '[pre-commit.ci] pre-commit autoupdate'
     autoupdate_schedule: quarterly
-    skip: [lychee, check-precommit-installed, secret-scan-trufflehog]
+    skip: [lychee, check-precommit-installed, secret-scan-trufflehog, guardwords-scan-code-scanning]
     submodules: false
 
 # Please update the rev: SHAs below with this command:
@@ -19,9 +19,13 @@ repos:
   # Self-installing: the hook downloads a pinned, checksum-verified trufflehog on
   # first use (no manual install). Skipped on pre-commit.ci; Pulse CI enforces server-side.
   - repo: https://github.com/NVIDIA/security-workflows
-    rev: c736f0454dc99764a66af6b906adfcdfbf621985  # frozen: v0.4.0
+    rev: ddcc8a3be26106f8cbef3ce01ea03b0bacd6c378  # frozen: v0.7.0
     hooks:
       - id: secret-scan-trufflehog
+        # Bypass Overseer's intermittent silent exits on Windows.
+        args: [--local-dev]
+      # Needs NVIDIA's internal client; skips with a notice elsewhere.
+      - id: guardwords-scan-code-scanning
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 25bcf95026b96e2dd3c0aec3090c3d6ef6ca2e6c  # frozen: v0.17.3
@@ -77,6 +81,13 @@ repos:
         entry: python ./toolshed/check_cython_not_none.py
         language: python
         files: ^cuda_core/cuda/.*\.pyx$
+
+      - id: check-cython-bool-returns
+        name: Check C++ bool returns are declared cpp_bool, not bint
+        entry: python ./toolshed/check_cython_bool_returns.py
+        language: python
+        files: ^cuda_core/cuda/core/.*\.(pyx|pxd|pxi|hpp|h|cpp)$
+        pass_filenames: false
 
       - id: check-generated-file-seals
         name: Check generated-file seals
@@ -177,7 +188,7 @@ repos:
     rev: "3e8a8703264a2f4a69428a0aa4dcb512790b2c8c"  # frozen: v6.0.0
     hooks:
     - id: check-added-large-files
-      exclude: '^(?:cuda_bindings_13/cuda/bindings/(?:nvml\.pyx|_v2/driver\.pyx)|cuda_bindings_12/cuda/bindings/(?:driver\.pyx|runtime\.pyx\.in|nvml\.pyx)|cuda_bindings_(?:12|13)/pixi\.lock|qa/.*\.svg)$'
+      exclude: '^(?:cuda_bindings_13/cuda/bindings/(?:nvml\.pyx|_v2/(?:driver|runtime)\.pyx)|cuda_bindings_12/cuda/bindings/(?:driver\.pyx|runtime\.pyx|nvml\.pyx)|cuda_bindings_(?:12|13)/pixi\.lock|qa/.*\.svg)$'
     - id: check-case-conflict
     - id: check-docstring-first
     - id: check-merge-conflict
@@ -247,7 +258,7 @@ repos:
         pass_filenames: false
         require_serial: true
         additional_dependencies:
-          - Cython==3.2.9
+          - Cython==3.3.2
 
 
 default_language_version:

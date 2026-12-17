@@ -12,6 +12,7 @@ from contextlib import contextmanager, suppress
 from functools import cache
 
 import pytest
+from cuda_python_test_helpers.filesystem import filesystem_type
 
 import cuda.bindings._v2.driver as cuda
 
@@ -80,13 +81,8 @@ def cufileVersionLessThan(target):
 
 @cache
 def isSupportedFilesystem():
-    """Check if the current filesystem is supported (ext4 or xfs).
-
-    This uses `findmnt` so the kernel's mount table logic owns the decoding of the filesystem type.
-    """
-    fs_type = subprocess.check_output(["findmnt", "-no", "FSTYPE", "-T", os.getcwd()], text=True).strip()  # noqa: S603, S607
-    logging.info(f"Current filesystem type (findmnt): {fs_type}")
-    return fs_type in ("ext4", "xfs")
+    """Check if the current filesystem is supported (ext4 or xfs)."""
+    return filesystem_type(os.getcwd()) in ("ext4", "xfs")
 
 
 @cache

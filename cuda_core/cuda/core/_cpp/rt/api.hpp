@@ -16,30 +16,35 @@ namespace cuda_core::rt {
 // Context handle functions
 // ============================================================================
 
-// Function to create a non-owning context handle (references existing context).
+// Find or create a handle for an existing context. Returns the owning handle
+// for a primary context that cuda.core retained or a green context that it
+// created; otherwise returns a new non-owning handle that is not registered.
 ContextHandle create_context_handle_ref(CUcontext ctx);
 
-// Create a context handle for the CUcontext view of the provided green context.
-// The returned ContextHandle keeps the green context alive, but the CUcontext
-// view is non-owning and is not destroyed independently.
+// Create a context handle for the CUcontext view of a green context that
+// cuda.core just created, and register it. The returned ContextHandle keeps the
+// green context alive, but the CUcontext view is not destroyed independently.
+// Call only with a green context that no handle has wrapped yet.
 ContextHandle create_context_handle_from_green_ctx(const GreenCtxHandle &h_green_ctx);
 
 // Return the green context dependency associated with a ContextHandle, if any.
 GreenCtxHandle get_context_green_ctx(const ContextHandle &h) noexcept;
 
-// Create an owning green context handle from a list of device resources.
+// Create a green context from a list of device resources and return an owning
+// handle to it.
 GreenCtxHandle create_green_ctx_handle(
     CUdevResource *resources, unsigned int nbResources, CUdevice dev, unsigned int flags
 );
 
-// Create a non-owning green context handle.
-GreenCtxHandle create_green_ctx_handle_ref(CUgreenCtx ctx);
-
-// Get handle to the primary context for a device (with thread-local caching)
+// Get handle to the primary context for a device. The context is retained on
+// first use and cached process-wide: every thread gets the same owning handle,
+// which holds its retain until process exit.
 // Returns empty handle on error (caller must check)
 ContextHandle get_primary_context(int device_id);
 
-// Get handle to the current CUDA context
+// Get handle to the current CUDA context: the owning handle for a primary
+// context that cuda.core retained or a green context that it created, and a new
+// non-owning handle otherwise.
 // Returns empty handle if no context is current (caller must check)
 ContextHandle get_current_context();
 
@@ -77,10 +82,8 @@ CUresult graph_node_set_params(
 // Returns empty handle on error (caller must check).
 StreamHandle create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priority);
 
-// Create a non-owning stream handle (references existing stream).
-// Use for borrowed streams (from foreign code) or built-in streams.
-// The stream will NOT be destroyed when the handle is released.
-// Caller is responsible for keeping the stream's context alive.
+// Find the owning handle for a stream that cuda.core created. Otherwise return
+// a new, unregistered handle that keeps neither the stream nor its context alive.
 StreamHandle create_stream_handle_ref(CUstream stream);
 
 // Initialize the process-lifetime CUDA user-object cleanup queue. Called once
@@ -101,13 +104,13 @@ StreamHandle get_legacy_stream();
 // Note: Per-thread stream has no specific context dependency.
 StreamHandle get_per_thread_stream();
 
-// Wrap CU_STREAM_LEGACY with an explicit context, bypassing the "bind to
+// Wrap CU_STREAM_LEGACY with an assigned context, bypassing the "assign
 // whatever is current" resolution that a bare default-stream token uses (see
 // make_deallocation_stream). Lets a resource that always operates in one
 // known context (e.g. a synchronous, non-pooled allocator) record a correct
 // deallocation context without requiring that context to be current when the
 // token is created. Returns an empty handle for an empty h_context.
-StreamHandle create_context_bound_legacy_stream(const ContextHandle &h_context);
+StreamHandle create_legacy_stream_for_context(const ContextHandle &h_context);
 
 // ============================================================================
 // Host function launch
@@ -247,7 +250,7 @@ StreamHandle deallocation_stream(const DevicePtrHandle &h) noexcept;
 
 // Set the deallocation stream for a device pointer handle.
 // Returns CUDA_ERROR_INVALID_CONTEXT when a default-stream token cannot be
-// bound because no CUDA context is current.
+// assigned a context because no CUDA context is current.
 // May throw std::bad_alloc.
 CUresult set_deallocation_stream(const DevicePtrHandle &h, const StreamHandle &h_stream);
 
@@ -308,11 +311,6 @@ size_t va_reservation_size(const VaReservationHandle &h) noexcept;
 // conftest.py reads these to gate the per-test gc.collect().
 long long live_owned_mempool_count() noexcept;
 long long live_va_reservation_count() noexcept;
-
-// Test hook: the owner of an imported pool sleeps this long after its last
-// reference is released and before it revokes access, so that a re-import can
-// be made to race the release. 0 (the default) disables the delay.
-void set_ipc_pool_release_delay_for_testing(unsigned int microseconds) noexcept;
 
 // Map the whole allocation at ptr inside the reservation via cuMemMap and
 // apply the allocation's access descriptors. The mapping structurally depends
@@ -396,6 +394,11 @@ LibraryHandle get_kernel_library(const KernelHandle &h) noexcept;
 
 // Create the owning handle for a root graph and its hierarchy.
 GraphHandle create_graph_handle(CUgraph graph);
+
+// Stage ownership and attachment metadata before cloning. On a later failure,
+// out_clone still owns the unpublished root for the caller's rollback.
+CUresult clone_graph_definition(const GraphHandle &h_source, GraphHandle *out_clone);
+CUresult rollback_graph_clone(GraphHandle &h_clone) noexcept;
 
 // Create the canonical handle for a graph whose CUDA lifetime is owned by a
 // node in h_parent.

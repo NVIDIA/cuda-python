@@ -5,7 +5,6 @@
 
 import ctypes
 import gc
-import threading
 import time
 import weakref
 from collections.abc import Callable
@@ -13,11 +12,12 @@ from dataclasses import dataclass
 
 import pytest
 from helpers.graph_kernels import compile_common_kernels
+from helpers.latch import HostCallbackLatch, released_on_exit
 from helpers.nanosleep_kernel import NanosleepKernel
 
 from cuda.core import Device, DeviceMemoryResource, EventOptions, LaunchConfig, LegacyPinnedMemoryResource
 from cuda.core._memory._synchronous_memory_resource import _SynchronousMemoryResource
-from cuda.core._utils._weak_handles import weak_handle
+from cuda.core._utils._testing import weak_handle
 from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import driver_version
 from cuda.core.graph import (
@@ -584,30 +584,44 @@ def _child_graph_case(device):
     )
 
 
-@pytest.fixture(
-    params=[
-        pytest.param(_event_record_case, id="event-record"),
-        pytest.param(_event_wait_case, id="event-wait"),
-        pytest.param(_host_callback_case, id="host-callback-python"),
-        pytest.param(_host_callback_ctypes_case, id="host-callback-ctypes"),
-        pytest.param(_memset_value_case, id="memset-value"),
-        pytest.param(_memset_destination_case, id="memset-destination"),
-        pytest.param(_memcpy_size_case, id="memcpy-size"),
-        pytest.param(_memcpy_source_case, id="memcpy-source"),
-        pytest.param(_memcpy_destination_case, id="memcpy-destination"),
-        pytest.param(_kernel_config_case, id="kernel-config"),
-        pytest.param(_kernel_args_case, id="kernel-args"),
-        pytest.param(_kernel_function_case, id="kernel-function"),
-        pytest.param(_child_graph_case, id="child-graph"),
-    ]
-)
-def definition_update_case(request, init_cuda):
+_DEFINITION_UPDATE_CASES = [
+    pytest.param(_event_record_case, id="event-record"),
+    pytest.param(_event_wait_case, id="event-wait"),
+    pytest.param(_host_callback_case, id="host-callback-python"),
+    pytest.param(_host_callback_ctypes_case, id="host-callback-ctypes"),
+    pytest.param(_memset_value_case, id="memset-value"),
+    pytest.param(_memset_destination_case, id="memset-destination"),
+    pytest.param(_memcpy_size_case, id="memcpy-size"),
+    pytest.param(_memcpy_source_case, id="memcpy-source"),
+    pytest.param(_memcpy_destination_case, id="memcpy-destination"),
+    pytest.param(_kernel_config_case, id="kernel-config"),
+    pytest.param(_kernel_args_case, id="kernel-args"),
+    pytest.param(_kernel_function_case, id="kernel-function"),
+    pytest.param(_child_graph_case, id="child-graph"),
+]
+
+
+def _definition_update_case_factory(factory):
     if driver_version() < (12, 2, 0):
         pytest.skip("individual graph node updates require CUDA 12.2+")
-    factory = request.param
     # pytest-run-parallel shares this fixture object across workers. Build the
     # case at call time on Device() so each worker gets its own graph/node.
     return lambda: factory(Device())
+
+
+@pytest.fixture(params=_DEFINITION_UPDATE_CASES)
+def definition_update_case(request, init_cuda):
+    return _definition_update_case_factory(request.param)
+
+
+@pytest.fixture(params=[param for param in _DEFINITION_UPDATE_CASES if param.id != "host-callback-ctypes"])
+def definition_update_case_with_typed_argument(request, init_cuda):
+    """Like ``definition_update_case``, for cases whose update takes a typed argument.
+
+    A ctypes host callback's ``update`` takes any callable; its prototype check is
+    covered by ``test_host_callback_ctypes_update_rejects_incompatible_signature``.
+    """
+    return _definition_update_case_factory(request.param)
 
 
 @pytest.mark.agent_authored(model="gpt-5.6")
@@ -995,11 +1009,10 @@ def test_failed_definition_node_update_preserves_state(
 
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_definition_node_update_rejects_wrong_type(
-    definition_update_case,
+    definition_update_case_with_typed_argument,
 ):
-    case = definition_update_case()
-    if case.invalid_argument_update is None:
-        pytest.skip("update method has no typed positional argument")
+    case = definition_update_case_with_typed_argument()
+    assert case.invalid_argument_update is not None
     with pytest.raises(TypeError):
         case.invalid_argument_update()
 
@@ -1310,12 +1323,8 @@ def test_inflight_launch_defers_replaced_executable_owners(init_cuda):
     if driver_version() < (12, 2, 0):
         pytest.skip("individual graph node updates require CUDA 12.2+")
 
-    callback_started = threading.Event()
-    callback_release = threading.Event()
-
-    def blocking_callback():
-        callback_started.set()
-        assert callback_release.wait(timeout=30)
+    # The gc.collect() during the launch is under test, so hold it on the host.
+    hold = HostCallbackLatch(timeout_sec=30)
 
     kernel = compile_common_kernels().get_kernel("add_one")
     config = LaunchConfig(grid=1, block=1)
@@ -1326,7 +1335,7 @@ def test_inflight_launch_defers_replaced_executable_owners(init_cuda):
     inflight_weak = weak_handle(inflight)
 
     source = GraphDefinition()
-    kernel_node = source.callback(blocking_callback).launch(config, kernel, original)
+    kernel_node = source.callback(hold).launch(config, kernel, original)
     graph = source.instantiate()
     graph[kernel_node].update(config=config, kernel=kernel, args=(inflight,))
     del inflight
@@ -1337,15 +1346,11 @@ def test_inflight_launch_defers_replaced_executable_owners(init_cuda):
     replacement.callback(lambda: None).launch(config, kernel, future)
     stream = init_cuda.create_stream()
     graph.launch(stream)
-    assert callback_started.wait(timeout=5)
-
-    try:
+    with released_on_exit(hold, stream):
+        assert hold.started.wait(timeout=5)
         graph.update(replacement)
         gc.collect()
         assert inflight_weak
-    finally:
-        callback_release.set()
-        stream.sync()
 
     _wait_until(lambda: not inflight_weak)
 
@@ -1440,12 +1445,9 @@ def test_closing_executable_during_launch_defers_owner_release(init_cuda):
     if driver_version() < (12, 2, 0):
         pytest.skip("individual graph node updates require CUDA 12.2+")
 
-    callback_started = threading.Event()
-    callback_release = threading.Event()
-
-    def blocking_callback():
-        callback_started.set()
-        assert callback_release.wait(timeout=30)
+    # The close() and gc.collect() during the launch are under test, so hold it
+    # on the host.
+    hold = HostCallbackLatch(timeout_sec=30)
 
     kernel = compile_common_kernels().get_kernel("add_one")
     config = LaunchConfig(grid=1, block=1)
@@ -1455,7 +1457,7 @@ def test_closing_executable_during_launch_defers_owner_release(init_cuda):
     inflight_weak = weak_handle(inflight)
 
     source = GraphDefinition()
-    kernel_node = source.callback(blocking_callback).launch(config, kernel, original)
+    kernel_node = source.callback(hold).launch(config, kernel, original)
     graph = source.instantiate()
     graph[kernel_node].update(config=config, kernel=kernel, args=(inflight,))
     del inflight
@@ -1464,17 +1466,13 @@ def test_closing_executable_during_launch_defers_owner_release(init_cuda):
 
     stream = init_cuda.create_stream()
     graph.launch(stream)
-    assert callback_started.wait(timeout=5)
-
-    try:
+    with released_on_exit(hold, stream):
+        assert hold.started.wait(timeout=5)
         # The launch still writes through the buffer the update attached, so
         # closing the executable must not retire the accumulator yet.
         graph.close()
         gc.collect()
         assert inflight_weak
-    finally:
-        callback_release.set()
-        stream.sync()
 
     _wait_until(lambda: not inflight_weak)
 

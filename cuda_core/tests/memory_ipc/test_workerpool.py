@@ -7,8 +7,14 @@ from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
-
-from cuda.core import Buffer, Device, VirtualMemoryResource
+from helpers.ipc_buffer_children import (
+    descriptor_pool_init_worker,
+    descriptor_pool_process_buffer,
+    pool_process_buffer,
+    registry_pool_init_worker,
+    registry_pool_process_buffer,
+)
+from helpers.memory import pool_test_stream
 
 NBYTES = 64
 NWORKERS = 2
@@ -35,14 +41,14 @@ class TestIpcWorkerPool:
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
             stream.sync()
 
             with mp.Pool(NWORKERS) as pool:
-                pool.map(self.process_buffer, buffers)
+                pool.map(pool_process_buffer, buffers)
 
             pgen = PatternGen(device, NBYTES, stream=stream)
             for buffer in buffers:
@@ -51,15 +57,6 @@ class TestIpcWorkerPool:
             for buffer in buffers:
                 buffer.close()
             stream.sync()
-
-    def process_buffer(self, buffer):
-        device = Device(buffer.memory_resource.device_id)
-        device.set_current()
-        stream = device.default_stream
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=True)
-        buffer.close()
-        stream.sync()
 
 
 class TestIpcWorkerPoolUsingIPCDescriptors:
@@ -70,26 +67,21 @@ class TestIpcWorkerPoolUsingIPCDescriptors:
     passed by their handles and reconstructed using the corresponding resource.
     """
 
-    @staticmethod
-    def init_worker(mrs):
-        """Called during child process initialization to store received memory resources."""
-        TestIpcWorkerPoolUsingIPCDescriptors.mrs = mrs
-
     @pytest.mark.flaky(reruns=2)
     @pytest.mark.parametrize("nmrs", (1, NMRS))
     def test_main(self, ipc_device, ipc_memory_resource_factory, nmrs):
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
             stream.sync()
 
-            with mp.Pool(NWORKERS, initializer=self.init_worker, initargs=(mrs,)) as pool:
+            with mp.Pool(NWORKERS, initializer=descriptor_pool_init_worker, initargs=(mrs,)) as pool:
                 pool.starmap(
-                    self.process_buffer,
+                    descriptor_pool_process_buffer,
                     [(mrs.index(buffer.memory_resource), buffer.ipc_descriptor) for buffer in buffers],
                 )
 
@@ -100,17 +92,6 @@ class TestIpcWorkerPoolUsingIPCDescriptors:
             for buffer in buffers:
                 buffer.close()
             stream.sync()
-
-    def process_buffer(self, mr_idx, buffer_desc):
-        mr = self.mrs[mr_idx]
-        device = Device(mr.device_id)
-        device.set_current()
-        stream = device.default_stream
-        buffer = Buffer.from_ipc_descriptor(mr, buffer_desc, stream=stream)
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=True)
-        buffer.close()
-        stream.sync()
 
 
 class TestIpcWorkerPoolUsingRegistry:
@@ -124,27 +105,22 @@ class TestIpcWorkerPoolUsingRegistry:
     efficiently.
     """
 
-    @staticmethod
-    def init_worker(mrs):
-        # Passing mrs implicitly registers them.
-        pass
-
+    # Pool-only: plain pickle cannot carry the file descriptors of a
+    # VirtualMemoryResource buffer, and VMM has no registry.
     @pytest.mark.flaky(reruns=2)
     @pytest.mark.parametrize("nmrs", (1, NMRS))
-    def test_main(self, ipc_device, ipc_memory_resource_factory, nmrs):
+    def test_main(self, ipc_device, ipc_pool_memory_resource_factory, nmrs):
         device = ipc_device
-        mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
-        if isinstance(mrs[0], VirtualMemoryResource):
-            pytest.skip("plain pickle cannot carry the file descriptors of a VirtualMemoryResource buffer")
+        mrs = [ipc_pool_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
             stream.sync()
 
-            with mp.Pool(NWORKERS, initializer=self.init_worker, initargs=(mrs,)) as pool:
-                pool.starmap(self.process_buffer, [(device, pickle.dumps(buffer)) for buffer in buffers])
+            with mp.Pool(NWORKERS, initializer=registry_pool_init_worker, initargs=(mrs,)) as pool:
+                pool.starmap(registry_pool_process_buffer, [(device, pickle.dumps(buffer)) for buffer in buffers])
 
             pgen = PatternGen(device, NBYTES, stream=stream)
             for buffer in buffers:
@@ -153,12 +129,3 @@ class TestIpcWorkerPoolUsingRegistry:
             for buffer in buffers:
                 buffer.close()
             stream.sync()
-
-    def process_buffer(self, device, buffer_s):
-        device.set_current()
-        buffer = pickle.loads(buffer_s)  # noqa: S301
-        stream = device.default_stream
-        pgen = PatternGen(device, NBYTES, stream=stream)
-        pgen.fill_buffer(buffer, seed=True)
-        buffer.close()
-        stream.sync()

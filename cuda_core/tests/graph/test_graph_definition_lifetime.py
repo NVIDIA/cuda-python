@@ -9,11 +9,18 @@ import textwrap
 import threading
 import time
 import weakref
+from contextlib import closing
 
 import pytest
 from cuda_python_test_helpers.subprocess_runner import run_python_snippet
 from helpers.graph_kernels import compile_common_kernels
-from helpers.memory import VMM_HANDLE_TYPE, skip_if_managed_mempool_unsupported, skip_if_mempool_unsupported
+from helpers.latch import HostCallbackLatch, released_on_exit
+from helpers.memory import (
+    VMM_HANDLE_TYPE,
+    pool_test_stream,
+    skip_if_managed_mempool_unsupported,
+    skip_if_mempool_unsupported,
+)
 from helpers.misc import try_create_condition
 
 from cuda_python_test_helpers import under_compute_sanitizer
@@ -214,8 +221,9 @@ def test_reconstructed_body_survives_parent_deletion(init_cuda):
 def test_destroying_conditional_node_releases_branch_attachments(init_cuda, builder, expected_count):
     """Destroying a conditional owner releases every branch attachment."""
     dev = Device()
-    with dev.allocate(4, stream=dev.default_stream) as buf:
-        dev.default_stream.sync()
+    stream = pool_test_stream(dev)
+    with dev.allocate(4, stream=stream) as buf:
+        stream.sync()
         dptr = int(buf.handle)
         graph_def = GraphDefinition()
         condition = try_create_condition(graph_def)
@@ -898,34 +906,27 @@ def test_inflight_launch_retains_attachments_until_completion(init_cuda, make_mr
     outlives ``buf.close()`` until the launch completes and the graph is gone.
     For a virtual memory buffer that release also unmaps the range.
     """
-    from cuda.core._utils._weak_handles import weak_handle
+    from cuda.core._utils._testing import weak_handle
 
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = make_mr(dev)
-    buf = mr.allocate(8, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(8, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
     allocation_weak = weak_handle(buf)
-    callback_started = threading.Event()
-    release_callback = threading.Event()
-
-    def blocking_callback():
-        callback_started.set()
-        assert release_callback.wait(timeout=_FINALIZE_TIMEOUT)
+    # The close() during the launch is under test, so hold it on the host.
+    hold = HostCallbackLatch(timeout_sec=_FINALIZE_TIMEOUT)
 
     graph_def = GraphDefinition()
     copy_node = graph_def.memcpy(dptr, dptr + 4, 4, dst_owner=buf, src_owner=buf)
-    callback_node = copy_node.callback(blocking_callback)
+    callback_node = copy_node.callback(hold)
     graph = graph_def.instantiate()
 
     buf.close()
-    del buf, blocking_callback, callback_node, copy_node, graph_def
+    del buf, callback_node, copy_node, graph_def
     gc.collect()
     assert allocation_weak
-
-    stream = dev.create_stream()
-    graph.launch(stream)
-    assert callback_started.wait(timeout=_FINALIZE_TIMEOUT)
 
     close_started = threading.Event()
     close_errors = []
@@ -938,15 +939,20 @@ def test_inflight_launch_retains_attachments_until_completion(init_cuda, make_mr
             close_errors.append(exc)
 
     close_thread = threading.Thread(target=close_graph, args=(graph,))
-    close_thread.start()
-    assert close_started.wait(timeout=_FINALIZE_TIMEOUT)
+    stream = dev.create_stream()
+    graph.launch(stream)
     try:
-        time.sleep(0.05)
-        assert allocation_weak
+        with released_on_exit(hold, stream):
+            assert hold.started.wait(timeout=_FINALIZE_TIMEOUT)
+            close_thread.start()
+            assert close_started.wait(timeout=_FINALIZE_TIMEOUT)
+            # close() must return while the launch is still held; the held launch keeps the allocation alive
+            close_thread.join(timeout=_FINALIZE_TIMEOUT)
+            assert not close_thread.is_alive()
+            assert allocation_weak
     finally:
-        release_callback.set()
-        stream.sync()
-        close_thread.join(timeout=_FINALIZE_TIMEOUT)
+        if close_thread.ident is not None:
+            close_thread.join(timeout=_FINALIZE_TIMEOUT)
 
     assert not close_thread.is_alive()
     assert close_errors == []
@@ -962,7 +968,7 @@ def test_memcpy_node_retains_vmm_range_across_grow(init_cuda):
     buffer creates an alias; closing both buffers leaves the node as the last
     owner, so the range stays mapped until the graph that retains it is gone.
     """
-    from cuda.core._utils._weak_handles import weak_handle
+    from cuda.core._utils._testing import weak_handle
 
     dev = Device()
     mr = _virtual_memory_resource(dev)
@@ -1428,11 +1434,12 @@ def test_kernel_args_buffer_lifetime(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
     add_one = compile_common_kernels().get_kernel("add_one")
-    buf = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=dev.default_stream)
-    buf.fill(0, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=pool_stream)
+    buf.fill(0, stream=pool_stream)
+    pool_stream.sync()
     buf_weak = weakref.ref(buf)
     dptr = int(buf.handle)
 
@@ -1465,11 +1472,12 @@ def test_kernel_args_survive_graph_clone(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
     add_one = compile_common_kernels().get_kernel("add_one")
-    buf = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=dev.default_stream)
-    buf.fill(0, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=pool_stream)
+    buf.fill(0, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
 
     g = GraphDefinition()
@@ -1503,9 +1511,10 @@ def test_memset_buffer_lifetime(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
 
     g = GraphDefinition()
@@ -1530,9 +1539,10 @@ def test_memset_buffer_survives_close(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
 
     g = GraphDefinition()
@@ -1555,11 +1565,12 @@ def test_memcpy_buffer_lifetime(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     dst_dptr = int(dst.handle)
 
     g = GraphDefinition()
@@ -1584,11 +1595,12 @@ def test_memcpy_buffer_survives_close(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     dst_dptr = int(dst.handle)
 
     g = GraphDefinition()
@@ -1611,19 +1623,20 @@ def test_memcpy_buffer_allocations_released_after_graph_destroyed(init_cuda):
     """Destroying the graph frees both memcpy operand allocations.
 
     Each operand's device-pointer handle is observed via a weak handle
-    (see ``cuda.core._utils._weak_handles``), so release is checked at the
+    (see ``cuda.core._utils._testing``), so release is checked at the
     reference-count level rather than through a driver side effect. With both
     Buffer wrappers closed, the node attachment is the only remaining owner;
     destroying the graph releases it and the weak handles expire.
     """
-    from cuda.core._utils._weak_handles import weak_handle
+    from cuda.core._utils._testing import weak_handle
 
     skip_if_mempool_unsupported()
     dev = Device()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=stream)
+    dst = mr.allocate(4, stream=stream)
+    stream.sync()
 
     g = GraphDefinition()
     g.memcpy(dst, src, 4)
@@ -1647,11 +1660,12 @@ def test_memcpy_buffers_survive_graph_clone(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     dst_dptr = int(dst.handle)
 
     g = GraphDefinition()
@@ -1685,9 +1699,10 @@ def test_memset_raw_ptr_with_dst_owner(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=pool_stream)
+    pool_stream.sync()
     dptr = int(buf.handle)
 
     g = GraphDefinition()
@@ -1715,9 +1730,10 @@ def test_attachment_owners_released_after_graph_destroyed(init_cuda):
     """
     skip_if_mempool_unsupported()
     dev = Device()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(8, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(8, stream=stream)
+    stream.sync()
     dptr = int(buf.handle)
 
     dst_owner = _Sentinel()
@@ -1744,9 +1760,10 @@ def test_deleted_memcpy_bundle_survives_in_existing_exec(init_cuda):
     """Both memcpy owners remain together until an existing exec releases them."""
     skip_if_mempool_unsupported()
     dev = Device()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(8, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(8, stream=stream)
+    stream.sync()
     dptr = int(buf.handle)
 
     dst_owner = _Sentinel()
@@ -1775,11 +1792,12 @@ def test_memcpy_raw_ptrs_with_owners(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     src_dptr = int(src.handle)
     dst_dptr = int(dst.handle)
 
@@ -1804,11 +1822,12 @@ def test_memcpy_mixed_buffer_and_raw_owner(init_cuda):
 
     skip_if_mempool_unsupported()
     dev = Device()
+    pool_stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    src = mr.allocate(4, stream=dev.default_stream)
-    dst = mr.allocate(4, stream=dev.default_stream)
-    src.fill(0xCD, stream=dev.default_stream)
-    dev.default_stream.sync()
+    src = mr.allocate(4, stream=pool_stream)
+    dst = mr.allocate(4, stream=pool_stream)
+    src.fill(0xCD, stream=pool_stream)
+    pool_stream.sync()
     src_dptr = int(src.handle)
     dst_dptr = int(dst.handle)
 
@@ -1831,9 +1850,10 @@ def test_memset_closed_buffer_rejected(init_cuda):
     """Memset rejects a closed Buffer."""
     skip_if_mempool_unsupported()
     dev = Device()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
     buf.close()
 
     g = GraphDefinition()
@@ -1846,9 +1866,10 @@ def test_memset_closed_buffer_dst_owner_rejected(init_cuda):
     """Memset rejects a closed Buffer passed as dst_owner."""
     skip_if_mempool_unsupported()
     dev = Device()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
     dptr = int(buf.handle)
     buf.close()
 
@@ -1862,9 +1883,10 @@ def test_memcpy_closed_buffer_src_owner_rejected(init_cuda):
     """Memcpy rejects a closed Buffer passed as src_owner."""
     skip_if_mempool_unsupported()
     dev = Device()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
     dptr = int(buf.handle)
     buf.close()
 
@@ -1878,9 +1900,10 @@ def test_memcpy_buffer_and_dst_owner_rejected(init_cuda):
     """dst_owner cannot be combined with a Buffer dst operand."""
     skip_if_mempool_unsupported()
     dev = Device()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
 
     g = GraphDefinition()
     with pytest.raises(ValueError, match="dst_owner cannot be used when dst is a Buffer"):
@@ -1892,10 +1915,190 @@ def test_memcpy_buffer_and_src_owner_rejected(init_cuda):
     """src_owner cannot be combined with a Buffer src operand."""
     skip_if_mempool_unsupported()
     dev = Device()
+    stream = pool_test_stream(dev)
     mr = DeviceMemoryResource(dev)
-    buf = mr.allocate(4, stream=dev.default_stream)
-    dev.default_stream.sync()
+    buf = mr.allocate(4, stream=stream)
+    stream.sync()
 
     g = GraphDefinition()
     with pytest.raises(ValueError, match="src_owner cannot be used when src is a Buffer"):
         g.memcpy(buf, buf, 4, src_owner=object())
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_public_clone_preserves_edges_and_can_change_them_independently(init_cuda):
+    called = []
+    source = GraphDefinition()
+    first = source.callback(lambda: called.append("first"))
+    second = source.callback(lambda: called.append("second"))
+    first.succ.add(second)
+
+    clone = source.clone()
+    cloned_first = clone.find_node(first)
+    cloned_second = clone.find_node(second)
+    assert clone.edges() == {(cloned_first, cloned_second)}
+
+    cloned_first.succ.remove(cloned_second)
+    cloned_second.succ.add(cloned_first)
+    assert clone.edges() == {(cloned_second, cloned_first)}
+    assert source.edges() == {(first, second)}
+
+    stream = init_cuda.create_stream()
+    for definition, expected in [(source, ["first", "second"]), (clone, ["second", "first"])]:
+        called.clear()
+        executable = definition.instantiate()
+        try:
+            executable.launch(stream)
+            stream.sync()
+            assert called == expected
+        finally:
+            executable.close()
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_public_clone_find_node_rejects_invalid_sources(init_cuda):
+    source = GraphDefinition()
+    original = source.empty()
+    clone = source.clone()
+    late_node = source.empty()
+
+    with pytest.raises(ValueError):
+        clone.find_node(source._entry)
+    with pytest.raises(CUDAError):
+        clone.find_node(late_node)
+
+    original.destroy()
+    with pytest.raises(RuntimeError):
+        clone.find_node(original)
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_public_clone_rejects_allocation_node_and_source_still_instantiates(mempool_device):
+    source = GraphDefinition()
+    source.allocate(64, device=mempool_device)
+
+    with pytest.raises(CUDAError):
+        source.clone()
+
+    executable = source.instantiate()
+    executable.close()
+
+
+@pytest.mark.parametrize("depth", [0, 2])
+@pytest.mark.parametrize("source_first", [False, True])
+@pytest.mark.thread_unsafe(reason="waits for deferred cleanup on the main thread")
+@pytest.mark.agent_authored(model="gpt-6")
+def test_public_clone_retains_attachment_until_last_executable(init_cuda, depth, source_first):
+    """Cloned metadata releases each node's retain, including in nested graphs."""
+    called = []
+
+    def callback():
+        called.append(True)
+
+    callback_weak = weakref.ref(callback)
+    source = GraphDefinition()
+    source.callback(callback)
+    for _ in range(depth):
+        outer = GraphDefinition()
+        outer.embed(source)
+        source = outer
+        del outer
+    clone = source.clone()
+    source_view, clone_view = source, clone
+    for _ in range(depth):
+        source_child = next(iter(source_view.nodes()))
+        clone_child = clone_view.find_node(source_child)
+        source_view = source_child.child_graph
+        clone_view = clone_child.child_graph
+    source_node = next(iter(source_view.nodes()))
+    clone_node = clone_view.find_node(source_node)
+    assert clone_node.callback is callback
+    executable = clone.instantiate()
+    try:
+        del callback
+
+        first, second = (source_node, clone_node) if source_first else (clone_node, source_node)
+        first.destroy()
+        assert callback_weak() is not None
+        assert second.callback is callback_weak()
+        second.destroy()
+        del first, second, source_node, clone_node
+        # Both definitions have removed the node, but the executable retains it.
+        assert callback_weak() is not None
+        stream = init_cuda.create_stream()
+        assert called == []
+        executable.launch(stream)
+        stream.sync()
+        assert called == [True]
+    finally:
+        executable.close()
+    _wait_until(lambda: callback_weak() is None)
+
+
+@pytest.mark.thread_unsafe(reason="waits for deferred cleanup on the main thread")
+@pytest.mark.agent_authored(model="gpt-6")
+def test_public_clone_callback_update_has_independent_owners(init_cuda):
+    if driver_version() < (12, 2, 0):
+        pytest.skip("individual graph node updates require CUDA 12.2+")
+
+    def original():
+        pass
+
+    def replacement():
+        pass
+
+    original_weak = weakref.ref(original)
+    replacement_weak = weakref.ref(replacement)
+    source = GraphDefinition()
+    source_node = source.callback(original)
+    clone = source.clone()
+    clone_node = clone.find_node(source_node)
+    clone_node.update(replacement)
+    del original, replacement
+
+    assert source_node.callback is original_weak()
+    assert clone_node.callback is replacement_weak()
+    source_node.destroy()
+    del source_node
+    # original gets cleaned up
+    _wait_until(lambda: original_weak() is None)
+    assert replacement_weak() is not None
+    clone_node.destroy()
+    del clone_node
+    # now replacement gets cleaned up
+    _wait_until(lambda: replacement_weak() is None)
+
+
+@pytest.mark.thread_unsafe(reason="waits for deferred cleanup on the main thread")
+@pytest.mark.agent_authored(model="gpt-6")
+def test_public_clone_kernel_and_arguments_outlive_source(init_cuda):
+    """An executable retains the clone's kernel and arguments after both definitions die."""
+    from cuda.core._utils.cuda_utils import driver, handle_return
+
+    device = init_cuda
+    stream = device.create_stream()
+    module = compile_common_kernels()
+    kernel = module.get_kernel("add_one")
+    with closing(_device_memory_resource(device)) as mr:
+        buffer = mr.allocate(ctypes.sizeof(ctypes.c_int), stream=stream)
+        buffer.fill(0, stream=stream)
+        stream.sync()
+        ptr = int(buffer.handle)
+        buffer_weak = weakref.ref(buffer)
+        source = GraphDefinition()
+        source.launch(LaunchConfig(grid=1, block=1), kernel, buffer)
+        clone = source.clone()
+        executable = clone.instantiate()
+        try:
+            del buffer, module, kernel, source, clone
+            gc.collect()
+
+            assert buffer_weak() is not None
+            executable.launch(stream)
+            stream.sync()
+            result = (ctypes.c_int * 1)(0)
+            handle_return(driver.cuMemcpyDtoH(result, ptr, ctypes.sizeof(result)))
+            assert result[0] == 1
+        finally:
+            executable.close()
+        _wait_until(lambda: buffer_weak() is None)

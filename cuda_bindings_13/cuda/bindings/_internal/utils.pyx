@@ -7,7 +7,6 @@ from libc.stdint cimport intptr_t
 from libcpp.utility cimport move
 from cython.operator cimport dereference as deref
 
-
 cdef extern from *:
     """
     #if defined(__clang__)
@@ -74,6 +73,25 @@ cdef void* get_buffer_pointer(buf, Py_ssize_t size, readonly=True) except*:
     return bufPtr
 
 
+cdef int acquire_contiguous_buffer(object obj, Py_buffer* view) except -1:
+    """Acquire a buffer view of `obj`, copying `obj` to a C-contiguous array if it is not contiguous.
+
+    The view holds a reference to the object that it exports (the copy included), so the caller only has to
+    release it with `PyBuffer_Release`. If this raises, no view has been acquired.
+
+    Only use this for buffers that are read: a copy made for a non-contiguous `obj` is not written back, so
+    writes through the view would be lost. Objects that do not support the buffer protocol (e.g. a list)
+    raise `TypeError` rather than being converted.
+    """
+    try:
+        cpython.PyObject_GetBuffer(obj, view, cpython.PyBUF_ANY_CONTIGUOUS)
+    except (BufferError, ValueError):
+        # Imported lazily: numpy is not a build-time dependency of consumers such as cuda.core
+        import numpy as _numpy
+        cpython.PyObject_GetBuffer(_numpy.ascontiguousarray(obj), view, cpython.PyBUF_ANY_CONTIGUOUS)
+    return 0
+
+
 # Cython can't infer the ResT overload when it is wrapped in nullable_unique_ptr,
 # so we need a dummy (__unused) input argument to help it
 cdef int get_resource_ptr(nullable_unique_ptr[vector[ResT]] &in_out_ptr, object obj, ResT* __unused) except 1:
@@ -84,6 +102,8 @@ cdef int get_resource_ptr(nullable_unique_ptr[vector[ResT]] &in_out_ptr, object 
         in_out_ptr.reset(vec, True)
         for i in range(len(obj)):
             deref(vec)[i] = obj[i]
+    elif obj is None:
+        in_out_ptr.reset(NULL, False)
     else:
         in_out_ptr.reset(<vector[ResT]*><intptr_t>obj, False)
     return 0
@@ -96,7 +116,11 @@ cdef int get_resource_ptrs(nullable_unique_ptr[ vector[PtrT*] ] &in_out_ptr, obj
         # case of exception in the following loop
         in_out_ptr.reset(vec, True)
         for i in range(len(obj)):
-            deref(vec)[i] = <PtrT*><intptr_t>(obj[i])
+            # `PyNumber_Index` (`__index__`) since the elements may be NumPy integers, which the cast does not accept,
+            # and unlike `int()` it rejects floats and strings
+            deref(vec)[i] = <PtrT*><intptr_t>cpython.PyNumber_Index(obj[i])
+    elif obj is None:
+        in_out_ptr.reset(NULL, False)
     else:
         in_out_ptr.reset(<vector[PtrT*]*><intptr_t>obj, False)
     return 0
@@ -108,7 +132,6 @@ cdef int get_nested_resource_ptr(nested_resource[ResT] &in_out_ptr, object obj, 
     cdef vector[intptr_t]* nested_vec = NULL
     cdef vector[vector[ResT]]* nested_res_vec = NULL
     cdef size_t i = 0, length = 0
-    cdef intptr_t addr
 
     if is_nested_sequence(obj):
         length = len(obj)
@@ -120,14 +143,13 @@ cdef int get_nested_resource_ptr(nested_resource[ResT] &in_out_ptr, object obj, 
         nested_ptr.reset(nested_vec, True)
         for i, obj_i in enumerate(obj):
             if ResT is char:
-                obj_i_type = type(obj_i)
-                if obj_i_type is str:
+                if isinstance(obj_i, str):
                     obj_i_bytes = obj_i.encode("utf-8")
-                elif obj_i_type is bytes:
+                elif isinstance(obj_i, bytes):
                     obj_i_bytes = obj_i
                 else:
                     raise TypeError(
-                        f"Expected str or bytes, got {obj_i_type.__name__}")
+                        f"Expected str or bytes, got {type(obj_i).__name__}")
                 str_len = <size_t>(len(obj_i_bytes)) + 1  # including null termination
                 deref(nested_res_vec)[i].resize(str_len)
                 obj_i_ptr = <char*>(obj_i_bytes)
@@ -140,9 +162,12 @@ cdef int get_nested_resource_ptr(nested_resource[ResT] &in_out_ptr, object obj, 
         length = len(obj)
         nested_vec = new vector[intptr_t](length)
         nested_ptr.reset(nested_vec, True)
-        for i, addr in enumerate(obj):
-            deref(nested_vec)[i] = addr
+        for i, addr_obj in enumerate(obj):
+            deref(nested_vec)[i] = <intptr_t>cpython.PyNumber_Index(addr_obj)
         nested_res_ptr.reset(NULL, False)
+    elif obj is None:
+        nested_res_ptr.reset(NULL, False)
+        nested_ptr.reset(NULL, False)
     else:
         # obj is an int (ResT**)
         nested_res_ptr.reset(NULL, False)

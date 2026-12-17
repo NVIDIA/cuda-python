@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=44675866425d452ca690c20dcb4bb6f4600cc48e5d17b9fe70fccdbdb3cd0fed
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b0a77a3c197a44b82f046841057472900e44409a88a252b1903d45295dae5ea5
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -50,6 +50,7 @@ import threading as _cyb_threading
 
 cdef int _cyb___py_nvrtc_init = 0
 cdef dict _cyb_func_ptrs = None
+cdef object _cyb_func_ptrs_lock = _cyb_threading.Lock()
 cdef object _cyb_symbol_lock = _cyb_threading.Lock()
 
 # <<<< END OF PREAMBLE CONTENT >>>>
@@ -151,25 +152,26 @@ cdef inline int _check_or_init_nvrtc() except -1 nogil:
     return _init_nvrtc()
 
 
-cpdef dict _inspect_function_pointers():
-    global _cyb_func_ptrs
-    if _cyb_func_ptrs is not None:
-        return _cyb_func_ptrs
-
+cdef dict _build_function_pointers():
     _check_or_init_nvrtc()
     cdef dict data = {}
     cdef Py_ssize_t i
     for i in range(_cyb_nvrtc_n_functions):
         data['__' + _cyb_nvrtc_names[i].decode()] = <intptr_t>_cyb_nvrtc_slots[i][0]
-    _cyb_func_ptrs = data
     return data
 
 
-cpdef _inspect_function_pointer(str name):
+cpdef dict _inspect_function_pointers():
     global _cyb_func_ptrs
     if _cyb_func_ptrs is None:
-        _cyb_func_ptrs = _inspect_function_pointers()
-    return _cyb_func_ptrs[name]
+        with _cyb_func_ptrs_lock:
+            if _cyb_func_ptrs is None:
+                _cyb_func_ptrs = _build_function_pointers()
+    return _cyb_func_ptrs
+
+
+cpdef _inspect_function_pointer(str name):
+    return _inspect_function_pointers()[name]
 
 
 

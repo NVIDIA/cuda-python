@@ -6,6 +6,7 @@ import ctypes
 import pickle
 import subprocess
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -15,6 +16,7 @@ from helpers.contexts import (
     current_context_handle,
     no_current_context,
 )
+from helpers.misc import run_in_threads
 from helpers.nanosleep_kernel import NanosleepKernel
 
 import cuda.core
@@ -22,6 +24,13 @@ from cuda.bindings import driver, runtime
 from cuda.core import Device, StreamOptions
 from cuda.core._utils.cuda_utils import ComputeCapability, CUDAError, handle_return
 from cuda.core._utils.version import driver_version
+
+
+# Canary for ci/tools/find_skipped_tests.py: it must be reported as skipped in
+# every CI configuration, which shows that this suite ran. Do not remove.
+@pytest.mark.skipif(True, reason="Always skip!")
+def test_always_skip():
+    pass
 
 
 def test_device_init_disabled():
@@ -276,7 +285,7 @@ def test_set_current_round_trips_through_a_different_device(device_x2):
 @pytest.mark.agent_authored(model="claude-sonnet-5")
 def test_device_sync_waits_for_bound_context_work(device_x2):
     """dev0.sync() must wait for work queued on dev0's bound context even
-    while dev1 is ambient, not just preserve the ambient context (#2311)."""
+    while dev1's context is current, not just preserve the current context (#2311)."""
     dev0, dev1 = device_x2
     if dev0.compute_capability.major < 7:
         pytest.skip("__nanosleep is only available starting Volta (sm70)")
@@ -289,11 +298,11 @@ def test_device_sync_waits_for_bound_context_work(device_x2):
         event = stream.record()
 
         dev1.set_current()
-        ambient_context_handle = current_context_handle()
+        original_context_handle = current_context_handle()
 
         dev0.sync()
         assert event.is_done
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
     finally:
         if event is not None:
             event.close()
@@ -673,3 +682,37 @@ def test_device_set_membership(init_cuda):
     # Same device_id should not add duplicate
     device_set.add(dev0_b)
     assert len(device_set) == 1, "Should not add duplicate device"
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_primary_context_shared_across_threads(init_cuda):
+    """Threads racing to fill the process-wide primary-context cache all see the same Context."""
+    num_threads = 8
+    barrier = threading.Barrier(num_threads)
+    contexts = []
+
+    def worker():
+        dev = Device(init_cuda.device_id)
+        barrier.wait()
+        dev.set_current()
+        contexts.append(dev.context)
+
+    run_in_threads([worker] * num_threads, barrier=barrier, timeout=60)
+    assert len(contexts) == num_threads
+    assert all(ctx == init_cuda.context for ctx in contexts)
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_current_context_path_resolves_primary_context(init_cuda):
+    """A Context built from the current context equals the primary Context, also on a worker thread."""
+    primary = init_cuda.context
+    stream_ctx = cuda.core.Stream.from_handle(int(driver.CU_STREAM_LEGACY)).context
+    assert stream_ctx == primary
+
+    def on_worker():
+        dev = Device(init_cuda.device_id)
+        dev.set_current()
+        return cuda.core.Stream.from_handle(int(driver.CU_STREAM_LEGACY)).context
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        assert pool.submit(on_worker).result() == primary

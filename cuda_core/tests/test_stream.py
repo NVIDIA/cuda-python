@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import ctypes
+from contextlib import closing
 
 import pytest
 from helpers.contexts import current_context_handle, no_current_context
@@ -63,10 +64,16 @@ def test_stream_sync(init_cuda):
     stream.sync()  # Should not raise any exceptions
 
 
+@pytest.mark.agent_authored(model="gpt-6-sol")
 def test_stream_record(init_cuda):
-    stream = Device().create_stream(options=StreamOptions())
-    event = stream.record()
-    assert isinstance(event, Event)
+    """Rejecting an invalid event leaves the stream able to record and synchronize an event."""
+    with closing(init_cuda.create_stream()) as stream:
+        with pytest.raises(TypeError):
+            stream.record(object())
+        with closing(stream.record()) as event:
+            assert isinstance(event, Event)
+            event.sync()
+            assert event.is_done is True
 
 
 def test_stream_wait_event(init_cuda):
@@ -90,13 +97,13 @@ def test_stream_wait_stream_on_other_device(device_x2):
     s0 = dev0.create_stream()
     dev1.set_current()
     s1 = dev1.create_stream()
-    ambient = current_context_handle()
+    original_context_handle = current_context_handle()
     try:
         s1.wait(s0)  # dev1 current: s0's device is not current
         s0.wait(s1)  # dev1 current: self's device is not current
         s0.sync()
         s1.sync()
-        assert current_context_handle() == ambient
+        assert current_context_handle() == original_context_handle
     finally:
         s0.close()
         s1.close()

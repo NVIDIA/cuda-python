@@ -31,15 +31,16 @@ The sample:
 ### Hardware
 
 - NVIDIA GPU with Compute Capability 7.0 or higher
-- A display (X11 on Linux, native window server on macOS / Windows).
-  Headless environments waive the sample.
+- A display (X11 on Linux, native window server on macOS / Windows). On
+  Linux without `$DISPLAY`, the sample renders offscreen through EGL on the
+  GPU and checks that the last frame shows the CUDA kernel's output. It
+  waives when neither a display nor an NVIDIA EGL device is available.
 
 ### Software
 
 - CUDA Toolkit 13.0 or newer
 - Python 3.11 or newer
-- `cuda-python` (>=13.0.0)
-- `cuda-core` (>=1.0.0)
+- `cuda-core[cu13]` (>=1.1.0)
 - `numpy` (>=1.24)
 - `pyglet` (>=2.0)
 

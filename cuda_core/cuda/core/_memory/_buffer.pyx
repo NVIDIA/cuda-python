@@ -350,7 +350,7 @@ cdef class Buffer:
         cdef int device_id
         if not h_ctx:
             # Spawned processes unpickle arguments before entering their target,
-            # so initialize the context needed to bind the default-stream token.
+            # so initialize the context to assign to the default-stream token.
             device_id = mr.device_id
             (Device(device_id) if device_id >= 0 else Device()).set_current()
         # The parent process's stream is not portable across processes, so the
@@ -439,7 +439,6 @@ cdef class Buffer:
         return _ipc.Buffer_from_ipc_descriptor(cls, mr, ipc_descriptor, stream)
 
     @property
-    @cython.critical_section
     def ipc_descriptor(self) -> IPCBufferDescriptor:
         """Descriptor for sharing this buffer with other processes.
 
@@ -448,11 +447,16 @@ cdef class Buffer:
         """
         Buffer_check_open(self)
         cdef object ipc_data
-        if self._ipc_data is None:
+        with cython.critical_section(self):
+            ipc_data = self._ipc_data
+        if ipc_data is None:
             ipc_data = IPCDataForBuffer(_ipc.Buffer_get_ipc_descriptor(self), False)
-            if self._ipc_data is None:
-                self._ipc_data = ipc_data
-        return self._ipc_data.ipc_descriptor
+            with cython.critical_section(self):
+                if self._ipc_data is None:
+                    self._ipc_data = ipc_data
+                else:
+                    ipc_data = self._ipc_data
+        return ipc_data.ipc_descriptor
 
     def close(self, stream: Stream | GraphBuilder | None = None) -> None:
         """Deallocate this buffer asynchronously on the given stream.
@@ -493,7 +497,7 @@ cdef class Buffer:
         ------
         RuntimeError
             If the buffer is already closed, or if a default-stream token
-            cannot be bound because no CUDA context is current.
+            cannot be assigned a context because no CUDA context is current.
         TypeError
             If ``stream`` is ``None`` or is not an accepted stream object.
 

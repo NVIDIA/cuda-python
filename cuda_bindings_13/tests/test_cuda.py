@@ -4,9 +4,11 @@
 import builtins
 import contextlib
 import ctypes
+import mmap
 import os
 import shutil
 import tempfile
+import threading
 
 import numpy as np
 import pytest
@@ -21,9 +23,6 @@ from cuda.bindings._internal.utils import FunctionNotFoundError
 from cuda.bindings._v2 import driver
 from cuda_python_test_helpers import driver_version_less_than
 
-# NULL dependency array: the node has no dependencies.
-NO_DEPS = 0
-
 
 def supportsCudaAPI(name):
     return name in dir(driver)
@@ -33,12 +32,8 @@ def callableBinary(name):
     return shutil.which(name) is not None
 
 
-def node_array(nodes):
-    # Build a C array of graph node handles; the caller passes
-    # ctypes.addressof(array) and must keep the array alive during the call.
-    return (ctypes.c_void_p * len(nodes))(*nodes)
-
-
+# Canary for ci/tools/find_skipped_tests.py: it must be reported as skipped in
+# every CI configuration, which shows that this suite ran. Do not remove.
 @pytest.mark.skipif(True, reason="Always skip!")
 def test_always_skip():
     pass
@@ -88,13 +83,14 @@ def test_cuda_memcpy():
     driver.mem_free_v2(dptr)
 
 
+@pytest.mark.known_to_never_run_in_ci
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 @pytest.mark.skipif(driver_version_less_than(13041), reason="cuGraphAddNode_v3 was added in CUDA 13.4.1")
 def test_graph_add_node_v3_returns_the_node():
     graph = driver.graph_create(0)
     params = driver.GraphNodeParams()
     params.type = driver.GraphNodeType.EMPTY
-    node = driver.graph_add_node_v3(graph, NO_DEPS, None, 0, params)
+    node = driver.graph_add_node_v3(graph, None, None, params)
     assert isinstance(node, int) and node != 0
     driver.graph_destroy(graph)
 
@@ -152,7 +148,7 @@ _JIT_PTX = b""".version 7.5
 
 
 def _load_ptx_with_log_options(ptx):
-    # Returns (module-or-exception, info_log, error_log, error_log_size) for a load using the JIT log options.
+    # Returns (module-or-exception, info_log, error_log) for a load using the JIT log options.
     option_keys = [
         driver.JitOption.INFO_LOG_BUFFER,
         driver.JitOption.INFO_LOG_BUFFER_SIZE_BYTES,
@@ -160,22 +156,20 @@ def _load_ptx_with_log_options(ptx):
         driver.JitOption.ERROR_LOG_BUFFER_SIZE_BYTES,
         driver.JitOption.LOG_VERBOSE,
     ]
-    keys = (ctypes.c_int * len(option_keys))(*[int(k) for k in option_keys])
     info_log = ctypes.create_string_buffer(1024)
     error_log = ctypes.create_string_buffer(1024)
-    values = (ctypes.c_void_p * len(option_keys))(
-        ctypes.addressof(info_log), len(info_log), ctypes.addressof(error_log), len(error_log), 1
-    )
+    # Option values are passed as pointer-sized integers, one per option.
+    values = [ctypes.addressof(info_log), len(info_log), ctypes.addressof(error_log), len(error_log), 1]
     try:
-        result = driver.module_load_data_ex(ptx, len(option_keys), ctypes.addressof(keys), ctypes.addressof(values))
+        result, _ = driver.module_load_data_ex(ptx, option_keys, values)
     except driver.DriverError as e:
         result = e
-    return result, info_log.value, error_log.value, values[3]
+    return result, info_log.value, error_log.value
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_cuda_cuModuleLoadDataEx():
-    mod, _, error_log, _ = _load_ptx_with_log_options(_JIT_PTX)
+    mod, _, error_log = _load_ptx_with_log_options(_JIT_PTX)
     assert not isinstance(mod, Exception), mod
     try:
         assert error_log == b""
@@ -186,13 +180,106 @@ def test_cuda_cuModuleLoadDataEx():
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_cuda_cuModuleLoadDataEx_error_log():
-    # The JIT writes its diagnostics into the caller's buffer, and updates the size option value to the
-    # number of bytes written.
+    # The JIT writes its diagnostics into the caller's buffer.
     bad_ptx = b".version 7.5\n.target sm_75\nbogus\n\0"
-    result, _, error_log, error_log_size = _load_ptx_with_log_options(bad_ptx)
+    result, _, error_log = _load_ptx_with_log_options(bad_ptx)
     assert isinstance(result, driver.InvalidPtxError)
     assert b"syntax error" in error_log
-    assert 0 < error_log_size <= 1024
+
+
+def _log_size_options():
+    # The driver writes the size of the log that it wrote back into the value of the size option.
+    info_log = ctypes.create_string_buffer(1024)
+    keys = [driver.JitOption.INFO_LOG_BUFFER, driver.JitOption.INFO_LOG_BUFFER_SIZE_BYTES]
+    values = [ctypes.addressof(info_log), len(info_log)]
+    return info_log, keys, values
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuModuleLoadDataEx_returns_option_values():
+    info_log, keys, values = _log_size_options()
+    original = list(values)
+    mod, returned = driver.module_load_data_ex(_JIT_PTX, keys, values)
+    try:
+        # The sequence that is passed in is not modified, and the driver's outputs are returned instead
+        assert values == original
+        assert returned[0] == original[0]
+        assert returned[1] != original[1]
+        assert returned[1] == len(info_log.value) + (1 if info_log.value else 0)
+    finally:
+        driver.module_unload(mod)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuModuleLoadDataEx_no_option_values():
+    mod, returned = driver.module_load_data_ex(_JIT_PTX, None, None)
+    try:
+        assert returned is None
+    finally:
+        driver.module_unload(mod)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuLibraryLoadData_returns_option_values():
+    _, keys, values = _log_size_options()
+    original = list(values)
+    library, returned = driver.library_load_data(_JIT_PTX, keys, values, None, None)
+    try:
+        assert values == original
+        assert returned[0] == original[0]
+        assert returned[1] != original[1]
+    finally:
+        driver.library_unload(library)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuLibraryLoadData_option_length_mismatch():
+    with pytest.raises(ValueError, match="same length"):
+        driver.library_load_data(_JIT_PTX, [driver.JitOption.LOG_VERBOSE], [1, 2], None, None)
+    with pytest.raises(ValueError, match="library_options cannot be None"):
+        driver.library_load_data(_JIT_PTX, None, None, None, [1])
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuLibraryLoadData_binary_is_preserved_requires_contiguous_code():
+    contiguous = np.frombuffer(_JIT_PTX, dtype=np.uint8).copy()
+    strided = np.zeros(2 * len(contiguous), dtype=np.uint8)
+    strided[::2] = contiguous
+    strided = strided[::2]
+    assert not strided.flags.c_contiguous
+    preserved = [driver.LibraryOption.BINARY_IS_PRESERVED]
+
+    # The library may read the code until it is unloaded, so a temporary copy of it is not allowed.
+    with pytest.raises(ValueError, match="BINARY_IS_PRESERVED"):
+        driver.library_load_data(strided, None, None, preserved, [0])
+
+    # Without the option the library keeps its own copy, so a copy of non-contiguous code is fine,
+    # and so is contiguous code with the option.
+    for code, options in ((strided, None), (contiguous, preserved)):
+        if options is None:
+            values = None
+        else:
+            values = [0]
+        library, _ = driver.library_load_data(code, None, None, options, values)
+        driver.library_unload(library)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_cuda_cuLinkAddData_returns_option_values():
+    state = driver.link_create_v2(None, None)
+    try:
+        values = [32]
+        returned = driver.link_add_data_v2(
+            state, driver.JitInputType.INPUT_PTX, _JIT_PTX, b"k.ptx", [driver.JitOption.MAX_REGISTERS], values
+        )
+        assert returned == [32]
+        assert values == [32]
+        # Without options there are no option values to return. Add different code, since some drivers reject a
+        # second input that defines the same entry point.
+        other_ptx = _JIT_PTX.replace(b"entry k()", b"entry k2()")
+        assert driver.link_add_data_v2(state, driver.JitInputType.INPUT_PTX, other_ptx, b"k2.ptx", None, None) is None
+    finally:
+        driver.link_destroy(state)
 
 
 def test_cuda_repr():
@@ -305,11 +392,9 @@ def test_cuda_memPool_attr():
             driver.MemPoolAttribute.REUSE_ALLOW_INTERNAL_DEPENDENCIES,
         ]
     ):
-        value = ctypes.c_int(0)
-        driver.mem_pool_set_attribute(pool, attr, ctypes.addressof(value))
+        driver.mem_pool_set_attribute(pool, attr, 0)
     for idx, attr in enumerate([driver.MemPoolAttribute.RELEASE_THRESHOLD]):
-        value = ctypes.c_uint64(9)
-        driver.mem_pool_set_attribute(pool, attr, ctypes.addressof(value))
+        driver.mem_pool_set_attribute(pool, attr, 9)
 
     for idx, attr in enumerate(
         [
@@ -460,13 +545,12 @@ def test_cuda_graphMem_attr(device):
     params.bytesize = allocSize
 
     try:
-        allocNode = driver.graph_add_mem_alloc_node(graph, NO_DEPS, 0, params)
+        allocNode = driver.graph_add_mem_alloc_node(graph, None, params)
     except driver.OutOfMemoryError:
         driver.graph_destroy(graph)
         driver.stream_destroy_v2(stream)
         xfail_graph_mempool_oom()
-    deps = node_array([allocNode])
-    freeNode = driver.graph_add_mem_free_node(graph, ctypes.addressof(deps), 1, params.dptr)
+    freeNode = driver.graph_add_mem_free_node(graph, [allocNode], params.dptr)
 
     graphExec = driver.graph_instantiate(graph, 0)
 
@@ -773,7 +857,7 @@ def test_graph_poly():
     memsetParams.memset.height = 1
     memsetParams.memset.dst = device
     memsetParams.memset.value = 1
-    node = driver.graph_add_node_v2(graph, NO_DEPS, None, 0, memsetParams)
+    node = driver.graph_add_node_v2(graph, None, None, memsetParams)
     nodes += [node]
 
     # Memcpy
@@ -787,7 +871,7 @@ def test_graph_poly():
     memcpyParams.memcpy.copy_params.width_in_bytes = size
     memcpyParams.memcpy.copy_params.height = 1
     memcpyParams.memcpy.copy_params.depth = 1
-    node = driver.graph_add_node_v2(graph, NO_DEPS, None, 0, memcpyParams)
+    node = driver.graph_add_node_v2(graph, None, None, memcpyParams)
     nodes += [node]
 
     # Instantiate, execute, validate
@@ -863,7 +947,7 @@ def test_conditional(ctx):
 
     # ph_graph_out is a pointer to an array of `size` graphs filled in by the driver
     assert params.conditional.ph_graph_out == 0
-    node = driver.graph_add_node_v2(graph, NO_DEPS, None, 0, params)
+    node = driver.graph_add_node_v2(graph, None, None, params)
 
     assert params.conditional.ph_graph_out != 0
     assert ctypes.c_void_p.from_address(params.conditional.ph_graph_out).value != 0
@@ -924,20 +1008,33 @@ def test_cuCheckpointProcessGetState_failure():
         driver.checkpoint_process_get_state(123434)
 
 
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.skipif(
+    driver_version_less_than(12090),
+    reason="cuLogs* functions were introduced in CUDA 12.9",
+)
+def test_culogs_register_explicit_callback_address():
+    # `message` is a c_void_p: it is a pointer and a length, with no documented NUL terminator.
+    callback_type = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_size_t)
+
+    def log_callback(data, level, message, length):
+        pass
+
+    callback = callback_type(log_callback)
+    handle = driver.logs_register_callback(ctypes.cast(callback, ctypes.c_void_p).value, 0)
+    driver.logs_unregister_callback(handle)
+    # A non-integer callback is rejected
+    with pytest.raises(TypeError):
+        driver.logs_register_callback(1.5, 0)
+
+
 @pytest.mark.skipif(
     driver_version_less_than(12090),
     reason="cuLogs* functions were introduced in CUDA 12.9",
 )
 def test_culogs_functions():
-    # The driver rejects a NULL callback, so register a real (no-op) one.
-    log_callback_type = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t)
-
-    def log_callback(data, level, message, length):
-        pass
-
-    log_callback_c = log_callback_type(log_callback)
     try:
-        callback_handle = driver.logs_register_callback(ctypes.cast(log_callback_c, ctypes.c_void_p).value, 0)
+        callback_handle = driver.logs_register_callback(None, 0)
 
         driver.logs_current(0)
 
@@ -998,7 +1095,7 @@ def test_cuGraphExecGetId(device, ctx):
     graph = driver.graph_create(0)
 
     # Add an empty node to make the graph valid
-    node = driver.graph_add_empty_node(graph, NO_DEPS, 0)
+    node = driver.graph_add_empty_node(graph, None)
 
     graphExec = driver.graph_instantiate(graph, 0)
 
@@ -1008,7 +1105,7 @@ def test_cuGraphExecGetId(device, ctx):
 
     # Create another graph exec and verify it has a different ID
     graph2 = driver.graph_create(0)
-    node2 = driver.graph_add_empty_node(graph2, NO_DEPS, 0)
+    node2 = driver.graph_add_empty_node(graph2, None)
     graphExec2 = driver.graph_instantiate(graph2, 0)
     graph_exec_id2 = driver.graph_exec_get_id(graphExec2)
     assert graph_exec_id2 != graph_exec_id
@@ -1028,12 +1125,9 @@ def test_cuGraphGetEdges_edgeData_outlives_call(device, ctx):
     # readable after the call and after subsequent allocations.
     graph = driver.graph_create(0)
     try:
-        n0 = driver.graph_add_empty_node(graph, NO_DEPS, 0)
-        # A raw address of an array of handles is accepted ...
-        deps = node_array([n0])
-        n1 = driver.graph_add_empty_node(graph, ctypes.addressof(deps), 1)
-        # ... as is a sequence of handles.
-        n2 = driver.graph_add_empty_node(graph, [n0, n1], 2)
+        n0 = driver.graph_add_empty_node(graph, None)
+        n1 = driver.graph_add_empty_node(graph, [n0])
+        n2 = driver.graph_add_empty_node(graph, [n0, n1])
 
         from_nodes, to_nodes, edge_data = driver.graph_get_edges_v2(graph)
         num_edges = len(edge_data)
@@ -1061,8 +1155,8 @@ def test_cuGraphNodeGetDependencies_edgeData_outlives_call(device, ctx):
     # Companion regression test for #1804 covering the dependency-query path.
     graph = driver.graph_create(0)
     try:
-        n0 = driver.graph_add_empty_node(graph, [], 0)
-        n1 = driver.graph_add_empty_node(graph, [n0], 1)
+        n0 = driver.graph_add_empty_node(graph, [])
+        n1 = driver.graph_add_empty_node(graph, [n0])
 
         dependencies, edge_data = driver.graph_node_get_dependencies_v2(n1)
         num_deps = len(edge_data)
@@ -1098,13 +1192,11 @@ def test_cuGraphNodeGetLocalId(device, ctx):
     graph = driver.graph_create(0)
 
     # Add multiple nodes
-    node1 = driver.graph_add_empty_node(graph, NO_DEPS, 0)
+    node1 = driver.graph_add_empty_node(graph, None)
 
-    deps = node_array([node1])
-    node2 = driver.graph_add_empty_node(graph, ctypes.addressof(deps), 1)
+    node2 = driver.graph_add_empty_node(graph, [node1])
 
-    deps = node_array([node1, node2])
-    node3 = driver.graph_add_empty_node(graph, ctypes.addressof(deps), 2)
+    node3 = driver.graph_add_empty_node(graph, [node1, node2])
 
     # Get local IDs for each node
     node_id1 = driver.graph_node_get_local_id(node1)
@@ -1133,7 +1225,7 @@ def test_cuGraphNodeGetToolsId(device, ctx):
     """Test cuGraphNodeGetToolsId - get node tools ID."""
     graph = driver.graph_create(0)
 
-    node = driver.graph_add_empty_node(graph, NO_DEPS, 0)
+    node = driver.graph_add_empty_node(graph, None)
 
     tools_node_id = driver.graph_node_get_tools_id(node)
     assert isinstance(tools_node_id, int)
@@ -1141,8 +1233,7 @@ def test_cuGraphNodeGetToolsId(device, ctx):
     assert tools_node_id >= 0
 
     # Add another node and verify it has a different tools ID
-    deps = node_array([node])
-    node2 = driver.graph_add_empty_node(graph, ctypes.addressof(deps), 1)
+    node2 = driver.graph_add_empty_node(graph, [node])
     tools_node_id2 = driver.graph_node_get_tools_id(node2)
     assert tools_node_id2 != tools_node_id
 
@@ -1157,7 +1248,7 @@ def test_cuGraphNodeGetContainingGraph(device, ctx):
     """Test cuGraphNodeGetContainingGraph - get graph containing a node."""
     graph = driver.graph_create(0)
 
-    node = driver.graph_add_empty_node(graph, NO_DEPS, 0)
+    node = driver.graph_add_empty_node(graph, None)
 
     # Get the containing graph
     containing_graph = driver.graph_node_get_containing_graph(node)
@@ -1167,13 +1258,13 @@ def test_cuGraphNodeGetContainingGraph(device, ctx):
     # Test with a child graph node
     # Create a child graph node
     child_graph = driver.graph_create(0)
-    child_node = driver.graph_add_empty_node(child_graph, NO_DEPS, 0)
+    child_node = driver.graph_add_empty_node(child_graph, None)
 
     # Add child graph node to parent graph
     childGraphNodeParams = driver.GraphNodeParams()
     childGraphNodeParams.type = driver.GraphNodeType.GRAPH
     childGraphNodeParams.graph.graph = child_graph
-    child_graph_node = driver.graph_add_node_v2(graph, NO_DEPS, None, 0, childGraphNodeParams)
+    child_graph_node = driver.graph_add_node_v2(graph, None, None, childGraphNodeParams)
 
     # Get containing graph for the child graph node
     containing_graph_for_child = driver.graph_node_get_containing_graph(child_graph_node)
@@ -1203,6 +1294,36 @@ def test_cuStreamGetDevResource(device, ctx):
     driver.stream_destroy_v2(stream)
 
 
+def test_cuMemHostRegister_read_only_buffer(device, ctx):
+    size = mmap.PAGESIZE * 4
+    with mmap.mmap(-1, size) as pages:
+        read_only = memoryview(pages).toreadonly()
+        try:
+            # Without READ_ONLY, CUDA may write to the memory, so a read-only buffer is rejected.
+            with pytest.raises(BufferError):
+                driver.mem_host_register_v2(read_only, size, 0)
+
+            # mem_host_unregister does not write to the buffer, so it accepts a read-only one.
+            driver.mem_host_register_v2(pages, size, 0)
+            driver.mem_host_unregister(read_only)
+
+            # With READ_ONLY, a read-only buffer can be registered.
+            if driver.device_get_attribute(driver.DeviceAttribute.READ_ONLY_HOST_REGISTER_SUPPORTED, device):
+                driver.mem_host_register_v2(read_only, size, driver.MemHostRegisterFlags.READ_ONLY)
+                driver.mem_host_unregister(read_only)
+        finally:
+            read_only.release()
+
+
+def test_driver_dev_sm_resource_split_requires_writable_group_params():
+    """CUDA writes the discovered smCount into group_params, so a read-only export is rejected."""
+    data = np.zeros(1, dtype=driver.dev_sm_resource_group_params_dtype)
+    data.setflags(write=False)
+    group_params = driver.DevSmResourceGroupParams.from_data(data)
+    with pytest.raises(ValueError):
+        driver.dev_sm_resource_split(0, 0, group_params)
+
+
 @pytest.mark.skipif(
     driver_version_less_than(13010) or not supportsCudaAPI("dev_sm_resource_split"),
     reason="Requires CUDA 13.1+",
@@ -1218,7 +1339,7 @@ def test_cuDevSmResourceSplit(device, ctx):
     group_params[0].sm_count = 4
     group_params[0].coscheduled_sm_count = 2
 
-    res, rem = driver.dev_sm_resource_split(nb_groups, resource_in, 0, group_params)
+    res, rem = driver.dev_sm_resource_split(resource_in, 0, group_params)
     assert len(res) == nb_groups
     assert isinstance(rem, driver.DevResource_v1)
 
@@ -1237,7 +1358,7 @@ def test_cuDevSmResourceSplit(device, ctx):
 
     # This may succeed or fail depending on device SM count, but should handle gracefully
     try:
-        res, rem = driver.dev_sm_resource_split(nb_groups, resource_in, 0, group_params)
+        res, rem = driver.dev_sm_resource_split(resource_in, 0, group_params)
     except (driver.InvalidResourceConfigurationError, driver.InvalidValueError):
         # If it fails, it should be due to insufficient resources, not a binding error
         pass
@@ -1251,7 +1372,40 @@ def test_cuDevSmResourceSplit(device, ctx):
 
     # If it fails, it should be a valid CUDA error, not a Python binding error
     with contextlib.suppress(driver.InvalidValueError, driver.InvalidResourceConfigurationError):
-        driver.dev_sm_resource_split(nb_groups, resource_in, 0, None)
+        driver.dev_sm_resource_split(resource_in, 0, None)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_set_graph_mem_attribute_takes_a_value(device, ctx):
+    # The high watermarks can only be reset to 0; the value is passed by value, as in the runtime module.
+    # How far the watermark drops depends on the driver and on graph memory still in use (other tests of this
+    # process may hold some), so only check that it does not grow and stays at or above the current usage.
+    used_high = driver.GraphMemAttribute.USED_MEM_HIGH
+    before = driver.device_get_graph_mem_attribute(device, used_high)
+    driver.device_set_graph_mem_attribute(device, used_high, 0)
+    after = driver.device_get_graph_mem_attribute(device, used_high)
+    current = driver.device_get_graph_mem_attribute(device, driver.GraphMemAttribute.USED_MEM_CURRENT)
+    assert current <= after <= before
+    with pytest.raises(TypeError, match="Unsupported graph memory attribute"):
+        driver.device_set_graph_mem_attribute(device, 12345, 0)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_memcpy_rejects_buffers_smaller_than_byte_count(device, ctx):
+    dptr = driver.mem_alloc_v2(16)
+    try:
+        # A buffer that holds fewer than `byte_count` bytes would be read or written out of bounds
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            driver.memcpy_dtoh_v2(bytearray(4), dptr, 16)
+        with pytest.raises(ValueError, match="of at least 16 bytes"):
+            driver.memcpy_htod_v2(dptr, b"\0" * 4, 16)
+
+        # A larger buffer is fine
+        host = bytearray(32)
+        driver.memcpy_dtoh_v2(host, dptr, 16)
+        driver.memcpy_htod_v2(dptr, host, 16)
+    finally:
+        driver.mem_free_v2(dptr)
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
@@ -1445,3 +1599,127 @@ def test_graph_batch_node_params_runtime(member_name, wrapper_name, dtype_name, 
         setattr(readonly_member, count_name, 17)
     with pytest.raises(ValueError, match="read-only"):
         setattr(readonly, member_name, replacement)
+
+
+@contextlib.contextmanager
+def _stream_blocked_until_released(stream):
+    """Queue a host function on ``stream`` that blocks until the context exits, so the stream has pending work."""
+    release = threading.Event()
+
+    @ctypes.CFUNCTYPE(None, ctypes.c_void_p)
+    def host_fn(user_data):
+        assert release.wait(timeout=30)
+
+    driver.launch_host_func(stream, ctypes.cast(host_fn, ctypes.c_void_p).value, 0)
+    try:
+        yield
+    finally:
+        release.set()
+        driver.stream_synchronize(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_stream_query_pending_and_idle():
+    stream = driver.stream_create(0)
+    try:
+        assert driver.stream_query(stream) is None
+        assert driver.stream_query_no_raise(stream) == 0
+        with _stream_blocked_until_released(stream):
+            with pytest.raises(driver.NotReadyError):
+                driver.stream_query(stream)
+            assert driver.stream_query_no_raise(stream) == driver.Result.ERROR_NOT_READY
+        assert driver.stream_query(stream) is None
+        assert driver.stream_query_no_raise(stream) == 0
+    finally:
+        driver.stream_destroy_v2(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_event_query_pending_and_complete():
+    stream = driver.stream_create(0)
+    event = driver.event_create(0)
+    try:
+        with _stream_blocked_until_released(stream):
+            driver.event_record(event, stream)
+            with pytest.raises(driver.NotReadyError):
+                driver.event_query(event)
+            assert driver.event_query_no_raise(event) == driver.Result.ERROR_NOT_READY
+        driver.event_synchronize(event)
+        assert driver.event_query(event) is None
+        assert driver.event_query_no_raise(event) == 0
+    finally:
+        driver.event_destroy_v2(event)
+        driver.stream_destroy_v2(stream)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_get_error_string_and_name():
+    assert isinstance(driver.get_error_string(driver.Result.ERROR_NOT_READY), str)
+    assert driver.get_error_name(driver.Result.ERROR_NOT_READY) == "CUDA_ERROR_NOT_READY"
+    # Unlike the runtime, the driver raises for a code it does not know.
+    with pytest.raises(driver.InvalidValueError):
+        driver.get_error_string(0x7FFF0000)
+    with pytest.raises(driver.InvalidValueError):
+        driver.get_error_name(0x7FFF0000)
+
+
+def _exec_for_single_empty_node_graph():
+    graph = driver.graph_create(0)
+    driver.graph_add_empty_node(graph, None)
+    return graph, driver.graph_instantiate_with_flags(graph, 0)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_graph_exec_update_v2_success():
+    graph, graph_exec = _exec_for_single_empty_node_graph()
+    new_graph = driver.graph_create(0)
+    try:
+        driver.graph_add_empty_node(new_graph, None)
+        info = driver.graph_exec_update_v2(graph_exec, new_graph)
+        assert info.result == driver.GraphExecUpdateResult.SUCCESS
+    finally:
+        driver.graph_destroy(new_graph)
+        driver.graph_exec_destroy(graph_exec)
+        driver.graph_destroy(graph)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_graph_exec_update_v2_constraint_violation_returns_info_without_raising():
+    graph, graph_exec = _exec_for_single_empty_node_graph()
+    new_graph = driver.graph_create(0)
+    try:
+        first = driver.graph_add_empty_node(new_graph, None)
+        driver.graph_add_empty_node(new_graph, [first])
+        # The topology differs from the one that was instantiated: not an exception, the info says why.
+        info = driver.graph_exec_update_v2(graph_exec, new_graph)
+        assert info.result == driver.GraphExecUpdateResult.ERROR_TOPOLOGY_CHANGED
+    finally:
+        driver.graph_destroy(new_graph)
+        driver.graph_exec_destroy(graph_exec)
+        driver.graph_destroy(graph)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_graph_exec_update_v2_other_errors_raise():
+    graph, graph_exec = _exec_for_single_empty_node_graph()
+    try:
+        with pytest.raises(driver.DriverError):
+            driver.graph_exec_update_v2(graph_exec, 0)
+    finally:
+        driver.graph_exec_destroy(graph_exec)
+        driver.graph_destroy(graph)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.skipif(driver.CUDA_VERSION < 13050, reason="The locality domain sentinel requires CUDA 13.5 headers")
+def test_locality_domain_id_any_sentinel():
+    sentinel = driver.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY
+    assert int(sentinel) == 0xFFFFFFFF
+
+    # The field must accept the constant that the bindings export for it, and
+    # the unsigned maximum itself.
+    params = driver.DevSmResourceGroupParams()
+    params.locality_domain_id = sentinel
+    assert params.locality_domain_id == 0xFFFFFFFF
+    params.locality_domain_id = 0xFFFFFFFF
+    assert params.locality_domain_id == 0xFFFFFFFF

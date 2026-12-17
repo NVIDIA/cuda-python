@@ -28,13 +28,15 @@ if [[ "${LATEST_ONLY}" == "1" && -z "${BUILD_PREVIEW:-}" && -z "${BUILD_LATEST:-
     export BUILD_LATEST=1
 fi
 
-# build the docs (in parallel)
+# BEGIN SYNCED bindings-docs-sphinx-options
+# Build the docs in parallel and treat every warning as a failure.
 if [[ -z "${SPHINXOPTS:-}" ]]; then
     HTML_SPHINXOPTS="-j 4 -d build/.doctrees"
 else
     HTML_SPHINXOPTS="${SPHINXOPTS}"
 fi
-SPHINXOPTS="${HTML_SPHINXOPTS}" make html
+SPHINXOPTS="-W --keep-going ${HTML_SPHINXOPTS}" make html
+# END SYNCED bindings-docs-sphinx-options
 
 # for debugging/developing (conf.py), please comment out the above line and
 # use the line below instead, as we must build in serial to avoid getting
@@ -55,5 +57,4 @@ else
     mv build/html/${SPHINX_CUDA_BINDINGS_VER} build/html/latest
 fi
 
-# ensure that the Sphinx reference uses the latest docs
-cp build/html/latest/objects.inv build/html
+python ../../cuda_python/docs/copy_rebased_sphinx_inventory_one_level_up.py build/html/latest/objects.inv

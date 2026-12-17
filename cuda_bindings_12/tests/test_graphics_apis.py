@@ -1,36 +1,33 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-import os
-import sys
-
 import pytest
+from cuda_python_test_helpers.graphics import gl_context
 
 from cuda.bindings import runtime as cudart
 
+pytestmark = pytest.mark.thread_unsafe(reason="pyglet/OpenGL context is process-global")
 
-def test_graphics_api_smoketest():
-    if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
-        pytest.skip("No display available for the OpenGL smoke test")
 
-    # Due to lazy importing in pyglet, pytest.importorskip doesn't work
-    try:
-        import pyglet
+@pytest.mark.parametrize(
+    "flags",
+    [
+        cudart.cudaGraphicsRegisterFlags.cudaGraphicsRegisterFlagsNone,
+        cudart.cudaGraphicsRegisterFlags.cudaGraphicsRegisterFlagsWriteDiscard,
+    ],
+)
+def test_cuda_gl_register_image_smoketest(flags):
+    with gl_context() as (tex_id, tex_target):
+        # gl_context() skips unless the GL context is on an NVIDIA GPU, so
+        # registration must succeed here.
+        err, resource = cudart.cudaGraphicsGLRegisterImage(tex_id, tex_target, flags)
+        name = cudart.cudaGetErrorName(err)[1].decode()
+        assert name == "cudaSuccess", f"cudaGraphicsGLRegisterImage returned {name}"
+        assert int(resource) != 0
 
-        tex = pyglet.image.Texture.create(512, 512)
-    except (ImportError, AttributeError, OSError):
-        pytest.skip("pyglet not available or could not create GL context")
-        # return to make linters happy
-        return
-
-    err, gfx_resource = cudart.cudaGraphicsGLRegisterImage(
-        tex.id, tex.target, cudart.cudaGraphicsRegisterFlags.cudaGraphicsRegisterFlagsWriteDiscard
-    )
-    error_name = cudart.cudaGetErrorName(err)[1].decode()
-    if error_name == "cudaSuccess":
-        assert int(gfx_resource) != 0
-    else:
-        assert error_name in ("cudaErrorInvalidValue", "cudaErrorUnknown")
+        (err,) = cudart.cudaGraphicsUnregisterResource(resource)
+        name = cudart.cudaGetErrorName(err)[1].decode()
+        assert name == "cudaSuccess", f"cudaGraphicsUnregisterResource returned {name}"
 
 
 def test_cuda_register_image_invalid():

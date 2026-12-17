@@ -2,8 +2,8 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 12.9.0. Do not modify it directly.
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=637ec5e16095b1338e4621d6af3f4713f1f561ac5bd168cef5a77a7121d98875
 
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9471dcb7815306c7978746e132235eac637aad52a8d9aca8ee6c1f492a866769
 -------
 runtime
 -------
@@ -15,67 +15,67 @@ Data types used by CUDA Runtime
 
 .. autoclass:: cuda.bindings.runtime.cudaChannelFormatDesc
 .. autoclass:: cuda.bindings.runtime.cudaArraySparseProperties
-.. autoclass:: cuda.bindings.runtime.cudaArrayMemoryRequirements
-.. autoclass:: cuda.bindings.runtime.cudaPitchedPtr
-.. autoclass:: cuda.bindings.runtime.cudaExtent
-.. autoclass:: cuda.bindings.runtime.cudaPos
-.. autoclass:: cuda.bindings.runtime.cudaMemcpy3DParms
-.. autoclass:: cuda.bindings.runtime.cudaMemcpyNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaMemcpy3DPeerParms
-.. autoclass:: cuda.bindings.runtime.cudaMemsetParams
-.. autoclass:: cuda.bindings.runtime.cudaMemsetParamsV2
-.. autoclass:: cuda.bindings.runtime.cudaAccessPolicyWindow
-.. autoclass:: cuda.bindings.runtime.cudaHostNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaHostNodeParamsV2
-.. autoclass:: cuda.bindings.runtime.cudaResourceDesc
-.. autoclass:: cuda.bindings.runtime.cudaResourceViewDesc
-.. autoclass:: cuda.bindings.runtime.cudaPointerAttributes
-.. autoclass:: cuda.bindings.runtime.cudaFuncAttributes
-.. autoclass:: cuda.bindings.runtime.cudaMemLocation
-.. autoclass:: cuda.bindings.runtime.cudaMemAccessDesc
-.. autoclass:: cuda.bindings.runtime.cudaMemPoolProps
-.. autoclass:: cuda.bindings.runtime.cudaMemPoolPtrExportData
-.. autoclass:: cuda.bindings.runtime.cudaMemAllocNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaMemAllocNodeParamsV2
-.. autoclass:: cuda.bindings.runtime.cudaMemFreeNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaMemcpyAttributes
-.. autoclass:: cuda.bindings.runtime.cudaOffset3D
-.. autoclass:: cuda.bindings.runtime.cudaMemcpy3DOperand
-.. autoclass:: cuda.bindings.runtime.cudaMemcpy3DBatchOp
-.. autoclass:: cuda.bindings.runtime.CUuuid_st
-.. autoclass:: cuda.bindings.runtime.cudaDeviceProp
-.. autoclass:: cuda.bindings.runtime.cudaIpcEventHandle_st
-.. autoclass:: cuda.bindings.runtime.cudaIpcMemHandle_st
-.. autoclass:: cuda.bindings.runtime.cudaMemFabricHandle_st
-.. autoclass:: cuda.bindings.runtime.cudaExternalMemoryHandleDesc
-.. autoclass:: cuda.bindings.runtime.cudaExternalMemoryBufferDesc
-.. autoclass:: cuda.bindings.runtime.cudaExternalMemoryMipmappedArrayDesc
-.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreHandleDesc
-.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreSignalParams
-.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreWaitParams
-.. autoclass:: cuda.bindings.runtime.cudalibraryHostUniversalFunctionAndDataTable
-.. autoclass:: cuda.bindings.runtime.cudaKernelNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaKernelNodeParamsV2
-.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreSignalNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreSignalNodeParamsV2
-.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreWaitNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreWaitNodeParamsV2
-.. autoclass:: cuda.bindings.runtime.cudaConditionalNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaChildGraphNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaEventRecordNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaEventWaitNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaGraphNodeParams
-.. autoclass:: cuda.bindings.runtime.cudaGraphEdgeData_st
-.. autoclass:: cuda.bindings.runtime.cudaGraphInstantiateParams_st
-.. autoclass:: cuda.bindings.runtime.cudaGraphExecUpdateResultInfo_st
-.. autoclass:: cuda.bindings.runtime.cudaGraphKernelNodeUpdate
-.. autoclass:: cuda.bindings.runtime.cudaLaunchMemSyncDomainMap_st
-.. autoclass:: cuda.bindings.runtime.cudaLaunchAttributeValue
-.. autoclass:: cuda.bindings.runtime.cudaLaunchAttribute_st
-.. autoclass:: cuda.bindings.runtime.cudaAsyncNotificationInfo
 .. autoclass:: cuda.bindings.runtime.cudaTextureDesc
-.. autoclass:: cuda.bindings.runtime.cudaEglPlaneDesc_st
+.. autoclass:: cuda.bindings.runtime.cudaGraphInstantiateParams_st
+.. autoclass:: cuda.bindings.runtime.cudaMemcpyAttributes
+.. autoclass:: cuda.bindings.runtime.cudaGraphExecUpdateResultInfo_st
+.. autoclass:: cuda.bindings.runtime.cudaGraphEdgeData_st
+.. autoclass:: cuda.bindings.runtime.cudaLaunchAttribute_st
 .. autoclass:: cuda.bindings.runtime.cudaEglFrame_st
+.. autoclass:: cuda.bindings.runtime.cudaEglPlaneDesc_st
+.. autoclass:: cuda.bindings.runtime.cudaArrayMemoryRequirements
+.. autoclass:: cuda.bindings.runtime.cudaLaunchMemSyncDomainMap_st
+.. autoclass:: cuda.bindings.runtime.cudaAsyncNotificationInfo
+.. autoclass:: cuda.bindings.runtime.cudaConditionalNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaLaunchAttributeValue
+.. autoclass:: cuda.bindings.runtime.cudaMemPoolPtrExportData
+.. autoclass:: cuda.bindings.runtime.cudaFuncAttributes
+.. autoclass:: cuda.bindings.runtime.cudaMemPoolProps
+.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreHandleDesc
+.. autoclass:: cuda.bindings.runtime.cudaMemAllocNodeParamsV2
+.. autoclass:: cuda.bindings.runtime.cudaMemcpy3DBatchOp
+.. autoclass:: cuda.bindings.runtime.cudaMemAccessDesc
+.. autoclass:: cuda.bindings.runtime.cudaIpcEventHandle_st
+.. autoclass:: cuda.bindings.runtime.cudaMemcpy3DOperand
+.. autoclass:: cuda.bindings.runtime.cudaMemLocation
+.. autoclass:: cuda.bindings.runtime.cudaGraphNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaMemAllocNodeParams
+.. autoclass:: cuda.bindings.runtime.cudalibraryHostUniversalFunctionAndDataTable
+.. autoclass:: cuda.bindings.runtime.cudaChildGraphNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaEventWaitNodeParams
+.. autoclass:: cuda.bindings.runtime.CUuuid_st
+.. autoclass:: cuda.bindings.runtime.cudaIpcMemHandle_st
+.. autoclass:: cuda.bindings.runtime.cudaEventRecordNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreSignalNodeParamsV2
+.. autoclass:: cuda.bindings.runtime.cudaOffset3D
+.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreSignalNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaGraphKernelNodeUpdate
+.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreWaitNodeParamsV2
+.. autoclass:: cuda.bindings.runtime.cudaMemFabricHandle_st
+.. autoclass:: cuda.bindings.runtime.cudaDeviceProp
+.. autoclass:: cuda.bindings.runtime.cudaPointerAttributes
+.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreWaitNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaExternalMemoryMipmappedArrayDesc
+.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreWaitParams
+.. autoclass:: cuda.bindings.runtime.cudaKernelNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaExternalSemaphoreSignalParams
+.. autoclass:: cuda.bindings.runtime.cudaExternalMemoryBufferDesc
+.. autoclass:: cuda.bindings.runtime.cudaExternalMemoryHandleDesc
+.. autoclass:: cuda.bindings.runtime.cudaKernelNodeParamsV2
+.. autoclass:: cuda.bindings.runtime.cudaMemFreeNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaResourceViewDesc
+.. autoclass:: cuda.bindings.runtime.cudaResourceDesc
+.. autoclass:: cuda.bindings.runtime.cudaHostNodeParamsV2
+.. autoclass:: cuda.bindings.runtime.cudaHostNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaAccessPolicyWindow
+.. autoclass:: cuda.bindings.runtime.cudaMemsetParamsV2
+.. autoclass:: cuda.bindings.runtime.cudaMemsetParams
+.. autoclass:: cuda.bindings.runtime.cudaMemcpy3DPeerParms
+.. autoclass:: cuda.bindings.runtime.cudaMemcpyNodeParams
+.. autoclass:: cuda.bindings.runtime.cudaMemcpy3DParms
+.. autoclass:: cuda.bindings.runtime.cudaPos
+.. autoclass:: cuda.bindings.runtime.cudaExtent
+.. autoclass:: cuda.bindings.runtime.cudaPitchedPtr
 .. autoclass:: cuda.bindings.runtime.cudaError_t
 
     .. autoattribute:: cuda.bindings.runtime.cudaError_t.cudaSuccess
@@ -2431,15 +2431,6 @@ Data types used by CUDA Runtime
         Device can access host registered memory at the same virtual address as the CPU
 
 
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved92
-
-
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved93
-
-
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved94
-
-
     .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrCooperativeLaunch
 
 
@@ -2572,15 +2563,6 @@ Data types used by CUDA Runtime
         Device supports deferred mapping CUDA arrays and CUDA mipmapped arrays
 
 
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved122
-
-
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved123
-
-
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved124
-
-
     .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrIpcEventSupport
 
 
@@ -2593,15 +2575,6 @@ Data types used by CUDA Runtime
         Number of memory synchronization domains the device supports.
 
 
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved127
-
-
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved128
-
-
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved129
-
-
     .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrNumaConfig
 
 
@@ -2612,9 +2585,6 @@ Data types used by CUDA Runtime
 
 
         NUMA node ID of the GPU memory
-
-
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved132
 
 
     .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrMpsEnabled
@@ -2651,9 +2621,6 @@ Data types used by CUDA Runtime
 
 
         The combined 16-bit PCI subsystem ID and 16-bit PCI subsystem vendor ID.
-
-
-    .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrReserved141
 
 
     .. autoattribute:: cuda.bindings.runtime.cudaDeviceAttr.cudaDevAttrHostNumaMemoryPoolsSupported
@@ -4636,7 +4603,6 @@ Data types used by CUDA Runtime
 .. autoclass:: cuda.bindings.runtime.cudaGraphExecUpdateResultInfo
 .. autoclass:: cuda.bindings.runtime.cudaGraphDeviceNode_t
 .. autoclass:: cuda.bindings.runtime.cudaLaunchMemSyncDomainMap
-.. autoclass:: cuda.bindings.runtime.cudaLaunchAttributeValue
 .. autoclass:: cuda.bindings.runtime.cudaLaunchAttribute
 .. autoclass:: cuda.bindings.runtime.cudaAsyncCallbackHandle_t
 .. autoclass:: cuda.bindings.runtime.cudaAsyncNotificationInfo_t
@@ -4947,10 +4913,6 @@ Data types used by CUDA Runtime
 
 Device Management
 -----------------
-
-impl_private
-
-
 
 MANBRIEF device management functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF
 
@@ -5320,10 +5282,6 @@ This section describes the peer device memory access functions of the CUDA runti
 OpenGL Interoperability
 -----------------------
 
-impl_private  
-
-
-
 This section describes the OpenGL interoperability functions of the CUDA runtime application programming interface. Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
 
 .. autoclass:: cuda.bindings.runtime.cudaGLDeviceList
@@ -5345,7 +5303,6 @@ This section describes the OpenGL interoperability functions of the CUDA runtime
 
         The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame
 
-.. autofunction:: cuda.bindings.runtime.cudaGLGetDevices
 .. autofunction:: cuda.bindings.runtime.cudaGraphicsGLRegisterImage
 .. autofunction:: cuda.bindings.runtime.cudaGraphicsGLRegisterBuffer
 
@@ -5584,10 +5541,6 @@ This section describes the library management functions of the CUDA runtime appl
 C++ API Routines
 ----------------
 C++-style interface built on top of CUDA runtime API.
-impl_private
-
-
-
 MANBRIEF C++ high level API functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF
 
 
