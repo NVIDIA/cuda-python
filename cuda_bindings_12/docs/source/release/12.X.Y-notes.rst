@@ -16,8 +16,25 @@ Breaking Changes
 Enhancements
 ------------
 
+* The struct wrappers of ``nvml`` and ``cufile`` now define ``__index__`` (in addition to ``__int__``), returning the
+  address of the struct, so that they can be used wherever an integer address is expected, such as
+  ``operator.index()`` and ``hex()``. ``int()`` is unchanged. Arguments that take a pointer to a struct (for
+  example ``nvml.device_query_drain_state``) are now converted with ``__index__`` instead of ``int()``, so they accept
+  a struct wrapper or an integer address as before, but a float or a string is now a ``TypeError``.
+  Because ``bytes()`` prefers ``__index__`` over the buffer protocol, these wrappers also define ``__bytes__`` so that
+  ``bytes(wrapper)`` still returns the struct's contents. ``bytearray(wrapper)`` is not covered and now treats the
+  wrapper as a size, so use ``bytes(memoryview(wrapper))`` or ``bytearray(memoryview(wrapper))`` instead.
+
+- ``from_buffer()`` on the struct wrappers of ``nvml`` and ``cufile`` now keeps the buffer export
+  active for as long as the wrapper is alive, as ``memoryview`` does. Resizing the source (for example ``bytearray.append()``) while the wrapper
+  exists now raises ``BufferError`` instead of leaving the wrapper with a dangling address.
+
 Bug Fixes
 ---------
+
+* Output arguments that the C function does not always write are now zero in the ``nvml``, ``cufile``,
+  ``nvfatbin``, ``nvjitlink`` and ``nvvm`` bindings, and so are the elements of a returned array that the C
+  function leaves unwritten. Before, they were uninitialized memory, so the value was unpredictable.
 
 * Fixed a crash on free-threaded Python when callbacks are registered or
   unregistered from multiple threads at the same time. Access to the internal

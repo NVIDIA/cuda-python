@@ -123,8 +123,8 @@ create_event_handle(
 EventHandle
 create_event_handle_for_stream(CUstream stream, unsigned int flags)
 {
-    // Resolve the stream's owning context (for default-stream tokens this is
-    // the current context, per cuStreamGetCtx) and create the event there, so
+    // Resolve the stream's owning context (a default-stream token has none, so
+    // cuStreamGetCtx returns the current context) and create the event there, so
     // it can be recorded on `stream` no matter which context is current.
     CUcontext ctx = nullptr;
     {

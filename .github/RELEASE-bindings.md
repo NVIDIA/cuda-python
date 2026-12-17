@@ -15,7 +15,9 @@ CUDA major, `cuda-core`, or `cuda-pathfinder`.
 
 Select a tested source commit containing the intended package directory.
 Record the source commit, intended tag, selected package root, release owner,
-and accepted changes in the release checklist.
+and accepted changes in the release checklist. Use the
+[release verification runbook](../.agents/docs/bindings-release-verification.md)
+to review release evidence before tagging, publishing, and announcing completion.
 
 ## Apply fixes across CUDA-major directories
 
@@ -35,20 +37,31 @@ wheels and does not replace the exact-tag validation below. Use tag-based dry
 runs to select the maintenance line.
 
 1. Finalize the bindings and metapackage release notes, dependency constraints,
-   and selected toolkit pin in the release source tree. The registry and
-   packaging metadata must agree. Run the CI-tool suite and pre-commit checks.
+   and selected Toolkit pin in the release source tree. Prepare both
+   [docs version selector entries](#prepare-and-publish-docs-version-selectors)
+   with the notes. If the Toolkit changes, update the relevant CI matrix rows
+   and verify the new redistributable manifest digest in
+   [`ci/tools/fetch_ctk_redistrib.py`](../ci/tools/fetch_ctk_redistrib.py).
+   Check that the registry and packaging metadata agree. Run the CI-tool suite
+   and pre-commit checks.
 2. Test the candidate through a reviewed PR or manual CI dispatch on its
-   branch. Normal development CI includes dependent packages and may cover
-   both majors. Resolve failures in affected code before selecting the tag.
-3. Create the approved immutable `vX.Y.Z` tag at the selected source commit.
-   Tag-triggered CI selects that line's bindings and metapackage, validates them
-   with the published Pathfinder dependency, and builds release artifacts.
+   branch. For a Toolkit change, check the affected local Toolkit and wheel
+   configurations. Normal development CI includes dependent packages and may
+   cover both majors. Resolve failures in affected code before selecting the
+   tag. If the release uses separate stabilization base and preparation
+   changes, land the approved base first and recheck the preparation PR's
+   target branch and diff before merging.
+3. Verify the landed tree matches the tested candidate, then create the
+   approved immutable `vX.Y.Z` tag at the selected source commit.
+   Tag-triggered CI selects that line's bindings and metapackage, validates
+   them with the published Pathfinder dependency, and builds release artifacts.
    The tag does not have to be on `main`. Wait for this exact tag's CI to pass.
 4. Release `cuda-bindings` before `cuda-python`. For each component, run
    **CI: Release** with `release-action=dry-run`, the tag, and the chosen
-   `component`. Leave `run-id` blank to exercise automatic lookup, and leave
-   `dry-run-docs-branch` blank to avoid
-   deploying docs. The workflow verifies a successful tag-triggered CI run
+   `component`. Leave `run-id` blank to exercise automatic lookup. The dry run
+   creates an isolated [docs preview branch](#release-docs-previews) by default.
+   To build only the docs artifact, uncheck **Create a dry-run branch with the
+   rendered docs**. The workflow verifies a successful tag-triggered CI run
    with the exact source SHA, validates artifacts, and builds docs.
    The `cuda-python` dry run also installs the candidate metapackage with
    dependencies from PyPI in clean environments across the tag's supported
@@ -59,18 +72,21 @@ runs to select the maintenance line.
    unpublished CI dependency artifacts cannot satisfy this check.
 5. Review that component's dry run, then separately approve and run
    `full-release` for the same component under the team's release procedure.
-   A successful candidate rehearsal or ordinary branch CI is not a substitute
-   for exact-tag CI.
-   The metapackage dependency check runs again for `full-release` and must
-   pass before GitHub asset uploads or TestPyPI/PyPI publication.
-6. After both component releases succeed, review and publish the shared
-   `vX.Y.Z` GitHub Release draft. Check its release notes, versioned
-   documentation links, source archive, checksum, and wheels. These component
-   workflows leave the draft for the release owner to publish.
+   Check that the dispatch ref still points to the reviewed workflow revision.
+   Verify the [required jobs and published outputs](../.agents/docs/bindings-release-verification.md#verify-the-full-release-and-public-docs).
+   Finish that verification for bindings, including its exact version on PyPI
+   and its live versioned docs, before rehearsing the metapackage.
+6. The first full release creates the shared `vX.Y.Z` GitHub Release draft
+   if needed. Keep its placeholder title and body for automatic population
+   by the metapackage workflow. After both component releases succeed, the
+   release owner reviews the draft's notes, versioned docs links, archive,
+   checksum, and wheels, then publishes it.
 7. [Publish both packages on conda-forge](#publish-on-conda-forge) for this
    release line.
-8. Finish post-release QA and announcements and return every applicable fix
-   to `main`.
+8. Land the shared documentation updates on `main` and verify the live
+   release indexes and selectors. Finish post-release QA and announcements.
+   Return applicable fixes to `main` and reconcile any temporary differences
+   on a stabilization branch so it is ready for another patch release.
 
 For a bindings `vX.Y.Z` tag, tag CI validates that line's bindings documentation.
 Validate the metapackage documentation in the separate `component=cuda-python`
@@ -78,20 +94,26 @@ release dry run. Tag CI does not publish documentation. This focused tag-CI
 check is specific to the shared bindings/metapackage tags; Core and Pathfinder
 release behavior is unchanged.
 
-Release notes can land on `main` before publication without entries in the
-documentation version selectors. For either bindings line, wait for successful
-publication and deployment of each component's versioned documentation, then
-open a PR on `main` adding the released bindings version to
+### Prepare and publish docs version selectors
+
+Prepare the entries for both packages during release preparation. For either
+CUDA line, use the shared
 [`cuda_bindings_13/docs/nv-versions.json`](../cuda_bindings_13/docs/nv-versions.json)
-and its matching metapackage version to
-[`cuda_python/docs/nv-versions.json`](../cuda_python/docs/nv-versions.json).
-Confirm that each versioned documentation URL works before merging its entry.
+and [`cuda_python/docs/nv-versions.json`](../cuda_python/docs/nv-versions.json).
+On a stabilization branch, include the entries with the release notes and
+prepare the PR that will port them to `main`. If tagging from `main`, keep
+the selector edits in a separate change so the notes can land before tagging.
+Merge selector edits to `main` once both packages are published and both
+versioned docs URLs work. A `.postN` release reuses the base version's
+documentation directory and selector entry.
 
 Documentation deployments from `main` own these shared version selectors.
 Release deployments publish versioned pages without replacing the selectors or
 shared `latest` pages. An entry in the tagged source alone does not update the
 live switcher. If an entry is missing after release, correct it on `main`
 without changing the release tag.
+
+### Dispatch a tagged release
 
 The workflow revision used for a release is its **control revision**; the
 tagged commit is its **source revision**. Record both and the artifact CI run
@@ -100,6 +122,26 @@ the release tag's `ci/versions.yml`, which must contain the
 `schema_version: 2` package-root registry. Both bindings lines require
 toolkit-qualified artifacts. The workflow control revision never supplies
 missing tagged toolkit settings or replaces tagged release notes.
+
+Set `workflow_ref` to the reviewed workflow branch or tag, `tag` to the
+release tag, and `component` to `cuda-bindings` or `cuda-python` in the
+order above. The dry run creates an isolated
+[docs preview branch](#release-docs-previews) by default.
+
+```bash
+gh workflow run release.yml --repo NVIDIA/cuda-python --ref "$workflow_ref" \
+    -f component="$component" -f git-tag="$tag" -f release-action=dry-run
+```
+
+After approval, use the same component and tag for the full release.
+
+```bash
+gh workflow run release.yml --repo NVIDIA/cuda-python --ref "$workflow_ref" \
+    -f component="$component" -f git-tag="$tag" -f release-action=full-release
+```
+
+Record the resulting run and attempt. For a failure or partial publication,
+follow the [release recovery checks](../.agents/docs/bindings-release-verification.md#recover-a-partial-release).
 
 In **CI: Release**, normal bindings and metapackage releases each require
 their own exact-version, nonempty release notes in the tagged source. Notes
@@ -143,6 +185,47 @@ SHA, and artifact validation rejects mismatched versions. Tag creation and
 release order do not choose the version; releasing one line does not release
 the other.
 
+## Release docs previews
+
+Tagged and commit dry runs create a branch with the rendered docs by default.
+For an artifact-only build, uncheck **Create a dry-run branch with the rendered
+docs** or pass `-F create-gh-pages-dry-run-branch=false` to
+`gh workflow run release.yml`. The full-release action always deploys the
+versioned docs to `gh-pages`.
+
+A preview deployment uses
+`gh-pages-dry-run/<YYYYMMDD>/<source>/<component>/<run-id>-<attempt>`.
+The date is when the **Deploy docs** job generates the branch name in
+`America/Los_Angeles`. The source is the exact release tag or the first seven
+characters of the resolved source commit for an untagged rehearsal. The job
+records the branch and the full source SHA in the run summary. Inspect the
+preview branch or the dry-run docs artifact. The public Pages site serves the
+production branch.
+
+### Clean up release docs previews
+
+After review, verify that `upstream` is the intended repository with
+`git remote -v`. Set `preview_date` to the Pacific date in `YYYYMMDD` format
+to list that day's previews. To list previews across dates, set `source` to
+the release tag or the rehearsal's seven-character source prefix.
+
+```bash
+git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/$preview_date/*"
+git ls-remote --heads upstream "refs/heads/gh-pages-dry-run/*/$source/*"
+```
+
+Match each candidate to a completed **Deploy docs** job for the release.
+Use the deployment logs to identify previews created by older workflow
+revisions, whose branch names may have a different format. For each preview
+to retire, set `preview_branch` to its branch name without `refs/heads/` and
+`preview_sha` to the tip SHA from the listing. Delete the confirmed ref with
+a lease so a branch that has moved since inspection is preserved.
+
+```bash
+git push --force-with-lease="refs/heads/$preview_branch:$preview_sha" \
+    upstream ":refs/heads/$preview_branch"
+```
+
 ## Publish on conda-forge
 
 The [cuda-python feedstock](https://github.com/conda-forge/cuda-python-feedstock)
@@ -181,18 +264,20 @@ version, publish and verify any earlier planned release first.
 
 ### Review, test, and publish
 
-1. Review `recipe/recipe.yaml` against the release asset. Verify the PR base,
-   set the release version and SHA-256, and reset the build number to `0` for
-   a new version. Compare the packaged paths, license files, Python minimum,
-   and dependency constraints with the tagged bindings and metapackage
+1. Review `recipe/recipe.yaml` against the release asset, including in a
+   bot-generated PR. Verify the PR base, set the release version and SHA-256,
+   and reset the build number to `0` for a new version. Compare the packaged
+   paths, license files, Python minimum, and dependency constraints with the
+   tagged bindings and metapackage
    `pyproject.toml` files and `cuda_python/setup.py`. For tags with the split
    source layout, use `cuda_bindings_12` or `cuda_bindings_13` as appropriate.
    If the tagged metapackage requires `CUDA_PYTHON_BUILD_MAJOR`, set it to
    `12` or `13` for that build. Verify any newly required `cuda-core` or
    `cuda-pathfinder` versions are available from conda-forge.
 2. Run `pixi run lint` in the feedstock. Run `pixi run rerender` when changes
-   affect generated CI configuration or variants. Inspect any staged changes
-   from the rerender and compare the resulting matrix with the target branch.
+   affect generated CI configuration or variants. Review the recipe and any
+   changed rerender inputs, then compare the generated `.ci_support/` matrix
+   with the target branch.
 3. Wait for the feedstock's **Build conda package** checks and lint to pass at
    the final PR head. Check the logs against `.ci_support/` to verify bindings
    builds and tests across the expected platform and Python variants and the
