@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=240921bf"></script>
+    <script src="../_static/documentation_options.js?v=9dc7881a"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev198';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev204';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -904,19 +904,19 @@ library, stays valid only as long as that library keeps it alive.
 context returned by <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a>.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3533">#3533</a>)</p></li>
 <li><p><a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context.close" title="cuda.core.Context.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Context.close()</span></code></a> on one thread no longer destroys a green context that
-is still current on another thread. <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> now keeps a
-reference of its own to the context it makes current, so the context stays
-alive until that thread switches away from it, instead of leaving the thread
-with a destroyed current context.
+is still bound to a <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device" title="cuda.core.Device"><code class="xref py py-class docutils literal notranslate"><span class="pre">Device</span></code></a> on another thread.
+<a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> now keeps a reference to the bound context on
+that <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device" title="cuda.core.Device"><code class="xref py py-class docutils literal notranslate"><span class="pre">Device</span></code></a>. Switching to another device does not release the
+first device’s bound context. Calling <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> with a
+different context for the same device replaces that device’s reference.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3534">#3534</a>)</p></li>
 <li><p><a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context.close" title="cuda.core.Context.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Context.close()</span></code></a> no longer raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> when the context is
 current on the calling thread. It now behaves the same on every thread: it
-releases the wrapper’s reference, and a context that
-<a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> made current stays alive until that thread
-switches away from it. A context made current by other means, such as
-<code class="docutils literal notranslate"><span class="pre">cuCtxSetCurrent</span></code> or another library, is not kept alive by <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code>
-on any thread. Make it non-current everywhere before releasing its last
-reference. The check used to catch this mistake only on the calling thread.
+releases only the wrapper’s reference. Making a context current by other
+means, such as <code class="docutils literal notranslate"><span class="pre">cuCtxSetCurrent</span></code> or another library, does not by itself
+make <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> keep it alive. Make sure the context is no longer current
+on any thread before releasing its last reference. The check used to catch
+this mistake only on the calling thread.
 Code that expected the <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> must be updated.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3721">#3721</a>)</p></li>
 </ul>

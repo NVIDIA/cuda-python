@@ -44,7 +44,7 @@
 
 
 
-    <script src="_static/documentation_options.js?v=240921bf"></script>
+    <script src="_static/documentation_options.js?v=9dc7881a"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev198';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev204';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -802,9 +802,15 @@ at the top of the thread’s context stack rather than adopting it. Pass a
 <p>The current context is tracked per host thread. Calling
 <a class="reference internal" href="generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> on one thread does not change the current context
 on another thread.</p>
-<p>Other <a class="reference internal" href="generated/cuda.core.Device.html#cuda.core.Device" title="cuda.core.Device"><code class="xref py py-class docutils literal notranslate"><span class="pre">Device</span></code></a> methods do not change the current context. For example,
-<code class="docutils literal notranslate"><span class="pre">dev1.sync()</span></code> synchronizes device 1 and leaves the current context unchanged,
-even when another device is current.</p>
+<p>The context that <a class="reference internal" href="generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> makes current also becomes that
+device’s <em>bound context</em>, returned by <a class="reference internal" href="generated/cuda.core.Device.html#cuda.core.Device.context" title="cuda.core.Device.context"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Device.context</span></code></a>. Other
+<a class="reference internal" href="generated/cuda.core.Device.html#cuda.core.Device" title="cuda.core.Device"><code class="xref py py-class docutils literal notranslate"><span class="pre">Device</span></code></a> methods do not change the current context. Methods that create
+resources or synchronize act on the device’s bound context, even when a
+different context is current. The exception is <a class="reference internal" href="generated/cuda.core.Device.html#cuda.core.Device.allocate" title="cuda.core.Device.allocate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.allocate()</span></code></a>, which
+delegates to <a class="reference internal" href="generated/cuda.core.Device.html#cuda.core.Device.memory_resource" title="cuda.core.Device.memory_resource"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Device.memory_resource</span></code></a> and the stream it is given. For
+example, <code class="docutils literal notranslate"><span class="pre">dev1.sync()</span></code> synchronizes device 1’s bound context and leaves the
+current context unchanged, even when another device is current. It does not
+wait for work in other contexts on device 1, such as a green context.</p>
 </section>
 <section id="cuda-stream-protocol">
 <h2><code class="docutils literal notranslate"><span class="pre">__cuda_stream__</span></code> protocol<a class="headerlink" href="#cuda-stream-protocol" title="Link to this heading">#</a></h2>
@@ -841,11 +847,11 @@ a few iterations to ensure correctness.</p>
 for extracting the metadata (such as pointer address, shape, strides, and
 dtype) from any Python objects supporting either CAI or DLPack and returning a
 <a class="reference internal" href="generated/cuda.core.utils.StridedMemoryView.html#cuda.core.utils.StridedMemoryView" title="cuda.core.utils.StridedMemoryView"><code class="xref py py-class docutils literal notranslate"><span class="pre">StridedMemoryView</span></code></a> object. See the
-<a class="extlink-sample-file reference external" href="https://github.com/NVIDIA/cuda-python/blob/3fb252fa07e2c7f8852927fe637846ec1ceee693/samples/cuda_core/stridedMemoryViewConstructors/stridedMemoryViewConstructors.py">stridedMemoryViewConstructors.py</a>
+<a class="extlink-sample-file reference external" href="https://github.com/NVIDIA/cuda-python/blob/8ea8e111d8b90484e5f202d33069c720218d6587/samples/cuda_core/stridedMemoryViewConstructors/stridedMemoryViewConstructors.py">stridedMemoryViewConstructors.py</a>
 example for the explicit constructors, or
-<a class="extlink-sample-file reference external" href="https://github.com/NVIDIA/cuda-python/blob/3fb252fa07e2c7f8852927fe637846ec1ceee693/samples/cuda_core/stridedMemoryViewCpu/stridedMemoryViewCpu.py">stridedMemoryViewCpu.py</a>
+<a class="extlink-sample-file reference external" href="https://github.com/NVIDIA/cuda-python/blob/8ea8e111d8b90484e5f202d33069c720218d6587/samples/cuda_core/stridedMemoryViewCpu/stridedMemoryViewCpu.py">stridedMemoryViewCpu.py</a>
 and
-<a class="extlink-sample-file reference external" href="https://github.com/NVIDIA/cuda-python/blob/3fb252fa07e2c7f8852927fe637846ec1ceee693/samples/cuda_core/stridedMemoryViewGpu/stridedMemoryViewGpu.py">stridedMemoryViewGpu.py</a>
+<a class="extlink-sample-file reference external" href="https://github.com/NVIDIA/cuda-python/blob/8ea8e111d8b90484e5f202d33069c720218d6587/samples/cuda_core/stridedMemoryViewGpu/stridedMemoryViewGpu.py">stridedMemoryViewGpu.py</a>
 for decorator-based workflows. This provides a <em>concrete implementation</em> to
 both protocols that is <strong>array-library-agnostic</strong>, so that all Python projects
 can just rely on this without either re-implementing (the consumer-side of)
