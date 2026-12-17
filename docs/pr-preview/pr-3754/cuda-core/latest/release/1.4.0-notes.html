@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=4edee575"></script>
+    <script src="../_static/documentation_options.js?v=e65d25ab"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev175';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev209';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -788,9 +788,38 @@
                   
   <section id="cuda-core-1-4-0-release-notes">
 <h1><code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> 1.4.0 Release Notes<a class="headerlink" href="#cuda-core-1-4-0-release-notes" title="Link to this heading">#</a></h1>
+<section id="new-features">
+<h2>New features<a class="headerlink" href="#new-features" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Added the <code class="docutils literal notranslate"><span class="pre">KernelAttributes.virtual_arch</span></code> and <code class="docutils literal notranslate"><span class="pre">KernelAttributes.binary_arch</span></code>
+properties. <code class="docutils literal notranslate"><span class="pre">virtual_arch</span></code> is the virtual architecture the kernel’s PTX was
+generated for (the <code class="docutils literal notranslate"><span class="pre">.target</span></code> directive, for example <code class="docutils literal notranslate"><span class="pre">86</span></code> for
+<code class="docutils literal notranslate"><span class="pre">.target</span> <span class="pre">sm_86</span></code>), and <code class="docutils literal notranslate"><span class="pre">binary_arch</span></code> is the architecture of the binary
+code loaded for the device. Neither is the PTX ISA version given by the
+<code class="docutils literal notranslate"><span class="pre">.version</span></code> directive, which the CUDA driver does not expose.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/627">#627</a>)</p></li>
+</ul>
+</section>
+<section id="deprecations">
+<h2>Deprecations<a class="headerlink" href="#deprecations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">KernelAttributes.ptx_version</span></code> and <code class="docutils literal notranslate"><span class="pre">KernelAttributes.binary_version</span></code> are
+deprecated in favor of <code class="docutils literal notranslate"><span class="pre">KernelAttributes.virtual_arch</span></code> and
+<code class="docutils literal notranslate"><span class="pre">KernelAttributes.binary_arch</span></code>, which return the same values. Accessing the
+old names emits a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#DeprecationWarning" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a>; they will be removed in
+<code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> 2.0.0.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/627">#627</a>)</p></li>
+</ul>
+</section>
 <section id="fixes-and-enhancements">
 <h2>Fixes and enhancements<a class="headerlink" href="#fixes-and-enhancements" title="Link to this heading">#</a></h2>
 <ul class="simple">
+<li><p><a class="reference internal" href="../generated/cuda.core.graph.GraphDefinition.html#cuda.core.graph.GraphDefinition.clone" title="cuda.core.graph.GraphDefinition.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">graph.GraphDefinition.clone()</span></code></a> creates an independent copy of a graph
+definition, including its nested child graphs. The source and clone retain
+referenced resources independently. Use <a class="reference internal" href="../generated/cuda.core.graph.GraphDefinition.html#cuda.core.graph.GraphDefinition.find_node" title="cuda.core.graph.GraphDefinition.find_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">graph.GraphDefinition.find_node()</span></code></a>
+on the clone to look up the counterpart of a source node. CUDA rejects
+cloning graphs with allocation, free, or conditional nodes.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3461">#3461</a>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">StridedMemoryView</span></code> now verifies the actual Tensor type before using the
 PyTorch native bridge. Protocol adapters with a <code class="docutils literal notranslate"><span class="pre">torch</span></code>-prefixed module
 name and a <code class="docutils literal notranslate"><span class="pre">data_ptr</span></code> attribute now use their declared data exchange
@@ -819,10 +848,15 @@ that overlaps the release of the last one waits for it, and concurrent
 imports of one allocation handle return the same resource instead of
 raising an internal error.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>)</p></li>
-<li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> returns a resource
-already registered in the process with its original <code class="docutils literal notranslate"><span class="pre">device_id</span></code>, instead
-of changing it to the requested device.
-(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>)</p></li>
+<li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> takes the pool’s owning
+device in the importing process, not the device that will access the memory.
+It raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if the supplied <code class="docutils literal notranslate"><span class="pre">device_id</span></code> differs from the
+device of an already registered resource, or from the device the driver
+reports for a pool with a plain device location. It raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>
+if the driver reports that the owner is not visible. The driver check needs
+a CUDA 13 build of <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> and a 13.2 or later driver.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3510">#3510</a>,
+<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3615">#3615</a>)</p></li>
 <li><p><a class="reference internal" href="../generated/cuda.core.DeviceMemoryResource.html#cuda.core.DeviceMemoryResource.from_allocation_handle" title="cuda.core.DeviceMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeviceMemoryResource.from_allocation_handle()</span></code></a> now raises
 <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> for the allocation handle of a host memory pool, and
 <a class="reference internal" href="../generated/cuda.core.PinnedMemoryResource.html#cuda.core.PinnedMemoryResource.from_allocation_handle" title="cuda.core.PinnedMemoryResource.from_allocation_handle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PinnedMemoryResource.from_allocation_handle()</span></code></a> for the handle of a
@@ -870,11 +904,21 @@ library, stays valid only as long as that library keeps it alive.
 context returned by <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a>.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3533">#3533</a>)</p></li>
 <li><p><a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context.close" title="cuda.core.Context.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Context.close()</span></code></a> on one thread no longer destroys a green context that
-is still current on another thread. <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> now keeps a
-reference of its own to the context it makes current, so the context stays
-alive until that thread switches away from it, instead of leaving the thread
-with a destroyed current context.
+is still bound to a <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device" title="cuda.core.Device"><code class="xref py py-class docutils literal notranslate"><span class="pre">Device</span></code></a> on another thread.
+<a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> now keeps a reference to the bound context on
+that <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device" title="cuda.core.Device"><code class="xref py py-class docutils literal notranslate"><span class="pre">Device</span></code></a>. Switching to another device does not release the
+first device’s bound context. Calling <a class="reference internal" href="../generated/cuda.core.Device.html#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.set_current()</span></code></a> with a
+different context for the same device replaces that device’s reference.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3534">#3534</a>)</p></li>
+<li><p><a class="reference internal" href="../generated/cuda.core.Context.html#cuda.core.Context.close" title="cuda.core.Context.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Context.close()</span></code></a> no longer raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> when the context is
+current on the calling thread. It now behaves the same on every thread: it
+releases only the wrapper’s reference. Making a context current by other
+means, such as <code class="docutils literal notranslate"><span class="pre">cuCtxSetCurrent</span></code> or another library, does not by itself
+make <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code> keep it alive. Make sure the context is no longer current
+on any thread before releasing its last reference. The check used to catch
+this mistake only on the calling thread.
+Code that expected the <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> must be updated.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/pull/3721">#3721</a>)</p></li>
 </ul>
 </section>
 </section>
@@ -919,6 +963,8 @@ with a destroyed current context.
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#new-features">New features</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecations">Deprecations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fixes-and-enhancements">Fixes and enhancements</a></li>
 </ul>
   </nav></div>
