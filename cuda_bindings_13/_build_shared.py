@@ -142,14 +142,21 @@ def _probe_compiler_family(command):
     return None
 
 
+def _effective_toolchain_name(name, explicit):
+    """Return the compiler family whose flags match the actual C++ compiler."""
+    if explicit or name == "msvc":
+        return name
+    compiler = os.environ.get("CXX", "").strip() or sysconfig.get_config_var("CXX") or _TOOLCHAIN_COMPILERS[name][1]
+    detected = _probe_compiler_family(compiler)
+    return detected or name
+
+
 def _resolve_toolchain_name():
     """Read CUDA_PYTHON_TOOLCHAIN, validate it, return (name, allowed, cc, cxx).
 
     The default toolchain (gnu on Linux, msvc on Windows) is the first entry
-    of the platform's allowed tuple. When no toolchain is explicitly selected,
-    probe the configured C++ compiler so an overridden CXX (including through
-    a launcher) selects matching flag families. cc/cxx are the compiler binaries
-    for the toolchain (None for msvc, which distutils discovers via the MSVC env).
+    of the platform's allowed tuple. cc/cxx are the compiler binaries for the
+    toolchain (None for msvc, which distutils discovers via the MSVC env).
     """
     if sys.platform == "win32":
         platform_key, allowed = "win32", _TOOLCHAINS_WINDOWS
@@ -160,13 +167,8 @@ def _resolve_toolchain_name():
         raise RuntimeError(
             f"CUDA_PYTHON_TOOLCHAIN={name!r} is not supported on {platform_key}. Valid values: {', '.join(allowed)}."
         )
-    explicit = bool(os.environ.get("CUDA_PYTHON_TOOLCHAIN", "").strip())
-    if not explicit and name != "msvc":
-        compiler = os.environ.get("CXX", "").strip() or _TOOLCHAIN_COMPILERS[name][1]
-        detected = _probe_compiler_family(compiler)
-        if detected is not None:
-            name = detected
     cc, cxx = _TOOLCHAIN_COMPILERS[name]
+    explicit = bool(os.environ.get("CUDA_PYTHON_TOOLCHAIN", "").strip())
     return name, allowed, cc, cxx, explicit
 
 
@@ -351,10 +353,15 @@ def resolve_toolchain(*, cxx_std, debug=False, compile_for_coverage=False, warni
       do not belong in the shared set.
     """
     name, _allowed, cc, cxx, explicit = _resolve_toolchain_name()
+    flag_toolchain = _effective_toolchain_name(name, explicit)
 
-    extra_compile_args, extra_link_args = _build_flags(name, cxx_std, debug, compile_for_coverage, warnings_as_errors)
+    extra_compile_args, extra_link_args = _build_flags(
+        flag_toolchain, cxx_std, debug, compile_for_coverage, warnings_as_errors
+    )
+    if name != "llvm":
+        extra_link_args = [arg for arg in extra_link_args if arg != "-fuse-ld=lld"]
     if tweak is not None:
-        extra_compile_args, extra_link_args = tweak(name, extra_compile_args, extra_link_args)
+        extra_compile_args, extra_link_args = tweak(flag_toolchain, extra_compile_args, extra_link_args)
 
     _apply_toolchain_env(cc, cxx, explicit)
 

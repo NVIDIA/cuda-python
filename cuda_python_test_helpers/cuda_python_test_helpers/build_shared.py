@@ -111,11 +111,34 @@ class ResolveToolchainMixin:
 
         name, _cc, _cxx, cargs, largs = self._resolve()
 
-        assert name == "llvm"
+        assert name == "gnu"
         assert seen == ["ccache clang++"]
-        assert "-fuse-ld=lld" in largs
         assert "-pedantic" not in cargs
+        assert "-fuse-ld=lld" not in largs
         assert os.environ["CXX"] == "ccache clang++"
+
+    @pytest.mark.agent_authored(model="deepseek")
+    def test_sysconfig_cxx_selects_clang_flags(self, monkeypatch):
+        monkeypatch.setattr(sys, "platform", "linux")
+        monkeypatch.delenv("CUDA_PYTHON_TOOLCHAIN", raising=False)
+        monkeypatch.delenv("CXX", raising=False)
+        monkeypatch.setattr(
+            self.build_shared.sysconfig,
+            "get_config_var",
+            lambda name: "clang++" if name == "CXX" else None,
+        )
+        seen = []
+        monkeypatch.setattr(
+            self.build_shared,
+            "_probe_compiler_family",
+            lambda command: seen.append(command) or "llvm",
+        )
+
+        _name, _cc, _cxx, cargs, largs = self._resolve()
+
+        assert seen == ["clang++"]
+        assert "-pedantic" not in cargs
+        assert "-fuse-ld=lld" not in largs
 
     @pytest.mark.agent_authored(model="glm-5.2")
     def test_case_insensitive(self, monkeypatch):
