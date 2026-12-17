@@ -383,6 +383,10 @@ jobs:
         if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' && matrix.LOCAL_CTK == '1' }}
         run: python ci/tools/check_pathfinder_ctk_libs.py nvrtc cupti
 
+      - name: "[#3636 investigation] libNVVM C thread stress"
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_BINDINGS == 'true' }}
+        run: bash ci/repro_3636/run.sh
+
       - name: Run cuda.bindings tests
         if: ${{ inputs.test-mode == 'standard' && env.TEST_BINDINGS == 'true' }}
         env:
