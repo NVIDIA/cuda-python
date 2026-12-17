@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 """Centralized CUDA environment variable handling.
@@ -103,3 +103,11 @@ def get_cuda_path_or_home() -> str | None:
 
     # Return the first (highest priority) set variable
     return next(iter(set_vars.values()))
+
+
+def get_conda_prefix() -> str | None:
+    """Return ``$CONDA_PREFIX``, or ``None`` if it is unset or empty.
+
+    Not cached: every call reads the environment.
+    """
+    return os.environ.get("CONDA_PREFIX") or None

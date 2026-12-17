@@ -24,11 +24,11 @@ from cuda.pathfinder._dynamic_libs.load_dl_common import LoadedDL
 
 
 class PlatformLoader(Protocol):
-    def check_if_already_loaded_from_elsewhere(self, desc: LibDescriptor, have_abs_path: bool) -> LoadedDL | None: ...
+    def check_if_already_loaded_from_elsewhere(self, desc: LibDescriptor) -> LoadedDL | None: ...
 
     def load_with_system_search(self, desc: LibDescriptor) -> LoadedDL | None: ...
 
-    def load_with_abs_path(self, desc: LibDescriptor, found_path: str, found_via: str | None = None) -> LoadedDL: ...
+    def load_with_abs_path(self, desc: LibDescriptor, found_path: str, found_via: str) -> LoadedDL: ...
 
 
 if sys.platform == "win32":
@@ -36,6 +36,6 @@ if sys.platform == "win32":
 else:
     from cuda.pathfinder._dynamic_libs import load_dl_linux as _impl
 
-# The platform modules already expose functions matching the PlatformLoader
-# protocol. Wrap in a simple namespace so callers use LOADER.method() syntax.
+# LOADER is the platform module itself. Its functions match the PlatformLoader
+# protocol, so callers write LOADER.method().
 LOADER: PlatformLoader = _impl

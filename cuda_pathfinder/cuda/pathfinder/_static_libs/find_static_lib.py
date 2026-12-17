@@ -2,13 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import functools
-import os
 from dataclasses import dataclass
-from typing import NoReturn, TypedDict
+from pathlib import Path
+from typing import TypedDict
 
-from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
-from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._static_libs.locate_file import locate_file
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_ARM64, WINDOWS_X64, Platform, current_platform
 
 
 class StaticLibNotFoundError(RuntimeError):
@@ -26,142 +25,104 @@ class LocatedStaticLib:
 
 
 class _StaticLibInfo(TypedDict):
-    filename: str
+    """Static-library metadata with ordered alternatives searched first-to-last."""
+
     ctk_rel_paths: tuple[str, ...]
     conda_rel_paths: tuple[str, ...]
     site_packages_dirs: tuple[str, ...]
 
 
-_SUPPORTED_STATIC_LIBS_INFO: dict[str, _StaticLibInfo] = {
-    "cudadevrt": {
-        "filename": "cudadevrt.lib" if IS_WINDOWS else "libcudadevrt.a",
-        "ctk_rel_paths": (os.path.join("lib", "x64"),) if IS_WINDOWS else ("lib64", "lib"),
-        "conda_rel_paths": ((os.path.join("lib", "x64"), "lib") if IS_WINDOWS else ("lib",)),
-        "site_packages_dirs": (
-            ("nvidia/cu13/lib/x64", "nvidia/cuda_runtime/lib/x64")
-            if IS_WINDOWS
-            else ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib")
-        ),
+_CUDADEVRT_INFO: dict[Platform, _StaticLibInfo] = {
+    LINUX: {
+        "ctk_rel_paths": ("lib64", "lib"),
+        "conda_rel_paths": ("lib",),
+        "site_packages_dirs": ("nvidia/cu13/lib", "nvidia/cuda_runtime/lib"),
+    },
+    WINDOWS_X64: {
+        "ctk_rel_paths": (str(Path("lib", "x64")),),
+        "conda_rel_paths": (str(Path("lib", "x64")), "lib"),
+        "site_packages_dirs": ("nvidia/cu13/lib/x64", "nvidia/cuda_runtime/lib/x64"),
+    },
+    WINDOWS_ARM64: {
+        "ctk_rel_paths": (str(Path("lib", "arm64")),),
+        "conda_rel_paths": (str(Path("lib", "arm64")),),
+        "site_packages_dirs": ("nvidia/cu13/lib/arm64",),
     },
 }
 
-SUPPORTED_STATIC_LIBS: tuple[str, ...] = tuple(sorted(_SUPPORTED_STATIC_LIBS_INFO.keys()))
+# cuFFT ships no static library on Windows.
+_CUFFT_STATIC_INFO: dict[Platform, _StaticLibInfo] = {
+    LINUX: {
+        "ctk_rel_paths": ("lib64", "lib"),
+        # conda-forge installs the archive only under targets/<triple>/lib, with no lib/ symlink.
+        "conda_rel_paths": ("targets/x86_64-linux/lib", "targets/sbsa-linux/lib", "targets/ppc64le-linux/lib"),
+        # No cuFFT wheel ships the static library.
+        "site_packages_dirs": (),
+    },
+}
+
+_STATIC_LIBS_INFO: dict[str, dict[Platform, _StaticLibInfo]] = {
+    "cudadevrt": _CUDADEVRT_INFO,
+    # cudart_static ships next to cudadevrt in every layout.
+    "cudart_static": _CUDADEVRT_INFO,
+    "cufft_static": _CUFFT_STATIC_INFO,
+}
 
 
-def _no_such_file_in_dir(dir_path: str, filename: str, error_messages: list[str], attachments: list[str]) -> None:
-    error_messages.append(f"No such file: {os.path.join(dir_path, filename)}")
-    if os.path.isdir(dir_path):
-        attachments.append(f'  listdir("{dir_path}"):')
-        for node in sorted(os.listdir(dir_path)):
-            attachments.append(f"    {node}")
-    else:
-        attachments.append(f'  Directory does not exist: "{dir_path}"')
+def _supported_static_libs(platform: Platform) -> tuple[str, ...]:
+    return tuple(sorted(name for name, info in _STATIC_LIBS_INFO.items() if platform in info))
 
 
-class _FindStaticLib:
-    def __init__(self, name: str) -> None:
-        if name not in _SUPPORTED_STATIC_LIBS_INFO:
-            raise ValueError(f"Unknown static library: '{name}'. Supported: {', '.join(SUPPORTED_STATIC_LIBS)}")
-        self.name: str = name
-        self.config: _StaticLibInfo = _SUPPORTED_STATIC_LIBS_INFO[name]
-        self.filename: str = self.config["filename"]
-        self.ctk_rel_paths: tuple[str, ...] = self.config["ctk_rel_paths"]
-        self.conda_rel_paths: tuple[str, ...] = self.config["conda_rel_paths"]
-        self.site_packages_dirs: tuple[str, ...] = self.config["site_packages_dirs"]
-        self.error_messages: list[str] = []
-        self.attachments: list[str] = []
-
-    def try_site_packages(self) -> str | None:
-        for rel_dir in self.site_packages_dirs:
-            sub_dir = tuple(rel_dir.split("/"))
-            for abs_dir in find_sub_dirs_all_sitepackages(sub_dir):
-                file_path = os.path.join(abs_dir, self.filename)
-                if os.path.isfile(file_path):
-                    return file_path
-        return None
-
-    def try_with_conda_prefix(self) -> str | None:
-        conda_prefix = os.environ.get("CONDA_PREFIX")
-        if not conda_prefix:
-            return None
-
-        anchor = os.path.join(conda_prefix, "Library") if IS_WINDOWS else conda_prefix
-        for rel_path in self.conda_rel_paths:
-            file_path = os.path.join(anchor, rel_path, self.filename)
-            if os.path.isfile(file_path):
-                return file_path
-        return None
-
-    def try_with_cuda_home(self) -> str | None:
-        cuda_home = get_cuda_path_or_home()
-        if cuda_home is None:
-            self.error_messages.append("CUDA_HOME/CUDA_PATH not set")
-            return None
-
-        for rel_path in self.ctk_rel_paths:
-            file_path = os.path.join(cuda_home, rel_path, self.filename)
-            if os.path.isfile(file_path):
-                return file_path
-
-        _no_such_file_in_dir(
-            os.path.join(cuda_home, self.ctk_rel_paths[0]),
-            self.filename,
-            self.error_messages,
-            self.attachments,
-        )
-        return None
-
-    def raise_not_found_error(self) -> NoReturn:
-        err = ", ".join(self.error_messages) if self.error_messages else "No search paths available"
-        att = "\n".join(self.attachments) if self.attachments else ""
-        raise StaticLibNotFoundError(f'Failure finding "{self.filename}": {err}\n{att}')
+SUPPORTED_STATIC_LIBS: tuple[str, ...] = _supported_static_libs(current_platform())
 
 
 def locate_static_lib(name: str) -> LocatedStaticLib:
-    """Locate a static library by name.
+    """Locate a static library by name, returning its resolved absolute path.
 
     Raises:
-        ValueError: If ``name`` is not a supported static library.
+        ValueError: If ``name`` is not a static library supported on this platform.
         StaticLibNotFoundError: If the static library cannot be found.
     """
-    finder = _FindStaticLib(name)
+    return _locate_static_lib(name, current_platform())
 
-    abs_path = finder.try_site_packages()
-    if abs_path is not None:
-        return LocatedStaticLib(
-            name=name,
-            abs_path=abs_path,
-            filename=finder.filename,
-            found_via="site-packages",
+
+def _locate_static_lib(name: str, platform: Platform) -> LocatedStaticLib:
+    """Search for *name* as :func:`locate_static_lib` documents, targeting *platform*."""
+    supported = ", ".join(_supported_static_libs(platform))
+    if name not in _STATIC_LIBS_INFO:
+        raise ValueError(f"Unknown static library: '{name}'. Supported: {supported}")
+    info = _STATIC_LIBS_INFO[name].get(platform)
+    if info is None:
+        raise ValueError(
+            f"Static library {name!r} is known but not available on {platform.display_name}. Supported: {supported}"
         )
+    filename = platform.static_lib_filename_format.format(name=name)
 
-    abs_path = finder.try_with_conda_prefix()
-    if abs_path is not None:
-        return LocatedStaticLib(
-            name=name,
-            abs_path=abs_path,
-            filename=finder.filename,
-            found_via="conda",
-        )
-
-    abs_path = finder.try_with_cuda_home()
-    if abs_path is not None:
-        return LocatedStaticLib(
-            name=name,
-            abs_path=abs_path,
-            filename=finder.filename,
-            found_via="CUDA_PATH",
-        )
-
-    finder.raise_not_found_error()
+    abs_path, found_via = locate_file(
+        filename,
+        site_packages_dirs=info["site_packages_dirs"],
+        conda_rel_paths=info["conda_rel_paths"],
+        ctk_rel_paths=info["ctk_rel_paths"],
+        platform=platform,
+        not_found_error=StaticLibNotFoundError,
+    )
+    return LocatedStaticLib(name=name, abs_path=abs_path, filename=filename, found_via=found_via)
 
 
 @functools.cache
 def find_static_lib(name: str) -> str:
-    """Find the absolute path to a static library.
+    """Find the resolved absolute path to a static library.
 
     Raises:
-        ValueError: If ``name`` is not a supported static library.
+        ValueError: If ``name`` is not a static library supported on this platform.
         StaticLibNotFoundError: If the static library cannot be found.
+
+    Windows on ARM (WoA) Note:
+        On Windows, this API aims to return the path to a static library whose
+        architecture matches the Python interpreter architecture. For example,
+        x64 Python running on an Arm64 machine targets the x64 library, while
+        native Arm64 Python targets the Arm64 library. This differs from
+        ``find_nvidia_binary_utility``, which targets the native machine
+        architecture when selecting architecture-specific executables.
     """
     return locate_static_lib(name).abs_path

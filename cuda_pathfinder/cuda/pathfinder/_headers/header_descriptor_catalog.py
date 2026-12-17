@@ -8,29 +8,58 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from cuda.pathfinder._utils.platform_aware import Platform
+
 HeaderPackagedWith = Literal["ctk", "other"]
 
 
 @dataclass(frozen=True, slots=True)
+class HeaderPlatformRules:
+    """Where one platform keeps a header, beyond the layout that all platforms share."""
+
+    # Subdirectories within the include dir to check before the include dir itself.
+    include_subdirs: tuple[str, ...] = ()
+    # System install directories (glob patterns; environment variables are expanded).
+    system_install_dirs: tuple[str, ...] = ()
+    # Whether to search /usr/include/<sysconfig MULTIARCH> before system_install_dirs.
+    use_multiarch_include_dir: bool = False
+    # Whether the header ships for the platform at all.
+    ships: bool = True
+
+
+NOT_SHIPPED = HeaderPlatformRules(ships=False)
+
+
+@dataclass(frozen=True, slots=True)
 class HeaderDescriptorSpec:
+    """Header metadata with ordered alternatives searched first-to-last."""
+
     name: str
     packaged_with: HeaderPackagedWith
     header_basename: str
     site_packages_dirs: tuple[str, ...] = ()
-    available_on_linux: bool = True
-    available_on_windows: bool = True
+    # The rules for each OS; ``NOT_SHIPPED`` where the header does not ship.
+    linux: HeaderPlatformRules = HeaderPlatformRules()
+    windows: HeaderPlatformRules = HeaderPlatformRules()
     # Relative path(s) from anchor point to the include directory.
     anchor_include_rel_dirs: tuple[str, ...] = ("include",)
-    # Subdirectories within the include dir to check before the include dir itself.
-    include_subdirs: tuple[str, ...] = ()
-    # Windows-only additional subdirectories within the include dir.
-    include_subdirs_windows: tuple[str, ...] = ()
-    # System install directories (glob patterns).
-    system_install_dirs: tuple[str, ...] = ()
-    # Whether to use targets/<arch>/include layout for conda on Linux.
-    conda_targets_layout: bool = True
-    # Whether to attempt CTK-root canary probing (spawns a subprocess).
-    use_ctk_root_canary: bool = True
+    # Product-specific environment variables whose values are anchor points.
+    product_root_env_vars: tuple[str, ...] = ()
+
+    def on(self, platform: Platform) -> HeaderPlatformRules:
+        """Return the rules for *platform*."""
+        rules: HeaderPlatformRules = getattr(self, platform.os)
+        return rules
+
+    @property
+    def conda_targets_layout(self) -> bool:
+        """Whether conda keeps the header under targets/<arch>/include where the platform has that layout: CTK headers only."""
+        return self.packaged_with == "ctk"
+
+    @property
+    def use_ctk_root_canary(self) -> bool:
+        """Whether to attempt CTK-root canary probing (spawns a subprocess): CTK headers only."""
+        return self.packaged_with == "ctk"
 
 
 HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
@@ -45,8 +74,8 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
             "nvidia/cu13/include/cccl",  # cuda-toolkit[cccl]==13.*
             "nvidia/cuda_cccl/include",  # cuda-toolkit[cccl]==12.*
         ),
-        include_subdirs=("cccl",),
-        include_subdirs_windows=("targets/x64/cccl", "targets/x64"),
+        linux=HeaderPlatformRules(include_subdirs=("cccl",)),
+        windows=HeaderPlatformRules(include_subdirs=("targets/x64/cccl", "targets/x64", "cccl")),
     ),
     HeaderDescriptorSpec(
         name="cublas",
@@ -71,7 +100,7 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
         packaged_with="ctk",
         header_basename="cufile.h",
         site_packages_dirs=("nvidia/cu13/include", "nvidia/cufile/include"),
-        available_on_windows=False,
+        windows=NOT_SHIPPED,
     ),
     HeaderDescriptorSpec(
         name="curand",
@@ -145,113 +174,111 @@ HEADER_DESCRIPTOR_CATALOG: tuple[HeaderDescriptorSpec, ...] = (
         packaged_with="ctk",
         header_basename="cudla.h",
         site_packages_dirs=("nvidia/cu13/include",),
-        available_on_windows=False,
+        windows=NOT_SHIPPED,
     ),
     # -----------------------------------------------------------------------
     # Third-party / separately packaged headers
     # -----------------------------------------------------------------------
     HeaderDescriptorSpec(
+        name="cudnn",
+        packaged_with="other",
+        header_basename="cudnn.h",
+        site_packages_dirs=("nvidia/cudnn/include",),
+        product_root_env_vars=("CUDNN_PATH",),
+        linux=HeaderPlatformRules(
+            system_install_dirs=("/usr/include", "/usr/local/include"),
+            use_multiarch_include_dir=True,
+        ),
+        windows=HeaderPlatformRules(system_install_dirs=("${ProgramFiles}/NVIDIA/CUDNN/v9.*/include",)),
+    ),
+    HeaderDescriptorSpec(
         name="cusolverMp",
         packaged_with="other",
         header_basename="cusolverMp.h",
         site_packages_dirs=("nvidia/cu13/include", "nvidia/cu12/include"),
-        available_on_windows=False,
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
+        windows=NOT_SHIPPED,
     ),
     HeaderDescriptorSpec(
         name="cusparseLt",
         packaged_with="other",
         header_basename="cusparseLt.h",
         site_packages_dirs=("nvidia/cu13/include", "nvidia/cusparselt/include"),
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
     ),
     HeaderDescriptorSpec(
         name="cute",
         packaged_with="other",
         header_basename="cute/tensor.hpp",
         site_packages_dirs=("cutlass_library/source/include",),
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
     ),
     HeaderDescriptorSpec(
         name="cutensor",
         packaged_with="other",
         header_basename="cutensor.h",
         site_packages_dirs=("cutensor/include",),
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
     ),
     HeaderDescriptorSpec(
         name="cudensitymat",
         packaged_with="other",
         header_basename="cudensitymat.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
+        windows=NOT_SHIPPED,
     ),
     HeaderDescriptorSpec(
         name="cupauliprop",
         packaged_with="other",
         header_basename="cupauliprop.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
+        windows=NOT_SHIPPED,
     ),
     HeaderDescriptorSpec(
         name="cutensornet",
         packaged_with="other",
         header_basename="cutensornet.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
+        windows=NOT_SHIPPED,
     ),
     HeaderDescriptorSpec(
         name="custabilizer",
         packaged_with="other",
         header_basename="custabilizer.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
+        windows=NOT_SHIPPED,
     ),
     HeaderDescriptorSpec(
         name="custatevec",
         packaged_with="other",
         header_basename="custatevec.h",
         site_packages_dirs=("cuquantum/include",),
-        available_on_windows=False,
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
+        windows=NOT_SHIPPED,
     ),
     HeaderDescriptorSpec(
         name="cutlass",
         packaged_with="other",
         header_basename="cutlass/cutlass.h",
         site_packages_dirs=("cutlass_library/source/include",),
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
     ),
     HeaderDescriptorSpec(
         name="mathdx",
         packaged_with="other",
         header_basename="libmathdx.h",
         site_packages_dirs=("nvidia/cu13/include", "nvidia/cu12/include"),
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
+    ),
+    HeaderDescriptorSpec(
+        name="nccl",
+        packaged_with="other",
+        header_basename="nccl.h",
+        site_packages_dirs=("nvidia/nccl/include",),
+        linux=HeaderPlatformRules(system_install_dirs=("/usr/include", "/usr/local/include")),
+        windows=NOT_SHIPPED,
+        anchor_include_rel_dirs=("include", "build/include"),
+        product_root_env_vars=("NCCL_HOME",),
     ),
     HeaderDescriptorSpec(
         name="nvshmem",
         packaged_with="other",
         header_basename="nvshmem.h",
         site_packages_dirs=("nvidia/nvshmem/include",),
-        available_on_windows=False,
-        system_install_dirs=("/usr/include/nvshmem_*",),
-        conda_targets_layout=False,
-        use_ctk_root_canary=False,
+        linux=HeaderPlatformRules(system_install_dirs=("/usr/include/nvshmem_*",)),
+        windows=NOT_SHIPPED,
     ),
 )

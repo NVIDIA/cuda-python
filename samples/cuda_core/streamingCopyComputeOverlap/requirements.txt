@@ -1,0 +1,5 @@
+# Streaming Copy Compute Overlap Sample Requirements
+# Requires Python 3.11 or newer
+
+cuda-core[cu13]>=1.0.0
+numpy>=2.3.2

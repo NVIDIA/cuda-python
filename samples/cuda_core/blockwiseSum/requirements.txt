@@ -1,0 +1,5 @@
+# Block-wise Array Sum Requirements
+
+cuda-core[cu13]>=1.0.0
+cupy-cuda13x>=14.0.0
+numpy>=2.3.2

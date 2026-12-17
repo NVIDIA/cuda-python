@@ -1,12 +1,74 @@
 #!/usr/bin/env bash
 
-# SPDX-FileCopyrightText: Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 #
 # SPDX-License-Identifier: Apache-2.0
 
 # A utility script to install the correct packages and run the tests.
 
 set -euo pipefail
+
+# Test-report layout for CI logs (see ci/tools/fold_pytest_sections.py):
+#   -rsxXfE orders the short test summary as skips, xfails, xpasses, failures, errors,
+#   so the FAILED/ERROR one-liners end up right above the final count line.
+#   fold_pytest_log wraps the warnings, durations, pytest-run-parallel, and skip-list
+#   sections in collapsed GitHub log groups. Pipe pytest's stdout only: the ::error
+#   annotations from pytest-github-actions-annotate-failures go to stderr, and the
+#   runner honors a workflow command only at the start of a line of its own stream.
+CI_TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fold_pytest_log() {
+  python "${CI_TOOLS_DIR}/fold_pytest_sections.py"
+}
+
+# Windows drivers can get stuck in CUDA_ERROR_OUT_OF_MEMORY for the rest of a process
+# (NVBugs 7092346, NVIDIA/cuda-python#3472). cuda_core/tests/conftest.py then stops pytest
+# with this exit code; run_pytest_with_restarts reruns the unfinished tests in a fresh
+# process. Mirrors STICKY_OOM_EXIT_CODE in cuda_core/tests/helpers/sticky_oom.py.
+STICKY_OOM_EXIT_CODE=75
+MAX_STICKY_OOM_RESTARTS=3
+
+# Usage: run_pytest_with_restarts <junit-basename> <pytest command...>
+# Each attempt writes its own JUnit file; a restart skips tests completed without failure.
+# Other pytest exit codes are returned unchanged unless pytest passed and log folding failed.
+run_pytest_with_restarts() {
+  local junit_base="${1}"
+  shift
+  local done_file="${TEST_RESULTS_DIR}/${junit_base}-finished.txt"
+  local attempt=0 junit rc fold_rc fold_failed=0
+  rm -f "${done_file}"
+  while true; do
+    junit="${TEST_RESULTS_DIR}/${junit_base}.xml"
+    if [[ ${attempt} -gt 0 ]]; then
+      junit="${TEST_RESULTS_DIR}/${junit_base}-restart${attempt}.xml"
+    fi
+    set +e
+    CUDA_CORE_TEST_DONE_FILE="${done_file}" "$@" --junitxml "${junit}" | fold_pytest_log
+    rc=${PIPESTATUS[0]} fold_rc=${PIPESTATUS[1]}
+    set -e
+    if [[ ${fold_rc} -ne 0 ]]; then
+      fold_failed=${fold_rc}
+    fi
+    if [[ ${rc} -ne ${STICKY_OOM_EXIT_CODE} ]]; then
+      # A fold failure in any attempt fails the run, as the old pipefail pipeline did.
+      if [[ ${rc} -eq 0 && ${fold_failed} -ne 0 ]]; then
+        echo "Folding the pytest log failed (exit ${fold_failed})" >&2
+        return "${fold_failed}"
+      fi
+      return "${rc}"
+    fi
+    attempt=$((attempt + 1))
+    if [[ ${attempt} -gt ${MAX_STICKY_OOM_RESTARTS} ]]; then
+      echo "Driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346); giving up after ${MAX_STICKY_OOM_RESTARTS} restarts" >&2
+      return "${rc}"
+    fi
+    echo "Driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346); restarting pytest (${attempt}/${MAX_STICKY_OOM_RESTARTS}) to run the unfinished tests"
+  done
+}
+
+# JUnit XML, one file per suite. The test workflows upload this directory as an
+# artifact: a machine-readable record of the run for follow-up tooling.
+TEST_RESULTS_DIR="$(pwd)/test-results"
+mkdir -p "${TEST_RESULTS_DIR}"
 
 # Check if the script was called with exactly 1 argument
 if [[ ${#} -ne 1 ]]; then
@@ -20,13 +82,37 @@ fi
 
 test_module=${1}
 
+TEST_FT_GROUP=()
+PYTEST_PARALLEL_ARGS=()
+if python -c 'import sys; assert not sys._is_gil_enabled()' 2> /dev/null; then
+  TEST_FT_GROUP=(--group test-ft)
+  PYTEST_PARALLEL_ARGS=(--parallel-threads=4)
+fi
+PYTEST_ARGS=(
+  -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations
+  "${PYTEST_PARALLEL_ARGS[@]}"
+)
+
 # For standard modes, install pathfinder up front (it is a direct dependency
 # of bindings, and a transitive dependency of core).  Nightly modes install
 # all wheels together in a single pip call further below.
 if [[ "${test_module}" != nightly-* ]]; then
   pushd ./cuda_pathfinder
-  echo "Installing pathfinder wheel"
-  pip install ./*.whl --group test
+  if [[ "${PATHFINDER_SOURCE:-}" == "artifact" ]]; then
+    echo "Installing pathfinder wheel from CI artifacts"
+    pathfinder_wheels=(./*.whl)
+    if [[ "${#pathfinder_wheels[@]}" -ne 1 || ! -f "${pathfinder_wheels[0]}" ]]; then
+      echo "Expected exactly one cuda-pathfinder wheel in $(pwd)" >&2
+      exit 1
+    fi
+    pip install "${pathfinder_wheels[0]}" --group test "${TEST_FT_GROUP[@]}"
+  elif [[ "${PATHFINDER_SOURCE:-}" == "published" && "${test_module}" == "bindings" ]]; then
+    echo "Installing published pathfinder for a focused bindings release"
+    pip install cuda-pathfinder --group test "${TEST_FT_GROUP[@]}"
+  else
+    echo "Error: PATHFINDER_SOURCE must be artifact, or published for bindings release tests; got ${PATHFINDER_SOURCE:-<unset>}" >&2
+    exit 1
+  fi
   popd
 fi
 
@@ -36,7 +122,7 @@ if [[ "${test_module}" == "pathfinder" ]]; then
     "LD:${CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS} " \
     "FH:${CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS} " \
     "BC:${CUDA_PATHFINDER_TEST_FIND_NVIDIA_BITCODE_LIB_STRICTNESS}"
-  pytest -ra -s -v --durations=0 tests/ |& tee /tmp/pathfinder_test_log.txt
+  pytest -ra -s -v "${PYTEST_PARALLEL_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-pathfinder.xml" tests/ |& tee /tmp/pathfinder_test_log.txt
   # Report the number of "INFO test_" lines (including zero)
   # to support quick validations based on GHA log archives.
   line_count=$(awk '/^INFO test_/ {count++} END {print count+0}' /tmp/pathfinder_test_log.txt)
@@ -44,34 +130,53 @@ if [[ "${test_module}" == "pathfinder" ]]; then
   popd
 elif [[ "${test_module}" == "bindings" ]]; then
   echo "Installing bindings wheel"
-  pushd ./cuda_bindings
-  if [[ "${LOCAL_CTK}" == 1 ]]; then
-    pip install "${CUDA_BINDINGS_ARTIFACTS_DIR}"/*.whl --group test
-  else
-    pip install $(ls "${CUDA_BINDINGS_ARTIFACTS_DIR}"/*.whl)[all] --group test
+  pushd "./${CUDA_BINDINGS_ROOT}"
+  bindings_requirements=("${CUDA_BINDINGS_ARTIFACTS_DIR}"/*.whl)
+  bindings_toolkit_requirement=()
+  if [[ "${LOCAL_CTK}" != 1 ]]; then
+    TEST_CUDA_MAJOR_MINOR="$(cut -d '.' -f 1-2 <<< "${CUDA_VER}")"
+    bindings_requirements=("${bindings_requirements[@]/%/[all]}")
+    bindings_toolkit_requirement=("cuda-toolkit==${TEST_CUDA_MAJOR_MINOR}.*")
   fi
+  pip install "${bindings_requirements[@]}" --group test "${TEST_FT_GROUP[@]}" "${bindings_toolkit_requirement[@]}"
   echo "Running bindings tests"
-  ${SANITIZER_CMD} pytest -rxXs -v --durations=0 --randomly-dont-reorganize tests/
+  ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-bindings.xml" tests/ | fold_pytest_log
   if [[ "${SKIP_CYTHON_TEST}" == 0 ]]; then
-    ${SANITIZER_CMD} pytest -rxXs -v --durations=0 --randomly-dont-reorganize tests/cython
+    ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-bindings-cython.xml" tests/cython | fold_pytest_log
   fi
   popd
 elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
   # Shared setup for core and nightly modes.
-  TEST_CUDA_MAJOR="$(cut -d '.' -f 1 <<< ${CUDA_VER})"
+  TEST_CUDA_MAJOR="$(cut -d '.' -f 1 <<< "${CUDA_VER}")"
   TEST_CUDA_MAJOR_MINOR="$(cut -d '.' -f 1-2 <<< "${CUDA_VER}")"
 
-  FREE_THREADING=""
-  if python -c 'import sys; assert not sys._is_gil_enabled()' 2> /dev/null; then
-    FREE_THREADING+="-ft"
-  fi
-
-  # Resolve bindings based on BINDINGS_SOURCE (set by env-vars):
-  #   main/backport → local wheel from artifacts dir
-  #   published     → install from PyPI by version
+  # Resolve bindings based on BINDINGS_SOURCE (set by ci_env.py):
+  #   local         → matching configured-package wheel from this run
+  #   floor         -> the oldest supported bindings, read from the Core wheel
+  #                    and installed from PyPI
   BINDINGS_ARGS=()
-  if [[ "${BINDINGS_SOURCE}" == "published" ]]; then
-    BINDINGS_ARGS+=("cuda-bindings==${TEST_CUDA_MAJOR}.${TEST_CUDA_MINOR}.*")
+  if [[ "${BINDINGS_SOURCE}" == "floor" ]]; then
+    CORE_WHL_FOR_FLOOR=("${CUDA_CORE_ARTIFACTS_DIR}"/*.whl)
+    BINDINGS_FLOOR="$(python "${CI_TOOLS_DIR}/cuda_core_bindings_floor.py" --wheel "${CORE_WHL_FOR_FLOOR[0]}" --major "${TEST_CUDA_MAJOR}")"
+    echo "cuda-bindings floor of ${CORE_WHL_FOR_FLOOR[0]##*/} for CUDA ${TEST_CUDA_MAJOR}: ${BINDINGS_FLOOR}"
+    BINDINGS_FLOOR_MINOR="$(cut -d '.' -f 2 <<< "${BINDINGS_FLOOR}")"
+    if [[ "${test_module}" == "core" && "${TEST_CUDA_MAJOR}" == "${BUILD_CUDA_MAJOR}" && "${BINDINGS_FLOOR_MINOR}" -lt "${BUILD_CUDA_MINOR}" ]]; then
+      # Every CTK minor bump (see "CUDA Toolkit minor bumps" in
+      # cuda_core/docs/agents/bindings-floor.md) opens a window in which the floor's minor is below
+      # the minor the wheel was compiled against. No released cuda-bindings
+      # at the floor can pass cuda.core's header check then, because it was
+      # generated from older headers. Use the cuda-bindings built from this
+      # commit instead. The branch is taken exactly while that window is open
+      # and stops being taken once the floor is bumped to the new minor, so it
+      # needs no per-release edit or revert.
+      echo "Floor ${BINDINGS_FLOOR} predates CUDA ${BUILD_CUDA_MAJOR}.${BUILD_CUDA_MINOR} headers; using the just-built cuda-bindings wheel"
+      BINDINGS_ARGS=("${CUDA_BINDINGS_ARTIFACTS_DIR}"/*.whl)
+      if [[ "${LOCAL_CTK}" != 1 ]]; then
+        BINDINGS_ARGS=("${BINDINGS_ARGS[0]}[all]")
+      fi
+    else
+      BINDINGS_ARGS+=("cuda-bindings==${BINDINGS_FLOOR}")
+    fi
   else
     BINDINGS_ARGS=("${CUDA_BINDINGS_ARTIFACTS_DIR}"/*.whl)
     if [[ "${LOCAL_CTK}" != 1 ]]; then
@@ -87,10 +192,19 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
   fi
 
   if [[ "${test_module}" == nightly-* ]]; then
+    if [[ "${PATHFINDER_SOURCE:-}" != "artifact" ]]; then
+      echo "Error: nightly tests require PATHFINDER_SOURCE=artifact" >&2
+      exit 1
+    fi
     # Resolve pathfinder wheel to absolute path before pushd.
     # CUDA_BINDINGS_ARTIFACTS_DIR and CUDA_CORE_ARTIFACTS_DIR are already
-    # absolute (set via realpath in env-vars).
-    PATHFINDER_WHL=($(realpath ./cuda_pathfinder/*.whl))
+    # absolute (set by ci_env.py).
+    pathfinder_wheels=(./cuda_pathfinder/*.whl)
+    if [[ "${#pathfinder_wheels[@]}" -ne 1 || ! -f "${pathfinder_wheels[0]}" ]]; then
+      echo "Expected exactly one cuda-pathfinder wheel in ./cuda_pathfinder" >&2
+      exit 1
+    fi
+    PATHFINDER_WHL=("$(realpath "${pathfinder_wheels[0]}")")
   fi
 
   if [[ "${test_module}" == "core" ]]; then
@@ -101,15 +215,50 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     echo "Installing core wheel"
     # Constrain cuda-toolkit to the requested CTK version to avoid
     # pip pulling in a newer nvidia-cuda-runtime that conflicts with it.
-    pip install "${CORE_WHL[@]}" --group "test-cu${TEST_CUDA_MAJOR}${FREE_THREADING}" "cuda-toolkit==${TEST_CUDA_MAJOR_MINOR}.*"
+    # Skip the constraint for a local CTK of the build's own (newest) minor:
+    # its toolkit wheels may not be on PyPI yet, and the local CTK is what the
+    # job tests.
+    TOOLKIT_PIN=("cuda-toolkit==${TEST_CUDA_MAJOR_MINOR}.*")
+    if [[ "${LOCAL_CTK}" == 1 && "${TEST_CUDA_MAJOR}" == "${BUILD_CUDA_MAJOR}" && "${TEST_CUDA_MINOR}" == "${BUILD_CUDA_MINOR}" ]]; then
+      TOOLKIT_PIN=()
+    fi
+    pip install "${CORE_WHL[@]}" --group "test-cu${TEST_CUDA_MAJOR}" "${TEST_FT_GROUP[@]}" "${TOOLKIT_PIN[@]}"
+    # Optional deps needed by some cuda.core samples exercised in this suite.
+    # CuPy already comes from the
+    # test-cuXX group; install the rest best-effort so those samples run
+    # instead of being waived. Samples with heavier/unavailable deps stay waived.
+    echo "Installing optional sample deps (nvtx, pillow)"
+    pip install nvtx pillow || echo "Warning: optional sample deps install failed; affected samples will be waived"
+    # curand: some samples (vectorAdd, parallelHistogram) call cp.random,
+    # which dlopens libcurand at runtime.
+    echo "Installing optional sample deps (curand)"
+    pip install "cuda-toolkit[curand]==${TEST_CUDA_MAJOR_MINOR}.*" || echo "Warning: curand install failed; affected samples will be waived"
     echo "Installed packages before core tests:"
     pip list
     echo "Running core tests"
-    ${SANITIZER_CMD} pytest -rxXs -v --durations=0 --randomly-dont-reorganize tests/
-    # Currently our CI always installs the latest bindings (from either major version).
-    # This is not compatible with the test requirements.
+    case "${CUDA_CORE_TEST_IMPORT_MODE:-}" in
+      "")
+        run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" tests/
+        ;;
+      importlib)
+        # Run from the checkout root, where spawned children cannot import test modules,
+        # so spawn targets left outside tests/helpers/ fail. example_tests/ imports its
+        # sibling run_samples module, which only resolves in the default import mode.
+        pushd ..
+        run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" \
+          --import-mode=importlib --rootdir cuda_core \
+          --ignore=cuda_core/tests/example_tests cuda_core/tests/
+        popd
+        ;;
+      *)
+        echo "Error: unsupported CUDA_CORE_TEST_IMPORT_MODE '${CUDA_CORE_TEST_IMPORT_MODE}' (expected 'importlib' or unset)" >&2
+        exit 1
+        ;;
+    esac
+    # Compiled Cython tests require the bindings used to build them. Older
+    # toolkit rows intentionally exercise published floor bindings instead.
     if [[ "${SKIP_CYTHON_TEST}" == 0 ]]; then
-      ${SANITIZER_CMD} pytest -rxXs -v --durations=0 --randomly-dont-reorganize tests/cython
+      ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-core-cython.xml" tests/cython | fold_pytest_log
     fi
     popd
   elif [[ "${test_module}" == "nightly-cuda-core" ]]; then
@@ -123,21 +272,22 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     released_ver=$(pip show cuda-core | awk '/^Version:/{print $2}')
     if [[ -n "${GITHUB_ENV:-}" ]]; then
       echo "CUDA_CORE_RELEASED_VER=${released_ver}" >> "${GITHUB_ENV}"
-      echo "CUDA_CORE_TEST_GROUP=test-cu${TEST_CUDA_MAJOR}${FREE_THREADING}" >> "${GITHUB_ENV}"
+      echo "CUDA_CORE_TEST_GROUP=test-cu${TEST_CUDA_MAJOR}" >> "${GITHUB_ENV}"
     fi
     echo "Installed packages before released cuda-core tests:"
     pip list
   else
     # Nightly optional-dependency testing: nightly-pytorch, nightly-numba-cuda,
-    # nightly-numba-cuda-mlir. Install ALL cuda-python wheels (pathfinder +
-    # bindings + core) and the optional dep in a single pip call so pip resolves
-    # version constraints in one shot.
+    # nightly-numba-cuda-mlir, nightly-samples. Install ALL cuda-python wheels
+    # (pathfinder + bindings + core) and the optional dep in a single pip call
+    # so pip resolves version constraints in one shot.
     pushd ./cuda_core
     PIP_ARGS=(
       "${PATHFINDER_WHL[@]}"
       "${BINDINGS_ARGS[@]}"
       "${CORE_WHL[@]}"
-      --group "test-cu${TEST_CUDA_MAJOR}${FREE_THREADING}"
+      --group "test-cu${TEST_CUDA_MAJOR}"
+      "${TEST_FT_GROUP[@]}"
     )
 
     if [[ "${test_module}" == "nightly-pytorch" ]]; then
@@ -152,31 +302,69 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
         PIP_ARGS+=("torch==${TORCH_VER}")
       fi
       PIP_ARGS+=(--extra-index-url "https://download.pytorch.org/whl/${TORCH_CUDA}")
+      # multiGPUGradientAverage sample: launched with Open MPI's
+      # `mpirun --allow-run-as-root -np 2` (cuda_core/tests/example_tests/test_args.json).
+      # The PyPI openmpi wheel (Linux only) provides mpirun; mpi4py binds to it.
+      # It needs 2 GPUs, so it runs only on 2-GPU nightly-pytorch rows.
+      if [[ "$(uname -s)" == Linux ]]; then
+        PIP_ARGS+=(mpi4py openmpi)
+      fi
     elif [[ "${test_module}" == "nightly-numba-cuda" ]]; then
       echo "Installing pathfinder + bindings + core + test deps + numba-cuda"
       # numba-cuda's test-cuXX group deps (can't use --group for a wheel install):
+      # numpy<2.5: numba-cuda 0.30.4 references np.row_stack, removed in numpy 2.5. See NVIDIA/numba-cuda#907.
+      # numba<0.67: numba-cuda 0.30.4 only supports Numba through 0.66. See NVIDIA/numba-cuda#940.
       PIP_ARGS+=(
         "cuda-toolkit[curand,cublas]==${TEST_CUDA_MAJOR_MINOR}.*"
         "numba-cuda[cu${TEST_CUDA_MAJOR}]"
         "cupy-cuda${TEST_CUDA_MAJOR}x"
+        "numba<0.67"
+        "numpy<2.5"
         psutil cffi pytest-xdist pytest-benchmark filecheck ml_dtypes statistics
       )
     elif [[ "${test_module}" == "nightly-numba-cuda-mlir" ]]; then
       echo "Installing pathfinder + bindings + core + numba-cuda-mlir + cupy"
-      # numpy<2.5: numba-cuda-mlir 0.4.0 registers np.row_stack, which was
-      # removed in NumPy 2.5. See NVIDIA/numba-cuda-mlir#154.
       # curand/cublas + cupy: some numba-cuda-mlir tests (e.g.
       # test_fortran_contiguous) call cp.random, which dlopens libcurand at
       # runtime. Mirror the numba-cuda branch, which installs the same libs.
+      # cccl: NVRTC needs <nv/target> for cooperative_groups / curand_kernel.h.
       PIP_ARGS+=(
         "numba-cuda-mlir[cu${TEST_CUDA_MAJOR}]"
-        "numpy<2.5"
-        "cuda-toolkit[curand,cublas]==${TEST_CUDA_MAJOR_MINOR}.*"
+        "cuda-toolkit[curand,cublas,cccl]==${TEST_CUDA_MAJOR_MINOR}.*"
         "cupy-cuda${TEST_CUDA_MAJOR}x"
       )
+    elif [[ "${test_module}" == "nightly-samples" ]]; then
+      # Third-party deps declared in the PEP 723 headers of the cuda.core
+      # samples (samples/cuda_core). No torch here: RAPIDS and torch pin
+      # incompatible nvidia-nvjitlink versions, and the torch samples run in
+      # nightly-pytorch. The sample runner skips any sample whose deps are unmet.
+      echo "Installing pathfinder + bindings + core + test deps + cuda.core sample deps"
+      PIP_ARGS+=(
+        "cuda-toolkit[cudart,cccl,curand]==${TEST_CUDA_MAJOR_MINOR}.*"
+        "cuda-cccl[cu${TEST_CUDA_MAJOR}]"
+        "nvmath-python[cu${TEST_CUDA_MAJOR}]"
+        "numba-cuda[cu${TEST_CUDA_MAJOR}]"
+        "numba<0.67"  # numba-cuda 0.30.4 supports Numba through 0.66. See NVIDIA/numba-cuda#940.
+        tensorflow
+        nvtx
+        pillow
+      )
+      # pageRank: RAPIDS publishes Linux wheels only.
+      if [[ "$(uname -s)" == Linux ]]; then
+        PIP_ARGS+=("cudf-cu${TEST_CUDA_MAJOR}" "cugraph-cu${TEST_CUDA_MAJOR}" dask-cuda)
+      fi
     fi
 
     pip install "${PIP_ARGS[@]}"
+
+    if [[ "${test_module}" == "nightly-numba-cuda" ]]; then
+      # Downgrade pytest for numba-cuda: cuda_core's test-cuXX group hard-pins
+      # pytest==9.1.0, but numba-cuda's subTest usage breaks under pytest 9.
+      # Can't add pytest<9 to PIP_ARGS above because pip can't satisfy both
+      # ==9.1.0 and <9 in one solve. See NVIDIA/numba-cuda#637.
+      pip install "pytest<9"
+    fi
+
     echo "Nightly install complete — installed packages:"
     pip list
     popd
@@ -188,6 +376,15 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
       installed_ver=$(pip show numba-cuda-mlir | awk '/^Version:/{print $2}')
       if [[ -n "${GITHUB_ENV:-}" ]]; then
         echo "NUMBA_CUDA_MLIR_VER=${installed_ver}" >> "${GITHUB_ENV}"
+      fi
+    elif [[ "${test_module}" == "nightly-numba-cuda" ]]; then
+      # Expose the installed numba-cuda version so the workflow can
+      # actions/checkout the matching v<X.Y.Z> tag from NVIDIA/numba-cuda
+      # (the wheel does not ship test_*.py files at a pytest-discoverable
+      # top level; upstream's testing/pytest.ini is required to run them).
+      installed_ver=$(pip show numba-cuda | awk '/^Version:/{print $2}')
+      if [[ -n "${GITHUB_ENV:-}" ]]; then
+        echo "NUMBA_CUDA_VER=${installed_ver}" >> "${GITHUB_ENV}"
       fi
     fi
   fi

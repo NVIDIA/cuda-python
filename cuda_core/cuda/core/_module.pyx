@@ -6,18 +6,18 @@ from __future__ import annotations
 
 cimport cython
 from libc.stddef cimport size_t
-from libc.stdint cimport intptr_t
 from libcpp.mutex cimport py_safe_call_once
 
 from collections import namedtuple
 from os import fsencode, fspath, PathLike
+import warnings
 
 from cuda.core._device import Device
 from cuda.core._launch_config cimport LaunchConfig
 from cuda.core._launch_config import LaunchConfig
 from cuda.core._stream cimport Stream, Stream_accept
 from cuda.core._program import ObjectCodeFormatType
-from cuda.core._resource_handles cimport (
+from cuda.core._rt cimport (
     LibraryHandle,
     KernelHandle,
     create_library_handle_from_file,
@@ -36,7 +36,7 @@ from cuda.core._utils.clear_error_support import (
     raise_code_path_meant_to_be_unreachable,
 )
 from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
-from cuda.core._utils.version cimport cy_binding_version, cy_driver_version
+from cuda.core._utils.version cimport cy_driver_version
 from cuda.core._utils.cuda_utils import driver
 from cuda.bindings cimport cydriver
 
@@ -147,20 +147,76 @@ cdef class KernelAttributes:
         )
 
     @property
-    def ptx_version(self) -> int:
-        """int : The PTX virtual architecture version for which the function was compiled.
-        This attribute is read-only."""
+    def virtual_arch(self) -> int:
+        """int : The virtual architecture the function's PTX was generated for.
+
+        This is the compute capability ``10 * major + minor`` of the
+        ``.target`` directive in the PTX, that is, the ``compute_XX`` of
+        ``-arch=compute_XX`` (for example, ``86`` for ``.target sm_86``).
+        It is *not* the PTX ISA version given by the ``.version`` directive,
+        which the CUDA driver does not expose.
+        This attribute is read-only.
+
+        .. versionadded:: 1.4.0
+        """
         return self._get_cached_attribute(
             self._effective_device_id(), cydriver.CU_FUNC_ATTRIBUTE_PTX_VERSION
         )
 
     @property
-    def binary_version(self) -> int:
-        """int : The binary architecture version for which the function was compiled.
-        This attribute is read-only."""
+    def binary_arch(self) -> int:
+        """int : The architecture of the binary code (SASS) loaded for the function.
+
+        This is the compute capability ``10 * major + minor`` of the SASS that
+        the driver loaded for the queried device, for example ``89`` when PTX is
+        JIT-compiled for an ``sm_89`` device.
+        This attribute is read-only.
+
+        .. versionadded:: 1.4.0
+        """
         return self._get_cached_attribute(
             self._effective_device_id(), cydriver.CU_FUNC_ATTRIBUTE_BINARY_VERSION
         )
+
+    @property
+    def ptx_version(self) -> int:
+        """int : Deprecated alias of :attr:`virtual_arch`.
+
+        Despite its name, this is not the PTX ISA version (``.version``)
+        but the virtual architecture (``.target``) of the PTX.
+        This attribute is read-only.
+
+        .. deprecated:: 1.4.0
+            Use :attr:`virtual_arch` instead. ``ptx_version`` will be removed
+            in ``cuda.core`` 2.0.0.
+        """
+        warnings.warn(
+            "KernelAttributes.ptx_version is deprecated and will be removed in "
+            "cuda.core 2.0.0; use KernelAttributes.virtual_arch instead.",
+            DeprecationWarning,
+            # A Cython property getter has no Python frame of its own, so
+            # stacklevel=1 already points at the caller's line.
+            stacklevel=1,
+        )
+        return self.virtual_arch
+
+    @property
+    def binary_version(self) -> int:
+        """int : Deprecated alias of :attr:`binary_arch`.
+
+        This attribute is read-only.
+
+        .. deprecated:: 1.4.0
+            Use :attr:`binary_arch` instead. ``binary_version`` will be removed
+            in ``cuda.core`` 2.0.0.
+        """
+        warnings.warn(
+            "KernelAttributes.binary_version is deprecated and will be removed in "
+            "cuda.core 2.0.0; use KernelAttributes.binary_arch instead.",
+            DeprecationWarning,
+            stacklevel=1,
+        )
+        return self.binary_arch
 
     @property
     def cache_mode_ca(self) -> bool:
@@ -236,6 +292,23 @@ cdef class KernelAttributes:
             cydriver.CU_FUNC_ATTRIBUTE_CLUSTER_SCHEDULING_POLICY_PREFERENCE,
         )
 
+    @property
+    def device_node_update_supported(self) -> bool:
+        """bool : Whether this kernel can be the target of device-side graph node updates.
+
+        Requires CUDA 13 build and CUDA driver 13.3+.
+        This attribute is read-only.
+        """
+        IF CUDA_CORE_BUILD_MAJOR >= 13:
+            if cy_driver_version() < (13, 3, 0):
+                raise NotImplementedError("Device node update queries require CUDA driver 13.3 or newer")
+            return bool(self._get_cached_attribute(
+                self._effective_device_id(),
+                cydriver.CU_FUNC_ATTRIBUTE_DEVICE_NODE_UPDATE_SUPPORTED,
+            ))
+        ELSE:
+            raise NotImplementedError("Device node update queries require CUDA driver 13.3 or newer")
+
 
 MaxPotentialBlockSizeOccupancyResult = namedtuple(
     "MaxPotentialBlockSizeOccupancyResult", ("min_grid_size", "max_block_size")
@@ -301,7 +374,7 @@ cdef class KernelOccupancy:
 
         Parameters
         ----------
-            dynamic_shared_memory_needed: Union[int, driver.CUoccupancyB2DSize]
+            dynamic_shared_memory_needed: int | driver.CUoccupancyB2DSize
                 The amount of dynamic shared memory in bytes needed by block.
                 Use `0` if block does not need shared memory. Use C-callable
                 represented by :obj:`~driver.CUoccupancyB2DSize` to encode
@@ -374,7 +447,7 @@ cdef class KernelOccupancy:
             ))
         return dynamic_smem_size
 
-    def max_potential_cluster_size(self, config: LaunchConfig, *, stream: Stream) -> int:
+    def max_potential_cluster_size(self, LaunchConfig config not None: LaunchConfig, *, Stream stream not None: Stream) -> int:
         """Maximum potential cluster size.
 
         The maximum potential cluster size for this kernel and given launch configuration.
@@ -393,7 +466,7 @@ cdef class KernelOccupancy:
         int
             The maximum cluster size that can be launched for this kernel and launch configuration.
         """
-        cdef cydriver.CUlaunchConfig drv_cfg = (<LaunchConfig>config)._to_native_launch_config()
+        cdef cydriver.CUlaunchConfig drv_cfg = config._to_native_launch_config()
         cdef Stream s = Stream_accept(stream)
         drv_cfg.hStream = as_cu(s._h_stream)
         cdef int cluster_size
@@ -402,7 +475,7 @@ cdef class KernelOccupancy:
             HANDLE_RETURN(cydriver.cuOccupancyMaxPotentialClusterSize(&cluster_size, func, &drv_cfg))
         return cluster_size
 
-    def max_active_clusters(self, config: LaunchConfig, *, stream: Stream) -> int:
+    def max_active_clusters(self, LaunchConfig config not None: LaunchConfig, *, Stream stream not None: Stream) -> int:
         """Maximum number of active clusters on the target device.
 
         The maximum number of clusters that could concurrently execute on the target device.
@@ -421,7 +494,7 @@ cdef class KernelOccupancy:
         int
             The maximum number of clusters that could co-exist on the target device.
         """
-        cdef cydriver.CUlaunchConfig drv_cfg = (<LaunchConfig>config)._to_native_launch_config()
+        cdef cydriver.CUlaunchConfig drv_cfg = config._to_native_launch_config()
         cdef Stream s = Stream_accept(stream)
         drv_cfg.hStream = as_cu(s._h_stream)
         cdef int num_clusters
@@ -472,11 +545,6 @@ cdef class Kernel:
             raise NotImplementedError(
                 "Driver version 12.4 or newer is required for this function. "
                 f"Using driver version {'.'.join(map(str, cy_driver_version()))}"
-            )
-        if cy_binding_version() < (12, 4, 0):
-            raise NotImplementedError(
-                "cuda.bindings 12.4 or newer is required for this function. "
-                f"Using binding version {'.'.join(map(str, cy_binding_version()))}"
             )
         cdef size_t arg_pos = 0
         cdef list param_info_data = []
@@ -534,7 +602,7 @@ cdef class Kernel:
         return self.handle
 
     @staticmethod
-    def from_handle(handle, mod: ObjectCode | None = None) -> Kernel:
+    def from_handle(handle, ObjectCode mod: ObjectCode | None = None) -> Kernel:
         """Creates a new :obj:`Kernel` object from a kernel handle.
 
         Parameters
@@ -560,10 +628,9 @@ cdef class Kernel:
         cdef LibraryHandle h_caller_lib
 
         if mod is not None:
-            h_caller_lib = (<ObjectCode>mod)._h_library
+            h_caller_lib = mod._h_library
             if h_existing_lib and h_caller_lib:
                 if as_cu(h_existing_lib) != as_cu(h_caller_lib):
-                    import warnings
                     warnings.warn(
                         "The library from the provided ObjectCode does not match "
                         "the library associated with this kernel.",
@@ -638,7 +705,8 @@ cdef class ObjectCode:
 
     @classmethod
     def _init(cls, module, code_type, *, name: str = "", symbol_mapping: dict[str, str] | None = None) -> ObjectCode:
-        assert code_type in _supported_code_type, f"{code_type=} is not supported"
+        if code_type not in _supported_code_type:
+            raise ValueError(f"{code_type=} is not supported")
         cdef ObjectCode self = ObjectCode.__new__(ObjectCode)
 
         # _h_library is assigned during _lazy_load_module
@@ -670,13 +738,13 @@ cdef class ObjectCode:
 
         Parameters
         ----------
-        module : Union[bytes, str, os.PathLike]
+        module : bytes | str | os.PathLike
             Either a bytes object containing the in-memory cubin to load, or
             a file path object (or its string representation) pointing to the
             on-disk cubin to load.
-        name : Optional[str]
+        name : str | None
             A human-readable identifier representing this code object.
-        symbol_mapping : Optional[dict]
+        symbol_mapping : dict | None
             A dictionary specifying how the unmangled symbol names (as keys)
             should be mapped to the mangled names before trying to retrieve
             them (default to no mappings).
@@ -689,13 +757,13 @@ cdef class ObjectCode:
 
         Parameters
         ----------
-        module : Union[bytes, str, os.PathLike]
+        module : bytes | str | os.PathLike
             Either a bytes object containing the in-memory ptx code to load, or
             a file path object (or its string representation) pointing to the
             on-disk ptx file to load.
-        name : Optional[str]
+        name : str | None
             A human-readable identifier representing this code object.
-        symbol_mapping : Optional[dict]
+        symbol_mapping : dict | None
             A dictionary specifying how the unmangled symbol names (as keys)
             should be mapped to the mangled names before trying to retrieve
             them (default to no mappings).
@@ -708,13 +776,13 @@ cdef class ObjectCode:
 
         Parameters
         ----------
-        module : Union[bytes, str, os.PathLike]
+        module : bytes | str | os.PathLike
             Either a bytes object containing the in-memory ltoir code to load,
             or a file path object (or its string representation) pointing to the
             on-disk ltoir file to load.
-        name : Optional[str]
+        name : str | None
             A human-readable identifier representing this code object.
-        symbol_mapping : Optional[dict]
+        symbol_mapping : dict | None
             A dictionary specifying how the unmangled symbol names (as keys)
             should be mapped to the mangled names before trying to retrieve
             them (default to no mappings).
@@ -727,13 +795,13 @@ cdef class ObjectCode:
 
         Parameters
         ----------
-        module : Union[bytes, str, os.PathLike]
+        module : bytes | str | os.PathLike
             Either a bytes object containing the in-memory fatbin to load, or
             or a file path object (or its string representation) pointing to the
             on-disk fatbin to load.
-        name : Optional[str]
+        name : str | None
             A human-readable identifier representing this code object.
-        symbol_mapping : Optional[dict]
+        symbol_mapping : dict | None
             A dictionary specifying how the unmangled symbol names (as keys)
             should be mapped to the mangled names before trying to retrieve
             them (default to no mappings).
@@ -742,16 +810,16 @@ cdef class ObjectCode:
 
     @staticmethod
     def from_object(module: bytes | str, *, name: str = "", symbol_mapping: dict[str, str] | None = None) -> ObjectCode:
-        """Create an :class:`ObjectCode` instance from an existing object code.
+        """Create an :class:`ObjectCode` instance from a host object containing device code.
 
         Parameters
         ----------
-        module : Union[bytes, str]
-            Either a bytes object containing the in-memory object code to load, or
-            a file path string pointing to the on-disk object code to load.
-        name : Optional[str]
+        module : bytes | str
+            Either a bytes object containing the in-memory host object to load, or
+            a file path string pointing to the on-disk host object to load.
+        name : str | None
             A human-readable identifier representing this code object.
-        symbol_mapping : Optional[dict]
+        symbol_mapping : dict | None
             A dictionary specifying how the unmangled symbol names (as keys)
             should be mapped to the mangled names before trying to retrieve
             them (default to no mappings).
@@ -764,12 +832,12 @@ cdef class ObjectCode:
 
         Parameters
         ----------
-        module : Union[bytes, str]
+        module : bytes | str
             Either a bytes object containing the in-memory library to load, or
             a file path string pointing to the on-disk library to load.
-        name : Optional[str]
+        name : str | None
             A human-readable identifier representing this code object.
-        symbol_mapping : Optional[dict]
+        symbol_mapping : dict | None
             A dictionary specifying how the unmangled symbol names (as keys)
             should be mapped to the mangled names before trying to retrieve
             them (default to no mappings).
@@ -811,7 +879,7 @@ cdef class ObjectCode:
             HANDLE_RETURN(get_last_error())
         return Kernel._from_handle(h_kernel)
 
-    def get_module(self) -> object:
+    def get_module(self) -> driver.CUmodule:
         """Return a context-dependent :obj:`~driver.CUmodule` for legacy interop.
 
         Bridges the native :obj:`~driver.CUlibrary` (see :attr:`handle`) to a
@@ -828,7 +896,7 @@ cdef class ObjectCode:
         cdef cydriver.CUmodule mod
         with nogil:
             HANDLE_RETURN(cydriver.cuLibraryGetModule(&mod, as_cu(self._h_library)))
-        return driver.CUmodule(<intptr_t>mod)
+        return as_py(mod)
 
     @property
     def code(self) -> CodeTypeT:

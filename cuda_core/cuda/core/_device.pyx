@@ -12,24 +12,24 @@ from libcpp.vector cimport vector
 
 import threading
 
-from cuda.core._context cimport Context
+from cuda.core._context cimport Context, Context_check_open
 from cuda.core._context import ContextOptions
 from cuda.core._device_resources cimport DeviceResources, SMResource, WorkqueueResource
 from cuda.core._event cimport Event as cyEvent
 from cuda.core._event import Event, EventOptions
 from cuda.core._memory._buffer cimport Buffer, MemoryResource
-from cuda.core._resource_handles cimport (
+from cuda.core._rt cimport (
     ContextHandle,
     GreenCtxHandle,
     create_context_handle_ref,
     create_green_ctx_handle,
+    context_synchronize,
     get_primary_context,
     get_last_error,
     as_cu,
 )
 
-from cuda.core._stream import IsStreamType, Stream
-from cuda.core._utils.clear_error_support import assert_type
+from cuda.core._stream import IsStreamType, Stream, StreamOptions
 from cuda.core._utils.cuda_utils import (
     ComputeCapability,
     CUDAError,
@@ -37,7 +37,9 @@ from cuda.core._utils.cuda_utils import (
     handle_return,
     runtime,
 )
-from cuda.core._stream cimport default_stream
+from cuda.core._stream cimport (
+    default_stream,
+)
 
 from typing import TYPE_CHECKING
 
@@ -924,34 +926,46 @@ cdef class DeviceProperties:
     @property
     def host_memory_pools_supported(self) -> bool:
         """bool: Device supports HOST location with the cuMemAllocAsync and cuMemPool family of APIs."""
-        return bool(
-            self._get_cached_attribute(driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HOST_MEMORY_POOLS_SUPPORTED)
-        )
+        IF CUDA_CORE_BUILD_MAJOR < 13:
+            return False
+        ELSE:
+            return bool(
+                self._get_cached_attribute(driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HOST_MEMORY_POOLS_SUPPORTED)
+            )
 
     @property
     def host_virtual_memory_management_supported(self) -> bool:
         """bool: Device supports HOST location with the virtual memory management APIs like cuMemCreate, cuMemMap and related APIs."""
-        return bool(
-            self._get_cached_attribute(
-                driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HOST_VIRTUAL_MEMORY_MANAGEMENT_SUPPORTED
+        IF CUDA_CORE_BUILD_MAJOR < 13:
+            return False
+        ELSE:
+            return bool(
+                self._get_cached_attribute(
+                    driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HOST_VIRTUAL_MEMORY_MANAGEMENT_SUPPORTED
+                )
             )
-        )
 
     @property
     def host_alloc_dma_buf_supported(self) -> bool:
         """bool: Device supports page-locked host memory buffer sharing with dma_buf mechanism."""
-        return bool(
-            self._get_cached_attribute(driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HOST_ALLOC_DMA_BUF_SUPPORTED)
-        )
+        IF CUDA_CORE_BUILD_MAJOR < 13:
+            return False
+        ELSE:
+            return bool(
+                self._get_cached_attribute(driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_HOST_ALLOC_DMA_BUF_SUPPORTED)
+            )
 
     @property
     def only_partial_host_native_atomic_supported(self) -> bool:
         """bool: Link between the device and the host supports only some native atomic operations."""
-        return bool(
-            self._get_cached_attribute(
-                driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_ONLY_PARTIAL_HOST_NATIVE_ATOMIC_SUPPORTED
+        IF CUDA_CORE_BUILD_MAJOR < 13:
+            return False
+        ELSE:
+            return bool(
+                self._get_cached_attribute(
+                    driver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_ONLY_PARTIAL_HOST_NATIVE_ATOMIC_SUPPORTED
+                )
             )
-        )
 
 
 class Device:
@@ -962,12 +976,19 @@ class Device:
     and use the same GPU device.
 
     While acting as the entry point, many other CUDA resources can be
-    allocated such as streams and buffers. Any :obj:`~_context.Context` dependent
-    resource created through this device, will continue to refer to
-    this device's context.
+    allocated such as streams and buffers. Context-dependent resources
+    created through this device, such as streams and events, are created in
+    the device's bound context (see :attr:`context`), not in whichever
+    context is current on the calling thread. The exception is
+    :meth:`allocate`, which delegates to :attr:`memory_resource`.
 
     Newly returned :obj:`~_device.Device` objects are thread-local singletons
     for a specified device.
+
+    A pickled :obj:`~_device.Device` names its device by UUID. Unpickling
+    returns the device with that UUID in the receiving process, whatever its
+    ordinal is there, and raises ``RuntimeError`` if that device is not
+    visible. The pickled form is for processes on the same machine.
 
     Note
     ----
@@ -1009,6 +1030,7 @@ class Device:
             raise CUDAError(
                 f"Device {self._device_id} is not yet initialized, perhaps you forgot to call .set_current() first?"
             )
+        Context_check_open(self._context)
 
 
     @classmethod
@@ -1021,9 +1043,12 @@ class Device:
         tuple of Device
             A tuple containing instances of available devices.
         """
-        from cuda.core import system
-        total = system.get_num_devices()
-        return tuple(cls(device_id) for device_id in range(total))
+        return cls._get_all_devices_from_cuda_driver()
+
+    @classmethod
+    def _get_all_devices_from_cuda_driver(cls):
+        Device_ensure_cuda_initialized()
+        return tuple(Device_ensure_tls_devices(cls))
 
     def to_system_device(self) -> 'cuda.core.system.Device':
         """
@@ -1038,13 +1063,6 @@ class Device:
         cuda.core.system.Device
             The corresponding system-level device instance used for NVML access.
         """
-        from cuda.core.system._system import CUDA_BINDINGS_NVML_IS_COMPATIBLE
-
-        if not CUDA_BINDINGS_NVML_IS_COMPATIBLE:
-            raise RuntimeError(
-                "cuda.core.system.Device requires cuda-bindings 12.9.6+ for CUDA 12.x, or cuda-bindings 13.2.0+ for CUDA 13.x"
-            )
-
         from cuda.core.system import Device as SystemDevice
         return SystemDevice(uuid=self.uuid)
 
@@ -1159,7 +1177,18 @@ class Device:
 
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this device.
+        """Return this device's bound :obj:`~_context.Context`.
+
+        The bound context is the context that :meth:`set_current` most
+        recently made current for this device on the calling thread: the
+        primary context, or the ``ctx`` passed to it, such as a green context.
+        Device methods that create resources or synchronize use the bound
+        context even when a different context is current, and do not change
+        which context is current. The exception is :meth:`allocate`, which
+        delegates to :attr:`memory_resource`; the memory resource and the
+        stream passed to it determine where memory is allocated. Changes to
+        the current context made other than through :meth:`set_current` do
+        not change the bound context.
 
         Note
         ----
@@ -1167,7 +1196,10 @@ class Device:
 
         """
         self._check_context_initialized()
-        return self._context
+        # Hand out a wrapper of its own: closing it must not drop the reference
+        # this Device keeps for its bound context (#3534).
+        cdef Context ctx = self._context
+        return Context._from_handle(Context, ctx._h_context, ctx._device_id)
 
     @property
     def memory_resource(self) -> MemoryResource:
@@ -1187,26 +1219,31 @@ class Device:
                 from cuda.core._memory import DeviceMemoryResource
                 self._memory_resource = DeviceMemoryResource(self._device_id)
             else:
-                from cuda.core._memory._legacy import _SynchronousMemoryResource
-                self._memory_resource = _SynchronousMemoryResource(self._device_id)
+                from cuda.core._memory._synchronous_memory_resource import (
+                    _SynchronousMemoryResource,
+                )
+                self._memory_resource = _SynchronousMemoryResource(
+                    self._device_id, self._context)
 
         return self._memory_resource
 
     @memory_resource.setter
-    def memory_resource(self, mr: MemoryResource) -> None:
-        from cuda.core._memory import MemoryResource
-        assert_type(mr, MemoryResource)
+    def memory_resource(self, MemoryResource mr not None: MemoryResource) -> None:
         self._memory_resource = mr
 
     @property
     def default_stream(self) -> Stream:
-        """Return default CUDA :obj:`~_stream.Stream` associated with this device.
+        """Return a default CUDA :obj:`~_stream.Stream` token.
 
         The type of default stream returned depends on if the environment
         variable CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM is set.
 
         If set, returns a per-thread default stream. Otherwise returns
         the legacy stream.
+
+        The token has no owning context. It resolves against the CUDA context
+        current on the calling thread when used, regardless of which
+        :class:`Device` returned it.
 
         """
         return default_stream()
@@ -1227,26 +1264,37 @@ class Device:
         return self._device_id == other._device_id
 
     def __reduce__(self) -> tuple[object, ...]:
-        return Device, (self.device_id,)
+        # Device ordinals are per process; the receiver maps the UUID to its own device.
+        return _device_from_uuid, (self.uuid,)
 
-    def set_current(self, ctx: Context | None = None) -> Context | None:
-        """Set device to be used for GPU executions.
+    def set_current(self, Context ctx: Context | None = None) -> Context | None:
+        """Make a CUDA context current on the calling host thread.
 
-        Initializes CUDA and sets the calling thread to a valid CUDA
-        context. By default the primary context is used, but optional `ctx`
-        parameter can be used to explicitly supply a :obj:`~_context.Context` object.
+        If ``ctx`` is omitted or ``None``, this method makes the device's
+        primary context current, even if a different context on the same
+        device is already current. Otherwise, it makes the supplied context,
+        such as a green context, current. In either case, it replaces the top
+        of the calling thread's context stack if the stack is not empty. The
+        context made current also becomes the bound context (see
+        :attr:`context`) of the device it belongs to.
 
-        Providing a `ctx` causes the previous set context to be popped and returned.
+        If ``ctx`` was created on a different device than this receiver, the call
+        is delegated to that device's own :meth:`set_current`. This keeps that
+        device's bookkeeping consistent and lets a context this method handed
+        out for a different device be made current again through any ``Device``
+        object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters
         ----------
         ctx : :obj:`~_context.Context`, optional
-            Optional context to push onto this device's current thread stack.
+            Context to make current instead of the primary context.
 
         Returns
         -------
         :obj:`~_context.Context`, optional
-            Popped context.
+            If ``ctx`` is a :obj:`~_context.Context` and the calling thread
+            already had a current context, return that previous context.
+            Otherwise, return ``None``.
 
         Examples
         --------
@@ -1261,30 +1309,45 @@ class Device:
         """
         cdef ContextHandle h_context
         cdef cydriver.CUcontext prev_ctx, curr_ctx
+        cdef cydriver.CUdevice prev_dev
         cdef Context prev_owned = None
+        cdef Context own_ctx
 
         if ctx is not None:
-            # TODO: revisit once Context is cythonized
-            assert_type(ctx, Context)
+            Context_check_open(ctx)
             if ctx._device_id != self._device_id:
-                raise RuntimeError(
-                    "the provided context was created on the device with"
-                    f" id={ctx._device_id}, which is different from the target id={self._device_id}"
-                )
+                # The CUDA context stack is per-thread, not per-Device-object,
+                # so pushing/popping a foreign-device context is delegated to
+                # the device that owns it. Its bookkeeping (_context,
+                # _has_inited) is updated for the new bound context; ours is not.
+                return Device(ctx._device_id).set_current(ctx)
             if self._has_inited and self._context is not None:
                 prev_owned = self._context
-            # prev_ctx is the previous context
-            curr_ctx = as_cu(ctx._h_context)
+            # Keep our own reference to the bound context so closing the
+            # caller's Context does not destroy a cuda.core green context
+            # while it is still bound (#3534). Take the reference before
+            # releasing the GIL so a close() on another thread cannot empty
+            # the caller's handle between the switch and the copy.
+            own_ctx = Context._from_handle(Context, ctx._h_context, ctx._device_id)
+            curr_ctx = as_cu(own_ctx._h_context)
             prev_ctx = NULL
             with nogil:
-                HANDLE_RETURN(cydriver.cuCtxPopCurrent(&prev_ctx))
-                HANDLE_RETURN(cydriver.cuCtxPushCurrent(curr_ctx))
+                HANDLE_RETURN(cydriver.cuCtxGetCurrent(&prev_ctx))
+                if prev_ctx != NULL:
+                    HANDLE_RETURN(cydriver.cuCtxGetDevice(&prev_dev))
+                # cuCtxSetCurrent replaces the top of the thread's context stack
+                # in one driver call (or binds ctx when nothing is current), so
+                # a failure leaves the previous context current instead of
+                # leaving the thread with no context, as a failed pop-then-push
+                # would.
+                HANDLE_RETURN(cydriver.cuCtxSetCurrent(curr_ctx))
             self._has_inited = True
-            self._context = ctx  # Store owning context reference
+            self._context = own_ctx
             if prev_ctx != NULL:
                 if prev_owned is not None and as_cu(prev_owned._h_context) == prev_ctx:
                     return prev_owned
-                return Context._from_handle(Context, create_context_handle_ref(prev_ctx), self._device_id)
+                return Context._from_handle(
+                    Context, create_context_handle_ref(prev_ctx), <int>prev_dev)
         else:
             # use primary ctx
             h_context = get_primary_context(self._device_id)
@@ -1296,7 +1359,7 @@ class Device:
             with nogil:
                 HANDLE_RETURN(cydriver.cuCtxSetCurrent(as_cu(h_context)))
             self._has_inited = True
-            self._context = Context._from_handle(Context, h_context, self._device_id)  # Store owning context
+            self._context = Context._from_handle(Context, h_context, self._device_id)  # Store an owning handle
 
     def create_context(self, options: ContextOptions | None = None) -> Context:
         """Create a new :obj:`~_context.Context` object.
@@ -1364,8 +1427,8 @@ class Device:
 
         return Context._from_green_ctx(Context, h_green, self._device_id)
 
-    def create_stream(self, obj: IsStreamType | None = None, options: object = None) -> Stream:
-        """Create a :obj:`~_stream.Stream` object.
+    def create_stream(self, obj: IsStreamType | None = None, options: StreamOptions | None = None) -> Stream:
+        """Create or wrap a :obj:`~_stream.Stream` object.
 
         New stream objects can be created in two different ways:
 
@@ -1377,7 +1440,7 @@ class Device:
 
         Note
         ----
-        Device must be initialized.
+        Device must be initialized. New streams are created on this device.
 
         Parameters
         ----------
@@ -1396,7 +1459,7 @@ class Device:
         return Stream._init(obj=obj, options=options, device_id=self._device_id, ctx=self._context)
 
     def create_event(self, options: EventOptions | None = None) -> Event:
-        """Create an :obj:`~_event.Event` object without recording it to a :obj:`~_stream.Stream`.
+        """Create an :obj:`~_event.Event` on this device without recording it to a :obj:`~_stream.Stream`.
 
         Note
         ----
@@ -1446,7 +1509,12 @@ class Device:
         return self.memory_resource.allocate(size, stream=stream)
 
     def sync(self) -> None:
-        """Synchronize the device.
+        """Synchronize this device's bound context.
+
+        Waits for all preceding work in this device's bound :obj:`~_context.Context`
+        to complete. Only that context is synchronized, not the device as a
+        whole; work queued in a different context on the same device (e.g. a
+        green context) is unaffected.
 
         Note
         ----
@@ -1454,10 +1522,11 @@ class Device:
 
         """
         self._check_context_initialized()
-        handle_return(runtime.cudaDeviceSynchronize())
+        cdef Context ctx = self._context
+        HANDLE_RETURN(context_synchronize(ctx._h_context))
 
     def create_graph_builder(self) -> GraphBuilder:
-        """Create a new :obj:`~graph.GraphBuilder` object.
+        """Create a new :obj:`~graph.GraphBuilder` on this device.
 
         Returns
         -------
@@ -1471,12 +1540,10 @@ class Device:
         return GraphBuilder._init(self.create_stream())
 
     def create_opaque_array(self, options: OpaqueArrayOptions) -> OpaqueArray:
-        """Create an :obj:`~cuda.core.texture.OpaqueArray` on the current device.
+        """Create an :obj:`~cuda.core.texture.OpaqueArray` on this device.
 
         Allocates an opaque, hardware-laid-out CUDA array for texture/surface
-        access. The array is created in the current CUDA context, so make this
-        device current with :meth:`set_current` before calling (mirroring
-        :meth:`create_stream` / :meth:`create_event`).
+        access.
 
         Note
         ----
@@ -1497,15 +1564,13 @@ class Device:
         from cuda.core.texture._array import _create_opaque_array
 
         self._check_context_initialized()
-        return _create_opaque_array(options)
+        return _create_opaque_array(options, self._context, self._device_id)
 
     def create_mipmapped_array(self, options: MipmappedArrayOptions) -> MipmappedArray:
-        """Create a :obj:`~cuda.core.texture.MipmappedArray` on the current device.
+        """Create a :obj:`~cuda.core.texture.MipmappedArray` on this device.
 
         Allocates a mipmapped CUDA array for texture/surface access across
-        levels. The array is created in the current CUDA context, so make this
-        device current with :meth:`set_current` before calling (mirroring
-        :meth:`create_stream` / :meth:`create_event`).
+        levels.
 
         Note
         ----
@@ -1526,20 +1591,18 @@ class Device:
         from cuda.core.texture._mipmapped_array import _create_mipmapped_array
 
         self._check_context_initialized()
-        return _create_mipmapped_array(options)
+        return _create_mipmapped_array(options, self._context, self._device_id)
 
     def create_texture_object(
         self, *, resource: ResourceDescriptor, options: TextureObjectOptions | None = None
     ) -> TextureObject:
-        """Create a :obj:`~cuda.core.texture.TextureObject` on the current device.
+        """Create a :obj:`~cuda.core.texture.TextureObject` on this device.
 
         Binds a resource (an :obj:`~cuda.core.texture.OpaqueArray` /
         :obj:`~cuda.core.texture.MipmappedArray` / linear or pitch2d
         :obj:`~cuda.core.Buffer`, wrapped in a
         :obj:`~cuda.core.texture.ResourceDescriptor`) as a bindless texture for
-        kernel-side sampled reads. The object is created in the current CUDA
-        context, so make this device current with :meth:`set_current` before
-        calling (mirroring :meth:`create_stream` / :meth:`create_event`).
+        kernel-side sampled reads. The resource must belong to this device.
 
         Note
         ----
@@ -1562,18 +1625,16 @@ class Device:
         from cuda.core.texture._texture import _create_texture_object
 
         self._check_context_initialized()
-        return _create_texture_object(resource, options)
+        return _create_texture_object(
+            resource, options, self._context, self._device_id)
 
     def create_surface_object(self, *, resource: ResourceDescriptor) -> SurfaceObject:
-        """Create a :obj:`~cuda.core.texture.SurfaceObject` on the current device.
+        """Create a :obj:`~cuda.core.texture.SurfaceObject` on this device.
 
         Binds an :obj:`~cuda.core.texture.OpaqueArray` (via a
         :obj:`~cuda.core.texture.ResourceDescriptor`) as a bindless surface for
         kernel-side typed load/store. The backing array must have been created
-        with ``is_surface_load_store=True``. The object is created in the
-        current CUDA context, so make this device current with
-        :meth:`set_current` before calling (mirroring :meth:`create_stream` /
-        :meth:`create_event`).
+        with ``is_surface_load_store=True`` and must belong to this device.
 
         Note
         ----
@@ -1595,7 +1656,32 @@ class Device:
         from cuda.core.texture._surface import _create_surface_object
 
         self._check_context_initialized()
-        return _create_surface_object(resource)
+        return _create_surface_object(
+            resource, self._context, self._device_id)
+
+
+def _device_from_uuid(device_uuid: str) -> Device:
+    """Return the visible device whose :attr:`Device.uuid` is ``device_uuid``.
+
+    Device ordinals are per process (``CUDA_VISIBLE_DEVICES`` can renumber
+    devices), so objects that cross a process boundary name their devices by
+    UUID, and the receiving process maps each UUID back with this function.
+
+    Raises
+    ------
+    RuntimeError
+        If no device visible to this process has the UUID.
+    """
+    devices = Device.get_all_devices()
+    for device in devices:
+        if device.uuid == device_uuid:
+            return device
+    visible = ", ".join(f"{device.device_id} ({device.uuid})" for device in devices) or "none"
+    raise RuntimeError(
+        f"no CUDA device visible to this process has UUID {device_uuid}; the visible devices are: "
+        f"{visible}. Make the device visible to this process, for example through CUDA_VISIBLE_DEVICES."
+    )
+
 
 
 cdef inline int Device_ensure_cuda_initialized() except? -1:
@@ -1605,11 +1691,9 @@ cdef inline int Device_ensure_cuda_initialized() except? -1:
         with _lock, nogil:
             HANDLE_RETURN(cydriver.cuInit(0))
             _is_cuInit = True
-        try:
+        IF CUDA_CORE_BUILD_MAJOR >= 13:
+            # cuda-bindings 13.3 added this function. The 12.x line does not have it.
             from cuda.bindings.utils import warn_if_cuda_major_version_mismatch
-        except ImportError:
-            pass
-        else:
             warn_if_cuda_major_version_mismatch()
     return 0
 
@@ -1627,7 +1711,11 @@ cdef inline int Device_resolve_device_id(device_id) except? -1:
         elif err == cydriver.CUresult.CUDA_ERROR_INVALID_CONTEXT:
             with nogil:
                 HANDLE_RETURN(cydriver.cuCtxGetCurrent(&ctx))
-            assert <void*>(ctx) == NULL
+            if <void*>(ctx) != NULL:
+                raise RuntimeError(
+                    "internal cuda.core error, please report: cuCtxGetDevice returned "
+                    "CUDA_ERROR_INVALID_CONTEXT while a context is current"
+                )
             return 0  # cudart behavior
         else:
             HANDLE_RETURN(err)
