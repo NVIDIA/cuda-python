@@ -35,7 +35,7 @@ release = os.environ["SPHINX_CUDA_BINDINGS_VER"]
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    "release_drafts",
+    "release_toc",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",

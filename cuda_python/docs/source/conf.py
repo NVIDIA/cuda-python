@@ -41,7 +41,6 @@ def _html_baseurl():
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    "release_drafts",
     "sphinx.ext.autodoc",
     "sphinx.ext.napoleon",
     "myst_nb",

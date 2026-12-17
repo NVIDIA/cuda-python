@@ -89,7 +89,7 @@ def test_sphinx_release_index_links_public_prereleases(tmp_path, monkeypatch):
         "-D",
         "root_doc=release",
         "-D",
-        "extensions=release_toc,release_drafts",
+        "extensions=release_toc",
         str(source),
         str(rendered),
     ]
@@ -98,8 +98,9 @@ def test_sphinx_release_index_links_public_prereleases(tmp_path, monkeypatch):
     package = {"package_root": "cuda_bindings_13", "release_version": version}
     assert check_rendered(tmp_path, f"v{version}", component, package) == 0
     index = (rendered / "release.html").read_text(encoding="utf-8")
-    for visible in ("13.5.1", "13.6.0b1"):
-        assert f'href="release/{visible}-notes.html"' in index
+    public_versions = (version, "13.6.0b1", "13.5.1")
+    positions = [index.index(f'href="release/{visible}-notes.html">{visible}</a>') for visible in public_versions]
+    assert positions == sorted(positions)
     for internal in ("13.6.0a1", "13.6.1.dev1"):
         assert f'href="release/{internal}-notes.html"' not in index
 
@@ -118,16 +119,17 @@ def test_sphinx_draft_notes_in_development_docs(tmp_path, monkeypatch, draft_mod
     rendered = tmp_path / "html"
     notes_dir = source / "release"
     notes_dir.mkdir(parents=True)
-    release_index = repo / "cuda_python/docs/source/release.rst"
+    release_index = repo / "cuda_bindings_12/docs/source/release.rst"
     (source / "release.rst").write_text(release_index.read_text(encoding="utf-8"), encoding="utf-8")
 
-    drafts = ("unreleased-notes", "13.X.Y-notes", "13.5.X-notes")
+    drafts = ("unreleased-notes", "12.X.Y-notes", "12.9.X-notes")
     body = "Fixes\n-----\n\nA change to the documented API.\n"
     for draft in drafts:
         (notes_dir / f"{draft}.rst").write_text(body, encoding="utf-8")
-    (notes_dir / "13.5.2-notes.rst").write_text(
-        "13.5.2 Release Notes\n====================\n\n" + body, encoding="utf-8"
-    )
+    release_versions = ("12.9.11", "12.9.10", "12.9.9", "12.9.2")
+    for version in release_versions:
+        title = f"{version} Release Notes"
+        (notes_dir / f"{version}-notes.rst").write_text(f"{title}\n{'=' * len(title)}\n\n" + body, encoding="utf-8")
 
     args = [
         "-q",
@@ -136,19 +138,27 @@ def test_sphinx_draft_notes_in_development_docs(tmp_path, monkeypatch, draft_mod
         "-D",
         "root_doc=release",
         "-D",
-        "extensions=release_toc,release_drafts",
+        "extensions=release_toc",
         str(source),
         str(rendered),
     ]
     assert build_main(args) == 0
     index = (rendered / "release.html").read_text(encoding="utf-8")
     search = (rendered / "searchindex.js").read_text(encoding="utf-8")
+    release_positions = [
+        index.index(f'href="release/{version}-notes.html">{version}</a>') for version in release_versions
+    ]
+    assert release_positions == sorted(release_positions)
+    if draft_mode:
+        assert 'rel="next" title="Unreleased Developments"' in index
+
     for draft in drafts:
         docname = f"release/{draft}"
         page = rendered / f"{docname}.html"
         if draft_mode:
             html = page.read_text(encoding="utf-8")
-            assert f'href="{docname}.html">Unreleased Developments</a>' in index
+            draft_link = f'href="{docname}.html">Unreleased Developments</a>'
+            assert index.index(draft_link) < release_positions[0]
             assert "<h1>Unreleased Developments" in html
             assert "These changes are in development and may change before release." in html
             assert "A change to the documented API." in html
@@ -159,8 +169,8 @@ def test_sphinx_draft_notes_in_development_docs(tmp_path, monkeypatch, draft_mod
             assert docname not in search
             assert not (rendered / "_sources" / f"{docname}.rst.txt").exists()
 
-    final = (rendered / "release/13.5.2-notes.html").read_text(encoding="utf-8")
-    assert "13.5.2 Release Notes" in final
+    final = (rendered / "release/12.9.11-notes.html").read_text(encoding="utf-8")
+    assert "12.9.11 Release Notes" in final
     assert "<h1>Unreleased Developments" not in final
 
 
