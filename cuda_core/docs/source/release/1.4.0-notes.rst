@@ -27,6 +27,10 @@ Deprecations
   ``cuda.core`` 2.0.0.
   (`#627 <https://github.com/NVIDIA/cuda-python/issues/627>`__)
 
+- Passing a foreign ``__cuda_stream__`` object directly to :meth:`Stream.wait`
+  is deprecated. Wrap it once with :meth:`Device.create_stream` and pass the
+  resulting :class:`Stream` to ``wait()``.
+
 Fixes and enhancements
 ----------------------
 
