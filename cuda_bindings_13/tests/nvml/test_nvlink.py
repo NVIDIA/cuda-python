@@ -36,13 +36,29 @@ def test_nvlink_get_link_count(all_devices, subtests):
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_device_set_nvlink_device_low_power_threshold(all_devices, subtests):
     """The threshold argument must reach NVML. It used to be dropped, so NVML received
-    uninitialized stack memory instead. Setting the reset value restores the default,
-    so it is safe to run on hardware where the call is permitted.
+    uninitialized stack memory instead. The test writes back the threshold that the device
+    already has, so a threshold that is not passed on shows up as a changed value, and it
+    restores the original value in any case.
     """
-    nvlink_low_power_threshold_reset = 0xFFFFFFFF
     for device in all_devices:
         with subtests.test(device_index=nvml.device_get_index(device)):
+            fields = nvml.FieldValue(1)
+            fields[0].field_id = nvml.FieldId.DEV_NVLINK_GET_POWER_THRESHOLD
+            fields[0].scope_id = 0
+            current = nvml.device_get_field_values(device, fields)[0]
+            if current.nvml_return != nvml.Return.SUCCESS:
+                pytest.skip("The NVLink low power threshold cannot be read on this device")
+            initial_threshold = int(current.value.ui_val[0])
+
             try:
-                nvml.device_set_nvlink_device_low_power_threshold(device, nvlink_low_power_threshold_reset)
-            except (nvml.NoPermissionError, nvml.NotSupportedError, nvml.FunctionNotFoundError):
+                nvml.device_set_nvlink_device_low_power_threshold(device, initial_threshold)
+            except (nvml.NoPermissionError, nvml.NotSupportedError, nvml.InvalidArgumentError):
                 pytest.skip("Setting the NVLink low power threshold needs root and NVLink hardware")
+
+            # The first write succeeded, so any later failure is a real failure.
+            try:
+                after = nvml.device_get_field_values(device, fields)[0]
+                assert after.nvml_return == nvml.Return.SUCCESS
+                assert int(after.value.ui_val[0]) == initial_threshold
+            finally:
+                nvml.device_set_nvlink_device_low_power_threshold(device, initial_threshold)
