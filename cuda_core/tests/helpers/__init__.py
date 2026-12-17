@@ -27,7 +27,7 @@ def supports_ipc_mempool(device_id: int | object) -> bool:
 
     Uses cuDeviceGetAttribute(CU_DEVICE_ATTRIBUTE_MEMPOOL_SUPPORTED_HANDLE_TYPES)
     to check for CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR support. Does not
-    require an active CUDA context.
+    require a current CUDA context.
 
     Unsupported handle types are represented by a successful query whose bitmask
     lacks the POSIX-FD bit, so the check below naturally returns False.

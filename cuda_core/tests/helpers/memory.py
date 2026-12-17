@@ -36,6 +36,22 @@ MEMPOOL_RESOURCE_CLASSES = [
 VMM_HANDLE_TYPE = "win32_kmt" if IS_WINDOWS else "posix_fd"
 
 
+def pool_test_stream(device):
+    """Return a new nonblocking stream for one pool-test invocation.
+
+    Call it inside the test body so that each ``pytest-run-parallel`` worker
+    gets its own stream. Do not turn it into a fixture: workers can share a
+    fixture value, which would put them back on one stream.
+
+    Pool tests use this instead of ``device.default_stream`` because
+    concurrent pool teardown on the shared legacy default stream can hang or
+    crash libcuda (NVIDIA/cuda-python#3350). The stream is not synchronized
+    here; tests spell out any ordering they need, such as retiring an async
+    free before closing the pool.
+    """
+    return device.create_stream()
+
+
 class UnreleasedMemoryResourceWarning(Warning):
     """A test or fixture left an owned memory pool or VA reservation alive without ``init_cuda``."""
 

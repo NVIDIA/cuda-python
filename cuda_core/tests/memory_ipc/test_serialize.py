@@ -24,7 +24,7 @@ from helpers.ipc_buffer_children import (
     serialization_direct_child,
     serialization_with_mr_child,
 )
-from helpers.memory import close_ipc_descriptor_on_exit, drain_on_exit, is_pool_resource
+from helpers.memory import close_ipc_descriptor_on_exit, drain_on_exit, is_pool_resource, pool_test_stream
 
 NBYTES = 64
 
@@ -45,7 +45,7 @@ class TestObjectSerializationDirect:
     def test_main(self, ipc_device, ipc_memory_resource):
         device = ipc_device
         mr = ipc_memory_resource
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc:
             drain_on_exit(stack, stream)
@@ -85,7 +85,7 @@ class TestObjectSerializationWithMR:
         """Test sending IPC memory objects to a child through a pipe."""
         device = ipc_device
         mr = ipc_memory_resource
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         # Stop children before closing their shared buffers, including on failure.
         with contextlib.ExitStack() as stack, ipc_send_scope() as send_ipc, contextlib.ExitStack() as children:
@@ -136,7 +136,7 @@ class TestObjectPassing:
         device = ipc_device
         mr = ipc_memory_resource
         alloc_handle = mr.allocation_handle if is_pool_resource(mr) else None
-        stream = device.default_stream
+        stream = pool_test_stream(device)
         # Stop children before closing their shared buffers, including on failure.
         with contextlib.ExitStack() as stack, contextlib.ExitStack() as children:
             drain_on_exit(stack, stream)
