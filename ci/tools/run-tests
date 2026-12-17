@@ -229,10 +229,15 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     # instead of being waived. Samples with heavier/unavailable deps stay waived.
     echo "Installing optional sample deps (nvtx, pillow)"
     pip install nvtx pillow || echo "Warning: optional sample deps install failed; affected samples will be waived"
-    # curand: some samples (vectorAdd, parallelHistogram) call cp.random,
-    # which dlopens libcurand at runtime.
-    echo "Installing optional sample deps (curand)"
-    pip install "cuda-toolkit[curand]==${TEST_CUDA_MAJOR_MINOR}.*" || echo "Warning: curand install failed; affected samples will be waived"
+    # CuPy samples use cuRAND; the CUDA 13 matrixMulSharedMem sample also
+    # needs cuBLASLt, which plain nvmath-python does not install.
+    SAMPLE_CUDA_EXTRAS=curand
+    if [[ "${TEST_CUDA_MAJOR}" == "13" ]]; then
+      SAMPLE_CUDA_EXTRAS+=,cublas
+    fi
+    echo "Installing optional sample deps (${SAMPLE_CUDA_EXTRAS})"
+    pip install "cuda-toolkit[${SAMPLE_CUDA_EXTRAS}]==${TEST_CUDA_MAJOR_MINOR}.*" ||
+      echo "Warning: CUDA sample dependency install failed (${SAMPLE_CUDA_EXTRAS})"
     echo "Installed packages before core tests:"
     pip list
     echo "Running core tests"
