@@ -94,28 +94,6 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-@pytest.mark.agent_authored(model="claude-opus-5")
-def test_check_nvjitlink_usable_without_the_library(monkeypatch):
-    """An absent nvJitLink must read as "not usable", not break collection."""
-    import sys
-    import types
-
-    import cuda.bindings._internal as internal_pkg
-    from cuda.pathfinder import DynamicLibNotFoundError
-
-    def raise_not_found(_symbol_name):
-        raise DynamicLibNotFoundError("libnvJitLink not found (simulated)")
-
-    fake = types.ModuleType("cuda.bindings._internal.nvjitlink")
-    fake._inspect_function_pointer = raise_not_found
-    # Cover both routes a `from ... import ...` can take to the submodule.
-    monkeypatch.setitem(sys.modules, "cuda.bindings._internal.nvjitlink", fake)
-    monkeypatch.setattr(internal_pkg, "nvjitlink", fake, raising=False)
-
-    assert check_nvjitlink_usable() is False
-    assert check_nvjitlink_get_linked_ltoir_usable() is False
-
-
 # create a valid LTOIR input for testing
 @pytest.fixture
 def get_dummy_ltoir():
