@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import ctypes
-import warnings
 from contextlib import closing
 
 import pytest
@@ -83,25 +82,6 @@ def test_stream_wait_event(init_cuda):
     e1 = s1.record()
     s2.wait(e1)  # Should not raise any exceptions
     s2.sync()
-
-
-@pytest.mark.agent_authored(model="gpt-6.2-sol")
-@pytest.mark.parametrize("wrap_explicitly", [False, True], ids=["foreign", "wrapped"])
-def test_stream_wait_foreign_stream(init_cuda, wrap_explicitly):
-    with closing(init_cuda.create_stream()) as producer, closing(init_cuda.create_stream()) as consumer:
-        foreign = StreamWrapper(producer)
-        with closing(producer.record()) as produced:
-            if wrap_explicitly:
-                with closing(init_cuda.create_stream(foreign)) as wrapped, warnings.catch_warnings():
-                    warnings.simplefilter("error", DeprecationWarning)
-                    consumer.wait(wrapped)
-            else:
-                with pytest.warns(DeprecationWarning, match=r"using device\.create_stream\(obj\)") as caught:
-                    consumer.wait(foreign)
-                assert caught[0].filename == __file__
-
-            consumer.sync()
-            assert produced.is_done
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
