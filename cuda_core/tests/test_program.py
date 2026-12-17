@@ -2,13 +2,18 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import gc
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 import warnings
 
 import pytest
+from helpers.misc import run_in_threads
 
 from cuda.bindings._internal.utils import FunctionNotFoundError
 from cuda.core import _linker
@@ -16,6 +21,7 @@ from cuda.core._device import Device
 from cuda.core._module import Kernel, ObjectCode
 from cuda.core._program import Program, ProgramOptions
 from cuda.core._utils.cuda_utils import CUDAError, handle_return, nvrtc
+from cuda.core._utils.version import binding_version
 from cuda.core.typing import CompilerBackendType, PCHStatusType
 from cuda.pathfinder import DynamicLibNotFoundError
 
@@ -35,9 +41,7 @@ def _is_nvvm_available():
         return False
 
 
-nvvm_available = pytest.mark.skipif(
-    not _is_nvvm_available(), reason="NVVM not available (libNVVM not found or cuda-bindings < 12.9.0)"
-)
+nvvm_available = pytest.mark.skipif(not _is_nvvm_available(), reason="NVVM not available: libNVVM not found")
 
 
 def _get_nvrtc_version_for_tests():
@@ -57,24 +61,25 @@ def _get_nvrtc_version_for_tests():
     # CUDAError from a successfully loaded library propagates (real bug).
 
 
-def _has_nvrtc_pch_apis_for_tests():
-    required = (
-        "nvrtcGetPCHHeapSize",
-        "nvrtcSetPCHHeapSize",
-        "nvrtcGetPCHCreateStatus",
-        "nvrtcGetPCHHeapSizeRequired",
-    )
-    return all(hasattr(nvrtc, name) for name in required)
-
-
 nvrtc_pch_available = pytest.mark.skipif(
-    (_get_nvrtc_version_for_tests() or 0) < 12800 or not _has_nvrtc_pch_apis_for_tests(),
-    reason="PCH runtime APIs require NVRTC >= 12.8 bindings",
+    (_get_nvrtc_version_for_tests() or 0) < 12800,
+    reason="PCH runtime APIs require NVRTC >= 12.8",
 )
 
 bundled_headers_available = pytest.mark.skipif(
     (_get_nvrtc_version_for_tests() or 0) < 13300,
     reason="use_bundled_headers requires NVRTC >= 13.3",
+)
+
+# The option tests check that cuda.core encodes each ProgramOptions field as a
+# flag that NVRTC accepts. One pass on a current NVRTC proves the encoding, and
+# an older NVRTC rejects flags that it predates. Run them only when NVRTC is at
+# least the CUDA version of the installed cuda-bindings, so that the gate moves
+# with cuda-bindings releases and needs no per-option version table.
+_bindings_major, _bindings_minor, _ = binding_version()
+nvrtc_at_bindings_version = pytest.mark.skipif(
+    (_get_nvrtc_version_for_tests() or 0) < _bindings_major * 1000 + _bindings_minor * 100,
+    reason=f"NVRTC option tests require NVRTC >= {_bindings_major}.{_bindings_minor} (the cuda-bindings version)",
 )
 
 
@@ -214,19 +219,13 @@ def ptx_code_object():
         pytest.param(
             ProgramOptions(arch="sm_100", device_float128=True),
             marks=pytest.mark.skipif(
-                Device().compute_capability < (100, 0),
+                Device().compute_capability < (10, 0),
                 reason="device_float128 requires sm_100 or later",
             ),
         ),
         ProgramOptions(frandom_seed="12345"),
         ProgramOptions(ofast_compile="min"),
-        pytest.param(
-            ProgramOptions(pch=True),
-            marks=pytest.mark.skipif(
-                (_get_nvrtc_version_for_tests() or 0) < 12800,
-                reason="PCH requires NVRTC >= 12.8",
-            ),
-        ),
+        ProgramOptions(pch=True),
         # TODO: pch_dir requires actual PCH directory to exist - needs integration test
         # pytest.param(
         #     ProgramOptions(pch_dir="/tmp/pch"),
@@ -235,29 +234,12 @@ def ptx_code_object():
         #         reason="PCH requires NVRTC >= 12.8",
         #     ),
         # ),
-        pytest.param(
-            ProgramOptions(pch_verbose=True),
-            marks=pytest.mark.skipif(
-                (_get_nvrtc_version_for_tests() or 0) < 12800,
-                reason="PCH requires NVRTC >= 12.8",
-            ),
-        ),
-        pytest.param(
-            ProgramOptions(pch_messages=False),
-            marks=pytest.mark.skipif(
-                (_get_nvrtc_version_for_tests() or 0) < 12800,
-                reason="PCH requires NVRTC >= 12.8",
-            ),
-        ),
-        pytest.param(
-            ProgramOptions(instantiate_templates_in_pch=True),
-            marks=pytest.mark.skipif(
-                (_get_nvrtc_version_for_tests() or 0) < 12800,
-                reason="PCH requires NVRTC >= 12.8",
-            ),
-        ),
+        ProgramOptions(pch_verbose=True),
+        ProgramOptions(pch_messages=False),
+        ProgramOptions(instantiate_templates_in_pch=True),
     ],
 )
+@nvrtc_at_bindings_version
 def test_cpp_program_with_various_options(init_cuda, options):
     code = 'extern "C" __global__ void my_kernel() {}'
     program = Program(code, "c++", options)
@@ -305,6 +287,37 @@ def test_cpp_program_pch_auto_creates(init_cuda, tmp_path):
     assert program.pch_status in ("created", "not_attempted", "failed")
     assert isinstance(program.pch_status, PCHStatusType)
     program.close()
+
+
+@nvrtc_pch_available
+@pytest.mark.skipif("NVRTC_DISABLE_PCH" in os.environ, reason="PCH is disabled by NVRTC_DISABLE_PCH")
+@pytest.mark.thread_unsafe(reason="resizes the process-global NVRTC PCH heap")
+@pytest.mark.agent_authored(model="gpt-6")
+def test_cpp_program_pch_heap_retry(tmp_path):
+    """PCH heap exhaustion retries compilation and returns a typed creation status."""
+    source = '\n#pragma nv_hdrstop\nextern "C" __global__ void my_kernel() {}\n'
+    pch_path = tmp_path / "retry.pch"
+    arch = min(handle_return(nvrtc.nvrtcGetSupportedArchs()))
+    options = ProgramOptions(arch=f"compute_{arch}", name="retry.cu", create_pch=str(pch_path))
+    previous_heap = handle_return(nvrtc.nvrtcGetPCHHeapSize())
+    try:
+        # NVRTC rounds this up; compare against the actual initial heap size.
+        handle_return(nvrtc.nvrtcSetPCHHeapSize(1))
+        small_heap = handle_return(nvrtc.nvrtcGetPCHHeapSize())
+        program = Program(source, "c++", options)
+        try:
+            result = program.compile("ptx")
+            assert isinstance(result, ObjectCode)
+            assert b"my_kernel" in result.code
+            assert program.pch_status is PCHStatusType.CREATED
+            assert pch_path.is_file()
+            # Success alone could miss the retry path; require automatic growth.
+            assert handle_return(nvrtc.nvrtcGetPCHHeapSize()) > small_heap
+        finally:
+            program.close()
+    finally:
+        handle_return(nvrtc.nvrtcSetPCHHeapSize(previous_heap))
+        assert handle_return(nvrtc.nvrtcGetPCHHeapSize()) == previous_heap
 
 
 @bundled_headers_available
@@ -404,6 +417,55 @@ def test_program_init_invalid_code_format():
     code = 12345
     with pytest.raises(TypeError):
         Program(code, "c++")
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+@pytest.mark.thread_unsafe(reason="replaces the process-global sys.unraisablehook and tempfile.mkstemp")
+@pytest.mark.parametrize("cleared_first", ["options", "program"])
+def test_program_collected_in_reference_cycle_is_quiet(cleared_first, monkeypatch):
+    """A Program collected as part of a reference cycle is destroyed quietly and removes its debug source (#2876).
+
+    The cyclic collector clears the attributes of every object in the cycle
+    before it runs __dealloc__, in allocation order: either the ProgramOptions
+    loses its fields first, or the Program loses its _options first. Neither
+    may be consulted in __dealloc__. A failure there is only visible through
+    sys.unraisablehook, so the hook is replaced to observe it.
+    """
+    written = []
+    real_mkstemp = tempfile.mkstemp
+
+    def recording_mkstemp(*args, **kwargs):
+        fd, path = real_mkstemp(*args, **kwargs)
+        written.append(path)
+        return fd, path
+
+    monkeypatch.setattr(tempfile, "mkstemp", recording_mkstemp)
+    unraisable = []
+    monkeypatch.setattr(sys, "unraisablehook", unraisable.append)
+
+    code = 'extern "C" __global__ void my_kernel() {}'
+    # arch is passed explicitly so the current device is not queried; debug=True
+    # makes the Program write its source to a temp file for cuda-gdb.
+    options = ProgramOptions(arch="sm_90", debug=True)
+    if cleared_first == "options":
+        # The cycle is allocated between the options and the Program, so the
+        # collector clears the ProgramOptions before it frees the Program.
+        cycle = []
+        cycle.append(cycle)
+        program = Program(code, "c++", options)
+        cycle.append(program)
+    else:
+        # The cycle is allocated after the Program, so the collector clears the
+        # Program's own attributes, including _options, before it frees it.
+        program = Program(code, "c++", options)
+        cycle = [program]
+        cycle.append(cycle)
+    assert written and all(os.path.exists(path) for path in written)
+    del options, program, cycle
+    gc.collect()
+
+    assert unraisable == []
+    assert not any(os.path.exists(path) for path in written)
 
 
 # arch is passed explicitly so the current device is not queried.
@@ -513,6 +575,22 @@ def test_nvvm_program_creation_compilation(nvvm_ir):
             pytest.xfail("PTX version not supported by current CUDA Driver")
         raise
     program.close()
+
+
+@nvvm_available
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_nvvm_compile_accepts_log_sink(nvvm_ir):
+    """NVVM compilation accepts a log sink and produces non-empty PTX."""
+    import io
+
+    program = Program(nvvm_ir, "nvvm")
+    try:
+        # Successful compilation may produce an empty log.
+        obj = program.compile("ptx", logs=io.StringIO())
+        assert isinstance(obj, ObjectCode)
+        assert obj.code
+    finally:
+        program.close()
 
 
 @nvvm_available
@@ -786,7 +864,7 @@ def test_cpp_program_with_extra_sources():
 
 def test_program_options_as_bytes_nvrtc():
     """Test ProgramOptions.as_bytes() for NVRTC backend"""
-    options = ProgramOptions(arch="sm_80", debug=True, lineinfo=True, ftz=True)
+    options = ProgramOptions(arch="sm_80", debug=True, lineinfo=True, ftz=True, pch=True)
     nvrtc_options = options.as_bytes(CompilerBackendType.NVRTC)
     assert isinstance(nvrtc_options, list)
     assert all(isinstance(opt, bytes) for opt in nvrtc_options)
@@ -795,6 +873,7 @@ def test_program_options_as_bytes_nvrtc():
     assert "--device-debug" in options_str
     assert "--generate-line-info" in options_str
     assert "--ftz=true" in options_str
+    assert "--pch" in options_str
 
 
 @nvvm_available
@@ -816,14 +895,6 @@ def test_program_options_as_bytes_invalid_backend():
     options = ProgramOptions(arch="sm_80")
     with pytest.raises(ValueError, match="Unknown backend 'invalid'"):
         options.as_bytes("invalid")
-
-
-@nvvm_available
-def test_program_options_as_bytes_nvvm_unsupported_option():
-    """Test that unsupported options raise CUDAError for NVVM backend"""
-    options = ProgramOptions(arch="sm_80", lineinfo=True)
-    with pytest.raises(CUDAError, match="not supported by NVVM backend"):
-        options.as_bytes("nvvm")
 
 
 @nvvm_available
@@ -1103,27 +1174,21 @@ def test_nvrtc_debug_falls_back_when_tmp_not_writable(init_cuda, monkeypatch):
 @pytest.mark.agent_authored(model="cursor-grok-4.6")
 def test_nvrtc_debug_concurrent_compile_uses_unique_temp_files(init_cuda):
     """Same kernel compiled concurrently gets distinct mkstemp paths (issue #2422)."""
-    import os
-    import threading
-    from concurrent.futures import ThreadPoolExecutor
-
     code = 'extern "C" __global__ void matmul() {}'
     n = 2
     barrier = threading.Barrier(n)
+    progs = []
+    names = []
 
     def _compile_one():
         Device().set_current()
         barrier.wait()
         prog = Program(code, "c++", ProgramOptions(debug=True, arch="sm_80"))
-        name = prog.compile("ptx").name
-        return prog, name
+        progs.append(prog)
+        names.append(prog.compile("ptx").name)
 
-    with ThreadPoolExecutor(max_workers=n) as pool:
-        futures = [pool.submit(_compile_one) for _ in range(n)]
-        results = [fut.result() for fut in futures]
-
-    progs, names = zip(*results)
     try:
+        run_in_threads([_compile_one] * n, barrier=barrier)
         assert len(set(names)) == n
         for name in names:
             assert os.path.isfile(name)
@@ -1194,6 +1259,7 @@ def test_nvrtc_debug_keeps_file_the_caller_named(init_cuda, tmp_path, debug):
 
 
 @pytest.mark.agent_authored(model="cursor-grok-4.6")
+@pytest.mark.thread_unsafe(reason="concurrent cuda-gdb sessions on one GPU hang with CUDA_ERROR_INVALID_CONTEXT")
 def test_cuda_gdb_shows_nvrtc_debug_source_lines(init_cuda):
     import pathlib
 
@@ -1243,3 +1309,276 @@ def test_nvrtc_compile_with_logs_capture(init_cuda):
     assert isinstance(result, ObjectCode)
     assert logs.getvalue(), "Expected non-empty compilation log from #warning directive"
     program.close()
+
+
+@pytest.mark.agent_authored(model="gpt-5.6-sol")
+def test_program_options_bad_define_macro_nested_list_invalid_element():
+    """Nested define_macro list with a non-processable element raises at the element."""
+    # [("MACRO", "1")] makes is_nested_sequence True; 42 fails the inner processor.
+    opts = ProgramOptions(name="test", arch="sm_80", define_macro=[("MACRO", "1"), 42])
+    with pytest.raises(RuntimeError, match=r"Expected define_macro.*got 42"):
+        opts.as_bytes("nvrtc")
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"relocatable_device_code": True},
+        {"extensible_whole_program": True},
+        {"lineinfo": True},
+        {"ptxas_options": "-v"},
+        {"max_register_count": 32},
+        {"use_fast_math": True},
+        {"extra_device_vectorization": True},
+        {"gen_opt_lto": True},
+        {"define_macro": "M"},
+        {"undefine_macro": "M"},
+        {"include_path": "include-dir"},
+        pytest.param({"use_bundled_headers": True}, marks=bundled_headers_available),
+        {"pre_include": "header.h"},
+        {"no_source_include": True},
+        {"std": "c++17"},
+        {"builtin_move_forward": False},
+        {"builtin_initializer_list": False},
+        {"disable_warnings": True},
+        {"restrict": True},
+        {"device_as_default_execution_space": True},
+        {"device_int128": True},
+        {"optimization_info": "inline"},
+        {"no_display_error_number": True},
+        {"diag_error": 1},
+        {"diag_suppress": 1},
+        {"diag_warn": 1},
+        {"brief_diagnostics": True},
+        {"time": "timing.csv"},
+        {"split_compile": 2},
+        {"fdevice_syntax_only": True},
+        {"minimal": True},
+        {"no_cache": True},
+        {"fdevice_time_trace": "trace.json"},
+        {"device_float128": True},
+        {"frandom_seed": "1"},
+        {"ofast_compile": "0"},
+        {"pch": True},
+        {"create_pch": "out.pch"},
+        {"use_pch": "in.pch"},
+        {"pch_dir": "pch-cache"},
+        {"pch_verbose": False},
+        {"pch_messages": False},
+        {"instantiate_templates_in_pch": False},
+    ],
+    ids=lambda kw: next(iter(kw)),
+)
+@pytest.mark.agent_authored(model="gpt-5.6-sol")
+def test_nvvm_options_reject_each_unsupported_flag(kwargs):
+    """Every NVVM-unsupported option is rejected, named, and reported alone."""
+    # This table mirrors _prepare_nvvm_options_impl's rejection list one-for-one.
+    options = ProgramOptions(arch="sm_80", **kwargs)
+    name = next(iter(kwargs))
+    with pytest.raises(CUDAError, match=rf"^The following options are not supported by NVVM backend: {name}$"):
+        options.as_bytes("nvvm")
+
+
+@pytest.mark.agent_authored(model="gpt-5.6-sol")
+def test_nvrtc_as_bytes_emits_sequence_and_uncommon_flags():
+    """as_bytes emits the NVRTC spellings that compile-option tests do not hit."""
+    options = ProgramOptions(
+        arch="sm_80",
+        ptxas_options="-v",
+        pre_include=["a.h", "b.h"],
+        device_float128=True,
+        diag_warn=[1000, 1001],
+        time="timing.csv",
+        split_compile=2,
+        pch_dir="pch-cache",
+    )
+    flags = [opt.decode() for opt in options.as_bytes("nvrtc")]
+    assert "--ptxas-options=-v" in flags
+    assert "--pre-include=a.h" in flags
+    assert "--pre-include=b.h" in flags
+    assert "--device-float128" in flags
+    assert "--diag-warn=1000" in flags
+    assert "--diag-warn=1001" in flags
+    assert "--time=timing.csv" in flags
+    assert "--split-compile=2" in flags
+    assert "--pch-dir=pch-cache" in flags
+
+    single_pre = ProgramOptions(arch="sm_80", pre_include="only.h")
+    assert "--pre-include=only.h" in [opt.decode() for opt in single_pre.as_bytes("nvrtc")]
+
+
+@pytest.mark.thread_unsafe(reason="patches the process-global os.fdopen and tempfile.mkstemp")
+@pytest.mark.agent_authored(model="gpt-5.6-sol")
+def test_nvrtc_debug_falls_back_when_temp_file_write_fails(init_cuda, monkeypatch):
+    """A write failure removes the temporary source and falls back to the default name."""
+    import contextlib
+    import os
+
+    from cuda.core import _program
+
+    real_fdopen = os.fdopen
+    real_mkstemp = _program.tempfile.mkstemp
+    temp_paths = []
+
+    class _FailingWriter:
+        def write(self, _code):
+            raise OSError("No space left on device")
+
+    @contextlib.contextmanager
+    def _write_fails(fd, *args, **kwargs):
+        with real_fdopen(fd, *args, **kwargs):
+            yield _FailingWriter()
+
+    def _record_mkstemp(*args, **kwargs):
+        fd, path = real_mkstemp(*args, **kwargs)
+        temp_paths.append(path)
+        return fd, path
+
+    monkeypatch.setattr(_program.os, "fdopen", _write_fails)
+    monkeypatch.setattr(_program.tempfile, "mkstemp", _record_mkstemp)
+
+    code = 'extern "C" __global__ void matmul() {}'
+    prog = Program(code, "c++", ProgramOptions(debug=True, arch="sm_80"))
+    try:
+        assert len(temp_paths) == 1
+        assert not os.path.exists(temp_paths[0])
+        assert prog.compile("ptx").name == "default_program"
+    finally:
+        prog.close()
+
+
+@nvvm_available
+@pytest.mark.agent_authored(model="gpt-5.6-sol")
+def test_nvvm_compile_with_libdevice(nvvm_ir):
+    """use_libdevice resolves a referenced libdevice function into the generated PTX."""
+    store = "  store i32 %call, i32* %data, align 4"
+    declaration = "declare i32 @llvm.nvvm.read.ptx.sreg.ctaid.x()"
+    assert store in nvvm_ir and declaration in nvvm_ir
+    libdevice_ir = nvvm_ir.replace(
+        store,
+        """  %arg = sitofp i32 %call to double
+  %result = call double @__nv_sin(double %arg)
+  %converted = fptosi double %result to i32
+  store i32 %converted, i32* %data, align 4""",
+    ).replace(
+        declaration,
+        """declare double @__nv_sin(double)
+
+declare i32 @llvm.nvvm.read.ptx.sreg.ctaid.x()""",
+    )
+    from cuda.pathfinder import BitcodeLibNotFoundError
+
+    program = Program(libdevice_ir, "nvvm", ProgramOptions(use_libdevice=True, arch="sm_80"))
+    try:
+        try:
+            obj = program.compile("ptx")
+        except BitcodeLibNotFoundError:
+            pytest.skip("libdevice bitcode not found")
+        assert isinstance(obj, ObjectCode)
+        assert obj.code
+        # Without libdevice, NVVM leaves an external __nv_sin declaration in PTX.
+        assert not any(b".extern" in line and b"__nv_sin" in line for line in obj.code.splitlines())
+    finally:
+        program.close()
+
+
+@pytest.mark.thread_unsafe(reason="monkeypatches the process-global nvrtcVersion binding")
+@pytest.mark.parametrize(
+    ("version", "supported"),
+    [
+        pytest.param((13, 2), False, id="below-minimum"),
+        pytest.param((13, 3), True, id="minimum"),
+    ],
+)
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_use_bundled_headers_nvrtc_version_boundary(monkeypatch, version, supported):
+    """use_bundled_headers requires NVRTC 13.3 or newer."""
+    calls = []
+
+    def _nvrtc_version():
+        calls.append(True)
+        return (nvrtc.nvrtcResult.NVRTC_SUCCESS, *version)
+
+    monkeypatch.setattr(nvrtc, "nvrtcVersion", _nvrtc_version)
+    if supported:
+        options = ProgramOptions(arch="sm_80", use_bundled_headers=True)
+        assert options.use_bundled_headers is True
+    else:
+        with pytest.raises(RuntimeError, match=r"use_bundled_headers requires NVRTC >= 13\.3"):
+            ProgramOptions(arch="sm_80", use_bundled_headers=True)
+    assert calls == [True]
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_nvrtc_debug_close_tolerates_removed_source(init_cuda):
+    """A temp-file cleaner may remove debug source before Program.close()."""
+    code = 'extern "C" __global__ void cleanup_kernel() {}'
+    program = Program(code, "c++", ProgramOptions(debug=True, arch="sm_80"))
+    try:
+        object_code = program.compile("ptx")
+        source_path = object_code.name
+        assert os.path.isfile(source_path)
+        with open(source_path, encoding="utf-8") as source:
+            assert source.read() == code
+        os.unlink(source_path)
+        program.close()
+        program.close()
+        assert not os.path.exists(source_path)
+        assert b"cleanup_kernel" in object_code.code
+    finally:
+        program.close()
+
+
+@nvrtc_pch_available
+@pytest.mark.skipif("NVRTC_DISABLE_PCH" in os.environ, reason="PCH is disabled by NVRTC_DISABLE_PCH")
+@pytest.mark.thread_unsafe(reason="creates PCH files in the shared pytest tmp_path")
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_nvrtc_automatic_pch_preserves_compiled_kernel(init_cuda, tmp_path):
+    """Automatic PCH compilation preserves kernel output and reports creation status."""
+    from io import StringIO
+
+    import numpy as np
+
+    from cuda.bindings import driver
+    from cuda.core import LaunchConfig, launch
+
+    if handle_return(nvrtc.nvrtcGetPCHHeapSize()) == 0:
+        pytest.skip("PCH is disabled because the NVRTC PCH heap size is zero")
+
+    declarations = "\n".join(f"struct Type{i} {{ int data[{i % 16 + 1}]; }};" for i in range(2048))
+    (tmp_path / "pch_header.cuh").write_text(
+        declarations + "\n__device__ int pch_answer() { return 37; }\n", encoding="utf-8"
+    )
+    code = '#include "pch_header.cuh"\n#pragma nv_hdrstop\nextern "C" __global__ void answer(int* out) { *out = pch_answer(); }'
+    stream = init_cuda.create_stream()
+    buffer = None
+    actual = np.empty(1, dtype=np.int32)
+    try:
+        buffer = init_cuda.allocate(4, stream=stream)
+        for expected_status in (PCHStatusType.CREATED, PCHStatusType.NOT_ATTEMPTED):
+            program = Program(
+                code,
+                "c++",
+                ProgramOptions(pch=True, pch_dir=str(tmp_path), pch_messages=True, include_path=(str(tmp_path),)),
+            )
+            try:
+                logs = StringIO()
+                module = program.compile("cubin", logs=logs)
+                kernel = module.get_kernel("answer")
+                handle_return(driver.cuMemsetD32Async(buffer.handle, 0, 1, stream.handle))
+                launch(stream, LaunchConfig(grid=1, block=1), kernel, buffer)
+                stream.sync()
+                handle_return(driver.cuMemcpyDtoH(actual.ctypes.data, buffer.handle, actual.nbytes))
+                assert actual[0] == 37
+                if expected_status == PCHStatusType.CREATED and program.pch_status == PCHStatusType.NOT_ATTEMPTED:
+                    pytest.skip("NVRTC did not create an automatic PCH; kernel output was verified")
+                assert program.pch_status == expected_status, logs.getvalue()
+                assert list(tmp_path.glob("*.pch")), logs.getvalue()
+            finally:
+                program.close()
+    finally:
+        if buffer is not None:
+            buffer.close()
+        stream.close()
+        for path in tmp_path.glob("*.pch"):
+            path.unlink()

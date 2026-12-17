@@ -4,21 +4,20 @@
 
 from __future__ import annotations
 
-from cuda.bindings cimport cydriver
+from cuda.bindings cimport cydriver  # no-cython-lint
 
 from cuda.core._memory._memory_pool cimport _MemPool, _MP_allocate, MP_check_open
 from cuda.core._memory._memory_pool cimport MP_init_create_pool, MP_init_current_pool  # no-cython-lint
 from cuda.core._stream cimport Stream, Stream_accept
-from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
 from cuda.core._utils.cuda_utils cimport check_or_create_options  # no-cython-lint
 from cuda.core._utils.cuda_utils import CUDAError  # no-cython-lint
 
-import cython
 from dataclasses import dataclass
 import threading
 from typing import TYPE_CHECKING
 import warnings
 
+from cuda.core._device import Device
 from cuda.core._memory._managed_buffer import ManagedBuffer
 from cuda.core.typing import ManagedMemoryLocationType
 
@@ -98,7 +97,6 @@ cdef class ManagedMemoryResource(_MemPool):
     memory pools.
     """
 
-    @cython.annotation_typing(False)
     def __init__(self, options: ManagedMemoryResourceOptions | None = None) -> None:
         _MMR_init(self, options)
 
@@ -119,12 +117,13 @@ cdef class ManagedMemoryResource(_MemPool):
         ManagedBuffer
             A :class:`ManagedBuffer` (a :class:`Buffer` subclass) that
             exposes the property-style advice API
-            (``read_mostly``, ``preferred_location``, ``accessed_by``)
-            and instance methods (``prefetch``, ``discard``,
-            ``discard_prefetch``).
+            (``read_mostly``, ``preferred_location``,
+            ``last_prefetch_location``, ``accessed_by``) and instance methods
+            (``prefetch``, ``discard``, ``discard_prefetch``).
         """
         MP_check_open(self)
-        assert isinstance(stream, Stream), "Only Stream is supported for managed memory allocations"
+        if not isinstance(stream, Stream):
+            raise TypeError(f"Only Stream is supported for managed memory allocations, got {type(stream).__name__}")
         if self.is_mapped:
             raise TypeError("Cannot allocate from a mapped IPC-enabled memory resource")
         cdef Stream s = Stream_accept(stream)
@@ -309,19 +308,13 @@ cdef inline _check_concurrent_managed_access():
     if _concurrent_access_warned:
         return
 
-    cdef int c_concurrent = 0
     with _concurrent_access_lock:
         if _concurrent_access_warned:
             return
 
         # concurrent_managed_access is a system-level attribute for sm_60 and
-        # later, so any device will do.
-        with nogil:
-            HANDLE_RETURN(cydriver.cuDeviceGetAttribute(
-                &c_concurrent,
-                cydriver.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS,
-                0))
-        if not c_concurrent:
+        # later, so any device will do. This runs once per process.
+        if not Device(0).properties.concurrent_managed_access:
             warnings.warn(
                 "This platform does not support concurrent managed memory access "
                 "(Device.properties.concurrent_managed_access is False). Host access to any managed "

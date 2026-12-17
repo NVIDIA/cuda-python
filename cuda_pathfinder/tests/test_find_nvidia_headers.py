@@ -16,34 +16,33 @@ import glob
 import importlib.metadata
 import os
 import re
-import sys
 from pathlib import Path
 
 import pytest
 from conftest import skip_if_missing_libnvcudla_so
+from local_helpers import IS_WINDOWS
 from packaging.requirements import Requirement
 from packaging.version import Version
 
+import cuda.pathfinder._dynamic_libs.canary_probe as canary_probe_module
 import cuda.pathfinder._headers.find_nvidia_headers as find_nvidia_headers_module
 import cuda.pathfinder._headers.header_descriptor as header_descriptor_module
 from cuda.pathfinder import LocatedHeaderDir, find_nvidia_header_directory, locate_nvidia_header_directory
-from cuda.pathfinder._dynamic_libs.load_nvidia_dynamic_lib import (
-    _resolve_system_loaded_abs_path_in_subprocess,
-)
-from cuda.pathfinder._headers.header_descriptor import HEADER_DESCRIPTORS
-from cuda.pathfinder._headers.supported_nvidia_headers import (
-    SUPPORTED_HEADERS_CTK,
-    SUPPORTED_HEADERS_CTK_ALL,
-    SUPPORTED_HEADERS_NON_CTK,
-    SUPPORTED_HEADERS_NON_CTK_ALL,
-    SUPPORTED_INSTALL_DIRS_NON_CTK,
-    SUPPORTED_SITE_PACKAGE_HEADER_DIRS_CTK,
-)
+from cuda.pathfinder._dynamic_libs.canary_probe import _resolve_system_loaded_abs_path_in_subprocess
+from cuda.pathfinder._headers.header_descriptor import HEADER_DESCRIPTORS, system_install_dir_patterns
+from cuda.pathfinder._headers.supported_nvidia_headers import SUPPORTED_HEADERS_CTK
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
-from cuda.pathfinder._utils.platform_aware import IS_WINDOWS
+from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_X64, current_platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS", "see_what_works")
 assert STRICTNESS in ("see_what_works", "all_must_work")
+
+_CTK_DESCRIPTORS = tuple(desc for desc in HEADER_DESCRIPTORS.values() if desc.packaged_with == "ctk")
+_NON_CTK_DESCRIPTORS = tuple(desc for desc in HEADER_DESCRIPTORS.values() if desc.packaged_with == "other")
+# Header basenames of the non-CTK libraries available on the current platform.
+SUPPORTED_HEADERS_NON_CTK = {
+    desc.name: desc.header_basename for desc in _NON_CTK_DESCRIPTORS if desc.on(current_platform()).ships
+}
 
 NON_CTK_IMPORTLIB_METADATA_DISTRIBUTIONS_NAMES = {
     "cudensitymat": r"^cudensitymat-.*$",
@@ -82,8 +81,10 @@ def _located_hdr_dir_asserts(located_hdr_dir):
 
 
 def test_non_ctk_importlib_metadata_distributions_names():
-    # Ensure the dict keys above stay in sync with supported_nvidia_headers
-    assert sorted(NON_CTK_IMPORTLIB_METADATA_DISTRIBUTIONS_NAMES) == sorted(SUPPORTED_HEADERS_NON_CTK_ALL)
+    # Ensure the dict keys above stay in sync with the header descriptor catalog
+    assert sorted(NON_CTK_IMPORTLIB_METADATA_DISTRIBUTIONS_NAMES) == sorted(
+        desc.name for desc in _NON_CTK_DESCRIPTORS if desc.linux.ships or desc.windows.ships
+    )
 
 
 @pytest.mark.agent_authored(model="gpt-5")
@@ -92,25 +93,23 @@ def test_cudnn_and_nccl_header_metadata_matches_wheel_layouts():
     assert cudnn.header_basename == "cudnn.h"
     assert cudnn.site_packages_dirs == ("nvidia/cudnn/include",)
     assert cudnn.product_root_env_vars == ("CUDNN_PATH",)
-    assert cudnn.system_install_dirs == (
+    assert cudnn.linux.system_install_dirs == (
         "/usr/include",
         "/usr/local/include",
     )
-    assert cudnn.system_install_dirs_windows == ("${ProgramFiles}/NVIDIA/CUDNN/v9.*/include",)
-    assert cudnn.use_linux_multiarch_include_dir
-    assert cudnn.available_on_linux
-    assert cudnn.available_on_windows
+    assert cudnn.windows.system_install_dirs == ("${ProgramFiles}/NVIDIA/CUDNN/v9.*/include",)
+    assert cudnn.linux.use_multiarch_include_dir
+    assert not cudnn.windows.use_multiarch_include_dir
     assert not cudnn.conda_targets_layout
     assert not cudnn.use_ctk_root_canary
 
     nccl = HEADER_DESCRIPTORS["nccl"]
     assert nccl.header_basename == "nccl.h"
     assert nccl.site_packages_dirs == ("nvidia/nccl/include",)
-    assert nccl.available_on_linux
-    assert not nccl.available_on_windows
+    assert not nccl.windows.ships
     assert nccl.anchor_include_rel_dirs == ("include", "build/include")
     assert nccl.product_root_env_vars == ("NCCL_HOME",)
-    assert nccl.system_install_dirs == ("/usr/include", "/usr/local/include")
+    assert nccl.linux.system_install_dirs == ("/usr/include", "/usr/local/include")
     assert not nccl.conda_targets_layout
     assert not nccl.use_ctk_root_canary
 
@@ -218,6 +217,41 @@ def test_locate_non_ctk_headers_uses_product_root(tmp_path, monkeypatch, mocker,
     assert located_hdr_dir.found_via == env_var
 
 
+@pytest.mark.skipif(os.name == "nt", reason="POSIX symlink traversal")
+@pytest.mark.parametrize("layout", ("direct", "symlink", "symlink-parent"))
+@pytest.mark.usefixtures("clear_locate_nvidia_header_cache")
+@pytest.mark.agent_authored(model="gpt-6")
+def test_header_lookup_returns_resolved_path(tmp_path, monkeypatch, layout):
+    sdk = tmp_path / "installed" / "sdk"
+    (sdk / "leaf").mkdir(parents=True)
+    header_dir = sdk / "include"
+    header_dir.mkdir()
+    header = header_dir / "cudnn.h"
+    header.touch()
+
+    monkeypatch.chdir(tmp_path)
+    if layout == "direct":
+        configured_root = Path("installed/sdk")
+    else:
+        target = sdk if layout == "symlink" else sdk / "leaf"
+        Path("alias").symlink_to(target, target_is_directory=True)
+        configured_root = Path("alias") if layout == "symlink" else Path("alias/..")
+    monkeypatch.delenv("CONDA_PREFIX", raising=False)
+    monkeypatch.setenv("CUDNN_PATH", str(configured_root))
+    monkeypatch.setattr(find_nvidia_headers_module, "find_sub_dirs_all_sitepackages", lambda _sub_dir: [])
+
+    located = locate_nvidia_header_directory("cudnn")
+
+    assert located is not None
+    assert located.found_via == "CUDNN_PATH"
+    assert located.abs_path == str(header_dir.resolve())
+    assert Path(located.abs_path, "cudnn.h").samefile(header)
+    monkeypatch.chdir(tmp_path.parent)
+    assert find_nvidia_header_directory("cudnn") == located.abs_path
+    assert locate_nvidia_header_directory("cudnn") is located
+    assert Path(find_nvidia_header_directory("cudnn"), "cudnn.h").samefile(header)
+
+
 @pytest.mark.parametrize(
     ("libname", "system_pattern"),
     [
@@ -232,14 +266,13 @@ def test_find_in_system_install_dirs_uses_native_linux_layouts(tmp_path, mocker,
     header_dir = tmp_path / libname
     header_dir.mkdir()
     (header_dir / HEADER_DESCRIPTORS[libname].header_basename).touch()
-    mocker.patch.object(header_descriptor_module, "IS_WINDOWS", False)
     glob_mock = mocker.patch.object(
         find_nvidia_headers_module.glob,
         "glob",
         side_effect=lambda pattern: [str(header_dir)] if pattern == system_pattern else [],
     )
 
-    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS[libname])
+    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS[libname], LINUX)
 
     assert located_hdr_dir is not None
     assert located_hdr_dir.abs_path == str(header_dir)
@@ -252,7 +285,6 @@ def test_find_in_system_install_dirs_uses_running_linux_multiarch(tmp_path, mock
     header_dir = tmp_path / "multiarch"
     header_dir.mkdir()
     (header_dir / "cudnn.h").touch()
-    mocker.patch.object(header_descriptor_module, "IS_WINDOWS", False)
     mocker.patch.object(header_descriptor_module.sysconfig, "get_config_var", return_value="x86_64-linux-gnu")
     expected_pattern = os.path.join("/usr/include", "x86_64-linux-gnu")
     glob_mock = mocker.patch.object(
@@ -261,7 +293,7 @@ def test_find_in_system_install_dirs_uses_running_linux_multiarch(tmp_path, mock
         side_effect=lambda pattern: [str(header_dir)] if pattern == expected_pattern else [],
     )
 
-    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"])
+    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"], LINUX)
 
     assert located_hdr_dir is not None
     assert located_hdr_dir.abs_path == str(header_dir)
@@ -270,34 +302,22 @@ def test_find_in_system_install_dirs_uses_running_linux_multiarch(tmp_path, mock
 
 
 @pytest.mark.agent_authored(model="gpt-5")
-def test_find_in_system_install_dirs_expands_program_files_and_prefers_newest_cudnn(tmp_path, monkeypatch, mocker):
+def test_find_in_system_install_dirs_expands_program_files_and_prefers_newest_cudnn(tmp_path, monkeypatch):
     program_files = tmp_path / "Program Files"
     older_header_dir = program_files / "NVIDIA" / "CUDNN" / "v9.9" / "include"
     newer_header_dir = program_files / "NVIDIA" / "CUDNN" / "v9.10" / "include"
     for header_dir in (older_header_dir, newer_header_dir):
         header_dir.mkdir(parents=True)
         (header_dir / "cudnn.h").touch()
-    mocker.patch.object(header_descriptor_module, "IS_WINDOWS", True)
     monkeypatch.setenv("ProgramFiles", str(program_files))
-    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"])
+    located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"], WINDOWS_X64)
 
     assert located_hdr_dir is not None
     assert located_hdr_dir.abs_path == str(newer_header_dir)
     assert located_hdr_dir.found_via == "supported_install_dir"
 
 
-# TODO: remove the Python 3.15 guard once 3.15 is officially supported
-_CUTLASS_SKIP = pytest.mark.skipif(
-    sys.version_info >= (3, 15),
-    reason="nvidia-cutlass not available on Python 3.15 (scipy missing)",
-)
-_NON_CTK_HEADER_PARAMS = [
-    pytest.param(name, marks=_CUTLASS_SKIP) if name in ("cutlass", "cute") else name
-    for name in SUPPORTED_HEADERS_NON_CTK
-]
-
-
-@pytest.mark.parametrize("libname", _NON_CTK_HEADER_PARAMS)
+@pytest.mark.parametrize("libname", SUPPORTED_HEADERS_NON_CTK)
 def test_locate_non_ctk_headers(info_summary_append, libname):
     hdr_dir = find_nvidia_header_directory(libname)
     located_hdr_dir = locate_nvidia_header_directory(libname)
@@ -311,28 +331,30 @@ def test_locate_non_ctk_headers(info_summary_append, libname):
         assert (hdr_dir_path / SUPPORTED_HEADERS_NON_CTK[libname]).is_file()
     if have_distribution_for(libname):
         assert hdr_dir is not None
-        assert "site-packages" in Path(hdr_dir).parts
+        assert located_hdr_dir.found_via == "site-packages"
     elif STRICTNESS == "all_must_work":
         assert hdr_dir is not None
         if located_hdr_dir.found_via in HEADER_DESCRIPTORS[libname].product_root_env_vars:
-            assert hdr_dir.startswith(os.environ[located_hdr_dir.found_via])
+            assert Path(hdr_dir).is_relative_to(Path(os.environ[located_hdr_dir.found_via]).resolve())
         elif conda_prefix := os.environ.get("CONDA_PREFIX"):
-            assert hdr_dir.startswith(conda_prefix)
+            assert Path(hdr_dir).is_relative_to(Path(conda_prefix).resolve())
         else:
-            inst_dirs = SUPPORTED_INSTALL_DIRS_NON_CTK.get(libname)
-            if inst_dirs is not None:
+            inst_dirs = system_install_dir_patterns(HEADER_DESCRIPTORS[libname], current_platform())
+            if inst_dirs:
                 for inst_dir in inst_dirs:
                     # Absolute glob pattern: Path.glob needs a separate base dir,
                     # and the wildcard is not pinned to the last component.
                     globbed = glob.glob(os.path.expandvars(inst_dir))
-                    if hdr_dir in globbed:
+                    if Path(hdr_dir) in (Path(path).resolve() for path in globbed):
                         break
                 else:
                     raise RuntimeError(f"{hdr_dir=} does not match any {inst_dirs=}")
 
 
+@pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_supported_headers_site_packages_ctk_consistency():
-    assert tuple(sorted(SUPPORTED_HEADERS_CTK_ALL)) == tuple(sorted(SUPPORTED_SITE_PACKAGE_HEADER_DIRS_CTK.keys()))
+    available_somewhere = sorted(desc.name for desc in _CTK_DESCRIPTORS if desc.linux.ships or desc.windows.ships)
+    assert available_somewhere == sorted(desc.name for desc in _CTK_DESCRIPTORS if desc.site_packages_dirs)
 
 
 @pytest.mark.parametrize("libname", SUPPORTED_HEADERS_CTK.keys())
@@ -364,7 +386,7 @@ def test_locate_ctk_headers_uses_canary_fallback_when_cuda_home_unset(tmp_path, 
     monkeypatch.delenv("CUDA_PATH", raising=False)
     mocker.patch.object(find_nvidia_headers_module, "find_sub_dirs_all_sitepackages", return_value=[])
     probe = mocker.patch.object(
-        find_nvidia_headers_module,
+        canary_probe_module,
         "_resolve_system_loaded_abs_path_in_subprocess",
         return_value=_fake_cudart_canary_abs_path(ctk_root),
     )
@@ -389,7 +411,7 @@ def test_locate_ctk_headers_cuda_home_takes_priority_over_canary(tmp_path, monke
     monkeypatch.delenv("CUDA_PATH", raising=False)
     mocker.patch.object(find_nvidia_headers_module, "find_sub_dirs_all_sitepackages", return_value=[])
     probe = mocker.patch.object(
-        find_nvidia_headers_module,
+        canary_probe_module,
         "_resolve_system_loaded_abs_path_in_subprocess",
         return_value=_fake_cudart_canary_abs_path(canary_root),
     )
@@ -409,7 +431,7 @@ def test_locate_ctk_headers_canary_miss_paths_are_non_fatal(monkeypatch, mocker)
     monkeypatch.delenv("CUDA_PATH", raising=False)
     mocker.patch.object(find_nvidia_headers_module, "find_sub_dirs_all_sitepackages", return_value=[])
     mocker.patch.object(
-        find_nvidia_headers_module,
+        canary_probe_module,
         "_resolve_system_loaded_abs_path_in_subprocess",
         return_value=None,
     )
@@ -425,7 +447,7 @@ def test_locate_ctk_headers_canary_probe_errors_are_not_masked(monkeypatch, mock
     monkeypatch.delenv("CUDA_PATH", raising=False)
     mocker.patch.object(find_nvidia_headers_module, "find_sub_dirs_all_sitepackages", return_value=[])
     mocker.patch.object(
-        find_nvidia_headers_module,
+        canary_probe_module,
         "_resolve_system_loaded_abs_path_in_subprocess",
         side_effect=RuntimeError("canary probe failed"),
     )
@@ -434,3 +456,49 @@ def test_locate_ctk_headers_canary_probe_errors_are_not_masked(monkeypatch, mock
         locate_nvidia_header_directory("cudart")
     with pytest.raises(RuntimeError, match="canary probe failed"):
         find_nvidia_header_directory("cudart")
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_locate_nvidia_header_directory_targets_the_current_platform(mocker):
+    located = object()
+    run = mocker.patch.object(find_nvidia_headers_module, "run_find_steps", return_value=located)
+    locate_nvidia_header_directory.cache_clear()
+
+    assert locate_nvidia_header_directory("cudart") is located
+    run.assert_called_once_with(HEADER_DESCRIPTORS["cudart"], current_platform(), find_nvidia_headers_module.FIND_STEPS)
+    locate_nvidia_header_directory.cache_clear()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_header_that_does_not_ship_for_a_platform_has_no_platform_rules():
+    desc = HEADER_DESCRIPTORS["nccl"]
+
+    assert header_descriptor_module.platform_include_subdirs(desc, WINDOWS_X64) == ()
+    assert system_install_dir_patterns(desc, WINDOWS_X64) == ()
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_include_subdirs_follow_the_platform():
+    desc = HEADER_DESCRIPTORS["cccl"]
+
+    assert header_descriptor_module.platform_include_subdirs(desc, LINUX) == ("cccl",)
+    assert header_descriptor_module.platform_include_subdirs(desc, WINDOWS_X64) == (
+        "targets/x64/cccl",
+        "targets/x64",
+        "cccl",
+    )
+
+
+@pytest.mark.agent_authored(model="claude-fable-5-2")
+def test_find_in_conda_uses_the_library_directory_on_windows(tmp_path, monkeypatch):
+    include_dir = tmp_path / "Library" / "include"
+    include_dir.mkdir(parents=True)
+    (include_dir / "cublas.h").touch()
+    monkeypatch.setenv("CONDA_PREFIX", str(tmp_path))
+
+    located = find_nvidia_headers_module.find_in_conda(HEADER_DESCRIPTORS["cublas"], WINDOWS_X64)
+
+    assert located is not None
+    assert located.abs_path == str(include_dir)
+    assert located.found_via == "conda"
+    assert find_nvidia_headers_module.find_in_conda(HEADER_DESCRIPTORS["cublas"], LINUX) is None

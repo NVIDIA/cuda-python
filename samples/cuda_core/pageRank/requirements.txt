@@ -1,0 +1,9 @@
+# PageRank Requirements (RAPIDS cuGraph)
+
+cuda-core[cu13]>=1.0.0
+cugraph-cu13>=26.0.0
+cudf-cu13>=26.0.0
+# dask-cuda <26.4 incorrectly pins cuda-core==0.3.*; require the fixed release
+dask-cuda>=26.4.0
+cupy-cuda13x>=14.0.0
+numpy>=2.3.2

@@ -6,11 +6,17 @@ name = "cuda-pathfinder"
 description = "Pathfinder for CUDA components"
 authors = [{ name = "NVIDIA Corporation", email = "cuda-python-conduct@nvidia.com" }]
 license = "Apache-2.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dynamic = ["version", "readme"]
 dependencies = []
 
 [dependency-groups]
+# Keep build in sync with build-system.requires.
+build = [
+    "setuptools>=80.0.0",
+    "setuptools_scm[simple]>=8,!=10.1",
+    "wheel",
+]
 test = [
     "pytest==9.1.0",
     "pytest-mock==3.15.1",
@@ -54,8 +60,7 @@ cu13 = [
     "nvidia-nvshmem-cu13<3.7; sys_platform != 'win32'",
 ]
 host = [
-    # TODO: remove the Python 3.15 guard once 3.15 is officially supported
-    "nvidia-cutlass; python_version < '3.15'",
+    "nvidia-cutlass",
     "nvpl-fft; platform_system == 'Linux' and platform_machine == 'aarch64'",
 ]
 
@@ -91,9 +96,10 @@ Documentation = "https://nvidia.github.io/cuda-python/"
 packages = { find = { include = ["cuda*"] } }
 
 [tool.setuptools.dynamic]
-readme = { file = ["DESCRIPTION.rst"], content-type = "text/x-rst" }
+readme = { file = ["README.rst"], content-type = "text/x-rst" }
 
 [build-system]
+# Keep requires in sync with dependency-groups.build.
 requires = [
     "setuptools>=80.0.0",
     "setuptools_scm[simple]>=8,!=10.1",
@@ -104,8 +110,6 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools_scm]
 root = ".."
 version_file = "cuda/pathfinder/_version.py"
-# Preserve a/b pre-release suffixes, but intentionally strip rc suffixes.
-tag_regex = "^cuda-pathfinder-(?P<version>v\\d+\\.\\d+\\.\\d+(?:[ab]\\d+)?)"
 git_describe_command = [ "git", "describe", "--dirty", "--tags", "--long", "--match", "cuda-pathfinder-v*[0-9]*" ]
 
 [tool.pytest.ini_options]
@@ -117,14 +121,19 @@ markers = [
     "agent_authored(model): agent-authored test not yet materially human-reviewed",
     "human_reviewed: agent-authored test materially reviewed or rewritten by a human",
     "human_authored: test authored primarily by a human",
+    # Search for "known_to_never_run_in_ci(reason, cases)" before editing; ci/tools/find_skipped_tests.py reads it.
+    "known_to_never_run_in_ci(reason, cases): test that no CI configuration runs; cases limits it to matching parameter ids",
 ]
 
 [tool.mypy]
 # Try to keep the mypy configuration similar between the subprojects
 
 # Basic settings
-python_version = "3.10"
+python_version = "3.11"
 explicit_package_bases = true
+# Resolve `cuda.pathfinder` imports from this directory whatever the working
+# directory is. Without it the package's own imports are typed as `Any`.
+mypy_path = "$MYPY_CONFIG_FILE_DIR"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

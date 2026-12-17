@@ -9,7 +9,7 @@ from libc.stddef cimport size_t
 from libc.string cimport memcpy
 from cuda.bindings cimport cydriver
 from cuda.core._context cimport Context
-from cuda.core._resource_handles cimport (
+from cuda.core._rt cimport (
     ContextHandle,
     EventHandle,
     create_event_handle,
@@ -120,9 +120,7 @@ cdef class Event:
             is_blocking_sync = True
         if opts.ipc_enabled:
             if is_free:
-                raise TypeError(
-                    "IPC-enabled events must be bound; use Stream.record for creation."
-                )
+                raise TypeError("Create IPC-enabled events with Stream.record().")
             flags |= cydriver.CUevent_flags.CU_EVENT_INTERPROCESS
             ipc_enabled = True
             if timing_enabled:
@@ -168,7 +166,7 @@ cdef class Event:
     def __rsub__(self, other: object):
         return NotImplemented
 
-    def __sub__(self, other: Event) -> float:
+    def __sub__(self, Event other not None: Event) -> float:
         # return self - other (in milliseconds)
         Event_check_open(self)
         cdef Event other_event = Event_accept(other)
@@ -228,7 +226,7 @@ cdef class Event:
         return self._ipc_descriptor
 
     @classmethod
-    def from_ipc_descriptor(cls, ipc_descriptor: IPCEventDescriptor) -> Event:
+    def from_ipc_descriptor(cls, IPCEventDescriptor ipc_descriptor not None: IPCEventDescriptor) -> Event:
         """Import an event that was exported from another process.
 
         Parameters
@@ -317,15 +315,14 @@ cdef class Event:
         return as_py(self._h_event)
 
     @property
-    def device(self) -> Device:
-        """Return the :obj:`~_device.Device` singleton associated with this event.
+    def device(self) -> Device | None:
+        """Return the :obj:`~_device.Device` singleton for the device this event was created on.
 
-        Note
-        ----
-        The current context on the device may differ from this
-        event's context. This case occurs when a different CUDA
-        context is set current after a event is created.
+        The event's owning context may differ from the context current on the
+        calling thread.
 
+        Returns ``None`` if the device is unknown, for example for an event
+        imported through IPC.
         """
         Event_check_open(self)
         cdef int dev_id = get_event_device_id(self._h_event)
@@ -334,8 +331,12 @@ cdef class Event:
             return Device(dev_id)
 
     @property
-    def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this event."""
+    def context(self) -> Context | None:
+        """Return this event's owning :obj:`~_context.Context`, the context it was created in.
+
+        Returns ``None`` if the owning context is unknown, for example for an
+        event imported through IPC.
+        """
         Event_check_open(self)
         cdef ContextHandle h_ctx = get_event_context(self._h_event)
         cdef int dev_id = get_event_device_id(self._h_event)
@@ -377,7 +378,7 @@ cdef class IPCEventDescriptor:
         return IPCEventDescriptor._init, (self._reserved, self._is_blocking_sync)
 
 
-def _reduce_event(event: Event) -> tuple[object, ...]:
+def _reduce_event(Event event not None: Event) -> tuple[object, ...]:
     check_multiprocessing_start_method()
     return event.from_ipc_descriptor, (event.ipc_descriptor,)
 

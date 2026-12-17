@@ -7,13 +7,20 @@ from packaging.version import InvalidVersion, Version
 from sphinx.directives.other import TocTree
 
 
-def _version_sort_key(docname):
-    version_text = Path(docname).name.removesuffix("-notes")
+def _version_sort_key(version_text):
     normalized = version_text.replace(".x", ".999999")
     try:
         return (1, Version(normalized))
     except InvalidVersion:
         return (0, version_text)
+
+
+def _is_internal_version(version_text):
+    try:
+        version = Version(version_text)
+    except InvalidVersion:
+        return False
+    return version.is_devrelease or (version.pre is not None and version.pre[0] == "a")
 
 
 class TocTreeSorted(TocTree):
@@ -30,7 +37,9 @@ class TocTreeSorted(TocTree):
             return
 
         entries = [(Path(x[1]).name.removesuffix("-notes"), x[1]) for x in entries]
-        entries.sort(key=lambda x: _version_sort_key(x[1]), reverse=True)
+        # Keep public beta and RC notes in the index. Hide internal alpha and development notes.
+        entries = [entry for entry in entries if not _is_internal_version(entry[0])]
+        entries.sort(key=lambda x: _version_sort_key(x[0]), reverse=True)
         toctree["entries"] = entries
 
 

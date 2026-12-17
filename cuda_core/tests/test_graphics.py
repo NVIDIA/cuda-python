@@ -7,15 +7,26 @@ import ctypes
 import ctypes.util
 import gc
 import os
+import pathlib
+import subprocess
 import sys
+import textwrap
 
 import numpy as np
 import pyglet
 import pytest
-from cuda_python_test_helpers.graphics import is_gl_context_unavailable
+from cuda_python_test_helpers.graphics import (
+    gl_context_not_on_nvidia_gpu_reason,
+    is_gl_context_unavailable,
+    open_gl_window,
+    select_headless_egl_device_for_cuda,
+    tcc_skip_reason,
+)
 
+import cuda_python_test_helpers
 from cuda.core import (
     Buffer,
+    Device,
     GraphicsResource,
 )
 from cuda.core._utils.cuda_utils import CUDAError
@@ -31,7 +42,7 @@ pytestmark = pytest.mark.thread_unsafe(reason="OpenGL context not threadable")
 
 # cuGraphicsGLRegister{Buffer,Image} returns CUDA_ERROR_OPERATING_SYSTEM on
 # environments where the driver refuses CUDA-GL interop (e.g. WSL). Treat
-# that as an acceptable skip, mirroring cuda_bindings/tests/test_graphics_apis.py.
+# that as an acceptable skip, mirroring cuda_bindings_13/tests/test_graphics_apis.py.
 def _register_gl_buffer(gl_buf, *, flags=None, stream=None):
     try:
         return GraphicsResource.from_gl_buffer(gl_buf, flags=flags, stream=stream)
@@ -50,35 +61,59 @@ def _register_gl_image(tex_id, target):
         raise
 
 
+def _skip_if_tcc():
+    """Skip on TCC: compute-only driver model, no OpenGL, so CUDA-GL interop is unavailable."""
+    if reason := tcc_skip_reason():
+        pytest.skip(reason)
+
+
 def _configure_pyglet_headless():
-    """On headless Linux: enable EGL mode or skip if EGL is absent."""
+    """On headless Linux: enable EGL mode, matched to the current CUDA device, or skip if EGL is absent."""
     if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         if ctypes.util.find_library("EGL") is None:
             pytest.skip("No DISPLAY and no EGL runtime available for headless context.")
         pyglet.options["headless"] = True
 
+        # CUDA_VISIBLE_DEVICES does not reorder EGL's device enumeration, so on
+        # headless multi-GPU systems EGL device 0 may not be the physical GPU
+        # backing the currently-selected CUDA device. Pick the
+        # EGL device that the driver reports as corresponding to it.
+        egl_device = select_headless_egl_device_for_cuda(Device().device_id)
+        if egl_device is not None:
+            pyglet.options["headless_device"] = egl_device
 
-def _open_gl_window():
-    """Open a hidden window (or configure EGL headless). Returns the window or None.
 
-    Closes the window if switch_to() fails so a partially-constructed window does not leak.
+@pytest.mark.agent_authored(model="claude-fable-5-1")
+def test_egl_device_probe_does_not_import_pyglet_gl():
+    """The probe runs before ``headless_device`` is set.
+
+    Importing ``pyglet.gl`` there creates pyglet's shadow window, which in
+    headless mode opens EGL device 0 and keeps it for the whole session: the
+    failure that #2865 fixed. A subprocess gives a clean ``sys.modules``.
     """
-    if not pyglet.options.get("headless"):
-        from pyglet import gl
+    if not sys.platform.startswith("linux") or ctypes.util.find_library("EGL") is None:
+        pytest.skip("needs a Linux EGL runtime")
+    code = textwrap.dedent(
+        """
+        import sys
 
-        config = gl.Config(double_buffer=False)
-        win = pyglet.window.Window(visible=False, config=config)
-        try:
-            win.switch_to()
-        except Exception:
-            with contextlib.suppress(Exception):
-                win.close()
-            raise
-        return win
-    else:
-        from pyglet.gl import headless  # noqa: F401
+        import pyglet
+        from cuda_python_test_helpers.graphics import select_headless_egl_device_for_cuda
 
-        return None
+        pyglet.options["headless"] = True
+        select_headless_egl_device_for_cuda(0)
+        assert "pyglet.gl" not in sys.modules, "the EGL device probe imported pyglet.gl"
+        """
+    )
+    # The child inherits neither this process's sys.path nor conftest's
+    # source-checkout fallback, so point it at the package the parent imported.
+    helpers_root = pathlib.Path(cuda_python_test_helpers.__file__).parents[1]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(p for p in (str(helpers_root), env.get("PYTHONPATH")) if p)
+    proc = subprocess.run(  # noqa: S603 - trusted argv: this interpreter
+        [sys.executable, "-c", code], capture_output=True, text=True, env=env
+    )
+    assert proc.returncode == 0, proc.stderr
 
 
 def _allocate_gl_buffer(win, nbytes):
@@ -129,10 +164,11 @@ def _allocate_gl_texture(win, width, height):
 @contextlib.contextmanager
 def _gl_context_and_buffer(nbytes=1024):
     """Yield ``(gl_buffer_name, nbytes)`` with a current GL context, or skip if GL is unavailable."""
+    _skip_if_tcc()
     _configure_pyglet_headless()
 
     try:
-        win = _open_gl_window()
+        win = open_gl_window()
     except Exception as e:
         if is_gl_context_unavailable(e):
             pytest.skip(f"Could not create GL context: {type(e).__name__}: {e}")
@@ -140,6 +176,8 @@ def _gl_context_and_buffer(nbytes=1024):
 
     buf_id = None
     try:
+        if reason := gl_context_not_on_nvidia_gpu_reason():
+            pytest.skip(reason)
         buf_id = _allocate_gl_buffer(win, nbytes)
         yield int(buf_id.value), nbytes
     finally:
@@ -157,10 +195,11 @@ def _gl_context_and_buffer(nbytes=1024):
 @contextlib.contextmanager
 def _gl_context_and_texture(width=16, height=16):
     """Yield ``(tex_id, tex_target)`` with a current GL context, or skip if GL is unavailable."""
+    _skip_if_tcc()
     _configure_pyglet_headless()
 
     try:
-        win = _open_gl_window()
+        win = open_gl_window()
     except Exception as e:
         if is_gl_context_unavailable(e):
             pytest.skip(f"Could not create GL context: {type(e).__name__}: {e}")
@@ -168,6 +207,8 @@ def _gl_context_and_texture(width=16, height=16):
 
     tex_id = None
     try:
+        if reason := gl_context_not_on_nvidia_gpu_reason():
+            pytest.skip(reason)
         tex_id, target = _allocate_gl_texture(win, width, height)
         yield int(tex_id.value), int(target)
     finally:

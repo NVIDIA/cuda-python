@@ -310,14 +310,13 @@ operations into the *builder* instead of the stream, then complete the graph.
    graph.launch(stream)     # replay the whole graph in one shot
    stream.sync()
 
-See :cuda-core-example:`cuda_graphs.py <cuda_graphs.py>`
+See :sample-file:`cudaGraphs.py <cudaGraphs/cudaGraphs.py>`
 for a complete capture-and-replay example with a measured speedup.
 
 Beyond the stream capture shown here, ``cuda.core`` also provides an explicit
 graph interface (the :mod:`cuda.core.graph` module) for building, inspecting, and
 modifying graphs directly, including graphs first produced by capture. The
-project's `graph tests
-<https://github.com/NVIDIA/cuda-python/tree/main/cuda_core/tests/graph>`_ have
+project's :repo-tree:`graph tests <cuda_core/tests/graph>` have
 many usage examples.
 
 
@@ -328,10 +327,12 @@ Working with CuPy and PyTorch
 ecosystem, so in real workflows you often skip manual host buffers entirely and
 operate directly on CuPy or PyTorch arrays.
 
-**Current device/context.** Because :meth:`Device.set_current` sets a normal
-CUDA context (the standard primary context), other CUDA-runtime libraries pick
-it up automatically: if CuPy or PyTorch has already selected a device,
-``Device()`` shares it, and vice versa.
+**Current device/context.** ``Device()`` selects the device from the calling
+thread's current CUDA context without changing that context.
+``dev.set_current()`` then makes the selected device's primary context
+current. CuPy or PyTorch can share that primary context with ``cuda.core``
+regardless of which library made it current first. If a different context is
+already current, even on the same device, ``dev.set_current()`` replaces it.
 
 **Passing array data to a kernel.** Both CuPy and PyTorch expose their device
 pointer, which you pass to :func:`launch` like any other buffer pointer. We reuse
