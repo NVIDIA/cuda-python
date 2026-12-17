@@ -868,11 +868,9 @@ cdef class ObjectCode:
         supported_code_types = (ObjectCodeFormatType.CUBIN, ObjectCodeFormatType.PTX, ObjectCodeFormatType.FATBIN)
         if self._code_type not in supported_code_types:
             raise RuntimeError(f'Unsupported code type "{self._code_type}" ({supported_code_types=})')
-        try:
-            name = self._sym_map[name]
-        except KeyError:
-            if isinstance(name, str):
-                name = name.encode()
+        name = self._sym_map.get(name, name)
+        if isinstance(name, str):
+            name = name.encode()
 
         cdef KernelHandle h_kernel = create_kernel_handle(self._h_library, <const char*>name)
         if not h_kernel:

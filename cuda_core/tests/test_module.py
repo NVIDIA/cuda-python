@@ -439,6 +439,16 @@ def test_object_code_load_cubin(get_saxpy_kernel_cubin):
     mod.get_kernel("saxpy<double>")  # force loading
 
 
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_object_code_symbol_mapping_accepts_str_values(get_saxpy_kernel_cubin):
+    """A hand-built ``symbol_mapping`` with ``str`` values, as documented, loads the mapped kernel."""
+    _, mod = get_saxpy_kernel_cubin
+    str_sym_map = {k: v.decode() if isinstance(v, bytes) else v for k, v in mod.symbol_mapping.items()}
+
+    obj = ObjectCode.from_cubin(mod.code, symbol_mapping=str_sym_map)
+    obj.get_kernel("saxpy<double>")  # force loading through the mapped name
+
+
 def test_object_code_load_cubin_from_file(get_saxpy_kernel_cubin, tmp_path, convert_path):
     _, mod = get_saxpy_kernel_cubin
     cubin = mod.code

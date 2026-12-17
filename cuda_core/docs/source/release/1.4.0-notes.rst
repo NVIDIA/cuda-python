@@ -34,6 +34,11 @@ Deprecations
 Fixes and enhancements
 ----------------------
 
+- :meth:`ObjectCode.get_kernel` accepts a ``symbol_mapping`` with ``str``
+  values, as the ``ObjectCode`` factory methods document. Such a mapping
+  raised ``TypeError`` for every name it mapped.
+  (`#2585 <https://github.com/NVIDIA/cuda-python/pull/2585>`__)
+
 - ``EventData.device`` now returns the device from the NVML event payload,
   instead of raising ``AttributeError`` because it read the wrong bindings field.
 
