@@ -1,0 +1,89 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Report tests that never run in CI, and "not currently run in any CI job"
+# markers that have gone stale, after each successful scheduled nightly. The
+# nightly and the CI run it tested are analyzed together at the commit they
+# share. One issue tracks the result: it is opened when there is something to
+# act on, commented on only when that changes, and closed when it is empty.
+name: "CI: Never-run tests report"
+
+on:
+  workflow_run:
+    workflows:
+      - "CI: Nightly optional-deps"
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      nightly-run-id:
+        description: >
+          CI: Nightly optional-deps run to analyze.
+          Leave empty to use the latest successful scheduled run on main.
+        type: string
+        default: ''
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  report:
+    name: Report never-run tests
+    # A failed nightly is not analyzed: ci-workflow-health.yml reports it.
+    if: >-
+      github.repository == 'NVIDIA/cuda-python' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event.workflow_run.event == 'schedule' &&
+          github.event.workflow_run.conclusion == 'success'
+        )
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: ./.github/actions/setup-hardened-python
+        with:
+          python-version: "3.11"
+
+      - name: Install CI tool dependencies
+        run: python -m pip install -e ./ci
+
+      # Writes the job summary and, on main, updates the tracking issue. Manual
+      # runs on other branches only show the planned issue changes in the log.
+      - name: Find and report never-run tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHTLY_RUN_ID: ${{ github.event.workflow_run.id || inputs.nightly-run-id }}
+          ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "$NIGHTLY_RUN_ID" ]]; then
+            args+=(--nightly-run-id "$NIGHTLY_RUN_ID")
+          fi
+          if [[ "$ON_MAIN" != "true" ]]; then
+            args+=(--dry-run)
+          fi
+          python -m ci.tools.find_skipped_tests run \
+            --repo "$GITHUB_REPOSITORY" \
+            --fetch-remote origin \
+            --summary-file "$GITHUB_STEP_SUMMARY" \
+            "${args[@]}"

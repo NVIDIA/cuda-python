@@ -1,9 +1,11 @@
-# SPDX-FileCopyrightText: Copyright (c) 2024-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-FileCopyrightText: Copyright (c) 2024-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 #
 # SPDX-License-Identifier: Apache-2.0
 line-length = 120
 respect-gitignore = true
-target-version = "py310"
+target-version = "py311"
+# Submodules carry their own linting configuration; never lint them from here.
+extend-exclude = ["third_party"]
 
 [format]
 indent-style = "space"
@@ -50,18 +52,11 @@ select = [
 ]
 
 ignore = [
-  # typing backward compat — support older Python versions
-  "UP006",  # non-pep585-annotation (e.g. Dict vs dict)
-  "UP007",  # non-pep604-annotation (e.g. Union[X, Y] vs X | Y)
-  "UP035",  # deprecated-import from typing
-
   # security rules too strict for this project
-  "S101",   # asserts
   "S311",   # allow random.* (not cryptographic)
   "S404",   # allow subprocess imports
 
   # style preferences
-  "C408",   # unnecessary dict/list/tuple call (dict() is fine)
   "E501",   # line too long (formatter handles what it can; the rest is intentional)
   "E741",   # ambiguous variable name (I, l, O)
   "B007",   # unused loop control variable
@@ -73,12 +68,14 @@ ignore = [
 exclude = ["**/_version.py"]
 
 [lint.isort]
-known-first-party = ["cuda"]
+known-first-party = ["cuda", "_build_shared"]
 
 [lint.flake8-quotes]
 inline-quotes = "double"
 
 [lint.per-file-ignores]
+# cuda.core library code raises explicit errors; `python -O` strips asserts.
+"!cuda_core/cuda/core/**" = ["S101"]
 "__init__.py" = ["F401", "E402", "F403", "F405"]
 "setup.py" = ["F401"]
 
@@ -114,6 +111,20 @@ inline-quotes = "double"
   "RUF059",  # unused unpacked variable
 ]
 
+"samples/**" = [
+  "T201",    # print
+  "E402",    # module-level import not at top of file (sys.path mutation before import)
+  "N801",    # CUDA naming conventions (CamelCase classes)
+  "N802",    # CUDA naming conventions (camelCase methods)
+  "N803",    # CUDA naming conventions (argument names)
+  "N806",    # non-lowercase variable in function (e.g. d_A, h_blockSums)
+  "N816",    # mixed-case variable in global scope
+  "N999",    # invalid module name (package-local Utilities directories are not modules)
+  "RUF001",  # ambiguous unicode in strings (math symbols like ``×`` in shape annotations)
+  "RUF003",  # ambiguous unicode in comments (same as RUF001)
+  "RUF059",  # unused unpacked variable (common in GL / kernel samples returning tuples)
+]
+
 "**/benchmarks/**" = [
   "T201",    # print
   "RUF012",  # mutable class default (ctypes _fields_ is standard)
@@ -124,7 +135,7 @@ inline-quotes = "double"
 
 # CUDA bindings mirror C API naming conventions (CamelCase types, camelCase functions)
 # Keep examples opted-in to enforce naming conventions in example-local identifiers.
-"cuda_bindings/{cuda,docs,tests}/**" = [
+"{cuda_bindings_12,cuda_bindings_13}/{cuda,docs,tests}/**" = [
   "N801",    # invalid-class-name
   "N802",    # invalid-function-name
   "N803",    # invalid-argument-name
@@ -136,12 +147,13 @@ inline-quotes = "double"
   "N802",    # invalid-function-name
   "N806",    # non-lowercase-variable-in-function
 ]
-"cuda_bindings/{build_hooks.py,setup.py}" = ["N801", "N802", "N803", "N806", "N816"]
+"{cuda_bindings_12,cuda_bindings_13}/{build_hooks.py,setup.py}" = ["N801", "N802", "N803", "N806", "N816"]
 
 # scripts and build tooling — print is the expected output method
 "qa/**" = ["T201"]
 "toolshed/**" = ["T201"]
 "ci/**" = ["T201"]
 "**/build_hooks.py" = ["T201"]
+"**/_build_shared.py" = ["T201"]
 "**/docs/**/conf.py" = ["T201", "ARG001"]
 "cuda_pathfinder/**/dynamic_lib_subprocess.py" = ["T201"]

@@ -8,7 +8,8 @@ on:
       host-platform:
         required: true
         type: string
-      cuda-version:
+      bindings-package:
+        description: Selected package metadata and build decisions for this sdist job.
         required: true
         type: string
 
@@ -17,96 +18,133 @@ defaults:
     shell: bash --noprofile --norc -xeuo pipefail {0}
 
 permissions:
+  actions: read  # This is required for actions/download-artifact
   contents: read  # This is required for actions/checkout
 
 jobs:
   test-sdist:
     name: Test sdist builds
+    env:
+      BINDINGS_ROOT: ${{ fromJSON(inputs.bindings-package).package_root }}
+      CUDA_PYTHON_BUILD_MAJOR: ${{ fromJSON(inputs.bindings-package).cuda_major }}
+      BUILD_PATHFINDER: ${{ fromJSON(inputs.bindings-package).build_pathfinder }}
+      BUILD_BINDINGS: ${{ fromJSON(inputs.bindings-package).build_bindings }}
+      BUILD_CORE: ${{ fromJSON(inputs.bindings-package).build_core }}
+      BUILD_PYTHON: ${{ fromJSON(inputs.bindings-package).build_python }}
+      PATHFINDER_SOURCE: ${{ fromJSON(inputs.bindings-package).pathfinder_source }}
+      # Back off on repeated local-disk cache I/O errors (#3273).
+      SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_COUNT: "5"
+      SCCACHE_CACHE_RATE_LIMIT_ON_ERROR_WINDOW_SIZE_SECS: "5"
     timeout-minutes: 60
     runs-on: linux-amd64-cpu8
     steps:
       - name: Checkout ${{ github.event.repository.name }}
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           # Treeless clone: setuptools-scm (invoked via `python -m build`) needs
           # the commit graph (`git describe`) but not historical blobs.
           fetch-depth: 0
           filter: blob:none
+          # Fetch CCCL separately: checkout's filter does not apply to submodules.
+          submodules: false
+
+      - name: Checkout CCCL submodule
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --force --depth=1 --filter=blob:none --recursive
 
       - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        uses: ./.github/actions/setup-hardened-python
         with:
           python-version: "3.12"
 
       - name: Install build tools
-        run: python -m pip install "pip>=25.3" build
+        run: python -m pip install build
 
       # Pure Python packages -- no CTK needed.
       - name: Build cuda.pathfinder sdist and wheel-from-sdist
+        if: ${{ env.BUILD_PATHFINDER == 'true' }}
         run: |
           python -m build --sdist cuda_pathfinder/
           pip wheel --no-deps --wheel-dir cuda_pathfinder/dist cuda_pathfinder/dist/*.tar.gz
 
       - name: Build cuda-python sdist and wheel-from-sdist
+        if: ${{ env.BUILD_PYTHON == 'true' }}
         run: |
           python -m build --sdist cuda_python/
           pip wheel --no-deps --wheel-dir cuda_python/dist cuda_python/dist/*.tar.gz
 
+      - name: Download cuda.pathfinder wheel
+        if: ${{ env.BUILD_PATHFINDER != 'true' && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true') &&
+                env.PATHFINDER_SOURCE == 'artifact' }}
+        uses: ./.github/actions/download-artifact-retry
+        with:
+          name: cuda-pathfinder-wheel
+          path: cuda_pathfinder/dist
+
       - name: Constrain builds to the local cuda.pathfinder wheel
+        if: ${{ env.BUILD_BINDINGS == 'true' }}
         run: |
-          pathfinder_wheels=(cuda_pathfinder/dist/cuda_pathfinder-*.whl)
-          test "${#pathfinder_wheels[@]}" -eq 1
-          test -f "${pathfinder_wheels[0]}"
           mkdir -p wheel-constraints
-          pathfinder_uri="file://$(realpath "${pathfinder_wheels[0]}")"
-          printf 'cuda-pathfinder @ %s\n' "${pathfinder_uri}" | tee wheel-constraints/cuda-bindings.txt
+          if [[ "${PATHFINDER_SOURCE}" == artifact ]]; then
+            pathfinder_wheels=(cuda_pathfinder/dist/cuda_pathfinder-*.whl)
+            test "${#pathfinder_wheels[@]}" -eq 1
+            test -f "${pathfinder_wheels[0]}"
+            pathfinder_uri="file://$(realpath "${pathfinder_wheels[0]}")"
+            printf 'cuda-pathfinder @ %s\n' "${pathfinder_uri}" > wheel-constraints/cuda-bindings.txt
+          elif [[ "${PATHFINDER_SOURCE}" == published ]]; then
+            : > wheel-constraints/cuda-bindings.txt
+          else
+            echo "Error: PATHFINDER_SOURCE must be artifact or published" >&2
+            exit 1
+          fi
 
-      # Cython packages need CTK + sccache.
-      # The env vars ACTIONS_CACHE_SERVICE_V2, ACTIONS_RESULTS_URL, and ACTIONS_RUNTIME_TOKEN
-      # are exposed by this action.
-      - name: Enable sccache
-        uses: mozilla-actions/sccache-action@9e7fa8a12102821edf02ca5dbea1acd0f89a2696  # 0.0.10
-        with:
-          disable_annotations: 'true'
-
-      # xref: https://github.com/orgs/community/discussions/42856#discussioncomment-7678867
-      - name: Adding additional GHA cache-related env vars
-        uses: actions/github-script@v9
-        with:
-          script: |
-            core.exportVariable('ACTIONS_CACHE_URL', process.env['ACTIONS_CACHE_URL'])
-            core.exportVariable('ACTIONS_RUNTIME_URL', process.env['ACTIONS_RUNTIME_URL'])
+      # Cython packages need CTK + sccache (local disk cache only in this job).
+      - name: Install rapidsai/sccache
+        if: ${{ env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' }}
+        uses: ./.github/actions/install-sccache
 
       - name: Setup proxy cache
+        if: ${{ env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' }}
         uses: nv-gha-runners/setup-proxy-cache@main
         continue-on-error: true
         with:
           enable-apt: true
 
       - name: Set up mini CTK
+        if: ${{ env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' }}
         uses: ./.github/actions/fetch_ctk
         continue-on-error: false
         with:
           host-platform: ${{ inputs.host-platform }}
-          cuda-version: ${{ inputs.cuda-version }}
+          cuda-version: ${{ fromJSON(inputs.bindings-package).toolkit_version }}
 
-      # cuda_bindings/setup.py parses CUDA headers at import time, so CUDA_PATH
+      # cuda_bindings_13/setup.py parses CUDA headers at import time, so CUDA_PATH
       # (set by fetch_ctk) must be available for both sdist and wheel builds.
       - name: Build cuda.bindings sdist and wheel-from-sdist
+        if: ${{ env.BUILD_BINDINGS == 'true' }}
         run: |
           export CUDA_PYTHON_PARALLEL_LEVEL=$(nproc)
           export CC="sccache cc"
           export CXX="sccache c++"
           export PIP_BUILD_CONSTRAINT="$(pwd)/wheel-constraints/cuda-bindings.txt"
           export PIP_CONSTRAINT="${PIP_BUILD_CONSTRAINT}"
-          python -m build --sdist cuda_bindings/
-          pip wheel --no-deps --wheel-dir cuda_bindings/dist cuda_bindings/dist/*.tar.gz
+          python -m build --sdist "${BINDINGS_ROOT}/"
+          pip wheel --no-deps --wheel-dir "${BINDINGS_ROOT}/dist" "${BINDINGS_ROOT}"/dist/*.tar.gz
+
+      - name: Download cuda.bindings wheel
+        if: ${{ env.BUILD_BINDINGS != 'true' && env.BUILD_CORE == 'true' }}
+        uses: ./.github/actions/download-artifact-retry
+        with:
+          name: cuda-bindings-python312-cuda${{ fromJSON(inputs.bindings-package).toolkit_version }}-${{ inputs.host-platform }}-${{ github.sha }}
+          path: ${{ env.BINDINGS_ROOT }}/dist
 
       - name: Constrain cuda.core to the local cuda.bindings wheel
+        if: ${{ env.BUILD_CORE == 'true' }}
         run: |
-          CUDA_MAJOR="$(echo '${{ inputs.cuda-version }}' | cut -d. -f1)"
+          CUDA_MAJOR="${CUDA_PYTHON_BUILD_MAJOR}"
           pathfinder_wheels=(cuda_pathfinder/dist/cuda_pathfinder-*.whl)
-          bindings_wheels=(cuda_bindings/dist/cuda_bindings-"${CUDA_MAJOR}".*.whl)
+          bindings_wheels=("${BINDINGS_ROOT}"/dist/cuda_bindings-"${CUDA_MAJOR}".*.whl)
           test "${#pathfinder_wheels[@]}" -eq 1
           test "${#bindings_wheels[@]}" -eq 1
           test -f "${pathfinder_wheels[0]}"
@@ -123,9 +161,10 @@ jobs:
       # wheel-from-sdist needs CTK and cuda-bindings (dynamic build dep via
       # get_requires_for_build_wheel in build_hooks.py).
       - name: Build cuda.core sdist and wheel-from-sdist
+        if: ${{ env.BUILD_CORE == 'true' }}
         run: |
           export CUDA_PYTHON_PARALLEL_LEVEL=$(nproc)
-          export CUDA_CORE_BUILD_MAJOR="$(echo '${{ inputs.cuda-version }}' | cut -d. -f1)"
+          export CUDA_CORE_BUILD_MAJOR="${CUDA_PYTHON_BUILD_MAJOR}"
           export CC="sccache cc"
           export CXX="sccache c++"
           export PIP_BUILD_CONSTRAINT="$(pwd)/wheel-constraints/cuda-core.txt"
@@ -134,5 +173,5 @@ jobs:
           pip wheel --no-deps --wheel-dir cuda_core/dist cuda_core/dist/*.tar.gz
 
       - name: Show sccache stats
-        if: always()
+        if: ${{ always() && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true') }}
         run: sccache --show-stats

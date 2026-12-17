@@ -1,0 +1,6 @@
+# Nsight System Kernels Profiling Sample - Requirements
+
+numpy>=2.3.2
+cuda-core[cu13]>=1.0.0
+cupy-cuda13x>=14.0.0
+nvtx
