@@ -497,7 +497,7 @@ def test_kernelParams_struct_custom(device):
     driver.module_unload(module)
 
 
-@pytest.mark.parametrize("pass_by_address", [False, True], ids=["by-address", "not-by-address"])
+@pytest.mark.parametrize("pass_by_address", [False, True], ids=["not-by-address", "by-address"])
 def test_kernelParams_buffer_protocol(pass_by_address, device):
     uvaSupported = driver.device_get_attribute(driver.DeviceAttribute.UNIFIED_ADDRESSING, device)
 
