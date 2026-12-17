@@ -102,8 +102,8 @@ def register_events(events: SystemEventType | str | list[SystemEventType | str])
     >>> from cuda.core.system.typing import SystemEventType
     >>> events = system.register_events([SystemEventType.UNBIND])
     >>> while batch := events.wait(timeout_ms=10000):
-    ...     for i in range(len(batch)):
-    ...         print(f"Event {batch[i].event_type} occurred.")
+    ...     for event in batch:
+    ...         print(f"Event {event.event_type} occurred.")
 
     Parameters
     ----------
