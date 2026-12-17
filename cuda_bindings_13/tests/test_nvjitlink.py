@@ -65,16 +65,28 @@ def arch_ptx_parametrized(func):
     return ARCH_PTX_PARAMETRIZED_CALLABLE(func)
 
 
-def check_nvjitlink_usable():
-    from cuda.bindings._internal import nvjitlink as inner_nvjitlink
+def _nvjitlink_exports(symbol_name):
+    """Whether the loaded nvJitLink exports *symbol_name*.
 
-    return inner_nvjitlink._inspect_function_pointer("__nvJitLinkVersion") != 0
+    A zero pointer means "loaded, but the symbol is absent". When nvJitLink is
+    not installed at all, _inspect_function_pointer() loads it lazily and
+    raises instead, which is equally "not usable".
+    """
+    from cuda.bindings._internal import nvjitlink as inner_nvjitlink
+    from cuda.pathfinder import DynamicLibNotFoundError
+
+    try:
+        return inner_nvjitlink._inspect_function_pointer(symbol_name) != 0
+    except DynamicLibNotFoundError:
+        return False
+
+
+def check_nvjitlink_usable():
+    return _nvjitlink_exports("__nvJitLinkVersion")
 
 
 def check_nvjitlink_get_linked_ltoir_usable():
-    from cuda.bindings._internal import nvjitlink as inner_nvjitlink
-
-    return inner_nvjitlink._inspect_function_pointer("__nvJitLinkGetLinkedLTOIR") != 0
+    return _nvjitlink_exports("__nvJitLinkGetLinkedLTOIR")
 
 
 pytestmark = pytest.mark.skipif(
