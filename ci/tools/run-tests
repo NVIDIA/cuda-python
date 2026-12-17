@@ -231,8 +231,11 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     pip install nvtx pillow || echo "Warning: optional sample deps install failed; affected samples will be waived"
     # curand: some samples (vectorAdd, parallelHistogram) call cp.random,
     # which dlopens libcurand at runtime.
-    echo "Installing optional sample deps (curand)"
-    pip install "cuda-toolkit[curand]==${TEST_CUDA_MAJOR_MINOR}.*" || echo "Warning: curand install failed; affected samples will be waived"
+    # cublas: matrixMulSharedMem runs nvmath (cuBLASLt). CuPy 14.3 started
+    # pulling in nvmath-python without the CTK wheels, so the sample no longer
+    # skips and needs libcublasLt present.
+    echo "Installing optional sample deps (curand, cublas)"
+    pip install "cuda-toolkit[curand,cublas]==${TEST_CUDA_MAJOR_MINOR}.*" || echo "Warning: curand/cublas install failed; affected samples will be waived"
     echo "Installed packages before core tests:"
     pip list
     echo "Running core tests"
