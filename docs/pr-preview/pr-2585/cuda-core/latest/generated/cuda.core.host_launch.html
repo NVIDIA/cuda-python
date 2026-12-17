@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=4225a1b2"></script>
+    <script src="../_static/documentation_options.js?v=5d70dc47"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev208';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev215';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -812,8 +812,15 @@ after it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>stream</strong> (<a class="reference internal" href="cuda.core.Stream.html#cuda.core.Stream" title="cuda.core.Stream"><em>Stream</em></a><em> or </em><a class="reference internal" href="cuda.core.graph.GraphBuilder.html#cuda.core.graph.GraphBuilder" title="cuda.core.graph.GraphBuilder"><em>graph.GraphBuilder</em></a><em> or </em><a class="reference internal" href="cuda.core.typing.IsStreamType.html#cuda.core.typing.IsStreamType" title="cuda.core.typing.IsStreamType"><em>IsStreamType</em></a>) – The stream establishing execution order, or a graph builder capturing
-the callback.</p></li>
+<li><p><strong>stream</strong> (<a class="reference internal" href="cuda.core.Stream.html#cuda.core.Stream" title="cuda.core._stream.Stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Stream</span></code></a> | <a class="reference internal" href="cuda.core.graph.GraphBuilder.html#cuda.core.graph.GraphBuilder" title="cuda.core.graph.GraphBuilder"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GraphBuilder</span></code></a> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">IsStreamType</span></code>) – <p>The stream establishing execution order, or a graph builder capturing
+the callback.</p>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Deprecated since version 1.3.0: </span>Passing a foreign object that implements the <code class="docutils literal notranslate"><span class="pre">__cuda_stream__</span></code>
+protocol is deprecated and emits a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#DeprecationWarning" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a>.
+Wrap it once with <a class="reference internal" href="cuda.core.Device.html#cuda.core.Device.create_stream" title="cuda.core.Device.create_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Device.create_stream()</span></code></a> and reuse the
+resulting <a class="reference internal" href="cuda.core.Stream.html#cuda.core.Stream" title="cuda.core._stream.Stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Stream</span></code></a>.</p>
+</div>
+</p></li>
 <li><p><strong>fn</strong> (<em>callable</em><em> or </em><em>ctypes function pointer</em>) – A Python callable taking no arguments, which runs with the GIL, or a
 ctypes function pointer declared as <code class="docutils literal notranslate"><span class="pre">CUhostFn</span></code>, for example
 <code class="docutils literal notranslate"><span class="pre">ctypes.CFUNCTYPE(None,</span> <span class="pre">ctypes.c_void_p)</span></code>, which <code class="docutils literal notranslate"><span class="pre">cuda.core</span></code>
