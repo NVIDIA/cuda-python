@@ -201,6 +201,23 @@ def test_device_get_samples_zero_result_returns_tuple(all_devices, subtests):
             assert len(samples) == 0
 
 
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_get_gsp_firmware_version(all_devices, subtests):
+    """device_get_gsp_firmware_version returns a str. It used to be declared as
+    returning a single ``char``, so NVML wrote up to 64 bytes into a 1-byte buffer.
+    """
+    for device in all_devices:
+        with subtests.test(device_index=nvml.device_get_index(device)):
+            try:
+                version = nvml.device_get_gsp_firmware_version(device)
+            except (nvml.NotSupportedError, nvml.FunctionNotFoundError):
+                pytest.skip("GSP firmware version not supported on this device")
+
+            assert isinstance(version, str)
+            assert len(version) < 64
+            assert version == version.strip("\x00")
+
+
 def _check_vgpu_type_id_list(type_ids):
     # The bug this guards against was a NameError raised only once the
     # driver reported at least one result (it referenced an undefined
