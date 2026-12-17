@@ -2,7 +2,7 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 12.9.0. Do not modify it directly.
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=988117fbe0bd20f9b2faa16c579c580ea8ec7207ebe202016d9db513ce267a1e
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=637ec5e16095b1338e4621d6af3f4713f1f561ac5bd168cef5a77a7121d98875
 
 -------
 runtime
@@ -4914,10 +4914,6 @@ Data types used by CUDA Runtime
 Device Management
 -----------------
 
-impl_private
-
-
-
 MANBRIEF device management functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF
 
 
@@ -5286,10 +5282,6 @@ This section describes the peer device memory access functions of the CUDA runti
 OpenGL Interoperability
 -----------------------
 
-impl_private  
-
-
-
 This section describes the OpenGL interoperability functions of the CUDA runtime application programming interface. Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
 
 .. autoclass:: cuda.bindings.runtime.cudaGLDeviceList
@@ -5311,7 +5303,6 @@ This section describes the OpenGL interoperability functions of the CUDA runtime
 
         The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame
 
-.. autofunction:: cuda.bindings.runtime.cudaGLGetDevices
 .. autofunction:: cuda.bindings.runtime.cudaGraphicsGLRegisterImage
 .. autofunction:: cuda.bindings.runtime.cudaGraphicsGLRegisterBuffer
 
@@ -5550,10 +5541,6 @@ This section describes the library management functions of the CUDA runtime appl
 C++ API Routines
 ----------------
 C++-style interface built on top of CUDA runtime API.
-impl_private
-
-
-
 MANBRIEF C++ high level API functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF
 
 

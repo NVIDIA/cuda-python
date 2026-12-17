@@ -134,8 +134,20 @@ operations.
   for tests they write. Never use module-level `pytestmark` for provenance.
   When a human adds or materially changes a test, suggest `human_authored` or
   `human_reviewed` as appropriate. See `.agents/docs/test-authorship-markers.md`.
-- For a review, report findings first, ordered by severity with file and line
-  references; if there are none, say so and name residual risks.
+
+## Runtime trust model
+
+`cuda.core` and `cuda.bindings` expose raw pointers to callers and assume that
+code and dependencies running in the application process are trusted.
+Applications must isolate untrusted code outside that process and validate
+untrusted data before passing it to APIs that require trusted input. Each API
+remains responsible for its documented ownership, lifetime, synchronization,
+and input-validation guarantees.
+
+## Code review
+
+Before reviewing changes, read and apply the
+[code review guide](.agents/docs/code-review.md).
 
 ## Git safety
 

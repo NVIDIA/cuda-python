@@ -53,6 +53,8 @@ class Platform:
     executable_suffix: str
     #: Whether a file must have the execute permission bit to count as a utility.
     executables_need_execute_bit: bool
+    #: The file name of a static library; takes ``name``.
+    static_lib_filename_format: str
 
     def __post_init__(self) -> None:
         if (self.os == "windows") != (self.windows_arch is not None):
@@ -72,6 +74,7 @@ LINUX = Platform(
     ctk_bin_subdirs=(("bin",),),
     executable_suffix="",
     executables_need_execute_bit=True,
+    static_lib_filename_format="lib{name}.a",
 )
 WINDOWS_X64 = Platform(
     os="windows",
@@ -86,6 +89,7 @@ WINDOWS_X64 = Platform(
     ctk_bin_subdirs=(("bin", "x64"), ("bin", "x86_64"), ("bin",)),
     executable_suffix=".exe",
     executables_need_execute_bit=False,
+    static_lib_filename_format="{name}.lib",
 )
 WINDOWS_ARM64 = dataclasses.replace(
     WINDOWS_X64,
