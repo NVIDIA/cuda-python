@@ -97,13 +97,13 @@ def test_stream_wait_stream_on_other_device(device_x2):
     s0 = dev0.create_stream()
     dev1.set_current()
     s1 = dev1.create_stream()
-    ambient = current_context_handle()
+    original_context_handle = current_context_handle()
     try:
         s1.wait(s0)  # dev1 current: s0's device is not current
         s0.wait(s1)  # dev1 current: self's device is not current
         s0.sync()
         s1.sync()
-        assert current_context_handle() == ambient
+        assert current_context_handle() == original_context_handle
     finally:
         s0.close()
         s1.close()

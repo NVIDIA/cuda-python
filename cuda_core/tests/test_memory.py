@@ -791,7 +791,7 @@ def test_from_handle_stream_requires_mr(buffer_type):
 def test_close_with_default_stream_requires_context(init_cuda):
     """Buffer.close(stream=default_stream()) raises when no context is current.
 
-    ``default_stream()`` has no bound context, so the close path must find
+    ``default_stream()`` has no owning context, so the close path must find
     a current context to anchor the free.  Without one it should raise rather
     than silently record an unusable stream handle.
     """
@@ -824,7 +824,7 @@ def test_from_handle_mr_default_stream_requires_context(init_cuda, buffer_type):
 @pytest.mark.agent_authored(model="gpt-5.6")
 @pytest.mark.parametrize("buffer_type", [Buffer, ManagedBuffer])
 def test_from_handle_mr_explicit_stream_without_current_context(buffer_type):
-    """A context-bound stream makes owning from_handle context-independent."""
+    """A created stream makes owning from_handle independent of the current context."""
     device = Device()
     device.set_current()
     stream = device.create_stream()
@@ -3431,7 +3431,7 @@ def test_synchronous_memory_resource_default_stream_deallocates_in_own_context(d
     current_dev.set_current()
     current_context = current_context_handle()
 
-    buf = mr.allocate(64)  # no explicit stream: records a context-bound default token
+    buf = mr.allocate(64)  # no explicit stream: records a default token with an assigned context
     assert current_context_handle() == current_context
 
     with assert_no_cuda_warning():

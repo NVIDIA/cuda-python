@@ -415,7 +415,7 @@ cdef inline intptr_t _get_current_context_ptr() except? 0:
     with nogil:
         HANDLE_RETURN(cydriver.cuCtxGetCurrent(&ctx))
     if ctx == NULL:
-        raise RuntimeError("TensorMapDescriptor requires an active CUDA context")
+        raise RuntimeError("TensorMapDescriptor requires a current CUDA context")
     return <intptr_t>ctx
 
 
@@ -503,7 +503,7 @@ cdef class TensorMapDescriptor:
         with nogil:
             HANDLE_RETURN(cydriver.cuCtxGetCurrent(&current_ctx))
         if current_ctx == NULL:
-            raise RuntimeError("TensorMapDescriptor requires an active CUDA context")
+            raise RuntimeError("TensorMapDescriptor requires a current CUDA context")
         if self._context != 0 and <intptr_t>current_ctx != self._context:
             raise RuntimeError(
                 "TensorMapDescriptor was created in a different CUDA context")
