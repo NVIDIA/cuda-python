@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-import contextlib
 from functools import cache
 
 import numpy as np
@@ -242,18 +241,38 @@ def test_device_get_samples_zero_result_returns_tuple(all_devices, subtests):
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-def test_device_set_hostname_v1_length_limit(all_devices):
+def test_device_set_hostname_v1_rejects_unterminated_hostname(all_devices):
     """The hostname is a null-terminated string in a 64-byte buffer, so at most 63
     characters fit. A 64-character name used to be accepted without a terminator.
     """
-    device = all_devices[0]
-    with pytest.raises(ValueError, match="63 characters"):
-        nvml.device_set_hostname_v1(device, "a" * 64)
+    if not all_devices:
+        pytest.skip("No accessible NVML devices")
 
-    # The longest valid hostname gets past the length check. Setting it needs root
-    # and driver support, so any NVML error is acceptable here.
-    with contextlib.suppress(nvml.NvmlError):
+    # This is rejected before NVML is called, so it never changes the device.
+    with pytest.raises(ValueError, match="63 characters"):
+        nvml.device_set_hostname_v1(all_devices[0], "a" * 64)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_set_hostname_v1_longest_hostname(all_devices):
+    """The longest valid hostname, 63 characters, gets past the length check."""
+    if not all_devices:
+        pytest.skip("No accessible NVML devices")
+    device = all_devices[0]
+
+    # Setting the hostname changes the device, so only do it where the current
+    # hostname can be read back and restored.
+    try:
+        original_hostname = nvml.device_get_hostname_v1(device)
+    except nvml.NvmlError:
+        pytest.skip("The hostname of this device cannot be read, so it could not be restored")
+
+    try:
         nvml.device_set_hostname_v1(device, "a" * 63)
+    except nvml.NvmlError:
+        pytest.skip("Setting the hostname needs root and driver support")
+    else:
+        nvml.device_set_hostname_v1(device, original_hostname)
 
 
 def _check_vgpu_type_id_list(type_ids):
