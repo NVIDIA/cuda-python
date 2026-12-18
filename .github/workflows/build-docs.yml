@@ -435,6 +435,8 @@ jobs:
       group: cuda-python-gh-pages-publish
       queue: max
       cancel-in-progress: false
+    env:
+      SYNC_ROLLING_DOCS: ${{ github.ref == 'refs/heads/main' && !inputs.is-release && !inputs.release-dry-run && inputs.component == 'all' }}
     defaults:
       run:
         shell: bash -el {0}
@@ -477,8 +479,31 @@ jobs:
           fi
           printf 'branch=%s\n' "$branch" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout Pages branch for rolling docs
+        if: ${{ env.SYNC_ROLLING_DOCS == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: refs/heads/gh-pages
+          path: pages
+
+      - name: Sync rolling docs
+        if: ${{ env.SYNC_ROLLING_DOCS == 'true' }}
+        shell: bash --noprofile --norc -euo pipefail {0}
+        env:
+          DOCS_GITHUB_REF: ${{ needs.build.outputs.docs-github-ref }}
+        run: |
+          bash ci/tools/sync-rolling-docs artifacts/docs pages/docs
+          git -C pages add --all -- docs/
+          if git -C pages diff --cached --quiet -- docs/; then
+            echo "Rolling docs are up to date."
+          else
+            git -C pages -c user.name=cuda-python-bot -c user.email=cuda-python-bot@users.noreply.github.com \
+              commit -m "Deploy latest docs: $DOCS_GITHUB_REF"
+            git -C pages push origin HEAD:refs/heads/gh-pages
+          fi
+
       - name: Deploy doc update
-        if: ${{ inputs.deploy-docs && (github.ref_name == 'main' || inputs.is-release) }}
+        if: ${{ env.SYNC_ROLLING_DOCS != 'true' && (github.ref_name == 'main' || inputs.is-release) }}
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445  # v4.9.0
         with:
           git-config-name: cuda-python-bot

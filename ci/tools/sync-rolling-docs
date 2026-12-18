@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Mirror the complete rolling docs trees and overlay the rest of the payload.
+set -euo pipefail
+
+source_docs=$1
+pages_docs=$2
+rolling_trees=(latest cuda-bindings/latest cuda-core/latest cuda-pathfinder/latest)
+
+for tree in "${rolling_trees[@]}"; do
+    for required in index.html searchindex.js objects.inv; do
+        if [[ ! -f "$source_docs/$tree/$required" || ! -s "$source_docs/$tree/$required" ]]; then
+            printf 'Incomplete rolling docs payload: missing or empty %s/%s\n' "$tree" "$required" >&2
+            exit 1
+        fi
+    done
+done
+
+# Receiver-side rules allow deletion in those four trees and protect every
+# other destination path. They do not restrict copying files from the payload.
+delete_filters=()
+for tree in "${rolling_trees[@]}"; do
+    delete_filters+=("--filter=R /$tree/***")
+done
+
+rsync --archive --checksum --delete \
+    --exclude=.git --exclude=.github --exclude=.ssh \
+    "${delete_filters[@]}" '--filter=P *' \
+    -- "$source_docs/" "$pages_docs/"
