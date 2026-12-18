@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ecf8c4c118defee8104c13dfa52ad989de0928b5cda14cb164ebb5c446aece08
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=84c5a54cec2db07674c064d73e7ff4420a6bbf600e8e16eee4e756bf84a491b3
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -36112,17 +36112,13 @@ cpdef object device_get_compute_running_processes_v3(intptr_t device):
         device is in vGPU Host virtualization mode.
     .. seealso:: `nvmlDeviceGetComputeRunningProcesses_v3`
     """
-    cdef unsigned int[1] info_count = [0]
-    with nogil:
-        __status__ = nvmlDeviceGetComputeRunningProcesses_v3(<Device>device, <unsigned int*>info_count, NULL)
-    check_status_size(__status__)
-    cdef ProcessInfo infos = ProcessInfo(info_count[0])
+    cdef unsigned int[1] _infoCount_count_ = [1024]
+    cdef ProcessInfo infos = ProcessInfo(_infoCount_count_[0])
     cdef nvmlProcessInfo_t *infos_ptr = <nvmlProcessInfo_t *><intptr_t>(infos._get_ptr())
-    if info_count[0] != 0:
-        with nogil:
-            __status__ = nvmlDeviceGetComputeRunningProcesses_v3(<Device>device, <unsigned int*>info_count, infos_ptr)
-        check_status(__status__)
-    return infos[:info_count[0]]
+    with nogil:
+        __status__ = nvmlDeviceGetComputeRunningProcesses_v3(<Device>device, _infoCount_count_, infos_ptr)
+    check_status(__status__)
+    return infos[:_infoCount_count_[0]]
 
 
 cpdef object device_get_graphics_running_processes_v3(intptr_t device):
@@ -36155,17 +36151,13 @@ cpdef object device_get_graphics_running_processes_v3(intptr_t device):
         device is in vGPU Host virtualization mode.
     .. seealso:: `nvmlDeviceGetGraphicsRunningProcesses_v3`
     """
-    cdef unsigned int[1] info_count = [0]
-    with nogil:
-        __status__ = nvmlDeviceGetGraphicsRunningProcesses_v3(<Device>device, <unsigned int*>info_count, NULL)
-    check_status_size(__status__)
-    cdef ProcessInfo infos = ProcessInfo(info_count[0])
+    cdef unsigned int[1] _infoCount_count_ = [1024]
+    cdef ProcessInfo infos = ProcessInfo(_infoCount_count_[0])
     cdef nvmlProcessInfo_t *infos_ptr = <nvmlProcessInfo_t *><intptr_t>(infos._get_ptr())
-    if info_count[0] != 0:
-        with nogil:
-            __status__ = nvmlDeviceGetGraphicsRunningProcesses_v3(<Device>device, <unsigned int*>info_count, infos_ptr)
-        check_status(__status__)
-    return infos[:info_count[0]]
+    with nogil:
+        __status__ = nvmlDeviceGetGraphicsRunningProcesses_v3(<Device>device, _infoCount_count_, infos_ptr)
+    check_status(__status__)
+    return infos[:_infoCount_count_[0]]
 
 
 cpdef object device_get_mps_compute_running_processes_v3(intptr_t device):
@@ -36199,17 +36191,13 @@ cpdef object device_get_mps_compute_running_processes_v3(intptr_t device):
         device is in vGPU Host virtualization mode.
     .. seealso:: `nvmlDeviceGetMPSComputeRunningProcesses_v3`
     """
-    cdef unsigned int[1] info_count = [0]
-    with nogil:
-        __status__ = nvmlDeviceGetMPSComputeRunningProcesses_v3(<Device>device, <unsigned int*>info_count, NULL)
-    check_status_size(__status__)
-    cdef ProcessInfo infos = ProcessInfo(info_count[0])
+    cdef unsigned int[1] _infoCount_count_ = [1024]
+    cdef ProcessInfo infos = ProcessInfo(_infoCount_count_[0])
     cdef nvmlProcessInfo_t *infos_ptr = <nvmlProcessInfo_t *><intptr_t>(infos._get_ptr())
-    if info_count[0] != 0:
-        with nogil:
-            __status__ = nvmlDeviceGetMPSComputeRunningProcesses_v3(<Device>device, <unsigned int*>info_count, infos_ptr)
-        check_status(__status__)
-    return infos[:info_count[0]]
+    with nogil:
+        __status__ = nvmlDeviceGetMPSComputeRunningProcesses_v3(<Device>device, _infoCount_count_, infos_ptr)
+    check_status(__status__)
+    return infos[:_infoCount_count_[0]]
 
 
 cpdef int device_on_same_board(intptr_t device1, intptr_t device2) except? 0:
@@ -41283,25 +41271,21 @@ cpdef object device_get_running_process_detail_list(intptr_t device, unsigned in
     cdef ProcessDetailList_v1 plist = ProcessDetailList_v1()
     cdef nvmlProcessDetailList_v1_t *ptr = <nvmlProcessDetailList_v1_t *>plist._get_ptr()
 
-    # Get size of array
+    # Allocate a fixed 1024-entry array and make a single call, like the other running-process getters (see
+    # the comment on nvmlDeviceGetComputeRunningProcesses_v3 in nvml.cybind.yaml). NVML sets
+    # numProcArrayEntries to the number of entries it wrote.
+    plist.proc_array = ProcessDetail_v1(1024)
+
     with nogil:
         ptr.version = NVML_VERSION_STRUCT(sizeof(nvmlProcessDetailList_v1_t), 1)
         ptr.mode = mode
-        ptr.numProcArrayEntries = 0
-        ptr.procArray = NULL
-        __status__ = nvmlDeviceGetRunningProcessDetailList(<Device>device, ptr)
-    check_status_size(__status__)
-
-    if ptr.numProcArrayEntries == 0:
-        return plist
-
-    procArray = ProcessDetail_v1(ptr.numProcArrayEntries)
-    plist.proc_array = procArray
-
-    with nogil:
         __status__ = nvmlDeviceGetRunningProcessDetailList(<Device>device, ptr)
     check_status(__status__)
     return plist
+
+
+# Number of times device_get_processes_utilization_info queries the size and fills the array before giving up.
+cdef int _UTILIZATION_INFO_ATTEMPTS = 3
 
 
 cpdef object device_get_processes_utilization_info(intptr_t device, unsigned long long last_seen_time_stamp):
@@ -41316,30 +41300,40 @@ cpdef object device_get_processes_utilization_info(intptr_t device, unsigned lon
     Returns:
         ProcessesUtilizationInfo_v1: The processes utilization information structure.
     """
-    cdef ProcessesUtilizationInfo_v1 procesesUtilInfo = ProcessesUtilizationInfo_v1()
-    cdef nvmlProcessesUtilizationInfo_t *ptr = <nvmlProcessesUtilizationInfo_v1_t *>procesesUtilInfo._get_ptr()
+    cdef ProcessesUtilizationInfo_v1 procesesUtilInfo
+    cdef nvmlProcessesUtilizationInfo_t *ptr
+    cdef int attempt
 
-    # Get size of array
-    with nogil:
-        ptr.version = NVML_VERSION_STRUCT(sizeof(nvmlProcessesUtilizationInfo_v1_t), 1)
-        ptr.processSamplesCount = 0
-        ptr.lastSeenTimeStamp = last_seen_time_stamp
-        ptr.procUtilArray = NULL
-        __status__ = nvmlDeviceGetProcessesUtilizationInfo(
-            <nvmlDevice_t>device, ptr
-        )
-    check_status_size(__status__)
+    # The number of samples can change between the size query and the call that fills the array, which fails
+    # with NVML_ERROR_INSUFFICIENT_SIZE. Unlike the running-process getters, the number of samples is not
+    # known to be bounded, so query the size and retry a few times instead of using a fixed-size array.
+    for attempt in range(_UTILIZATION_INFO_ATTEMPTS):
+        procesesUtilInfo = ProcessesUtilizationInfo_v1()
+        ptr = <nvmlProcessesUtilizationInfo_v1_t *>procesesUtilInfo._get_ptr()
 
-    if ptr.processSamplesCount == 0:
-        return procesesUtilInfo
+        # Get size of array
+        with nogil:
+            ptr.version = NVML_VERSION_STRUCT(sizeof(nvmlProcessesUtilizationInfo_v1_t), 1)
+            ptr.processSamplesCount = 0
+            ptr.lastSeenTimeStamp = last_seen_time_stamp
+            ptr.procUtilArray = NULL
+            __status__ = nvmlDeviceGetProcessesUtilizationInfo(
+                <nvmlDevice_t>device, ptr
+            )
+        check_status_size(__status__)
 
-    cdef ProcessUtilizationInfo_v1 procUtilArray = ProcessUtilizationInfo_v1(ptr.processSamplesCount)
-    procesesUtilInfo.proc_util_array = procUtilArray
+        if ptr.processSamplesCount == 0:
+            return procesesUtilInfo
 
-    with nogil:
-        __status__ = nvmlDeviceGetProcessesUtilizationInfo(
-            <nvmlDevice_t>device, ptr
-        )
+        procesesUtilInfo.proc_util_array = ProcessUtilizationInfo_v1(ptr.processSamplesCount)
+
+        with nogil:
+            __status__ = nvmlDeviceGetProcessesUtilizationInfo(
+                <nvmlDevice_t>device, ptr
+            )
+        if __status__ != nvmlReturn_t.NVML_ERROR_INSUFFICIENT_SIZE:
+            break
+
     check_status(__status__)
 
     return procesesUtilInfo

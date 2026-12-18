@@ -161,6 +161,10 @@ _SMV_DLPACK_EXCHANGE_API_CAPSULE = cpython.PyCapsule_New(
 )
 
 
+# __dealloc__ reads the DLPack capsule from metadata to call the producer's
+# deleter. When a view dies in a reference cycle, tp_clear would set metadata
+# to None first, and the producer's memory would never be released.
+@cython.no_gc_clear
 cdef class StridedMemoryView:
     """A class holding metadata of a strided dense array/tensor.
 

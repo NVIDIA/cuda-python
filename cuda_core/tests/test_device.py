@@ -593,16 +593,10 @@ def test_device_equality_reflexive(init_cuda):
     assert device == device, "Device should equal itself"
 
 
-def test_device_inequality_different_id(init_cuda):
+def test_device_inequality_different_id(device_x2):
     """Devices with different device_id should not be equal."""
-    try:
-        dev0 = Device(0)
-        dev1 = Device(1)
-
-        assert dev0 != dev1, "Different devices should not be equal"
-        assert dev0 != dev1, "Different devices should be not-equal"
-    except (ValueError, Exception):
-        pytest.skip("Test requires at least 2 CUDA devices")
+    dev0, dev1 = device_x2
+    assert dev0 != dev1, "Different devices should not be equal"
 
 
 def test_device_type_safety(init_cuda):
@@ -639,18 +633,11 @@ def test_device_equality_same_id_hash(init_cuda):
     assert hash(dev1) == hash(dev2), "Same device_id should hash equal"
 
 
-def test_device_inequality_different_id_hash(init_cuda):
+def test_device_inequality_different_id_hash(device_x2):
     """Devices with different device_id should not be equal."""
-    try:
-        # Only run test when two devices are available.
-        dev0 = Device(0)
-        dev1 = Device(1)
-
-        assert dev0 != dev1, "Different devices should not be equal"
-        assert hash(dev0) != hash(dev1), "Different devices should have different hashes"
-    except (ValueError, Exception):
-        # Test is skipped if only one device available
-        pytest.skip("Test requires at least 2 CUDA devices")
+    dev0, dev1 = device_x2
+    assert dev0 != dev1, "Different devices should not be equal"
+    assert hash(dev0) != hash(dev1), "Different devices should have different hashes"
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
