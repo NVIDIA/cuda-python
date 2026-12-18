@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9aae6380eb78f64a3c4d31ded6f293b0b9b141552e757d99ccf4a0dc252cf5cd
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=f572cd24e444e62d3f6f79235973badb988c92ff342591aedff829218e1b7fd5
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -42448,11 +42448,11 @@ cpdef device_set_nvlink_device_low_power_threshold(intptr_t device, unsigned int
 
     .. seealso:: `nvmlDeviceSetNvLinkDeviceLowPowerThreshold`
     """
-    cdef nvmlNvLinkPowerThres_t[1] info
+    cdef nvmlNvLinkPowerThres_t info
+    info.lowPwrThreshold = threshold
 
     with nogil:
-        info[0].lowPwrThreshold
-        __status__ = nvmlDeviceSetNvLinkDeviceLowPowerThreshold(<Device>device, <nvmlNvLinkPowerThres_t*>info)
+        __status__ = nvmlDeviceSetNvLinkDeviceLowPowerThreshold(<Device>device, &info)
     check_status(__status__)
 
 

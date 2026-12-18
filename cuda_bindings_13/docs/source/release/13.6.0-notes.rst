@@ -101,6 +101,10 @@ Bug Fixes
   ``ValueError``. A value that cannot be converted still raises, and leaves the member as it was.
   (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
 
+- ``nvml.device_set_nvlink_device_low_power_threshold`` now passes its ``threshold`` argument to NVML. Before, it
+  was ignored.
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
 - ``nvml.device_set_hostname_v1`` now always sends a null-terminated hostname, and accepts at most 63 characters
   (it accepted 64).
   (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
