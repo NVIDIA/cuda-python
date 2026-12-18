@@ -103,9 +103,12 @@ class Buffer:
 
         Note
         ----
-        The descriptor payload and ``size`` are supplied by the exporting peer
-        and must be treated as untrusted input unless the peer is known to be
-        cooperating.
+        The descriptor comes from the exporting process, over a channel that
+        the application controls. ``cuda.core`` treats its payload and
+        ``size`` as trusted input: pass only descriptors from processes you
+        trust. The size and consistency checks that this method and the driver
+        make catch mistakes. They cannot make a descriptor from an untrusted
+        process safe to import.
         """
     @property
     def ipc_descriptor(self) -> IPCBufferDescriptor:

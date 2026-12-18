@@ -141,9 +141,13 @@ cdef class IPCBufferDescriptor:
 
     Note
     ----
-    The payload and ``size`` fields are controlled by the exporting peer.
-    Receivers must treat them as untrusted and import only through
-    :meth:`Buffer.from_ipc_descriptor`.
+    A descriptor comes from the exporting process, over a channel that the
+    application controls. ``cuda.core`` treats its payload and ``size``
+    fields as trusted input: obtain descriptors only from processes you
+    trust, and import them only through :meth:`Buffer.from_ipc_descriptor`.
+    The size and consistency checks that ``cuda.core`` and the driver make
+    during the import catch mistakes. They cannot make a descriptor from an
+    untrusted process safe to import.
     """
 
     def __init__(self, *arg, **kwargs) -> None:
@@ -283,10 +287,13 @@ cdef class VirtualMemoryFdBufferDescriptor(_VirtualMemoryDescriptor):
 
     Note
     ----
-    The sizes are controlled by the exporting peer. Receivers must treat them
-    as untrusted and import only through :meth:`Buffer.from_ipc_descriptor`,
-    which checks what it can and fails instead of mapping a size the driver
-    rejects.
+    The sizes come from the exporting process, over a channel that the
+    application controls. ``cuda.core`` treats them as trusted input: obtain
+    descriptors only from processes you trust, and import them only through
+    :meth:`Buffer.from_ipc_descriptor`, which checks what it can and fails
+    instead of mapping a size the driver rejects. These checks catch
+    mistakes. They cannot make a descriptor from an untrusted process safe to
+    import.
     """
 
     @staticmethod
@@ -418,9 +425,12 @@ cdef class VirtualMemoryFabricBufferDescriptor(_VirtualMemoryDescriptor):
     exporter. Importing a stale or forged handle fails with a driver error.
 
     Sharing is supported on one node; multi-node sharing is untested. Fabric
-    handles require an NVLink fabric and an accessible IMEX channel. Treat
-    handles and sizes received from another process as untrusted and import
-    only through :meth:`Buffer.from_ipc_descriptor`.
+    handles require an NVLink fabric and an accessible IMEX channel.
+    ``cuda.core`` treats handles and sizes received from another process as
+    trusted input: obtain them only from processes you trust, and import them
+    only through :meth:`Buffer.from_ipc_descriptor`. The checks made during
+    the import catch mistakes. They cannot make a handle from an untrusted
+    process safe to import.
     """
 
     @staticmethod
