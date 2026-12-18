@@ -196,6 +196,35 @@ These rules validate the proposed source tree. Before adopting them on a
 maintenance branch, choose an explicit policy for links that intentionally point
 to a different tree from the maintenance checkout.
 
+## Dependency Updates
+
+Mend Renovate supplements Dependabot. Dependabot continues to update GitHub
+Actions and pre-commit hook revisions through
+`.github/dependabot.yml`. Renovate updates Python build, test, and third-party
+dependencies in `pyproject.toml` and sample `requirements.txt` files through
+`.github/renovate.json5`, with at most three open PRs. Local CUDA Python package
+dependencies, CUDA-major selectors, and supported Python versions remain under
+manual control. Renovate does not update vendored dependencies or Pixi files.
+
+The bot-level configuration is `.github/renovate-global.json5`; configure the
+Mend runner to load it as its global configuration. It selects the repository
+configuration and skips onboarding. The repository configuration is also in a
+standard Renovate discovery location. No repository workflow or credentials
+are needed for the Mend-hosted app; the app must have access to the repository.
+
+When reviewing an update, keep shared declarations in sync across package
+manifests, including `cuda_bindings_12/` and `cuda_bindings_13/`. Review and
+validate the matching Pixi manifests and lockfiles manually while automated
+Pixi maintenance is paused. Neither Renovate nor Dependabot refreshes Pixi
+lockfiles during the pause described below.
+
+Validate the repository and global configuration together with the Renovate
+CLI (using a Node.js version supported by the installed Renovate release):
+
+```bash
+RENOVATE_CONFIG_FILE=.github/renovate-global.json5 renovate-config-validator --strict
+```
+
 ## Temporary Pixi Lockfile Maintenance Pause
 
 Pixi lockfile freshness enforcement and automated refreshes are temporarily
