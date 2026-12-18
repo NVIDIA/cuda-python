@@ -122,7 +122,11 @@ def test_sphinx_draft_notes_in_development_docs(tmp_path, monkeypatch, draft_mod
     release_index = repo / "cuda_bindings_12/docs/source/release.rst"
     (source / "release.rst").write_text(release_index.read_text(encoding="utf-8"), encoding="utf-8")
 
-    drafts = ("unreleased-notes", "12.X.Y-notes", "12.9.X-notes")
+    drafts = {
+        "unreleased-notes": "Unreleased Developments",
+        "12.X.Y-notes": "Unreleased 12.X.Y",
+        "12.9.X-notes": "Unreleased 12.9.X",
+    }
     body = "Fixes\n-----\n\nA change to the documented API.\n"
     for draft in drafts:
         (notes_dir / f"{draft}.rst").write_text(body, encoding="utf-8")
@@ -149,17 +153,15 @@ def test_sphinx_draft_notes_in_development_docs(tmp_path, monkeypatch, draft_mod
         index.index(f'href="release/{version}-notes.html">{version}</a>') for version in release_versions
     ]
     assert release_positions == sorted(release_positions)
-    if draft_mode:
-        assert 'rel="next" title="Unreleased Developments"' in index
 
-    for draft in drafts:
+    for draft, heading in drafts.items():
         docname = f"release/{draft}"
         page = rendered / f"{docname}.html"
         if draft_mode:
             html = page.read_text(encoding="utf-8")
-            draft_link = f'href="{docname}.html">Unreleased Developments</a>'
+            draft_link = f'href="{docname}.html">{heading}</a>'
             assert index.index(draft_link) < release_positions[0]
-            assert "<h1>Unreleased Developments" in html
+            assert f"<h1>{heading}" in html
             assert "These changes are in development and may change before release." in html
             assert "A change to the documented API." in html
             assert docname in search
@@ -168,6 +170,11 @@ def test_sphinx_draft_notes_in_development_docs(tmp_path, monkeypatch, draft_mod
             assert docname not in index
             assert docname not in search
             assert not (rendered / "_sources" / f"{docname}.rst.txt").exists()
+
+    if draft_mode:
+        assert any(
+            f'rel="next" title="{heading}" href="release/{draft}.html"' in index for draft, heading in drafts.items()
+        )
 
     final = (rendered / "release/12.9.11-notes.html").read_text(encoding="utf-8")
     assert "12.9.11 Release Notes" in final

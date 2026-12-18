@@ -10,16 +10,12 @@ from pathlib import Path
 from packaging.version import InvalidVersion, Version
 from sphinx.directives.other import TocTree
 
-_DRAFT_PATH = re.compile(r"release/(?:unreleased|[0-9]+\.X\.Y|[0-9]+\.[0-9]+\.X)-notes\.rst")
-_DRAFT_INTRO = (
-    "Unreleased Developments\n"
-    "=======================\n\n"
-    "These changes are in development and may change before release.\n\n"
-)
+_DRAFT_PATH = re.compile(r"release/(?:unreleased|(?P<series>[0-9]+\.(?:X\.Y|[0-9]+\.X)))-notes\.rst")
+_DRAFT_INTRO = "These changes are in development and may change before release."
 
 
-def _is_draft(path):
-    return _DRAFT_PATH.fullmatch(Path(path).as_posix()) is not None
+def _match_draft(path):
+    return _DRAFT_PATH.fullmatch(Path(path).as_posix())
 
 
 def _exclude_drafts_in_versioned_docs(app, config):
@@ -28,13 +24,15 @@ def _exclude_drafts_in_versioned_docs(app, config):
 
     root = Path(app.srcdir)
     paths = (path.relative_to(root) for path in (root / "release").glob("*-notes.rst"))
-    drafts = sorted(path.as_posix() for path in paths if _is_draft(path))
+    drafts = sorted(path.as_posix() for path in paths if _match_draft(path))
     config.exclude_patterns = [*config.exclude_patterns, *drafts]
 
 
 def _add_draft_intro(app, docname, source):
-    if _is_draft(app.env.doc2path(docname, base=False)):
-        source[0] = _DRAFT_INTRO + source[0]
+    if draft := _match_draft(app.env.doc2path(docname, base=False)):
+        series = draft["series"]
+        heading = f"Unreleased {series}" if series else "Unreleased Developments"
+        source[0] = f"{heading}\n{'=' * len(heading)}\n\n{_DRAFT_INTRO}\n\n{source[0]}"
 
 
 def _version_sort_key(version_text):
@@ -65,7 +63,7 @@ class TocTreeSorted(TocTree):
         drafts = []
         releases = []
         for _, docname in toctree["entries"]:
-            if docname.startswith("release/") and _is_draft(self.env.doc2path(docname, base=False)):
+            if docname.startswith("release/") and _match_draft(self.env.doc2path(docname, base=False)):
                 drafts.append((None, docname))
                 continue
             version = Path(docname).name.removesuffix("-notes")
