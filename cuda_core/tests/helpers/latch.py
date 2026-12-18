@@ -27,10 +27,9 @@ class LatchKernel:
     """
 
     def __init__(self, device, timeout_sec=60):
-        # Use inline PTX for the system-scope relaxed load/store instead of
-        # `#include <cuda/atomic>`: the emitted PTX is identical, requires no
-        # CUDA C++ headers, and avoids slow NVRTC header parsing. Requires
-        # sm_70+, matching __nanosleep.
+        # Use inline PTX for the same system-scope relaxed load and store
+        # instructions as `cuda::atomic_ref`. This avoids parsing
+        # `<cuda/atomic>` in NVRTC. Requires sm_70+, matching __nanosleep.
         code = """
                extern "C"
                __global__ void latch(int* val, unsigned long long timeout_cycles) {
