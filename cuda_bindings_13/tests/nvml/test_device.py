@@ -314,17 +314,19 @@ def test_device_set_hostname_v1_longest_hostname(all_devices):
     device = all_devices[0]
 
     from cuda.bindings._internal.utils import FunctionNotFoundError
+    # A missing function is reported either as a status (nvml.FunctionNotFoundError) or, when the
+    # export is absent from the library, as the loader's FunctionNotFoundError.
 
     # Setting the hostname changes the device, so only do it where the current
     # hostname can be read back and restored.
     try:
         original_hostname = nvml.device_get_hostname_v1(device)
-    except (nvml.NotSupportedError, nvml.NoPermissionError, FunctionNotFoundError):
+    except (nvml.NotSupportedError, nvml.NoPermissionError, nvml.FunctionNotFoundError, FunctionNotFoundError):
         pytest.skip("The hostname cannot be read here (it needs R580 or later), so it could not be restored")
 
     try:
         nvml.device_set_hostname_v1(device, "a" * 63)
-    except (nvml.NotSupportedError, nvml.NoPermissionError, FunctionNotFoundError):
+    except (nvml.NotSupportedError, nvml.NoPermissionError, nvml.FunctionNotFoundError, FunctionNotFoundError):
         pytest.skip("Setting the hostname needs root and R580 or later")
     else:
         nvml.device_set_hostname_v1(device, original_hostname)
