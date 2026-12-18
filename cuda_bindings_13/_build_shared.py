@@ -34,6 +34,7 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import sysconfig
 import uuid
@@ -112,6 +113,42 @@ _TOOLCHAIN_COMPILERS = {
     "llvm": ("clang", "clang++"),
     "msvc": (None, None),
 }
+
+
+@functools.cache
+def _probe_compiler_family(command):
+    """Return ``gnu`` or ``llvm`` for a compiler command, or None on failure."""
+    try:
+        result = subprocess.run(  # noqa: S603
+            [*shlex.split(command), "-dM", "-E", "-x", "c++", "-"],
+            input="",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except (OSError, ValueError):
+        return None
+    if result.returncode != 0:
+        return None
+    macros = {
+        line.split(maxsplit=2)[1]
+        for line in result.stdout.splitlines()
+        if line.startswith("#define ") and len(line.split(maxsplit=2)) > 1
+    }
+    if "__clang__" in macros:
+        return "llvm"
+    if "__GNUC__" in macros:
+        return "gnu"
+    return None
+
+
+def _effective_toolchain_name(name, explicit):
+    """Return the compiler family whose flags match the actual C++ compiler."""
+    if explicit or name == "msvc":
+        return name
+    compiler = os.environ.get("CXX", "").strip() or sysconfig.get_config_var("CXX") or _TOOLCHAIN_COMPILERS[name][1]
+    detected = _probe_compiler_family(compiler)
+    return detected or name
 
 
 def _resolve_toolchain_name():
@@ -316,10 +353,15 @@ def resolve_toolchain(*, cxx_std, debug=False, compile_for_coverage=False, warni
       do not belong in the shared set.
     """
     name, _allowed, cc, cxx, explicit = _resolve_toolchain_name()
+    flag_toolchain = _effective_toolchain_name(name, explicit)
 
-    extra_compile_args, extra_link_args = _build_flags(name, cxx_std, debug, compile_for_coverage, warnings_as_errors)
+    extra_compile_args, extra_link_args = _build_flags(
+        flag_toolchain, cxx_std, debug, compile_for_coverage, warnings_as_errors
+    )
+    if name != "llvm":
+        extra_link_args = [arg for arg in extra_link_args if arg != "-fuse-ld=lld"]
     if tweak is not None:
-        extra_compile_args, extra_link_args = tweak(name, extra_compile_args, extra_link_args)
+        extra_compile_args, extra_link_args = tweak(flag_toolchain, extra_compile_args, extra_link_args)
 
     _apply_toolchain_env(cc, cxx, explicit)
 
