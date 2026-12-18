@@ -492,14 +492,28 @@ jobs:
         env:
           DOCS_GITHUB_REF: ${{ needs.build.outputs.docs-github-ref }}
         run: |
+          repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          pages_before=$(git -C pages rev-parse HEAD)
+          {
+            printf '## Rolling Pages deployment\n\n'
+            printf -- '- Docs source [%s](%s/commit/%s)\n' "$DOCS_GITHUB_REF" "$repo_url" "$DOCS_GITHUB_REF"
+            printf -- '- Pages before sync [%s](%s/commit/%s)\n' "$pages_before" "$repo_url" "$pages_before"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
           bash ci/tools/sync-rolling-docs artifacts/docs pages/docs
           git -C pages add --all -- docs/
           if git -C pages diff --cached --quiet -- docs/; then
-            echo "Rolling docs are up to date."
+            printf -- '- Pages unchanged at [%s](%s/commit/%s)\n' "$pages_before" "$repo_url" "$pages_before" |
+              tee -a "$GITHUB_STEP_SUMMARY"
           else
             git -C pages -c user.name=cuda-python-bot -c user.email=cuda-python-bot@users.noreply.github.com \
               commit -m "Deploy latest docs: $DOCS_GITHUB_REF"
             git -C pages push origin HEAD:refs/heads/gh-pages
+            pages_after=$(git -C pages rev-parse HEAD)
+            {
+              printf -- '- Pages commit published by this job [%s](%s/commit/%s)\n' "$pages_after" "$repo_url" "$pages_after"
+              printf -- '- [Changes in this deployment](%s/compare/%s...%s)\n' "$repo_url" "$pages_before" "$pages_after"
+            } | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Deploy doc update
