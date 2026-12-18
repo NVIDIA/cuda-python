@@ -451,10 +451,13 @@ cdef class VirtualMemoryResource(MemoryResource):
         how CUDA Virtual Memory Management works before using this. Other MemoryResource subclasses
         in cuda.core should already meet the common needs.
 
-        A shared buffer's descriptor comes from the exporting process and is not trusted:
-        :meth:`Buffer.from_ipc_descriptor` checks what it can, and the driver rejects a size that
-        does not match the exported allocation. Unpickling a shared buffer performs a live import,
-        so unpickle buffers only from a trusted principal. A POSIX fd descriptor pins the physical
+        A shared buffer's descriptor comes from the exporting process, over a channel that the
+        application controls. ``cuda.core`` treats it as trusted input: obtain descriptors only
+        from processes you trust, and import them only through :meth:`Buffer.from_ipc_descriptor`.
+        That method checks what it can, and the driver rejects a size that does not match the
+        exported allocation. These checks catch mistakes; they cannot make a descriptor from an
+        untrusted process safe to import. Unpickling a shared buffer performs a live import, so
+        unpickle buffers only from a trusted principal. A POSIX fd descriptor pins the physical
         memory while it exists; release it when the receiver has imported it. Fabric descriptors
         pin nothing; keep the exporting buffer alive until every importer has imported it.
 
