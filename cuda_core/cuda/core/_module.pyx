@@ -7,6 +7,7 @@ from __future__ import annotations
 cimport cython
 from libc.stddef cimport size_t
 from libcpp.mutex cimport py_safe_call_once
+from libcpp.vector cimport vector
 
 from collections import namedtuple
 from os import fsencode, fspath, PathLike
@@ -466,7 +467,8 @@ cdef class KernelOccupancy:
         int
             The maximum cluster size that can be launched for this kernel and launch configuration.
         """
-        cdef cydriver.CUlaunchConfig drv_cfg = config._to_native_launch_config()
+        cdef vector[cydriver.CUlaunchAttribute] attrs
+        cdef cydriver.CUlaunchConfig drv_cfg = config._to_native_launch_config(attrs)
         cdef Stream s = Stream_accept(stream)
         drv_cfg.hStream = as_cu(s._h_stream)
         cdef int cluster_size
@@ -494,7 +496,8 @@ cdef class KernelOccupancy:
         int
             The maximum number of clusters that could co-exist on the target device.
         """
-        cdef cydriver.CUlaunchConfig drv_cfg = config._to_native_launch_config()
+        cdef vector[cydriver.CUlaunchAttribute] attrs
+        cdef cydriver.CUlaunchConfig drv_cfg = config._to_native_launch_config(attrs)
         cdef Stream s = Stream_accept(stream)
         drv_cfg.hStream = as_cu(s._h_stream)
         cdef int num_clusters
