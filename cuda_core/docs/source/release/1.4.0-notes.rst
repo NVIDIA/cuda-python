@@ -167,6 +167,12 @@ Fixes and enhancements
   Code that expected the ``RuntimeError`` must be updated.
   (`#3721 <https://github.com/NVIDIA/cuda-python/pull/3721>`__)
 
+- A :class:`~utils.StridedMemoryView` created from a DLPack producer now
+  releases the producer's memory when the view is collected as part of a
+  reference cycle, for example when a caught exception keeps the frame that
+  holds the view alive. The memory used to leak.
+  (`#3802 <https://github.com/NVIDIA/cuda-python/issues/3802>`__)
+
 Known issues
 ------------
 
