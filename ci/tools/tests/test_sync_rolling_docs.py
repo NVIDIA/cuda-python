@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 SYNC_SCRIPT = Path(__file__).resolve().parents[1] / "sync-rolling-docs"
 LATEST_ROOTS = ("latest", "cuda-bindings/latest", "cuda-core/latest", "cuda-pathfinder/latest")
@@ -94,3 +96,94 @@ def test_missing_rolling_tree_leaves_published_docs_untouched(tmp_path):
     assert result.returncode != 0
     assert "cuda-pathfinder/latest" in result.stderr
     assert read_files(destination) == original
+
+
+@pytest.mark.agent_authored(model="GPT-6")
+def test_delayed_rolling_publish_preserves_newer_pages(tmp_path, monkeypatch):
+    workflow = SYNC_SCRIPT.parents[2] / ".github/workflows/build-docs.yml"
+    steps = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]["deploy"]["steps"]
+    publish = next(step["run"] for step in steps if step.get("name") == "Sync rolling docs")
+
+    pages = tmp_path / "pages"
+    remote = tmp_path / "remote.git"
+    source = tmp_path / "artifacts/docs"
+    older, newer, newest = "1" * 40, "2" * 40, "3" * 40
+    repo = "NVIDIA/cuda-python"
+
+    def git(directory: Path, *args: str) -> str:
+        return subprocess.run(  # noqa: S603
+            ["git", "-C", str(directory), *args],  # noqa: S607
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    git(tmp_path, "init", "--bare", str(remote))
+    git(tmp_path, "init", str(pages))
+    git(
+        pages,
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.com",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "Seed Pages",
+    )
+    git(pages, "remote", "add", "origin", str(remote))
+    git(pages, "push", "origin", "HEAD:refs/heads/gh-pages")
+    (pages / "docs").mkdir()
+
+    (tmp_path / "ci/tools").mkdir(parents=True)
+    (tmp_path / "ci/tools/sync-rolling-docs").symlink_to(SYNC_SCRIPT)
+    write_files(
+        tmp_path / "bin",
+        {
+            "gh": f"""#!/usr/bin/env bash
+set -eu
+case "$2" in
+    repos/{repo}/git/ref/heads/main) echo {newer} ;;
+    "repos/{repo}/compare/{newer}...{newest}?per_page=1") echo ahead ;;
+    "repos/{repo}/compare/{newest}...{older}?per_page=1") echo behind ;;
+    *) echo "Unexpected gh command: $*" >&2; exit 1 ;;
+esac
+"""
+        },
+    )
+    (tmp_path / "bin/gh").chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path / "bin"), prepend=os.pathsep)
+    monkeypatch.setenv("GITHUB_REPOSITORY", repo)
+    monkeypatch.setenv("GITHUB_SERVER_URL", "https://github.com")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary"))
+
+    def run_publish(revision: str) -> None:
+        monkeypatch.setenv("DOCS_GITHUB_REF", revision)
+        result = subprocess.run(  # noqa: S603
+            ["bash", "--noprofile", "--norc", "-euo", "pipefail", "-c", publish],  # noqa: S607
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+
+    newer_page = "cuda-core/latest/generated/new-api.html"
+    published_docs = rolling_payload() | {newer_page: "New API\n"}
+    write_files(source, published_docs)
+    run_publish(newer)
+    assert read_files(pages / "docs") == published_docs
+    assert (pages / ".rolling-docs-source").read_text(encoding="utf-8").strip() == newer
+
+    run_publish(newest)
+    published_head = git(remote, "rev-parse", "refs/heads/gh-pages")
+    assert git(pages, "show", "--format=", "--name-only", published_head) == ".rolling-docs-source"
+    assert (pages / ".rolling-docs-source").read_text(encoding="utf-8").strip() == newest
+
+    (source / newer_page).unlink()
+    run_publish(older)
+    assert git(remote, "rev-parse", "refs/heads/gh-pages") == published_head
+    assert git(pages, "rev-parse", "HEAD") == published_head
+    assert read_files(pages / "docs") == published_docs
+    assert (pages / ".rolling-docs-source").read_text(encoding="utf-8").strip() == newest
