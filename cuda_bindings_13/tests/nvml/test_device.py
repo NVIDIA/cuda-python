@@ -297,11 +297,13 @@ def test_device_get_gsp_firmware_version(all_devices, subtests):
     """device_get_gsp_firmware_version returns a str. It used to be declared as
     returning a single ``char``, so NVML wrote up to 64 bytes into a 1-byte buffer.
     """
+    from cuda.bindings._internal.utils import FunctionNotFoundError
+
     for device in all_devices:
         with subtests.test(device_index=nvml.device_get_index(device)):
             try:
                 version = nvml.device_get_gsp_firmware_version(device)
-            except (nvml.NotSupportedError, nvml.FunctionNotFoundError):
+            except (nvml.NotSupportedError, FunctionNotFoundError):
                 pytest.skip("GSP firmware version not supported on this device")
 
             assert isinstance(version, str)
