@@ -317,6 +317,23 @@ No version override or local preview-tag preparation is needed.
 Follow the
 [Git-derived version lifecycle](../.agents/docs/version-lifecycle.md).
 
+## Draft Release Notes
+
+Write the draft body in `docs/source/release/unreleased-notes.rst`. If the
+intended major or the major and minor series are known and public, use
+`13.X.Y-notes.rst` or `13.5.X-notes.rst`, respectively. The numbers are
+examples and the uppercase `X` and `Y` are literal placeholders. The
+`check-staged-release-notes` hook rejects lowercase placeholders in these
+filenames across all five documentation roots.
+
+In `latest` docs and PR previews, Sphinx adds a heading and introduction to
+each draft. The generic draft is titled **Unreleased Developments**, and
+series drafts use headings such as **Unreleased 13.X.Y** or
+**Unreleased 13.5.X**. From the package's `docs/` directory, run
+`./build_docs.sh latest-only` to preview locally. To prepare the notes for
+release, rename the draft to the exact release filename and add a versioned
+title. Versioned docs build the finalized notes.
+
 ## Paired Release Notes
 
 The `check-staged-release-notes` pre-commit hook runs
@@ -334,7 +351,7 @@ release note requires a matching note in `cuda_bindings_<major>`,
 where `<major>` comes from the release version. For example, `12.9.11` requires
 `cuda_bindings_12/docs/source/release/12.9.11-notes.rst`; a note in another
 bindings root does not satisfy this check. The files do not need identical contents.
-Templates with literal `X` and `Y`, and prerelease filenames, are excluded.
+Draft and prerelease filenames are excluded.
 
 Earlier releases are ignored in both directions; there is no historical
 exception list. The hook runs on every commit, including counterpart deletions,
@@ -343,10 +360,9 @@ The tagged-source checks in the release workflow remain the final validation
 before publication.
 
 The hook uses only the standard library and checks note pairing independently
-of documentation version selectors. Numeric release notes can describe work
-for an upcoming release without advertising unpublished documentation. Update
-selectors on `main` only after the component is published and its versioned
-documentation is deployed. Both bindings majors use
+of documentation version selectors. Update selectors on `main` only after
+the component is published and its versioned documentation is deployed.
+Both bindings majors use
 `cuda_bindings_13/docs/nv-versions.json`; the metapackage, Core, and Pathfinder
 use their own package's `docs/nv-versions.json`. Deployments from `main` own
 these shared selectors; release deployments leave them unchanged. A missing
