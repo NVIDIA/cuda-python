@@ -101,6 +101,10 @@ Bug Fixes
   ``ValueError``. A value that cannot be converted still raises, and leaves the member as it was.
   (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
 
+- ``nvml.device_set_nvlink_device_low_power_threshold`` now passes its ``threshold`` argument to NVML. Before, it
+  was ignored.
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
 - The ``nvml`` running-process getters (``device_get_compute_running_processes_v3``,
   ``device_get_graphics_running_processes_v3``, ``device_get_mps_compute_running_processes_v3``,
   ``device_get_running_process_detail_list`` and ``device_get_processes_utilization_info``) no longer raise
