@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=3ddacb87"></script>
+    <script src="../_static/documentation_options.js?v=4d7ea2a6"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev249';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev252';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -762,6 +762,9 @@ wide, so on Linux a value above 2**32 - 1 was truncated when read.
 <code class="docutils literal notranslate"><span class="pre">VgpuPlacementList_v2.placement_ids</span></code>) now sets the member to <code class="docutils literal notranslate"><span class="pre">NULL</span></code> with size 0. Before, it raised a
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. A value that cannot be converted still raises, and leaves the member as it was.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_set_nvlink_device_low_power_threshold</span></code> now passes its <code class="docutils literal notranslate"><span class="pre">threshold</span></code> argument to NVML. Before, it
+was ignored.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_get_gsp_firmware_version</span></code> no longer overflows the stack, which crashed the process on any GPU
 running GSP firmware.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>

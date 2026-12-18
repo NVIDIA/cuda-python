@@ -44,7 +44,7 @@
 
 
 
-    <script src="_static/documentation_options.js?v=b95c35c0"></script>
+    <script src="_static/documentation_options.js?v=8ea4bfaa"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-pathfinder/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.10.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.10.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -516,6 +516,7 @@
 </ul>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="release/1.10.1-notes.html">1.10.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/1.10.0-notes.html">1.10.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/1.9.1-notes.html">1.9.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/1.9.0-notes.html">1.9.0</a></li>
@@ -608,6 +609,31 @@
                   
   <section id="troubleshooting">
 <h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><strong>Multiple CUDA installations can yield incompatible components.</strong>
+Pathfinder searches for each component independently, so it can find, e.g., a
+library in <code class="docutils literal notranslate"><span class="pre">site-packages</span></code> and headers under <code class="docutils literal notranslate"><span class="pre">/usr/local</span></code>. Pathfinder
+currently leaves it to you to check whether those components are
+compatible.</p>
+<p>To reduce the risk of mixing components, keep as few CUDA versions
+installed as practical, ideally just one. If you need multiple versions
+and suspect a mismatch, inspect each component’s resolved path and,
+where available, its <code class="docutils literal notranslate"><span class="pre">found_via</span></code> label to see where it came from.</p>
+</div>
+<section id="the-wrong-copy-is-found">
+<h2>The wrong copy is found<a class="headerlink" href="#the-wrong-copy-is-found" title="Link to this heading">#</a></h2>
+<p>Print <code class="docutils literal notranslate"><span class="pre">found_via</span></code> to see which step found it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cuda</span><span class="w"> </span><span class="kn">import</span> <span class="n">pathfinder</span>
+
+<span class="n">lib</span> <span class="o">=</span> <span class="n">pathfinder</span><span class="o">.</span><span class="n">load_nvidia_dynamic_lib</span><span class="p">(</span><span class="s2">"cudart"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lib</span><span class="o">.</span><span class="n">abs_path</span><span class="p">,</span> <span class="n">lib</span><span class="o">.</span><span class="n">found_via</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Earlier steps win. A wheel is found before a conda package, and both are
+found before a system install. <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> does not override them. Remove
+the copy you do not want, or start from an environment that does not have it.</p>
+</section>
 <section id="a-component-is-not-found">
 <h2>A component is not found<a class="headerlink" href="#a-component-is-not-found" title="Link to this heading">#</a></h2>
 <p>Read the error message first. For dynamic, static and bitcode libraries it
@@ -628,19 +654,6 @@ library that is known but not available raises
 <code class="docutils literal notranslate"><span class="pre">include</span></code>) before starting Python. See <a class="reference internal" href="search_order.html"><span class="doc">How the search works</span></a> for every
 place that is tried.</p></li>
 </ol>
-</section>
-<section id="the-wrong-copy-is-found">
-<h2>The wrong copy is found<a class="headerlink" href="#the-wrong-copy-is-found" title="Link to this heading">#</a></h2>
-<p>Print <code class="docutils literal notranslate"><span class="pre">found_via</span></code> to see which step found it:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cuda</span><span class="w"> </span><span class="kn">import</span> <span class="n">pathfinder</span>
-
-<span class="n">lib</span> <span class="o">=</span> <span class="n">pathfinder</span><span class="o">.</span><span class="n">load_nvidia_dynamic_lib</span><span class="p">(</span><span class="s2">"cudart"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">lib</span><span class="o">.</span><span class="n">abs_path</span><span class="p">,</span> <span class="n">lib</span><span class="o">.</span><span class="n">found_via</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Earlier steps win. A wheel is found before a conda package, and both are
-found before a system install. <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> does not override them. Remove
-the copy you do not want, or start from an environment that does not have it.</p>
 </section>
 <section id="found-via-is-was-already-loaded-from-elsewhere">
 <h2><code class="docutils literal notranslate"><span class="pre">found_via</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;was-already-loaded-from-elsewhere&quot;</span></code><a class="headerlink" href="#found-via-is-was-already-loaded-from-elsewhere" title="Link to this heading">#</a></h2>
@@ -663,9 +676,8 @@ first use.</p>
 </section>
 <section id="the-library-loads-but-the-headers-are-not-found">
 <h2>The library loads but the headers are not found<a class="headerlink" href="#the-library-loads-but-the-headers-are-not-found" title="Link to this heading">#</a></h2>
-<p>Libraries and headers are searched for separately and can come from
-different packages. Some packages provide a library without its headers.
-Install the package that provides the headers. For CUDA Toolkit headers,
+<p>Some packages provide a library without its headers. Install the package
+that provides the headers. For CUDA Toolkit headers,
 pointing <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> at a full CUDA Toolkit also works. For other products,
 such as cuDNN, set that product’s own variable (for example <code class="docutils literal notranslate"><span class="pre">CUDNN_PATH</span></code>).</p>
 </section>
@@ -736,8 +748,8 @@ Arm64. <code class="docutils literal notranslate"><span class="pre">cuda.pathfin
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-component-is-not-found">A component is not found</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-wrong-copy-is-found">The wrong copy is found</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-component-is-not-found">A component is not found</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#found-via-is-was-already-loaded-from-elsewhere"><code class="docutils literal notranslate"><span class="pre">found_via</span></code> is <code class="docutils literal notranslate"><span class="pre">"was-already-loaded-from-elsewhere"</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-change-to-an-environment-variable-has-no-effect">A change to an environment variable has no effect</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-warning-says-cuda-path-and-cuda-home-differ">A warning says <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> and <code class="docutils literal notranslate"><span class="pre">CUDA_HOME</span></code> differ</a></li>
