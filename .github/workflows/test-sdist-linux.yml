@@ -106,7 +106,7 @@ jobs:
 
       - name: Setup proxy cache
         if: ${{ env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true' }}
-        uses: nv-gha-runners/setup-proxy-cache@main
+        uses: nv-gha-runners/setup-proxy-cache@eadc57871cde0c92a223d0f486ab669a2360f978  # main
         continue-on-error: true
         with:
           enable-apt: true

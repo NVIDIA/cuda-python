@@ -74,7 +74,7 @@ jobs:
         run: echo "::add-matcher::.github/matchers/compiler.json"
 
       - name: Setup proxy cache
-        uses: nv-gha-runners/setup-proxy-cache@main
+        uses: nv-gha-runners/setup-proxy-cache@eadc57871cde0c92a223d0f486ab669a2360f978  # main
         continue-on-error: true
         # Skip cache on GitHub-hosted Windows runners.
         if: ${{ !startsWith(inputs.host-platform, 'win') }}
@@ -122,7 +122,7 @@ jobs:
       # CIBW_ENVIRONMENT_<PLATFORM>. They stay unset when sccache is off.
       - name: Adding addtional GHA cache-related env vars
         if: ${{ env.USE_SCCACHE == 'true' && (env.BUILD_BINDINGS == 'true' || env.BUILD_CORE == 'true') }}
-        uses: actions/github-script@v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
