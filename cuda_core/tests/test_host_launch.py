@@ -6,6 +6,7 @@ import ctypes
 import sys
 import threading
 import time
+import warnings
 import weakref
 from contextlib import closing
 
@@ -237,12 +238,21 @@ def test_host_launch_rejects_none_stream(init_cuda):
 
 
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
-def test_host_launch_accepts_stream_protocol_with_deprecation(init_cuda):
-    dev = Device(0)
-    dev.set_current()
+def test_foreign_stream_deprecation(init_cuda):
+    dev = init_cuda
     ran = []
-    with closing(dev.create_stream()) as stream:
+    with closing(dev.create_stream()) as producer, closing(dev.create_stream()) as consumer:
+        foreign = StreamWrapper(producer)
         with pytest.warns(DeprecationWarning, match="stream protocol is deprecated"):
-            host_launch(StreamWrapper(stream), lambda: ran.append(True))
-        stream.sync()
+            host_launch(foreign, lambda: ran.append(True))
+        with pytest.warns(DeprecationWarning, match=r"using device\.create_stream\(obj\)") as caught:
+            consumer.wait(foreign)
+        assert caught[0].filename == __file__
+        consumer.sync()
         assert ran == [True]
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            with closing(dev.create_stream(foreign)) as wrapped:
+                consumer.wait(wrapped)
+                consumer.sync()

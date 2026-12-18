@@ -40,7 +40,7 @@ cdef class EventData:
         The device on which the event occurred.
         """
         device = Device.__new__(Device)
-        device._handle = self._event_data.device
+        device._handle = self._event_data.device_
         return device
 
     @property
