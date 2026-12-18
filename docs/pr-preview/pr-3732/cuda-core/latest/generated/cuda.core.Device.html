@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=e38e95b9"></script>
+    <script src="../_static/documentation_options.js?v=8292f5ef"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-core/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev145';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.3.1.dev219';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -797,9 +797,11 @@
 across multiple libraries imported in the process to both see
 and use the same GPU device.</p>
 <p>While acting as the entry point, many other CUDA resources can be
-allocated such as streams and buffers. Any <a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a> dependent
-resource created through this device, will continue to refer to
-this device’s context.</p>
+allocated such as streams and buffers. Context-dependent resources
+created through this device, such as streams and events, are created in
+the device’s bound context (see <a class="reference internal" href="#cuda.core.Device.context" title="cuda.core.Device.context"><code class="xref py py-attr docutils literal notranslate"><span class="pre">context</span></code></a>), not in whichever
+context is current on the calling thread. The exception is
+<a class="reference internal" href="#cuda.core.Device.allocate" title="cuda.core.Device.allocate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">allocate()</span></code></a>, which delegates to <a class="reference internal" href="#cuda.core.Device.memory_resource" title="cuda.core.Device.memory_resource"><code class="xref py py-attr docutils literal notranslate"><span class="pre">memory_resource</span></code></a>.</p>
 <p>Newly returned <a class="reference internal" href="#cuda.core.Device" title="cuda.core._device.Device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Device</span></code></a> objects are thread-local singletons
 for a specified device.</p>
 <p>A pickled <a class="reference internal" href="#cuda.core.Device" title="cuda.core._device.Device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Device</span></code></a> names its device by UUID. Unpickling
@@ -1141,24 +1143,27 @@ kernel-side sampled reads. The resource must belong to this device.</p>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core.Context"><span class="pre">Context</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#cuda.core.Device.set_current" title="Link to this definition">#</a></dt>
-<dd><p>Set device to be used for GPU executions.</p>
-<p>Initializes CUDA and sets the calling thread to a valid CUDA
-context. By default the primary context is used, but optional <cite>ctx</cite>
-parameter can be used to explicitly supply a <a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a> object.</p>
-<p>Providing a <cite>ctx</cite> causes the previous set context to be popped and returned.</p>
-<p>If <cite>ctx</cite> was created on a different device than this receiver, the call
-is delegated to that device’s own <a class="reference internal" href="#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_current()</span></code></a>. This keeps the
-owning device’s bookkeeping consistent and lets a context this method
-handed out for a foreign device be pushed back through any <code class="docutils literal notranslate"><span class="pre">Device</span></code>
+<dd><p>Make a CUDA context current on the calling host thread.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">ctx</span></code> is omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>, this method makes the device’s
+primary context current, even if a different context on the same
+device is already current. Otherwise, it makes the supplied context,
+such as a green context, current. In either case, it replaces the top
+of the calling thread’s context stack if the stack is not empty. The
+context made current also becomes the bound context (see
+<a class="reference internal" href="#cuda.core.Device.context" title="cuda.core.Device.context"><code class="xref py py-attr docutils literal notranslate"><span class="pre">context</span></code></a>) of the device it belongs to.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">ctx</span></code> was created on a different device than this receiver, the call
+is delegated to that device’s own <a class="reference internal" href="#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_current()</span></code></a>. This keeps that
+device’s bookkeeping consistent and lets a context this method handed
+out for a different device be made current again through any <code class="docutils literal notranslate"><span class="pre">Device</span></code>
 object, matching the CUDA context stack’s own thread-wide semantics.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> (<a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a>, optional) – Optional context to push onto this device’s current thread stack.</p>
+<dd class="field-odd"><p><strong>ctx</strong> (<a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a>, optional) – Context to make current instead of the primary context.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The previous context, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no context was current. When
-returned, its <code class="docutils literal notranslate"><span class="pre">device_id</span></code> identifies the device that was
-previously current.</p>
+<dd class="field-even"><p>If <code class="docutils literal notranslate"><span class="pre">ctx</span></code> is a <a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a> and the calling thread
+already had a current context, return that previous context.
+Otherwise, return <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a>, optional</p>
@@ -1227,7 +1232,17 @@ for NVIDIA Management Library (NVML) access) for this
 <dl class="py property">
 <dt class="sig sig-object py" id="cuda.core.Device.context">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">context</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core.Context"><span class="pre">Context</span></a></em><a class="headerlink" href="#cuda.core.Device.context" title="Link to this definition">#</a></dt>
-<dd><p>Return the <a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a> associated with this device.</p>
+<dd><p>Return this device’s bound <a class="reference internal" href="cuda.core.Context.html#cuda.core.Context" title="cuda.core._context.Context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Context</span></code></a>.</p>
+<p>The bound context is the context that <a class="reference internal" href="#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_current()</span></code></a> most
+recently made current for this device on the calling thread: the
+primary context, or the <code class="docutils literal notranslate"><span class="pre">ctx</span></code> passed to it, such as a green context.
+Device methods that create resources or synchronize use the bound
+context even when a different context is current, and do not change
+which context is current. The exception is <a class="reference internal" href="#cuda.core.Device.allocate" title="cuda.core.Device.allocate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">allocate()</span></code></a>, which
+delegates to <a class="reference internal" href="#cuda.core.Device.memory_resource" title="cuda.core.Device.memory_resource"><code class="xref py py-attr docutils literal notranslate"><span class="pre">memory_resource</span></code></a>; the memory resource and the
+stream passed to it determine where memory is allocated. Changes to
+the current context made other than through <a class="reference internal" href="#cuda.core.Device.set_current" title="cuda.core.Device.set_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_current()</span></code></a> do
+not change the bound context.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Device must be initialized.</p>
@@ -1242,8 +1257,9 @@ for NVIDIA Management Library (NVML) access) for this
 variable CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM is set.</p>
 <p>If set, returns a per-thread default stream. Otherwise returns
 the legacy stream.</p>
-<p>A default-stream token uses the device that is current when the token
-is used.</p>
+<p>The token has no owning context. It resolves against the CUDA context
+current on the calling thread when used, regardless of which
+<a class="reference internal" href="#cuda.core.Device" title="cuda.core.Device"><code class="xref py py-class docutils literal notranslate"><span class="pre">Device</span></code></a> returned it.</p>
 </dd></dl>
 
 <dl class="py property">
