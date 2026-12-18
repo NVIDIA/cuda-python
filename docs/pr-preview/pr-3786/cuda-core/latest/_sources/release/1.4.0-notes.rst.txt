@@ -6,8 +6,57 @@
 ``cuda.core`` 1.4.0 Release Notes
 =================================
 
+New features
+------------
+
+- Added the ``KernelAttributes.virtual_arch`` and ``KernelAttributes.binary_arch``
+  properties. ``virtual_arch`` is the virtual architecture the kernel's PTX was
+  generated for (the ``.target`` directive, for example ``86`` for
+  ``.target sm_86``), and ``binary_arch`` is the architecture of the binary
+  code loaded for the device. Neither is the PTX ISA version given by the
+  ``.version`` directive, which the CUDA driver does not expose.
+  (`#627 <https://github.com/NVIDIA/cuda-python/issues/627>`__)
+
+Deprecations
+------------
+
+- ``KernelAttributes.ptx_version`` and ``KernelAttributes.binary_version`` are
+  deprecated in favor of ``KernelAttributes.virtual_arch`` and
+  ``KernelAttributes.binary_arch``, which return the same values. Accessing the
+  old names emits a :class:`DeprecationWarning`; they will be removed in
+  ``cuda.core`` 2.0.0.
+  (`#627 <https://github.com/NVIDIA/cuda-python/issues/627>`__)
+
+- Passing a foreign ``__cuda_stream__`` object directly to :meth:`Stream.wait`
+  is deprecated. Wrap it once with :meth:`Device.create_stream` and pass the
+  resulting :class:`Stream` to ``wait()``.
+
 Fixes and enhancements
 ----------------------
+
+- Threads that share a :class:`LaunchConfig` with a launch attribute, such as
+  ``cluster`` or ``priority``, no longer corrupt the heap on free-threaded
+  Python. Each :func:`launch` and cluster occupancy query rebuilt an attribute
+  array stored on the config, so concurrent calls could crash or fail with
+  ``CUDA_ERROR_INVALID_VALUE``.
+  (`#3804 <https://github.com/NVIDIA/cuda-python/issues/3804>`__)
+
+- :class:`LinkerOptions` fields now behave as documented. ``time=False`` and
+  ``optimize_unused_variables=False`` no longer enable those flags, and
+  ``time=False`` no longer raises with the driver backend. ``kernels_used``
+  and ``variables_used`` accept tuples, which were ignored. ``name=None`` falls
+  back to the default name instead of raising ``AttributeError``.
+  (`#2582 <https://github.com/NVIDIA/cuda-python/pull/2582>`__)
+
+- ``EventData.device`` now returns the device from the NVML event payload,
+  instead of raising ``AttributeError`` because it read the wrong bindings field.
+
+- :meth:`graph.GraphDefinition.clone` creates an independent copy of a graph
+  definition, including its nested child graphs. The source and clone retain
+  referenced resources independently. Use :meth:`graph.GraphDefinition.find_node`
+  on the clone to look up the counterpart of a source node. CUDA rejects
+  cloning graphs with allocation, free, or conditional nodes.
+  (`#3461 <https://github.com/NVIDIA/cuda-python/pull/3461>`__)
 
 - ``StridedMemoryView`` now verifies the actual Tensor type before using the
   PyTorch native bridge. Protocol adapters with a ``torch``-prefixed module
@@ -40,10 +89,15 @@ Fixes and enhancements
   raising an internal error.
   (`#3510 <https://github.com/NVIDIA/cuda-python/issues/3510>`__)
 
-- :meth:`DeviceMemoryResource.from_allocation_handle` returns a resource
-  already registered in the process with its original ``device_id``, instead
-  of changing it to the requested device.
-  (`#3510 <https://github.com/NVIDIA/cuda-python/issues/3510>`__)
+- :meth:`DeviceMemoryResource.from_allocation_handle` takes the pool's owning
+  device in the importing process, not the device that will access the memory.
+  It raises ``ValueError`` if the supplied ``device_id`` differs from the
+  device of an already registered resource, or from the device the driver
+  reports for a pool with a plain device location. It raises ``RuntimeError``
+  if the driver reports that the owner is not visible. The driver check needs
+  a CUDA 13 build of ``cuda.core`` and a 13.2 or later driver.
+  (`#3510 <https://github.com/NVIDIA/cuda-python/issues/3510>`__,
+  `#3615 <https://github.com/NVIDIA/cuda-python/issues/3615>`__)
 
 - :meth:`DeviceMemoryResource.from_allocation_handle` now raises
   ``TypeError`` for the allocation handle of a host memory pool, and
@@ -96,8 +150,36 @@ Fixes and enhancements
   (`#3533 <https://github.com/NVIDIA/cuda-python/issues/3533>`__)
 
 - :meth:`Context.close` on one thread no longer destroys a green context that
-  is still current on another thread. :meth:`Device.set_current` now keeps a
-  reference of its own to the context it makes current, so the context stays
-  alive until that thread switches away from it, instead of leaving the thread
-  with a destroyed current context.
+  is still bound to a :class:`Device` on another thread.
+  :meth:`Device.set_current` now keeps a reference to the bound context on
+  that :class:`Device`. Switching to another device does not release the
+  first device's bound context. Calling :meth:`Device.set_current` with a
+  different context for the same device replaces that device's reference.
   (`#3534 <https://github.com/NVIDIA/cuda-python/issues/3534>`__)
+
+- :meth:`Context.close` no longer raises ``RuntimeError`` when the context is
+  current on the calling thread. It now behaves the same on every thread: it
+  releases only the wrapper's reference. Making a context current by other
+  means, such as ``cuCtxSetCurrent`` or another library, does not by itself
+  make ``cuda.core`` keep it alive. Make sure the context is no longer current
+  on any thread before releasing its last reference. The check used to catch
+  this mistake only on the calling thread.
+  Code that expected the ``RuntimeError`` must be updated.
+  (`#3721 <https://github.com/NVIDIA/cuda-python/pull/3721>`__)
+
+- A :class:`~utils.StridedMemoryView` created from a DLPack producer now
+  releases the producer's memory when the view is collected as part of a
+  reference cycle, for example when a caught exception keeps the frame that
+  holds the view alive. The memory used to leak.
+  (`#3802 <https://github.com/NVIDIA/cuda-python/issues/3802>`__)
+
+Known issues
+------------
+
+- :attr:`system.Device.compute_running_processes` can raise ``InsufficientSizeError``
+  when a process starts on the device while the property is being read. This is
+  a bug in ``cuda.bindings``. With CUDA 13, upgrade ``cuda.bindings`` to 13.6 or
+  later to resolve it. With CUDA 12, upgrade to the next ``cuda.bindings`` 12.9.x
+  release, because ``cuda.core`` requires ``cuda.bindings`` of the same CUDA major
+  version as its own build.
+  (`#3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`__)

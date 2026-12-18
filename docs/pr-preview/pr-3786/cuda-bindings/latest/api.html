@@ -44,7 +44,7 @@
 
 
 
-    <script src="_static/documentation_options.js?v=851ed2b6"></script>
+    <script src="_static/documentation_options.js?v=e238e22f"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev170';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev245';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -534,12 +534,14 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="release/13.6.0-notes.html">13.6.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/13.5.1-notes.html">13.5.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.4-notes.html">13.4.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.3-notes.html">13.4.3</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.2-notes.html">13.4.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.1-notes.html">13.4.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.4.0-notes.html">13.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/13.4.0b1-notes.html">13.4.0b1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.3.1-notes.html">13.3.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.3.0-notes.html">13.3.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="release/13.2.0-notes.html">13.2.0</a></li>
@@ -597,6 +599,7 @@
 <li class="toctree-l2"><a class="reference internal" href="module/driver.html">driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="module/driver_v2.html">driver_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="module/runtime.html">runtime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html">runtime_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="module/nvrtc.html">nvrtc</a></li>
 <li class="toctree-l2"><a class="reference internal" href="module/nvrtc_v2.html">nvrtc_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="module/nvjitlink.html">nvjitlink</a></li>
@@ -927,7 +930,6 @@
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUDA_HOST_NODE_PARAMS_v1"><code class="docutils literal notranslate"><span class="pre">CUDA_HOST_NODE_PARAMS_v1</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUDA_HOST_NODE_PARAMS"><code class="docutils literal notranslate"><span class="pre">CUDA_HOST_NODE_PARAMS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUDA_HOST_NODE_PARAMS_v2"><code class="docutils literal notranslate"><span class="pre">CUDA_HOST_NODE_PARAMS_v2</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="module/driver.html#id0"><code class="docutils literal notranslate"><span class="pre">CUDA_CONDITIONAL_NODE_PARAMS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUgraphEdgeData"><code class="docutils literal notranslate"><span class="pre">CUgraphEdgeData</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUDA_GRAPH_INSTANTIATE_PARAMS"><code class="docutils literal notranslate"><span class="pre">CUDA_GRAPH_INSTANTIATE_PARAMS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUlaunchMemSyncDomainMap"><code class="docutils literal notranslate"><span class="pre">CUlaunchMemSyncDomainMap</span></code></a></li>
@@ -1671,10 +1673,6 @@
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUdevResourceType"><code class="docutils literal notranslate"><span class="pre">CUdevResourceType</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUdevWorkqueueConfigScope"><code class="docutils literal notranslate"><span class="pre">CUdevWorkqueueConfigScope</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.CUdevResourceDesc"><code class="docutils literal notranslate"><span class="pre">CUdevResourceDesc</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="module/driver.html#id69"><code class="docutils literal notranslate"><span class="pre">CUdevSmResource</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="module/driver.html#id72"><code class="docutils literal notranslate"><span class="pre">CUdevWorkqueueConfigResource</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="module/driver.html#id75"><code class="docutils literal notranslate"><span class="pre">CUdevWorkqueueResource</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="module/driver.html#id77"><code class="docutils literal notranslate"><span class="pre">CU_DEV_SM_RESOURCE_GROUP_PARAMS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.cuGreenCtxCreate"><code class="docutils literal notranslate"><span class="pre">cuGreenCtxCreate()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.cuGreenCtxDestroy"><code class="docutils literal notranslate"><span class="pre">cuGreenCtxDestroy()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/driver.html#cuda.bindings.driver.cuCtxFromGreenCtx"><code class="docutils literal notranslate"><span class="pre">cuCtxFromGreenCtx()</span></code></a></li>
@@ -1985,7 +1983,6 @@
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaGraphExecUpdateResultInfo"><code class="docutils literal notranslate"><span class="pre">cudaGraphExecUpdateResultInfo</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaGraphDeviceNode_t"><code class="docutils literal notranslate"><span class="pre">cudaGraphDeviceNode_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaLaunchMemSyncDomainMap"><code class="docutils literal notranslate"><span class="pre">cudaLaunchMemSyncDomainMap</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="module/runtime.html#id0"><code class="docutils literal notranslate"><span class="pre">cudaLaunchAttributeValue</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaLaunchAttribute"><code class="docutils literal notranslate"><span class="pre">cudaLaunchAttribute</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaAsyncCallbackHandle_t"><code class="docutils literal notranslate"><span class="pre">cudaAsyncCallbackHandle_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaAsyncNotificationInfo_t"><code class="docutils literal notranslate"><span class="pre">cudaAsyncNotificationInfo_t</span></code></a></li>
@@ -2298,7 +2295,6 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="module/runtime.html#opengl-interoperability">OpenGL Interoperability</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaGLDeviceList"><code class="docutils literal notranslate"><span class="pre">cudaGLDeviceList</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaGLGetDevices"><code class="docutils literal notranslate"><span class="pre">cudaGLGetDevices()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaGraphicsGLRegisterImage"><code class="docutils literal notranslate"><span class="pre">cudaGraphicsGLRegisterImage()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/runtime.html#cuda.bindings.runtime.cudaGraphicsGLRegisterBuffer"><code class="docutils literal notranslate"><span class="pre">cudaGraphicsGLRegisterBuffer()</span></code></a></li>
 </ul>
@@ -2509,6 +2505,38 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="module/runtime_v2.html">runtime_v2</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#data-types-used-by-cuda-runtime">Data types used by CUDA Runtime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#device-management">Device Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#error-handling">Error Handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#stream-management">Stream Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#event-management">Event Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#external-resource-interoperability">External Resource Interoperability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#execution-control">Execution Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#occupancy">Occupancy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#memory-management">Memory Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#stream-ordered-memory-allocator">Stream Ordered Memory Allocator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#unified-addressing">Unified Addressing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#peer-device-memory-access">Peer Device Memory Access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#opengl-interoperability">OpenGL Interoperability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#vdpau-interoperability">VDPAU Interoperability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#egl-interoperability">EGL Interoperability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#graphics-interoperability">Graphics Interoperability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#texture-object-management">Texture Object Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#surface-object-management">Surface Object Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#version-management">Version Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#error-log-management-functions">Error Log Management Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#graph-management">Graph Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#driver-entry-point-access">Driver Entry Point Access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#library-management">Library Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#execution-context-management">Execution Context Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#interactions-with-the-cuda-driver-api">Interactions with the CUDA Driver API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#profiler-control">Profiler Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#deprecated-device-management">Deprecated Device Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#deprecated-execution-control">Deprecated Execution Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="module/runtime_v2.html#deprecated-memory-management">Deprecated Memory Management</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="module/nvrtc.html">nvrtc</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="module/nvrtc.html#error-handling">Error Handling</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcResult"><code class="docutils literal notranslate"><span class="pre">nvrtcResult</span></code></a></li>
@@ -2552,7 +2580,6 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="module/nvrtc.html#bundled-headers-installation">Bundled Headers Installation</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcBundledHeadersInfo"><code class="docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="module/nvrtc.html#id0"><code class="docutils literal notranslate"><span class="pre">nvrtcBundledHeadersInfo</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcInstallBundledHeaders"><code class="docutils literal notranslate"><span class="pre">nvrtcInstallBundledHeaders()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcGetBundledHeadersInfo"><code class="docutils literal notranslate"><span class="pre">nvrtcGetBundledHeadersInfo()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="module/nvrtc.html#cuda.bindings.nvrtc.nvrtcRemoveBundledHeaders"><code class="docutils literal notranslate"><span class="pre">nvrtcRemoveBundledHeaders()</span></code></a></li>
