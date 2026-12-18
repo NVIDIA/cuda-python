@@ -1,6 +1,0 @@
-﻿cuda.pathfinder.UnknownNameError
-================================
-
-.. currentmodule:: cuda.pathfinder
-
-.. autoexception:: UnknownNameError
