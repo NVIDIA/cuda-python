@@ -34,6 +34,13 @@ Deprecations
 Fixes and enhancements
 ----------------------
 
+- :class:`LinkerOptions` fields now behave as documented. ``time=False`` and
+  ``optimize_unused_variables=False`` no longer enable those flags, and
+  ``time=False`` no longer raises with the driver backend. ``kernels_used``
+  and ``variables_used`` accept tuples, which were ignored. ``name=None`` falls
+  back to the default name instead of raising ``AttributeError``.
+  (`#2582 <https://github.com/NVIDIA/cuda-python/pull/2582>`__)
+
 - ``EventData.device`` now returns the device from the NVML event payload,
   instead of raising ``AttributeError`` because it read the wrong bindings field.
 
