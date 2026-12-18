@@ -1,9 +1,40 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import sys
 import threading
 
 import pytest
+
+
+def timed_join_can_hang(version_info=None, platform=None, implementation=None):
+    """Return whether ``Thread.join(timeout)`` can wait until the thread exits.
+
+    CPython 3.13.0 through 3.14.10 and 3.15.0 through 3.15.2 have
+    python/cpython#161712: ``Thread.join(timeout)`` reads the clock twice when
+    it recomputes the time left, so the time left can become negative. On
+    Windows a negative wait means no timeout, so the join waits until the thread
+    exits. 3.14.11 and 3.15.3 fix it, and 3.13 gets no fix. Python 3.12 and
+    older have different join code. On other platforms the wait ends at an
+    absolute deadline, so the time left cannot become negative.
+    """
+    if version_info is None:
+        version_info = sys.version_info
+    if platform is None:
+        platform = sys.platform
+    if implementation is None:
+        implementation = sys.implementation.name
+    if implementation != "cpython" or platform != "win32":
+        return False
+    version = tuple(version_info[:3])
+    return (3, 13, 0) <= version < (3, 14, 11) or (3, 15, 0) <= version < (3, 15, 3)
+
+
+# For tests that need join(timeout) to return while the thread is still running.
+skip_if_timed_join_can_hang = pytest.mark.skipif(
+    timed_join_can_hang(),
+    reason="Thread.join(timeout) can wait until the thread exits (python/cpython#161712)",
+)
 
 
 def run_in_threads(targets, *, barrier=None, timeout=None):
