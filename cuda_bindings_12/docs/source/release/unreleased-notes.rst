@@ -72,6 +72,10 @@ Bug Fixes
   was ignored.
   (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
 
+* ``nvml.device_get_gsp_firmware_version`` no longer overflows the stack, which crashed the process on any GPU
+  running GSP firmware.
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
 * The ``nvml`` running-process getters (``device_get_compute_running_processes_v3``,
   ``device_get_graphics_running_processes_v3``, ``device_get_mps_compute_running_processes_v3``,
   ``device_get_running_process_detail_list`` and ``device_get_processes_utilization_info``) no longer raise
