@@ -58,7 +58,8 @@ jobs:
       BUILD_TYPE: ${{ inputs.build-type }}
       WORKPLAN: ${{ inputs.workplan }}
       TEST_MODE: ${{ inputs.test-mode }}
-      ARCH: ${{ (inputs.host-platform == 'win-64' && 'amd64') }}
+      ARCH: ${{ (inputs.host-platform == 'win-64' && 'amd64') ||
+                (inputs.host-platform == 'win-arm64' && 'arm64') }}
     outputs:
       MATRIX: ${{ steps.compute-matrix.outputs.MATRIX }}
     steps:
@@ -110,6 +111,31 @@ jobs:
     if: ${{ github.repository_owner == 'nvidia' && !cancelled() }}
     runs-on: "windows-${{ matrix.ARCH }}-gpu-${{ matrix.GPU }}-${{ matrix.RUNNER_DRIVER }}-${{ matrix.GPU_COUNT }}"
     steps:
+      - name: Set up Git and long paths on Windows ARM64
+        if: ${{ inputs.host-platform == 'win-arm64' }}
+        timeout-minutes: 10
+        shell: powershell
+        run: |
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'ARM64') {
+            throw "Expected native ARM64, got $env:PROCESSOR_ARCHITECTURE"
+          }
+          Set-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -Value 1
+          $gitRoot = Join-Path $env:RUNNER_TEMP 'PortableGit-arm64'
+          $archive = Join-Path $env:RUNNER_TEMP 'PortableGit-2.55.0.3-arm64.7z.exe'
+          $url = 'https://github.com/git-for-windows/git/releases/download/v2.55.0.windows.3/PortableGit-2.55.0.3-arm64.7z.exe'
+          Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive
+          $expected = '3bf26b94d9399b16a890776e468334f501742861576cbcdea2d9134643c374bd'
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+            throw 'PortableGit failed SHA-256 verification'
+          }
+          $process = Start-Process $archive -ArgumentList @('-y', "-o`"$gitRoot`"") -Wait -PassThru
+          if ($process.ExitCode -ne 0 -or
+              -not (Test-Path -LiteralPath "$gitRoot\cmd\git.exe") -or
+              -not (Test-Path -LiteralPath "$gitRoot\bin\bash.exe")) {
+            throw "PortableGit extraction failed ($($process.ExitCode))"
+          }
+          @("$gitRoot\cmd", "$gitRoot\bin") | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Enable Git symlinks (Windows, must precede checkout)
         run: git config --global core.symlinks true
 
@@ -144,22 +170,62 @@ jobs:
           .ci-control/ci/tools/install_gpu_driver.ps1
 
       - name: Configure driver mode
+        # The GB300 image comes with the compute-only MCDM driver.
+        if: ${{ inputs.host-platform != 'win-arm64' }}
         env:
           DRIVER_MODE: ${{ matrix.DRIVER_MODE }}
         run: |
           .ci-control/ci/tools/configure_driver_mode.ps1
 
       - name: Ensure GPU is working
+        env:
+          DRIVER_MODE: ${{ matrix.DRIVER_MODE }}
+          GPU_TYPE: ${{ matrix.GPU }}
         run: |
-          nvidia-smi
+          if ($env:GPU_TYPE -eq 'gb300') {
+            $deadline = (Get-Date).AddMinutes(2)
+            do {
+              $gpu = nvidia-smi --query-gpu=name --format=csv,noheader
+              if ($LASTEXITCODE -eq 0 -and $gpu -match 'GB300') { break }
+              Start-Sleep -Seconds 3
+            } while ((Get-Date) -lt $deadline)
+            if ($LASTEXITCODE -ne 0 -or $gpu -notmatch 'GB300') {
+              throw 'The GB300 GPU did not become available'
+            }
+          }
+          $smi = nvidia-smi
+          if ($LASTEXITCODE -ne 0) { throw "nvidia-smi failed ($LASTEXITCODE)" }
+          Write-Output $smi
 
-          $mode_output = nvidia-smi | Select-String -Pattern "${{ matrix.DRIVER_MODE }}"
+          $mode_output = $smi | Select-String -Pattern $env:DRIVER_MODE -SimpleMatch
           Write-Output "Driver mode check: $mode_output"
           if ("$mode_output" -eq "") {
-            Write-Error "Switching to driver mode ${{ matrix.DRIVER_MODE }} failed!"
+            Write-Error "Expected driver mode $env:DRIVER_MODE"
             exit 1
           }
-          Write-Output "Driver mode verified: ${{ matrix.DRIVER_MODE }}"
+          Write-Output "Driver mode verified: $env:DRIVER_MODE"
+
+      - name: Install the Visual C++ Redistributable
+        if: ${{ inputs.host-platform == 'win-arm64' || inputs.test-mode == 'nightly-pytorch' || inputs.test-mode == 'nightly-samples' }}
+        env:
+          REDIST_ARCH: ${{ inputs.host-platform == 'win-arm64' && 'arm64' || 'x64' }}
+        run: |
+          $redistName = "vc_redist.${env:REDIST_ARCH}.exe"
+          $redist = Join-Path $env:RUNNER_TEMP $redistName
+          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/$redistName" -OutFile $redist
+          $signature = Get-AuthenticodeSignature $redist
+          if ($signature.Status -ne "Valid") { throw "VC++ runtime signature is not valid: $($signature.Status)" }
+          # Compare the parsed organization (OID 2.5.4.10); a substring match on Subject also accepts
+          # e.g. "O=Microsoft Corporation Services Ltd" or a CN containing "O=Microsoft Corporation".
+          $org = @($signature.SignerCertificate.SubjectName.EnumerateRelativeDistinguishedNames() |
+            Where-Object { $_.GetSingleElementType().Value -eq "2.5.4.10" } |
+            ForEach-Object { $_.GetSingleElementValue() })
+          if ($org.Count -ne 1 -or $org[0] -cne "Microsoft Corporation") {
+            throw "VC++ runtime is not signed by Microsoft Corporation: O=$($org -join '|')"
+          }
+          $process = Start-Process $redist -ArgumentList "/install", "/quiet", "/norestart" -Wait -PassThru
+          if ($process.ExitCode -notin 0, 1638, 3010) { throw "VC++ runtime installer failed: $($process.ExitCode)" }
+          Remove-Item $redist
 
       - name: Set up Python ${{ matrix.PY_VER }}
         # $/ resolves at the workflow's commit. ./ would resolve against the
@@ -167,6 +233,16 @@ jobs:
         uses: $/.github/actions/setup-hardened-python
         with:
           python-version: ${{ matrix.PY_VER }}
+
+      - name: Verify native ARM64 Python
+        if: ${{ inputs.host-platform == 'win-arm64' }}
+        shell: python {0}
+        run: |
+          import sysconfig
+
+          platform = sysconfig.get_platform()
+          if platform != "win-arm64":
+              raise SystemExit(f"Expected native win-arm64 Python, got {platform}")
 
       - name: Set environment variables
         env:
@@ -187,8 +263,16 @@ jobs:
         if: ${{ matrix.ENV }}
         env:
           MATRIX_ENV: ${{ toJSON(matrix.ENV) }}
-        shell: bash --noprofile --norc -xeuo pipefail {0}
-        run: echo "$MATRIX_ENV" | jq -r 'to_entries[] | "\(.key)=\(.value)"' >> "$GITHUB_ENV"
+        shell: python {0}
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          values = json.loads(os.environ["MATRIX_ENV"])
+          with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as output:
+              for key, value in values.items():
+                  print(f"{key}={value}", file=output)
 
       - name: Download cuda-pathfinder build artifacts
         if: ${{ (env.TEST_PATHFINDER == 'true' || env.TEST_BINDINGS == 'true' || env.TEST_CORE == 'true' || env.TEST_PYTHON == 'true') &&
@@ -313,8 +397,11 @@ jobs:
           cuda-version: ${{ matrix.CUDA_VER }}
 
       - name: Set up test repetition on nightly runs
+        env:
+          PYTEST_DESELECT: ${{ matrix.GPU == 'gb300' && '--deselect=tests/example_tests/test_samples.py::test_sample[cuda_core/glInteropMipmapLod]' || '' }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
-        run: echo "PYTEST_ADDOPTS=\"--count=${{ inputs.nruns }}\"" >> "$GITHUB_ENV"
+        # MCDM only exposes Windows' OpenGL 1.1. This sample requires OpenGL 2.0.
+        run: echo "PYTEST_ADDOPTS=--count=${{ inputs.nruns }} $PYTEST_DESELECT" >> "$GITHUB_ENV"
 
       # ── Standard test steps (skipped for nightly modes) ──
       - name: Run cuda.pathfinder tests with see_what_works
@@ -381,7 +468,8 @@ jobs:
           pip install --only-binary=:all: "${dependency_args[@]}" "${python_requirements[@]}"
 
       - name: Install cuda.pathfinder extra wheels for testing
-        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
+        # The full optional wheel set is unavailable on Windows ARM64.
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' && inputs.host-platform != 'win-arm64' }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
         run: |
           pushd cuda_pathfinder
@@ -390,7 +478,7 @@ jobs:
           popd
 
       - name: Run cuda.pathfinder tests with all_must_work
-        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' }}
+        if: ${{ inputs.test-mode == 'standard' && env.TEST_PATHFINDER == 'true' && inputs.host-platform != 'win-arm64' }}
         env:
           CUDA_PATHFINDER_TEST_LOAD_NVIDIA_DYNAMIC_LIB_STRICTNESS: all_must_work
           CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS: all_must_work
@@ -399,25 +487,6 @@ jobs:
         run: run-tests pathfinder
 
       # ── Nightly: install wheels + optional dep together ──
-      - name: Install Visual C++ Redistributable (required by PyTorch and TensorFlow on Windows)
-        if: ${{ inputs.test-mode == 'nightly-pytorch' || inputs.test-mode == 'nightly-samples' }}
-        run: |
-          $redist = Join-Path $env:RUNNER_TEMP "vc_redist.x64.exe"
-          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile $redist
-          $signature = Get-AuthenticodeSignature $redist
-          if ($signature.Status -ne "Valid") { throw "VC++ runtime signature is not valid: $($signature.Status)" }
-          # Compare the parsed organization (OID 2.5.4.10); a substring match on Subject also accepts
-          # e.g. "O=Microsoft Corporation Services Ltd" or a CN containing "O=Microsoft Corporation".
-          $org = @($signature.SignerCertificate.SubjectName.EnumerateRelativeDistinguishedNames() |
-            Where-Object { $_.GetSingleElementType().Value -eq "2.5.4.10" } |
-            ForEach-Object { $_.GetSingleElementValue() })
-          if ($org.Count -ne 1 -or $org[0] -cne "Microsoft Corporation") {
-            throw "VC++ runtime is not signed by Microsoft Corporation: O=$($org -join '|')"
-          }
-          $process = Start-Process $redist -ArgumentList "/install", "/quiet", "/norestart" -Wait -PassThru
-          if ($process.ExitCode -notin 0, 1638, 3010) { throw "VC++ runtime installer failed: $($process.ExitCode)" }
-          Remove-Item $redist
-
       - name: Install cuda-python wheels + PyTorch
         if: ${{ inputs.test-mode == 'nightly-pytorch' }}
         env:
