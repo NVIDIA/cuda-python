@@ -903,6 +903,23 @@ def test_kernel_from_handle_library_mismatch_warning(init_cuda):
     assert k.attributes.max_threads_per_block > 0
 
 
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_kernel_from_handle_warns_after_duplicate_lookup_is_dropped(init_cuda):
+    source = 'extern "C" __global__ void k() {}'
+    module = Program(source, code_type="c++").compile("cubin")
+    other = ObjectCode.from_cubin(module.code)
+    original = module.get_kernel("k")
+    assert int(other.handle) != int(module.handle)
+
+    duplicate = module.get_kernel("k")
+    assert int(duplicate.handle) == int(original.handle)
+    del duplicate
+
+    # The original wrapper is still alive, so a mismatched library must warn.
+    with pytest.warns(UserWarning, match="does not match"):
+        Kernel.from_handle(int(original.handle), other)
+
+
 def test_kernel_from_handle_foreign_kernel(init_cuda):
     """Kernel.from_handle with a driver-level kernel not created by cuda.core."""
     prog = Program(SAXPY_KERNEL, code_type="c++")
