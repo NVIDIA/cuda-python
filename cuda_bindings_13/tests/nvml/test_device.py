@@ -292,6 +292,46 @@ def test_device_get_processes_utilization_info(all_devices, subtests):
             assert all(sample.pid != 0 for sample in info.proc_util_array)
 
 
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_set_hostname_v1_rejects_unterminated_hostname(all_devices):
+    """The hostname is a null-terminated string in a 64-byte buffer, so at most 63
+    characters fit. A 64-character name used to be accepted without a terminator.
+    """
+    if not all_devices:
+        pytest.skip("No accessible NVML devices")
+
+    # This is rejected before NVML is called, so it never changes the device.
+    with pytest.raises(ValueError, match="63 characters"):
+        nvml.device_set_hostname_v1(all_devices[0], "a" * 64)
+
+
+@pytest.mark.thread_unsafe(reason="Changes the device-wide hostname")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_set_hostname_v1_longest_hostname(all_devices):
+    """The longest valid hostname, 63 characters, gets past the length check."""
+    if not all_devices:
+        pytest.skip("No accessible NVML devices")
+    device = all_devices[0]
+
+    from cuda.bindings._internal.utils import FunctionNotFoundError
+    # A missing function is reported either as a status (nvml.FunctionNotFoundError) or, when the
+    # export is absent from the library, as the loader's FunctionNotFoundError.
+
+    # Setting the hostname changes the device, so only do it where the current
+    # hostname can be read back and restored.
+    try:
+        original_hostname = nvml.device_get_hostname_v1(device)
+    except (nvml.NotSupportedError, nvml.NoPermissionError, nvml.FunctionNotFoundError, FunctionNotFoundError):
+        pytest.skip("The hostname cannot be read here (it needs R580 or later), so it could not be restored")
+
+    try:
+        nvml.device_set_hostname_v1(device, "a" * 63)
+    except (nvml.NotSupportedError, nvml.NoPermissionError, nvml.FunctionNotFoundError, FunctionNotFoundError):
+        pytest.skip("Setting the hostname needs root and R580 or later")
+    else:
+        nvml.device_set_hostname_v1(device, original_hostname)
+
+
 def _check_vgpu_type_id_list(type_ids):
     # The bug this guards against was a NameError raised only once the
     # driver reported at least one result (it referenced an undefined
