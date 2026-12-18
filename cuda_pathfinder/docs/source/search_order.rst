@@ -145,7 +145,9 @@ Architecture on Windows
 
 On Windows on Arm, dynamic and static libraries are chosen to match the
 architecture of the Python interpreter, because they are loaded into or
-linked for that process. Binary utilities run as separate processes. For a
-standalone Nsight install, ``nsys`` and ``ncu`` are chosen to match the
-machine instead. For other utilities the architecture of the executable is
-not checked.
+linked for that process.
+
+For a standalone Nsight install, Pathfinder chooses ``nsys`` and ``ncu`` to
+match the machine architecture. These tools run as separate processes and
+can use a different architecture from the Python interpreter. Pathfinder
+skips the architecture check for other utilities.
