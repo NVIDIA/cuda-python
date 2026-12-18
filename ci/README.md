@@ -322,10 +322,14 @@ Follow the
 Write the draft body in `docs/source/release/unreleased-notes.rst`. If the
 intended major or the major and minor series are known and public, use
 `13.X.Y-notes.rst` or `13.5.X-notes.rst`, respectively. The numbers are
-examples and the uppercase `X` and `Y` are literal placeholders.
+examples and the uppercase `X` and `Y` are literal placeholders. The
+`check-staged-release-notes` hook rejects lowercase placeholders in these
+filenames across all five documentation roots.
 
-Sphinx adds an **Unreleased Developments** heading and introduction in
-`latest` docs and PR previews. From the package's `docs/` directory, run
+In `latest` docs and PR previews, Sphinx adds a heading and introduction to
+each draft. The generic draft is titled **Unreleased Developments**, and
+series drafts use headings such as **Unreleased 13.X.Y** or
+**Unreleased 13.5.X**. From the package's `docs/` directory, run
 `./build_docs.sh latest-only` to preview locally. To prepare the notes for
 release, rename the draft to the exact release filename and add a versioned
 title. Versioned docs build the finalized notes.
