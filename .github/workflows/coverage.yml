@@ -108,7 +108,7 @@ jobs:
           dependent_exes: "tree rsync libsqlite3-0 g++ jq wget libgl1 libegl1"
 
       - name: Setup proxy cache
-        uses: nv-gha-runners/setup-proxy-cache@eadc57871cde0c92a223d0f486ab669a2360f978  # main
+        uses: nv-gha-runners/setup-proxy-cache@main
         continue-on-error: true
 
       - name: Set up Python
@@ -386,7 +386,7 @@ jobs:
           fetch-depth: 1
 
       - name: Setup proxy cache
-        uses: nv-gha-runners/setup-proxy-cache@eadc57871cde0c92a223d0f486ab669a2360f978  # main
+        uses: nv-gha-runners/setup-proxy-cache@main
         continue-on-error: true
 
       # DRIVER above is 'latest' so install_gpu_driver.ps1 is intentionally

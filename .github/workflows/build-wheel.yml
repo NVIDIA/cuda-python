@@ -74,7 +74,7 @@ jobs:
         run: echo "::add-matcher::.github/matchers/compiler.json"
 
       - name: Setup proxy cache
-        uses: nv-gha-runners/setup-proxy-cache@eadc57871cde0c92a223d0f486ab669a2360f978  # main
+        uses: nv-gha-runners/setup-proxy-cache@main
         continue-on-error: true
         # Skip cache on GitHub-hosted Windows runners.
         if: ${{ !startsWith(inputs.host-platform, 'win') }}
