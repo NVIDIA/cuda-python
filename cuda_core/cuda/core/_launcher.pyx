@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from libc.stdint cimport uintptr_t
+from libcpp.vector cimport vector
 
 from cuda.bindings cimport cydriver
 
@@ -71,7 +72,8 @@ def launch(
 
     cdef cydriver.CUfunction func_handle = <cydriver.CUfunction>as_cu(kernel._h_kernel)
 
-    drv_cfg = conf._to_native_launch_config()
+    cdef vector[cydriver.CUlaunchAttribute] attrs
+    drv_cfg = conf._to_native_launch_config(attrs)
     drv_cfg.hStream = as_cu(s._h_stream)
     if conf.is_cooperative:
         _check_cooperative_launch(kernel, conf, s)

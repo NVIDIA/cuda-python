@@ -388,6 +388,27 @@ def test_event_data_wraps_nvml_struct():
     assert event.event_type is typing.EventType.PSTATE
 
 
+@pytest.mark.agent_authored(model="gpt-6")
+def test_event_data_device_matches_nvml_device(subtests):
+    """EventData resolves the device stored in the NVML event payload."""
+    for device_index in range(system.get_num_devices()):
+        with subtests.test(device_index=device_index):
+            try:
+                device_handle = nvml.device_get_handle_by_index_v2(device_index)
+                expected_index = nvml.device_get_index(device_handle)
+                expected_uuid = nvml.device_get_uuid(device_handle)
+            except nvml.NotSupportedError as exc:
+                pytest.skip(f"NVML device identity queries are not supported: {exc}")
+
+            raw = nvml.EventData()
+            raw.device_ = device_handle
+
+            resolved = _device.EventData(raw).device
+            assert isinstance(resolved, system.Device)
+            assert resolved.index == expected_index
+            assert resolved.uuid == expected_uuid
+
+
 def test_c2c_mode_enabled(subtests):
     for device in system.Device.get_all_devices():
         with subtests.test(device_index=device.index):
