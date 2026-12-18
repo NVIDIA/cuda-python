@@ -88,7 +88,7 @@
             <a id="nextFileLink" class="nav" href="z_b1c5cc5642be1834__testing_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-17 01:05 +0000
+            created at 2026-12-18 01:08 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -520,7 +520,7 @@
     <p class="run"><span class="n"><a id="t415" href="#t415">415</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs415"><span class="r"><label for="ctxs415" class="ctx">10 ctx</label></span><span class="ctxs">1gcdefkjlmb</span></p>
     <p class="run"><span class="n"><a id="t416" href="#t416">416</a></span><span class="t"><span class="txt">        HANDLE_RETURN(cydriver.cuCtxGetCurrent(&amp;ctx))</span>&nbsp;</span><input type="checkbox" id="ctxs416"><span class="r"><label for="ctxs416" class="ctx">10 ctx</label></span><span class="ctxs">1gcdefkjlmb</span></p>
     <p class="run"><span class="n"><a id="t417" href="#t417">417</a></span><span class="t"><span class="txt">    if ctx == NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs417"><span class="r"><label for="ctxs417" class="ctx">10 ctx</label></span><span class="ctxs">1gcdefkjlmb</span></p>
-    <p class="run"><span class="n"><a id="t418" href="#t418">418</a></span><span class="t"><span class="txt">        raise RuntimeError(&quot;TensorMapDescriptor requires an active CUDA context&quot;)</span>&nbsp;</span><span class="r"><label for="ctxs418" class="ctx">(empty)</label></span></p>
+    <p class="run"><span class="n"><a id="t418" href="#t418">418</a></span><span class="t"><span class="txt">        raise RuntimeError(&quot;TensorMapDescriptor requires a current CUDA context&quot;)</span>&nbsp;</span><span class="r"><label for="ctxs418" class="ctx">(empty)</label></span></p>
     <p class="run"><span class="n"><a id="t419" href="#t419">419</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;ctx</span>&nbsp;</span><input type="checkbox" id="ctxs419"><span class="r"><label for="ctxs419" class="ctx">10 ctx</label></span><span class="ctxs">1gcdefkjlmb</span></p>
     <p class="pln"><span class="n"><a id="t420" href="#t420">420</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t421" href="#t421">421</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
@@ -608,7 +608,7 @@
     <p class="mis show_mis"><span class="n"><a id="t503" href="#t503">503</a></span><span class="t"><span class="txt">        with nogil:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t504" href="#t504">504</a></span><span class="t"><span class="txt">            HANDLE_RETURN(cydriver.cuCtxGetCurrent(&amp;current_ctx))</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t505" href="#t505">505</a></span><span class="t"><span class="txt">        if current_ctx == NULL:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t506" href="#t506">506</a></span><span class="t"><span class="txt">            raise RuntimeError(&quot;TensorMapDescriptor requires an active CUDA context&quot;)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="mis show_mis"><span class="n"><a id="t506" href="#t506">506</a></span><span class="t"><span class="txt">            raise RuntimeError(&quot;TensorMapDescriptor requires a current CUDA context&quot;)</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t507" href="#t507">507</a></span><span class="t"><span class="txt">        if self._context != 0 and &lt;intptr_t&gt;current_ctx != self._context:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t508" href="#t508">508</a></span><span class="t"><span class="txt">            raise RuntimeError(</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t509" href="#t509">509</a></span><span class="t"><span class="txt">                &quot;TensorMapDescriptor was created in a different CUDA context&quot;)</span>&nbsp;</span><span class="r"></span></p>
@@ -1193,7 +1193,7 @@
             <a class="nav" href="z_b1c5cc5642be1834__testing_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-17 01:05 +0000
+            created at 2026-12-18 01:08 +0000
         </p>
     </div>
 </footer>

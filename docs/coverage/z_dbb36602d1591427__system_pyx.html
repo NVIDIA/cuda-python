@@ -13,10 +13,11 @@
   "d": "tests/system/test_system_system.py::test_kernel_mode_driver_version|run",
   "e": "tests/system/test_system_system.py::test_nvml_version|run",
   "f": "tests/system/test_system_system.py::test_get_driver_branch|run",
-  "g": "tests/system/test_system_device.py::test_device_count|run",
-  "h": "tests/system/test_system_device.py::test_repair_status|setup",
-  "i": "tests/system/test_system_device.py::test_unpack_bitmask[params2]|setup",
-  "j": "tests/system/test_system_system.py::test_device_count|run"
+  "g": "tests/system/test_system_device.py::test_device_attributes_wraps_nvml_struct|setup",
+  "h": "tests/system/test_system_device.py::test_device_constructor_selector_validation|setup",
+  "i": "tests/system/test_system_device.py::test_device_count|run",
+  "j": "tests/system/test_system_device.py::test_event_data_device_matches_nvml_device|run",
+  "k": "tests/system/test_system_system.py::test_device_count|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -79,7 +80,7 @@
             <a id="nextFileLink" class="nav" href="z_dbb36602d1591427__system_events_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-17 01:05 +0000
+            created at 2026-12-18 01:08 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -212,8 +213,8 @@
     <p class="pln"><span class="n"><a id="t116" href="#t116">116</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t117" href="#t117">117</a></span><span class="t"><span class="txt">    Return the number of devices in the system.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t118" href="#t118">118</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t119" href="#t119">119</a></span><span class="t"><span class="txt">    initialize()</span>&nbsp;</span><input type="checkbox" id="ctxs119"><span class="r"><label for="ctxs119" class="ctx">4 ctx</label></span><span class="ctxs">1ghij</span></p>
-    <p class="run"><span class="n"><a id="t120" href="#t120">120</a></span><span class="t"><span class="txt">    return nvml.device_get_count_v2()</span>&nbsp;</span><input type="checkbox" id="ctxs120"><span class="r"><label for="ctxs120" class="ctx">4 ctx</label></span><span class="ctxs">1ghij</span></p>
+    <p class="run"><span class="n"><a id="t119" href="#t119">119</a></span><span class="t"><span class="txt">    initialize()</span>&nbsp;</span><input type="checkbox" id="ctxs119"><span class="r"><label for="ctxs119" class="ctx">5 ctx</label></span><span class="ctxs">1ghijk</span></p>
+    <p class="run"><span class="n"><a id="t120" href="#t120">120</a></span><span class="t"><span class="txt">    return nvml.device_get_count_v2()</span>&nbsp;</span><input type="checkbox" id="ctxs120"><span class="r"><label for="ctxs120" class="ctx">5 ctx</label></span><span class="ctxs">1ghijk</span></p>
     <p class="pln"><span class="n"><a id="t121" href="#t121">121</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t122" href="#t122">122</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t123" href="#t123">123</a></span><span class="t"><span class="txt">def get_process_name(pid: int) -&gt; str:</span>&nbsp;</span><span class="r"><label for="ctxs123" class="ctx">(empty)</label></span></p>
@@ -281,7 +282,7 @@
             <a class="nav" href="z_dbb36602d1591427__system_events_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-17 01:05 +0000
+            created at 2026-12-18 01:08 +0000
         </p>
     </div>
 </footer>
