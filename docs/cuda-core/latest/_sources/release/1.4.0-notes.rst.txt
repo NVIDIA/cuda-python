@@ -34,6 +34,20 @@ Deprecations
 Fixes and enhancements
 ----------------------
 
+- Threads that share a :class:`LaunchConfig` with a launch attribute, such as
+  ``cluster`` or ``priority``, no longer corrupt the heap on free-threaded
+  Python. Each :func:`launch` and cluster occupancy query rebuilt an attribute
+  array stored on the config, so concurrent calls could crash or fail with
+  ``CUDA_ERROR_INVALID_VALUE``.
+  (`#3804 <https://github.com/NVIDIA/cuda-python/issues/3804>`__)
+
+- :class:`LinkerOptions` fields now behave as documented. ``time=False`` and
+  ``optimize_unused_variables=False`` no longer enable those flags, and
+  ``time=False`` no longer raises with the driver backend. ``kernels_used``
+  and ``variables_used`` accept tuples, which were ignored. ``name=None`` falls
+  back to the default name instead of raising ``AttributeError``.
+  (`#2582 <https://github.com/NVIDIA/cuda-python/pull/2582>`__)
+
 - ``EventData.device`` now returns the device from the NVML event payload,
   instead of raising ``AttributeError`` because it read the wrong bindings field.
 
@@ -152,3 +166,14 @@ Fixes and enhancements
   this mistake only on the calling thread.
   Code that expected the ``RuntimeError`` must be updated.
   (`#3721 <https://github.com/NVIDIA/cuda-python/pull/3721>`__)
+
+Known issues
+------------
+
+- :attr:`system.Device.compute_running_processes` can raise ``InsufficientSizeError``
+  when a process starts on the device while the property is being read. This is
+  a bug in ``cuda.bindings``. With CUDA 13, upgrade ``cuda.bindings`` to 13.6 or
+  later to resolve it. With CUDA 12, upgrade to the next ``cuda.bindings`` 12.9.x
+  release, because ``cuda.core`` requires ``cuda.bindings`` of the same CUDA major
+  version as its own build.
+  (`#3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`__)
