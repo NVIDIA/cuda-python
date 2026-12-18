@@ -34,7 +34,7 @@ except ImportError as e:
 pytest_plugins = ["cuda_python_test_helpers._pytest_plugin"]
 # END SYNCED PYTEST PLUGIN BOOTSTRAP
 
-from helpers import sticky_oom
+from helpers import sticky_error, sticky_oom
 from helpers.constants import POOL_SIZE
 from helpers.memory import (
     MEMPOOL_RESOURCE_CLASSES,
@@ -89,6 +89,8 @@ def pytest_runtest_makereport(item, call):
     oom_diagnostics.record_if_oom(item, call, report)
     if report.when in ("setup", "call") and sticky_oom.is_oom_failure(report, call):
         _stop_if_driver_is_stuck_in_oom(item)
+    if report.failed and call.excinfo is not None:
+        _stop_if_context_is_poisoned(item, call)
     return report
 
 
@@ -102,6 +104,14 @@ def pytest_terminal_summary(terminalreporter):
             f"Driver stuck in CUDA_ERROR_OUT_OF_MEMORY after {_sticky_oom_nodeid} (NVBugs 7092346, "
             f"#3472); stopped with exit code {sticky_oom.STICKY_OOM_EXIT_CODE} so CI can resume "
             "in a fresh process."
+        )
+    if _poisoned_context is not None:
+        nodeid, error_name = _poisoned_context
+        terminalreporter.write_line("")
+        terminalreporter.write_line(
+            f"CUDA context poisoned by {error_name} at {nodeid} (#3637): the driver returns that error for "
+            "all further CUDA work in this process, so the run stopped there instead of failing the rest "
+            "of the tests. The failure reported for that test is the real one."
         )
 
 
@@ -120,6 +130,26 @@ def _stop_if_driver_is_stuck_in_oom(item):
     if sticky_oom.process_is_stuck_in_oom():
         _sticky_oom_nodeid = item.nodeid
         item.session.shouldstop = f"driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346) at {item.nodeid}"
+
+
+# A kernel fault (CUDA_ERROR_LAUNCH_FAILED, CUDA_ERROR_ILLEGAL_ADDRESS, ...) leaves the
+# context unusable for the rest of the process (#3637). Fail the run at the first test that
+# shows it, so the real failure is not buried under hundreds of identical ones and a later
+# test cannot crash the interpreter. Unlike the OOM case above this does not restart: a
+# fresh process would hide an intermittent kernel fault behind a green run.
+# See helpers/sticky_error.py.
+_poisoned_context = None  # (nodeid, error name) of the failure that stopped the run
+
+
+def _stop_if_context_is_poisoned(item, call):
+    global _poisoned_context
+    if _poisoned_context is not None or sticky_error.sticky_error_name(call.excinfo.value) is None:
+        return
+    # Only now ask the driver: a message that names a sticky error does not prove one occurred.
+    error_name = sticky_error.poisoning_error_name()
+    if error_name is not None:
+        _poisoned_context = (item.nodeid, error_name)
+        item.session.shouldfail = f"CUDA context poisoned by {error_name} at {item.nodeid}"
 
 
 def pytest_runtest_logstart(nodeid, location):
