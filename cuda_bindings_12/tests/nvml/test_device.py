@@ -264,7 +264,9 @@ def test_device_get_gsp_firmware_version(all_devices, subtests):
         with subtests.test(device_index=nvml.device_get_index(device)):
             try:
                 version = nvml.device_get_gsp_firmware_version(device)
-            except (nvml.NotSupportedError, FunctionNotFoundError):
+            # NVML reports a missing function either as a status (nvml.FunctionNotFoundError) or,
+            # when the export is absent from the library, as the loader's FunctionNotFoundError.
+            except (nvml.NotSupportedError, nvml.FunctionNotFoundError, FunctionNotFoundError):
                 pytest.skip("GSP firmware version not supported on this device")
 
             assert isinstance(version, str)
