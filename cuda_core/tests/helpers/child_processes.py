@@ -44,11 +44,10 @@ def kill_subprocesses(*processes):
 
     Returns the list of processes that were killed (i.e. that were still alive
     when the call was made). Callers should ``assert not survivors`` to convert
-    a non-empty return value into a clean test failure, e.g.::
+    a non-empty return value into a clean test failure. For the usual bounded
+    join-and-cleanup pattern, use :func:`join_subprocesses`, e.g.::
 
-        proc_a.join(timeout=CHILD_TIMEOUT_SEC)
-        proc_b.join(timeout=CHILD_TIMEOUT_SEC)
-        survivors = kill_subprocesses(proc_a, proc_b)
+        survivors = join_subprocesses(proc_a, proc_b)
         assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
         assert proc_a.exitcode == 0
         assert proc_b.exitcode == 0
@@ -84,7 +83,11 @@ def start_subprocesses(children, *processes):
 
 
 def join_subprocesses(*processes, timeout=None):
-    """Join processes and return any survivors killed before leaving the group."""
+    """Join each process with a per-process timeout, then kill any still alive.
+
+    Return the processes killed during cleanup. The timeout applies only to
+    the initial joins; cleanup has no timeout.
+    """
     if timeout is None:
         timeout = child_timeout_sec()
     try:

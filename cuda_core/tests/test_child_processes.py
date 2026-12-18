@@ -212,16 +212,21 @@ def test_subprocess_group_reports_and_kills_timed_out_child(processes):
 
 
 @pytest.mark.agent_authored(model="gpt-6")
-@pytest.mark.parametrize("failure", ["second-start", "body", "join-interrupted"])
-def test_subprocess_group_cleans_up_with_retained_traceback(monkeypatch, processes, failure):
+@pytest.mark.parametrize(
+    "failure, exc_type, message",
+    [
+        pytest.param("second-start", RuntimeError, "second start failed", id="second-start"),
+        pytest.param("body", ValueError, "parent body failed", id="body"),
+        pytest.param("join-interrupted", InterruptedError, "join interrupted", id="join-interrupted"),
+    ],
+)
+def test_subprocess_group_cleans_up_with_retained_traceback(monkeypatch, processes, failure, exc_type, message):
     """Startup, body and join failures close all child handles while their tracebacks survive."""
     child_processes.warmup_multiprocessing()
-    gc.collect()
-    initial_fds = child_processes.open_fds() if pathlib.Path("/proc/self/fd").is_dir() else None
+    initial_fds = child_processes.settled_open_fds() if pathlib.Path("/proc/self/fd").is_dir() else None
     ready = mp.Event()
     first = mp.Process(target=_wait_forever, args=(ready,))
     second = mp.Process(target=child_processes.noop)
-    expected = {"second-start": RuntimeError, "body": ValueError, "join-interrupted": InterruptedError}[failure]
     if failure == "second-start":
 
         def fail_start():
@@ -229,28 +234,27 @@ def test_subprocess_group_cleans_up_with_retained_traceback(monkeypatch, process
             raise RuntimeError("second start failed")
 
         monkeypatch.setattr(second, "start", fail_start)
-    with pytest.raises(expected) as retained_error, contextlib.ExitStack() as stack:
-        child_processes.start_subprocesses(stack, first, second)
-        assert ready.wait(timeout=child_processes.child_timeout_sec())
-        if failure == "body":
-            raise ValueError("parent body failed")
-        original_join = mp.process.BaseProcess.join
+    with contextlib.ExitStack() as stack:
+        with pytest.raises(exc_type) as retained_error:
+            child_processes.start_subprocesses(stack, first, second)
+            assert ready.wait(timeout=child_processes.child_timeout_sec())
+            if failure == "body":
+                raise ValueError("parent body failed")
+            original_join = mp.process.BaseProcess.join
 
-        def interrupted_join(process, timeout=None):
-            if timeout is not None:
-                raise InterruptedError("join interrupted")
-            return original_join(process, timeout=timeout)
+            # Only bounded joins raise; kill_subprocesses' unbounded join() must
+            # still reach the real implementation so the child is reaped.
+            def interrupted_join(process, timeout=None):
+                if timeout is not None:
+                    raise InterruptedError("join interrupted")
+                return original_join(process, timeout=timeout)
 
-        monkeypatch.setattr(mp.process.BaseProcess, "join", interrupted_join)
-        child_processes.join_subprocesses(first, second, timeout=0.05)
-    assert (
-        str(retained_error.value)
-        == {
-            "second-start": "second start failed",
-            "body": "parent body failed",
-            "join-interrupted": "join interrupted",
-        }[failure]
-    )
+            monkeypatch.setattr(mp.process.BaseProcess, "join", interrupted_join)
+            child_processes.join_subprocesses(first, second, timeout=0.05)
+        if failure == "join-interrupted":
+            assert not first.is_alive()
+            assert not second.is_alive()
+    assert str(retained_error.value) == message
     _assert_closed(processes)
     if initial_fds is not None:
         assert child_processes.open_fds() == initial_fds

@@ -10,7 +10,6 @@ from contextlib import closing
 import pytest
 from helpers.buffers import PatternGen, read_device_bytes
 from helpers.child_processes import (
-    CHILD_TIMEOUT_SEC,
     child_exporter,
     child_with_process,
     ipc_send_scope,
@@ -110,7 +109,7 @@ class TestObjectSerializationWithMR:
             send_ipc(parent, buffer)
 
             # Wait for the child process.
-            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
+            survivors = join_subprocesses(process)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 
@@ -148,7 +147,7 @@ class TestObjectPassing:
             # Start the child process.
             process = mp.Process(target=object_passing_child, args=(alloc_handle, mr, buffer_desc, buffer))
             start_subprocesses(children, process)
-            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
+            survivors = join_subprocesses(process)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 

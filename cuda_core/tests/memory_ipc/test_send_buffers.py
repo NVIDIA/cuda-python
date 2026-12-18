@@ -47,7 +47,7 @@ class TestIpcSendBuffers:
 
             # Wait for the child process, then kill any survivor so subsequent
             # asserts cannot block on a held IPC handle.
-            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
+            survivors = join_subprocesses(process)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 

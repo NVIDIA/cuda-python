@@ -81,7 +81,7 @@ class TestIpcMempool:
             send_ipc(send, buffer)
 
             # Wait for the child process.
-            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
+            survivors = join_subprocesses(process)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 
@@ -123,7 +123,7 @@ class TestIPCMempoolMultiple:
             send_ipc(send2, buffer2)
 
             # Wait for the child processes.
-            survivors = join_subprocesses(p1, p2, timeout=CHILD_TIMEOUT_SEC)
+            survivors = join_subprocesses(p1, p2)
             assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
             assert p1.exitcode == 0
             assert p2.exitcode == 0
@@ -169,7 +169,7 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
             send_ipc(send2, descriptor2)
 
             # Wait for children.
-            survivors = join_subprocesses(p1, p2, timeout=CHILD_TIMEOUT_SEC)
+            survivors = join_subprocesses(p1, p2)
             assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
             assert p1.exitcode == 0
             assert p2.exitcode == 0
@@ -212,7 +212,7 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
             send_ipc(send2, buffer2)
 
             # Wait for children.
-            survivors = join_subprocesses(p1, p2, timeout=CHILD_TIMEOUT_SEC)
+            survivors = join_subprocesses(p1, p2)
             assert not survivors, f"timed out waiting on: {[p.name for p in survivors]}"
             assert p1.exitcode == 0
             assert p2.exitcode == 0
@@ -248,7 +248,7 @@ class TestIpcImportedBufferDeviceAccess:
             start_subprocesses(children, process)
             recv.close()
             send_ipc(send, buffer)
-            survivors = join_subprocesses(process, timeout=CHILD_TIMEOUT_SEC)
+            survivors = join_subprocesses(process)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 
