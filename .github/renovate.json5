@@ -1,0 +1,39 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+{
+    $schema: "https://docs.renovatebot.com/renovate-schema.json",
+    extends: ["config:recommended"],
+    commitMessagePrefix: "chore(deps):",
+    commitMessageTopic: "{{depName}}",
+    semanticCommits: "enabled",
+    labels: ["dependencies"],
+    prConcurrentLimit: 3,
+
+    // Dependabot owns GitHub Actions and pre-commit hooks.
+    // Pixi updates remain paused; see ci/README.md.
+    enabledManagers: ["pep621", "pip_requirements"],
+    ignorePaths: ["**/third_party/**", "**/_vendored/**"],
+    lockFileMaintenance: { enabled: false },
+
+    // Local package floors and CUDA-major selectors require coordinated changes.
+    ignoreDeps: [
+        "cuda-python",
+        "cuda-bindings",
+        "cuda-core",
+        "cuda-pathfinder",
+        "cuda-toolkit",
+        "nvidia-cudla",
+    ],
+    packageRules: [
+        {
+            description: "Keep supported Python versions under manual control",
+            matchManagers: ["pep621"],
+            matchDepTypes: ["requires-python"],
+            enabled: false,
+        },
+    ],
+    prBodyNotes: [
+        "Keep shared dependency declarations in sync across package manifests, including both bindings roots. Review and validate corresponding Pixi manifests and lockfiles manually while automated Pixi maintenance is paused.",
+    ],
+}
