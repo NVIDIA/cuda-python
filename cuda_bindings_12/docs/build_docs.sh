@@ -24,6 +24,10 @@ if [[ -z "${SPHINX_CUDA_BINDINGS_VER}" ]]; then
                                                  print(ver if '.dev' in ver else ver.split('.post', 1)[0])")
 fi
 
+if [[ "${LATEST_ONLY}" == "1" && -z "${BUILD_PREVIEW:-}" && -z "${BUILD_LATEST:-}" ]]; then
+    export BUILD_LATEST=1
+fi
+
 # BEGIN SYNCED bindings-docs-sphinx-options
 # Build the docs in parallel and treat every warning as a failure.
 if [[ -z "${SPHINXOPTS:-}" ]]; then
