@@ -19,10 +19,9 @@ cdef class LaunchConfig:
         public str cluster_scheduling_policy_preference
         public int priority
 
-        vector[cydriver.CUlaunchAttribute] _attrs
         object __weakref__
 
-    cdef cydriver.CUlaunchConfig _to_native_launch_config(self)
+    cdef cydriver.CUlaunchConfig _to_native_launch_config(self, vector[cydriver.CUlaunchAttribute]& attrs)
 
 
 cpdef object _to_native_launch_config(LaunchConfig config)

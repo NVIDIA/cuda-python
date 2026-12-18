@@ -240,6 +240,58 @@ def test_device_get_samples_zero_result_returns_tuple(all_devices, subtests):
                 pytest.skip("NVML continued producing samples before an empty result could be observed")
 
 
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.parametrize(
+    "getter",
+    [
+        nvml.device_get_compute_running_processes_v3,
+        nvml.device_get_graphics_running_processes_v3,
+        nvml.device_get_mps_compute_running_processes_v3,
+    ],
+)
+def test_device_get_running_processes(all_devices, subtests, getter):
+    """The running-process getters return only the processes that are running, not the
+    whole buffer that they allocate, and do not raise InsufficientSizeError.
+    """
+    for device in all_devices:
+        with subtests.test(device_index=nvml.device_get_index(device)):
+            try:
+                processes = getter(device)
+            except (nvml.NotSupportedError, nvml.NoPermissionError):
+                pytest.skip("Running processes not available on this device")
+
+            assert all(process.pid != 0 for process in processes)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_get_running_process_detail_list(all_devices, subtests):
+    """The detail list holds only the running processes, not the whole buffer that is allocated."""
+    for device in all_devices:
+        for mode in (0, 1, 2):
+            with subtests.test(device_index=nvml.device_get_index(device), mode=mode):
+                try:
+                    detail_list = nvml.device_get_running_process_detail_list(device, mode)
+                except (nvml.NotSupportedError, nvml.NoPermissionError):
+                    pytest.skip("Running process details not available on this device")
+
+                processes = detail_list.proc_array
+                assert all(process.pid != 0 for process in processes)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_get_processes_utilization_info(all_devices, subtests):
+    """The utilization info is returned, with only the samples that were taken."""
+    for device in all_devices:
+        with subtests.test(device_index=nvml.device_get_index(device)):
+            try:
+                info = nvml.device_get_processes_utilization_info(device, 0)
+            except (nvml.NotSupportedError, nvml.NoPermissionError, nvml.NotFoundError):
+                pytest.skip("Process utilization not available on this device")
+
+            assert isinstance(info, nvml.ProcessesUtilizationInfo_v1)
+            assert all(sample.pid != 0 for sample in info.proc_util_array)
+
+
 def _check_vgpu_type_id_list(type_ids):
     # The bug this guards against was a NameError raised only once the
     # driver reported at least one result (it referenced an undefined
