@@ -1,14 +1,7 @@
 .. SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 .. SPDX-License-Identifier: Apache-2.0
 
-:orphan:
-
 .. currentmodule:: cuda.bindings
-
-``cuda-bindings`` 12.X.Y Release notes
-======================================
-
-Unreleased
 
 Breaking Changes
 ----------------
