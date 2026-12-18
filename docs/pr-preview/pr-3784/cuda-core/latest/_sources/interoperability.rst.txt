@@ -28,9 +28,15 @@ The current context is tracked per host thread. Calling
 :meth:`Device.set_current` on one thread does not change the current context
 on another thread.
 
-Other :class:`Device` methods do not change the current context. For example,
-``dev1.sync()`` synchronizes device 1 and leaves the current context unchanged,
-even when another device is current.
+The context that :meth:`Device.set_current` makes current also becomes that
+device's *bound context*, returned by :attr:`Device.context`. Other
+:class:`Device` methods do not change the current context. Methods that create
+resources or synchronize act on the device's bound context, even when a
+different context is current. The exception is :meth:`Device.allocate`, which
+delegates to :attr:`Device.memory_resource` and the stream it is given. For
+example, ``dev1.sync()`` synchronizes device 1's bound context and leaves the
+current context unchanged, even when another device is current. It does not
+wait for work in other contexts on device 1, such as a green context.
 
 
 ``__cuda_stream__`` protocol

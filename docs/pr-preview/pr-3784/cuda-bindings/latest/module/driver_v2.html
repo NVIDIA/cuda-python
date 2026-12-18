@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=13b80cdb"></script>
+    <script src="../_static/documentation_options.js?v=d8c4fc1a"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev199';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev239';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -603,6 +603,7 @@
 <li class="toctree-l2"><a class="reference internal" href="driver.html">driver</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">driver_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtime.html">runtime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtime_v2.html">runtime_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nvrtc.html">nvrtc</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nvrtc_v2.html">nvrtc_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nvjitlink.html">nvjitlink</a></li>
@@ -867,10 +868,10 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpyAttributes_v1</span></code></p></td>
 <td><p>Empty-initialize an array of <cite>CUmemcpyAttributes_v1</cite>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">Offset3D_v1</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">Offset3d_v1</span></code></p></td>
 <td><p>Empty-initialize an instance of <cite>CUoffset3D_v1</cite>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">Extent3D_v1</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">Extent3d_v1</span></code></p></td>
 <td><p>Empty-initialize an instance of <cite>CUextent3D_v1</cite>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpy3dOperand_v1</span></code></p></td>
@@ -878,6 +879,12 @@
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpy3dBatchOp_v1</span></code></p></td>
 <td><p>Empty-initialize an array of <cite>CUDA_MEMCPY3D_BATCH_OP_v1</cite>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemcpyBatchNodeParamsV1</span></code></p></td>
+<td><p>Empty-initialize an instance of <cite>CUDA_MEMCPY_BATCH_NODE_PARAMS_V1</cite>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">FabricCpyBatchNodeParamsV1</span></code></p></td>
+<td><p>Empty-initialize an instance of <cite>CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1</cite>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocNodeParams_v1</span></code></p></td>
 <td><p>Empty-initialize an instance of <cite>CUDA_MEM_ALLOC_NODE_PARAMS_v1</cite>.</p></td>
@@ -1122,70 +1129,76 @@
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">TensorMapL2Promotion</span></code></p></td>
 <td><p>Tensor map L2 promotion type</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">TensorMapFloatOOBFill</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">TensorMapAllocClass</span></code></p></td>
+<td><p>Tensor-map allocation class.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">TensorMapFloatOOBFill</span></code></p></td>
 <td><p>Tensor map out-of-bounds fill type</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">TensorMapIm2ColWideMode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">TensorMapIm2ColWideMode</span></code></p></td>
 <td><p>Tensor map Im2Col wide mode</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">PointerAttributeAccessFlags</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">PointerAttributeAccessFlags</span></code></p></td>
 <td><p>Access flags that specify the level of access the current context's device has on the memory referenced.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExternalMemoryHandleType</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExternalMemoryHandleType</span></code></p></td>
 <td><p>External memory handle types</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExternalSemaphoreHandleType</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExternalSemaphoreHandleType</span></code></p></td>
 <td><p>External semaphore handle types</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocationHandleType</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocationHandleType</span></code></p></td>
 <td><p>Flags for specifying particular handle types</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAccessFlags</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAccessFlags</span></code></p></td>
 <td><p>Specifies the memory protection flags for mapping.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemLocationType</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemLocationType</span></code></p></td>
 <td><p>Specifies the type of location</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocationType</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocationType</span></code></p></td>
 <td><p>Defines the allocation types available</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocationGranularityFlags</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocationGranularityFlags</span></code></p></td>
 <td><p>Flag for requesting different optimal and required granularities for an allocation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemRangeHandleType</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemRangeHandleType</span></code></p></td>
 <td><p>Specifies the handle type for address range</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemRangeFlags</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemRangeFlags</span></code></p></td>
 <td><p>Flag for requesting handle type for address range.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArraySparseSubresourceType</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArraySparseSubresourceType</span></code></p></td>
 <td><p>Sparse subresource types</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemOperationType</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemOperationType</span></code></p></td>
 <td><p>Memory operation types</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemHandleType</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemHandleType</span></code></p></td>
 <td><p>Memory handle types</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocationCompType</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemAllocationCompType</span></code></p></td>
 <td><p>Specifies compression attribute for an allocation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MulticastGranularityFlags</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MulticastGranularityFlags</span></code></p></td>
 <td><p>Flags for querying different granularities for a multicast object</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">GraphExecUpdateResult</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">GraphExecUpdateResult</span></code></p></td>
 <td><p>CUDA Graph Update error types</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemPoolAttribute</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemPoolAttribute</span></code></p></td>
 <td><p>CUDA memory pool attributes</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpyFlags</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpyFlags</span></code></p></td>
 <td><p>Flags to specify for copies within a batch.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpySrcAccessOrder</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpySrcAccessOrder</span></code></p></td>
 <td><p>These flags allow applications to convey the source access ordering CUDA must maintain.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpy3DOperandType</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">FabricCpyOperandType</span></code></p></td>
+<td><p>These flags allow applications to convey the operand type for individual copies specified in <cite>cuFabricCpyBatchAsync</cite>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">MemCpy3dOperandType</span></code></p></td>
 <td><p>These flags allow applications to convey the operand type for individual copies specified in <cite>cuMemcpy3DBatchAsync</cite>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">GraphMemAttribute</span></code></p></td>
@@ -1789,70 +1802,73 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_create_v4</span></code></p></td>
 <td><p>Create a CUDA context.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_destroy_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_create_v3</span></code></p></td>
+<td><p>Create a CUDA context with execution affinity.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_destroy_v2</span></code></p></td>
 <td><p>Destroy a CUDA context.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_push_current_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_push_current_v2</span></code></p></td>
 <td><p>Pushes a context on the current CPU thread.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_pop_current_v2</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_pop_current_v2</span></code></p></td>
 <td><p>Pops the current CUDA context from the current CPU thread.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_set_current</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_set_current</span></code></p></td>
 <td><p>Binds the specified CUDA context to the calling CPU thread.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_current</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_current</span></code></p></td>
 <td><p>Returns the CUDA context bound to the calling CPU thread.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_device</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_device</span></code></p></td>
 <td><p>Returns the device handle for the current context.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_device_v2</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_device_v2</span></code></p></td>
 <td><p>Returns the device handle for the specified context.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_flags</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_flags</span></code></p></td>
 <td><p>Returns the flags for the current context.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_set_flags</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_set_flags</span></code></p></td>
 <td><p>Sets the flags for the current context.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_id</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_id</span></code></p></td>
 <td><p>Returns the unique Id associated with the context supplied.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_synchronize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_synchronize</span></code></p></td>
 <td><p>Block for the current context's tasks to complete.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_synchronize_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_synchronize_v2</span></code></p></td>
 <td><p>Block for the specified context's tasks to complete.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_set_limit</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_set_limit</span></code></p></td>
 <td><p>Set resource limits.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_limit</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_limit</span></code></p></td>
 <td><p>Returns resource limits.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_cache_config</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_cache_config</span></code></p></td>
 <td><p>Returns the preferred cache configuration for the current context.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_set_cache_config</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_set_cache_config</span></code></p></td>
 <td><p>Sets the preferred cache configuration for the current context.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_api_version</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_api_version</span></code></p></td>
 <td><p>Gets the context's API version.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_stream_priority_range</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_stream_priority_range</span></code></p></td>
 <td><p>Returns numerical values that correspond to the least and greatest stream priorities.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_reset_persisting_l2cache</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_reset_persisting_l2cache</span></code></p></td>
 <td><p>Resets all persisting lines in cache to normal status.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_exec_affinity</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_get_exec_affinity</span></code></p></td>
 <td><p>Returns the execution affinity setting for the current context.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_record_event</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_record_event</span></code></p></td>
 <td><p>Records an event.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_wait_event</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctx_wait_event</span></code></p></td>
 <td><p>Make a context wait on an event.</p></td>
 </tr>
 </tbody>
@@ -2147,91 +2163,94 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memcpy_3d_batch_async_v2</span></code></p></td>
 <td><p>Performs a batch of 3D memory copies asynchronously.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memcpy_with_attributes_async</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fabric_cpy_batch_async</span></code></p></td>
+<td><p>Performs a batch of copies over a fabric asynchronously.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memcpy_with_attributes_async</span></code></p></td>
 <td><p>Performs asynchronous memory copy operation with the specified attributes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memcpy_3d_with_attributes_async</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memcpy_3d_with_attributes_async</span></code></p></td>
 <td><p>Performs 3D memory copy with attributes asynchronously.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d8_v2</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d8_v2</span></code></p></td>
 <td><p>Initializes device memory.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d16_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d16_v2</span></code></p></td>
 <td><p>Initializes device memory.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d32_v2</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d32_v2</span></code></p></td>
 <td><p>Initializes device memory.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d8_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d8_v2</span></code></p></td>
 <td><p>Initializes device memory.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d16_v2</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d16_v2</span></code></p></td>
 <td><p>Initializes device memory.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d32_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d32_v2</span></code></p></td>
 <td><p>Initializes device memory.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d8_async</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d8_async</span></code></p></td>
 <td><p>Sets device memory.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d16_async</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d16_async</span></code></p></td>
 <td><p>Sets device memory.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d32_async</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d32_async</span></code></p></td>
 <td><p>Sets device memory.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d8_async</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d8_async</span></code></p></td>
 <td><p>Sets device memory.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d16_async</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d16_async</span></code></p></td>
 <td><p>Sets device memory.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d32_async</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">memset_d2d32_async</span></code></p></td>
 <td><p>Sets device memory.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_create_v2</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_create_v2</span></code></p></td>
 <td><p>Creates a 1D or 2D CUDA array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_get_descriptor_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_get_descriptor_v2</span></code></p></td>
 <td><p>Get a 1D or 2D CUDA array descriptor.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_get_sparse_properties</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_get_sparse_properties</span></code></p></td>
 <td><p>Returns the layout properties of a sparse CUDA array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_get_sparse_properties</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_get_sparse_properties</span></code></p></td>
 <td><p>Returns the layout properties of a sparse CUDA mipmapped array.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_get_memory_requirements</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_get_memory_requirements</span></code></p></td>
 <td><p>Returns the memory requirements of a CUDA array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_get_memory_requirements</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_get_memory_requirements</span></code></p></td>
 <td><p>Returns the memory requirements of a CUDA mipmapped array.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_get_plane</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_get_plane</span></code></p></td>
 <td><p>Gets a CUDA array plane from a CUDA array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_destroy</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_destroy</span></code></p></td>
 <td><p>Destroys a CUDA array.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_3d_create_v2</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_3d_create_v2</span></code></p></td>
 <td><p>Creates a 3D CUDA array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_3d_get_descriptor_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_3d_get_descriptor_v2</span></code></p></td>
 <td><p>Get a 3D CUDA array descriptor.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_create</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_create</span></code></p></td>
 <td><p>Creates a CUDA mipmapped array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_get_level</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_get_level</span></code></p></td>
 <td><p>Gets a mipmap level of a CUDA mipmapped array.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_destroy</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mipmapped_array_destroy</span></code></p></td>
 <td><p>Destroys a CUDA mipmapped array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mem_get_handle_for_address_range</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mem_get_handle_for_address_range</span></code></p></td>
 <td><p>Return a handle (a dma-buf file descriptor) for an address range.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mem_batch_decompress_async</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mem_batch_decompress_async</span></code></p></td>
 <td><p>Submit a batch of <code class="docutils literal notranslate"><span class="pre">len(params_array)</span></code> independent decompression operations.</p></td>
 </tr>
 </tbody>
@@ -2309,7 +2328,7 @@
 <td><p>Tries to release memory back to the OS.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mem_pool_set_attribute</span></code></p></td>
-<td><p>Sets attributes of a memory pool.</p></td>
+<td><p>Set an attribute of a memory pool.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mem_pool_get_attribute</span></code></p></td>
 <td><p>Return an attribute of a memory pool (an <code class="docutils literal notranslate"><span class="pre">int</span></code>).</p></td>
@@ -2626,19 +2645,22 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_query</span></code></p></td>
 <td><p>Determine status of a compute stream.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_synchronize</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_query_no_raise</span></code></p></td>
+<td><p>Determine status of a compute stream.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_synchronize</span></code></p></td>
 <td><p>Wait until a stream's tasks are completed.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_destroy_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_destroy_v2</span></code></p></td>
 <td><p>Destroys a stream.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_copy_attributes</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_copy_attributes</span></code></p></td>
 <td><p>Copies attributes from source stream to destination stream.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_get_attribute</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_get_attribute</span></code></p></td>
 <td><p>Queries stream attribute.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_set_attribute</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_set_attribute</span></code></p></td>
 <td><p>Sets stream attribute.</p></td>
 </tr>
 </tbody>
@@ -2662,13 +2684,16 @@
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">event_query</span></code></p></td>
 <td><p>Queries an event's status.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">event_synchronize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">event_query_no_raise</span></code></p></td>
+<td><p>Queries an event's status.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">event_synchronize</span></code></p></td>
 <td><p>Waits for an event to complete.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">event_destroy_v2</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">event_destroy_v2</span></code></p></td>
 <td><p>Destroys an event.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">event_elapsed_time_v2</span></code></p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">event_elapsed_time_v2</span></code></p></td>
 <td><p>Computes the elapsed time between two events.</p></td>
 </tr>
 </tbody>
@@ -2920,7 +2945,7 @@
 <td><p>Return a graph memory attribute of a device, in bytes.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">device_set_graph_mem_attribute</span></code></p></td>
-<td><p>Set asynchronous allocation attributes related to graphs.</p></td>
+<td><p>Set a graph memory attribute of a device.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_clone</span></code></p></td>
 <td><p>Clones a graph.</p></td>
@@ -3179,6 +3204,9 @@
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">tensor_map_replace_address</span></code></p></td>
 <td><p>Modify an existing tensor map descriptor with an updated global address.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">tensor_map_set_allocation_class</span></code></p></td>
+<td><p>Sets the allocation class of an already-encoded tensor map.</p></td>
 </tr>
 </tbody>
 </table>
