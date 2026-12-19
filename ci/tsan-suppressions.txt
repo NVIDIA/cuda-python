@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# ThreadSanitizer suppressions for the nightly TSAN job (ci/tools/tsan-run-tests).
+# The runner appends this file to CPython's own free-threading suppressions.
+#
+# Policy: suppress only what this repository cannot fix. Every entry needs a
+# reason and an owner. Races in cuda.core, cuda.bindings or cuda.pathfinder
+# must stay visible.
+# Reference: https://github.com/google/sanitizers/wiki/ThreadSanitizerSuppressions
+
+# libcuda (NVIDIA driver). The driver is not built with TSAN, so TSAN sees its
+# pthread locks and allocations as unsynchronized when they are used from
+# several Python threads. These reports are the driver team's to triage, not
+# this repository's. Most appear as a pthread_*/calloc interceptor called from
+# inside libcuda.so.1 (for example under cuMemAllocFromPoolAsync and cuInit),
+# which is what called_from_lib matches. race_top covers a race whose top frame
+# is in libcuda itself.
+# Owner: CUDA driver team. Related: NVIDIA/cuda-python#3350.
+called_from_lib:libcuda.so.1
+race_top:libcuda.so.1

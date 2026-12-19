@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Build a free-threaded CPython instrumented with ThreadSanitizer (TSAN).
+#
+# TSAN can only see locks and atomics that go through instrumented code, so the
+# interpreter itself must be built with -fsanitize=thread. No prebuilt
+# interpreter exists, so the nightly TSAN job builds one with this script.
+#
+# Usage: tsan-build-python <install-prefix>
+#
+# Needs clang-18, make, curl and the usual CPython build dependencies
+# (libssl-dev, zlib1g-dev, libffi-dev, ...). The tarball is pinned by SHA-256;
+# bump both values together.
+
+set -euo pipefail
+
+PYTHON_VERSION="3.14.10"
+PYTHON_SHA256="9e4996c19ae5a3df31f10c37723661f71d3455d73bd005f79df7098e5cc13192"
+
+if [[ $# -ne 1 ]]; then
+  echo "Usage: $0 <install-prefix>" >&2
+  exit 2
+fi
+PREFIX="$1"
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "${WORK}"' EXIT
+cd "${WORK}"
+
+curl -fsSL --retry 3 --retry-delay 2 \
+  "https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tgz" \
+  -o python.tgz
+echo "${PYTHON_SHA256}  python.tgz" | sha256sum --check --strict -
+tar -xzf python.tgz
+
+mkdir build
+cd build
+CC=clang-18 CXX=clang++-18 "../Python-${PYTHON_VERSION}/configure" \
+  --prefix="${PREFIX}" \
+  --disable-gil \
+  --with-thread-sanitizer \
+  --with-pydebug=no
+make -j"$(nproc)"
+make install
+
+# CPython's own suppressions for known interpreter-internal races. The test
+# runner merges them with ci/tsan-suppressions.txt.
+mkdir -p "${PREFIX}/share/tsan"
+cp "../Python-${PYTHON_VERSION}/Tools/tsan/suppressions_free_threading.txt" "${PREFIX}/share/tsan/"
+
+"${PREFIX}/bin/python3.14t" -c 'import sys; assert not sys._is_gil_enabled(); print(sys.version)'

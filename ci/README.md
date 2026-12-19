@@ -396,6 +396,30 @@ Custom-driver rows require `DRIVER_SHA256` in the selected source matrix.
 An explicit `run-id` selects both the wheel artifacts and their source
 revision with the same requirements; those artifacts must still be available.
 
+## Nightly ThreadSanitizer Job
+
+`ci-nightly.yml` also runs `test-tsan-linux.yml`, an advisory
+[ThreadSanitizer](https://clang.llvm.org/docs/ThreadSanitizer.html) run of the
+`cuda_core` tests on free-threaded Python 3.14t. Unlike the other nightly jobs
+it does not use the main CI wheels: TSAN needs an instrumented interpreter and
+instrumented extensions, so it builds both from the nightly's own checkout
+(`ci/tools/tsan-build-python`, `ci/tools/tsan-build-wheels`) on a CPU runner,
+then runs `ci/tools/tsan-run-tests` on a GPU runner.
+
+- The job reports and never gates. It is not in the `checks` job's `needs`, TSAN
+  reports and pytest failures produce warnings and a job summary, and only setup
+  errors fail the job. Set `fail-on-reports` to make reports fail it.
+- Reports from inside libcuda are suppressed in `ci/tsan-suppressions.txt`
+  because the driver team owns them. Add an entry only for code this repository
+  cannot fix, with a reason and an owner. Never suppress cuda.core, cuda.bindings
+  or cuda.pathfinder frames to make the job quiet; fix the race or file an issue.
+- CPython's own free-threading suppressions are shipped with the interpreter
+  and merged with ours at run time.
+- The CPython tarball is pinned by SHA-256 in `ci/tools/tsan-build-python`. Bump
+  the version and hash together. The built interpreter is cached on the hash of
+  that script.
+- The `tsan-logs` artifact has the full TSAN reports and the pytest log.
+
 ## Never-run Tests Report
 
 `ci-never-run-tests.yml` runs `ci/tools/find_skipped_tests.py` after each
