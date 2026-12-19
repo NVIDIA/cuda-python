@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=99a24f9e"></script>
+    <script src="../_static/documentation_options.js?v=3ddacb87"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev248';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev249';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -3084,6 +3084,9 @@ wide, so on Linux a value above 2**32 - 1 was truncated when read.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_set_nvlink_device_low_power_threshold</span></code> now passes its <code class="docutils literal notranslate"><span class="pre">threshold</span></code> argument to NVML. Before, it
 was ignored.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_get_gsp_firmware_version</span></code> no longer overflows the stack, which crashed the process on any GPU
+running GSP firmware.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">nvml</span></code> running-process getters (<code class="docutils literal notranslate"><span class="pre">device_get_compute_running_processes_v3</span></code>,
 <code class="docutils literal notranslate"><span class="pre">device_get_graphics_running_processes_v3</span></code>, <code class="docutils literal notranslate"><span class="pre">device_get_mps_compute_running_processes_v3</span></code>,
