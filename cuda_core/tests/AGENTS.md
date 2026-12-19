@@ -58,9 +58,12 @@ resource, counts as touching CUDA and requires `init_cuda`.
   helper; move helpers shared with `cuda-bindings` into
   `cuda_python_test_helpers`.
 - Child processes: use `run_child`/`noop` from `helpers.child_processes`; call
-  `warmup_multiprocessing` before measuring file descriptors; with manual
-  process management use `kill_subprocesses` before assertions and
-  `track_child_processes` for fixture cleanup. Spawn targets, and functions
+  `warmup_multiprocessing` before measuring file descriptors. For the usual
+  manual lifecycle, use `start_subprocesses` with an `ExitStack` to register
+  cleanup before starting any child, then `join_subprocesses` to join and kill
+  survivors before checking exit codes. Use `kill_subprocesses` when managing
+  cleanup directly, and `track_child_processes` for fixture cleanup.
+  Spawn targets, and functions
   pickled to a child, must be module-level functions in `tests/helpers/`: a
   child cannot import a test module under `--import-mode=importlib`, which one
   pull-request CI job uses (`CUDA_CORE_TEST_IMPORT_MODE` in `ci/test-matrix.yml`).
