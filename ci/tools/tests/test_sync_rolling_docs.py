@@ -172,6 +172,12 @@ esac
     newer_page = "cuda-core/latest/generated/new-api.html"
     published_docs = rolling_payload() | {newer_page: "New API\n"}
     write_files(source, published_docs)
+    initial_head = git(remote, "rev-parse", "refs/heads/gh-pages")
+    run_publish(older)
+    assert git(remote, "rev-parse", "refs/heads/gh-pages") == initial_head
+    assert git(pages, "rev-parse", "HEAD") == initial_head
+    assert not (pages / ".rolling-docs-source").exists()
+
     run_publish(newer)
     assert read_files(pages / "docs") == published_docs
     assert (pages / ".rolling-docs-source").read_text(encoding="utf-8").strip() == newer
