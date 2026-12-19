@@ -16,7 +16,6 @@ import contextlib
 import multiprocessing as mp
 import sys
 
-import helpers
 import pytest
 from helpers.child_processes import run_child
 from helpers.ipc_pool_ownership_children import (
@@ -161,8 +160,6 @@ class TestIpcPoolDuplicateImport:
     ):
         # The child holds the free with a LatchKernel. Check what it needs here:
         # a skip raised in the child would surface as a child failure.
-        if helpers.CUDA_INCLUDE_PATH is None:
-            pytest.skip("LatchKernel needs the CUDA headers")
         if ipc_device.compute_capability.major < 7:
             pytest.skip("__nanosleep is only available starting Volta (sm70)")
         run_child(
