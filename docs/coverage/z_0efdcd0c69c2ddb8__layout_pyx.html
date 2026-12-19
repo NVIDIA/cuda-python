@@ -743,14 +743,12 @@
   "vi": "tests/test_utils.py::test_from_buffer_incompatible_dtype_and_itemsize[dtype0-1-itemsize .+ does not match dtype.itemsize .+]|run",
   "wi": "tests/test_utils.py::test_from_buffer_disallowed_negative_offset|run",
   "xi": "tests/test_utils.py::test_from_buffer_with_non_power_of_two_itemsize|run",
-  "yi": "tests/test_graphics.py::test_from_gl_buffer_with_stream_context_manager|run",
-  "zi": "tests/test_graphics.py::test_strided_memory_view_from_mapped_buffer|run",
-  "Ai": "tests/test_tensor_map.py::TestTensorMapDescriptorValidation::test_cannot_infer_data_type|run",
-  "Bi": "tests/test_tensor_map.py::test_as_tensor_map_reports_unsupported_hardware_as_cuda_error|run",
-  "Ci": "tests/test_utils.py::test_strided_memory_view_dlpack_export_requires_dtype|run",
-  "Di": "tests/test_utils.py::test_strided_memory_view_repr_with_none_dtype|run",
-  "Ei": "tests/test_utils_dlpack.py::test_dlpack_c_exchange_api_export_failure_sets_exception[dltensor_from_py_object_no_sync]|run",
-  "Fi": "tests/test_utils_dlpack.py::test_dlpack_c_exchange_api_export_failure_sets_exception[managed_tensor_from_py_object_no_sync]|run"
+  "yi": "tests/test_tensor_map.py::TestTensorMapDescriptorValidation::test_cannot_infer_data_type|run",
+  "zi": "tests/test_tensor_map.py::test_as_tensor_map_reports_unsupported_hardware_as_cuda_error|run",
+  "Ai": "tests/test_utils.py::test_strided_memory_view_dlpack_export_requires_dtype|run",
+  "Bi": "tests/test_utils.py::test_strided_memory_view_repr_with_none_dtype|run",
+  "Ci": "tests/test_utils_dlpack.py::test_dlpack_c_exchange_api_export_failure_sets_exception[dltensor_from_py_object_no_sync]|run",
+  "Di": "tests/test_utils_dlpack.py::test_dlpack_c_exchange_api_export_failure_sets_exception[managed_tensor_from_py_object_no_sync]|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -813,7 +811,7 @@
             <a id="nextFileLink" class="nav" href="z_0efdcd0c69c2ddb8__linker_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-18 01:08 +0000
+            created at 2026-12-19 00:55 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -883,7 +881,7 @@
     <p class="pln"><span class="n"><a id="t53" href="#t53">53</a></span><span class="t"><span class="txt">        itemsize : int,</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t54" href="#t54">54</a></span><span class="t"><span class="txt">        divide_strides : bool = False</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t55" href="#t55">55</a></span><span class="t"><span class="txt">    ) -&gt; None:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t56" href="#t56">56</a></span><span class="t"><span class="txt">        self.init_from_tuple(shape, strides, itemsize, divide_strides)</span>&nbsp;</span><input type="checkbox" id="ctxs56"><span class="r"><label for="ctxs56" class="ctx">716 ctx</label></span><span class="ctxs">2yizidgpgegfgggqgrghgig[f]f^f_f`f{f|f}f~fagbgcgTcUcVc4cWc5cXcHc6cIc7c8cYc9cZcJc0c1cKcLcMcUhVhWhXhYhZh0h1h2h3h@cgdW X C D c Y d Z y z rcPcpcvcE F G H M I J K L N qcwcPe[eAc%cBcxcCcsgtgug; = ? !c#c$ca b 6 7 8 9 ! # jgkglg{e|e}e~eafbfcfdfefffgfhfifjfkflfmfnfofpfqfrfsftfufvfwfxfyfzfAfBfCfDfEfFfGfHfIfJfKfLfMfNfOfPfQfRfSfTfUfVfWfXfYfZf0f1f2f3f4f5f6fjiki4h5h6h2cDc'cEcFc3c(cGc/f#g,f?e3gVg4g`eNcOcSbTb)cnc*cycoczcu v fcgcw WghcicjckcXglcmcx YgZgm n kblbmbnbobpbU s V t @ qb[ ] ^ rb_ ` sbtbubvb{ wb| } ~ abbbcbdbebxbfbo p yb* , 0 4 zbO Ab( BbCb+ ) - 5 DbP 1 A B -f:f;f.f0g5gTgGggbHg$g%g6g'g7g1g(g)g2g*g7hhbIg8hibjb+gUgJg,ge g h i j 2 Q f k 3 R l q S r T EbFb=f?f@fQeReSeTeUeVeWeXeYeZe0e1e2e3e4e5e6e7e8e9e!e#e$e%ezgAgfeBgcegedeFhGheeHhheie]e^eKgQg_e'eRgLgjekeMgNgle(eSgOgmePgne)e*e+e+d,e,d-d-e.e/emgngog)f*f+f$ % . ' / : Qc7f8f9fRcScsctcuc!f#f$f%f'f(f}g~gahbh-g.gchdhth/guhvheh:g;gfhwhxhghhh=gihyhjhqdrd?gkhsdlhtdOdzhPdudmhvdwdnhxdydQdzd@gohphAdRdAhSdTdBdCdDdEdFdGd[gBhHd]g^g8g[cqhUd_g`g.d]c^cVd_crhWdXd+c,cYdhd`cZd{c9g0d|c-c.c/d1did}c~c:d{g|g!gCh;djdad=dDh2d?d3dEh@d4dkd[dbd/c5d]dcd:csh^d6dld_d7d8d9ddd`d!ded#d;c=cmdfd?cxeyezeAeBeoeCepeDeEe:eFe;eGeHe=eIeJeqeKeLeMereNeOesete{d|dIh}d~daeJhbeKhLhnd$d%dIdJd'dKd(dLdodMdMh)dpd*dNdNh0bGb1bUbue2b3b4b5b6b7b8b9b!bHbIb#b$bJb%b'b(b)b*b+bKbVbve,b-bLb.bMb/bWb:b;bNb=b?b@bOb[b]b^b_bPbQb`bXbwe{b|b}b~bacYbRbbcccdcZbecAiBi9h!h#h$h%h'h(h)h*h+h,h-h.h/h:h;h=h?h@h[h]h^h_h`h{h|h}h~haibicidiwixgyglixiCiDiEiFi</span></p>
+    <p class="run"><span class="n"><a id="t56" href="#t56">56</a></span><span class="t"><span class="txt">        self.init_from_tuple(shape, strides, itemsize, divide_strides)</span>&nbsp;</span><input type="checkbox" id="ctxs56"><span class="r"><label for="ctxs56" class="ctx">714 ctx</label></span><span class="ctxs">2dgpgegfgggqgrghgig[f]f^f_f`f{f|f}f~fagbgcgTcUcVc4cWc5cXcHc6cIc7c8cYc9cZcJc0c1cKcLcMcUhVhWhXhYhZh0h1h2h3h@cgdW X C D c Y d Z y z rcPcpcvcE F G H M I J K L N qcwcPe[eAc%cBcxcCcsgtgug; = ? !c#c$ca b 6 7 8 9 ! # jgkglg{e|e}e~eafbfcfdfefffgfhfifjfkflfmfnfofpfqfrfsftfufvfwfxfyfzfAfBfCfDfEfFfGfHfIfJfKfLfMfNfOfPfQfRfSfTfUfVfWfXfYfZf0f1f2f3f4f5f6fjiki4h5h6h2cDc'cEcFc3c(cGc/f#g,f?e3gVg4g`eNcOcSbTb)cnc*cycoczcu v fcgcw WghcicjckcXglcmcx YgZgm n kblbmbnbobpbU s V t @ qb[ ] ^ rb_ ` sbtbubvb{ wb| } ~ abbbcbdbebxbfbo p yb* , 0 4 zbO Ab( BbCb+ ) - 5 DbP 1 A B -f:f;f.f0g5gTgGggbHg$g%g6g'g7g1g(g)g2g*g7hhbIg8hibjb+gUgJg,ge g h i j 2 Q f k 3 R l q S r T EbFb=f?f@fQeReSeTeUeVeWeXeYeZe0e1e2e3e4e5e6e7e8e9e!e#e$e%ezgAgfeBgcegedeFhGheeHhheie]e^eKgQg_e'eRgLgjekeMgNgle(eSgOgmePgne)e*e+e+d,e,d-d-e.e/emgngog)f*f+f$ % . ' / : Qc7f8f9fRcScsctcuc!f#f$f%f'f(f}g~gahbh-g.gchdhth/guhvheh:g;gfhwhxhghhh=gihyhjhqdrd?gkhsdlhtdOdzhPdudmhvdwdnhxdydQdzd@gohphAdRdAhSdTdBdCdDdEdFdGd[gBhHd]g^g8g[cqhUd_g`g.d]c^cVd_crhWdXd+c,cYdhd`cZd{c9g0d|c-c.c/d1did}c~c:d{g|g!gCh;djdad=dDh2d?d3dEh@d4dkd[dbd/c5d]dcd:csh^d6dld_d7d8d9ddd`d!ded#d;c=cmdfd?cxeyezeAeBeoeCepeDeEe:eFe;eGeHe=eIeJeqeKeLeMereNeOesete{d|dIh}d~daeJhbeKhLhnd$d%dIdJd'dKd(dLdodMdMh)dpd*dNdNh0bGb1bUbue2b3b4b5b6b7b8b9b!bHbIb#b$bJb%b'b(b)b*b+bKbVbve,b-bLb.bMb/bWb:b;bNb=b?b@bOb[b]b^b_bPbQb`bXbwe{b|b}b~bacYbRbbcccdcZbecyizi9h!h#h$h%h'h(h)h*h+h,h-h.h/h:h;h=h?h@h[h]h^h_h`h{h|h}h~haibicidiwixgyglixiAiBiCiDi</span></p>
     <p class="pln"><span class="n"><a id="t57" href="#t57">57</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t58" href="#t58">58</a></span><span class="t"><span class="txt">    @classmethod</span>&nbsp;</span><span class="r"><label for="ctxs58" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t59" href="#t59">59</a></span><span class="t"><span class="txt">    def dense(</span>&nbsp;</span><span class="r"></span></p>
@@ -2169,7 +2167,7 @@
             <a class="nav" href="z_0efdcd0c69c2ddb8__linker_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-18 01:08 +0000
+            created at 2026-12-19 00:55 +0000
         </p>
     </div>
 </footer>
