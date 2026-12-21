@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e933980e0ff114bff64e785036fdd0c604bc8726dd58cca83bb24e4ac380494f
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c5a10c9749493eaf6308cfdb9172755ce61cfd95ba094cc3846c00f6f4d3b20f
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -144,13 +144,20 @@ cdef inline intptr_t _cyb_array_ptr(object arr) except? 0:
 cdef _cyb_array_setitem(data, key, val, lowpp_type):
     if isinstance(val, lowpp_type):
         # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
-        if isinstance(key, int):
-            size = data.size
-            if key >= size or key <= -(size+1):
-                raise IndexError("index is out of bounds")
-            if key < 0:
-                key += size
-            key = slice(key, key+1)
+        if isinstance(key, tuple) and len(key) == 1:
+            key = key[0]
+        if not isinstance(key, slice):
+            try:
+                key = key.__index__()  # int, NumPy integer, 0-d integer array
+            except (AttributeError, TypeError):
+                pass
+            else:
+                size = data.size
+                if key >= size or key <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key < 0:
+                    key += size
+                key = slice(key, key+1)
         val = val._data
         if data[key].shape != val.shape:
             raise ValueError("size of the value does not match the size of the destination")

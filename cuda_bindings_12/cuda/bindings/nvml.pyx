@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=80c6a950812fe8e602c8fb6279a4f95ea2e70a9fee1926680935db606cb1afca
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=903460e4a0f15c91b293bd5cfe7239203656b3d71236fcfab8fbcdb4847aa892
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -88,13 +88,20 @@ cdef inline intptr_t _cyb_array_ptr(object arr) except? 0:
 cdef _cyb_array_setitem(data, key, val, lowpp_type):
     if isinstance(val, lowpp_type):
         # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
-        if isinstance(key, int):
-            size = data.size
-            if key >= size or key <= -(size+1):
-                raise IndexError("index is out of bounds")
-            if key < 0:
-                key += size
-            key = slice(key, key+1)
+        if isinstance(key, tuple) and len(key) == 1:
+            key = key[0]
+        if not isinstance(key, slice):
+            try:
+                key = key.__index__()  # int, NumPy integer, 0-d integer array
+            except (AttributeError, TypeError):
+                pass
+            else:
+                size = data.size
+                if key >= size or key <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key < 0:
+                    key += size
+                key = slice(key, key+1)
         val = val._data
         if data[key].shape != val.shape:
             raise ValueError("size of the value does not match the size of the destination")
@@ -141,7 +148,7 @@ cdef _cyb_from_data(data, dtype_name, expected_dtype, lowpp_type):
 cimport cython  # NOQA
 from cython cimport view
 cimport cpython
-from libc.string cimport memcpy
+from libc.string cimport memcpy, memset
 
 from ._internal.utils cimport (get_nested_resource_ptr,
                                nested_resource)
@@ -41360,12 +41367,15 @@ cpdef device_set_hostname_v1(intptr_t device, str hostname):
         device (Device): The identifier of the target device.
         hostname (str): The new hostname to set.
     """
-    cdef bytes = cpython.PyUnicode_AsASCIIString(hostname)
-    if len(bytes) > 64:
-        raise ValueError("hostname must 64 characters or less")
-
     cdef nvmlHostname_v1_t hostname_struct
-    memcpy(<void *>hostname_struct.value, <void *>cpython.PyBytes_AsString(bytes), len(bytes))
+    cdef bytes hostname_bytes = cpython.PyUnicode_AsASCIIString(hostname)
+    # The value is a null-terminated string, so one byte of the buffer is reserved for the terminator.
+    cdef size_t max_length = sizeof(hostname_struct.value) - 1
+    if <size_t>len(hostname_bytes) > max_length:
+        raise ValueError(f"hostname must be {max_length} characters or less")
+
+    memset(<void *>&hostname_struct, 0, sizeof(hostname_struct))
+    memcpy(<void *>hostname_struct.value, <void *>cpython.PyBytes_AsString(hostname_bytes), len(hostname_bytes))
 
     with nogil:
         __status__ = nvmlDeviceSetHostname_v1(<Device>device, &hostname_struct)
