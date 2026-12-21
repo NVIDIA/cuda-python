@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c5ade7a2285837b1668a99366318f42d4711be8db8a293b0295cffc1f76b0af6
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d840c837872c5113711a58b4ad2fe46eab743b6911126eb534a70d642fcc3515
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -17523,11 +17523,10 @@ cdef class CheckpointGpuPair:
         )
 
     @old_uuid.setter
-    def old_uuid(self, val):
+    def old_uuid(self, Uuid val not None):
         if self._readonly:
             raise ValueError("This CheckpointGpuPair instance is read-only")
-        cdef Uuid val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].oldUuid), <void *>(val_._get_ptr()), sizeof(CUuuid) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].oldUuid), <void *>(val._get_ptr()), sizeof(CUuuid) * 1)
 
     @property
     def new_uuid(self):
@@ -17539,11 +17538,10 @@ cdef class CheckpointGpuPair:
         )
 
     @new_uuid.setter
-    def new_uuid(self, val):
+    def new_uuid(self, Uuid val not None):
         if self._readonly:
             raise ValueError("This CheckpointGpuPair instance is read-only")
-        cdef Uuid val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].newUuid), <void *>(val_._get_ptr()), sizeof(CUuuid) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].newUuid), <void *>(val._get_ptr()), sizeof(CUuuid) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -18113,11 +18111,10 @@ cdef class _py_anon_pod2:
         )
 
     @over_budget.setter
-    def over_budget(self, val):
+    def over_budget(self, _py_anon_pod3 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod2 instance is read-only")
-        cdef _py_anon_pod3 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].overBudget), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod3) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].overBudget), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod3) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -18485,11 +18482,10 @@ cdef class LaunchAttributeValue:
         )
 
     @access_policy_window.setter
-    def access_policy_window(self, val):
+    def access_policy_window(self, AccessPolicyWindow_v1 val not None):
         if self._readonly:
             raise ValueError("This LaunchAttributeValue instance is read-only")
-        cdef AccessPolicyWindow_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].accessPolicyWindow), <void *>(val_._get_ptr()), sizeof(CUaccessPolicyWindow) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].accessPolicyWindow), <void *>(val._get_ptr()), sizeof(CUaccessPolicyWindow) * 1)
 
     @property
     def cluster_dim(self):
@@ -18501,11 +18497,10 @@ cdef class LaunchAttributeValue:
         )
 
     @cluster_dim.setter
-    def cluster_dim(self, val):
+    def cluster_dim(self, _py_anon_pod5 val not None):
         if self._readonly:
             raise ValueError("This LaunchAttributeValue instance is read-only")
-        cdef _py_anon_pod5 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].clusterDim), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod5) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].clusterDim), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod5) * 1)
 
     @property
     def programmatic_event(self):
@@ -18517,11 +18512,10 @@ cdef class LaunchAttributeValue:
         )
 
     @programmatic_event.setter
-    def programmatic_event(self, val):
+    def programmatic_event(self, _py_anon_pod6 val not None):
         if self._readonly:
             raise ValueError("This LaunchAttributeValue instance is read-only")
-        cdef _py_anon_pod6 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].programmaticEvent), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod6) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].programmaticEvent), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod6) * 1)
 
     @property
     def launch_completion_event(self):
@@ -18533,11 +18527,10 @@ cdef class LaunchAttributeValue:
         )
 
     @launch_completion_event.setter
-    def launch_completion_event(self, val):
+    def launch_completion_event(self, _py_anon_pod7 val not None):
         if self._readonly:
             raise ValueError("This LaunchAttributeValue instance is read-only")
-        cdef _py_anon_pod7 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].launchCompletionEvent), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod7) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].launchCompletionEvent), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod7) * 1)
 
     @property
     def mem_sync_domain_map(self):
@@ -18549,11 +18542,10 @@ cdef class LaunchAttributeValue:
         )
 
     @mem_sync_domain_map.setter
-    def mem_sync_domain_map(self, val):
+    def mem_sync_domain_map(self, LaunchMemSyncDomainMap val not None):
         if self._readonly:
             raise ValueError("This LaunchAttributeValue instance is read-only")
-        cdef LaunchMemSyncDomainMap val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].memSyncDomainMap), <void *>(val_._get_ptr()), sizeof(CUlaunchMemSyncDomainMap) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].memSyncDomainMap), <void *>(val._get_ptr()), sizeof(CUlaunchMemSyncDomainMap) * 1)
 
     @property
     def preferred_cluster_dim(self):
@@ -18565,11 +18557,10 @@ cdef class LaunchAttributeValue:
         )
 
     @preferred_cluster_dim.setter
-    def preferred_cluster_dim(self, val):
+    def preferred_cluster_dim(self, _py_anon_pod8 val not None):
         if self._readonly:
             raise ValueError("This LaunchAttributeValue instance is read-only")
-        cdef _py_anon_pod8 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].preferredClusterDim), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod8) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].preferredClusterDim), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod8) * 1)
 
     @property
     def device_updatable_kernel_node(self):
@@ -18581,11 +18572,10 @@ cdef class LaunchAttributeValue:
         )
 
     @device_updatable_kernel_node.setter
-    def device_updatable_kernel_node(self, val):
+    def device_updatable_kernel_node(self, _py_anon_pod9 val not None):
         if self._readonly:
             raise ValueError("This LaunchAttributeValue instance is read-only")
-        cdef _py_anon_pod9 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].deviceUpdatableKernelNode), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod9) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].deviceUpdatableKernelNode), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod9) * 1)
 
     @property
     def cooperative(self):
@@ -18847,11 +18837,10 @@ cdef class _py_anon_pod10:
         )
 
     @sm_count.setter
-    def sm_count(self, val):
+    def sm_count(self, ExecAffinitySmCount_v1 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod10 instance is read-only")
-        cdef ExecAffinitySmCount_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].smCount), <void *>(val_._get_ptr()), sizeof(CUexecAffinitySmCount) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].smCount), <void *>(val._get_ptr()), sizeof(CUexecAffinitySmCount) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -19006,11 +18995,10 @@ cdef class MemCpyNodeParams:
         )
 
     @copy_params.setter
-    def copy_params(self, val):
+    def copy_params(self, MemCpy3d_v2 val not None):
         if self._readonly:
             raise ValueError("This MemCpyNodeParams instance is read-only")
-        cdef MemCpy3d_v2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].copyParams), <void *>(val_._get_ptr()), sizeof(CUDA_MEMCPY3D) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].copyParams), <void *>(val._get_ptr()), sizeof(CUDA_MEMCPY3D) * 1)
 
     @property
     def flags_(self):
@@ -19179,11 +19167,10 @@ cdef class ExternalMemoryMipmappedArrayDesc_v1:
         )
 
     @array_desc.setter
-    def array_desc(self, val):
+    def array_desc(self, Array3dDescriptor_v2 val not None):
         if self._readonly:
             raise ValueError("This ExternalMemoryMipmappedArrayDesc_v1 instance is read-only")
-        cdef Array3dDescriptor_v2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].arrayDesc), <void *>(val_._get_ptr()), sizeof(CUDA_ARRAY3D_DESCRIPTOR) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].arrayDesc), <void *>(val._get_ptr()), sizeof(CUDA_ARRAY3D_DESCRIPTOR) * 1)
 
     @property
     def offset(self):
@@ -19349,11 +19336,10 @@ cdef class ArraySparseProperties_v1:
         )
 
     @tile_extent.setter
-    def tile_extent(self, val):
+    def tile_extent(self, _py_anon_pod11 val not None):
         if self._readonly:
             raise ValueError("This ArraySparseProperties_v1 instance is read-only")
-        cdef _py_anon_pod11 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].tileExtent), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod11) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].tileExtent), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod11) * 1)
 
     @property
     def miptail_first_level(self):
@@ -19538,11 +19524,10 @@ cdef class _py_anon_pod12:
         )
 
     @array.setter
-    def array(self, val):
+    def array(self, _py_anon_pod13 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod12 instance is read-only")
-        cdef _py_anon_pod13 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].array), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod13) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].array), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod13) * 1)
 
     @property
     def mipmap(self):
@@ -19554,11 +19539,10 @@ cdef class _py_anon_pod12:
         )
 
     @mipmap.setter
-    def mipmap(self, val):
+    def mipmap(self, _py_anon_pod14 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod12 instance is read-only")
-        cdef _py_anon_pod14 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].mipmap), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod14) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].mipmap), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod14) * 1)
 
     @property
     def linear(self):
@@ -19570,11 +19554,10 @@ cdef class _py_anon_pod12:
         )
 
     @linear.setter
-    def linear(self, val):
+    def linear(self, _py_anon_pod15 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod12 instance is read-only")
-        cdef _py_anon_pod15 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].linear), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod15) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].linear), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod15) * 1)
 
     @property
     def pitch2d(self):
@@ -19586,11 +19569,10 @@ cdef class _py_anon_pod12:
         )
 
     @pitch2d.setter
-    def pitch2d(self, val):
+    def pitch2d(self, _py_anon_pod16 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod12 instance is read-only")
-        cdef _py_anon_pod16 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].pitch2D), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod16) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].pitch2D), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod16) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -19744,11 +19726,10 @@ cdef class _py_anon_pod18:
         )
 
     @win32.setter
-    def win32(self, val):
+    def win32(self, _py_anon_pod19 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod18 instance is read-only")
-        cdef _py_anon_pod19 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].win32), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod19) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].win32), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod19) * 1)
 
     @property
     def fd(self):
@@ -19924,11 +19905,10 @@ cdef class _py_anon_pod20:
         )
 
     @win32.setter
-    def win32(self, val):
+    def win32(self, _py_anon_pod21 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod20 instance is read-only")
-        cdef _py_anon_pod21 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].win32), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod21) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].win32), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod21) * 1)
 
     @property
     def fd(self):
@@ -20105,11 +20085,10 @@ cdef class _py_anon_pod22:
         )
 
     @fence.setter
-    def fence(self, val):
+    def fence(self, _py_anon_pod23 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod22 instance is read-only")
-        cdef _py_anon_pod23 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].fence), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod23) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].fence), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod23) * 1)
 
     @property
     def nv_sci_sync(self):
@@ -20121,11 +20100,10 @@ cdef class _py_anon_pod22:
         )
 
     @nv_sci_sync.setter
-    def nv_sci_sync(self, val):
+    def nv_sci_sync(self, _py_anon_pod24 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod22 instance is read-only")
-        cdef _py_anon_pod24 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].nvSciSync), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod24) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].nvSciSync), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod24) * 1)
 
     @property
     def keyed_mutex(self):
@@ -20137,11 +20115,10 @@ cdef class _py_anon_pod22:
         )
 
     @keyed_mutex.setter
-    def keyed_mutex(self, val):
+    def keyed_mutex(self, _py_anon_pod25 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod22 instance is read-only")
-        cdef _py_anon_pod25 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].keyedMutex), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod25) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].keyedMutex), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod25) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -20296,11 +20273,10 @@ cdef class _py_anon_pod26:
         )
 
     @fence.setter
-    def fence(self, val):
+    def fence(self, _py_anon_pod27 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod26 instance is read-only")
-        cdef _py_anon_pod27 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].fence), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod27) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].fence), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod27) * 1)
 
     @property
     def nv_sci_sync(self):
@@ -20312,11 +20288,10 @@ cdef class _py_anon_pod26:
         )
 
     @nv_sci_sync.setter
-    def nv_sci_sync(self, val):
+    def nv_sci_sync(self, _py_anon_pod28 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod26 instance is read-only")
-        cdef _py_anon_pod28 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].nvSciSync), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod28) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].nvSciSync), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod28) * 1)
 
     @property
     def keyed_mutex(self):
@@ -20328,11 +20303,10 @@ cdef class _py_anon_pod26:
         )
 
     @keyed_mutex.setter
-    def keyed_mutex(self, val):
+    def keyed_mutex(self, _py_anon_pod29 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod26 instance is read-only")
-        cdef _py_anon_pod29 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].keyedMutex), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod29) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].keyedMutex), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod29) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -20485,11 +20459,10 @@ cdef class _py_anon_pod33:
         )
 
     @sparse_level.setter
-    def sparse_level(self, val):
+    def sparse_level(self, _py_anon_pod34 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod33 instance is read-only")
-        cdef _py_anon_pod34 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].sparseLevel), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod34) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].sparseLevel), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod34) * 1)
 
     @property
     def miptail(self):
@@ -20501,11 +20474,10 @@ cdef class _py_anon_pod33:
         )
 
     @miptail.setter
-    def miptail(self, val):
+    def miptail(self, _py_anon_pod35 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod33 instance is read-only")
-        cdef _py_anon_pod35 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].miptail), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod35) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].miptail), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod35) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -20658,11 +20630,10 @@ cdef class _py_anon_pod42:
         )
 
     @offset.setter
-    def offset(self, val):
+    def offset(self, Offset3d_v1 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod42 instance is read-only")
-        cdef Offset3d_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].offset), <void *>(val_._get_ptr()), sizeof(CUoffset3D) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].offset), <void *>(val._get_ptr()), sizeof(CUoffset3D) * 1)
 
     @property
     def array(self):
@@ -21143,14 +21114,13 @@ cdef class StreamBatchMemOpParams_v1:
         return self._wait_value
 
     @wait_value.setter
-    def wait_value(self, val):
+    def wait_value(self, StreamMemOpWaitValueParams val not None):
         if not self._data.flags.writeable:
             raise ValueError("This StreamBatchMemOpParams_v1 instance is read-only")
-        cdef StreamMemOpWaitValueParams val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].wait_value = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + stream_batch_mem_op_params_v1_dtype.fields["wait_value"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUstreamMemOpWaitValueParams_st) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUstreamMemOpWaitValueParams_st) * 1)
 
     @property
     def write_value(self):
@@ -21171,14 +21141,13 @@ cdef class StreamBatchMemOpParams_v1:
         return self._write_value
 
     @write_value.setter
-    def write_value(self, val):
+    def write_value(self, StreamMemOpWriteValueParams val not None):
         if not self._data.flags.writeable:
             raise ValueError("This StreamBatchMemOpParams_v1 instance is read-only")
-        cdef StreamMemOpWriteValueParams val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].write_value = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + stream_batch_mem_op_params_v1_dtype.fields["write_value"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUstreamMemOpWriteValueParams_st) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUstreamMemOpWriteValueParams_st) * 1)
 
     @property
     def flush_remote_writes(self):
@@ -21199,14 +21168,13 @@ cdef class StreamBatchMemOpParams_v1:
         return self._flush_remote_writes
 
     @flush_remote_writes.setter
-    def flush_remote_writes(self, val):
+    def flush_remote_writes(self, StreamMemOpFlushRemoteWritesParams val not None):
         if not self._data.flags.writeable:
             raise ValueError("This StreamBatchMemOpParams_v1 instance is read-only")
-        cdef StreamMemOpFlushRemoteWritesParams val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].flush_remote_writes = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + stream_batch_mem_op_params_v1_dtype.fields["flush_remote_writes"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUstreamMemOpFlushRemoteWritesParams_st) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUstreamMemOpFlushRemoteWritesParams_st) * 1)
 
     @property
     def memory_barrier(self):
@@ -21227,14 +21195,13 @@ cdef class StreamBatchMemOpParams_v1:
         return self._memory_barrier
 
     @memory_barrier.setter
-    def memory_barrier(self, val):
+    def memory_barrier(self, StreamMemOpMemoryBarrierParams val not None):
         if not self._data.flags.writeable:
             raise ValueError("This StreamBatchMemOpParams_v1 instance is read-only")
-        cdef StreamMemOpMemoryBarrierParams val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].memory_barrier = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + stream_batch_mem_op_params_v1_dtype.fields["memory_barrier"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUstreamMemOpMemoryBarrierParams_st) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUstreamMemOpMemoryBarrierParams_st) * 1)
 
     @property
     def atomic_reduction(self):
@@ -21255,14 +21222,13 @@ cdef class StreamBatchMemOpParams_v1:
         return self._atomic_reduction
 
     @atomic_reduction.setter
-    def atomic_reduction(self, val):
+    def atomic_reduction(self, StreamMemOpAtomicReductionParams val not None):
         if not self._data.flags.writeable:
             raise ValueError("This StreamBatchMemOpParams_v1 instance is read-only")
-        cdef StreamMemOpAtomicReductionParams val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].atomic_reduction = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + stream_batch_mem_op_params_v1_dtype.fields["atomic_reduction"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUstreamMemOpAtomicReductionParams_st) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUstreamMemOpAtomicReductionParams_st) * 1)
 
     @property
     def operation(self):
@@ -21448,11 +21414,10 @@ cdef class AsyncNotificationInfo:
         )
 
     @info.setter
-    def info(self, val):
+    def info(self, _py_anon_pod2 val not None):
         if self._readonly:
             raise ValueError("This AsyncNotificationInfo instance is read-only")
-        cdef _py_anon_pod2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].info), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod2) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].info), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod2) * 1)
 
     @property
     def type(self):
@@ -21604,11 +21569,10 @@ cdef class LaunchAttribute:
         )
 
     @value.setter
-    def value(self, val):
+    def value(self, LaunchAttributeValue val not None):
         if self._readonly:
             raise ValueError("This LaunchAttribute instance is read-only")
-        cdef LaunchAttributeValue val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].value), <void *>(val_._get_ptr()), sizeof(CUlaunchAttributeValue) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].value), <void *>(val._get_ptr()), sizeof(CUlaunchAttributeValue) * 1)
 
     @property
     def id(self):
@@ -21762,14 +21726,13 @@ cdef class ExecAffinityParam_v1:
         return self._param
 
     @param.setter
-    def param(self, val):
+    def param(self, _py_anon_pod10 val not None):
         if not self._data.flags.writeable:
             raise ValueError("This ExecAffinityParam_v1 instance is read-only")
-        cdef _py_anon_pod10 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].param = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + exec_affinity_param_v1_dtype.fields["param"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod10) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod10) * 1)
 
     @property
     def type(self):
@@ -21956,11 +21919,10 @@ cdef class ResourceDesc_v1:
         )
 
     @res.setter
-    def res(self, val):
+    def res(self, _py_anon_pod12 val not None):
         if self._readonly:
             raise ValueError("This ResourceDesc_v1 instance is read-only")
-        cdef _py_anon_pod12 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].res), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod12) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].res), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod12) * 1)
 
     @property
     def res_type(self):
@@ -22126,11 +22088,10 @@ cdef class ExternalMemoryHandleDesc_v1:
         )
 
     @handle.setter
-    def handle(self, val):
+    def handle(self, _py_anon_pod18 val not None):
         if self._readonly:
             raise ValueError("This ExternalMemoryHandleDesc_v1 instance is read-only")
-        cdef _py_anon_pod18 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].handle), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod18) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].handle), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod18) * 1)
 
     @property
     def type(self):
@@ -22306,11 +22267,10 @@ cdef class ExternalSemaphoreHandleDesc_v1:
         )
 
     @handle.setter
-    def handle(self, val):
+    def handle(self, _py_anon_pod20 val not None):
         if self._readonly:
             raise ValueError("This ExternalSemaphoreHandleDesc_v1 instance is read-only")
-        cdef _py_anon_pod20 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].handle), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod20) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].handle), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod20) * 1)
 
     @property
     def type(self):
@@ -22842,14 +22802,13 @@ cdef class ArrayMapInfo_v1:
         return self._resource
 
     @resource.setter
-    def resource(self, val):
+    def resource(self, _py_anon_pod32 val not None):
         if not self._data.flags.writeable:
             raise ValueError("This ArrayMapInfo_v1 instance is read-only")
-        cdef _py_anon_pod32 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].resource = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + array_map_info_v1_dtype.fields["resource"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod32) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod32) * 1)
 
     @property
     def subresource(self):
@@ -22870,14 +22829,13 @@ cdef class ArrayMapInfo_v1:
         return self._subresource
 
     @subresource.setter
-    def subresource(self, val):
+    def subresource(self, _py_anon_pod33 val not None):
         if not self._data.flags.writeable:
             raise ValueError("This ArrayMapInfo_v1 instance is read-only")
-        cdef _py_anon_pod33 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].subresource = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + array_map_info_v1_dtype.fields["subresource"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod33) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod33) * 1)
 
     @property
     def mem_handle(self):
@@ -22898,14 +22856,13 @@ cdef class ArrayMapInfo_v1:
         return self._mem_handle
 
     @mem_handle.setter
-    def mem_handle(self, val):
+    def mem_handle(self, _py_anon_pod36 val not None):
         if not self._data.flags.writeable:
             raise ValueError("This ArrayMapInfo_v1 instance is read-only")
-        cdef _py_anon_pod36 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].mem_handle = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + array_map_info_v1_dtype.fields["mem_handle"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod36) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod36) * 1)
 
     @property
     def resource_type(self):
@@ -23674,14 +23631,13 @@ cdef class DevResource_v1:
         return self._sm
 
     @sm.setter
-    def sm(self, val):
+    def sm(self, DevSmResource val not None):
         if not self._data.flags.writeable:
             raise ValueError("This DevResource_v1 instance is read-only")
-        cdef DevSmResource val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].sm = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + dev_resource_v1_dtype.fields["sm"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUdevSmResource) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUdevSmResource) * 1)
 
     @property
     def wq_config(self):
@@ -23702,14 +23658,13 @@ cdef class DevResource_v1:
         return self._wq_config
 
     @wq_config.setter
-    def wq_config(self, val):
+    def wq_config(self, DevWorkqueueConfigResource val not None):
         if not self._data.flags.writeable:
             raise ValueError("This DevResource_v1 instance is read-only")
-        cdef DevWorkqueueConfigResource val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].wq_config = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + dev_resource_v1_dtype.fields["wq_config"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUdevWorkqueueConfigResource) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUdevWorkqueueConfigResource) * 1)
 
     @property
     def wq(self):
@@ -23730,14 +23685,13 @@ cdef class DevResource_v1:
         return self._wq
 
     @wq.setter
-    def wq(self, val):
+    def wq(self, DevWorkqueueResource val not None):
         if not self._data.flags.writeable:
             raise ValueError("This DevResource_v1 instance is read-only")
-        cdef DevWorkqueueResource val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].wq = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + dev_resource_v1_dtype.fields["wq"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUdevWorkqueueResource) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUdevWorkqueueResource) * 1)
 
     @property
     def type(self):
@@ -23962,11 +23916,10 @@ cdef class LogicalEndpointProp:
         )
 
     @unicast.setter
-    def unicast(self, val):
+    def unicast(self, _py_anon_pod47 val not None):
         if self._readonly:
             raise ValueError("This LogicalEndpointProp instance is read-only")
-        cdef _py_anon_pod47 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].unicast), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod47) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].unicast), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod47) * 1)
 
     @property
     def multicast(self):
@@ -23978,11 +23931,10 @@ cdef class LogicalEndpointProp:
         )
 
     @multicast.setter
-    def multicast(self, val):
+    def multicast(self, _py_anon_pod48 val not None):
         if self._readonly:
             raise ValueError("This LogicalEndpointProp instance is read-only")
-        cdef _py_anon_pod48 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].multicast), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod48) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].multicast), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod48) * 1)
 
     @property
     def type(self):
@@ -25666,11 +25618,10 @@ cdef class MemAllocationProp_v1:
         )
 
     @location.setter
-    def location(self, val):
+    def location(self, MemLocation_v1 val not None):
         if self._readonly:
             raise ValueError("This MemAllocationProp_v1 instance is read-only")
-        cdef MemLocation_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].location), <void *>(val_._get_ptr()), sizeof(CUmemLocation) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].location), <void *>(val._get_ptr()), sizeof(CUmemLocation) * 1)
 
     @property
     def alloc_flags(self):
@@ -25682,11 +25633,10 @@ cdef class MemAllocationProp_v1:
         )
 
     @alloc_flags.setter
-    def alloc_flags(self, val):
+    def alloc_flags(self, _py_anon_pod39 val not None):
         if self._readonly:
             raise ValueError("This MemAllocationProp_v1 instance is read-only")
-        cdef _py_anon_pod39 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].allocFlags), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod39) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].allocFlags), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod39) * 1)
 
     @property
     def type(self):
@@ -25862,14 +25812,13 @@ cdef class MemAccessDesc_v1:
         return self._location
 
     @location.setter
-    def location(self, val):
+    def location(self, MemLocation_v1 val not None):
         if not self._data.flags.writeable:
             raise ValueError("This MemAccessDesc_v1 instance is read-only")
-        cdef MemLocation_v1 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].location = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_access_desc_v1_dtype.fields["location"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUmemLocation) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUmemLocation) * 1)
 
     @property
     def flags_(self):
@@ -26061,11 +26010,10 @@ cdef class MemPoolProps_v1:
         )
 
     @location.setter
-    def location(self, val):
+    def location(self, MemLocation_v1 val not None):
         if self._readonly:
             raise ValueError("This MemPoolProps_v1 instance is read-only")
-        cdef MemLocation_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].location), <void *>(val_._get_ptr()), sizeof(CUmemLocation) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].location), <void *>(val._get_ptr()), sizeof(CUmemLocation) * 1)
 
     @property
     def alloc_type(self):
@@ -26485,11 +26433,10 @@ cdef class _py_anon_pod41:
         )
 
     @loc_hint.setter
-    def loc_hint(self, val):
+    def loc_hint(self, MemLocation_v1 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod41 instance is read-only")
-        cdef MemLocation_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].locHint), <void *>(val_._get_ptr()), sizeof(CUmemLocation) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].locHint), <void *>(val._get_ptr()), sizeof(CUmemLocation) * 1)
 
     @property
     def ptr_(self):
@@ -26675,11 +26622,10 @@ cdef class _py_anon_pod52:
         )
 
     @loc_hint.setter
-    def loc_hint(self, val):
+    def loc_hint(self, MemLocation_v1 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod52 instance is read-only")
-        cdef MemLocation_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].locHint), <void *>(val_._get_ptr()), sizeof(CUmemLocation) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].locHint), <void *>(val._get_ptr()), sizeof(CUmemLocation) * 1)
 
     @property
     def ptr_(self):
@@ -26838,11 +26784,10 @@ cdef class MemAllocNodeParams_v1:
         )
 
     @pool_props.setter
-    def pool_props(self, val):
+    def pool_props(self, MemPoolProps_v1 val not None):
         if self._readonly:
             raise ValueError("This MemAllocNodeParams_v1 instance is read-only")
-        cdef MemPoolProps_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].poolProps), <void *>(val_._get_ptr()), sizeof(CUmemPoolProps) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].poolProps), <void *>(val._get_ptr()), sizeof(CUmemPoolProps) * 1)
 
     @property
     def access_descs(self):
@@ -27038,11 +26983,10 @@ cdef class MemAllocNodeParams_v2:
         )
 
     @pool_props.setter
-    def pool_props(self, val):
+    def pool_props(self, MemPoolProps_v1 val not None):
         if self._readonly:
             raise ValueError("This MemAllocNodeParams_v2 instance is read-only")
-        cdef MemPoolProps_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].poolProps), <void *>(val_._get_ptr()), sizeof(CUmemPoolProps) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].poolProps), <void *>(val._get_ptr()), sizeof(CUmemPoolProps) * 1)
 
     @property
     def access_descs(self):
@@ -27486,11 +27430,10 @@ cdef class _py_anon_pod40:
         )
 
     @ptr_.setter
-    def ptr_(self, val):
+    def ptr_(self, _py_anon_pod41 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod40 instance is read-only")
-        cdef _py_anon_pod41 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].ptr), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod41) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].ptr), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod41) * 1)
 
     @property
     def array(self):
@@ -27502,11 +27445,10 @@ cdef class _py_anon_pod40:
         )
 
     @array.setter
-    def array(self, val):
+    def array(self, _py_anon_pod42 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod40 instance is read-only")
-        cdef _py_anon_pod42 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].array), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod42) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].array), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod42) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -27659,11 +27601,10 @@ cdef class _py_anon_pod51:
         )
 
     @ptr_.setter
-    def ptr_(self, val):
+    def ptr_(self, _py_anon_pod52 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod51 instance is read-only")
-        cdef _py_anon_pod52 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].ptr), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod52) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].ptr), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod52) * 1)
 
     @property
     def le(self):
@@ -27675,11 +27616,10 @@ cdef class _py_anon_pod51:
         )
 
     @le.setter
-    def le(self, val):
+    def le(self, _py_anon_pod53 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod51 instance is read-only")
-        cdef _py_anon_pod53 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].le), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod53) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].le), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod53) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -27824,11 +27764,10 @@ cdef class MemCpy3dOperand_v1:
         )
 
     @op.setter
-    def op(self, val):
+    def op(self, _py_anon_pod40 val not None):
         if self._readonly:
             raise ValueError("This MemCpy3dOperand_v1 instance is read-only")
-        cdef _py_anon_pod40 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].op), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod40) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].op), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod40) * 1)
 
     @property
     def type(self):
@@ -27988,11 +27927,10 @@ cdef class FabricCpyOperand:
         )
 
     @op.setter
-    def op(self, val):
+    def op(self, _py_anon_pod51 val not None):
         if self._readonly:
             raise ValueError("This FabricCpyOperand instance is read-only")
-        cdef _py_anon_pod51 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].op), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod51) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].op), <void *>(val._get_ptr()), sizeof(cuda_bindings_driver__anon_pod51) * 1)
 
     @property
     def type(self):
@@ -28155,14 +28093,13 @@ cdef class MemCpy3dBatchOp_v1:
         return self._src
 
     @src.setter
-    def src(self, val):
+    def src(self, MemCpy3dOperand_v1 val not None):
         if not self._data.flags.writeable:
             raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        cdef MemCpy3dOperand_v1 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].src = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["src"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUmemcpy3DOperand) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUmemcpy3DOperand) * 1)
 
     @property
     def dst(self):
@@ -28183,14 +28120,13 @@ cdef class MemCpy3dBatchOp_v1:
         return self._dst
 
     @dst.setter
-    def dst(self, val):
+    def dst(self, MemCpy3dOperand_v1 val not None):
         if not self._data.flags.writeable:
             raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        cdef MemCpy3dOperand_v1 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].dst = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["dst"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUmemcpy3DOperand) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUmemcpy3DOperand) * 1)
 
     @property
     def extent(self):
@@ -28211,14 +28147,13 @@ cdef class MemCpy3dBatchOp_v1:
         return self._extent
 
     @extent.setter
-    def extent(self, val):
+    def extent(self, Extent3d_v1 val not None):
         if not self._data.flags.writeable:
             raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        cdef Extent3d_v1 val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].extent = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["extent"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUextent3D) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUextent3D) * 1)
 
     @property
     def src_access_order(self):
@@ -28422,14 +28357,13 @@ cdef class FabricCopyBatchOp_v1:
         return self._src
 
     @src.setter
-    def src(self, val):
+    def src(self, FabricCpyOperand val not None):
         if not self._data.flags.writeable:
             raise ValueError("This FabricCopyBatchOp_v1 instance is read-only")
-        cdef FabricCpyOperand val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].src = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + fabric_copy_batch_op_v1_dtype.fields["src"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUfabricCpyOperand) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUfabricCpyOperand) * 1)
 
     @property
     def dst(self):
@@ -28450,14 +28384,13 @@ cdef class FabricCopyBatchOp_v1:
         return self._dst
 
     @dst.setter
-    def dst(self, val):
+    def dst(self, FabricCpyOperand val not None):
         if not self._data.flags.writeable:
             raise ValueError("This FabricCopyBatchOp_v1 instance is read-only")
-        cdef FabricCpyOperand val_ = val
         if self._data.size != 1:
             raise ValueError("Assign to the member of one element, e.g. array[i].dst = value")
         cdef intptr_t addr = _cyb_array_ptr(self._data) + fabric_copy_batch_op_v1_dtype.fields["dst"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUfabricCpyOperand) * 1)
+        _cyb_memcpy(<void *>addr, <void *>(val._get_ptr()), sizeof(CUfabricCpyOperand) * 1)
 
     @property
     def size_(self):
@@ -28873,11 +28806,10 @@ cdef class GraphNodeParams:
         )
 
     @kernel.setter
-    def kernel(self, val):
+    def kernel(self, KernelNodeParams_v3 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef KernelNodeParams_v3 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].kernel), <void *>(val_._get_ptr()), sizeof(CUDA_KERNEL_NODE_PARAMS_v3) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].kernel), <void *>(val._get_ptr()), sizeof(CUDA_KERNEL_NODE_PARAMS_v3) * 1)
 
     @property
     def memcpy(self):
@@ -28889,11 +28821,10 @@ cdef class GraphNodeParams:
         )
 
     @memcpy.setter
-    def memcpy(self, val):
+    def memcpy(self, MemCpyNodeParams val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef MemCpyNodeParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].memcpy), <void *>(val_._get_ptr()), sizeof(CUDA_MEMCPY_NODE_PARAMS) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].memcpy), <void *>(val._get_ptr()), sizeof(CUDA_MEMCPY_NODE_PARAMS) * 1)
 
     @property
     def memset(self):
@@ -28905,11 +28836,10 @@ cdef class GraphNodeParams:
         )
 
     @memset.setter
-    def memset(self, val):
+    def memset(self, MemSetNodeParams_v2 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef MemSetNodeParams_v2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].memset), <void *>(val_._get_ptr()), sizeof(CUDA_MEMSET_NODE_PARAMS_v2) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].memset), <void *>(val._get_ptr()), sizeof(CUDA_MEMSET_NODE_PARAMS_v2) * 1)
 
     @property
     def host(self):
@@ -28921,11 +28851,10 @@ cdef class GraphNodeParams:
         )
 
     @host.setter
-    def host(self, val):
+    def host(self, HostNodeParams_v2 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef HostNodeParams_v2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].host), <void *>(val_._get_ptr()), sizeof(CUDA_HOST_NODE_PARAMS_v2) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].host), <void *>(val._get_ptr()), sizeof(CUDA_HOST_NODE_PARAMS_v2) * 1)
 
     @property
     def graph(self):
@@ -28937,11 +28866,10 @@ cdef class GraphNodeParams:
         )
 
     @graph.setter
-    def graph(self, val):
+    def graph(self, ChildGraphNodeParams val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef ChildGraphNodeParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].graph), <void *>(val_._get_ptr()), sizeof(CUDA_CHILD_GRAPH_NODE_PARAMS) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].graph), <void *>(val._get_ptr()), sizeof(CUDA_CHILD_GRAPH_NODE_PARAMS) * 1)
 
     @property
     def event_wait(self):
@@ -28953,11 +28881,10 @@ cdef class GraphNodeParams:
         )
 
     @event_wait.setter
-    def event_wait(self, val):
+    def event_wait(self, EventWaitNodeParams val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef EventWaitNodeParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].eventWait), <void *>(val_._get_ptr()), sizeof(CUDA_EVENT_WAIT_NODE_PARAMS) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].eventWait), <void *>(val._get_ptr()), sizeof(CUDA_EVENT_WAIT_NODE_PARAMS) * 1)
 
     @property
     def event_record(self):
@@ -28969,11 +28896,10 @@ cdef class GraphNodeParams:
         )
 
     @event_record.setter
-    def event_record(self, val):
+    def event_record(self, EventRecordNodeParams val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef EventRecordNodeParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].eventRecord), <void *>(val_._get_ptr()), sizeof(CUDA_EVENT_RECORD_NODE_PARAMS) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].eventRecord), <void *>(val._get_ptr()), sizeof(CUDA_EVENT_RECORD_NODE_PARAMS) * 1)
 
     @property
     def ext_sem_signal(self):
@@ -28985,11 +28911,10 @@ cdef class GraphNodeParams:
         )
 
     @ext_sem_signal.setter
-    def ext_sem_signal(self, val):
+    def ext_sem_signal(self, ExtSemSignalNodeParams_v2 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef ExtSemSignalNodeParams_v2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].extSemSignal), <void *>(val_._get_ptr()), sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].extSemSignal), <void *>(val._get_ptr()), sizeof(CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2) * 1)
 
     @property
     def ext_sem_wait(self):
@@ -29001,11 +28926,10 @@ cdef class GraphNodeParams:
         )
 
     @ext_sem_wait.setter
-    def ext_sem_wait(self, val):
+    def ext_sem_wait(self, ExtSemWaitNodeParams_v2 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef ExtSemWaitNodeParams_v2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].extSemWait), <void *>(val_._get_ptr()), sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].extSemWait), <void *>(val._get_ptr()), sizeof(CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2) * 1)
 
     @property
     def alloc(self):
@@ -29017,11 +28941,10 @@ cdef class GraphNodeParams:
         )
 
     @alloc.setter
-    def alloc(self, val):
+    def alloc(self, MemAllocNodeParams_v2 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef MemAllocNodeParams_v2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].alloc), <void *>(val_._get_ptr()), sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v2) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].alloc), <void *>(val._get_ptr()), sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v2) * 1)
 
     @property
     def free(self):
@@ -29033,11 +28956,10 @@ cdef class GraphNodeParams:
         )
 
     @free.setter
-    def free(self, val):
+    def free(self, MemFreeNodeParams val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef MemFreeNodeParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].free), <void *>(val_._get_ptr()), sizeof(CUDA_MEM_FREE_NODE_PARAMS) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].free), <void *>(val._get_ptr()), sizeof(CUDA_MEM_FREE_NODE_PARAMS) * 1)
 
     @property
     def mem_op(self):
@@ -29049,11 +28971,10 @@ cdef class GraphNodeParams:
         )
 
     @mem_op.setter
-    def mem_op(self, val):
+    def mem_op(self, BatchMemOpNodeParams_v2 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef BatchMemOpNodeParams_v2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].memOp), <void *>(val_._get_ptr()), sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v2) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].memOp), <void *>(val._get_ptr()), sizeof(CUDA_BATCH_MEM_OP_NODE_PARAMS_v2) * 1)
 
     @property
     def conditional(self):
@@ -29065,11 +28986,10 @@ cdef class GraphNodeParams:
         )
 
     @conditional.setter
-    def conditional(self, val):
+    def conditional(self, ConditionalNodeParams val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef ConditionalNodeParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].conditional), <void *>(val_._get_ptr()), sizeof(CUDA_CONDITIONAL_NODE_PARAMS) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].conditional), <void *>(val._get_ptr()), sizeof(CUDA_CONDITIONAL_NODE_PARAMS) * 1)
 
     @property
     def memcpy_batch(self):
@@ -29081,11 +29001,10 @@ cdef class GraphNodeParams:
         )
 
     @memcpy_batch.setter
-    def memcpy_batch(self, val):
+    def memcpy_batch(self, MemcpyBatchNodeParamsV1 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef MemcpyBatchNodeParamsV1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].memcpyBatch), <void *>(val_._get_ptr()), sizeof(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].memcpyBatch), <void *>(val._get_ptr()), sizeof(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1) * 1)
 
     @property
     def fabric_cpy_batch(self):
@@ -29097,11 +29016,10 @@ cdef class GraphNodeParams:
         )
 
     @fabric_cpy_batch.setter
-    def fabric_cpy_batch(self, val):
+    def fabric_cpy_batch(self, FabricCpyBatchNodeParamsV1 val not None):
         if self._readonly:
             raise ValueError("This GraphNodeParams instance is read-only")
-        cdef FabricCpyBatchNodeParamsV1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].fabricCpyBatch), <void *>(val_._get_ptr()), sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].fabricCpyBatch), <void *>(val._get_ptr()), sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1) * 1)
 
     @property
     def type(self):
