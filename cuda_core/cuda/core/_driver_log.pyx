@@ -15,6 +15,9 @@ from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
 from cuda.core._utils.version cimport cy_driver_version
 
 
+cdef int _MAX_ERROR_NOTE_BUFFER_SIZE = 1000
+
+
 class DriverLog:
     """The CUDA driver's log.
 
@@ -44,7 +47,7 @@ class DriverLog:
 
     @property
     def error_note_buffer_size(self) -> int:
-        """The most log lines each thread keeps (default 10).
+        """The most log lines each thread keeps (default 10, max 1000).
 
         A failed driver call may log several lines. When the buffer is full,
         a new line drops the oldest one.
@@ -53,8 +56,10 @@ class DriverLog:
 
     @error_note_buffer_size.setter
     def error_note_buffer_size(self, int n) -> None:
-        if n < 1:
-            raise ValueError(f"error_note_buffer_size must be >= 1 (got {n})")
+        if not 1 <= n <= _MAX_ERROR_NOTE_BUFFER_SIZE:
+            raise ValueError(
+                f"error_note_buffer_size must be between 1 and {_MAX_ERROR_NOTE_BUFFER_SIZE} (got {n})"
+            )
         error_note_set_buffer_size(n)
 
     def enable_error_note(self) -> None:

@@ -156,10 +156,10 @@ def test_buffer_keeps_the_newest_lines(fail):
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
-@pytest.mark.parametrize("n", [0, -1])
-def test_buffer_size_must_be_positive(n):
+@pytest.mark.parametrize("n", [0, -1, 1001])
+def test_buffer_size_must_be_in_range(n):
     log = DriverLog()
-    with pytest.raises(ValueError, match="must be >= 1"):
+    with pytest.raises(ValueError, match="between 1 and 1000"):
         log.error_note_buffer_size = n
     assert log.error_note_buffer_size == 10
 

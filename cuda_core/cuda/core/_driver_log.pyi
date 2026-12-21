@@ -23,7 +23,7 @@ class DriverLog:
         """Whether error notes are enabled (read-only)."""
     @property
     def error_note_buffer_size(self) -> int:
-        """The most log lines each thread keeps (default 10).
+        """The most log lines each thread keeps (default 10, max 1000).
 
         A failed driver call may log several lines. When the buffer is full,
         a new line drops the oldest one.

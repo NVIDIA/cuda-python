@@ -35,7 +35,8 @@ CUresult error_note_unregister() noexcept;
 bool error_note_is_registered() noexcept;
 
 // The most log lines each thread keeps (default 10). When the buffer is full,
-// a new line drops the oldest one. The caller checks n >= 1.
+// a new line drops the oldest one. The caller checks
+// 1 <= n <= _MAX_ERROR_NOTE_BUFFER_SIZE (1000).
 int error_note_get_buffer_size() noexcept;
 void error_note_set_buffer_size(int n) noexcept;
 
