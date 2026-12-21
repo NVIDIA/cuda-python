@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=7f68f9ff315c257c048f46acd5a47af9657f6639117f6239c90136cf81e9f8fd
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=93fb6400615a654304c053f3445bc39ee52181d3d59613682fd7313143e312d0
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -88,6 +88,21 @@ cdef inline intptr_t _cyb_array_ptr(object arr) except? 0:
     ptr = <intptr_t>view.buf
     _cyb_cpython.PyBuffer_Release(&view)
     return ptr
+
+cdef _cyb_array_setitem(data, key, val, lowpp_type):
+    if isinstance(val, lowpp_type):
+        # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+        if isinstance(key, int):
+            size = data.size
+            if key >= size or key <= -(size+1):
+                raise IndexError("index is out of bounds")
+            if key < 0:
+                key += size
+            key = slice(key, key+1)
+        val = val._data
+        if data[key].shape != val.shape:
+            raise ValueError("size of the value does not match the size of the destination")
+    data[key] = val
 
 cdef _cyb_from_buffer(buffer, size, lowpp_type):
     cdef _cyb_cpython.Py_buffer view
@@ -630,23 +645,7 @@ cdef class IOEvents:
         return out
 
     def __setitem__(self, key, val):
-        cdef ssize_t key_
-        cdef ssize_t size
-        if isinstance(val, IOEvents):
-            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
-            if isinstance(key, int):
-                key_ = key
-                size = self._data.size
-                if key_ >= size or key_ <= -(size+1):
-                    raise IndexError("index is out of bounds")
-                if key_ < 0:
-                    key_ += size
-                key = slice(key_, key_+1)
-            src = (<IOEvents>val)._data
-            if self._data[key].shape != src.shape:
-                raise ValueError("size of the value does not match the size of the destination")
-            val = src
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, IOEvents)
 
     @staticmethod
     def from_buffer(buffer):
@@ -1378,23 +1377,7 @@ cdef class PerGpuStats:
         return out
 
     def __setitem__(self, key, val):
-        cdef ssize_t key_
-        cdef ssize_t size
-        if isinstance(val, PerGpuStats):
-            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
-            if isinstance(key, int):
-                key_ = key
-                size = self._data.size
-                if key_ >= size or key_ <= -(size+1):
-                    raise IndexError("index is out of bounds")
-                if key_ < 0:
-                    key_ += size
-                key = slice(key_, key_+1)
-            src = (<PerGpuStats>val)._data
-            if self._data[key].shape != src.shape:
-                raise ValueError("size of the value does not match the size of the destination")
-            val = src
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PerGpuStats)
 
     @staticmethod
     def from_buffer(buffer):
@@ -1573,23 +1556,7 @@ cdef class IOVec:
         return out
 
     def __setitem__(self, key, val):
-        cdef ssize_t key_
-        cdef ssize_t size
-        if isinstance(val, IOVec):
-            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
-            if isinstance(key, int):
-                key_ = key
-                size = self._data.size
-                if key_ >= size or key_ <= -(size+1):
-                    raise IndexError("index is out of bounds")
-                if key_ < 0:
-                    key_ += size
-                key = slice(key_, key_+1)
-            src = (<IOVec>val)._data
-            if self._data[key].shape != src.shape:
-                raise ValueError("size of the value does not match the size of the destination")
-            val = src
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, IOVec)
 
     @staticmethod
     def from_buffer(buffer):
@@ -2850,23 +2817,7 @@ cdef class Descr:
         return out
 
     def __setitem__(self, key, val):
-        cdef ssize_t key_
-        cdef ssize_t size
-        if isinstance(val, Descr):
-            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
-            if isinstance(key, int):
-                key_ = key
-                size = self._data.size
-                if key_ >= size or key_ <= -(size+1):
-                    raise IndexError("index is out of bounds")
-                if key_ < 0:
-                    key_ += size
-                key = slice(key_, key_+1)
-            src = (<Descr>val)._data
-            if self._data[key].shape != src.shape:
-                raise ValueError("size of the value does not match the size of the destination")
-            val = src
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, Descr)
 
     @staticmethod
     def from_buffer(buffer):
@@ -3085,23 +3036,7 @@ cdef class IOParams:
         return out
 
     def __setitem__(self, key, val):
-        cdef ssize_t key_
-        cdef ssize_t size
-        if isinstance(val, IOParams):
-            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
-            if isinstance(key, int):
-                key_ = key
-                size = self._data.size
-                if key_ >= size or key_ <= -(size+1):
-                    raise IndexError("index is out of bounds")
-                if key_ < 0:
-                    key_ += size
-                key = slice(key_, key_+1)
-            src = (<IOParams>val)._data
-            if self._data[key].shape != src.shape:
-                raise ValueError("size of the value does not match the size of the destination")
-            val = src
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, IOParams)
 
     @staticmethod
     def from_buffer(buffer):
