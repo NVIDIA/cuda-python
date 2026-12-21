@@ -32,6 +32,7 @@ NBYTES = 64
 pytestmark = pytest.mark.parallel_threads_limit(2)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestObjectSerializationDirect:
     """
     Test the low-level interface for sharing memory resources.
@@ -77,6 +78,7 @@ class TestObjectSerializationDirect:
         stream.sync()
 
 
+@pytest.mark.imported_ipc_device_access
 class TestObjectSerializationWithMR:
     @pytest.mark.flaky(reruns=2)
     def test_main(self, ipc_device, ipc_memory_resource):
@@ -115,6 +117,7 @@ class TestObjectSerializationWithMR:
         stream.sync()
 
 
+@pytest.mark.imported_ipc_device_access
 class TestObjectPassing:
     """
     Test sending objects as arguments when starting a process.

@@ -595,10 +595,17 @@ def vmm_fabric_device_x2(device_x2):
 # 610.43 (13.3) and earlier work. Not a cuda.core bug: a driver-API-only reproducer fails the
 # same way (https://github.com/NVIDIA/cuda-python/pull/3691#issuecomment-7361944850). Newer
 # drivers are expected to be fixed: the PinnedMR IPC tests run there and fail if they are not.
+# Only tests marked imported_ipc_device_access skip; [PinnedMR] IPC tests that only import or
+# inspect metadata keep running on these drivers.
 _PINNED_IPC_DEVICE_ACCESS_BROKEN = frozenset({(13, 4), (13, 5)})
 
 
-def _skip_if_pinned_ipc_device_access_broken():
+def pytest_runtest_setup(item):
+    callspec = getattr(item, "callspec", None)
+    if callspec is None or "PinnedMR" not in callspec.id:
+        return
+    if item.get_closest_marker("imported_ipc_device_access") is None:
+        return
     from cuda.core._utils.version import driver_version
 
     version = driver_version()[:2]
@@ -616,7 +623,6 @@ def _make_ipc_memory_resource(kind, device):
         return DeviceMemoryResource(device, options=options)
     if kind == "pinned":
         skip_if_host_numa_pinned_memory_unsupported(device)
-        _skip_if_pinned_ipc_device_access_broken()
         options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
         return PinnedMemoryResource(options=options)
     assert kind == "vmm", kind

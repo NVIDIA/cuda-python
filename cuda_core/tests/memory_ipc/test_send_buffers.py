@@ -59,6 +59,7 @@ class TestIpcSendBuffers:
             stream.sync()
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIpcReexport:
     """
     Test re-export of an IPC-enabled memory allocation.

@@ -59,6 +59,7 @@ class TestIpcPoolDuplicateImport:
         yield buffer
         buffer.close(stream)
 
+    @pytest.mark.imported_ipc_device_access
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     def test_closing_one_import_keeps_the_other_usable(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
@@ -68,6 +69,7 @@ class TestIpcPoolDuplicateImport:
             exported_buffer.ipc_descriptor,
         )
 
+    @pytest.mark.imported_ipc_device_access
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     def test_closing_both_imports_with_an_outstanding_buffer(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
@@ -153,6 +155,7 @@ class TestIpcPoolDuplicateImport:
     # Releasing the last import of a pool with unsynchronized frees pending
     # leaves the driver holding the pool (#3514); the next import must still
     # grant device access.
+    @pytest.mark.imported_ipc_device_access
     @pytest.mark.parametrize("import_path", ["single", "raw_handle", "concurrent_uuid"])
     @pytest.mark.agent_authored(model="claude-sonnet-5-5")
     def test_reimport_after_release_with_pending_free(
