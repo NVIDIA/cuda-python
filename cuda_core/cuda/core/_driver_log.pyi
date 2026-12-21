@@ -17,6 +17,7 @@ class DriverLog:
 
     Error notes are off by default and require CUDA driver 12.9 or newer.
     """
+    __slots__ = ()
     @property
     def error_note_enabled(self) -> bool:
         """Whether error notes are enabled (read-only)."""

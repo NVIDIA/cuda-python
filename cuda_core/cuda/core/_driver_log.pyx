@@ -35,6 +35,7 @@ class DriverLog:
 
     # DriverLog has no state of its own: every instance controls the same
     # process-wide settings, which cover every thread.
+    __slots__ = ()
 
     @property
     def error_note_enabled(self) -> bool:

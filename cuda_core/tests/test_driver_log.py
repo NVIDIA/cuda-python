@@ -229,3 +229,9 @@ def test_each_thread_has_its_own_buffer(fail, init_cuda):
 
     run_in_threads([other_thread])
     assert notes(fail) == [TITLE, R1025, RET]
+
+
+def test_unknown_attribute_raises():
+    log = DriverLog()
+    with pytest.raises(AttributeError):
+        log.error_note_buffersize = 50
