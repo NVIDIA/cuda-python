@@ -196,6 +196,51 @@ These rules validate the proposed source tree. Before adopting them on a
 maintenance branch, choose an explicit policy for links that intentionally point
 to a different tree from the maintenance checkout.
 
+## Dependency Updates
+
+Mend Renovate supplements Dependabot. Dependabot continues to update GitHub
+Actions and pre-commit hook revisions through
+`.github/dependabot.yml`. Renovate updates Python build, test, and third-party
+dependencies in `pyproject.toml` through `.github/renovate.json5`, with at most
+three open PRs. It filters updates in every PEP 621 manifest against the concrete
+Python 3.11 baseline. Using a concrete version avoids strict PEP 440 filtering
+rejecting compatible releases when a manifest declares `requires-python >=3.11`.
+Local CUDA Python package dependencies, CUDA-major selectors, supported Python
+versions, and the NVSHMEM compatibility caps remain under manual control.
+Renovate does not update vendored dependencies or Pixi files.
+
+For samples, Renovate raises existing lower bounds for `mpi4py`, `numpy`, and
+`tensorflow` in both `requirements.txt` files and PEP 723 inline script metadata.
+Requirements and inline metadata updates for a sample dependency are grouped
+together, with major upgrades kept separate.
+Updates are filtered for Python 3.11 compatibility. Unversioned requirements
+stay unversioned; other sample dependency floors are maintained manually.
+The `pillow`, `pyglet`, and `torch` sample minimums are explicitly excluded from
+automated updates to preserve coverage with CI's pinned dependencies and locked
+Pixi environments. Changes to those minimums must be coordinated with the
+corresponding CI pins and Pixi lockfiles. PyTorch minimum changes must also
+account for the older PyTorch/CUDA combinations in nightly CI and the documented
+Windows wheel index.
+
+After merging the configuration into the default branch, an administrator must
+grant the Mend Renovate GitHub App access to the repository. The hosted app
+discovers `.github/renovate.json5` automatically; it does not support global
+configuration files. No repository workflow or credentials are needed. See the
+[Mend hosted app documentation](https://docs.mend.io/wsk/renovate-github-app).
+
+When reviewing an update, keep shared declarations in sync across package
+manifests, including `cuda_bindings_12/` and `cuda_bindings_13/`. Review and
+validate the matching Pixi manifests and lockfiles manually while automated
+Pixi maintenance is paused. Neither Renovate nor Dependabot refreshes Pixi
+lockfiles during the pause described below.
+
+Validate the repository configuration from the repository root using a Node.js
+version supported by the Renovate release:
+
+```bash
+npx --yes --package renovate -- renovate-config-validator --strict
+```
+
 ## Temporary Pixi Lockfile Maintenance Pause
 
 Pixi lockfile freshness enforcement and automated refreshes are temporarily
