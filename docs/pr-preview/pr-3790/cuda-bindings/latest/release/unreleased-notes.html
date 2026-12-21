@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>cuda-bindings 13.6.0 Release notes &#8212; cuda.bindings</title>
+    <title>Unreleased Developments &#8212; cuda.bindings</title>
   
   
   
@@ -44,28 +44,28 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=61ff35b3"></script>
+    <script src="../_static/documentation_options.js?v=b10fb801"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=35a8b989"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'release/13.6.0-notes';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'release/unreleased-notes';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev202';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev256';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
 
-    <link rel="canonical" href="https://nvidia.github.io/cuda-python/pr-preview/pr-3790/cuda-bindings/latest/release/13.6.0-notes.html" />
+    <link rel="canonical" href="https://nvidia.github.io/cuda-python/pr-preview/pr-3790/cuda-bindings/latest/release/unreleased-notes.html" />
     <link rel="icon" href="../_static/favicon.png"/>
 
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Installation" href="../install.html" />
-    <link rel="prev" title="cuda-bindings 13.5.1 Release notes" href="13.5.1-notes.html" />
+    <link rel="next" title="CUDA Python 11.4.0 Release notes" href="11.4.0-notes.html" />
+    <link rel="prev" title="Release Notes" href="../release.html" />
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -537,7 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../release.html">Release Notes</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">13.6.0</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Unreleased Developments</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.5.1-notes.html">13.5.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="13.4.4-notes.html">13.4.4</a></li>
@@ -603,6 +603,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../module/driver.html">driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/driver_v2.html">driver_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/runtime.html">runtime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../module/runtime_v2.html">runtime_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/nvrtc.html">nvrtc</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/nvrtc_v2.html">nvrtc_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../module/nvjitlink.html">nvjitlink</a></li>
@@ -657,7 +658,7 @@
     
     <li class="breadcrumb-item"><a href="../release.html" class="nav-link">Release Notes</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis"><code class="docutils literal notranslate"><span class="pre">cuda-bindings</span></code> 13.6.0 Release notes</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Unreleased Developments</span></li>
   </ul>
 </nav>
 </div>
@@ -674,8 +675,9 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="cuda-bindings-13-6-0-release-notes">
-<h1><code class="docutils literal notranslate"><span class="pre">cuda-bindings</span></code> 13.6.0 Release notes<a class="headerlink" href="#cuda-bindings-13-6-0-release-notes" title="Link to this heading">#</a></h1>
+  <section id="unreleased-developments">
+<h1>Unreleased Developments<a class="headerlink" href="#unreleased-developments" title="Link to this heading">#</a></h1>
+<p>These changes are in development and may change before release.</p>
 <section id="changes">
 <h2>Changes<a class="headerlink" href="#changes" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -699,15 +701,32 @@ that take a buffer, such as those of <code class="docutils literal notranslate">
 arguments and the errors are unchanged.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_clear_field_values</span></code> has some bugfixes: It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for
 an empty <code class="docutils literal notranslate"><span class="pre">values</span></code>. Before, it returned the <code class="docutils literal notranslate"><span class="pre">FieldValue</span></code> that it built.</p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda.bindings.utils.get_cuda_native_handle()</span></code> now accepts a plain <code class="docutils literal notranslate"><span class="pre">int</span></code>
+and returns it unchanged, since the <code class="docutils literal notranslate"><span class="pre">_v2</span></code> bindings represent handles as
+integers.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">cudla</span></code> getters of pointer-array members (<code class="docutils literal notranslate"><span class="pre">SignalEvents.dev_ptrs</span></code>, <code class="docutils literal notranslate"><span class="pre">Task.input_tensor</span></code> and
 <code class="docutils literal notranslate"><span class="pre">Task.output_tensor</span></code>) now return a <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> of <code class="docutils literal notranslate"><span class="pre">int</span></code> instead of a <code class="docutils literal notranslate"><span class="pre">cython.view.array</span></code>, so that they can
 keep the memory alive too. Indexing, slicing, <code class="docutils literal notranslate"><span class="pre">len()</span></code> and conversion with <code class="docutils literal notranslate"><span class="pre">numpy.asarray</span></code> work as before, but
 the other attributes of <code class="docutils literal notranslate"><span class="pre">cython.view.array</span></code>, such as <code class="docutils literal notranslate"><span class="pre">.memview</span></code>, are not available.</p></li>
+<li><p>The struct wrappers of <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code> and <code class="docutils literal notranslate"><span class="pre">cudla</span></code> now define <code class="docutils literal notranslate"><span class="pre">__index__</span></code> (in addition to <code class="docutils literal notranslate"><span class="pre">__int__</span></code>),
+returning the address of the struct, so that they can be used wherever an integer address is expected, such as
+<code class="docutils literal notranslate"><span class="pre">operator.index()</span></code> and <code class="docutils literal notranslate"><span class="pre">hex()</span></code>. <code class="docutils literal notranslate"><span class="pre">int()</span></code> is unchanged. Arguments that take a pointer to a struct (for
+example <code class="docutils literal notranslate"><span class="pre">nvml.device_query_drain_state</span></code>) are now converted with <code class="docutils literal notranslate"><span class="pre">__index__</span></code> instead of <code class="docutils literal notranslate"><span class="pre">int()</span></code>, so they accept
+a struct wrapper or an integer address as before, but a float or a string is now a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.
+Because <code class="docutils literal notranslate"><span class="pre">bytes()</span></code> prefers <code class="docutils literal notranslate"><span class="pre">__index__</span></code> over the buffer protocol, these wrappers also define <code class="docutils literal notranslate"><span class="pre">__bytes__</span></code> so that
+<code class="docutils literal notranslate"><span class="pre">bytes(wrapper)</span></code> still returns the struct’s contents. <code class="docutils literal notranslate"><span class="pre">bytearray(wrapper)</span></code> is not covered and now treats the
+wrapper as a size, so use <code class="docutils literal notranslate"><span class="pre">bytes(memoryview(wrapper))</span></code> or <code class="docutils literal notranslate"><span class="pre">bytearray(memoryview(wrapper))</span></code> instead.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">from_buffer()</span></code> on the struct wrappers of <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code> and <code class="docutils literal notranslate"><span class="pre">cudla</span></code> now keeps the buffer export
+active for as long as the wrapper is alive, as <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> does. Resizing the source (for example <code class="docutils literal notranslate"><span class="pre">bytearray.append()</span></code>) while the wrapper
+exists now raises <code class="docutils literal notranslate"><span class="pre">BufferError</span></code> instead of leaving the wrapper with a dangling address.</p></li>
 </ul>
 </section>
 <section id="bug-fixes">
 <h2>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">#</a></h2>
 <ul class="simple">
+<li><p>Output arguments that the C function does not always write are now zero in the <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code>, <code class="docutils literal notranslate"><span class="pre">cudla</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nvfatbin</span></code>, <code class="docutils literal notranslate"><span class="pre">nvjitlink</span></code> and <code class="docutils literal notranslate"><span class="pre">nvvm</span></code> bindings, and so are the elements of a returned array that the C
+function leaves unwritten. Before, they were uninitialized memory, so the value was unpredictable.</p></li>
 <li><p>NumPy arrays returned by the getters of array members of <code class="docutils literal notranslate"><span class="pre">nvml</span></code>, <code class="docutils literal notranslate"><span class="pre">cufile</span></code>, <code class="docutils literal notranslate"><span class="pre">cudla</span></code> and <code class="docutils literal notranslate"><span class="pre">_v2.driver</span></code>
 struct wrappers (for example <code class="docutils literal notranslate"><span class="pre">nvml.PlatformInfo_v2.ib_guid</span></code> or <code class="docutils literal notranslate"><span class="pre">nvml.VgpuPlacementList_v2.placement_ids</span></code>)
 used to alias memory without keeping its owner alive, so reading or writing them after the wrapper was
@@ -744,7 +763,29 @@ wide, so on Linux a value above 2**32 - 1 was truncated when read.
 <code class="docutils literal notranslate"><span class="pre">VgpuPlacementList_v2.placement_ids</span></code>) now sets the member to <code class="docutils literal notranslate"><span class="pre">NULL</span></code> with size 0. Before, it raised a
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. A value that cannot be converted still raises, and leaves the member as it was.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3193">Issue #3193</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_set_nvlink_device_low_power_threshold</span></code> now passes its <code class="docutils literal notranslate"><span class="pre">threshold</span></code> argument to NVML. Before, it
+was ignored.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_get_gsp_firmware_version</span></code> no longer overflows the stack, which crashed the process on any GPU
+running GSP firmware.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">nvml</span></code> running-process getters (<code class="docutils literal notranslate"><span class="pre">device_get_compute_running_processes_v3</span></code>,
+<code class="docutils literal notranslate"><span class="pre">device_get_graphics_running_processes_v3</span></code>, <code class="docutils literal notranslate"><span class="pre">device_get_mps_compute_running_processes_v3</span></code>,
+<code class="docutils literal notranslate"><span class="pre">device_get_running_process_detail_list</span></code> and <code class="docutils literal notranslate"><span class="pre">device_get_processes_utilization_info</span></code>) no longer raise
+<code class="docutils literal notranslate"><span class="pre">InsufficientSizeError</span></code> when a process starts while they are running. All but
+<code class="docutils literal notranslate"><span class="pre">device_get_processes_utilization_info</span></code> handle at most 1024 processes. This also fixes
+<code class="docutils literal notranslate"><span class="pre">cuda.core.system.Device.compute_running_processes</span></code>.
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
 </ul>
+</section>
+<section id="prerelease-feature">
+<h2>Prerelease feature<a class="headerlink" href="#prerelease-feature" title="Link to this heading">#</a></h2>
+<p>A new version of the <code class="docutils literal notranslate"><span class="pre">runtime</span></code> API is available as
+<code class="docutils literal notranslate"><span class="pre">cuda.bindings._v2.runtime</span></code>.  Like the <code class="docutils literal notranslate"><span class="pre">nvrtc</span></code> and <code class="docutils literal notranslate"><span class="pre">driver</span></code> <code class="docutils literal notranslate"><span class="pre">_v2</span></code> APIs,
+it raises exceptions rather than returning error codes, uses PEP8-compliant
+naming, and is more performant.  This API is still experimental and subject to
+change.</p>
+<p>See the <a class="reference internal" href="../module/v2_migration.html#v2-migration"><span class="std std-ref">v2 migration guide</span></a> for details on migrating to new API.</p>
 </section>
 </section>
 
@@ -759,20 +800,20 @@ wide, so on Linux a value above 2**32 - 1 was truncated when read.
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="13.5.1-notes.html"
+       href="../release.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title"><code class="docutils literal notranslate"><span class="pre">cuda-bindings</span></code> 13.5.1 Release notes</p>
+        <p class="prev-next-title">Release Notes</p>
       </div>
     </a>
     <a class="right-next"
-       href="../install.html"
+       href="11.4.0-notes.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Installation</p>
+        <p class="prev-next-title">CUDA Python 11.4.0 Release notes</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -799,6 +840,7 @@ wide, so on Linux a value above 2**32 - 1 was truncated when read.
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changes">Changes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-fixes">Bug Fixes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prerelease-feature">Prerelease feature</a></li>
 </ul>
   </nav></div>
 
