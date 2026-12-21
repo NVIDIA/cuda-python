@@ -293,6 +293,27 @@ def test_device_get_processes_utilization_info(all_devices, subtests):
 
 
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_device_get_gsp_firmware_version(all_devices, subtests):
+    """device_get_gsp_firmware_version returns a str. It used to be declared as
+    returning a single ``char``, so NVML wrote up to 64 bytes into a 1-byte buffer.
+    """
+    from cuda.bindings._internal.utils import FunctionNotFoundError
+
+    for device in all_devices:
+        with subtests.test(device_index=nvml.device_get_index(device)):
+            try:
+                version = nvml.device_get_gsp_firmware_version(device)
+            # NVML reports a missing function either as a status (nvml.FunctionNotFoundError) or,
+            # when the export is absent from the library, as the loader's FunctionNotFoundError.
+            except (nvml.NotSupportedError, nvml.FunctionNotFoundError, FunctionNotFoundError):
+                pytest.skip("GSP firmware version not supported on this device")
+
+            assert isinstance(version, str)
+            assert len(version) < 64
+            assert version == version.strip("\x00")
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_device_set_hostname_v1_rejects_unterminated_hostname(all_devices):
     """The hostname is a null-terminated string in a 64-byte buffer, so at most 63
     characters fit. A 64-character name used to be accepted without a terminator.
