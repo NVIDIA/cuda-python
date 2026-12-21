@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=90c4b53ca1c9ae5960d17f23f6e1a89d5843dbcda4539c414e672a94128a9f43
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c99fccd89b2bc5dcf993e7d453fc6a2fa5bcb478a6a08ecfa2f835db31aa3e1c
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -36702,7 +36702,7 @@ cpdef object system_get_conf_compute_settings():
     return settings_py
 
 
-cpdef char device_get_gsp_firmware_version(intptr_t device) except? 0:
+cpdef str device_get_gsp_firmware_version(intptr_t device):
     r"""Retrieve GSP firmware version.
 
     The caller passes in buffer via ``version`` and corresponding GSP firmware
@@ -36712,16 +36712,15 @@ cpdef char device_get_gsp_firmware_version(intptr_t device) except? 0:
         device (intptr_t): Device handle.
 
     Returns:
-        char: The retrieved GSP firmware version.
+        str: The retrieved GSP firmware version.
 
     .. seealso:: `nvmlDeviceGetGspFirmwareVersion`
     """
-    cdef char version
-    _cyb_memset(&version, 0, sizeof(version))
+    cdef char[64] version
     with nogil:
-        __status__ = nvmlDeviceGetGspFirmwareVersion(<Device>device, &version)
+        __status__ = nvmlDeviceGetGspFirmwareVersion(<Device>device, version)
     check_status(__status__)
-    return version
+    return _cyb_cpython.PyUnicode_FromString(version)
 
 
 cpdef tuple device_get_gsp_firmware_mode(intptr_t device):
