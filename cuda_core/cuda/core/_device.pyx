@@ -976,9 +976,11 @@ class Device:
     and use the same GPU device.
 
     While acting as the entry point, many other CUDA resources can be
-    allocated such as streams and buffers. Any :obj:`~_context.Context` dependent
-    resource created through this device, will continue to refer to
-    this device's context.
+    allocated such as streams and buffers. Context-dependent resources
+    created through this device, such as streams and events, are created in
+    the device's bound context (see :attr:`context`), not in whichever
+    context is current on the calling thread. The exception is
+    :meth:`allocate`, which delegates to :attr:`memory_resource`.
 
     Newly returned :obj:`~_device.Device` objects are thread-local singletons
     for a specified device.
@@ -1175,7 +1177,18 @@ class Device:
 
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this device.
+        """Return this device's bound :obj:`~_context.Context`.
+
+        The bound context is the context that :meth:`set_current` most
+        recently made current for this device on the calling thread: the
+        primary context, or the ``ctx`` passed to it, such as a green context.
+        Device methods that create resources or synchronize use the bound
+        context even when a different context is current, and do not change
+        which context is current. The exception is :meth:`allocate`, which
+        delegates to :attr:`memory_resource`; the memory resource and the
+        stream passed to it determine where memory is allocated. Changes to
+        the current context made other than through :meth:`set_current` do
+        not change the bound context.
 
         Note
         ----
@@ -1184,7 +1197,7 @@ class Device:
         """
         self._check_context_initialized()
         # Hand out a wrapper of its own: closing it must not drop the reference
-        # this Device keeps for its current context (#3534).
+        # this Device keeps for its bound context (#3534).
         cdef Context ctx = self._context
         return Context._from_handle(Context, ctx._h_context, ctx._device_id)
 
@@ -1228,8 +1241,9 @@ class Device:
         If set, returns a per-thread default stream. Otherwise returns
         the legacy stream.
 
-        A default-stream token uses the device that is current when the token
-        is used.
+        The token has no owning context. It resolves against the CUDA context
+        current on the calling thread when used, regardless of which
+        :class:`Device` returned it.
 
         """
         return default_stream()
@@ -1258,14 +1272,16 @@ class Device:
 
         If ``ctx`` is omitted or ``None``, this method makes the device's
         primary context current, even if a different context on the same
-        device is already current. Otherwise, it makes the supplied context
-        current. In either case, it replaces the top of the calling thread's
-        context stack if the stack is not empty.
+        device is already current. Otherwise, it makes the supplied context,
+        such as a green context, current. In either case, it replaces the top
+        of the calling thread's context stack if the stack is not empty. The
+        context made current also becomes the bound context (see
+        :attr:`context`) of the device it belongs to.
 
         If ``ctx`` was created on a different device than this receiver, the call
-        is delegated to that device's own :meth:`set_current`. This keeps the
-        owning device's bookkeeping consistent and lets a context this method
-        handed out for a different device be restored through any ``Device``
+        is delegated to that device's own :meth:`set_current`. This keeps that
+        device's bookkeeping consistent and lets a context this method handed
+        out for a different device be made current again through any ``Device``
         object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters
@@ -1302,16 +1318,15 @@ class Device:
             if ctx._device_id != self._device_id:
                 # The CUDA context stack is per-thread, not per-Device-object,
                 # so pushing/popping a foreign-device context is delegated to
-                # the device that owns it; its own bookkeeping (_context,
-                # _has_inited) is what should track this push, not ours.
+                # the device that owns it. Its bookkeeping (_context,
+                # _has_inited) is updated for the new bound context; ours is not.
                 return Device(ctx._device_id).set_current(ctx)
             if self._has_inited and self._context is not None:
                 prev_owned = self._context
-            # Keep a reference of our own, not the caller's object. Closing the
-            # caller's Context, possibly on another thread, then drops only
-            # the caller's reference, and a green context stays alive until
-            # this thread switches away from it (#3534). Take it before the
-            # GIL is released, so a close() on another thread cannot empty
+            # Keep our own reference to the bound context so closing the
+            # caller's Context does not destroy a cuda.core green context
+            # while it is still bound (#3534). Take the reference before
+            # releasing the GIL so a close() on another thread cannot empty
             # the caller's handle between the switch and the copy.
             own_ctx = Context._from_handle(Context, ctx._h_context, ctx._device_id)
             curr_ctx = as_cu(own_ctx._h_context)
@@ -1344,7 +1359,7 @@ class Device:
             with nogil:
                 HANDLE_RETURN(cydriver.cuCtxSetCurrent(as_cu(h_context)))
             self._has_inited = True
-            self._context = Context._from_handle(Context, h_context, self._device_id)  # Store owning context
+            self._context = Context._from_handle(Context, h_context, self._device_id)  # Store an owning handle
 
     def create_context(self, options: ContextOptions | None = None) -> Context:
         """Create a new :obj:`~_context.Context` object.

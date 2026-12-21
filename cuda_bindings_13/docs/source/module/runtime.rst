@@ -2,7 +2,7 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 13.5.0. Do not modify it directly.
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e3106c40175b952dbf5c98471b3f46631f1e1a0758f35b196d3459ac867fee1a
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=fe45ba55ab9ca7e7ff1ab3e740ad15cca88796daac1130b3a674a48aa1e3090f
 
 -------
 runtime
@@ -5458,10 +5458,6 @@ Data types used by CUDA Runtime
 Device Management
 -----------------
 
-impl_private
-
-
-
 MANBRIEF device management functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF
 
 
@@ -5841,10 +5837,6 @@ This section describes the peer device memory access functions of the CUDA runti
 OpenGL Interoperability
 -----------------------
 
-impl_private  
-
-
-
 This section describes the OpenGL interoperability functions of the CUDA runtime application programming interface. Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
 
 .. autoclass:: cuda.bindings.runtime.cudaGLDeviceList
@@ -5866,7 +5858,6 @@ This section describes the OpenGL interoperability functions of the CUDA runtime
 
         The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame
 
-.. autofunction:: cuda.bindings.runtime.cudaGLGetDevices
 .. autofunction:: cuda.bindings.runtime.cudaGraphicsGLRegisterImage
 .. autofunction:: cuda.bindings.runtime.cudaGraphicsGLRegisterBuffer
 
@@ -6409,10 +6400,6 @@ Green context restrictions apply to memory copy operations only when the copy is
 C++ API Routines
 ----------------
 C++-style interface built on top of CUDA runtime API.
-impl_private
-
-
-
 MANBRIEF C++ high level API functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF
 
 

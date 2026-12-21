@@ -111,7 +111,7 @@ class InvalidSampleConfig(ValueError):  # noqa: N818 - requested public exceptio
     """The sample runner configuration does not match its expected schema."""
 
 
-_ENTRY_FIELDS = frozenset({"skip", "min_gpus", "python"})
+_ENTRY_FIELDS = frozenset({"skip", "skip_platforms", "min_gpus", "python"})
 _PYTHON_FIELDS = frozenset({"args", "launcher"})
 
 
@@ -133,6 +133,14 @@ def _validate_config_entry(key: str, value: Any, *, source: str) -> dict[str, An
 
     if "skip" in value and not isinstance(value["skip"], bool):
         raise InvalidSampleConfig(f"{location}: 'skip' must be a boolean")
+
+    if not isinstance(skip_platforms := value.get("skip_platforms", {}), dict) or any(
+        not isinstance(platform, str) or not isinstance(reason, str) or not reason
+        for platform, reason in skip_platforms.items()
+    ):
+        raise InvalidSampleConfig(
+            f"{location}: 'skip_platforms' must map sys.platform values to non-empty reason strings"
+        )
 
     if "min_gpus" in value:
         min_gpus = value["min_gpus"]
@@ -495,6 +503,17 @@ def build_run_plan(
             sample_key=sample_key,
         )
 
+    platform_reason = sample_cfg.get("skip_platforms", {}).get(sys.platform)
+    if platform_reason is not None:
+        return RunPlan(
+            sample,
+            [],
+            [],
+            timeout,
+            skip_reason=f"skipped on {sys.platform} in test_args.json: {platform_reason}",
+            sample_key=sample_key,
+        )
+
     required_gpus = sample_cfg.get("min_gpus", 1)
     if required_gpus > gpu_count:
         return RunPlan(
@@ -524,6 +543,27 @@ def build_run_plan(
 # ---------------------------------------------------------------------------
 
 
+# Samples are run by users who do not have this package (it is not published
+# to PyPI), so a sample must not import it, directly or through Utilities.
+_FORBIDDEN_SAMPLE_IMPORT = "cuda_python_test_helpers"
+
+
+def forbidden_imports(sample: Path) -> list[str]:
+    """Return each Python file the sample can import that mentions ``cuda_python_test_helpers``.
+
+    Checks the sample's directory and the shared ``Utilities`` directory that
+    samples import from, which sits next to the sample or next to its category.
+    """
+    directories = [sample.parent, sample.parents[1] / "Utilities", sample.parents[2] / "Utilities"]
+    return [
+        str(path)
+        for directory in directories
+        if directory.is_dir()
+        for path in sorted(directory.rglob("*.py"))
+        if _FORBIDDEN_SAMPLE_IMPORT in path.read_text(encoding="utf-8")
+    ]
+
+
 @dataclass
 class RunResult:
     sample: Path
@@ -536,6 +576,11 @@ class RunResult:
 def run_sample(plan: RunPlan) -> RunResult:
     sample = plan.sample
     name = plan.sample_key or sample.parent.name
+
+    if forbidden := forbidden_imports(sample):
+        reason = f"uses {_FORBIDDEN_SAMPLE_IMPORT}, which users cannot install: {', '.join(forbidden)}"
+        _safe_print(f"  [FAIL ] {name}: {reason}")
+        return RunResult(sample, "FAIL", -1, reason, plan.sample_key)
 
     if plan.skip_reason is not None:
         _safe_print(f"  [WAIVED] {name}: {plan.skip_reason}")

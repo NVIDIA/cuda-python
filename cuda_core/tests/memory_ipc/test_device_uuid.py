@@ -16,10 +16,10 @@ import os
 
 import pytest
 from helpers.buffers import fill_device_bytes
-from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses, run_child
 from helpers.constants import POOL_SIZE
-from helpers.ipc_buffer_children import NBYTES, PATTERN, device_uuid_child_main
-from helpers.memory import buffer_access_flags
+from helpers.ipc_buffer_children import NBYTES, PATTERN, check_device_pool_import_owner, device_uuid_child_main
+from helpers.memory import buffer_access_flags, pool_test_stream, skip_if_pool_location_query_unsupported
 
 from cuda.core import (
     DeviceMemoryResource,
@@ -102,15 +102,27 @@ def test_device_not_visible(device_x2):
     assert f"no CUDA device visible to this process has UUID {dev0.uuid}" in report["message"]
 
 
+@pytest.mark.thread_unsafe(reason="sets CUDA_VISIBLE_DEVICES, which is process-global")
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_device_pool_import_checks_owner(ipc_mempool_device_x2):
+    skip_if_pool_location_query_unsupported()
+    owner, peer = ipc_mempool_device_x2
+    options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
+    with contextlib.closing(DeviceMemoryResource(owner, options)) as mr, _visible_devices(peer, owner):
+        run_child(check_device_pool_import_owner, mr.allocation_handle, owner.uuid, owner.device_id)
+
+
 @pytest.mark.agent_authored(model="claude-opus-5-5")
 @pytest.mark.thread_unsafe(reason="sets CUDA_VISIBLE_DEVICES, which is process-global")
 def test_device_memory_resource_buffer(ipc_mempool_device_x2):
     """A pool-backed buffer comes back on the device that owns it, not on the device with the same ordinal."""
     dev0, dev1 = ipc_mempool_device_x2
+    stream = pool_test_stream(dev0)
     mr = DeviceMemoryResource(dev0, options=DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True))
     buf = None
     try:
-        buf = mr.allocate(NBYTES, stream=dev0.default_stream)
+        buf = mr.allocate(NBYTES, stream=stream)
+        stream.sync()
         _fill(dev0, buf)
         report = _send_to_child(buf, visible=(dev1, dev0))
         _check_report(report, dev0)

@@ -85,9 +85,9 @@ class TestEventIpc:
 
 @pytest.mark.flaky(reruns=2)
 def test_event_is_monadic(ipc_event_device):
-    """Check that IPC-enabled events are always bound and cannot be reset."""
+    """IPC-enabled events must be created with Stream.record() and cannot be re-recorded."""
     device = ipc_event_device
-    with pytest.raises(TypeError, match=r"^IPC-enabled events must be bound; use Stream.record for creation\.$"):
+    with pytest.raises(TypeError, match=r"^Create IPC-enabled events with Stream\.record\(\)\.$"):
         device.create_event(EventOptions(ipc_enabled=True))
 
     stream = device.create_stream()

@@ -193,14 +193,18 @@ cdef class DeviceMemoryResource(_MemPool):
         """Create a device memory resource from an allocation handle.
 
         Construct a new `DeviceMemoryResource` instance that imports a memory
-        pool from a shareable handle. The memory pool is marked as owned, and
-        the resource is associated with the specified `device_id`.
+        pool from a shareable handle. The memory pool is marked as owned.
 
         Parameters
         ----------
         device_id : int | Device
-            The ID of the device or a Device object for which the memory
-            resource is created.
+            The pool's owning device, as a Device object or an ordinal in this
+            process. To grant a different device access, use
+            :attr:`DeviceMemoryResource.peer_accessible_by` after importing the pool. A CUDA 13 build
+            of ``cuda.core`` with a 13.2 or later driver checks this value for
+            pools that report a plain device location. For locality-domain pools
+            or when the location query is unavailable, the caller supplies the
+            owner.
 
         alloc_handle : int | IPCAllocationHandle
             The shareable handle of the device memory resource to import. If an
@@ -221,12 +225,22 @@ cdef class DeviceMemoryResource(_MemPool):
             pool's kind is checked with a CUDA 13 build of ``cuda.core`` and a
             13.2 or later driver. Otherwise it is checked only when the
             handle's memory resource is already registered in this process.
-            The pool's device is not checked against ``device_id``.
+        ValueError
+            If ``device_id`` does not match the pool's owning device as
+            reported by the driver or by the resource already registered in
+            this process for the handle.
+        RuntimeError
+            If the driver reports that the pool's owning device is not visible
+            to this process.
         """
         from .._device import Device
-        dev_id = Device(device_id).device_id
-        return <DeviceMemoryResource>(
+        cdef int dev_id = Device(device_id).device_id
+        cdef DeviceMemoryResource mr = <DeviceMemoryResource>(
             _ipc.MP_from_allocation_handle(cls, alloc_handle, _DMR_init_imported, dev_id))
+        # The import hook does not run on a registry hit. It may also have run
+        # on a different resource if another import won the registration race.
+        _DMR_check_device_id(dev_id, mr._dev_id)
+        return mr
 
     @property
     def allocation_handle(self) -> IPCAllocationHandle:
@@ -323,12 +337,30 @@ cdef inline _DMR_init(DeviceMemoryResource self, device_id, options):
         )
 
 
+cdef inline int _DMR_check_device_id(int requested, int owner) except -1:
+    if requested != owner:
+        raise ValueError(
+            f"device_id {requested} does not match the owning device of the memory pool, "
+            f"which is {owner} in this process")
+    return 0
+
+
 cdef int _DMR_init_imported(_MemPool mr, object dev_id) except? -1:
-    cdef cydriver.CUmemLocation loc
-    _ipc.MP_check_import_location(mr, False, &loc)
+    cdef int requested = dev_id
+    cdef int owner = requested
+    IF CUDA_CORE_BUILD_MAJOR >= 13:
+        cdef cydriver.CUmemLocation loc
+        if _ipc.MP_check_import_location(mr, False, &loc):
+            if loc.type == cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_INVISIBLE:
+                raise RuntimeError("The owning device of the imported memory pool is not visible to this process")
+            if loc.type == cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE:
+                owner = loc.id
+                _DMR_check_device_id(requested, owner)
+            # The encoding of the location ID for locality-domain pools is
+            # not documented. Keep using the caller-supplied owner for them.
     # Runs before the resource is registered: a concurrent import of the same
     # UUID returns it from the registry and must not write to it.
-    (<DeviceMemoryResource>mr)._dev_id = dev_id
+    (<DeviceMemoryResource>mr)._dev_id = owner
     return 0
 
 

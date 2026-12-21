@@ -64,10 +64,6 @@ _SUPPORTED_TARGETS_BY_CODE_TYPE = {
 # forcing spurious misses. Single source of truth: every reader iterates
 # this dict, so adding a field here is enough -- there is no parallel
 # field-name list to keep in sync.
-def _gate_presence(v: Any) -> bool:
-    return v is not None
-
-
 def _gate_truthy(v: Any) -> bool:
     return bool(v)
 
@@ -111,7 +107,7 @@ _LINKER_FIELD_GATES = {
     "name": _gate_identity,
     "arch": _gate_identity,
     "max_register_count": _gate_identity,
-    "time": _gate_presence,  # linker emits ``-time`` iff value is not None
+    "time": _gate_truthy,  # linker emits ``-time`` iff value is truthy
     "link_time_optimization": _gate_truthy,
     "debug": _gate_truthy,
     "lineinfo": _gate_truthy,
@@ -513,12 +509,14 @@ class _LinkerBackend(_KeyBackend):
         # tell which backend will run, so skip -- the failed-probe taint
         # in ``hash_version_probe`` already poisons the key.
         if self._decide_driver() is True:
-            # Mirror ``_prepare_driver_options``'s exact gate: ``is not
-            # None`` for these fields, so ``time=False`` or
-            # ``ptxas_options=[]`` is still a rejection. Do NOT use the
-            # truthiness-based ``_option_is_set`` helper here.
+            # Mirror ``_prepare_driver_options``'s exact gates: ``time`` is
+            # rejected only when truthy; the other fields when ``is not
+            # None``, so ``ptxas_options=[]`` is still a rejection. Do NOT
+            # use the truthiness-based ``_option_is_set`` helper here.
             unsupported = [
-                name for name in _DRIVER_LINKER_UNSUPPORTED_FIELDS if getattr(options, name, None) is not None
+                name
+                for name in _DRIVER_LINKER_UNSUPPORTED_FIELDS
+                if (bool(getattr(options, name, None)) if name == "time" else getattr(options, name, None) is not None)
             ]
             if unsupported:
                 raise ValueError(

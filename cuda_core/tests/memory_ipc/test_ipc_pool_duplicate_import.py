@@ -16,7 +16,6 @@ import contextlib
 import multiprocessing as mp
 import sys
 
-import helpers
 import pytest
 from helpers.child_processes import run_child
 from helpers.ipc_pool_ownership_children import (
@@ -32,6 +31,7 @@ from helpers.ipc_pool_ownership_children import (
     child_reimport_races_last_release,
     child_shared_handle_keeps_its_uuid_object,
 )
+from helpers.memory import pool_test_stream
 
 NBYTES = 64
 NBYTES = 64
@@ -53,7 +53,7 @@ class TestIpcPoolDuplicateImport:
     @pytest.fixture
     def exported_buffer(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        stream = ipc_device.default_stream
+        stream = pool_test_stream(ipc_device)
         buffer = ipc_pool_memory_resource.allocate(NBYTES, stream=stream)
         stream.sync()
         yield buffer
@@ -163,8 +163,6 @@ class TestIpcPoolDuplicateImport:
     ):
         # The child holds the free with a LatchKernel. Check what it needs here:
         # a skip raised in the child would surface as a child failure.
-        if helpers.CUDA_INCLUDE_PATH is None:
-            pytest.skip("LatchKernel needs the CUDA headers")
         if ipc_device.compute_capability.major < 7:
             pytest.skip("__nanosleep is only available starting Volta (sm70)")
         run_child(

@@ -88,6 +88,10 @@ if python -c 'import sys; assert not sys._is_gil_enabled()' 2> /dev/null; then
   TEST_FT_GROUP=(--group test-ft)
   PYTEST_PARALLEL_ARGS=(--parallel-threads=4)
 fi
+PYTEST_ARGS=(
+  -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations
+  "${PYTEST_PARALLEL_ARGS[@]}"
+)
 
 # For standard modes, install pathfinder up front (it is a direct dependency
 # of bindings, and a transitive dependency of core).  Nightly modes install
@@ -136,9 +140,9 @@ elif [[ "${test_module}" == "bindings" ]]; then
   fi
   pip install "${bindings_requirements[@]}" --group test "${TEST_FT_GROUP[@]}" "${bindings_toolkit_requirement[@]}"
   echo "Running bindings tests"
-  ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-bindings.xml" tests/ | fold_pytest_log
+  ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-bindings.xml" tests/ | fold_pytest_log
   if [[ "${SKIP_CYTHON_TEST}" == 0 ]]; then
-    ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-bindings-cython.xml" tests/cython | fold_pytest_log
+    ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-bindings-cython.xml" tests/cython | fold_pytest_log
   fi
   popd
 elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
@@ -225,18 +229,32 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     # instead of being waived. Samples with heavier/unavailable deps stay waived.
     echo "Installing optional sample deps (nvtx, pillow)"
     pip install nvtx pillow || echo "Warning: optional sample deps install failed; affected samples will be waived"
-    # curand: some samples (vectorAdd, parallelHistogram) call cp.random,
-    # which dlopens libcurand at runtime.
-    echo "Installing optional sample deps (curand)"
-    pip install "cuda-toolkit[curand]==${TEST_CUDA_MAJOR_MINOR}.*" || echo "Warning: curand install failed; affected samples will be waived"
     echo "Installed packages before core tests:"
     pip list
     echo "Running core tests"
-    run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" tests/
+    case "${CUDA_CORE_TEST_IMPORT_MODE:-}" in
+      "")
+        run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" tests/
+        ;;
+      importlib)
+        # Run from the checkout root, where spawned children cannot import test modules,
+        # so spawn targets left outside tests/helpers/ fail. example_tests/ imports its
+        # sibling run_samples module, which only resolves in the default import mode.
+        pushd ..
+        run_pytest_with_restarts junit-core ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" \
+          --import-mode=importlib --rootdir cuda_core \
+          --ignore=cuda_core/tests/example_tests cuda_core/tests/
+        popd
+        ;;
+      *)
+        echo "Error: unsupported CUDA_CORE_TEST_IMPORT_MODE '${CUDA_CORE_TEST_IMPORT_MODE}' (expected 'importlib' or unset)" >&2
+        exit 1
+        ;;
+    esac
     # Compiled Cython tests require the bindings used to build them. Older
     # toolkit rows intentionally exercise published floor bindings instead.
     if [[ "${SKIP_CYTHON_TEST}" == 0 ]]; then
-      ${SANITIZER_CMD} pytest -rsxXfE -v --randomly-dont-reorganize --exclude-warning-annotations "${PYTEST_PARALLEL_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-core-cython.xml" tests/cython | fold_pytest_log
+      ${SANITIZER_CMD} pytest "${PYTEST_ARGS[@]}" --junitxml "${TEST_RESULTS_DIR}/junit-core-cython.xml" tests/cython | fold_pytest_log
     fi
     popd
   elif [[ "${test_module}" == "nightly-cuda-core" ]]; then
@@ -256,9 +274,9 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
     pip list
   else
     # Nightly optional-dependency testing: nightly-pytorch, nightly-numba-cuda,
-    # nightly-numba-cuda-mlir. Install ALL cuda-python wheels (pathfinder +
-    # bindings + core) and the optional dep in a single pip call so pip resolves
-    # version constraints in one shot.
+    # nightly-numba-cuda-mlir, nightly-samples. Install ALL cuda-python wheels
+    # (pathfinder + bindings + core) and the optional dep in a single pip call
+    # so pip resolves version constraints in one shot.
     pushd ./cuda_core
     PIP_ARGS=(
       "${PATHFINDER_WHL[@]}"
@@ -311,6 +329,26 @@ elif [[ "${test_module}" == "core" || "${test_module}" == nightly-* ]]; then
         "cuda-toolkit[curand,cublas,cccl]==${TEST_CUDA_MAJOR_MINOR}.*"
         "cupy-cuda${TEST_CUDA_MAJOR}x"
       )
+    elif [[ "${test_module}" == "nightly-samples" ]]; then
+      # Third-party deps declared in the PEP 723 headers of the cuda.core
+      # samples (samples/cuda_core). No torch here: RAPIDS and torch pin
+      # incompatible nvidia-nvjitlink versions, and the torch samples run in
+      # nightly-pytorch. The sample runner skips any sample whose deps are unmet.
+      echo "Installing pathfinder + bindings + core + test deps + cuda.core sample deps"
+      PIP_ARGS+=(
+        "cuda-toolkit[cudart,cccl,curand]==${TEST_CUDA_MAJOR_MINOR}.*"
+        "cuda-cccl[cu${TEST_CUDA_MAJOR}]"
+        "nvmath-python[cu${TEST_CUDA_MAJOR}]"
+        "numba-cuda[cu${TEST_CUDA_MAJOR}]"
+        "numba<0.67"  # numba-cuda 0.30.4 supports Numba through 0.66. See NVIDIA/numba-cuda#940.
+        tensorflow
+        nvtx
+        pillow
+      )
+      # pageRank: RAPIDS publishes Linux wheels only.
+      if [[ "$(uname -s)" == Linux ]]; then
+        PIP_ARGS+=("cudf-cu${TEST_CUDA_MAJOR}" "cugraph-cu${TEST_CUDA_MAJOR}" dask-cuda)
+      fi
     fi
 
     pip install "${PIP_ARGS[@]}"
