@@ -55,3 +55,33 @@ def test_write_updates_only_the_superseded_auto_update_rows():
     assert (v100["DRIVER"], v100["DRIVER_SOURCE"], v100["ENV"]) == ("580.200.01", "XFree86", {"MODE": "x"})
     # A current pin is left alone.
     assert (windows[0]["DRIVER"], windows[0]["DRIVER_SHA256"]) == ("621.14", "dddd")
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_newest_offer_ignores_packages_ci_does_not_install(monkeypatch):
+    import io
+    import json
+
+    from ci.tools import check_newest_drivers
+
+    root = "https://us.download.nvidia.com/Windows"
+    urls = [
+        # A newer Studio (-nsd-) build than any Game Ready build: CI never installs it.
+        f"{root}/622.00/622.00-desktop-win10-win11-64bit-international-nsd-dch-whql.exe",
+        f"{root}/621.47/621.47-desktop-win10-win11-64bit-international-dch-whql.exe",
+    ]
+    payload = {"IDS": [{"downloadInfo": {"Success": "1", "IsBeta": "0", "DownloadURL": url}} for url in urls]}
+    queries = []
+
+    def fake_open_https(url, timeout):
+        queries.append(url)
+        return io.BytesIO(json.dumps(payload).encode())
+
+    monkeypatch.setattr(check_newest_drivers, "open_https", fake_open_https)
+
+    assert check_newest_drivers.fetch_newest_offer("rtx4090", "windows", "amd64").version == "621.47"
+    # Data-center GPUs install the Windows Server package, so they query Windows Server.
+    with pytest.raises(LookupError):
+        check_newest_drivers.fetch_newest_offer("l4", "windows", "amd64")
+    assert "osID=57" in queries[0]
+    assert f"osID={check_newest_drivers.WINDOWS_SERVER_OS_ID}" in queries[1]

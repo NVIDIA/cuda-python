@@ -13,8 +13,12 @@ those rows.
     python -m ci.tools.check_newest_drivers --write   # update test-matrix.yml
     python -m ci.tools.check_newest_drivers --verify  # recompute pinned hashes
 
-Exit status: 0 when every pin is current or was updated, 1 when a pin is
-stale (without ``--write``) or a pinned hash does not match, 2 on errors.
+``--verify`` checks DRIVER_SHA256 in every row that installs a driver,
+AUTO_UPDATE or not, and does not look up newer drivers.
+
+Exit status: 0 when every pin is current or was updated (or, with
+``--verify``, every hash matches), 1 when a pin is stale (without
+``--write``) or a pinned hash does not match, 2 on errors.
 """
 
 from __future__ import annotations
@@ -44,9 +48,7 @@ DOWNLOAD_ROOT = "https://us.download.nvidia.com"
 # (TypeID=2 lists series, TypeID=3&ParentID=<series> lists products).
 PRODUCTS: dict[str, tuple[int, int]] = {
     "a100": (118, 923),  # NVIDIA A100
-    "gh200": (114, 1034),  # GH200
     "h100": (126, 994),  # NVIDIA H100 PCIe
-    "h200": (126, 1062),  # NVIDIA H200 NVL
     "l4": (128, 1009),  # L4
     "rtx2080": (107, 879),  # GeForce RTX 2080
     "rtx4090": (127, 995),  # NVIDIA GeForce RTX 4090
@@ -56,11 +58,11 @@ PRODUCTS: dict[str, tuple[int, int]] = {
 }
 
 # Download-lookup operating-system IDs (TypeID=4).
-OS_IDS = {
-    ("linux", "amd64"): 12,  # Linux 64-bit
-    ("linux", "arm64"): 124,  # Linux aarch64
-    ("windows", "amd64"): 57,  # Windows 10 64-bit
-}
+LINUX_OS_IDS = {"amd64": 12, "arm64": 124}  # Linux 64-bit, Linux aarch64
+# Data-center GPUs install the Windows Server package, which the lookup offers
+# only for Windows Server; for Windows 10 it offers the win10-win11 package.
+WINDOWS_SERVER_OS_ID = 134  # Windows Server 2022
+WINDOWS_DESKTOP_OS_ID = 57  # Windows 10 64-bit
 
 # The installer URLs below must match the ones install_gpu_driver.sh and
 # install_gpu_driver.ps1 build, since DRIVER_SHA256 is the hash of that file.
@@ -120,14 +122,24 @@ def offer_from_url(url: str) -> Offer:
     return Offer(match.group(1), path.split("/")[1])
 
 
+def lookup_os_id(gpu: str, platform: str, arch: str) -> int:
+    if platform == "linux":
+        return LINUX_OS_IDS[arch]
+    if arch != "amd64":
+        raise ValueError(f"no Windows driver lookup for arch {arch!r}")
+    if gpu in WINDOWS_DATA_CENTER_GPUS:
+        return WINDOWS_SERVER_OS_ID
+    return WINDOWS_DESKTOP_OS_ID
+
+
 def fetch_newest_offer(gpu: str, platform: str, arch: str) -> Offer:
-    """Return the newest non-beta driver NVIDIA's lookup offers."""
+    """Return the newest non-beta driver NVIDIA's lookup offers as the installer CI downloads."""
     psid, pfid = PRODUCTS[gpu]
     params = {
         "func": "DriverManualLookup",
         "psid": psid,
         "pfid": pfid,
-        "osID": OS_IDS[(platform, arch)],
+        "osID": lookup_os_id(gpu, platform, arch),
         "languageCode": 1033,
         "isWHQL": 0,
         "sort1": 0,
@@ -146,7 +158,13 @@ def fetch_newest_offer(gpu: str, platform: str, arch: str) -> Offer:
         # Unmatched queries return one placeholder with Success "0".
         if info.get("Success") != "1" or info.get("IsBeta") == "1":
             continue
-        offers.append(offer_from_url(info["DownloadURL"]))
+        url = info["DownloadURL"]
+        offer = offer_from_url(url)
+        # Skip other packages of the same driver, such as the GeForce Studio
+        # (-nsd-) build, which can be released on a different schedule.
+        if url != installer_url(platform, arch, gpu, offer.version, offer.source):
+            continue
+        offers.append(offer)
     if not offers:
         raise LookupError(f"NVIDIA's driver lookup offers no driver for {gpu} on {platform}/{arch}")
     return max(offers, key=lambda offer: parse_version(offer.version))
@@ -172,6 +190,17 @@ class Pin:
         if platform == "linux":
             source = row.get("DRIVER_SOURCE", "XFree86")
         return cls(platform, str(row["GPU"]), str(row["ARCH"]), row["DRIVER"], source, row["DRIVER_SHA256"])
+
+
+def installed_driver_pins(matrix: dict[str, Any]) -> list[Pin]:
+    """Return the distinct pins of every row that installs a driver."""
+    pins = set()
+    for platform in PLATFORMS:
+        for rows in matrix[platform].values():
+            for row in rows:
+                if row["DRIVER"] not in PREINSTALLED_DRIVERS:
+                    pins.add(Pin.of_row(platform, row))
+    return sorted(pins, key=lambda pin: (pin.platform, pin.gpu, pin.arch, pin.version))
 
 
 def auto_update_pins(matrix: dict[str, Any]) -> list[Pin]:
@@ -259,15 +288,33 @@ def apply_updates(text: str, updates: dict[Pin, Pin]) -> str:
     return "\n".join(lines)
 
 
+def verify(pins: list[Pin]) -> int:
+    """Check each pin's DRIVER_SHA256 against its installer; return the exit status."""
+    status = 0
+    for pin in pins:
+        actual = sha256_of_url(pin.url)
+        if actual == pin.sha256:
+            print(f"OK       {pin.platform}/{pin.arch} {pin.gpu} {pin.version}: {pin.url}")
+        else:
+            status = 1
+            print(f"MISMATCH {pin.platform}/{pin.arch} {pin.gpu} {pin.version}: {pin.url} hashes to {actual}")
+    return status
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--write", action="store_true", help="hash newer installers and update test-matrix.yml")
-    parser.add_argument("--verify", action="store_true", help="download pinned installers and check their SHA-256")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="hash newer installers and update test-matrix.yml")
+    mode.add_argument(
+        "--verify", action="store_true", help="download every pinned installer and check its SHA-256; no lookup"
+    )
     args = parser.parse_args()
 
     text = MATRIX_PATH.read_text(encoding="utf-8")
     status = 0
     try:
+        if args.verify:
+            return verify(installed_driver_pins(yaml.safe_load(text)))
         pins = auto_update_pins(yaml.safe_load(text))
         stale = newer_pins(pins)
         updates = {}
@@ -284,13 +331,6 @@ def main() -> int:
                     print(f"        {new.url}\n        SHA256 '{updates[pin].sha256}'")
                 else:
                     status = 1
-            if args.verify:
-                actual = sha256_of_url(pin.url)
-                if actual == pin.sha256:
-                    print(f"        verified {pin.url}")
-                else:
-                    status = 1
-                    print(f"        SHA-256 MISMATCH for {pin.url}: computed {actual}")
         if updates:
             MATRIX_PATH.write_text(apply_updates(text, updates), encoding="utf-8")
     except (LookupError, OSError, ValueError) as error:
