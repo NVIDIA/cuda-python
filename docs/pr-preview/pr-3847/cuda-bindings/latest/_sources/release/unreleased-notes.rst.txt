@@ -102,6 +102,10 @@ Bug Fixes
   was ignored.
   (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
 
+- ``nvml.device_get_gsp_firmware_version`` no longer overflows the stack, which crashed the process on any GPU
+  running GSP firmware.
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
 - ``nvml.device_set_hostname_v1`` now always sends a null-terminated hostname, and accepts at most 63 characters
   (it accepted 64).
   (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
