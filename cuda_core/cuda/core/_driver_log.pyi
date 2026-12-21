@@ -20,6 +20,7 @@ class DriverLog:
     .. versionadded:: 1.4.0
     """
     __slots__ = ()
+
     @property
     def error_note_enabled(self) -> bool:
         """Whether error notes are enabled (read-only).

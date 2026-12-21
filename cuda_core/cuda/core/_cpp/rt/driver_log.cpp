@@ -113,20 +113,14 @@ on_driver_log(void * /*data*/, CUlogLevel /*level*/, char *message, std::size_t 
 CUresult
 error_note_register() noexcept
 {
-    // Resolve the table before the lock: a fill acquires the GIL.
-    if (!ensure_fn_table(FnTable::driver)) {
-        report_unavailable_fn(FnTable::driver, "cuLogsRegisterCallback");
-        return CUDA_ERROR_NOT_INITIALIZED;
-    }
+    // Resolve before the lock: filling the table acquires the GIL.
+    auto fn = DRIVER_FN(cuLogsRegisterCallback);
     std::scoped_lock lock(reg_mutex());
     if (g_handle.load() != nullptr) {
         return CUDA_SUCCESS;
     }
-    if (p_cuLogsRegisterCallback == nullptr) {
-        return CUDA_ERROR_NOT_SUPPORTED;
-    }
     CUlogsCallbackHandle handle = nullptr;
-    CUresult status = p_cuLogsRegisterCallback(on_driver_log, nullptr, &handle);  // raw: under reg_mutex()
+    CUresult status = fn(on_driver_log, nullptr, &handle);
     if (status == CUDA_SUCCESS) {
         g_handle.store(handle);
     }
@@ -136,20 +130,17 @@ error_note_register() noexcept
 CUresult
 error_note_unregister() noexcept
 {
-    if (!ensure_fn_table(FnTable::driver)) {
-        report_unavailable_fn(FnTable::driver, "cuLogsUnregisterCallback");
-        return CUDA_ERROR_NOT_INITIALIZED;
+    if (g_handle.load() == nullptr) {
+        return CUDA_SUCCESS;
     }
+    auto fn = DRIVER_FN(cuLogsUnregisterCallback);
     std::scoped_lock lock(reg_mutex());
     CUlogsCallbackHandle handle = g_handle.load();
     if (handle == nullptr) {
         return CUDA_SUCCESS;
     }
-    if (p_cuLogsUnregisterCallback == nullptr) {
-        return CUDA_ERROR_NOT_SUPPORTED;
-    }
     // Returns after the driver stops calling on_driver_log.
-    CUresult status = p_cuLogsUnregisterCallback(handle);  // raw: under reg_mutex()
+    CUresult status = fn(handle);
     if (status == CUDA_SUCCESS) {
         g_handle.store(nullptr);
     }

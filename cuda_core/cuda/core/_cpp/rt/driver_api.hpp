@@ -28,8 +28,10 @@ namespace cuda_core::rt {
 // The first DRIVER_CALL that finds its pointer null fills the table, so that
 // `import cuda.core` never touches the driver. The fill acquires the GIL and
 // runs Python (see py_driver_fns.cpp), so a DRIVER_CALL must not run while the
-// thread holds a C++ lock. Call ensure_fn_table() before you take the lock.
-// Inside the lock, use the raw pointer (see deviceptr_import_ipc).
+// thread holds a C++ lock. Prefer resolving the pointer before the lock with
+// `auto fn = DRIVER_FN(name);` and calling `fn(...)` under the lock (see
+// driver_log.cpp). Existing code may also call ensure_fn_table() before the
+// lock and use the raw pointer inside it (see deviceptr_import_ipc).
 //
 // After the fill a pointer is either the driver's entry point or null because
 // the installed driver does not provide that function. Functions introduced

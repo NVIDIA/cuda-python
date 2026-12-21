@@ -138,9 +138,8 @@ def test_driver_function_table_matches_the_cuda_bindings_loader():
 def test_driver_calls_go_through_the_table():
     """Every driver call uses DRIVER_CALL or a pw_ wrapper, which resolves the
     table on first use and never dereferences null. The only raw p_ calls are
-    the table's own machinery and the sites under a mutex: the IPC pointer cache's and the
-    driver log callback registration's. Those sites resolve the table before the lock and
-    carry the `// raw:` mark."""
+    the table's own machinery and the IPC pointer cache's site under a mutex,
+    which resolves the table before the lock and carries the `// raw:` mark."""
     machinery = {"driver_api.hpp", "driver_api.cpp", "py_driver_fns.cpp", "internal.hpp"}
     raw_call = re.compile(r"\bp_(cu|nv)\w+\b")  # calls and null checks alike
     offenders = []
@@ -157,7 +156,7 @@ def test_driver_calls_go_through_the_table():
         for number, line in enumerate(read(path).splitlines(), 1)
         if "// raw:" in line
     ]
-    assert {name.split(":")[0] for name in marked} == {"driver_log.cpp", "memory.cpp"}, marked
+    assert {name.split(":")[0] for name in marked} == {"memory.cpp"}, marked
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-1")
