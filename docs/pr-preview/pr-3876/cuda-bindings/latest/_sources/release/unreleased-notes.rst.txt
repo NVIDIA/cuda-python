@@ -106,6 +106,10 @@ Bug Fixes
   running GSP firmware.
   (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
 
+- ``nvml.device_set_hostname_v1`` now always sends a null-terminated hostname, and accepts at most 63 characters
+  (it accepted 64).
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
 - The ``nvml`` running-process getters (``device_get_compute_running_processes_v3``,
   ``device_get_graphics_running_processes_v3``, ``device_get_mps_compute_running_processes_v3``,
   ``device_get_running_process_detail_list`` and ``device_get_processes_utilization_info``) no longer raise
@@ -113,6 +117,11 @@ Bug Fixes
   ``device_get_processes_utilization_info`` handle at most 1024 processes. This also fixes
   ``cuda.core.system.Device.compute_running_processes``.
   (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
+- Assigning a struct-array wrapper of ``nvml`` or ``cufile`` to an element or slice of another wrapper of the
+  same type (for example ``a[0] = b[0]`` or ``a[0:2] = b``) now copies its elements. Before, it raised
+  ``OverflowError``, or stored the address of the wrapper in the first field if that fit. The key may be an
+  integer, a NumPy integer or a slice. A source whose size does not match the destination raises ``ValueError``.
 
 Prerelease feature
 ------------------

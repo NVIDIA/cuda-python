@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=e90626bf"></script>
+    <script src="../_static/documentation_options.js?v=b10fb801"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev253';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev256';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -769,6 +769,9 @@ was ignored.
 <li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_get_gsp_firmware_version</span></code> no longer overflows the stack, which crashed the process on any GPU
 running GSP firmware.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nvml.device_set_hostname_v1</span></code> now always sends a null-terminated hostname, and accepts at most 63 characters
+(it accepted 64).
+(<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">nvml</span></code> running-process getters (<code class="docutils literal notranslate"><span class="pre">device_get_compute_running_processes_v3</span></code>,
 <code class="docutils literal notranslate"><span class="pre">device_get_graphics_running_processes_v3</span></code>, <code class="docutils literal notranslate"><span class="pre">device_get_mps_compute_running_processes_v3</span></code>,
 <code class="docutils literal notranslate"><span class="pre">device_get_running_process_detail_list</span></code> and <code class="docutils literal notranslate"><span class="pre">device_get_processes_utilization_info</span></code>) no longer raise
@@ -776,6 +779,10 @@ running GSP firmware.
 <code class="docutils literal notranslate"><span class="pre">device_get_processes_utilization_info</span></code> handle at most 1024 processes. This also fixes
 <code class="docutils literal notranslate"><span class="pre">cuda.core.system.Device.compute_running_processes</span></code>.
 (<a class="reference external" href="https://github.com/NVIDIA/cuda-python/issues/3801">Issue #3801</a>)</p></li>
+<li><p>Assigning a struct-array wrapper of <code class="docutils literal notranslate"><span class="pre">nvml</span></code> or <code class="docutils literal notranslate"><span class="pre">cufile</span></code> to an element or slice of another wrapper of the
+same type (for example <code class="docutils literal notranslate"><span class="pre">a[0]</span> <span class="pre">=</span> <span class="pre">b[0]</span></code> or <code class="docutils literal notranslate"><span class="pre">a[0:2]</span> <span class="pre">=</span> <span class="pre">b</span></code>) now copies its elements. Before, it raised
+<code class="docutils literal notranslate"><span class="pre">OverflowError</span></code>, or stored the address of the wrapper in the first field if that fit. The key may be an
+integer, a NumPy integer or a slice. A source whose size does not match the destination raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
 </ul>
 </section>
 <section id="prerelease-feature">
