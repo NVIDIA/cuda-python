@@ -1,0 +1,938 @@
+
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>How the search works &#8212; cuda.pathfinder</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=a95f357e85573c9b56d5"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5" />
+
+
+
+    <script src="_static/documentation_options.js?v=8ea4bfaa"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=35a8b989"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'search_order';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-pathfinder/nv-versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.10.2';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+
+    <link rel="canonical" href="https://nvidia.github.io/cuda-python/pr-preview/pr-3873/cuda-pathfinder/latest/search_order.html" />
+    <link rel="icon" href="_static/favicon.png"/>
+
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Troubleshooting" href="troubleshooting.html" />
+    <link rel="prev" title="Getting started" href="getting_started.html" />
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+
+
+  </head>
+
+  <body data-default-mode="">
+
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+<aside class="bd-header-announcement" aria-label="Announcement">
+  <div class="bd-header-announcement__content"><em>Warning</em>: This documentation is only a preview for <a href="https://github.com/NVIDIA/cuda-python/pull/3873">PR 3873</a>!</div>
+</aside>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="cuda.pathfinder - Home"/>
+    <img src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="cuda.pathfinder - Home"/>
+  
+  
+    <p class="title logo__title">cuda.pathfinder</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    How the search works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="troubleshooting.html">
+    Troubleshooting
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    cuda.pathfinder API Reference
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="contribute.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="license.html">
+    Software License Agreement
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="release.html">
+    Release Notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="cuda.pathfinder - Home"/>
+    <img src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="cuda.pathfinder - Home"/>
+  
+  
+    <p class="title logo__title">cuda.pathfinder</p>
+  
+</a>
+
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+          
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="install.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    How the search works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="troubleshooting.html">
+    Troubleshooting
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    cuda.pathfinder API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="contribute.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="license.html">
+    Software License Agreement
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="release.html">
+    Release Notes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Table of Contents">
+  <p class="bd-links__title" role="heading" aria-level="1">Table of Contents</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">How the search works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="api.html"><code class="docutils literal notranslate"><span class="pre">cuda.pathfinder</span></code> API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.get_cuda_path_or_home.html">cuda.pathfinder.get_cuda_path_or_home</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES.html">cuda.pathfinder.SUPPORTED_NVIDIA_LIBNAMES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.load_nvidia_dynamic_lib.html">cuda.pathfinder.load_nvidia_dynamic_lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.LoadedDL.html">cuda.pathfinder.LoadedDL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.DynamicLibNotFoundError.html">cuda.pathfinder.DynamicLibNotFoundError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.DynamicLibUnknownError.html">cuda.pathfinder.DynamicLibUnknownError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.DynamicLibNotAvailableError.html">cuda.pathfinder.DynamicLibNotAvailableError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.UnsupportedArchError.html">cuda.pathfinder.UnsupportedArchError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.SUPPORTED_HEADERS_CTK.html">cuda.pathfinder.SUPPORTED_HEADERS_CTK</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.find_nvidia_header_directory.html">cuda.pathfinder.find_nvidia_header_directory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.locate_nvidia_header_directory.html">cuda.pathfinder.locate_nvidia_header_directory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.LocatedHeaderDir.html">cuda.pathfinder.LocatedHeaderDir</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.SUPPORTED_BINARY_UTILITIES.html">cuda.pathfinder.SUPPORTED_BINARY_UTILITIES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.find_nvidia_binary_utility.html">cuda.pathfinder.find_nvidia_binary_utility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.SUPPORTED_BITCODE_LIBS.html">cuda.pathfinder.SUPPORTED_BITCODE_LIBS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.find_bitcode_lib.html">cuda.pathfinder.find_bitcode_lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.locate_bitcode_lib.html">cuda.pathfinder.locate_bitcode_lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.LocatedBitcodeLib.html">cuda.pathfinder.LocatedBitcodeLib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.BitcodeLibNotFoundError.html">cuda.pathfinder.BitcodeLibNotFoundError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.SUPPORTED_STATIC_LIBS.html">cuda.pathfinder.SUPPORTED_STATIC_LIBS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.find_static_lib.html">cuda.pathfinder.find_static_lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.locate_static_lib.html">cuda.pathfinder.locate_static_lib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.LocatedStaticLib.html">cuda.pathfinder.LocatedStaticLib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/cuda.pathfinder.StaticLibNotFoundError.html">cuda.pathfinder.StaticLibNotFoundError</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="contribute.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">Software License Agreement</a></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="release/1.10.1-notes.html">1.10.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.10.0-notes.html">1.10.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.9.1-notes.html">1.9.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.9.0-notes.html">1.9.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.8.6-notes.html">1.8.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.8.5-notes.html">1.8.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.8.4-notes.html">1.8.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.8.3-notes.html">1.8.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.8.2-notes.html">1.8.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.8.1-notes.html">1.8.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.8.0-notes.html">1.8.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.7.0-notes.html">1.7.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.6.1-notes.html">1.6.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.6.0-notes.html">1.6.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.5.6-notes.html">1.5.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.5.5-notes.html">1.5.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.5.4-notes.html">1.5.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.5.3-notes.html">1.5.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.5.2-notes.html">1.5.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.5.1-notes.html">1.5.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.5.0-notes.html">1.5.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.4.4-notes.html">1.4.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.4.3-notes.html">1.4.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.4.2-notes.html">1.4.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.4.1-notes.html">1.4.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.4.0-notes.html">1.4.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.3.5-notes.html">1.3.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.3.4-notes.html">1.3.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.3.3-notes.html">1.3.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.3.2-notes.html">1.3.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.3.1-notes.html">1.3.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.3.0-notes.html">1.3.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.2.3-notes.html">1.2.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.2.2-notes.html">1.2.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.2.1-notes.html">1.2.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.2.0-notes.html">1.2.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.1.0-notes.html">1.1.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="release/1.0.0-notes.html">1.0.0</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">How the search works</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="how-the-search-works">
+<h1>How the search works<a class="headerlink" href="#how-the-search-works" title="Link to this heading">#</a></h1>
+<p>Every function tries a fixed list of places, in order, and stops at the first
+one that has the component. The search is done separately for each component:
+two libraries can come from two different places.</p>
+<section id="the-places">
+<h2>The places<a class="headerlink" href="#the-places" title="Link to this heading">#</a></h2>
+<dl class="simple">
+<dt><strong>NVIDIA wheels</strong></dt><dd><p>Packages installed with <code class="docutils literal notranslate"><span class="pre">pip</span></code>, such as <code class="docutils literal notranslate"><span class="pre">cuda-toolkit</span></code>. They put their
+files under <code class="docutils literal notranslate"><span class="pre">nvidia/</span></code> in <code class="docutils literal notranslate"><span class="pre">site-packages</span></code>.</p>
+</dd>
+<dt><strong>Conda environment</strong></dt><dd><p>The active conda environment, read from the <code class="docutils literal notranslate"><span class="pre">CONDA_PREFIX</span></code> environment
+variable.</p>
+</dd>
+<dt><strong>Operating system loader</strong> (dynamic libraries only)</dt><dd><p>The normal search of <code class="docutils literal notranslate"><span class="pre">dlopen</span></code> on Linux (<code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code>, the linker
+cache) and of <code class="docutils literal notranslate"><span class="pre">LoadLibraryExW</span></code> on Windows (which includes <code class="docutils literal notranslate"><span class="pre">PATH</span></code>).</p>
+</dd>
+<dt><strong>Product environment variables</strong></dt><dd><p>A variable that names the install root of one product, such as
+<code class="docutils literal notranslate"><span class="pre">CUDNN_PATH</span></code> or <code class="docutils literal notranslate"><span class="pre">NCCL_HOME</span></code>.</p>
+</dd>
+<dt><strong>CUDA Toolkit environment variables</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code>, then <code class="docutils literal notranslate"><span class="pre">CUDA_HOME</span></code>. See <a class="reference internal" href="generated/cuda.pathfinder.get_cuda_path_or_home.html#cuda.pathfinder.get_cuda_path_or_home" title="cuda.pathfinder.get_cuda_path_or_home"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cuda_path_or_home()</span></code></a>. If
+both are set and differ, <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> wins and a warning is issued.</p>
+</dd>
+<dt><strong>CUDA Toolkit root found through the loader</strong></dt><dd><p>If the operating system loader can find <code class="docutils literal notranslate"><span class="pre">cudart</span></code>, the toolkit root is
+derived from its path. This check runs in a separate Python process, so
+it does not load anything into yours.</p>
+</dd>
+<dt><strong>System install directories</strong></dt><dd><p>Standard install locations for some products, such as <code class="docutils literal notranslate"><span class="pre">/usr/include</span></code> on
+Linux or a versioned cuDNN directory under <code class="docutils literal notranslate"><span class="pre">Program</span> <span class="pre">Files</span></code> on Windows.</p>
+</dd>
+</dl>
+</section>
+<section id="the-order-for-each-kind-of-component">
+<h2>The order for each kind of component<a class="headerlink" href="#the-order-for-each-kind-of-component" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Search order</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Dynamic libraries</p></td>
+<td><ol class="arabic simple">
+<li><p>Already loaded in this process</p></li>
+<li><p>NVIDIA wheels</p></li>
+<li><p>Conda environment</p></li>
+<li><p>Operating system loader</p></li>
+<li><p>Product environment variables</p></li>
+<li><p>CUDA Toolkit environment variables</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Program</span> <span class="pre">Files</span></code> (Windows, selected libraries)</p></li>
+<li><p>CUDA Toolkit root found through the loader (selected libraries,
+such as <code class="docutils literal notranslate"><span class="pre">nvvm</span></code> and <code class="docutils literal notranslate"><span class="pre">cupti</span></code>)</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Driver libraries (<code class="docutils literal notranslate"><span class="pre">cuda</span></code>, <code class="docutils literal notranslate"><span class="pre">nvml</span></code>)</p></td>
+<td><ol class="arabic simple">
+<li><p>Already loaded in this process</p></li>
+<li><p>Operating system loader</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Headers</p></td>
+<td><ol class="arabic simple">
+<li><p>NVIDIA wheels</p></li>
+<li><p>Conda environment</p></li>
+<li><p>Product environment variables</p></li>
+<li><p>CUDA Toolkit environment variables</p></li>
+<li><p>CUDA Toolkit root found through the loader (CUDA Toolkit headers)</p></li>
+<li><p>System install directories</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Binary utilities</p></td>
+<td><ol class="arabic simple">
+<li><p>NVIDIA wheels</p></li>
+<li><p>Conda environment</p></li>
+<li><p>Nsight install (Windows, <code class="docutils literal notranslate"><span class="pre">nsys</span></code> and <code class="docutils literal notranslate"><span class="pre">ncu</span></code> only). The search
+for these two stops here.</p></li>
+<li><p>CUDA Toolkit environment variables</p></li>
+<li><p>CUDA Toolkit root found through the loader</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Static and bitcode libraries</p></td>
+<td><ol class="arabic simple">
+<li><p>NVIDIA wheels</p></li>
+<li><p>Conda environment</p></li>
+<li><p>CUDA Toolkit environment variables</p></li>
+</ol>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each function’s reference page describes its order in full detail.</p>
+</section>
+<section id="cuda-path-is-a-fallback-not-a-selector">
+<h2><code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> is a fallback, not a selector<a class="headerlink" href="#cuda-path-is-a-fallback-not-a-selector" title="Link to this heading">#</a></h2>
+<p>For dynamic libraries, <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> is read <em>after</em> wheels, conda and the
+operating system loader. Setting it does not override a copy that an earlier
+step finds. To use a specific toolkit, make sure no earlier step finds
+another one: for example, uninstall the wheel or leave the conda environment.</p>
+</section>
+<section id="where-a-component-was-found">
+<h2>Where a component was found<a class="headerlink" href="#where-a-component-was-found" title="Link to this heading">#</a></h2>
+<p>The objects returned by <a class="reference internal" href="generated/cuda.pathfinder.load_nvidia_dynamic_lib.html#cuda.pathfinder.load_nvidia_dynamic_lib" title="cuda.pathfinder.load_nvidia_dynamic_lib"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_nvidia_dynamic_lib()</span></code></a> and the <code class="docutils literal notranslate"><span class="pre">locate_*</span></code>
+functions carry a <code class="docutils literal notranslate"><span class="pre">found_via</span></code> label. The <code class="docutils literal notranslate"><span class="pre">find_*</span></code> functions return only a
+path.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">found_via</span></code></p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;was-already-loaded-from-elsewhere&quot;</span></code></p></td>
+<td><p>Another component had already loaded the library.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;site-packages&quot;</span></code></p></td>
+<td><p>An NVIDIA wheel.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;conda&quot;</span></code></p></td>
+<td><p>The active conda environment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;system-search&quot;</span></code></p></td>
+<td><p>The operating system loader.</p></td>
+</tr>
+<tr class="row-even"><td><p>An environment variable name, such as <code class="docutils literal notranslate"><span class="pre">&quot;CUDNN_PATH&quot;</span></code></p></td>
+<td><p>That product environment variable.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;CUDA_PATH&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> or <code class="docutils literal notranslate"><span class="pre">CUDA_HOME</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;ProgramFiles&quot;</span></code></p></td>
+<td><p>An install directory under <code class="docutils literal notranslate"><span class="pre">Program</span> <span class="pre">Files</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;system-ctk-root&quot;</span></code></p></td>
+<td><p>The CUDA Toolkit root found through the loader.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;supported_install_dir&quot;</span></code></p></td>
+<td><p>A system install directory (headers).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="results-are-cached">
+<h2>Results are cached<a class="headerlink" href="#results-are-cached" title="Link to this heading">#</a></h2>
+<p>Most lookups cache their result, per name, for the lifetime of the process:
+<a class="reference internal" href="generated/cuda.pathfinder.load_nvidia_dynamic_lib.html#cuda.pathfinder.load_nvidia_dynamic_lib" title="cuda.pathfinder.load_nvidia_dynamic_lib"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_nvidia_dynamic_lib()</span></code></a>, the header lookups,
+<a class="reference internal" href="generated/cuda.pathfinder.find_nvidia_binary_utility.html#cuda.pathfinder.find_nvidia_binary_utility" title="cuda.pathfinder.find_nvidia_binary_utility"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_nvidia_binary_utility()</span></code></a>, <a class="reference internal" href="generated/cuda.pathfinder.find_static_lib.html#cuda.pathfinder.find_static_lib" title="cuda.pathfinder.find_static_lib"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_static_lib()</span></code></a> and
+<a class="reference internal" href="generated/cuda.pathfinder.find_bitcode_lib.html#cuda.pathfinder.find_bitcode_lib" title="cuda.pathfinder.find_bitcode_lib"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_bitcode_lib()</span></code></a>. The value of <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> / <code class="docutils literal notranslate"><span class="pre">CUDA_HOME</span></code> is
+cached too. <a class="reference internal" href="generated/cuda.pathfinder.locate_static_lib.html#cuda.pathfinder.locate_static_lib" title="cuda.pathfinder.locate_static_lib"><code class="xref py py-func docutils literal notranslate"><span class="pre">locate_static_lib()</span></code></a> and <a class="reference internal" href="generated/cuda.pathfinder.locate_bitcode_lib.html#cuda.pathfinder.locate_bitcode_lib" title="cuda.pathfinder.locate_bitcode_lib"><code class="xref py py-func docutils literal notranslate"><span class="pre">locate_bitcode_lib()</span></code></a> search
+again on every call, but the list of wheel directories they read is cached,
+so a wheel installed after the first call is not seen.</p>
+<p>For a cached lookup, changing an environment variable or installing a
+package after the first call for a name has no effect on later calls for
+that name. Set up the environment before the first use of
+<code class="docutils literal notranslate"><span class="pre">cuda.pathfinder</span></code>, and restart Python after installing a package.</p>
+</section>
+<section id="architecture-on-windows">
+<h2>Architecture on Windows<a class="headerlink" href="#architecture-on-windows" title="Link to this heading">#</a></h2>
+<p>On Windows on Arm, dynamic and static libraries are chosen to match the
+architecture of the Python interpreter, because they are loaded into or
+linked for that process.</p>
+<p>For a standalone Nsight install, Pathfinder chooses <code class="docutils literal notranslate"><span class="pre">nsys</span></code> and <code class="docutils literal notranslate"><span class="pre">ncu</span></code> to
+match the machine architecture. These tools run as separate processes and
+can use a different architecture from the Python interpreter. Pathfinder
+skips the architecture check for other utilities.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="getting_started.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Getting started</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="troubleshooting.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Troubleshooting</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+
+
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-places">The places</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-order-for-each-kind-of-component">The order for each kind of component</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda-path-is-a-fallback-not-a-selector"><code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> is a fallback, not a selector</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-a-component-was-found">Where a component was found</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results-are-cached">Results are cached</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture-on-windows">Architecture on Windows</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5"></script>
+
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+<a class="footer-brand logo" href="https://www.nvidia.com">
+  <img src="_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" class="logo__image only-light" alt="NVIDIA"/>
+  <img src="_static/nvidia-logo-horiz-rgb-1c-wht-for-screen.svg" class="logo__image only-dark" alt="NVIDIA"/>
+</a></div>
+      
+        <div class="footer-item">
+
+<div class="footer-links">
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/">Privacy Policy</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/privacy-center/">Your Privacy Choices</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/">Terms of Service</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/accessibility/">Accessibility</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/company-policies/">Corporate Policies</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/product-security/">Product Security</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/contact/">Contact</a>
+  
+  
+  
+</div>
+</div>
+      
+        <div class="footer-item">
+
+
+
+
+  <p class="copyright">
+    
+      Copyright © 2025, NVIDIA.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>
