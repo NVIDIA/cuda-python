@@ -39,8 +39,7 @@ bool error_note_is_registered() noexcept;
 int error_note_get_buffer_size() noexcept;
 void error_note_set_buffer_size(int n) noexcept;
 
-// Move this thread's log lines, oldest first, into `out` and leave the buffer
-// empty. No allocation.
+// Copy this thread's log lines, oldest first, into `out` and clear the buffer.
 void error_note_drain(std::vector<std::string> &out) noexcept;
 
 }  // namespace cuda_core::rt

@@ -137,6 +137,22 @@ def test_buffer_keeps_the_newest_lines(fail):
     assert notes(fail) == [TITLE, R1025, RET]  # M0, MRET dropped
     log.error_note_buffer_size = 1
     assert notes(fail) == [TITLE, RET]
+    # Wrap around and drain in oldest-first order (4 lines into 3 slots).
+    log.error_note_buffer_size = 3
+    other_library_fails()
+    assert notes(fail) == [TITLE, MRET, R1025, RET]
+    # Grow while wrapped: keeps buffered lines in order.
+    other_library_fails()
+    other_library_fails()
+    log.error_note_buffer_size = 5
+    assert notes(fail) == [TITLE, MRET, M0, MRET, R1025, RET]
+    # Shrink while wrapped: keeps the newest lines in order.
+    log.error_note_buffer_size = 4
+    other_library_fails()
+    other_library_fails()
+    other_library_fails()
+    log.error_note_buffer_size = 3
+    assert notes(fail) == [TITLE, MRET, R1025, RET]
 
 
 @pytest.mark.agent_authored(model="claude-opus-5-5")
