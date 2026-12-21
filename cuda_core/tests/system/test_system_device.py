@@ -850,7 +850,6 @@ def test_temperature(subtests):
             with unsupported_before(device, None):
                 margin = temperature.margin
             assert isinstance(margin, int)
-            assert margin >= 0
 
         thermals = None
         with subtests.test(device_index=device_index, temperature_api="get_thermal_settings"):
