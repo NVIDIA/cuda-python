@@ -34,6 +34,8 @@ class DriverLog:
     guarantee. If the callback thread differs, notes are missing.
 
     Error notes are off by default and require CUDA driver 12.9 or newer.
+
+    .. versionadded:: 1.4.0
     """
 
     # DriverLog has no state of its own: every instance controls the same
@@ -42,7 +44,10 @@ class DriverLog:
 
     @property
     def error_note_enabled(self) -> bool:
-        """Whether error notes are enabled (read-only)."""
+        """Whether error notes are enabled (read-only).
+
+        .. versionadded:: 1.4.0
+        """
         return error_note_is_registered()
 
     @property
@@ -51,6 +56,8 @@ class DriverLog:
 
         A failed driver call may log several lines. When the buffer is full,
         a new line drops the oldest one.
+
+        .. versionadded:: 1.4.0
         """
         return error_note_get_buffer_size()
 
@@ -69,6 +76,8 @@ class DriverLog:
         ------
         NotImplementedError
             If the CUDA driver is older than 12.9.
+
+        .. versionadded:: 1.4.0
         """
         cdef cydriver.CUresult st
         if cy_driver_version() < (12, 9, 0):
@@ -78,7 +87,10 @@ class DriverLog:
         HANDLE_RETURN(st)
 
     def disable_error_note(self) -> None:
-        """Disable error notes for every thread. Calling it again has no effect."""
+        """Disable error notes for every thread. Calling it again has no effect.
+
+        .. versionadded:: 1.4.0
+        """
         cdef cydriver.CUresult st
         with nogil:
             st = error_note_unregister()

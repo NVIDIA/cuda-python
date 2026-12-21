@@ -48,6 +48,10 @@ fails, the second failure is attached to the exception as a note
 (:meth:`BaseException.add_note`), which appears in the traceback and in
 ``__notes__``.
 
+When :meth:`utils.DriverLog.enable_error_note` is enabled, a :class:`CUDAError`
+raised for a failed driver call also carries that thread's buffered CUDA driver
+log lines as notes under the title ``CUDA driver log``.
+
 Failures that cannot be raised
 ------------------------------
 

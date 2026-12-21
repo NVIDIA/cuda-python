@@ -16,17 +16,24 @@ class DriverLog:
     guarantee. If the callback thread differs, notes are missing.
 
     Error notes are off by default and require CUDA driver 12.9 or newer.
+
+    .. versionadded:: 1.4.0
     """
     __slots__ = ()
     @property
     def error_note_enabled(self) -> bool:
-        """Whether error notes are enabled (read-only)."""
+        """Whether error notes are enabled (read-only).
+
+        .. versionadded:: 1.4.0
+        """
     @property
     def error_note_buffer_size(self) -> int:
         """The most log lines each thread keeps (default 10, max 1000).
 
         A failed driver call may log several lines. When the buffer is full,
         a new line drops the oldest one.
+
+        .. versionadded:: 1.4.0
         """
     @error_note_buffer_size.setter
     def error_note_buffer_size(self, n: int) -> None: ...
@@ -37,6 +44,11 @@ class DriverLog:
         ------
         NotImplementedError
             If the CUDA driver is older than 12.9.
+
+        .. versionadded:: 1.4.0
         """
     def disable_error_note(self) -> None:
-        """Disable error notes for every thread. Calling it again has no effect."""
+        """Disable error notes for every thread. Calling it again has no effect.
+
+        .. versionadded:: 1.4.0
+        """
