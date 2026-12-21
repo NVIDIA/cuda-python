@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated with version 12.9.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8584bcede4cc6c30a92820d61f8b74e3e207c21dcadf9baaf7e6ae244f646a25
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=887a40aa1c17eb2a8be1117227f0b7e41919225656a9e2858c45909af6c65f9c
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -626,6 +626,22 @@ cdef class IOEvents:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, IOEvents):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<IOEvents>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -973,6 +989,22 @@ cdef class Descr:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, Descr):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<Descr>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -1192,6 +1224,22 @@ cdef class IOParams:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, IOParams):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<IOParams>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod

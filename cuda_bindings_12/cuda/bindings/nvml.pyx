@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c99fccd89b2bc5dcf993e7d453fc6a2fa5bcb478a6a08ecfa2f835db31aa3e1c
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c9dcf2719bef660ab006a883a15d738fddded41e1864954bf9f0c11af0486192
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -4438,6 +4438,22 @@ cdef class ProcessInfo:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, ProcessInfo):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<ProcessInfo>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -4659,6 +4675,22 @@ cdef class ProcessDetail_v1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, ProcessDetail_v1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<ProcessDetail_v1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -5399,6 +5431,22 @@ cdef class BridgeChipInfo:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, BridgeChipInfo):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<BridgeChipInfo>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -5843,6 +5891,22 @@ cdef class _py_anon_pod0:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, _py_anon_pod0):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<_py_anon_pod0>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -6197,6 +6261,22 @@ cdef class ClkMonFaultInfo:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, ClkMonFaultInfo):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<ClkMonFaultInfo>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -6631,6 +6711,22 @@ cdef class ProcessUtilizationSample:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, ProcessUtilizationSample):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<ProcessUtilizationSample>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -6894,6 +6990,22 @@ cdef class ProcessUtilizationInfo_v1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, ProcessUtilizationInfo_v1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<ProcessUtilizationInfo_v1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -7870,6 +7982,22 @@ cdef class _py_anon_pod1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, _py_anon_pod1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<_py_anon_pod1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -8496,6 +8624,22 @@ cdef class VgpuProcessUtilizationSample:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, VgpuProcessUtilizationSample):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<VgpuProcessUtilizationSample>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -8785,6 +8929,22 @@ cdef class VgpuProcessUtilizationInfo_v1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, VgpuProcessUtilizationInfo_v1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<VgpuProcessUtilizationInfo_v1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -9334,6 +9494,22 @@ cdef class VgpuSchedulerLogEntry:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, VgpuSchedulerLogEntry):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<VgpuSchedulerLogEntry>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -11098,6 +11274,22 @@ cdef class HwbcEntry:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, HwbcEntry):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<HwbcEntry>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -11808,6 +12000,22 @@ cdef class UnitFanInfo:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, UnitFanInfo):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<UnitFanInfo>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -12174,6 +12382,22 @@ cdef class SystemEventData_v1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, SystemEventData_v1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<SystemEventData_v1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -12637,6 +12861,22 @@ cdef class EncoderSessionInfo:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, EncoderSessionInfo):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<EncoderSessionInfo>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -13119,6 +13359,22 @@ cdef class FBCSessionInfo:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, FBCSessionInfo):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<FBCSessionInfo>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -15617,6 +15873,22 @@ cdef class GpuInstancePlacement:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, GpuInstancePlacement):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<GpuInstancePlacement>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -16084,6 +16356,22 @@ cdef class ComputeInstancePlacement:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, ComputeInstancePlacement):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<ComputeInstancePlacement>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -17350,6 +17638,22 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, EccSramUniqueUncorrectedErrorEntry_v1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<EccSramUniqueUncorrectedErrorEntry_v1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -17929,6 +18233,22 @@ cdef class NvlinkFirmwareVersion:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, NvlinkFirmwareVersion):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<NvlinkFirmwareVersion>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -18504,6 +18824,22 @@ cdef class VgpuSchedulerLogEntry_v2:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, VgpuSchedulerLogEntry_v2):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<VgpuSchedulerLogEntry_v2>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -19999,6 +20335,22 @@ cdef class PmgrPwrTuple:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PmgrPwrTuple):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PmgrPwrTuple>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -20178,6 +20530,22 @@ cdef class RailMetrics:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, RailMetrics):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<RailMetrics>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -20343,6 +20711,22 @@ cdef class PwrModelMetricsDlppm1xPerf:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PwrModelMetricsDlppm1xPerf):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PwrModelMetricsDlppm1xPerf>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -20520,6 +20904,22 @@ cdef class PwrModelMetricsSamplePfpp1x:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PwrModelMetricsSamplePfpp1x):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PwrModelMetricsSamplePfpp1x>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -20699,6 +21099,22 @@ cdef class PwrModelOperatingPointPfpp1x:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PwrModelOperatingPointPfpp1x):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PwrModelOperatingPointPfpp1x>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -22515,6 +22931,22 @@ cdef class NvlinkTelemetrySample_v1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, NvlinkTelemetrySample_v1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<NvlinkTelemetrySample_v1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -24350,6 +24782,22 @@ cdef class Sample:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, Sample):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<Sample>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -24577,6 +25025,22 @@ cdef class VgpuInstanceUtilizationSample:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, VgpuInstanceUtilizationSample):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<VgpuInstanceUtilizationSample>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -24828,6 +25292,22 @@ cdef class VgpuInstanceUtilizationInfo_v1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, VgpuInstanceUtilizationInfo_v1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<VgpuInstanceUtilizationInfo_v1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -25075,6 +25555,22 @@ cdef class FieldValue:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, FieldValue):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<FieldValue>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -26867,6 +27363,22 @@ cdef class GridLicensableFeature:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, GridLicensableFeature):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<GridLicensableFeature>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -28510,6 +29022,22 @@ cdef class CoreRailMetrics:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, CoreRailMetrics):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<CoreRailMetrics>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -28736,6 +29264,22 @@ cdef class PwrModelMetricsPfpp1x:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PwrModelMetricsPfpp1x):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PwrModelMetricsPfpp1x>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -29916,6 +30460,22 @@ cdef class PRMCounter_v1:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PRMCounter_v1):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PRMCounter_v1>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -31616,6 +32176,22 @@ cdef class PwrModelMetricsDlppm1x:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PwrModelMetricsDlppm1x):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PwrModelMetricsDlppm1x>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -31779,6 +32355,22 @@ cdef class PerfMetricsPfpp1xSample:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PerfMetricsPfpp1xSample):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PerfMetricsPfpp1xSample>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -31953,6 +32545,22 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PwrModelMetricsDlppm1xDramclkEstimates):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PwrModelMetricsDlppm1xDramclkEstimates>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -32178,6 +32786,22 @@ cdef class ObservedMetrics:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, ObservedMetrics):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<ObservedMetrics>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -32341,6 +32965,22 @@ cdef class PerfMetricsDlppc2xSample:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PerfMetricsDlppc2xSample):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PerfMetricsDlppc2xSample>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -32693,6 +33333,22 @@ cdef class PerfMetricControllerSample:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PerfMetricControllerSample):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PerfMetricControllerSample>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
@@ -32867,6 +33523,22 @@ cdef class PerfMetricsSample:
         return out
 
     def __setitem__(self, key, val):
+        cdef ssize_t key_
+        cdef ssize_t size
+        if isinstance(val, PerfMetricsSample):
+            # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+            if isinstance(key, int):
+                key_ = key
+                size = self._data.size
+                if key_ >= size or key_ <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key_ < 0:
+                    key_ += size
+                key = slice(key_, key_+1)
+            src = (<PerfMetricsSample>val)._data
+            if self._data[key].shape != src.shape:
+                raise ValueError("size of the value does not match the size of the destination")
+            val = src
         self._data[key] = val
 
     @staticmethod
