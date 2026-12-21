@@ -44,6 +44,9 @@
             constraints: { python: "3.11" },
             rangeStrategy: "bump",
             groupName: "sample {{depName}}",
+            prBodyNotes: [
+                "Check each affected sample's README and update any minimum versions and installation commands to match the new requirements.",
+            ],
         },
         {
             description: "Keep sample minimums compatible with CI pins and locked environments",
