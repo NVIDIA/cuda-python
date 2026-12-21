@@ -106,6 +106,10 @@ Bug Fixes
   running GSP firmware.
   (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
 
+- ``nvml.device_set_hostname_v1`` now always sends a null-terminated hostname, and accepts at most 63 characters
+  (it accepted 64).
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
 - The ``nvml`` running-process getters (``device_get_compute_running_processes_v3``,
   ``device_get_graphics_running_processes_v3``, ``device_get_mps_compute_running_processes_v3``,
   ``device_get_running_process_detail_list`` and ``device_get_processes_utilization_info``) no longer raise
