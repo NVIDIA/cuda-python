@@ -145,7 +145,7 @@
   "Ub": "tests/nvml/test_device.py::test_gpu_instance_get_compute_instances_empty_result|run",
   "Vb": "tests/nvml/test_pynvml.py::test_device_get_handle_by_pci_bus_id|setup",
   "Wb": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|setup",
-  "Xb": "tests/system/test_system_device.py::test_auto_boosted_clocks_enabled|setup",
+  "Xb": "tests/system/test_system_system.py::test_device_count|run",
   "Yb": "tests/system/test_system_uuid.py::test_to_system_device_propagates_uuid_lookup_error[NotFoundError-ERROR_NOT_FOUND]|run",
   "Zb": "tests/nvml/test_page_retirement.py::test_page_retirement_supported|run",
   "0b": "tests/nvml/test_pynvml.py::test_device_get_handle_by_uuid|run",
@@ -251,11 +251,11 @@
   "#c": "tests/system/test_system_system.py::test_user_mode_driver_version|run",
   "$c": "tests/nvml/test_pynvml.py::test_nvml_system_get_process_name|run",
   "%c": "tests/system/test_system_system.py::test_get_driver_branch|run",
-  "'c": "tests/system/test_system_device.py::test_device_count|run",
-  "(c": "tests/system/test_system_device.py::test_get_p2p_status|run",
-  ")c": "tests/system/test_system_device.py::test_get_topology_common_ancestor|run",
-  "*c": "tests/system/test_system_device.py::test_uuid|setup",
-  "+c": "tests/system/test_system_system.py::test_device_count|run",
+  "'c": "tests/system/test_system_device.py::test_device_architecture|setup",
+  "(c": "tests/system/test_system_device.py::test_device_count|run",
+  ")c": "tests/system/test_system_device.py::test_event_data_device_matches_nvml_device|setup",
+  "*c": "tests/system/test_system_device.py::test_get_p2p_status|run",
+  "+c": "tests/system/test_system_device.py::test_get_topology_common_ancestor|run",
   ",c": "tests/system/test_system_device.py::test_device_arg_validation|run",
   "-c": "tests/system/test_system_device.py::test_temperature_arg_validation|run",
   ".c": "tests/system/test_system_device.py::test_temperature_threshold_unrecognized_device_arch|run",
@@ -322,7 +322,7 @@
             <a id="nextFileLink" class="nav" href="z_bb8e88d71740c463_cynvrtc_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-20 00:52 +0000
+            created at 2026-12-21 01:12 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -432,7 +432,7 @@
     <p class="pln"><span class="n"><a id="t93" href="#t93">93</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t94" href="#t94">94</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t95" href="#t95">95</a></span><span class="t"><span class="txt">cdef nvmlReturn_t nvmlDeviceGetCount_v2(unsigned int* deviceCount) except?_NVMLRETURN_T_INTERNAL_LOADING_ERROR nogil:</span>&nbsp;</span><span class="r"><label for="ctxs95" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t"><span class="txt">    return _nvml._nvmlDeviceGetCount_v2(deviceCount)</span>&nbsp;</span><input type="checkbox" id="ctxs96"><span class="r"><label for="ctxs96" class="ctx">105 ctx</label></span><span class="ctxs">2a o ! p # $ % ' ( ) * + , - . / : ; = ? @ [ ] ^ _ ` { | } ~ abbbcbdbebt fbgbGbW hbibjbkblbmby nbobVbX pbqbrbsbtbubvbwbxbybzbAbBbh u i Xbj v b Hbk N Ib'cO P JbQ Kb2 3 w c LbMb(c)cNbm R l f S n g T e x U Ob*c+c0 </span></p>
+    <p class="run"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t"><span class="txt">    return _nvml._nvmlDeviceGetCount_v2(deviceCount)</span>&nbsp;</span><input type="checkbox" id="ctxs96"><span class="r"><label for="ctxs96" class="ctx">105 ctx</label></span><span class="ctxs">2a o ! p # $ % ' ( ) * + , - . / : ; = ? @ [ ] ^ _ ` { | } ~ abbbcbdbebt fbgbGbW hbibjbkblbmby nbobVbX pbqbrbsbtbubvbwbxbybzbAbBbh u i j v b Hb'ck N Ib(cO P JbQ Kb2 3 )cw c LbMb*c+cNbm R l f S n g T e x U ObXb0 </span></p>
     <p class="pln"><span class="n"><a id="t97" href="#t97">97</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t98" href="#t98">98</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t99" href="#t99">99</a></span><span class="t"><span class="txt">cdef nvmlReturn_t nvmlDeviceGetAttributes_v2(nvmlDevice_t device, nvmlDeviceAttributes_t* attributes) except?_NVMLRETURN_T_INTERNAL_LOADING_ERROR nogil:</span>&nbsp;</span><span class="r"><label for="ctxs99" class="ctx">(empty)</label></span></p>
@@ -1870,7 +1870,7 @@
             <a class="nav" href="z_bb8e88d71740c463_cynvrtc_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-20 00:52 +0000
+            created at 2026-12-21 01:12 +0000
         </p>
     </div>
 </footer>
