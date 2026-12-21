@@ -24,6 +24,9 @@ Changes
   that take a buffer, such as those of ``nvfatbin``, ``nvjitlink``, ``nvvm`` and ``cudla``. The accepted
   arguments and the errors are unchanged.
 
+- ``_v2.driver.fabric_cpy_batch_async`` no longer takes ``num_ops``: the number of operations is the length of
+  ``op_list``, which is now a ``FabricCopyBatchOp_v1`` array (or ``None``), like ``fabric_ops_batch_async``.
+
 - ``nvml.device_clear_field_values`` has some bugfixes: It returns ``None`` for
   an empty ``values``. Before, it returned the ``FieldValue`` that it built.
 

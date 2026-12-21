@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a371a7209690f4ecf971fa11a5c99e8e6507840cf382ec2767cbd1349f995bfb
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c5ade7a2285837b1668a99366318f42d4711be8db8a293b0295cffc1f76b0af6
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -15238,6 +15238,169 @@ cdef class EventWaitNodeParams:
         return obj
 
 
+cdef _get__py_anon_pod53_dtype_offsets():
+    cdef cuda_bindings_driver__anon_pod53 *pod = <cuda_bindings_driver__anon_pod53 *>_cyb_calloc(1, sizeof(cuda_bindings_driver__anon_pod53))
+    if pod == NULL:
+        raise MemoryError("Error allocating cuda_bindings_driver__anon_pod53")
+    try:
+        return _numpy.dtype({
+            'names': ['id', 'offset'],
+            'formats': [_numpy.uint32, _numpy.uint64],
+            'offsets': [
+                (<intptr_t>&(pod.id)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.offset)) - (<intptr_t>pod),
+            ],
+            'itemsize': sizeof(cuda_bindings_driver__anon_pod53),
+        })
+    finally:
+        _cyb_free(pod)
+
+_py_anon_pod53_dtype = _get__py_anon_pod53_dtype_offsets()
+
+cdef class _py_anon_pod53:
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod53`.
+
+
+    .. seealso:: `cuda_bindings_driver__anon_pod53`
+    """
+    cdef:
+        cuda_bindings_driver__anon_pod53 *_ptr
+        object _owner
+        bint _owns_ptr
+        bint _readonly
+
+    def __init__(self):
+        self._ptr = <cuda_bindings_driver__anon_pod53 *>_cyb_calloc(1, sizeof(cuda_bindings_driver__anon_pod53))
+        if self._ptr == NULL:
+            raise MemoryError("Error allocating _py_anon_pod53")
+        self._owns_ptr = True
+        self._owner = None
+        self._readonly = False
+
+    def __dealloc__(self):
+        cdef cuda_bindings_driver__anon_pod53 *ptr
+        if self._owns_ptr and self._ptr != NULL:
+            ptr = self._ptr
+            self._ptr = NULL
+            _cyb_free(ptr)
+
+    def __repr__(self):
+        return f"<{__name__}._py_anon_pod53 object at {hex(id(self))}>"
+
+    @property
+    def ptr(self):
+        r"""Get the pointer address to the data as Python :class:`int`."""
+        return <intptr_t>(self._ptr)
+
+    cdef intptr_t _get_ptr(self):
+        return <intptr_t>(self._ptr)
+
+    def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
+    def __eq__(self, other):
+        cdef _py_anon_pod53 other_
+        if not isinstance(other, _py_anon_pod53):
+            return False
+        other_ = other
+        return (_cyb_memcmp(<void *><intptr_t>(self._ptr), <void *><intptr_t>(other_._ptr), sizeof(cuda_bindings_driver__anon_pod53)) == 0)
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod53), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod53))
+
+    def __releasebuffer__(self, Py_buffer *buffer):
+        pass
+
+    def __setitem__(self, key, val):
+        cdef _cyb_Py_buffer view
+        if key == 0:
+            if self._readonly:
+                raise ValueError("This _py_anon_pod53 instance is read-only")
+            _cyb_PyObject_GetBuffer(val, &view, _cyb_PyBUF_SIMPLE)
+            try:
+                if <size_t>view.len < sizeof(cuda_bindings_driver__anon_pod53):
+                    raise ValueError(
+                        "source buffer too small: expected at least %d bytes, got %d" % (sizeof(cuda_bindings_driver__anon_pod53), view.len)
+                    )
+                _cyb_memmove(<void*>self._ptr, view.buf, sizeof(cuda_bindings_driver__anon_pod53))
+                self._readonly = view.readonly != 0
+            finally:
+                _cyb_PyBuffer_Release(&view)
+        else:
+            setattr(self, key, val)
+
+    @property
+    def id(self):
+        r"""int: """
+        return <uint32_t>(self._ptr[0].id)
+
+    @id.setter
+    def id(self, val):
+        if self._readonly:
+            raise ValueError("This _py_anon_pod53 instance is read-only")
+        self._ptr[0].id = <CUlogicalEndpointId><uint32_t>val
+
+    @property
+    def offset(self):
+        r"""int: """
+        return <uint64_t>(self._ptr[0].offset)
+
+    @offset.setter
+    def offset(self, val):
+        if self._readonly:
+            raise ValueError("This _py_anon_pod53 instance is read-only")
+        self._ptr[0].offset = <cuuint64_t><uint64_t>val
+
+    @staticmethod
+    def from_buffer(buffer):
+        r"""Create an _py_anon_pod53 instance with the memory from the given buffer."""
+        return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod53), _py_anon_pod53)
+
+    @staticmethod
+    def from_data(data):
+        r"""Create an _py_anon_pod53 instance wrapping the given NumPy array.
+
+        Args:
+            data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod53_dtype` holding the data.
+        """
+        return _cyb_from_data(data, "_py_anon_pod53_dtype", _py_anon_pod53_dtype, _py_anon_pod53)
+
+    @staticmethod
+    def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
+        r"""Create an _py_anon_pod53 instance wrapping the given pointer.
+
+        Args:
+            ptr (intptr_t): pointer address as Python :class:`int` to the data.
+            owner (object): The Python object that owns the pointer. If not provided, data will be copied.
+            readonly (bool): whether the data is read-only (to the user). default is `False`.
+        """
+        if ptr == 0:
+            raise ValueError("ptr must not be null (0)")
+        cdef _py_anon_pod53 obj = _py_anon_pod53.__new__(_py_anon_pod53)
+        if owner is None:
+            obj._ptr = <cuda_bindings_driver__anon_pod53 *>_cyb_malloc(sizeof(cuda_bindings_driver__anon_pod53))
+            if obj._ptr == NULL:
+                raise MemoryError("Error allocating _py_anon_pod53")
+            _cyb_memcpy(<void*>(obj._ptr), <void*>ptr, sizeof(cuda_bindings_driver__anon_pod53))
+            obj._owns_ptr = True
+            obj._owner = None
+        else:
+            obj._ptr = <cuda_bindings_driver__anon_pod53 *>ptr
+            obj._owns_ptr = False
+            obj._owner = owner
+        obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod53):
+            obj._owner = (owner, (<_py_anon_pod53>owner)._owner)
+        return obj
+
+
 cdef _get_checkpoint_lock_args_dtype_offsets():
     cdef CUcheckpointLockArgs *pod = <CUcheckpointLockArgs *>_cyb_calloc(1, sizeof(CUcheckpointLockArgs))
     if pod == NULL:
@@ -20727,205 +20890,6 @@ cdef class EventRecordNodeParams:
         obj._readonly = readonly
         if isinstance(owner, EventRecordNodeParams):
             obj._owner = (owner, (<EventRecordNodeParams>owner)._owner)
-        return obj
-
-
-cdef _get_fabric_cpy_batch_node_params_v1_dtype_offsets():
-    cdef CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *pod = <CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *>_cyb_calloc(1, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
-    if pod == NULL:
-        raise MemoryError("Error allocating CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1")
-    try:
-        return _numpy.dtype({
-            'names': ['num_ops', 'op_list', 'flags_', 'ctx', 'g_ctx'],
-            'formats': [_numpy.uint64, _numpy.intp, _numpy.uint64, _numpy.intp, _numpy.intp],
-            'offsets': [
-                (<intptr_t>&(pod.numOps)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.opList)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.flags)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.ctx)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.gCtx)) - (<intptr_t>pod),
-            ],
-            'itemsize': sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1),
-        })
-    finally:
-        _cyb_free(pod)
-
-fabric_cpy_batch_node_params_v1_dtype = _get_fabric_cpy_batch_node_params_v1_dtype_offsets()
-
-cdef class FabricCpyBatchNodeParamsV1:
-    r"""Empty-initialize an instance of `CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`.
-
-
-    .. seealso:: `CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`
-    """
-    cdef:
-        CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *_ptr
-        object _owner
-        bint _owns_ptr
-        bint _readonly
-
-    def __init__(self):
-        self._ptr = <CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *>_cyb_calloc(1, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
-        if self._ptr == NULL:
-            raise MemoryError("Error allocating FabricCpyBatchNodeParamsV1")
-        self._owns_ptr = True
-        self._owner = None
-        self._readonly = False
-
-    def __dealloc__(self):
-        cdef CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *ptr
-        if self._owns_ptr and self._ptr != NULL:
-            ptr = self._ptr
-            self._ptr = NULL
-            _cyb_free(ptr)
-
-    def __repr__(self):
-        return f"<{__name__}.FabricCpyBatchNodeParamsV1 object at {hex(id(self))}>"
-
-    @property
-    def ptr(self):
-        r"""Get the pointer address to the data as Python :class:`int`."""
-        return <intptr_t>(self._ptr)
-
-    cdef intptr_t _get_ptr(self):
-        return <intptr_t>(self._ptr)
-
-    def __int__(self):
-        return <intptr_t>(self._ptr)
-
-    def __index__(self):
-        return <intptr_t>(self._ptr)
-
-    def __eq__(self, other):
-        cdef FabricCpyBatchNodeParamsV1 other_
-        if not isinstance(other, FabricCpyBatchNodeParamsV1):
-            return False
-        other_ = other
-        return (_cyb_memcmp(<void *><intptr_t>(self._ptr), <void *><intptr_t>(other_._ptr), sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1)) == 0)
-
-    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
-        _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1), self._readonly)
-
-    def __bytes__(self):
-        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
-        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
-
-    def __releasebuffer__(self, Py_buffer *buffer):
-        pass
-
-    def __setitem__(self, key, val):
-        cdef _cyb_Py_buffer view
-        if key == 0:
-            if self._readonly:
-                raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
-            _cyb_PyObject_GetBuffer(val, &view, _cyb_PyBUF_SIMPLE)
-            try:
-                if <size_t>view.len < sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1):
-                    raise ValueError(
-                        "source buffer too small: expected at least %d bytes, got %d" % (sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1), view.len)
-                    )
-                _cyb_memmove(<void*>self._ptr, view.buf, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
-                self._readonly = view.readonly != 0
-            finally:
-                _cyb_PyBuffer_Release(&view)
-        else:
-            setattr(self, key, val)
-
-    @property
-    def num_ops(self):
-        r"""int: """
-        return self._ptr[0].numOps
-
-    @num_ops.setter
-    def num_ops(self, val):
-        if self._readonly:
-            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
-        self._ptr[0].numOps = val
-
-    @property
-    def op_list(self):
-        r"""int: """
-        return <intptr_t>(self._ptr[0].opList)
-
-    @op_list.setter
-    def op_list(self, val):
-        if self._readonly:
-            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
-        self._ptr[0].opList = <CUDA_FABRIC_COPY_BATCH_OP*><intptr_t>val
-
-    @property
-    def flags_(self):
-        r"""int: """
-        return self._ptr[0].flags
-
-    @flags_.setter
-    def flags_(self, val):
-        if self._readonly:
-            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
-        self._ptr[0].flags = val
-
-    @property
-    def ctx(self):
-        r"""int: """
-        return <intptr_t>(self._ptr[0].ctx)
-
-    @ctx.setter
-    def ctx(self, val):
-        if self._readonly:
-            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
-        self._ptr[0].ctx = <CUcontext><intptr_t>val
-
-    @property
-    def g_ctx(self):
-        r"""int: """
-        return <intptr_t>(self._ptr[0].gCtx)
-
-    @g_ctx.setter
-    def g_ctx(self, val):
-        if self._readonly:
-            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
-        self._ptr[0].gCtx = <CUgreenCtx><intptr_t>val
-
-    @staticmethod
-    def from_buffer(buffer):
-        r"""Create an FabricCpyBatchNodeParamsV1 instance with the memory from the given buffer."""
-        return _cyb_from_buffer(buffer, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1), FabricCpyBatchNodeParamsV1)
-
-    @staticmethod
-    def from_data(data):
-        r"""Create an FabricCpyBatchNodeParamsV1 instance wrapping the given NumPy array.
-
-        Args:
-            data (_numpy.ndarray): a single-element array of dtype `fabric_cpy_batch_node_params_v1_dtype` holding the data.
-        """
-        return _cyb_from_data(data, "fabric_cpy_batch_node_params_v1_dtype", fabric_cpy_batch_node_params_v1_dtype, FabricCpyBatchNodeParamsV1)
-
-    @staticmethod
-    def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
-        r"""Create an FabricCpyBatchNodeParamsV1 instance wrapping the given pointer.
-
-        Args:
-            ptr (intptr_t): pointer address as Python :class:`int` to the data.
-            owner (object): The Python object that owns the pointer. If not provided, data will be copied.
-            readonly (bool): whether the data is read-only (to the user). default is `False`.
-        """
-        if ptr == 0:
-            raise ValueError("ptr must not be null (0)")
-        cdef FabricCpyBatchNodeParamsV1 obj = FabricCpyBatchNodeParamsV1.__new__(FabricCpyBatchNodeParamsV1)
-        if owner is None:
-            obj._ptr = <CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *>_cyb_malloc(sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
-            if obj._ptr == NULL:
-                raise MemoryError("Error allocating FabricCpyBatchNodeParamsV1")
-            _cyb_memcpy(<void*>(obj._ptr), <void*>ptr, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
-            obj._owns_ptr = True
-            obj._owner = None
-        else:
-            obj._ptr = <CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *>ptr
-            obj._owns_ptr = False
-            obj._owner = owner
-        obj._readonly = readonly
-        if isinstance(owner, FabricCpyBatchNodeParamsV1):
-            obj._owner = (owner, (<FabricCpyBatchNodeParamsV1>owner)._owner)
         return obj
 
 
@@ -26603,6 +26567,174 @@ cdef class _py_anon_pod41:
         return obj
 
 
+cdef _get__py_anon_pod52_dtype_offsets():
+    cdef cuda_bindings_driver__anon_pod52 *pod = <cuda_bindings_driver__anon_pod52 *>_cyb_calloc(1, sizeof(cuda_bindings_driver__anon_pod52))
+    if pod == NULL:
+        raise MemoryError("Error allocating cuda_bindings_driver__anon_pod52")
+    try:
+        return _numpy.dtype({
+            'names': ['ptr_', 'loc_hint'],
+            'formats': [_numpy.uint64, mem_location_v1_dtype],
+            'offsets': [
+                (<intptr_t>&(pod.ptr)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.locHint)) - (<intptr_t>pod),
+            ],
+            'itemsize': sizeof(cuda_bindings_driver__anon_pod52),
+        })
+    finally:
+        _cyb_free(pod)
+
+_py_anon_pod52_dtype = _get__py_anon_pod52_dtype_offsets()
+
+cdef class _py_anon_pod52:
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod52`.
+
+
+    .. seealso:: `cuda_bindings_driver__anon_pod52`
+    """
+    cdef:
+        cuda_bindings_driver__anon_pod52 *_ptr
+        object _owner
+        bint _owns_ptr
+        bint _readonly
+
+    def __init__(self):
+        self._ptr = <cuda_bindings_driver__anon_pod52 *>_cyb_calloc(1, sizeof(cuda_bindings_driver__anon_pod52))
+        if self._ptr == NULL:
+            raise MemoryError("Error allocating _py_anon_pod52")
+        self._owns_ptr = True
+        self._owner = None
+        self._readonly = False
+
+    def __dealloc__(self):
+        cdef cuda_bindings_driver__anon_pod52 *ptr
+        if self._owns_ptr and self._ptr != NULL:
+            ptr = self._ptr
+            self._ptr = NULL
+            _cyb_free(ptr)
+
+    def __repr__(self):
+        return f"<{__name__}._py_anon_pod52 object at {hex(id(self))}>"
+
+    @property
+    def ptr(self):
+        r"""Get the pointer address to the data as Python :class:`int`."""
+        return <intptr_t>(self._ptr)
+
+    cdef intptr_t _get_ptr(self):
+        return <intptr_t>(self._ptr)
+
+    def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
+    def __eq__(self, other):
+        cdef _py_anon_pod52 other_
+        if not isinstance(other, _py_anon_pod52):
+            return False
+        other_ = other
+        return (_cyb_memcmp(<void *><intptr_t>(self._ptr), <void *><intptr_t>(other_._ptr), sizeof(cuda_bindings_driver__anon_pod52)) == 0)
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod52), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod52))
+
+    def __releasebuffer__(self, Py_buffer *buffer):
+        pass
+
+    def __setitem__(self, key, val):
+        cdef _cyb_Py_buffer view
+        if key == 0:
+            if self._readonly:
+                raise ValueError("This _py_anon_pod52 instance is read-only")
+            _cyb_PyObject_GetBuffer(val, &view, _cyb_PyBUF_SIMPLE)
+            try:
+                if <size_t>view.len < sizeof(cuda_bindings_driver__anon_pod52):
+                    raise ValueError(
+                        "source buffer too small: expected at least %d bytes, got %d" % (sizeof(cuda_bindings_driver__anon_pod52), view.len)
+                    )
+                _cyb_memmove(<void*>self._ptr, view.buf, sizeof(cuda_bindings_driver__anon_pod52))
+                self._readonly = view.readonly != 0
+            finally:
+                _cyb_PyBuffer_Release(&view)
+        else:
+            setattr(self, key, val)
+
+    @property
+    def loc_hint(self):
+        r"""MemLocation_v1: """
+        return MemLocation_v1.from_ptr(
+            <intptr_t>&(self._ptr[0].locHint),
+            readonly=self._readonly,
+            owner=(self, self._owner),
+        )
+
+    @loc_hint.setter
+    def loc_hint(self, val):
+        if self._readonly:
+            raise ValueError("This _py_anon_pod52 instance is read-only")
+        cdef MemLocation_v1 val_ = val
+        _cyb_memcpy(<void *>&(self._ptr[0].locHint), <void *>(val_._get_ptr()), sizeof(CUmemLocation) * 1)
+
+    @property
+    def ptr_(self):
+        r"""int: """
+        return <uint64_t>(self._ptr[0].ptr)
+
+    @ptr_.setter
+    def ptr_(self, val):
+        if self._readonly:
+            raise ValueError("This _py_anon_pod52 instance is read-only")
+        self._ptr[0].ptr = <CUdeviceptr><uint64_t>val
+
+    @staticmethod
+    def from_buffer(buffer):
+        r"""Create an _py_anon_pod52 instance with the memory from the given buffer."""
+        return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod52), _py_anon_pod52)
+
+    @staticmethod
+    def from_data(data):
+        r"""Create an _py_anon_pod52 instance wrapping the given NumPy array.
+
+        Args:
+            data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod52_dtype` holding the data.
+        """
+        return _cyb_from_data(data, "_py_anon_pod52_dtype", _py_anon_pod52_dtype, _py_anon_pod52)
+
+    @staticmethod
+    def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
+        r"""Create an _py_anon_pod52 instance wrapping the given pointer.
+
+        Args:
+            ptr (intptr_t): pointer address as Python :class:`int` to the data.
+            owner (object): The Python object that owns the pointer. If not provided, data will be copied.
+            readonly (bool): whether the data is read-only (to the user). default is `False`.
+        """
+        if ptr == 0:
+            raise ValueError("ptr must not be null (0)")
+        cdef _py_anon_pod52 obj = _py_anon_pod52.__new__(_py_anon_pod52)
+        if owner is None:
+            obj._ptr = <cuda_bindings_driver__anon_pod52 *>_cyb_malloc(sizeof(cuda_bindings_driver__anon_pod52))
+            if obj._ptr == NULL:
+                raise MemoryError("Error allocating _py_anon_pod52")
+            _cyb_memcpy(<void*>(obj._ptr), <void*>ptr, sizeof(cuda_bindings_driver__anon_pod52))
+            obj._owns_ptr = True
+            obj._owner = None
+        else:
+            obj._ptr = <cuda_bindings_driver__anon_pod52 *>ptr
+            obj._owns_ptr = False
+            obj._owner = owner
+        obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod52):
+            obj._owner = (owner, (<_py_anon_pod52>owner)._owner)
+        return obj
+
+
 cdef _get_mem_alloc_node_params_v1_dtype_offsets():
     cdef CUDA_MEM_ALLOC_NODE_PARAMS_v1 *pod = <CUDA_MEM_ALLOC_NODE_PARAMS_v1 *>_cyb_calloc(1, sizeof(CUDA_MEM_ALLOC_NODE_PARAMS_v1))
     if pod == NULL:
@@ -27419,6 +27551,179 @@ cdef class _py_anon_pod40:
         return obj
 
 
+cdef _get__py_anon_pod51_dtype_offsets():
+    cdef cuda_bindings_driver__anon_pod51 *pod = <cuda_bindings_driver__anon_pod51 *>_cyb_calloc(1, sizeof(cuda_bindings_driver__anon_pod51))
+    if pod == NULL:
+        raise MemoryError("Error allocating cuda_bindings_driver__anon_pod51")
+    try:
+        return _numpy.dtype({
+            'names': ['ptr_', 'le'],
+            'formats': [_py_anon_pod52_dtype, _py_anon_pod53_dtype],
+            'offsets': [
+                (<intptr_t>&(pod.ptr)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.le)) - (<intptr_t>pod),
+            ],
+            'itemsize': sizeof(cuda_bindings_driver__anon_pod51),
+        })
+    finally:
+        _cyb_free(pod)
+
+_py_anon_pod51_dtype = _get__py_anon_pod51_dtype_offsets()
+
+cdef class _py_anon_pod51:
+    r"""Empty-initialize an instance of `cuda_bindings_driver__anon_pod51`.
+
+
+    .. seealso:: `cuda_bindings_driver__anon_pod51`
+    """
+    cdef:
+        cuda_bindings_driver__anon_pod51 *_ptr
+        object _owner
+        bint _owns_ptr
+        bint _readonly
+
+    def __init__(self):
+        self._ptr = <cuda_bindings_driver__anon_pod51 *>_cyb_calloc(1, sizeof(cuda_bindings_driver__anon_pod51))
+        if self._ptr == NULL:
+            raise MemoryError("Error allocating _py_anon_pod51")
+        self._owns_ptr = True
+        self._owner = None
+        self._readonly = False
+
+    def __dealloc__(self):
+        cdef cuda_bindings_driver__anon_pod51 *ptr
+        if self._owns_ptr and self._ptr != NULL:
+            ptr = self._ptr
+            self._ptr = NULL
+            _cyb_free(ptr)
+
+    def __repr__(self):
+        return f"<{__name__}._py_anon_pod51 object at {hex(id(self))}>"
+
+    @property
+    def ptr(self):
+        r"""Get the pointer address to the data as Python :class:`int`."""
+        return <intptr_t>(self._ptr)
+
+    cdef intptr_t _get_ptr(self):
+        return <intptr_t>(self._ptr)
+
+    def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
+    def __eq__(self, other):
+        cdef _py_anon_pod51 other_
+        if not isinstance(other, _py_anon_pod51):
+            return False
+        other_ = other
+        return (_cyb_memcmp(<void *><intptr_t>(self._ptr), <void *><intptr_t>(other_._ptr), sizeof(cuda_bindings_driver__anon_pod51)) == 0)
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cuda_bindings_driver__anon_pod51), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cuda_bindings_driver__anon_pod51))
+
+    def __releasebuffer__(self, Py_buffer *buffer):
+        pass
+
+    def __setitem__(self, key, val):
+        cdef _cyb_Py_buffer view
+        if key == 0:
+            if self._readonly:
+                raise ValueError("This _py_anon_pod51 instance is read-only")
+            _cyb_PyObject_GetBuffer(val, &view, _cyb_PyBUF_SIMPLE)
+            try:
+                if <size_t>view.len < sizeof(cuda_bindings_driver__anon_pod51):
+                    raise ValueError(
+                        "source buffer too small: expected at least %d bytes, got %d" % (sizeof(cuda_bindings_driver__anon_pod51), view.len)
+                    )
+                _cyb_memmove(<void*>self._ptr, view.buf, sizeof(cuda_bindings_driver__anon_pod51))
+                self._readonly = view.readonly != 0
+            finally:
+                _cyb_PyBuffer_Release(&view)
+        else:
+            setattr(self, key, val)
+
+    @property
+    def ptr_(self):
+        r"""_py_anon_pod52: """
+        return _py_anon_pod52.from_ptr(
+            <intptr_t>&(self._ptr[0].ptr),
+            readonly=self._readonly,
+            owner=(self, self._owner),
+        )
+
+    @ptr_.setter
+    def ptr_(self, val):
+        if self._readonly:
+            raise ValueError("This _py_anon_pod51 instance is read-only")
+        cdef _py_anon_pod52 val_ = val
+        _cyb_memcpy(<void *>&(self._ptr[0].ptr), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod52) * 1)
+
+    @property
+    def le(self):
+        r"""_py_anon_pod53: """
+        return _py_anon_pod53.from_ptr(
+            <intptr_t>&(self._ptr[0].le),
+            readonly=self._readonly,
+            owner=(self, self._owner),
+        )
+
+    @le.setter
+    def le(self, val):
+        if self._readonly:
+            raise ValueError("This _py_anon_pod51 instance is read-only")
+        cdef _py_anon_pod53 val_ = val
+        _cyb_memcpy(<void *>&(self._ptr[0].le), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod53) * 1)
+
+    @staticmethod
+    def from_buffer(buffer):
+        r"""Create an _py_anon_pod51 instance with the memory from the given buffer."""
+        return _cyb_from_buffer(buffer, sizeof(cuda_bindings_driver__anon_pod51), _py_anon_pod51)
+
+    @staticmethod
+    def from_data(data):
+        r"""Create an _py_anon_pod51 instance wrapping the given NumPy array.
+
+        Args:
+            data (_numpy.ndarray): a single-element array of dtype `_py_anon_pod51_dtype` holding the data.
+        """
+        return _cyb_from_data(data, "_py_anon_pod51_dtype", _py_anon_pod51_dtype, _py_anon_pod51)
+
+    @staticmethod
+    def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
+        r"""Create an _py_anon_pod51 instance wrapping the given pointer.
+
+        Args:
+            ptr (intptr_t): pointer address as Python :class:`int` to the data.
+            owner (object): The Python object that owns the pointer. If not provided, data will be copied.
+            readonly (bool): whether the data is read-only (to the user). default is `False`.
+        """
+        if ptr == 0:
+            raise ValueError("ptr must not be null (0)")
+        cdef _py_anon_pod51 obj = _py_anon_pod51.__new__(_py_anon_pod51)
+        if owner is None:
+            obj._ptr = <cuda_bindings_driver__anon_pod51 *>_cyb_malloc(sizeof(cuda_bindings_driver__anon_pod51))
+            if obj._ptr == NULL:
+                raise MemoryError("Error allocating _py_anon_pod51")
+            _cyb_memcpy(<void*>(obj._ptr), <void*>ptr, sizeof(cuda_bindings_driver__anon_pod51))
+            obj._owns_ptr = True
+            obj._owner = None
+        else:
+            obj._ptr = <cuda_bindings_driver__anon_pod51 *>ptr
+            obj._owns_ptr = False
+            obj._owner = owner
+        obj._readonly = readonly
+        if isinstance(owner, _py_anon_pod51):
+            obj._owner = (owner, (<_py_anon_pod51>owner)._owner)
+        return obj
+
+
 cdef _get_mem_cpy3d_operand_v1_dtype_offsets():
     cdef CUmemcpy3DOperand_v1 *pod = <CUmemcpy3DOperand_v1 *>_cyb_calloc(1, sizeof(CUmemcpy3DOperand_v1))
     if pod == NULL:
@@ -27572,6 +27877,881 @@ cdef class MemCpy3dOperand_v1:
         obj._readonly = readonly
         if isinstance(owner, MemCpy3dOperand_v1):
             obj._owner = (owner, (<MemCpy3dOperand_v1>owner)._owner)
+        return obj
+
+
+cdef _get_fabric_cpy_operand_dtype_offsets():
+    cdef CUfabricCpyOperand *pod = <CUfabricCpyOperand *>_cyb_calloc(1, sizeof(CUfabricCpyOperand))
+    if pod == NULL:
+        raise MemoryError("Error allocating CUfabricCpyOperand")
+    try:
+        return _numpy.dtype({
+            'names': ['type', 'op'],
+            'formats': [_numpy.int32, _py_anon_pod51_dtype],
+            'offsets': [
+                (<intptr_t>&(pod.type)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.op)) - (<intptr_t>pod),
+            ],
+            'itemsize': sizeof(CUfabricCpyOperand),
+        })
+    finally:
+        _cyb_free(pod)
+
+fabric_cpy_operand_dtype = _get_fabric_cpy_operand_dtype_offsets()
+
+cdef class FabricCpyOperand:
+    r"""Empty-initialize an instance of `CUfabricCpyOperand`.
+
+
+    .. seealso:: `CUfabricCpyOperand`
+    """
+    cdef:
+        CUfabricCpyOperand *_ptr
+        object _owner
+        bint _owns_ptr
+        bint _readonly
+
+    def __init__(self):
+        self._ptr = <CUfabricCpyOperand *>_cyb_calloc(1, sizeof(CUfabricCpyOperand))
+        if self._ptr == NULL:
+            raise MemoryError("Error allocating FabricCpyOperand")
+        self._owns_ptr = True
+        self._owner = None
+        self._readonly = False
+
+    def __dealloc__(self):
+        cdef CUfabricCpyOperand *ptr
+        if self._owns_ptr and self._ptr != NULL:
+            ptr = self._ptr
+            self._ptr = NULL
+            _cyb_free(ptr)
+
+    def __repr__(self):
+        return f"<{__name__}.FabricCpyOperand object at {hex(id(self))}>"
+
+    @property
+    def ptr(self):
+        r"""Get the pointer address to the data as Python :class:`int`."""
+        return <intptr_t>(self._ptr)
+
+    cdef intptr_t _get_ptr(self):
+        return <intptr_t>(self._ptr)
+
+    def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
+    def __eq__(self, other):
+        cdef FabricCpyOperand other_
+        if not isinstance(other, FabricCpyOperand):
+            return False
+        other_ = other
+        return (_cyb_memcmp(<void *><intptr_t>(self._ptr), <void *><intptr_t>(other_._ptr), sizeof(CUfabricCpyOperand)) == 0)
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUfabricCpyOperand), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUfabricCpyOperand))
+
+    def __releasebuffer__(self, Py_buffer *buffer):
+        pass
+
+    def __setitem__(self, key, val):
+        cdef _cyb_Py_buffer view
+        if key == 0:
+            if self._readonly:
+                raise ValueError("This FabricCpyOperand instance is read-only")
+            _cyb_PyObject_GetBuffer(val, &view, _cyb_PyBUF_SIMPLE)
+            try:
+                if <size_t>view.len < sizeof(CUfabricCpyOperand):
+                    raise ValueError(
+                        "source buffer too small: expected at least %d bytes, got %d" % (sizeof(CUfabricCpyOperand), view.len)
+                    )
+                _cyb_memmove(<void*>self._ptr, view.buf, sizeof(CUfabricCpyOperand))
+                self._readonly = view.readonly != 0
+            finally:
+                _cyb_PyBuffer_Release(&view)
+        else:
+            setattr(self, key, val)
+
+    @property
+    def op(self):
+        r"""_py_anon_pod51: """
+        return _py_anon_pod51.from_ptr(
+            <intptr_t>&(self._ptr[0].op),
+            readonly=self._readonly,
+            owner=(self, self._owner),
+        )
+
+    @op.setter
+    def op(self, val):
+        if self._readonly:
+            raise ValueError("This FabricCpyOperand instance is read-only")
+        cdef _py_anon_pod51 val_ = val
+        _cyb_memcpy(<void *>&(self._ptr[0].op), <void *>(val_._get_ptr()), sizeof(cuda_bindings_driver__anon_pod51) * 1)
+
+    @property
+    def type(self):
+        r"""int: """
+        return <int>(self._ptr[0].type)
+
+    @type.setter
+    def type(self, val):
+        if self._readonly:
+            raise ValueError("This FabricCpyOperand instance is read-only")
+        self._ptr[0].type = <CUfabricCpyOperandType><int>val
+
+    @staticmethod
+    def from_buffer(buffer):
+        r"""Create an FabricCpyOperand instance with the memory from the given buffer."""
+        return _cyb_from_buffer(buffer, sizeof(CUfabricCpyOperand), FabricCpyOperand)
+
+    @staticmethod
+    def from_data(data):
+        r"""Create an FabricCpyOperand instance wrapping the given NumPy array.
+
+        Args:
+            data (_numpy.ndarray): a single-element array of dtype `fabric_cpy_operand_dtype` holding the data.
+        """
+        return _cyb_from_data(data, "fabric_cpy_operand_dtype", fabric_cpy_operand_dtype, FabricCpyOperand)
+
+    @staticmethod
+    def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
+        r"""Create an FabricCpyOperand instance wrapping the given pointer.
+
+        Args:
+            ptr (intptr_t): pointer address as Python :class:`int` to the data.
+            owner (object): The Python object that owns the pointer. If not provided, data will be copied.
+            readonly (bool): whether the data is read-only (to the user). default is `False`.
+        """
+        if ptr == 0:
+            raise ValueError("ptr must not be null (0)")
+        cdef FabricCpyOperand obj = FabricCpyOperand.__new__(FabricCpyOperand)
+        if owner is None:
+            obj._ptr = <CUfabricCpyOperand *>_cyb_malloc(sizeof(CUfabricCpyOperand))
+            if obj._ptr == NULL:
+                raise MemoryError("Error allocating FabricCpyOperand")
+            _cyb_memcpy(<void*>(obj._ptr), <void*>ptr, sizeof(CUfabricCpyOperand))
+            obj._owns_ptr = True
+            obj._owner = None
+        else:
+            obj._ptr = <CUfabricCpyOperand *>ptr
+            obj._owns_ptr = False
+            obj._owner = owner
+        obj._readonly = readonly
+        if isinstance(owner, FabricCpyOperand):
+            obj._owner = (owner, (<FabricCpyOperand>owner)._owner)
+        return obj
+
+
+cdef _get_mem_cpy3d_batch_op_v1_dtype_offsets():
+    cdef CUDA_MEMCPY3D_BATCH_OP_v1 *pod = <CUDA_MEMCPY3D_BATCH_OP_v1 *>_cyb_calloc(1, sizeof(CUDA_MEMCPY3D_BATCH_OP_v1))
+    if pod == NULL:
+        raise MemoryError("Error allocating CUDA_MEMCPY3D_BATCH_OP_v1")
+    try:
+        return _numpy.dtype({
+            'names': ['src', 'dst', 'extent', 'src_access_order', 'flags_'],
+            'formats': [mem_cpy3d_operand_v1_dtype, mem_cpy3d_operand_v1_dtype, extent3d_v1_dtype, _numpy.int32, _numpy.uint32],
+            'offsets': [
+                (<intptr_t>&(pod.src)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.dst)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.extent)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.srcAccessOrder)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.flags)) - (<intptr_t>pod),
+            ],
+            'itemsize': sizeof(CUDA_MEMCPY3D_BATCH_OP_v1),
+        })
+    finally:
+        _cyb_free(pod)
+
+mem_cpy3d_batch_op_v1_dtype = _get_mem_cpy3d_batch_op_v1_dtype_offsets()
+cdef object mem_cpy3d_batch_op_v1_dtype_record = _numpy.dtype((_numpy.record, mem_cpy3d_batch_op_v1_dtype))
+
+cdef class MemCpy3dBatchOp_v1:
+    r"""Empty-initialize an array of `CUDA_MEMCPY3D_BATCH_OP_v1`.
+    The resulting object is of length `size` and of dtype `mem_cpy3d_batch_op_v1_dtype`.
+    If default-constructed, the instance represents a single struct.
+
+    Args:
+        size (int): number of structs, default=1.
+
+    .. seealso:: `CUDA_MEMCPY3D_BATCH_OP_v1`
+    """
+    cdef:
+        readonly object _data
+        object _owner
+        readonly tuple _src
+        readonly tuple _dst
+        readonly tuple _extent
+
+    def __init__(self, size=1):
+        self._data = _numpy.zeros(size, dtype=mem_cpy3d_batch_op_v1_dtype_record)
+        assert self._data.itemsize == sizeof(CUDA_MEMCPY3D_BATCH_OP_v1), \
+            f"itemsize {self._data.itemsize} mismatches struct size { sizeof(CUDA_MEMCPY3D_BATCH_OP_v1) }"
+
+    def __repr__(self):
+        if self._data.size > 1:
+            return f"<{__name__}.MemCpy3dBatchOp_v1_Array_{self._data.size} object at {hex(id(self))}>"
+        else:
+            return f"<{__name__}.MemCpy3dBatchOp_v1 object at {hex(id(self))}>"
+
+    @property
+    def ptr(self):
+        r"""Get the pointer address to the data as Python :class:`int`."""
+        return _cyb_array_ptr(self._data)
+
+    cdef intptr_t _get_ptr(self):
+        return _cyb_array_ptr(self._data)
+
+    def __int__(self):
+        if self._data.size > 1 and not self._data.flags["C_CONTIGUOUS"]:
+            raise TypeError("int() argument must be a bytes-like object of size 1, or a "
+                            "C-contiguous array. To get the pointer address of a "
+                            "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
+    def __len__(self):
+        return self._data.size
+
+    def __eq__(self, other):
+        cdef object self_data = self._data
+        if (not isinstance(other, MemCpy3dBatchOp_v1)) or self_data.size != other._data.size or self_data.dtype != other._data.dtype:
+            return False
+        return bool((self_data == other._data).all())
+
+    def __getbuffer__(self, Py_buffer *buffer, int flags):
+        _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
+
+    def __releasebuffer__(self, Py_buffer *buffer):
+        _cyb_cpython.PyBuffer_Release(buffer)
+
+    @property
+    def src(self):
+        r"""MemCpy3dOperand_v1: """
+        if self._src is None:
+            src_list = list()
+            src_base = _cyb_array_ptr(self._data)
+            src_offset = mem_cpy3d_batch_op_v1_dtype.fields["src"][1]
+            src_stride = self._data.strides[0]
+            src_readonly = not self._data.flags.writeable
+            for i in range(self._data.size):
+                addr = src_base + i * src_stride + src_offset
+                src_obj = MemCpy3dOperand_v1.from_ptr(addr, owner=self._data, readonly=src_readonly)
+                src_list.append(src_obj)
+            self._src = tuple(src_list)
+        if self._data.size == 1:
+            return self._src[0]
+        return self._src
+
+    @src.setter
+    def src(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
+        cdef MemCpy3dOperand_v1 val_ = val
+        if self._data.size != 1:
+            raise ValueError("Assign to the member of one element, e.g. array[i].src = value")
+        cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["src"][1]
+        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUmemcpy3DOperand) * 1)
+
+    @property
+    def dst(self):
+        r"""MemCpy3dOperand_v1: """
+        if self._dst is None:
+            dst_list = list()
+            dst_base = _cyb_array_ptr(self._data)
+            dst_offset = mem_cpy3d_batch_op_v1_dtype.fields["dst"][1]
+            dst_stride = self._data.strides[0]
+            dst_readonly = not self._data.flags.writeable
+            for i in range(self._data.size):
+                addr = dst_base + i * dst_stride + dst_offset
+                dst_obj = MemCpy3dOperand_v1.from_ptr(addr, owner=self._data, readonly=dst_readonly)
+                dst_list.append(dst_obj)
+            self._dst = tuple(dst_list)
+        if self._data.size == 1:
+            return self._dst[0]
+        return self._dst
+
+    @dst.setter
+    def dst(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
+        cdef MemCpy3dOperand_v1 val_ = val
+        if self._data.size != 1:
+            raise ValueError("Assign to the member of one element, e.g. array[i].dst = value")
+        cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["dst"][1]
+        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUmemcpy3DOperand) * 1)
+
+    @property
+    def extent(self):
+        r"""Extent3d_v1: """
+        if self._extent is None:
+            extent_list = list()
+            extent_base = _cyb_array_ptr(self._data)
+            extent_offset = mem_cpy3d_batch_op_v1_dtype.fields["extent"][1]
+            extent_stride = self._data.strides[0]
+            extent_readonly = not self._data.flags.writeable
+            for i in range(self._data.size):
+                addr = extent_base + i * extent_stride + extent_offset
+                extent_obj = Extent3d_v1.from_ptr(addr, owner=self._data, readonly=extent_readonly)
+                extent_list.append(extent_obj)
+            self._extent = tuple(extent_list)
+        if self._data.size == 1:
+            return self._extent[0]
+        return self._extent
+
+    @extent.setter
+    def extent(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
+        cdef Extent3d_v1 val_ = val
+        if self._data.size != 1:
+            raise ValueError("Assign to the member of one element, e.g. array[i].extent = value")
+        cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["extent"][1]
+        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUextent3D) * 1)
+
+    @property
+    def src_access_order(self):
+        r"""Union[~_numpy.int32, int]: """
+        if self._data.size == 1:
+            return int(self._data["src_access_order"][0])
+        return self._data["src_access_order"]
+
+    @src_access_order.setter
+    def src_access_order(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
+        self._data["src_access_order"] = val
+
+    @property
+    def flags_(self):
+        r"""Union[~_numpy.uint32, int]: """
+        if self._data.size == 1:
+            return int(self._data["flags_"][0])
+        return self._data["flags_"]
+
+    @flags_.setter
+    def flags_(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
+        self._data["flags_"] = val
+
+    def __getitem__(self, key):
+        cdef ssize_t key_
+        cdef ssize_t size
+        cdef MemCpy3dBatchOp_v1 obj
+        if isinstance(key, int):
+            key_ = key
+            size = self._data.size
+            if key_ >= size or key_ <= -(size+1):
+                raise IndexError("index is out of bounds")
+            if key_ < 0:
+                key_ += size
+            obj = MemCpy3dBatchOp_v1.__new__(MemCpy3dBatchOp_v1)
+            obj._data = self._data[key_:key_+1]
+            obj._owner = self._owner
+            return obj
+        out = self._data[key]
+        if isinstance(out, _numpy.ndarray):
+            if out.dtype == mem_cpy3d_batch_op_v1_dtype:
+                obj = MemCpy3dBatchOp_v1.from_data(out)
+                obj._owner = self._owner
+                return obj
+            if out.dtype.names is not None:
+                return out.view(_numpy.recarray)
+        return out
+
+    def __setitem__(self, key, val):
+        self._data[key] = val
+
+    @staticmethod
+    def from_buffer(buffer):
+        r"""Create an MemCpy3dBatchOp_v1 instance with the memory from the given buffer."""
+        return MemCpy3dBatchOp_v1.from_data(_numpy.frombuffer(buffer, dtype=mem_cpy3d_batch_op_v1_dtype))
+
+    @staticmethod
+    def from_data(data):
+        r"""Create an MemCpy3dBatchOp_v1 instance wrapping the given NumPy array.
+
+        Args:
+            data (_numpy.ndarray): a 1D array of dtype `mem_cpy3d_batch_op_v1_dtype` holding the data.
+        """
+        cdef MemCpy3dBatchOp_v1 obj = MemCpy3dBatchOp_v1.__new__(MemCpy3dBatchOp_v1)
+        if not isinstance(data, _numpy.ndarray):
+            raise TypeError("data argument must be a NumPy ndarray")
+        if data.ndim != 1:
+            raise ValueError("data array must be 1D")
+        if data.dtype != mem_cpy3d_batch_op_v1_dtype:
+            raise ValueError("data array must be of dtype mem_cpy3d_batch_op_v1_dtype")
+        obj._data = data.view(dtype=mem_cpy3d_batch_op_v1_dtype_record, type=_numpy.ndarray)
+        return obj
+
+    @staticmethod
+    def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
+        r"""Create an MemCpy3dBatchOp_v1 instance wrapping the given pointer.
+
+        Args:
+            ptr (intptr_t): pointer address as Python :class:`int` to the data.
+            size (int): number of structs, default=1.
+            readonly (bool): whether the data is read-only (to the user). default is `False`.
+            owner (object): object that owns the memory at *ptr*.  A strong reference is
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
+        """
+        if ptr == 0:
+            raise ValueError("ptr must not be null (0)")
+        cdef MemCpy3dBatchOp_v1 obj = MemCpy3dBatchOp_v1.__new__(MemCpy3dBatchOp_v1)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUDA_MEMCPY3D_BATCH_OP_v1) * size, readonly, owner)
+        obj._data = _numpy.ndarray(size, buffer=buf, dtype=mem_cpy3d_batch_op_v1_dtype_record)
+        obj._owner = owner
+        return obj
+
+
+cdef _get_fabric_copy_batch_op_v1_dtype_offsets():
+    cdef CUDA_FABRIC_COPY_BATCH_OP_v1 *pod = <CUDA_FABRIC_COPY_BATCH_OP_v1 *>_cyb_calloc(1, sizeof(CUDA_FABRIC_COPY_BATCH_OP_v1))
+    if pod == NULL:
+        raise MemoryError("Error allocating CUDA_FABRIC_COPY_BATCH_OP_v1")
+    try:
+        return _numpy.dtype({
+            'names': ['src', 'dst', 'size_', 'flags_'],
+            'formats': [fabric_cpy_operand_dtype, fabric_cpy_operand_dtype, _numpy.uint64, _numpy.uint32],
+            'offsets': [
+                (<intptr_t>&(pod.src)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.dst)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.size)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.flags)) - (<intptr_t>pod),
+            ],
+            'itemsize': sizeof(CUDA_FABRIC_COPY_BATCH_OP_v1),
+        })
+    finally:
+        _cyb_free(pod)
+
+fabric_copy_batch_op_v1_dtype = _get_fabric_copy_batch_op_v1_dtype_offsets()
+cdef object fabric_copy_batch_op_v1_dtype_record = _numpy.dtype((_numpy.record, fabric_copy_batch_op_v1_dtype))
+
+cdef class FabricCopyBatchOp_v1:
+    r"""Empty-initialize an array of `CUDA_FABRIC_COPY_BATCH_OP_v1`.
+    The resulting object is of length `size` and of dtype `fabric_copy_batch_op_v1_dtype`.
+    If default-constructed, the instance represents a single struct.
+
+    Args:
+        size (int): number of structs, default=1.
+
+    .. seealso:: `CUDA_FABRIC_COPY_BATCH_OP_v1`
+    """
+    cdef:
+        readonly object _data
+        object _owner
+        readonly tuple _src
+        readonly tuple _dst
+
+    def __init__(self, size=1):
+        self._data = _numpy.zeros(size, dtype=fabric_copy_batch_op_v1_dtype_record)
+        assert self._data.itemsize == sizeof(CUDA_FABRIC_COPY_BATCH_OP_v1), \
+            f"itemsize {self._data.itemsize} mismatches struct size { sizeof(CUDA_FABRIC_COPY_BATCH_OP_v1) }"
+
+    def __repr__(self):
+        if self._data.size > 1:
+            return f"<{__name__}.FabricCopyBatchOp_v1_Array_{self._data.size} object at {hex(id(self))}>"
+        else:
+            return f"<{__name__}.FabricCopyBatchOp_v1 object at {hex(id(self))}>"
+
+    @property
+    def ptr(self):
+        r"""Get the pointer address to the data as Python :class:`int`."""
+        return _cyb_array_ptr(self._data)
+
+    cdef intptr_t _get_ptr(self):
+        return _cyb_array_ptr(self._data)
+
+    def __int__(self):
+        if self._data.size > 1 and not self._data.flags["C_CONTIGUOUS"]:
+            raise TypeError("int() argument must be a bytes-like object of size 1, or a "
+                            "C-contiguous array. To get the pointer address of a "
+                            "non-contiguous array, use .ptr")
+        return _cyb_array_ptr(self._data)
+
+    def __index__(self):
+        return _cyb_array_ptr(self._data)
+
+    def __len__(self):
+        return self._data.size
+
+    def __eq__(self, other):
+        cdef object self_data = self._data
+        if (not isinstance(other, FabricCopyBatchOp_v1)) or self_data.size != other._data.size or self_data.dtype != other._data.dtype:
+            return False
+        return bool((self_data == other._data).all())
+
+    def __getbuffer__(self, Py_buffer *buffer, int flags):
+        _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return self._data.tobytes()
+
+    def __releasebuffer__(self, Py_buffer *buffer):
+        _cyb_cpython.PyBuffer_Release(buffer)
+
+    @property
+    def src(self):
+        r"""FabricCpyOperand: """
+        if self._src is None:
+            src_list = list()
+            src_base = _cyb_array_ptr(self._data)
+            src_offset = fabric_copy_batch_op_v1_dtype.fields["src"][1]
+            src_stride = self._data.strides[0]
+            src_readonly = not self._data.flags.writeable
+            for i in range(self._data.size):
+                addr = src_base + i * src_stride + src_offset
+                src_obj = FabricCpyOperand.from_ptr(addr, owner=self._data, readonly=src_readonly)
+                src_list.append(src_obj)
+            self._src = tuple(src_list)
+        if self._data.size == 1:
+            return self._src[0]
+        return self._src
+
+    @src.setter
+    def src(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This FabricCopyBatchOp_v1 instance is read-only")
+        cdef FabricCpyOperand val_ = val
+        if self._data.size != 1:
+            raise ValueError("Assign to the member of one element, e.g. array[i].src = value")
+        cdef intptr_t addr = _cyb_array_ptr(self._data) + fabric_copy_batch_op_v1_dtype.fields["src"][1]
+        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUfabricCpyOperand) * 1)
+
+    @property
+    def dst(self):
+        r"""FabricCpyOperand: """
+        if self._dst is None:
+            dst_list = list()
+            dst_base = _cyb_array_ptr(self._data)
+            dst_offset = fabric_copy_batch_op_v1_dtype.fields["dst"][1]
+            dst_stride = self._data.strides[0]
+            dst_readonly = not self._data.flags.writeable
+            for i in range(self._data.size):
+                addr = dst_base + i * dst_stride + dst_offset
+                dst_obj = FabricCpyOperand.from_ptr(addr, owner=self._data, readonly=dst_readonly)
+                dst_list.append(dst_obj)
+            self._dst = tuple(dst_list)
+        if self._data.size == 1:
+            return self._dst[0]
+        return self._dst
+
+    @dst.setter
+    def dst(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This FabricCopyBatchOp_v1 instance is read-only")
+        cdef FabricCpyOperand val_ = val
+        if self._data.size != 1:
+            raise ValueError("Assign to the member of one element, e.g. array[i].dst = value")
+        cdef intptr_t addr = _cyb_array_ptr(self._data) + fabric_copy_batch_op_v1_dtype.fields["dst"][1]
+        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUfabricCpyOperand) * 1)
+
+    @property
+    def size_(self):
+        r"""Union[~_numpy.uint64, int]: """
+        if self._data.size == 1:
+            return int(self._data["size_"][0])
+        return self._data["size_"]
+
+    @size_.setter
+    def size_(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This FabricCopyBatchOp_v1 instance is read-only")
+        self._data["size_"] = val
+
+    @property
+    def flags_(self):
+        r"""Union[~_numpy.uint32, int]: """
+        if self._data.size == 1:
+            return int(self._data["flags_"][0])
+        return self._data["flags_"]
+
+    @flags_.setter
+    def flags_(self, val):
+        if not self._data.flags.writeable:
+            raise ValueError("This FabricCopyBatchOp_v1 instance is read-only")
+        self._data["flags_"] = val
+
+    def __getitem__(self, key):
+        cdef ssize_t key_
+        cdef ssize_t size
+        cdef FabricCopyBatchOp_v1 obj
+        if isinstance(key, int):
+            key_ = key
+            size = self._data.size
+            if key_ >= size or key_ <= -(size+1):
+                raise IndexError("index is out of bounds")
+            if key_ < 0:
+                key_ += size
+            obj = FabricCopyBatchOp_v1.__new__(FabricCopyBatchOp_v1)
+            obj._data = self._data[key_:key_+1]
+            obj._owner = self._owner
+            return obj
+        out = self._data[key]
+        if isinstance(out, _numpy.ndarray):
+            if out.dtype == fabric_copy_batch_op_v1_dtype:
+                obj = FabricCopyBatchOp_v1.from_data(out)
+                obj._owner = self._owner
+                return obj
+            if out.dtype.names is not None:
+                return out.view(_numpy.recarray)
+        return out
+
+    def __setitem__(self, key, val):
+        self._data[key] = val
+
+    @staticmethod
+    def from_buffer(buffer):
+        r"""Create an FabricCopyBatchOp_v1 instance with the memory from the given buffer."""
+        return FabricCopyBatchOp_v1.from_data(_numpy.frombuffer(buffer, dtype=fabric_copy_batch_op_v1_dtype))
+
+    @staticmethod
+    def from_data(data):
+        r"""Create an FabricCopyBatchOp_v1 instance wrapping the given NumPy array.
+
+        Args:
+            data (_numpy.ndarray): a 1D array of dtype `fabric_copy_batch_op_v1_dtype` holding the data.
+        """
+        cdef FabricCopyBatchOp_v1 obj = FabricCopyBatchOp_v1.__new__(FabricCopyBatchOp_v1)
+        if not isinstance(data, _numpy.ndarray):
+            raise TypeError("data argument must be a NumPy ndarray")
+        if data.ndim != 1:
+            raise ValueError("data array must be 1D")
+        if data.dtype != fabric_copy_batch_op_v1_dtype:
+            raise ValueError("data array must be of dtype fabric_copy_batch_op_v1_dtype")
+        obj._data = data.view(dtype=fabric_copy_batch_op_v1_dtype_record, type=_numpy.ndarray)
+        return obj
+
+    @staticmethod
+    def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
+        r"""Create an FabricCopyBatchOp_v1 instance wrapping the given pointer.
+
+        Args:
+            ptr (intptr_t): pointer address as Python :class:`int` to the data.
+            size (int): number of structs, default=1.
+            readonly (bool): whether the data is read-only (to the user). default is `False`.
+            owner (object): object that owns the memory at *ptr*.  A strong reference is
+                kept, by this wrapper and by every NumPy view of its data, so the backing storage
+                outlives them.
+        """
+        if ptr == 0:
+            raise ValueError("ptr must not be null (0)")
+        cdef FabricCopyBatchOp_v1 obj = FabricCopyBatchOp_v1.__new__(FabricCopyBatchOp_v1)
+        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUDA_FABRIC_COPY_BATCH_OP_v1) * size, readonly, owner)
+        obj._data = _numpy.ndarray(size, buffer=buf, dtype=fabric_copy_batch_op_v1_dtype_record)
+        obj._owner = owner
+        return obj
+
+
+cdef _get_fabric_cpy_batch_node_params_v1_dtype_offsets():
+    cdef CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *pod = <CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *>_cyb_calloc(1, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
+    if pod == NULL:
+        raise MemoryError("Error allocating CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1")
+    try:
+        return _numpy.dtype({
+            'names': ['num_ops', 'op_list', 'flags_', 'ctx', 'g_ctx'],
+            'formats': [_numpy.uint64, _numpy.intp, _numpy.uint64, _numpy.intp, _numpy.intp],
+            'offsets': [
+                (<intptr_t>&(pod.numOps)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.opList)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.flags)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.ctx)) - (<intptr_t>pod),
+                (<intptr_t>&(pod.gCtx)) - (<intptr_t>pod),
+            ],
+            'itemsize': sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1),
+        })
+    finally:
+        _cyb_free(pod)
+
+fabric_cpy_batch_node_params_v1_dtype = _get_fabric_cpy_batch_node_params_v1_dtype_offsets()
+
+cdef class FabricCpyBatchNodeParamsV1:
+    r"""Empty-initialize an instance of `CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`.
+
+
+    .. seealso:: `CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1`
+    """
+    cdef:
+        CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *_ptr
+        object _owner
+        bint _owns_ptr
+        bint _readonly
+
+    def __init__(self):
+        self._ptr = <CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *>_cyb_calloc(1, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
+        if self._ptr == NULL:
+            raise MemoryError("Error allocating FabricCpyBatchNodeParamsV1")
+        self._owns_ptr = True
+        self._owner = None
+        self._readonly = False
+
+    def __dealloc__(self):
+        cdef CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *ptr
+        if self._owns_ptr and self._ptr != NULL:
+            ptr = self._ptr
+            self._ptr = NULL
+            _cyb_free(ptr)
+
+    def __repr__(self):
+        return f"<{__name__}.FabricCpyBatchNodeParamsV1 object at {hex(id(self))}>"
+
+    @property
+    def ptr(self):
+        r"""Get the pointer address to the data as Python :class:`int`."""
+        return <intptr_t>(self._ptr)
+
+    cdef intptr_t _get_ptr(self):
+        return <intptr_t>(self._ptr)
+
+    def __int__(self):
+        return <intptr_t>(self._ptr)
+
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
+    def __eq__(self, other):
+        cdef FabricCpyBatchNodeParamsV1 other_
+        if not isinstance(other, FabricCpyBatchNodeParamsV1):
+            return False
+        other_ = other
+        return (_cyb_memcmp(<void *><intptr_t>(self._ptr), <void *><intptr_t>(other_._ptr), sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1)) == 0)
+
+    def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
+        _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
+
+    def __releasebuffer__(self, Py_buffer *buffer):
+        pass
+
+    def __setitem__(self, key, val):
+        cdef _cyb_Py_buffer view
+        if key == 0:
+            if self._readonly:
+                raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
+            _cyb_PyObject_GetBuffer(val, &view, _cyb_PyBUF_SIMPLE)
+            try:
+                if <size_t>view.len < sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1):
+                    raise ValueError(
+                        "source buffer too small: expected at least %d bytes, got %d" % (sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1), view.len)
+                    )
+                _cyb_memmove(<void*>self._ptr, view.buf, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
+                self._readonly = view.readonly != 0
+            finally:
+                _cyb_PyBuffer_Release(&view)
+        else:
+            setattr(self, key, val)
+
+    @property
+    def num_ops(self):
+        r"""int: """
+        return self._ptr[0].numOps
+
+    @num_ops.setter
+    def num_ops(self, val):
+        if self._readonly:
+            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
+        self._ptr[0].numOps = val
+
+    @property
+    def op_list(self):
+        r"""int: """
+        return <intptr_t>(self._ptr[0].opList)
+
+    @op_list.setter
+    def op_list(self, val):
+        if self._readonly:
+            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
+        self._ptr[0].opList = <CUDA_FABRIC_COPY_BATCH_OP*><intptr_t>val
+
+    @property
+    def flags_(self):
+        r"""int: """
+        return self._ptr[0].flags
+
+    @flags_.setter
+    def flags_(self, val):
+        if self._readonly:
+            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
+        self._ptr[0].flags = val
+
+    @property
+    def ctx(self):
+        r"""int: """
+        return <intptr_t>(self._ptr[0].ctx)
+
+    @ctx.setter
+    def ctx(self, val):
+        if self._readonly:
+            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
+        self._ptr[0].ctx = <CUcontext><intptr_t>val
+
+    @property
+    def g_ctx(self):
+        r"""int: """
+        return <intptr_t>(self._ptr[0].gCtx)
+
+    @g_ctx.setter
+    def g_ctx(self, val):
+        if self._readonly:
+            raise ValueError("This FabricCpyBatchNodeParamsV1 instance is read-only")
+        self._ptr[0].gCtx = <CUgreenCtx><intptr_t>val
+
+    @staticmethod
+    def from_buffer(buffer):
+        r"""Create an FabricCpyBatchNodeParamsV1 instance with the memory from the given buffer."""
+        return _cyb_from_buffer(buffer, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1), FabricCpyBatchNodeParamsV1)
+
+    @staticmethod
+    def from_data(data):
+        r"""Create an FabricCpyBatchNodeParamsV1 instance wrapping the given NumPy array.
+
+        Args:
+            data (_numpy.ndarray): a single-element array of dtype `fabric_cpy_batch_node_params_v1_dtype` holding the data.
+        """
+        return _cyb_from_data(data, "fabric_cpy_batch_node_params_v1_dtype", fabric_cpy_batch_node_params_v1_dtype, FabricCpyBatchNodeParamsV1)
+
+    @staticmethod
+    def from_ptr(intptr_t ptr, bint readonly=False, object owner=None):
+        r"""Create an FabricCpyBatchNodeParamsV1 instance wrapping the given pointer.
+
+        Args:
+            ptr (intptr_t): pointer address as Python :class:`int` to the data.
+            owner (object): The Python object that owns the pointer. If not provided, data will be copied.
+            readonly (bool): whether the data is read-only (to the user). default is `False`.
+        """
+        if ptr == 0:
+            raise ValueError("ptr must not be null (0)")
+        cdef FabricCpyBatchNodeParamsV1 obj = FabricCpyBatchNodeParamsV1.__new__(FabricCpyBatchNodeParamsV1)
+        if owner is None:
+            obj._ptr = <CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *>_cyb_malloc(sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
+            if obj._ptr == NULL:
+                raise MemoryError("Error allocating FabricCpyBatchNodeParamsV1")
+            _cyb_memcpy(<void*>(obj._ptr), <void*>ptr, sizeof(CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1))
+            obj._owns_ptr = True
+            obj._owner = None
+        else:
+            obj._ptr = <CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 *>ptr
+            obj._owns_ptr = False
+            obj._owner = owner
+        obj._readonly = readonly
+        if isinstance(owner, FabricCpyBatchNodeParamsV1):
+            obj._owner = (owner, (<FabricCpyBatchNodeParamsV1>owner)._owner)
         return obj
 
 
@@ -27987,275 +29167,6 @@ cdef class GraphNodeParams:
         obj._readonly = readonly
         if isinstance(owner, GraphNodeParams):
             obj._owner = (owner, (<GraphNodeParams>owner)._owner)
-        return obj
-
-
-cdef _get_mem_cpy3d_batch_op_v1_dtype_offsets():
-    cdef CUDA_MEMCPY3D_BATCH_OP_v1 *pod = <CUDA_MEMCPY3D_BATCH_OP_v1 *>_cyb_calloc(1, sizeof(CUDA_MEMCPY3D_BATCH_OP_v1))
-    if pod == NULL:
-        raise MemoryError("Error allocating CUDA_MEMCPY3D_BATCH_OP_v1")
-    try:
-        return _numpy.dtype({
-            'names': ['src', 'dst', 'extent', 'src_access_order', 'flags_'],
-            'formats': [mem_cpy3d_operand_v1_dtype, mem_cpy3d_operand_v1_dtype, extent3d_v1_dtype, _numpy.int32, _numpy.uint32],
-            'offsets': [
-                (<intptr_t>&(pod.src)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.dst)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.extent)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.srcAccessOrder)) - (<intptr_t>pod),
-                (<intptr_t>&(pod.flags)) - (<intptr_t>pod),
-            ],
-            'itemsize': sizeof(CUDA_MEMCPY3D_BATCH_OP_v1),
-        })
-    finally:
-        _cyb_free(pod)
-
-mem_cpy3d_batch_op_v1_dtype = _get_mem_cpy3d_batch_op_v1_dtype_offsets()
-cdef object mem_cpy3d_batch_op_v1_dtype_record = _numpy.dtype((_numpy.record, mem_cpy3d_batch_op_v1_dtype))
-
-cdef class MemCpy3dBatchOp_v1:
-    r"""Empty-initialize an array of `CUDA_MEMCPY3D_BATCH_OP_v1`.
-    The resulting object is of length `size` and of dtype `mem_cpy3d_batch_op_v1_dtype`.
-    If default-constructed, the instance represents a single struct.
-
-    Args:
-        size (int): number of structs, default=1.
-
-    .. seealso:: `CUDA_MEMCPY3D_BATCH_OP_v1`
-    """
-    cdef:
-        readonly object _data
-        object _owner
-        readonly tuple _src
-        readonly tuple _dst
-        readonly tuple _extent
-
-    def __init__(self, size=1):
-        self._data = _numpy.zeros(size, dtype=mem_cpy3d_batch_op_v1_dtype_record)
-        assert self._data.itemsize == sizeof(CUDA_MEMCPY3D_BATCH_OP_v1), \
-            f"itemsize {self._data.itemsize} mismatches struct size { sizeof(CUDA_MEMCPY3D_BATCH_OP_v1) }"
-
-    def __repr__(self):
-        if self._data.size > 1:
-            return f"<{__name__}.MemCpy3dBatchOp_v1_Array_{self._data.size} object at {hex(id(self))}>"
-        else:
-            return f"<{__name__}.MemCpy3dBatchOp_v1 object at {hex(id(self))}>"
-
-    @property
-    def ptr(self):
-        r"""Get the pointer address to the data as Python :class:`int`."""
-        return _cyb_array_ptr(self._data)
-
-    cdef intptr_t _get_ptr(self):
-        return _cyb_array_ptr(self._data)
-
-    def __int__(self):
-        if self._data.size > 1 and not self._data.flags["C_CONTIGUOUS"]:
-            raise TypeError("int() argument must be a bytes-like object of size 1, or a "
-                            "C-contiguous array. To get the pointer address of a "
-                            "non-contiguous array, use .ptr")
-        return _cyb_array_ptr(self._data)
-
-    def __index__(self):
-        return _cyb_array_ptr(self._data)
-
-    def __len__(self):
-        return self._data.size
-
-    def __eq__(self, other):
-        cdef object self_data = self._data
-        if (not isinstance(other, MemCpy3dBatchOp_v1)) or self_data.size != other._data.size or self_data.dtype != other._data.dtype:
-            return False
-        return bool((self_data == other._data).all())
-
-    def __getbuffer__(self, Py_buffer *buffer, int flags):
-        _cyb_cpython.PyObject_GetBuffer(self._data, buffer, flags)
-
-    def __bytes__(self):
-        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
-        return self._data.tobytes()
-
-    def __releasebuffer__(self, Py_buffer *buffer):
-        _cyb_cpython.PyBuffer_Release(buffer)
-
-    @property
-    def src(self):
-        r"""MemCpy3dOperand_v1: """
-        if self._src is None:
-            src_list = list()
-            src_base = _cyb_array_ptr(self._data)
-            src_offset = mem_cpy3d_batch_op_v1_dtype.fields["src"][1]
-            src_stride = self._data.strides[0]
-            src_readonly = not self._data.flags.writeable
-            for i in range(self._data.size):
-                addr = src_base + i * src_stride + src_offset
-                src_obj = MemCpy3dOperand_v1.from_ptr(addr, owner=self._data, readonly=src_readonly)
-                src_list.append(src_obj)
-            self._src = tuple(src_list)
-        if self._data.size == 1:
-            return self._src[0]
-        return self._src
-
-    @src.setter
-    def src(self, val):
-        if not self._data.flags.writeable:
-            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        cdef MemCpy3dOperand_v1 val_ = val
-        if self._data.size != 1:
-            raise ValueError("Assign to the member of one element, e.g. array[i].src = value")
-        cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["src"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUmemcpy3DOperand) * 1)
-
-    @property
-    def dst(self):
-        r"""MemCpy3dOperand_v1: """
-        if self._dst is None:
-            dst_list = list()
-            dst_base = _cyb_array_ptr(self._data)
-            dst_offset = mem_cpy3d_batch_op_v1_dtype.fields["dst"][1]
-            dst_stride = self._data.strides[0]
-            dst_readonly = not self._data.flags.writeable
-            for i in range(self._data.size):
-                addr = dst_base + i * dst_stride + dst_offset
-                dst_obj = MemCpy3dOperand_v1.from_ptr(addr, owner=self._data, readonly=dst_readonly)
-                dst_list.append(dst_obj)
-            self._dst = tuple(dst_list)
-        if self._data.size == 1:
-            return self._dst[0]
-        return self._dst
-
-    @dst.setter
-    def dst(self, val):
-        if not self._data.flags.writeable:
-            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        cdef MemCpy3dOperand_v1 val_ = val
-        if self._data.size != 1:
-            raise ValueError("Assign to the member of one element, e.g. array[i].dst = value")
-        cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["dst"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUmemcpy3DOperand) * 1)
-
-    @property
-    def extent(self):
-        r"""Extent3d_v1: """
-        if self._extent is None:
-            extent_list = list()
-            extent_base = _cyb_array_ptr(self._data)
-            extent_offset = mem_cpy3d_batch_op_v1_dtype.fields["extent"][1]
-            extent_stride = self._data.strides[0]
-            extent_readonly = not self._data.flags.writeable
-            for i in range(self._data.size):
-                addr = extent_base + i * extent_stride + extent_offset
-                extent_obj = Extent3d_v1.from_ptr(addr, owner=self._data, readonly=extent_readonly)
-                extent_list.append(extent_obj)
-            self._extent = tuple(extent_list)
-        if self._data.size == 1:
-            return self._extent[0]
-        return self._extent
-
-    @extent.setter
-    def extent(self, val):
-        if not self._data.flags.writeable:
-            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        cdef Extent3d_v1 val_ = val
-        if self._data.size != 1:
-            raise ValueError("Assign to the member of one element, e.g. array[i].extent = value")
-        cdef intptr_t addr = _cyb_array_ptr(self._data) + mem_cpy3d_batch_op_v1_dtype.fields["extent"][1]
-        _cyb_memcpy(<void *>addr, <void *>(val_._get_ptr()), sizeof(CUextent3D) * 1)
-
-    @property
-    def src_access_order(self):
-        r"""Union[~_numpy.int32, int]: """
-        if self._data.size == 1:
-            return int(self._data["src_access_order"][0])
-        return self._data["src_access_order"]
-
-    @src_access_order.setter
-    def src_access_order(self, val):
-        if not self._data.flags.writeable:
-            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        self._data["src_access_order"] = val
-
-    @property
-    def flags_(self):
-        r"""Union[~_numpy.uint32, int]: """
-        if self._data.size == 1:
-            return int(self._data["flags_"][0])
-        return self._data["flags_"]
-
-    @flags_.setter
-    def flags_(self, val):
-        if not self._data.flags.writeable:
-            raise ValueError("This MemCpy3dBatchOp_v1 instance is read-only")
-        self._data["flags_"] = val
-
-    def __getitem__(self, key):
-        cdef ssize_t key_
-        cdef ssize_t size
-        cdef MemCpy3dBatchOp_v1 obj
-        if isinstance(key, int):
-            key_ = key
-            size = self._data.size
-            if key_ >= size or key_ <= -(size+1):
-                raise IndexError("index is out of bounds")
-            if key_ < 0:
-                key_ += size
-            obj = MemCpy3dBatchOp_v1.__new__(MemCpy3dBatchOp_v1)
-            obj._data = self._data[key_:key_+1]
-            obj._owner = self._owner
-            return obj
-        out = self._data[key]
-        if isinstance(out, _numpy.ndarray):
-            if out.dtype == mem_cpy3d_batch_op_v1_dtype:
-                obj = MemCpy3dBatchOp_v1.from_data(out)
-                obj._owner = self._owner
-                return obj
-            if out.dtype.names is not None:
-                return out.view(_numpy.recarray)
-        return out
-
-    def __setitem__(self, key, val):
-        self._data[key] = val
-
-    @staticmethod
-    def from_buffer(buffer):
-        r"""Create an MemCpy3dBatchOp_v1 instance with the memory from the given buffer."""
-        return MemCpy3dBatchOp_v1.from_data(_numpy.frombuffer(buffer, dtype=mem_cpy3d_batch_op_v1_dtype))
-
-    @staticmethod
-    def from_data(data):
-        r"""Create an MemCpy3dBatchOp_v1 instance wrapping the given NumPy array.
-
-        Args:
-            data (_numpy.ndarray): a 1D array of dtype `mem_cpy3d_batch_op_v1_dtype` holding the data.
-        """
-        cdef MemCpy3dBatchOp_v1 obj = MemCpy3dBatchOp_v1.__new__(MemCpy3dBatchOp_v1)
-        if not isinstance(data, _numpy.ndarray):
-            raise TypeError("data argument must be a NumPy ndarray")
-        if data.ndim != 1:
-            raise ValueError("data array must be 1D")
-        if data.dtype != mem_cpy3d_batch_op_v1_dtype:
-            raise ValueError("data array must be of dtype mem_cpy3d_batch_op_v1_dtype")
-        obj._data = data.view(dtype=mem_cpy3d_batch_op_v1_dtype_record, type=_numpy.ndarray)
-        return obj
-
-    @staticmethod
-    def from_ptr(intptr_t ptr, size_t size=1, bint readonly=False, object owner=None):
-        r"""Create an MemCpy3dBatchOp_v1 instance wrapping the given pointer.
-
-        Args:
-            ptr (intptr_t): pointer address as Python :class:`int` to the data.
-            size (int): number of structs, default=1.
-            readonly (bool): whether the data is read-only (to the user). default is `False`.
-            owner (object): object that owns the memory at *ptr*.  A strong reference is
-                kept, by this wrapper and by every NumPy view of its data, so the backing storage
-                outlives them.
-        """
-        if ptr == 0:
-            raise ValueError("ptr must not be null (0)")
-        cdef MemCpy3dBatchOp_v1 obj = MemCpy3dBatchOp_v1.__new__(MemCpy3dBatchOp_v1)
-        cdef _cyb_MemoryHolder buf = _cyb_MemoryHolder(ptr, sizeof(CUDA_MEMCPY3D_BATCH_OP_v1) * size, readonly, owner)
-        obj._data = _numpy.ndarray(size, buffer=buf, dtype=mem_cpy3d_batch_op_v1_dtype_record)
-        obj._owner = owner
         return obj
 
 
@@ -48221,16 +49132,16 @@ cpdef checkpoint_operation_complete(intptr_t handle):
     check_status(__status__)
 
 
-cpdef fabric_cpy_batch_async(size_t num_ops, intptr_t op_list, unsigned long long flags, intptr_t h_stream):
+cpdef fabric_cpy_batch_async(op_list, unsigned long long flags, intptr_t h_stream):
     r"""Performs a batch of copies over a fabric asynchronously.
 
     The batch as a whole executes in stream order but copies within a batch are not
     guaranteed to execute in any specific order. Specifying dependent copies within
     a single batch results in undefined behavior.
     Performs copies as specified in the ``op_list`` array. The length of this array
-    is specified in ``num_ops``. Each entry describes a copy operation including
-    source and destination operands (``CUDA_FABRIC_COPY_BATCH_OP.src`` and
-    ``CUDA_FABRIC_COPY_BATCH_OP.dst``) and the size in bytes
+    is specified in ``len(op_list)``. Each entry describes a copy operation
+    including source and destination operands (``CUDA_FABRIC_COPY_BATCH_OP.src``
+    and ``CUDA_FABRIC_COPY_BATCH_OP.dst``) and the size in bytes
     (``CUDA_FABRIC_COPY_BATCH_OP.size``). A size of zero makes that operation a
     no-op while preserving its position in the batch. Its operands are still
     validated.
@@ -48258,17 +49169,35 @@ cpdef fabric_cpy_batch_async(size_t num_ops, intptr_t op_list, unsigned long lon
     \notes.
 
     Args:
-        num_ops (size_t): Total number of copy operations.
-        op_list (intptr_t): Array of size ``num_ops`` containing the copy
-            operations.
+        op_list (FabricCopyBatchOp_v1): Array of size ``len(op_list)``
+            containing the copy operations. It must be:
+
+            - a :class:`FabricCopyBatchOp_v1`, or
+            - ``None`` for NULL.
         flags (unsigned long long): Flags for future use, must be zero.
         h_stream (intptr_t): Stream to enqueue the operations in. Must not
             be the legacy NULL stream.
 
     .. seealso:: `cuFabricCpyBatchAsync`
     """
+    if op_list is not None:
+        (<FabricCopyBatchOp_v1?>op_list)
+        int(op_list)  # raises TypeError for a view that is not contiguous
+    cdef _cyb_BufferGuard _op_list_guard_ = _cyb_BufferGuard(op_list, 0, False, True, False)
+    cdef intptr_t _op_list_ptr_ = <intptr_t>_op_list_guard_.ptr
+    cdef Py_ssize_t _op_list_len_ = _op_list_guard_.nbytes // sizeof(CUDA_FABRIC_COPY_BATCH_OP)
+    cdef Py_ssize_t _num_ops_length_ = 0
+    cdef bint _num_ops_is_set_ = False
+    if op_list is not None:
+        _num_ops_length_ = _cyb_check_same_length(_num_ops_is_set_, _num_ops_length_, _op_list_len_, "op_list", "op_list")
+        _num_ops_is_set_ = True
+    cdef size_t num_ops = <size_t>_num_ops_length_
+    if <Py_ssize_t>num_ops != _num_ops_length_:
+        raise OverflowError(
+            f"The length of (op_list), {_num_ops_length_}, does not fit in 'numOps' (a size_t)"
+        )
     with nogil:
-        __status__ = cuFabricCpyBatchAsync(num_ops, <CUDA_FABRIC_COPY_BATCH_OP*>op_list, flags, <CUstream>h_stream)
+        __status__ = cuFabricCpyBatchAsync(num_ops, <CUDA_FABRIC_COPY_BATCH_OP*>_op_list_ptr_, flags, <CUstream>h_stream)
     check_status(__status__)
 
 

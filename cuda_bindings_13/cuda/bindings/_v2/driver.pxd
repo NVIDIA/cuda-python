@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=08de11ce8e923acd492948727fa6c21358b309f51aed007cbc5436c207c6c88d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=1eae9ee8d9784b9ee415dc73da2907e28413b86279471b43705c51568f769032
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -66,7 +66,6 @@ ctypedef CUcheckpointCustomStoragePerDeviceData CheckpointCustomStoragePerDevice
 ctypedef CUcoredumpStatusCallback coredumpStatusCallback
 ctypedef CUcheckpointCustomStorageInfo CheckpointCustomStorageInfo
 ctypedef CUasyncCallback asyncCallback
-ctypedef CUfabricCpyOperand FabricCpyOperand
 ctypedef CUDA_FABRIC_COPY_BATCH_OP_st FabricCopyBatchOp
 ctypedef CUgraphRecaptureCallback graphRecaptureCallback
 
@@ -726,5 +725,5 @@ cpdef object device_get_clique_info(int dev)
 cpdef intptr_t graph_add_node_v3(intptr_t h_graph, dependencies, dependency_data, node_params) except? 0
 cpdef graph_node_set_params_v2(intptr_t h_node, node_params)
 cpdef checkpoint_operation_complete(intptr_t handle)
-cpdef fabric_cpy_batch_async(size_t num_ops, intptr_t op_list, unsigned long long flags, intptr_t h_stream)
+cpdef fabric_cpy_batch_async(op_list, unsigned long long flags, intptr_t h_stream)
 cpdef tensor_map_set_allocation_class(tensor_map, int alloc_class, intptr_t out_alloc_class)
