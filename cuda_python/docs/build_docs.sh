@@ -49,6 +49,9 @@ if [[ $LATEST_ONLY == "0" ]]; then
     cp -r build/html/${SPHINX_CUDA_PYTHON_VER} build/html/latest
 else
     mv build/html/${SPHINX_CUDA_PYTHON_VER} build/html/latest
+
+    # GitHub Pages serves this file for missing URLs across the site.
+    cp source/_templates/404.html build/html/404.html
 fi
 
 python ./copy_rebased_sphinx_inventory_one_level_up.py build/html/latest/objects.inv
