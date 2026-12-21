@@ -20,7 +20,7 @@ def _import_versioned_module() -> None:
     or a silently disabled feature.
     """
     import importlib
-    import os
+    from pathlib import Path
 
     from cuda.core import _bindings_floor
 
@@ -41,11 +41,11 @@ def _import_versioned_module() -> None:
         return importlib.import_module("._build_info", __package__)
 
     def missing_build_message(cuda_major: int) -> str:
-        here = os.path.dirname(__file__)
+        here = Path(__file__).parent
         builds = sorted(
-            int(name[2:])
-            for name in os.listdir(here)
-            if name.startswith("cu") and name[2:].isdigit() and os.path.isdir(os.path.join(here, name))
+            int(entry.name[2:])
+            for entry in here.iterdir()
+            if entry.name.startswith("cu") and entry.name[2:].isdigit() and entry.is_dir()
         )
         if builds:
             return (

@@ -10,12 +10,12 @@ final fallback so that no IPC test can wedge the CI runner for hours if
 deadlock occurs.
 """
 
-import pathlib
+from pathlib import Path
 
 import pytest
 from helpers.child_processes import child_timeout_sec
 
-_HERE = pathlib.Path(__file__).parent.resolve()
+_HERE = Path(__file__).parent.resolve()
 
 
 def _outer_timeout_sec() -> int:
@@ -34,7 +34,7 @@ def pytest_collection_modifyitems(config, items):
     marker = pytest.mark.timeout(_outer_timeout_sec())
     for item in items:
         try:
-            item_path = pathlib.Path(str(item.fspath)).resolve()
+            item_path = Path(str(item.fspath)).resolve()
         except OSError:
             continue
         if _HERE in item_path.parents:

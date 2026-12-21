@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import importlib
-import os
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 from cuda.pathfinder._utils.windows_arch import windows_machine_arch
@@ -16,12 +16,12 @@ _NSYS_TARGET_DIR_BY_ARCH = {
 }
 
 _NCU_TARGET_DIR_BY_ARCH = {
-    "x64": os.path.join("target", "windows-desktop-win7-x64"),
-    "arm64": os.path.join("target", "windows-desktop-win10-t23x-a64"),
+    "x64": Path("target", "windows-desktop-win7-x64"),
+    "arm64": Path("target", "windows-desktop-win10-t23x-a64"),
 }
 
 
-def _installed_product_root(product: str) -> str | None:
+def _installed_product_root(product: str) -> Path | None:
     """Return the active Nsight product installation recorded by its MSI."""
     # ``winreg`` attributes are absent from the type stubs on non-Windows hosts.
     winreg: Any = importlib.import_module("winreg")
@@ -51,24 +51,24 @@ def _installed_product_root(product: str) -> str | None:
             f"Invalid installation directory {install_root!r} in Nsight {product!r} "
             f"registry registration at {product_key_path!r} version {current_version!r}"
         )
-    return install_root
+    return Path(install_root)
 
 
-def nsys_candidate_paths() -> Iterator[str]:
+def nsys_candidate_paths() -> Iterator[Path]:
     install_root = _installed_product_root("Systems")
     if install_root is None:
         return
 
     target_dir = _NSYS_TARGET_DIR_BY_ARCH[windows_machine_arch()]
-    yield os.path.join(install_root, target_dir, "nsys.exe")
+    yield install_root / target_dir / "nsys.exe"
 
 
-def ncu_candidate_paths() -> Iterator[str]:
+def ncu_candidate_paths() -> Iterator[Path]:
     install_root = _installed_product_root("Compute")
     if install_root is None:
         return
 
-    yield os.path.join(install_root, "ncu.bat")
+    yield install_root / "ncu.bat"
 
     target_dir = _NCU_TARGET_DIR_BY_ARCH[windows_machine_arch()]
-    yield os.path.join(install_root, target_dir, "ncu.exe")
+    yield install_root / target_dir / "ncu.exe"

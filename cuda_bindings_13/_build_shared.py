@@ -151,7 +151,7 @@ def _with_compiler(command, compiler):
     # Keep an ``env VAR=value ...`` prefix: setuptools' C++ link step splits it
     # off before it substitutes the compiler, so it still reaches the link line.
     prefix_end = 0
-    if parts and os.path.basename(parts[0]) == "env":
+    if parts and Path(parts[0]).name == "env":
         prefix_end = 1
         # Match setuptools' _split_env: any token with ``=`` is an env operand
         # (covers both ``VAR=value`` and ``--unset=VAR`` long options).
@@ -173,7 +173,7 @@ def _with_sccache(current, compiler):
     """
     if current:
         launcher = current.split()[0]
-        if os.path.basename(launcher) == "sccache":
+        if Path(launcher).name == "sccache":
             return f"{launcher} {compiler}"
     return compiler
 
@@ -397,7 +397,7 @@ def _cython_cache_path(
     if cuda_major is not None:
         _update("cuda_major", cuda_major)
 
-    return os.path.join(cache_root, f"{package}-{h.hexdigest()[:16]}")
+    return str(Path(cache_root) / f"{package}-{h.hexdigest()[:16]}")
 
 
 @contextlib.contextmanager
@@ -473,7 +473,7 @@ def drop_empty_venv_include_dir(include_dirs):
     """
     if sys.exec_prefix == sys.base_exec_prefix:
         return include_dirs
-    venv_include = os.path.join(sys.exec_prefix, "include")
+    venv_include = str(Path(sys.exec_prefix) / "include")
     if any(files for _, _, files in os.walk(venv_include, followlinks=True)):
         return include_dirs
     return [d for d in include_dirs if d != venv_include]

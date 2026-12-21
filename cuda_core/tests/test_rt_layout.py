@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-CORE = Path(__file__).resolve().parent.parent / "cuda" / "core"
+CORE = Path(__file__).resolve().parents[1] / "cuda" / "core"
 RT = CORE / "_cpp" / "rt"
 HEADERS = sorted(RT.glob("*.hpp"))
 SOURCES = sorted(RT.glob("*.cpp"))

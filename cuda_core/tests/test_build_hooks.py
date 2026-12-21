@@ -56,7 +56,7 @@ def _load_module(name, path, *, register=False):
 
 
 # Load the modules once at import time; _build_shared must come first.
-_PACKAGE_ROOT = Path(__file__).parent.parent
+_PACKAGE_ROOT = Path(__file__).parents[1]
 _build_shared = _load_module("_build_shared", _PACKAGE_ROOT / "_build_shared.py", register=True)
 build_hooks = _load_module("build_hooks", _PACKAGE_ROOT / "build_hooks.py")
 
@@ -319,7 +319,7 @@ class TestBuildHookStamping:
         monkeypatch.setattr(
             build_hooks,
             "_add_cython_include_paths_to_pth",
-            lambda wheel_path: events.append(("patch", wheel_path)),
+            lambda wheel_file: events.append(("patch", wheel_file)),
         )
         monkeypatch.setattr(build_hooks, "record_build_config", lambda key: events.append(("record", key)))
 
@@ -329,7 +329,7 @@ class TestBuildHookStamping:
         assert events == [
             ("prepare", expected_debug),
             "build",
-            ("patch", os.path.join("dist", "cuda_core.whl")),
+            ("patch", Path("dist", "cuda_core.whl")),
             ("record", expected_key),
         ]
 
@@ -401,7 +401,7 @@ def _capture_cythonize_kwargs(monkeypatch, cuda_major):
     monkeypatch.setenv("CUDA_CORE_BUILD_MAJOR", cuda_major)
     build_hooks._determine_cuda_major_version.cache_clear()
     # _build_cuda_core() globs cuda/core/**/*.pyx relative to the cwd.
-    monkeypatch.chdir(Path(__file__).parent.parent)
+    monkeypatch.chdir(Path(__file__).parents[1])
     # It also prepends cuda_bindings_13/ to sys.path; swap in a copy so the
     # mutation lands there and the real list is restored on teardown.
     monkeypatch.setattr(sys, "path", list(sys.path))
@@ -440,7 +440,7 @@ class TestGeneratedSourceDirIsKeyed:
         build_dir = _capture_cythonize_build_dir(monkeypatch, "13")
 
         assert build_dir.is_absolute()
-        assert build_dir.parent.parent == build_hooks._BUILD_CONFIG_STAMP.parent
+        assert build_dir.parents[1] == build_hooks._BUILD_CONFIG_STAMP.parent
 
 
 class TestSetuptoolsSourcePaths:
@@ -453,7 +453,7 @@ class TestSetuptoolsSourcePaths:
 
         build_hooks._relativize_extension_sources([extension])
 
-        assert extension.sources == [os.path.relpath(generated, start=tmp_path), relative]
+        assert extension.sources == [str(generated.relative_to(tmp_path)), relative]
 
 
 def _load_setup_py(monkeypatch):
@@ -468,7 +468,7 @@ def _load_setup_py(monkeypatch):
     the flag the test sets is the one setup.py reads.
     """
     monkeypatch.setitem(sys.modules, "build_hooks", build_hooks)
-    setup_path = Path(__file__).parent.parent / "setup.py"
+    setup_path = Path(__file__).parents[1] / "setup.py"
     spec = importlib.util.spec_from_file_location("cuda_core_setup", setup_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -519,19 +519,19 @@ class TestExtensionSources:
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_directory_of_sources(self, tree):
-        a = os.path.join("cuda", "core", "_cpp", "a")
+        a = Path("cuda", "core", "_cpp", "a")
         assert build_hooks._extension_sources("_a") == [
             "cuda/core/_a.pyx",
-            os.path.join(a, "nested", "z.cpp"),
-            os.path.join(a, "x.cpp"),
-            os.path.join(a, "y.cpp"),
+            str(a / "nested" / "z.cpp"),
+            str(a / "x.cpp"),
+            str(a / "y.cpp"),
         ]
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_legacy_single_file_and_no_cpp(self, tree):
         assert build_hooks._extension_sources("_b") == [
             "cuda/core/_b.pyx",
-            os.path.join("cuda", "core", "_cpp", "b.cpp"),
+            str(Path("cuda", "core", "_cpp", "b.cpp")),
         ]
         assert build_hooks._extension_sources("_c") == ["cuda/core/_c.pyx"]
 
@@ -552,8 +552,8 @@ class TestExtensionDepends:
         for name in ("a/x.hpp", "a/nested/y.h", "a/z.cpp", "a/notes.md", "top.hpp", "b.cpp"):
             (cpp / name).write_text("")
         monkeypatch.chdir(tmp_path)
-        a = os.path.join("cuda", "core", "_cpp", "a")
-        assert build_hooks._extension_depends() == [os.path.join(a, "nested", "y.h"), os.path.join(a, "x.hpp")]
+        a = Path("cuda", "core", "_cpp", "a")
+        assert build_hooks._extension_depends() == [str(a / "nested" / "y.h"), str(a / "x.hpp")]
 
 
 class TestParallelSourceCompilation:
@@ -712,7 +712,7 @@ class TestBuildConfigurationCheck:
         assert message.startswith(
             f"cuda.core needs CUDA {floor[0]}.{floor[1]} headers to build with the installed cuda-bindings {_floor_str(13)}, but "
         )
-        assert os.path.realpath(os.path.join(cuda_path, "include", "cuda.h")) in message  # the resolved path
+        assert str((Path(cuda_path) / "include" / "cuda.h").resolve()) in message  # the resolved path
         assert f"is CUDA {header // 1000}.{header // 10 % 100}." in message
         assert "This is a build-time requirement only" in message
         assert f"Point CUDA_PATH or CUDA_HOME at a CUDA {floor[0]}.{floor[1]} toolkit" in message
@@ -896,7 +896,7 @@ class TestDefineMacros:
         monkeypatch.setattr(build_hooks, "cythonize", fake_cythonize)
         monkeypatch.setenv("CUDA_CORE_BUILD_MAJOR", "13")
         build_hooks._determine_cuda_major_version.cache_clear()
-        monkeypatch.chdir(Path(__file__).parent.parent)
+        monkeypatch.chdir(Path(__file__).parents[1])
         monkeypatch.setattr(sys, "path", list(sys.path))
         build_hooks._build_cuda_core()
         assert captured["macros"] == {tuple(build_hooks._build_define_macros("13"))}

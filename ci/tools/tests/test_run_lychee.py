@@ -11,7 +11,7 @@ from unittest.mock import call, patch
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 import run_lychee
 from run_lychee import main, rendered_inputs, write_inputs
 

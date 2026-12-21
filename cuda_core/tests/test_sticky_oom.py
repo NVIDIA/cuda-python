@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
-import pathlib
 import subprocess
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -45,7 +45,7 @@ def test_trigger():
         encoding="utf-8",
     )
     done_file = tmp_path / "finished.txt"
-    tests_dir = pathlib.Path(__file__).parent
+    tests_dir = Path(__file__).parent
     env = {
         **os.environ,
         sticky_oom.DONE_FILE_ENV: str(done_file),

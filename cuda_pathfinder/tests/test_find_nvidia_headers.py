@@ -12,7 +12,6 @@
 # sudo apt install libnvshmem3-cuda-13 libnvshmem3-dev-cuda-13
 
 import functools
-import glob
 import importlib.metadata
 import os
 import re
@@ -32,6 +31,7 @@ from cuda.pathfinder._dynamic_libs.canary_probe import _resolve_system_loaded_ab
 from cuda.pathfinder._headers.header_descriptor import HEADER_DESCRIPTORS, system_install_dir_patterns
 from cuda.pathfinder._headers.supported_nvidia_headers import SUPPORTED_HEADERS_CTK
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
+from cuda.pathfinder._utils.glob_paths import glob_absolute
 from cuda.pathfinder._utils.platform_aware import LINUX, WINDOWS_X64, current_platform
 
 STRICTNESS = os.environ.get("CUDA_PATHFINDER_TEST_FIND_NVIDIA_HEADERS_STRICTNESS", "see_what_works")
@@ -267,9 +267,9 @@ def test_find_in_system_install_dirs_uses_native_linux_layouts(tmp_path, mocker,
     header_dir.mkdir()
     (header_dir / HEADER_DESCRIPTORS[libname].header_basename).touch()
     glob_mock = mocker.patch.object(
-        find_nvidia_headers_module.glob,
-        "glob",
-        side_effect=lambda pattern: [str(header_dir)] if pattern == system_pattern else [],
+        find_nvidia_headers_module,
+        "glob_absolute",
+        side_effect=lambda pattern: [header_dir] if pattern == system_pattern else [],
     )
 
     located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS[libname], LINUX)
@@ -286,11 +286,11 @@ def test_find_in_system_install_dirs_uses_running_linux_multiarch(tmp_path, mock
     header_dir.mkdir()
     (header_dir / "cudnn.h").touch()
     mocker.patch.object(header_descriptor_module.sysconfig, "get_config_var", return_value="x86_64-linux-gnu")
-    expected_pattern = os.path.join("/usr/include", "x86_64-linux-gnu")
+    expected_pattern = str(Path("/usr/include", "x86_64-linux-gnu"))
     glob_mock = mocker.patch.object(
-        find_nvidia_headers_module.glob,
-        "glob",
-        side_effect=lambda pattern: [str(header_dir)] if pattern == expected_pattern else [],
+        find_nvidia_headers_module,
+        "glob_absolute",
+        side_effect=lambda pattern: [header_dir] if pattern == expected_pattern else [],
     )
 
     located_hdr_dir = find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"], LINUX)
@@ -315,6 +315,13 @@ def test_find_in_system_install_dirs_expands_program_files_and_prefers_newest_cu
     assert located_hdr_dir is not None
     assert located_hdr_dir.abs_path == str(newer_header_dir)
     assert located_hdr_dir.found_via == "supported_install_dir"
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_find_in_system_install_dirs_skips_patterns_with_unset_environment_variables(monkeypatch):
+    monkeypatch.delenv("ProgramFiles", raising=False)
+
+    assert find_nvidia_headers_module.find_in_system_install_dirs(HEADER_DESCRIPTORS["cudnn"], WINDOWS_X64) is None
 
 
 @pytest.mark.parametrize("libname", SUPPORTED_HEADERS_NON_CTK)
@@ -342,10 +349,8 @@ def test_locate_non_ctk_headers(info_summary_append, libname):
             inst_dirs = system_install_dir_patterns(HEADER_DESCRIPTORS[libname], current_platform())
             if inst_dirs:
                 for inst_dir in inst_dirs:
-                    # Absolute glob pattern: Path.glob needs a separate base dir,
-                    # and the wildcard is not pinned to the last component.
-                    globbed = glob.glob(os.path.expandvars(inst_dir))
-                    if Path(hdr_dir) in (Path(path).resolve() for path in globbed):
+                    globbed = glob_absolute(os.path.expandvars(inst_dir))
+                    if Path(hdr_dir) in (path.resolve() for path in globbed):
                         break
                 else:
                     raise RuntimeError(f"{hdr_dir=} does not match any {inst_dirs=}")

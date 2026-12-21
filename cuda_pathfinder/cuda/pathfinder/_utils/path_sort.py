@@ -7,14 +7,15 @@ from __future__ import annotations
 
 import os
 import re
+from pathlib import PurePath
 
 _DIGIT_RUN = re.compile(r"(\d+)")
 
 
-def numeric_aware_path_sort_key(path: str) -> tuple[tuple[int, int, str], ...]:
+def numeric_aware_path_sort_key(path: str | PurePath) -> tuple[tuple[int, int, str], ...]:
     """Return a key that compares embedded digit runs by numeric value."""
     key: list[tuple[int, int, str]] = []
-    for part in _DIGIT_RUN.split(os.path.normcase(path)):
+    for part in _DIGIT_RUN.split(os.path.normcase(str(path))):
         if part.isdigit():
             normalized = part.lstrip("0") or "0"
             key.append((1, len(normalized), normalized))

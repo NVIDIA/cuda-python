@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = REPO_ROOT / "cuda_core" / "cuda" / "core"
 CXX_SUFFIXES = (".hpp", ".h", ".cpp")
 CYTHON_SUFFIXES = (".pyx", ".pxd", ".pxi")

@@ -4,6 +4,7 @@
 
 import os
 import sys
+from pathlib import Path
 from warnings import warn
 
 import build_hooks
@@ -37,7 +38,7 @@ class build_ext(_build_ext):
         # library_dirs into the generated sources, and under build isolation
         # sys.prefix is a fresh /tmp/build-env-<random> per build, which
         # defeats sccache's preprocessor cache.
-        prefix_lib = os.path.join(sys.prefix, "lib")
+        prefix_lib = str(Path(sys.prefix) / "lib")
         if prefix_lib not in self.library_dirs:
             self.library_dirs.append(prefix_lib)
 

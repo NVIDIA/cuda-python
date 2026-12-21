@@ -21,7 +21,7 @@ driver.
 """
 
 import os
-import pathlib
+from pathlib import Path
 
 from cuda.bindings import driver
 from cuda_python_test_helpers import IS_WINDOWS
@@ -76,13 +76,13 @@ def record_finished(nodeid):
     """Record a test completed without failure, if CI asked for a resume file."""
     path = os.environ.get(DONE_FILE_ENV)
     if path:
-        with open(path, "a", encoding="utf-8") as f:
+        with Path(path).open("a", encoding="utf-8") as f:
             f.write(nodeid + "\n")
 
 
 def finished_nodeids():
     """Node IDs that earlier attempts of this run finished; empty on a first attempt."""
     path = os.environ.get(DONE_FILE_ENV)
-    if not path or not pathlib.Path(path).is_file():
+    if not path or not Path(path).is_file():
         return set()
-    return {line.strip() for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if line.strip()}
+    return {line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()}

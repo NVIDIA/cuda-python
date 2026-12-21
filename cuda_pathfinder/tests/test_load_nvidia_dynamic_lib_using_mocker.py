@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-import os
 from pathlib import Path
 
 import pytest
@@ -205,7 +204,7 @@ def test_cuda_path_is_a_fallback_to_environment_and_native_search(tmp_path, mock
 
     def find_wheel_dirs(sub_dirs):
         directory = wheel_root.joinpath(*sub_dirs)
-        return [str(directory)] if preferred_source == "site-packages" and directory.is_dir() else []
+        return [directory] if preferred_source == "site-packages" and directory.is_dir() else []
 
     mocker.patch(
         "cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages",
@@ -350,18 +349,18 @@ def _make_wheel_dir_unlistable(tmp_path, mocker):
     """Offer one wheel directory to the site-packages search and make listing it fail."""
     wheel_dir = tmp_path / "unreadable-wheel"
     wheel_dir.mkdir()
-    real_listdir = os.listdir
+    real_iterdir = Path.iterdir
 
-    def listdir(path):
-        if str(path) == str(wheel_dir):
+    def iterdir(path):
+        if path == wheel_dir:
             raise PermissionError(13, "Permission denied", str(wheel_dir))
-        return real_listdir(path)
+        return real_iterdir(path)
 
     mocker.patch(
         "cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages",
-        return_value=[str(wheel_dir)],
+        return_value=[wheel_dir],
     )
-    mocker.patch("cuda.pathfinder._dynamic_libs.search_platform.os.listdir", side_effect=listdir)
+    mocker.patch.object(Path, "iterdir", autospec=True, side_effect=iterdir)
     return wheel_dir
 
 
@@ -412,7 +411,7 @@ def test_find_lib_in_dir_reports_an_unlistable_directory_as_a_miss(tmp_path, moc
     wheel_dir = _make_wheel_dir_unlistable(tmp_path, mocker)
     ctx = search_context(load_mod.LIB_DESCRIPTORS["nvrtc"], platform)
 
-    missed = find_lib_in_dir(ctx, str(wheel_dir), "conda")
+    missed = find_lib_in_dir(ctx, wheel_dir, "conda")
 
     assert not missed.found
     assert len(missed.error_messages) == 1

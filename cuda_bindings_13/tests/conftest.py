@@ -4,10 +4,10 @@
 import functools
 import importlib
 import inspect
-import pathlib
 import sys
 import threading
 from contextlib import contextmanager
+from pathlib import Path
 
 import pytest
 
@@ -24,7 +24,7 @@ try:
 except ImportError as e:
     # Don't call .resolve(): resolving symlinks can make parents[2] point
     # somewhere other than the monorepo root if a sub-directory is symlinked.
-    _test_helpers_root = pathlib.Path(__file__).parents[2] / "cuda_python_test_helpers"
+    _test_helpers_root = Path(__file__).parents[2] / "cuda_python_test_helpers"
     if not _test_helpers_root.is_dir():
         raise RuntimeError(f"cuda-python-test-helpers not installed and not found at {_test_helpers_root}") from e
     for _k in list(sys.modules):

@@ -4,16 +4,16 @@
 from __future__ import annotations
 
 import io
-import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 from fold_pytest_sections import fold
 
-SCRIPT = os.path.join(os.path.dirname(__file__), "..", "fold_pytest_sections.py")
+SCRIPT = Path(__file__).parents[1] / "fold_pytest_sections.py"
 
 AGENT = pytest.mark.agent_authored(model="claude-fable-5-1")
 
@@ -166,7 +166,7 @@ def test_only_group_markers_are_added(newline):
 @AGENT
 def test_cli_filters_stdin_to_stdout():
     result = subprocess.run(  # noqa: S603 - invokes the repository script under test
-        [sys.executable, SCRIPT],
+        [sys.executable, str(SCRIPT)],
         input=FAILED_RUN.encode(),
         capture_output=True,
         check=True,

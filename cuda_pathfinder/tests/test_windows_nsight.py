@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-import os
+from pathlib import Path
 
 import pytest
 
@@ -26,8 +26,8 @@ def _patch_winreg(mocker):
 )
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_nsys_candidate_paths_use_machine_arch(mocker, machine_arch, target_dir):
-    install_root = os.path.join(os.sep, "Program Files", "Nsight Systems")
-    expected = os.path.join(install_root, target_dir, "nsys.exe")
+    install_root = Path("/", "Program Files", "Nsight Systems")
+    expected = install_root / target_dir / "nsys.exe"
     mocker.patch.object(windows_nsight, "_installed_product_root", return_value=install_root)
     mocker.patch.object(windows_nsight, "windows_machine_arch", return_value=machine_arch)
 
@@ -36,8 +36,8 @@ def test_nsys_candidate_paths_use_machine_arch(mocker, machine_arch, target_dir)
 
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_nsys_candidate_paths_do_not_include_other_arch(mocker):
-    install_root = os.path.join(os.sep, "Program Files", "Nsight Systems")
-    arm64 = os.path.join(install_root, "target-windows-armv8", "nsys.exe")
+    install_root = Path("/", "Program Files", "Nsight Systems")
+    arm64 = install_root / "target-windows-armv8" / "nsys.exe"
     mocker.patch.object(windows_nsight, "_installed_product_root", return_value=install_root)
     mocker.patch.object(windows_nsight, "windows_machine_arch", return_value="arm64")
 
@@ -46,8 +46,8 @@ def test_nsys_candidate_paths_do_not_include_other_arch(mocker):
 
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_ncu_candidate_paths_yield_launcher_before_resolving_machine_arch(mocker):
-    install_root = os.path.join(os.sep, "Program Files", "Nsight Compute")
-    launcher = os.path.join(install_root, "ncu.bat")
+    install_root = Path("/", "Program Files", "Nsight Compute")
+    launcher = install_root / "ncu.bat"
     mocker.patch.object(windows_nsight, "_installed_product_root", return_value=install_root)
     machine_arch = mocker.patch.object(windows_nsight, "windows_machine_arch")
 
@@ -60,15 +60,15 @@ def test_ncu_candidate_paths_yield_launcher_before_resolving_machine_arch(mocker
 @pytest.mark.parametrize(
     ("machine_arch", "target_dir"),
     (
-        ("x64", os.path.join("target", "windows-desktop-win7-x64")),
-        ("arm64", os.path.join("target", "windows-desktop-win10-t23x-a64")),
+        ("x64", Path("target", "windows-desktop-win7-x64")),
+        ("arm64", Path("target", "windows-desktop-win10-t23x-a64")),
     ),
 )
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_ncu_candidate_paths_fall_back_to_machine_binary(mocker, machine_arch, target_dir):
-    install_root = os.path.join(os.sep, "Program Files", "Nsight Compute")
-    launcher = os.path.join(install_root, "ncu.bat")
-    expected = os.path.join(install_root, target_dir, "ncu.exe")
+    install_root = Path("/", "Program Files", "Nsight Compute")
+    launcher = install_root / "ncu.bat"
+    expected = install_root / target_dir / "ncu.exe"
     mocker.patch.object(windows_nsight, "_installed_product_root", return_value=install_root)
     mocker.patch.object(windows_nsight, "windows_machine_arch", return_value=machine_arch)
 
@@ -77,7 +77,7 @@ def test_ncu_candidate_paths_fall_back_to_machine_binary(mocker, machine_arch, t
 
 @pytest.mark.agent_authored(model="gpt-5.6")
 def test_installed_product_root_reads_64_bit_registry(mocker):
-    install_root = os.path.join(os.sep, "Program Files", "Nsight Systems")
+    install_root = str(Path("/", "Program Files", "Nsight Systems"))
     product_key = mocker.MagicMock()
     version_key = mocker.MagicMock()
     product_context = mocker.MagicMock()
@@ -88,7 +88,7 @@ def test_installed_product_root_reads_64_bit_registry(mocker):
     winreg.OpenKey.side_effect = (product_context, version_context)
     winreg.QueryValueEx.side_effect = (("2026.1.3", 1), (install_root, 1))
 
-    assert windows_nsight._installed_product_root("Systems") == install_root
+    assert windows_nsight._installed_product_root("Systems") == Path(install_root)
     access = winreg.KEY_READ | winreg.KEY_WOW64_64KEY
     winreg.OpenKey.assert_has_calls(
         (

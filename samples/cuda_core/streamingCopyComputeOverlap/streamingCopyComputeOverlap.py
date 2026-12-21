@@ -47,7 +47,7 @@ from pathlib import Path
 
 EXIT_WAIVED = int(os.environ.get("CUDA_PYTHON_SAMPLE_WAIVER_EXIT_CODE", "2"))
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "Utilities"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "Utilities"))
 
 try:
     import numpy as np

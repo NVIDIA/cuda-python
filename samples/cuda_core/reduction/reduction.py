@@ -44,9 +44,9 @@ Key Features:
 """
 
 import argparse
-import os
 import sys
 import time
+from pathlib import Path
 
 try:
     import cupy as cp
@@ -67,7 +67,7 @@ except ImportError as e:
     sys.exit(1)
 
 # Import utilities
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Utilities"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "Utilities"))
 from cuda_samples_utils import verify_array_result
 
 # Two-stage block reduction kernel

@@ -60,7 +60,7 @@ print(json.dumps(None if loaded is None else {
     loaded = run_probe(env)
 
     assert loaded["found_via"] == "system-search"
-    assert os.path.samefile(loaded["abs_path"], dll_path)
+    assert Path(loaded["abs_path"]).samefile(dll_path)
     info_summary_append(f"PATH-only DLL: abs_path={loaded['abs_path']!r}")
 
 

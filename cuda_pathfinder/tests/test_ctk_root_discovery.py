@@ -567,7 +567,7 @@ def test_not_found_error_lists_every_miss_in_search_order(tmp_path, mocker):
 
     def find_wheel_dirs(sub_dirs):
         path = wheel_root.joinpath(*sub_dirs)
-        return [str(path)] if path.is_dir() else []
+        return [path] if path.is_dir() else []
 
     mocker.patch(
         "cuda.pathfinder._dynamic_libs.search_platform.find_sub_dirs_all_sitepackages",

@@ -13,7 +13,7 @@ from cuda.pathfinder._utils.platform_aware import Platform
 from .._utils.resolve_path import resolve_path
 
 
-def _resolved_if_file(directory: Path | str, filename: str) -> str | None:
+def _resolved_if_file(directory: Path, filename: str) -> str | None:
     file_path = Path(directory, filename)
     if file_path.is_file():
         return resolve_path(file_path)
@@ -46,7 +46,7 @@ def locate_file(
 
     conda_prefix = get_conda_prefix()
     if conda_prefix is not None:
-        anchor = Path(platform.conda_root(conda_prefix))
+        anchor = platform.conda_root(conda_prefix)
         for rel_path in conda_rel_paths:
             abs_path = _resolved_if_file(anchor / rel_path, filename)
             if abs_path is not None:

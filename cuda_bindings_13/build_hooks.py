@@ -8,7 +8,6 @@
 # - https://github.com/NVIDIA/cuda-python/issues/1635
 
 import atexit
-import contextlib
 import glob
 import os
 import re
@@ -71,14 +70,14 @@ _INSTALL_URL = "https://nvidia.github.io/cuda-python/cuda-bindings/latest/instal
 # CUDA header check
 
 
-def _cuda_h_path(cuda_path: str) -> str:
+def _cuda_h_path(cuda_path: Path) -> Path:
     """The cuda.h under cuda_path, with symlinks such as /usr/local/cuda resolved for messages."""
-    return os.path.realpath(os.path.join(cuda_path, "include", "cuda.h"))
+    return (cuda_path / "include" / "cuda.h").resolve()
 
 
-def _read_version_macro(path: str, pattern: re.Pattern) -> int | None:
+def _read_version_macro(path: Path, pattern: re.Pattern) -> int | None:
     """The integer on the first line of ``path`` that matches ``pattern``, or None if no line does."""
-    with open(path, encoding="utf-8") as f:
+    with path.open(encoding="utf-8") as f:
         for line in f:
             m = pattern.match(line)
             if m:
@@ -86,7 +85,7 @@ def _read_version_macro(path: str, pattern: re.Pattern) -> int | None:
     return None
 
 
-def _read_cuda_h_version(cuda_path: str) -> int:
+def _read_cuda_h_version(cuda_path: Path) -> int:
     """The CUDA_VERSION macro of the cuda.h under cuda_path, for example 13040 for 13.4."""
     cuda_h = _cuda_h_path(cuda_path)
     try:
@@ -106,7 +105,7 @@ def _generated_cuda_version() -> int:
 
     Read from cuda/bindings/cydriver.pxd.
     """
-    version = _read_version_macro(str(_CYDRIVER_PXD), _GENERATED_VERSION_RE)
+    version = _read_version_macro(_CYDRIVER_PXD, _GENERATED_VERSION_RE)
     if version is None:
         raise RuntimeError(f"Cannot read CUDA_VERSION from {_CYDRIVER_PXD}")
     return version
@@ -117,7 +116,7 @@ def _major_minor(cuda_version: int) -> str:
     return f"{cuda_version // 1000}.{cuda_version // 10 % 100}"
 
 
-def _check_cuda_headers(cuda_path: str) -> None:
+def _check_cuda_headers(cuda_path: Path) -> None:
     """Reject a toolkit whose cuda.h is not the major.minor that this source tree was generated from.
 
     Against another minor, the C++ compile fails with a long list of
@@ -199,35 +198,34 @@ def record_build_toolchain() -> None:
 
 
 def _rename_architecture_specific_files():
-    path = os.path.join("cuda", "bindings", "_internal")
+    path = Path("cuda") / "bindings" / "_internal"
     if sys.platform == "linux":
-        src_files = glob.glob(os.path.join(path, "*_linux.pyx"))
+        platform_suffix = "_linux"
     elif sys.platform == "win32":
-        src_files = glob.glob(os.path.join(path, "*_windows.pyx"))
+        platform_suffix = "_windows"
     else:
         raise RuntimeError(f"platform is unrecognized: {sys.platform}")
-    dst_files = []
-    for src in src_files:
+    dst_files: list[Path] = []
+    for src in map(Path, glob.glob(str(path / f"*{platform_suffix}.pyx"))):
         with tempfile.NamedTemporaryFile(delete=False, dir=".") as f:
             shutil.copy2(src, f.name)
             f_name = f.name
-        dst = src.replace("_linux", "").replace("_windows", "")
-        os.replace(f_name, f"./{dst}")
+        dst = src.with_name(src.name.replace(platform_suffix, ""))
+        Path(f_name).replace(dst)
         dst_files.append(dst)
     return dst_files
 
 
 def _prep_extensions(sources, libraries, include_dirs, library_dirs, extra_compile_args, extra_link_args):
     pattern = sources[0]
-    files = glob.glob(pattern)
     libraries = libraries if libraries else []
     exts = []
-    for pyx in files:
-        mod_name = pyx.replace(".pyx", "").replace(os.sep, ".").replace("/", ".")
+    for pyx in map(Path, glob.glob(pattern)):
+        mod_name = ".".join(pyx.with_suffix("").parts)
         exts.append(
             Extension(
                 mod_name,
-                sources=[pyx, *sources[1:]],
+                sources=[str(pyx), *sources[1:]],
                 include_dirs=include_dirs,
                 library_dirs=library_dirs,
                 runtime_library_dirs=[],
@@ -256,7 +254,7 @@ def _build_cuda_bindings(debug=False):
 
     global _extensions
 
-    cuda_path = _get_cuda_path()
+    cuda_path = Path(_get_cuda_path())
     _check_cuda_headers(cuda_path)
 
     if os.environ.get("PARALLEL_LEVEL") is not None:
@@ -283,9 +281,9 @@ def _build_cuda_bindings(debug=False):
         extra_cythonize_kwargs["gdb_debug"] = True
 
     # Prepare compile/link arguments
-    include_path_list = [os.path.join(cuda_path, "include")]
+    include_path_list = [str(cuda_path / "include")]
     include_dirs = [
-        os.path.dirname(sysconfig.get_path("include")),
+        str(Path(sysconfig.get_path("include")).parent),
     ] + include_path_list
     # Keep build-environment paths out of the Extensions: Cython copies their
     # library_dirs into the generated sources. setup.py's build_ext adds
@@ -294,7 +292,7 @@ def _build_cuda_bindings(debug=False):
         cudalib_subdirs = [r"lib\arm64"] if sysconfig.get_platform() == "win-arm64" else [r"lib\x64"]
     else:
         cudalib_subdirs = ["lib64", "lib"]
-    library_dirs = [os.path.join(cuda_path, subdir) for subdir in cudalib_subdirs]
+    library_dirs = [str(cuda_path / subdir) for subdir in cudalib_subdirs]
 
     # Rename architecture-specific files
     dst_files = _rename_architecture_specific_files()
@@ -302,17 +300,16 @@ def _build_cuda_bindings(debug=False):
     @atexit.register
     def _cleanup_dst_files():
         for dst in dst_files:
-            with contextlib.suppress(FileNotFoundError):
-                os.remove(dst)
+            dst.unlink(missing_ok=True)
 
     # Build extension list
     extensions = []
-    cuda_bindings_files = glob.glob("cuda/bindings/*.pyx") + glob.glob("cuda/bindings/_v2/*.pyx")
+    cuda_bindings_files = [Path(f) for f in glob.glob("cuda/bindings/*.pyx") + glob.glob("cuda/bindings/_v2/*.pyx")]
     if sys.platform == "win32":
-        cuda_bindings_files = [f for f in cuda_bindings_files if "cufile" not in f]
+        cuda_bindings_files = [f for f in cuda_bindings_files if "cufile" not in f.name]
 
     def get_static_libraries(f):
-        if os.path.basename(f) in ("runtime.pyx", "runtime_ptds.pyx"):
+        if f.name in {"runtime.pyx", "runtime_ptds.pyx"}:
             if sys.platform == "linux":
                 return ["cudart_static", "rt"]
             else:
@@ -323,10 +320,10 @@ def _build_cuda_bindings(debug=False):
         # utils
         (["cuda/bindings/utils/*.pyx"], None),
         # public
-        *(([f], None) for f in cuda_bindings_files),
+        *(([str(f)], None) for f in cuda_bindings_files),
         # internal files used by generated bindings
         (["cuda/bindings/_internal/utils.pyx"], None),
-        *(([f], get_static_libraries(f)) for f in dst_files if f.endswith(".pyx")),
+        *(([str(f)], get_static_libraries(f)) for f in dst_files if f.suffix == ".pyx"),
     ]
 
     for sources, libraries in sources_list:

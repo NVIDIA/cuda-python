@@ -4,9 +4,9 @@
 """Copy a Sphinx inventory one level up and rebase its relative URLs."""
 
 import argparse
+import os
 import re
 import zlib
-from os.path import abspath
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -16,7 +16,9 @@ _ENTRY = re.compile(r"^(.+?[ \t]+\S+[ \t]+-?\d+[ \t]+?)(\S*)([ \t]+.*)$", re.MUL
 
 
 def copy_rebased_inventory_one_level_up(source: Path) -> None:
-    source = Path(abspath(source))
+    # abspath collapses ".." lexically; Path.absolute() keeps it and resolve() follows symlinks,
+    # which would change where a symlinked build directory is copied to.
+    source = Path(os.path.abspath(source))  # noqa: PTH100
     destination = source.parent.parent / source.name
     if destination == source:
         raise ValueError(f"{source}: cannot copy an inventory up from the filesystem root")

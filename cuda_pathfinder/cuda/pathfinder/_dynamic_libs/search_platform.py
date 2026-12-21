@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from pathlib import PurePath
+from pathlib import Path, PurePath
 from typing import ClassVar, Literal, NoReturn
 
 from cuda.pathfinder._dynamic_libs.descriptor_catalog import LibRules
@@ -69,7 +69,7 @@ class SearchContext:
         )
 
     @property
-    def file_checks(self) -> tuple[Callable[[str], bool], ...]:
+    def file_checks(self) -> tuple[Callable[[Path], bool], ...]:
         """Extra tests that a candidate file must pass. Empty for most libraries."""
         return self.platform.lib_arch_checks if self.rules.check_binary_arch else ()
 
@@ -78,11 +78,12 @@ class SearchContext:
         """The not-found message for one directory; takes ``lib``."""
         return self.platform.lib_arch_miss_format if self.file_checks else _NO_SUCH_FILE_FORMAT
 
-    def program_files_root_globs(self) -> tuple[str, ...]:
+    def program_files_root(self) -> Path | None:
+        """The Program Files directory that ``rules.program_files_rel_globs`` are relative to."""
         program_files = os.environ.get("PROGRAMW6432") or os.environ.get("PROGRAMFILES")
         if not program_files:
-            return ()
-        return tuple(os.path.join(program_files, rel_glob) for rel_glob in self.rules.program_files_rel_globs)
+            return None
+        return Path(program_files)
 
     def raise_not_found(self, missed: NotFound) -> NoReturn:
         err = ", ".join(missed.error_messages)
@@ -95,11 +96,11 @@ def search_context(desc: LibDescriptor, platform: Platform) -> SearchContext:
     return SearchContext(desc=desc, platform=platform, rules=desc.on(platform))
 
 
-def _listdir_attachment(dirpath: str) -> tuple[str, ...]:
+def _listdir_attachment(dirpath: Path) -> tuple[str, ...]:
     # The listing only illustrates a miss. A directory that cannot be listed is
     # reported in the not-found message so the search can move on to the next location.
     try:
-        nodes = sorted(os.listdir(dirpath))
+        nodes = sorted(node.name for node in dirpath.iterdir())
     except OSError as exc:
         return (f'  listdir("{dirpath}"):', f"    LISTDIR FAILED: {type(exc).__name__}: {exc}")
     return (f'  listdir("{dirpath}"):', *(f"    {node}" for node in nodes))
@@ -112,11 +113,11 @@ def _no_such_file_in_sub_dirs(sub_dirs: Sequence[str], file_description: str) ->
     return NotFound((_NO_SUCH_FILE_FORMAT.format(lib=file_description),), attachments)
 
 
-def _find_lib_file(ctx: SearchContext, dirpath: str) -> str | None:
+def _find_lib_file(ctx: SearchContext, dirpath: Path) -> Path | None:
     """Return the first library file under *dirpath* that the target platform accepts."""
     for filename in ctx.rules.filenames:
-        path = os.path.join(dirpath, filename)
-        if os.path.isfile(path) and all(check(path) for check in ctx.file_checks):
+        path = dirpath / filename
+        if path.is_file() and all(check(path) for check in ctx.file_checks):
             return path
     return None
 
@@ -128,7 +129,7 @@ def find_lib_in_site_packages(ctx: SearchContext) -> FindResult | NotFound:
         for abs_dir in find_sub_dirs_all_sitepackages(sub_dir):
             lib_path = _find_lib_file(ctx, abs_dir)
             if lib_path is not None:
-                return FindResult(lib_path, FOUND_VIA_SITE_PACKAGES)
+                return FindResult(str(lib_path), FOUND_VIA_SITE_PACKAGES)
         sub_dirs_searched.append(sub_dir)
     missed = NotFound()
     for sub_dir in sub_dirs_searched:
@@ -136,12 +137,12 @@ def find_lib_in_site_packages(ctx: SearchContext) -> FindResult | NotFound:
     return missed
 
 
-def find_lib_in_dir(ctx: SearchContext, lib_dir: str, found_via: str) -> FindResult | NotFound:
+def find_lib_in_dir(ctx: SearchContext, lib_dir: Path, found_via: str) -> FindResult | NotFound:
     lib_path = _find_lib_file(ctx, lib_dir)
     if lib_path is not None:
-        return FindResult(lib_path, found_via)
+        return FindResult(str(lib_path), found_via)
     error_message = ctx.miss_format.format(lib=ctx.lib_searched_for)
-    if not os.path.isdir(lib_dir):
+    if not lib_dir.is_dir():
         attachments: tuple[str, ...] = (f'  listdir("{lib_dir}"):', "    DIRECTORY DOES NOT EXIST")
     else:
         attachments = _listdir_attachment(lib_dir)

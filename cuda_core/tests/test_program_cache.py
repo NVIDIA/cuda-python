@@ -1182,7 +1182,7 @@ def _trap_nth_entry_stat(monkeypatch, paths, n, action):
     trap = _StatTrap()
 
     def _stat(self, *args, **kwargs):
-        if trap.path is None and self in counts and os.path.exists(self):
+        if trap.path is None and self in counts and os.path.exists(self):  # noqa: PTH110 - Path.exists would recurse into the patched stat
             counts[self] += 1
             if counts[self] == n:
                 trap.path = self

@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
-import pathlib
 import sys
 import warnings
+from pathlib import Path
 
 import pytest
 
@@ -60,7 +60,7 @@ def test_prefers_cuda_path_over_cuda_home(monkeypatch, tmp_path):
     # Different directories -> warning + prefer CUDA_PATH
     with pytest.warns(UserWarning, match="Multiple CUDA environment variables are set but differ"):
         result = get_cuda_path_or_home()
-    assert pathlib.Path(result) == path
+    assert Path(result) == path
 
 
 def test_uses_cuda_home_if_path_missing(monkeypatch, tmp_path):
@@ -68,7 +68,7 @@ def test_uses_cuda_home_if_path_missing(monkeypatch, tmp_path):
     only_home = tmp_path / "home"
     only_home.mkdir()
     monkeypatch.setenv("CUDA_HOME", str(only_home))
-    assert pathlib.Path(get_cuda_path_or_home()) == only_home
+    assert Path(get_cuda_path_or_home()) == only_home
 
 
 def test_no_warning_when_textually_equal_after_normalization(monkeypatch, tmp_path):
@@ -87,7 +87,7 @@ def test_no_warning_when_textually_equal_after_normalization(monkeypatch, tmp_pa
     # No warning; same logical directory
     with warnings.catch_warnings(record=True) as record:
         result = get_cuda_path_or_home()
-    assert pathlib.Path(result) == d
+    assert Path(result) == d
     assert len(record) == 0
 
 
@@ -108,7 +108,7 @@ def test_no_warning_on_windows_case_only_difference(monkeypatch, tmp_path):
     with warnings.catch_warnings(record=True) as record:
         warnings.simplefilter("always")
         result = get_cuda_path_or_home()
-    assert pathlib.Path(result).samefile(d)
+    assert Path(result).samefile(d)
     assert len(record) == 0
 
 
@@ -125,7 +125,7 @@ def test_warning_when_both_exist_and_are_different(monkeypatch, tmp_path):
     # Different actual dirs -> warning
     with pytest.warns(UserWarning, match="Multiple CUDA environment variables are set but differ"):
         result = get_cuda_path_or_home()
-    assert pathlib.Path(result) == a
+    assert Path(result) == a
 
 
 def test_nonexistent_paths_fall_back_to_text_comparison(monkeypatch, tmp_path):
@@ -142,7 +142,7 @@ def test_nonexistent_paths_fall_back_to_text_comparison(monkeypatch, tmp_path):
 
     with pytest.warns(UserWarning, match="Multiple CUDA environment variables are set but differ"):
         result = get_cuda_path_or_home()
-    assert pathlib.Path(result) == a
+    assert Path(result) == a
 
 
 @skip_symlink_tests
@@ -166,7 +166,7 @@ def test_samefile_equivalence_via_symlink_when_possible(monkeypatch, tmp_path):
     with warnings.catch_warnings(record=True) as record:
         warnings.simplefilter("always")
         result = get_cuda_path_or_home()
-    assert pathlib.Path(result) == real_dir
+    assert Path(result) == real_dir
     assert len(record) == 0
 
 
@@ -191,7 +191,7 @@ def test_search_order_matches_implementation(monkeypatch, tmp_path):
     highest_priority_var = "CUDA_PATH"  # as hard-wired in the documentation
     expected = os.environ.get(highest_priority_var)
     assert result == expected
-    assert pathlib.Path(result) == path_dir  # CUDA_PATH should win
+    assert Path(result) == path_dir  # CUDA_PATH should win
 
 
 # --- unit tests for the helper itself (optional but nice to have) ---
@@ -235,20 +235,20 @@ def test_caching_behavior(monkeypatch, tmp_path):
 
     # First call should return first_dir
     result1 = get_cuda_path_or_home()
-    assert pathlib.Path(result1) == first_dir
+    assert Path(result1) == first_dir
 
     # Change the environment variable
     monkeypatch.setenv("CUDA_PATH", str(second_dir))
 
     # Second call should still return first_dir (cached value)
     result2 = get_cuda_path_or_home()
-    assert pathlib.Path(result2) == first_dir
+    assert Path(result2) == first_dir
     assert result1 == result2
 
     # After clearing cache, should get new value
     get_cuda_path_or_home.cache_clear()
     result3 = get_cuda_path_or_home()
-    assert pathlib.Path(result3) == second_dir
+    assert Path(result3) == second_dir
 
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")

@@ -4,12 +4,12 @@
 
 import ctypes
 import os
-import pathlib
 import sys
 import threading
 import time
 import types
 from contextlib import closing
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -150,7 +150,7 @@ def _fake_item(rootpath, nodeid="tests/test_x.py::test_a", xmlpath=None):
     config = types.SimpleNamespace(
         rootpath=rootpath,
         option=types.SimpleNamespace(xmlpath=xmlpath),
-        invocation_params=types.SimpleNamespace(dir=pathlib.Path(rootpath)),
+        invocation_params=types.SimpleNamespace(dir=Path(rootpath)),
         pluginmanager=types.SimpleNamespace(get_plugin=lambda _: None),
     )
     return types.SimpleNamespace(nodeid=nodeid, config=config)
@@ -297,7 +297,7 @@ def test_oom_diagnostics_relative_junit_path_is_anchored_at_the_invocation_dir(t
     invocation.mkdir()
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
-    item = _fake_item(invocation, xmlpath=os.path.join("test-results", "junit-core.xml"))
+    item = _fake_item(invocation, xmlpath=str(Path("test-results", "junit-core.xml")))
 
     assert oom_artifact_path(item.config) == invocation / "test-results" / _JUNIT_ARTIFACT
 
@@ -351,7 +351,7 @@ def test_oom_diagnostics_unusable_artifact_directory_keeps_the_report(tmp_path, 
         bad_dir = blocker / "test-results"
     else:
         bad_dir = tmp_path / "test-results"
-        monkeypatch.setattr(pathlib.Path, "mkdir", _deny_mkdir)
+        monkeypatch.setattr(Path, "mkdir", _deny_mkdir)
     recorder = OomDiagnosticsRecorder()
     path = bad_dir / DEFAULT_FILENAME
 

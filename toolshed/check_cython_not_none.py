@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[1]
 CLASS_SEARCH_ROOTS = ("cuda_core/cuda", "cuda_bindings_13/cuda")
 
 _CDEF_CLASS = re.compile(r"^\s*cdef\s+(?:public\s+|final\s+)*class\s+(\w+)", re.MULTILINE)

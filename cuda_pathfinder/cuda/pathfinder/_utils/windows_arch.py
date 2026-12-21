@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import platform
 import sysconfig
+from pathlib import Path
 
 WINDOWS_PE_MACHINE_BY_ARCH = {
     "x64": 0x8664,
@@ -108,7 +109,7 @@ def windows_machine_arch() -> str:
         raise RuntimeError(f"Unsupported native Windows PE machine type: 0x{native_machine:04x}") from None
 
 
-def windows_pe_matches_arch(path: str, target_arch: str) -> bool:
+def windows_pe_matches_arch(path: Path, target_arch: str) -> bool:
     """Return whether a Windows Portable Executable (PE) targets the requested architecture.
 
     PE is the file format used for Windows executables and DLLs. This reads the
@@ -119,7 +120,7 @@ def windows_pe_matches_arch(path: str, target_arch: str) -> bool:
         raise ValueError(f"Unsupported Windows target architecture: {target_arch!r}")
 
     try:
-        with open(path, "rb") as stream:
+        with path.open("rb") as stream:
             if stream.read(2) != b"MZ":
                 return False
             stream.seek(0x3C)

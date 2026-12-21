@@ -141,7 +141,7 @@ def _bindings_floors() -> dict:
     """
     import tomllib
 
-    with open(_PYPROJECT_PATH, "rb") as f:
+    with _PYPROJECT_PATH.open("rb") as f:
         extras = tomllib.load(f)["project"]["optional-dependencies"]
     try:
         return _load_bindings_floor().floors_from_extras(extras)
@@ -161,16 +161,16 @@ def _floor_for(cuda_major) -> tuple:
     return floors[major]
 
 
-def _cuda_h_path(cuda_path: str) -> str:
+def _cuda_h_path(cuda_path: str) -> Path:
     """The cuda.h under cuda_path, with symlinks such as /usr/local/cuda resolved for messages."""
-    return os.path.realpath(os.path.join(cuda_path, "include", "cuda.h"))
+    return Path(cuda_path, "include", "cuda.h").resolve()
 
 
 def _read_cuda_h_version(cuda_path: str) -> int:
     """The CUDA_VERSION macro of the cuda.h under cuda_path, for example 13040 for 13.4."""
     cuda_h = _cuda_h_path(cuda_path)
     try:
-        with open(cuda_h, encoding="utf-8") as f:
+        with cuda_h.open(encoding="utf-8") as f:
             for line in f:
                 m = re.match(r"^#\s*define\s+CUDA_VERSION\s+(\d+)\s*$", line)
                 if m:
@@ -381,7 +381,7 @@ def _relativize_extension_sources(extensions) -> None:
     """Keep absolute source paths out of setuptools' temporary build tree."""
     for extension in extensions:
         extension.sources = [
-            os.path.relpath(source, start=Path.cwd()) if os.path.isabs(source) else source
+            os.path.relpath(source, start=Path.cwd()) if Path(source).is_absolute() else source
             for source in extension.sources
         ]
 
@@ -471,7 +471,7 @@ def _build_cuda_core(debug=False):
 
         bindings_path = Path(cuda_bindings.__file__).parent  # .../cuda/bindings/
         print(f"Using cuda-bindings {cuda_bindings.__version__} from {bindings_path}", file=sys.stderr)
-        cuda_package_dir = bindings_path.parent.parent  # .../cuda_bindings_13/ (contains cuda/)
+        cuda_package_dir = bindings_path.parents[1]  # .../cuda_bindings_13/ (contains cuda/)
         if str(cuda_package_dir) not in sys.path:
             sys.path.insert(0, str(cuda_package_dir))
             print(f"Added cuda-bindings parent path for Cython: {cuda_package_dir}", file=sys.stderr)
@@ -488,15 +488,15 @@ def _build_cuda_core(debug=False):
     # It seems setuptools' wildcard support has problems for namespace packages,
     # so we explicitly spell out all Extension instances.
     def module_names():
-        root_path = os.path.sep.join(["cuda", "core", ""])
-        for filename in glob.glob(f"{root_path}/**/*.pyx", recursive=True):
-            mod = filename[len(root_path) : -4]
-            if sys.platform == "win32" and mod.replace(os.path.sep, "/") in _posix_only_modules:
+        root_path = Path("cuda", "core")
+        for filename in map(Path, glob.glob(f"{root_path}/**/*.pyx", recursive=True)):
+            mod = filename.relative_to(root_path).with_suffix("").as_posix()
+            if sys.platform == "win32" and mod in _posix_only_modules:
                 continue
             yield mod
 
     # The pinned CCCL must precede the toolkit's bundled headers.
-    all_include_dirs = [*_get_cccl_include_dirs(), os.path.join(cuda_path, "include")]
+    all_include_dirs = [*_get_cccl_include_dirs(), str(Path(cuda_path, "include"))]
 
     # Resolve the C/C++ toolchain (CUDA_PYTHON_TOOLCHAIN). The default (gnu on
     # Linux, msvc on Windows) reproduces the previous build behavior and does
@@ -518,7 +518,7 @@ def _build_cuda_core(debug=False):
     depends = _extension_depends()
     ext_modules = tuple(
         Extension(
-            f"cuda.core.{mod.replace(os.path.sep, '.')}",
+            f"cuda.core.{mod.replace('/', '.')}",
             sources=_extension_sources(mod),
             depends=depends,
             include_dirs=[
@@ -608,7 +608,7 @@ def _build_cuda_core(debug=False):
     return config_key
 
 
-def _add_cython_include_paths_to_pth(wheel_path: str) -> None:
+def _add_cython_include_paths_to_pth(wheel_file: Path) -> None:
     """
     Modify the .pth file in an editable install wheel to add Cython include paths.
 
@@ -626,7 +626,7 @@ def _add_cython_include_paths_to_pth(wheel_path: str) -> None:
 
         bindings_path = Path(cuda.bindings.__file__).parent  # .../cuda/bindings/
         # We need the directory containing the 'cuda' package for Cython imports
-        cuda_package_dir = bindings_path.parent.parent  # .../cuda_bindings_13/ (contains cuda/)
+        cuda_package_dir = bindings_path.parents[1]  # .../cuda_bindings_13/ (contains cuda/)
         print(f"Found cuda-bindings at: {bindings_path}", file=sys.stderr)
         print(f"Will add to .pth for Cython: {cuda_package_dir}", file=sys.stderr)
     except ImportError:
@@ -639,7 +639,6 @@ def _add_cython_include_paths_to_pth(wheel_path: str) -> None:
     # Create a temporary directory for wheel manipulation
     with tempfile.TemporaryDirectory() as tmpdir:
         tmpdir_path = Path(tmpdir)
-        wheel_file = Path(wheel_path)
 
         # Extract the wheel
         extract_dir = tmpdir_path / "extracted"
@@ -694,8 +693,7 @@ def build_editable(wheel_directory, config_settings=None, metadata_directory=Non
     wheel_name = _build_meta.build_editable(wheel_directory, config_settings, metadata_directory)
 
     # Patch the .pth file to add Cython include paths
-    wheel_path = os.path.join(wheel_directory, wheel_name)
-    _add_cython_include_paths_to_pth(wheel_path)
+    _add_cython_include_paths_to_pth(Path(wheel_directory, wheel_name))
     record_build_config(config_key)
 
     return wheel_name

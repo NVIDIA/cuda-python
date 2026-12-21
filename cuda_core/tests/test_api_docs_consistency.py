@@ -30,9 +30,9 @@ This is intentionally a *name-presence* check, and it does not verify:
 import collections
 import importlib
 import io
-import pathlib
 import pkgutil
 import re
+from pathlib import Path
 
 import pytest
 from docutils import nodes
@@ -41,7 +41,7 @@ from docutils.parsers.rst import Directive, directives
 
 import cuda.core
 
-DOCS_SOURCE_DIR = pathlib.Path(__file__).resolve().parent.parent / "docs" / "source"
+DOCS_SOURCE_DIR = Path(__file__).resolve().parents[1] / "docs" / "source"
 
 # ``cuda.core`` ships a versioned wheel shim as ``cu12`` / ``cu13`` subpackages;
 # those are an internal packaging mechanism, not public API.

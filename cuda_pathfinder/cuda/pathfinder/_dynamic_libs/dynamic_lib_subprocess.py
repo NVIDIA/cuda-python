@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-import os
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS
 from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError, LoadedDL
@@ -44,8 +44,8 @@ def _probe_canary_abs_path(libname: str) -> str | None:
 
 def _validate_abs_path(abs_path: str) -> None:
     assert abs_path, f"empty path: {abs_path=!r}"
-    assert os.path.isabs(abs_path), f"not absolute: {abs_path=!r}"
-    assert os.path.isfile(abs_path), f"not a file: {abs_path=!r}"
+    assert Path(abs_path).is_absolute(), f"not absolute: {abs_path=!r}"
+    assert Path(abs_path).is_file(), f"not a file: {abs_path=!r}"
 
 
 def _load_nvidia_dynamic_lib_for_test(libname: str) -> str:
@@ -78,8 +78,8 @@ def _load_nvidia_dynamic_lib_for_test(libname: str) -> str:
     abs_path_no_cache = loaded_dl_no_cache.abs_path
     if not isinstance(abs_path_no_cache, str):
         raise RuntimeError(f"loaded_dl_no_cache.abs_path is not a string: {abs_path_no_cache!r}")
-    if not os.path.samefile(abs_path_no_cache, abs_path):
-        raise RuntimeError(f"not os.path.samefile({abs_path_no_cache=!r}, {abs_path=!r})")
+    if not Path(abs_path_no_cache).samefile(abs_path):
+        raise RuntimeError(f"not Path({abs_path_no_cache=!r}).samefile({abs_path=!r})")
     _validate_abs_path(abs_path_no_cache)
     return abs_path
 

@@ -49,6 +49,19 @@ select = [
   "PT",
   # flake8-datetimez
   "DTZ",
+  # flake8-use-pathlib: forbid the os.path functions (use pathlib.Path instead)
+  "PTH100",  # os.path.abspath
+  "PTH110",  # os.path.exists
+  "PTH111",  # os.path.expanduser
+  "PTH112",  # os.path.isdir
+  "PTH113",  # os.path.isfile
+  "PTH114",  # os.path.islink
+  "PTH117",  # os.path.isabs
+  "PTH118",  # os.path.join
+  "PTH119",  # os.path.basename
+  "PTH120",  # os.path.dirname
+  "PTH121",  # os.path.samefile
+  "PTH122",  # os.path.splitext
 ]
 
 ignore = [

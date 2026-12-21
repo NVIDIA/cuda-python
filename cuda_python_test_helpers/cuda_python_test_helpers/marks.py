@@ -4,7 +4,7 @@
 """Reusable pytest marks and skip helpers for CUDA Python test suites."""
 
 import inspect
-import os
+from pathlib import Path
 
 import pytest
 
@@ -56,9 +56,7 @@ def _cuda_headers_available() -> bool:
     cuda_path = get_cuda_path_or_home()
     if cuda_path is None:
         return False
-    assert os.path.isdir(os.path.join(cuda_path, "include")), (
-        f"CUDA path {cuda_path} does not contain an 'include' subdirectory"
-    )
+    assert (Path(cuda_path) / "include").is_dir(), f"CUDA path {cuda_path} does not contain an 'include' subdirectory"
     return True
 
 

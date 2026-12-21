@@ -171,21 +171,24 @@ def test_nvrtc_copy_without_loader_path_compiles_using_its_own_builtins(tmp_path
     if payload.status == STATUS_NOT_FOUND:
         pytest.skip("nvrtc not found")
     assert payload.abs_path is not None
-    src_dir, nvrtc_basename = os.path.split(payload.abs_path)
-    nvrtc_real_basename = os.path.basename(os.path.realpath(payload.abs_path))
+    nvrtc_path = Path(payload.abs_path)
+    src_dir, nvrtc_basename = nvrtc_path.parent, nvrtc_path.name
+    nvrtc_real_basename = nvrtc_path.resolve().name
     if not re.fullmatch(r"libnvrtc\.so\.\d+\.\d+.*", nvrtc_real_basename):
         pytest.skip(f"Not a CTK-style NVRTC (no versioned real file): {payload.abs_path}")
     builtins_basenames = [
-        name for name in os.listdir(src_dir) if re.fullmatch(r"libnvrtc-builtins\.so\.\d+\.\d+", name)
+        name
+        for name in (node.name for node in src_dir.iterdir())
+        if re.fullmatch(r"libnvrtc-builtins\.so\.\d+\.\d+", name)
     ]
     if len(builtins_basenames) != 1:
         pytest.skip(f"Expected exactly one libnvrtc-builtins.so.<major>.<minor> in {src_dir}: {builtins_basenames}")
 
     lib_dir = tmp_path / "lib"
     lib_dir.mkdir()
-    shutil.copy(os.path.realpath(payload.abs_path), lib_dir / nvrtc_real_basename)
+    shutil.copy(nvrtc_path.resolve(), lib_dir / nvrtc_real_basename)
     (lib_dir / nvrtc_basename).symlink_to(nvrtc_real_basename)
-    shutil.copy(os.path.join(src_dir, builtins_basenames[0]), lib_dir / builtins_basenames[0])
+    shutil.copy(src_dir / builtins_basenames[0], lib_dir / builtins_basenames[0])
     env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "LD_PRELOAD")}
     child = subprocess.run(  # noqa: S603 - trusted argv: current interpreter + internal test helper script
         [sys.executable, str(_NVRTC_COMPILE_CHILD_SCRIPT), str(lib_dir / nvrtc_basename)],
@@ -200,4 +203,4 @@ def test_nvrtc_copy_without_loader_path_compiles_using_its_own_builtins(tmp_path
 
     report = json.loads(child.stdout.splitlines()[-1])
     assert report["compile_status"] == 0, report["log"]
-    assert report["builtins_paths"] == [os.path.realpath(lib_dir / builtins_basenames[0])]
+    assert report["builtins_paths"] == [str((lib_dir / builtins_basenames[0]).resolve())]

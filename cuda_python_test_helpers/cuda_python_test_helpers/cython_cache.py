@@ -175,7 +175,7 @@ class CythonAliasMixin:
         alias = self._alias(tmp_path)
         monkeypatch.chdir(tmp_path)
         with self.build_hooks._stable_cython_alias(target, alias) as rel:
-            assert not os.path.isabs(rel), f"expected relative path, got {rel!r}"
+            assert not Path(rel).is_absolute(), f"expected relative path, got {rel!r}"
             assert Path(rel).resolve() == target.resolve()
 
     @POSIX_ONLY_CACHE

@@ -53,7 +53,7 @@ except ImportError as e:
     sys.exit(1)
 
 # Add parent directory to path to import utilities
-sys.path.insert(0, str(Path(__file__).parent.parent / "Utilities"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "Utilities"))
 from cuda_samples_utils import verify_array_result
 
 EXIT_WAIVED = int(os.environ.get("CUDA_PYTHON_SAMPLE_WAIVER_EXIT_CODE", "2"))

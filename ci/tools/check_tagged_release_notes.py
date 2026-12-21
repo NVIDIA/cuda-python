@@ -214,14 +214,14 @@ def _check_rendered_target(docs_root: Path, component: str, version: str) -> int
 def write_version_output(version: str) -> None:
     output_path = os.environ.get("GITHUB_OUTPUT")
     if output_path:
-        with open(output_path, "a", encoding="utf-8") as f:
+        with Path(output_path).open("a", encoding="utf-8") as f:
             f.write(f"version={version}\n")
 
 
 def check_release_notes(
     git_tag: str,
     component: str,
-    repo_root: Path = Path("."),
+    repo_root: Path = Path(),
     bindings_package: Mapping[str, object] | None = None,
 ) -> list[tuple[str | Path, str]]:
     """Return a list of (path, reason) for missing or empty release notes.
@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rendered-docs", type=Path, help="staged docs payload to check after the source")
     parser.add_argument(
         "--repo-root",
-        default=Path("."),
+        default=Path(),
         type=Path,
         help="tagged source checkout containing the component's versioned release notes",
     )

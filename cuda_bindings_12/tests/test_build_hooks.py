@@ -45,7 +45,7 @@ def _load_module(name, path, *, register=False):
 
 
 # Load the modules once at import time; _build_shared must come first.
-_PACKAGE_ROOT = Path(__file__).parent.parent
+_PACKAGE_ROOT = Path(__file__).parents[1]
 _build_shared = _load_module("_build_shared", _PACKAGE_ROOT / "_build_shared.py", register=True)
 build_hooks = _load_module("build_hooks", _PACKAGE_ROOT / "build_hooks.py")
 
@@ -266,7 +266,7 @@ def _write_cuda_h(tmp_path, cuda_version):
     include = tmp_path / "include"
     include.mkdir(exist_ok=True)
     (include / "cuda.h").write_text(f"#define CUDA_VERSION {cuda_version}\n", encoding="utf-8")
-    return str(tmp_path)
+    return tmp_path
 
 
 class TestCudaHeaderCheck:
@@ -294,7 +294,7 @@ class TestCudaHeaderCheck:
         message = str(excinfo.value)
         needed, found = build_hooks._major_minor(generated), build_hooks._major_minor(generated + delta)
         assert message.startswith(f"This cuda-bindings source tree needs CUDA {needed} headers, but ")
-        assert os.path.realpath(os.path.join(cuda_path, "include", "cuda.h")) in message  # the resolved path
+        assert str((cuda_path / "include" / "cuda.h").resolve()) in message  # the resolved path
         assert f" is CUDA {found}. This is a build-time requirement only" in message
         assert build_hooks._INSTALL_URL in message
         assert message.endswith(
@@ -304,11 +304,11 @@ class TestCudaHeaderCheck:
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_an_unreadable_cuda_h_is_a_clear_error(self, tmp_path):
         with pytest.raises(RuntimeError, match=r"Cannot read CUDA_VERSION from .*cuda\.h"):
-            build_hooks._check_cuda_headers(str(tmp_path))  # no include/cuda.h
+            build_hooks._check_cuda_headers(tmp_path)  # no include/cuda.h
         (tmp_path / "include").mkdir()
         (tmp_path / "include" / "cuda.h").write_text("/* no CUDA_VERSION macro */\n", encoding="utf-8")
         with pytest.raises(RuntimeError, match=r"Cannot read CUDA_VERSION from .*cuda\.h"):
-            build_hooks._check_cuda_headers(str(tmp_path))
+            build_hooks._check_cuda_headers(tmp_path)
 
     @pytest.mark.agent_authored(model="gpt-6")
     def test_the_build_checks_the_header_before_it_touches_the_tree(self, tmp_path, monkeypatch):
@@ -329,7 +329,7 @@ class TestCudaHeaderCheck:
         header_root = tmp_path / "headers"
         header_root.mkdir()
         cuda_path = _write_cuda_h(header_root, build_hooks._generated_cuda_version())
-        monkeypatch.setattr(build_hooks, "_get_cuda_paths", lambda: [str(library_root), cuda_path])
+        monkeypatch.setattr(build_hooks, "_get_cuda_paths", lambda: [library_root, cuda_path])
 
         checked_roots = []
 

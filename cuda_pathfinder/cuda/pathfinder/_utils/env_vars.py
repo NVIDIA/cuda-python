@@ -22,6 +22,7 @@ Important Note on Caching:
 import functools
 import os
 import warnings
+from pathlib import Path
 
 _CUDA_PATH_ENV_VARS_ORDERED = ("CUDA_PATH", "CUDA_HOME")
 
@@ -33,7 +34,7 @@ def _paths_differ(a: str, b: str) -> bool:
     Strategy:
     1) Compare os.path.normcase(os.path.normpath(...)) for quick, robust textual equality.
        - Handles trailing slashes and case-insensitivity on Windows.
-    2) If still different AND both exist, use os.path.samefile to resolve symlinks/junctions.
+    2) If still different AND both exist, use Path.samefile to resolve symlinks/junctions.
     3) Otherwise (nonexistent paths or samefile unavailable), treat as different.
     """
     norm_a = os.path.normcase(os.path.normpath(a))
@@ -42,9 +43,9 @@ def _paths_differ(a: str, b: str) -> bool:
         return False
 
     try:
-        if os.path.exists(a) and os.path.exists(b):
+        if Path(a).exists() and Path(b).exists():
             # samefile raises on non-existent paths; only call when both exist.
-            return not os.path.samefile(a, b)
+            return not Path(a).samefile(b)
     except OSError:
         # Fall through to "different" if samefile isn't applicable/available.
         pass
