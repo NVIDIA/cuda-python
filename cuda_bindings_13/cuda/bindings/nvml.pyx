@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=7dfd2ee220cd79e998ccb3b1ec09dc4375eea759c57bc54abff66a66a4a1bc2d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9e71927b2174bb3e2ad9bd0ae714045b9e80fa31398f49538ea160997dc33015
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -126,7 +126,7 @@ cdef _cyb_from_data(data, dtype_name, expected_dtype, lowpp_type):
 cimport cython  # NOQA
 from cython cimport view
 cimport cpython
-from libc.string cimport memcpy
+from libc.string cimport memcpy, memset
 
 from ._internal.utils cimport (get_nested_resource_ptr,
                                nested_resource)
@@ -41310,12 +41310,15 @@ cpdef device_set_hostname_v1(intptr_t device, str hostname):
         device (Device): The identifier of the target device.
         hostname (str): The new hostname to set.
     """
-    cdef bytes = cpython.PyUnicode_AsASCIIString(hostname)
-    if len(bytes) > 64:
-        raise ValueError("hostname must 64 characters or less")
-
     cdef nvmlHostname_v1_t hostname_struct
-    memcpy(<void *>hostname_struct.value, <void *>cpython.PyBytes_AsString(bytes), len(bytes))
+    cdef bytes hostname_bytes = cpython.PyUnicode_AsASCIIString(hostname)
+    # The value is a null-terminated string, so one byte of the buffer is reserved for the terminator.
+    cdef size_t max_length = sizeof(hostname_struct.value) - 1
+    if <size_t>len(hostname_bytes) > max_length:
+        raise ValueError(f"hostname must be {max_length} characters or less")
+
+    memset(<void *>&hostname_struct, 0, sizeof(hostname_struct))
+    memcpy(<void *>hostname_struct.value, <void *>cpython.PyBytes_AsString(hostname_bytes), len(hostname_bytes))
 
     with nogil:
         __status__ = nvmlDeviceSetHostname_v1(<Device>device, &hostname_struct)
