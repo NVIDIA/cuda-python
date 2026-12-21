@@ -10,6 +10,7 @@ by the runtime search path — keeping the search code itself platform-agnostic.
 
 from __future__ import annotations
 
+import glob
 import os
 import sysconfig
 from pathlib import Path
@@ -20,6 +21,7 @@ from cuda.pathfinder._headers.header_descriptor_catalog import (
     HeaderDescriptorSpec,
 )
 from cuda.pathfinder._utils.platform_aware import Platform
+from cuda.pathfinder._utils.pycompat import is_dir
 
 HeaderDescriptor: TypeAlias = HeaderDescriptorSpec
 
@@ -51,11 +53,11 @@ def resolve_conda_anchor(desc: HeaderDescriptor, conda_prefix: str, platform: Pl
     *anchor_point*, or ``None`` if the conda layout is not usable.
     """
     if desc.conda_targets_layout and platform.conda_ctk_headers_in_targets:
-        targets_include_path = list(Path(conda_prefix).glob("targets/*/include"))
+        targets_include_path = list(map(Path, glob.glob(str(Path(conda_prefix, "targets", "*", "include")))))
         if len(targets_include_path) != 1:
             return None
         return targets_include_path[0].parent
     anchor = platform.conda_root(conda_prefix)
-    if anchor.is_dir():
+    if is_dir(anchor):
         return anchor
     return None

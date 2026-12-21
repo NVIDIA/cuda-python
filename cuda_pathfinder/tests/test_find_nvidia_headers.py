@@ -28,7 +28,11 @@ import cuda.pathfinder._headers.find_nvidia_headers as find_nvidia_headers_modul
 import cuda.pathfinder._headers.header_descriptor as header_descriptor_module
 from cuda.pathfinder import LocatedHeaderDir, find_nvidia_header_directory, locate_nvidia_header_directory
 from cuda.pathfinder._dynamic_libs.canary_probe import _resolve_system_loaded_abs_path_in_subprocess
-from cuda.pathfinder._headers.header_descriptor import HEADER_DESCRIPTORS, system_install_dir_patterns
+from cuda.pathfinder._headers.header_descriptor import (
+    HEADER_DESCRIPTORS,
+    resolve_conda_anchor,
+    system_install_dir_patterns,
+)
 from cuda.pathfinder._headers.supported_nvidia_headers import SUPPORTED_HEADERS_CTK
 from cuda.pathfinder._utils.env_vars import get_cuda_path_or_home
 from cuda.pathfinder._utils.glob_paths import glob_absolute
@@ -507,3 +511,22 @@ def test_find_in_conda_uses_the_library_directory_on_windows(tmp_path, monkeypat
     assert located.abs_path == str(include_dir)
     assert located.found_via == "conda"
     assert find_nvidia_headers_module.find_in_conda(HEADER_DESCRIPTORS["cublas"], LINUX) is None
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_resolve_conda_anchor_ignores_hidden_targets_directories(tmp_path):
+    # glob.glob skipped dot-prefixed directories; Path.glob does not.
+    (tmp_path / "targets" / "x86_64-linux" / "include").mkdir(parents=True)
+    (tmp_path / "targets" / ".backup" / "include").mkdir(parents=True)
+    desc = HEADER_DESCRIPTORS["cudart"]
+    assert desc.conda_targets_layout
+
+    assert resolve_conda_anchor(desc, str(tmp_path), LINUX) == tmp_path / "targets" / "x86_64-linux"
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_resolve_conda_anchor_rejects_two_visible_targets(tmp_path):
+    (tmp_path / "targets" / "x86_64-linux" / "include").mkdir(parents=True)
+    (tmp_path / "targets" / "sbsa-linux" / "include").mkdir(parents=True)
+
+    assert resolve_conda_anchor(HEADER_DESCRIPTORS["cudart"], str(tmp_path), LINUX) is None

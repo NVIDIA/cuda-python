@@ -451,7 +451,9 @@ def artifact_path(config):
     xmlpath = getattr(config.option, "xmlpath", None)
     if not xmlpath:
         return Path(config.rootpath) / DEFAULT_FILENAME
-    expanded = Path(os.path.expandvars(xmlpath)).expanduser()
+    # Path.expanduser() raises RuntimeError for an unresolvable "~user"; this
+    # runs while reporting an OOM, so it must not raise. os.path leaves it as is.
+    expanded = Path(os.path.expanduser(os.path.expandvars(xmlpath)))  # noqa: PTH111
     junit = Path(os.path.normpath(config.invocation_params.dir / expanded))
     return junit.with_name(f"{junit.stem}-oom-diagnostics.txt")
 

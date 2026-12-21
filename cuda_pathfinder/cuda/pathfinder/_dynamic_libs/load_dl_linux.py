@@ -18,6 +18,7 @@ from cuda.pathfinder._utils.found_via import (
     FOUND_VIA_SYSTEM_SEARCH,
     FOUND_VIA_WAS_ALREADY_LOADED_FROM_ELSEWHERE,
 )
+from cuda.pathfinder._utils.pycompat import is_file
 
 if TYPE_CHECKING:
     from cuda.pathfinder._dynamic_libs.lib_descriptor import LibDescriptor
@@ -210,7 +211,7 @@ def _preload_nvrtc_builtins(found_path: str, found_via: str) -> None:
             return
         major, minor = version[0], version[1]
     sibling = real_path.parent / f"libnvrtc-builtins.so.{major}.{minor}"
-    if not sibling.is_file():
+    if not is_file(sibling):
         if found_via != FOUND_VIA_SITE_PACKAGES:
             warnings.warn(f"NVRTC builtins sibling not found: {sibling}", RuntimeWarning, stacklevel=2)
         return

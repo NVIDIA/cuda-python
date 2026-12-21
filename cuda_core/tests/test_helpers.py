@@ -803,3 +803,11 @@ def test_run_in_threads_aborts_the_barrier_when_a_thread_fails_to_start(monkeypa
 @pytest.mark.agent_authored(model="claude-opus-5-5")
 def test_timed_join_can_hang_covers_the_affected_cpython_releases(version_info, platform, implementation, expected):
     assert timed_join_can_hang(version_info, platform, implementation) is expected
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_oom_diagnostics_unresolvable_user_prefix_does_not_raise(tmp_path):
+    # Reporting an OOM must not fail because the junit path starts with "~user".
+    item = _fake_item(tmp_path, xmlpath="~no-such-user-for-oom-test/junit-core.xml")
+
+    assert oom_artifact_path(item.config).name == _JUNIT_ARTIFACT

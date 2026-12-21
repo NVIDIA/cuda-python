@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import ast
 import importlib.util
-import io
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -114,7 +113,7 @@ def test_ipc_sample_checks_memory_pool_handle_support(handle_types: int, support
         "ipcMemoryPool",
         "check_ipc_support",
         platform=SimpleNamespace(system=lambda: "Linux"),
-        open=lambda _path: io.StringIO("6.1.0"),
+        Path=lambda _path: SimpleNamespace(read_text=lambda: "6.1.0"),
         driver=driver,
     )
     device = SimpleNamespace(

@@ -13,6 +13,7 @@ from cuda.pathfinder._utils.ctk_root_canary import CTK_ROOT_CANARY_ANCHOR_LIBNAM
 from cuda.pathfinder._utils.env_vars import get_conda_prefix, get_cuda_path_or_home
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.platform_aware import OsName, Platform, current_platform
+from cuda.pathfinder._utils.pycompat import is_file
 
 from .._utils.resolve_path import resolve_path
 
@@ -28,7 +29,7 @@ class UnsupportedBinaryError(Exception):
 
 
 def _is_executable_candidate(path: Path, platform: Platform) -> bool:
-    if not path.is_file():
+    if not is_file(path):
         return False
     return not platform.executables_need_execute_bit or os.access(path, os.X_OK)
 

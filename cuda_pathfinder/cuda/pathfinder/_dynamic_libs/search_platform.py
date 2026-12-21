@@ -22,6 +22,7 @@ from cuda.pathfinder._dynamic_libs.load_dl_common import DynamicLibNotFoundError
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.found_via import FOUND_VIA_SITE_PACKAGES
 from cuda.pathfinder._utils.platform_aware import Platform
+from cuda.pathfinder._utils.pycompat import is_dir, is_file
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,7 +118,7 @@ def _find_lib_file(ctx: SearchContext, dirpath: Path) -> Path | None:
     """Return the first library file under *dirpath* that the target platform accepts."""
     for filename in ctx.rules.filenames:
         path = dirpath / filename
-        if path.is_file() and all(check(path) for check in ctx.file_checks):
+        if is_file(path) and all(check(path) for check in ctx.file_checks):
             return path
     return None
 
@@ -142,7 +143,7 @@ def find_lib_in_dir(ctx: SearchContext, lib_dir: Path, found_via: str) -> FindRe
     if lib_path is not None:
         return FindResult(str(lib_path), found_via)
     error_message = ctx.miss_format.format(lib=ctx.lib_searched_for)
-    if not lib_dir.is_dir():
+    if not is_dir(lib_dir):
         attachments: tuple[str, ...] = (f'  listdir("{lib_dir}"):', "    DIRECTORY DOES NOT EXIST")
     else:
         attachments = _listdir_attachment(lib_dir)

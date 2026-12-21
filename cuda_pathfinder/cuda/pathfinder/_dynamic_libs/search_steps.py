@@ -42,6 +42,7 @@ from cuda.pathfinder._utils.found_via import (
     FOUND_VIA_SYSTEM_CTK_ROOT,
 )
 from cuda.pathfinder._utils.path_sort import numeric_aware_path_sort_key
+from cuda.pathfinder._utils.pycompat import is_dir
 
 #: Type alias for a find step callable.
 FindStep = Callable[[SearchContext], FindResult | NotFound]
@@ -64,7 +65,7 @@ def _iter_lib_dirs(root: Path, rel_dirs: tuple[str, ...]) -> Iterator[Path]:
     """Yield existing library directories under *root* in descriptor order."""
     for rel_path in rel_dirs:
         for dir_path in sorted(root.glob(rel_path)):
-            if dir_path.is_dir():
+            if is_dir(dir_path):
                 yield dir_path.resolve()
 
 
@@ -197,7 +198,7 @@ def _iter_program_files_roots(ctx: SearchContext) -> Iterator[Path]:
         return
     for rel_glob in ctx.rules.program_files_rel_globs:
         for root in sorted(program_files.glob(rel_glob), key=numeric_aware_path_sort_key, reverse=True):
-            if root.is_dir():
+            if is_dir(root):
                 yield root
 
 

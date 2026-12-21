@@ -30,6 +30,7 @@ from cuda.pathfinder._utils.found_via import (
 from cuda.pathfinder._utils.glob_paths import glob_absolute
 from cuda.pathfinder._utils.path_sort import numeric_aware_path_sort_key
 from cuda.pathfinder._utils.platform_aware import Platform, current_platform
+from cuda.pathfinder._utils.pycompat import is_file
 
 from .._utils.resolve_path import resolve_path
 
@@ -71,9 +72,9 @@ def _locate_in_anchor_layout(desc: HeaderDescriptor, anchor_point: Path, platfor
         idir = anchor_point / rel_dir
         for subdir in platform_include_subdirs(desc, platform):
             cdir = idir / subdir
-            if (cdir / h_basename).is_file():
+            if is_file(cdir / h_basename):
                 return cdir
-        if (idir / h_basename).is_file():
+        if is_file(idir / h_basename):
             return idir
     return None
 
@@ -87,7 +88,7 @@ def find_in_site_packages(desc: HeaderDescriptor, _platform: Platform) -> Locate
     """Search pip wheel install locations."""
     for sub_dir in desc.site_packages_dirs:
         for hdr_dir in find_sub_dirs_all_sitepackages(tuple(sub_dir.split("/"))):
-            if (hdr_dir / desc.header_basename).is_file():
+            if is_file(hdr_dir / desc.header_basename):
                 return LocatedHeaderDir(abs_path=str(hdr_dir), found_via=FOUND_VIA_SITE_PACKAGES)
     return None
 
@@ -156,7 +157,7 @@ def find_in_system_install_dirs(desc: HeaderDescriptor, platform: Platform) -> L
             # literal and the pattern is relative: there is no such directory here.
             continue
         for hdr_dir in sorted(glob_absolute(pattern), key=numeric_aware_path_sort_key, reverse=True):
-            if (hdr_dir / desc.header_basename).is_file():
+            if is_file(hdr_dir / desc.header_basename):
                 return LocatedHeaderDir(abs_path=str(hdr_dir), found_via=FOUND_VIA_SUPPORTED_INSTALL_DIR)
     return None
 

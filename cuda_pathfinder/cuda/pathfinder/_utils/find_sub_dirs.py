@@ -7,12 +7,14 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from cuda.pathfinder._utils.pycompat import is_dir
+
 
 @functools.cache
 def find_sub_dirs_cached(parent_dirs: Sequence[str], sub_dirs: Sequence[str]) -> list[Path]:
     """Return ``parent_dir/<sub_dirs>`` for each parent directory that has it, in parent order."""
     candidates = (Path(parent_dir, *sub_dirs) for parent_dir in parent_dirs)
-    return [path for path in candidates if path.is_dir()]
+    return [path for path in candidates if is_dir(path)]
 
 
 def find_sub_dirs(parent_dirs: Sequence[str], sub_dirs: Sequence[str]) -> list[Path]:
