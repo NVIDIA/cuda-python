@@ -202,18 +202,23 @@ Mend Renovate supplements Dependabot. Dependabot continues to update GitHub
 Actions and pre-commit hook revisions through
 `.github/dependabot.yml`. Renovate updates Python build, test, and third-party
 dependencies in `pyproject.toml` through `.github/renovate.json5`, with at most
-three open PRs. It filters updates against each manifest's Python requirement;
-CI tooling is explicitly constrained to the Python 3.11 runner. Local CUDA Python
-package dependencies, CUDA-major selectors, supported Python versions, and the
-NVSHMEM compatibility caps remain under manual control. Renovate does not update
-vendored dependencies or Pixi files.
+three open PRs. It filters updates in every PEP 621 manifest against the concrete
+Python 3.11 baseline. Using a concrete version avoids strict PEP 440 filtering
+rejecting compatible releases when a manifest declares `requires-python >=3.11`.
+Local CUDA Python package dependencies, CUDA-major selectors, supported Python
+versions, and the NVSHMEM compatibility caps remain under manual control.
+Renovate does not update vendored dependencies or Pixi files.
 
 For samples, Renovate raises existing lower bounds for `mpi4py`, `numpy`,
-`pillow`, `pyglet`, `tensorflow`, and `torch` in both `requirements.txt` files and
+`pillow`, `pyglet`, and `tensorflow` in both `requirements.txt` files and
 PEP 723 inline script metadata. Requirements and inline metadata updates for a
 sample dependency are grouped together, with major upgrades kept separate.
 Updates are filtered for Python 3.11 compatibility. Unversioned requirements
 stay unversioned; other sample dependency floors are maintained manually.
+The PyTorch sample minimum is explicitly excluded from automated updates to
+preserve coverage of the older PyTorch/CUDA combinations in nightly CI. Changes
+to that minimum must be coordinated with the nightly matrix and the documented
+Windows wheel index.
 
 After merging the configuration into the default branch, an administrator must
 grant the Mend Renovate GitHub App access to the repository. The hosted app

@@ -32,19 +32,25 @@
     ],
     packageRules: [
         {
-            description: "Keep CI tooling compatible with the Python 3.11 CI runner",
+            description: "Filter all PEP 621 dependencies against the Python 3.11 baseline",
             matchManagers: ["pep621"],
-            matchFileNames: ["ci/pyproject.toml"],
             constraints: { python: "3.11" },
         },
         {
             description: "Bump sample library floors and inline metadata together",
             matchManagers: ["pip_requirements", "pep723"],
             matchFileNames: ["samples/**"],
-            matchPackageNames: ["mpi4py", "numpy", "pillow", "pyglet", "tensorflow", "torch"],
+            matchPackageNames: ["mpi4py", "numpy", "pillow", "pyglet", "tensorflow"],
             constraints: { python: "3.11" },
             rangeStrategy: "bump",
             groupName: "sample {{depName}}",
+        },
+        {
+            description: "Keep the PyTorch sample minimum compatible with nightly CI",
+            matchManagers: ["pip_requirements", "pep723"],
+            matchFileNames: ["samples/**"],
+            matchPackageNames: ["torch"],
+            enabled: false,
         },
         {
             description: "Keep supported Python versions under manual control",
