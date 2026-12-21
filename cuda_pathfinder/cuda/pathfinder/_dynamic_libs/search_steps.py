@@ -63,6 +63,8 @@ def first_hit(results: Iterable[FindResult | NotFound]) -> FindResult | NotFound
 
 def _iter_lib_dirs(root: Path, rel_dirs: tuple[str, ...]) -> Iterator[Path]:
     """Yield existing library directories under *root* in descriptor order."""
+    if not is_dir(root):
+        return
     for rel_path in rel_dirs:
         for dir_path in sorted(root.glob(rel_path)):
             if is_dir(dir_path):
@@ -194,7 +196,7 @@ def find_in_cuda_path(ctx: SearchContext) -> FindResult | NotFound:
 def _iter_program_files_roots(ctx: SearchContext) -> Iterator[Path]:
     """Yield existing Program Files install roots, newest version first."""
     program_files = ctx.program_files_root()
-    if program_files is None:
+    if program_files is None or not is_dir(program_files):
         return
     for rel_glob in ctx.rules.program_files_rel_globs:
         for root in sorted(program_files.glob(rel_glob), key=numeric_aware_path_sort_key, reverse=True):

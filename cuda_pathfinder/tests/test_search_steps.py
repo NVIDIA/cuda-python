@@ -601,6 +601,27 @@ class TestFindInConda:
         mocker.patch.dict(os.environ, {"CONDA_PREFIX": ""})
         assert not find_in_conda(_ctx()).found
 
+    @pytest.mark.agent_authored(model="claude-sonnet-5-5")
+    def test_misses_when_the_conda_prefix_cannot_be_searched(self, mocker, monkeypatch, tmp_path):
+        # Before Python 3.14, Path.glob raises PermissionError on such a root, so it must not be reached.
+        prefix = tmp_path / "env"
+        prefix.mkdir()
+        real_is_dir = Path.is_dir
+
+        def is_dir(self):
+            if self == prefix:
+                raise PermissionError(13, "Permission denied", str(self))
+            return real_is_dir(self)
+
+        def glob(self, pattern, **kwargs):
+            raise AssertionError(f"glob reached on an unsearchable root: {self}")
+
+        monkeypatch.setattr(Path, "is_dir", is_dir)
+        monkeypatch.setattr(Path, "glob", glob)
+        mocker.patch.dict(os.environ, {"CONDA_PREFIX": str(prefix)})
+
+        assert not find_in_conda(_ctx()).found
+
     def test_found_linux(self, mocker, tmp_path):
         lib_dir = tmp_path / "lib"
         lib_dir.mkdir()
