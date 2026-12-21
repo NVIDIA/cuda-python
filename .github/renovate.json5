@@ -12,7 +12,9 @@
 
     // Dependabot owns GitHub Actions and pre-commit hooks.
     // Pixi updates remain paused; see ci/README.md.
-    enabledManagers: ["pep621", "pip_requirements"],
+    enabledManagers: ["pep621", "pep723", "pip_requirements"],
+    pep723: { managerFilePatterns: ["/^samples/.*\\.py$/"] },
+    constraintsFiltering: "strict",
     ignorePaths: ["**/third_party/**", "**/_vendored/**"],
     lockFileMaintenance: { enabled: false },
 
@@ -24,8 +26,26 @@
         "cuda-pathfinder",
         "cuda-toolkit",
         "nvidia-cudla",
+        // These caps exclude NVSHMEM releases with missing bitcode libraries.
+        "nvidia-nvshmem-cu12",
+        "nvidia-nvshmem-cu13",
     ],
     packageRules: [
+        {
+            description: "Keep CI tooling compatible with the Python 3.11 CI runner",
+            matchManagers: ["pep621"],
+            matchFileNames: ["ci/pyproject.toml"],
+            constraints: { python: "3.11" },
+        },
+        {
+            description: "Bump sample library floors and inline metadata together",
+            matchManagers: ["pip_requirements", "pep723"],
+            matchFileNames: ["samples/**"],
+            matchPackageNames: ["mpi4py", "numpy", "pillow", "pyglet", "tensorflow", "torch"],
+            constraints: { python: "3.11" },
+            rangeStrategy: "bump",
+            groupName: "sample {{depName}}",
+        },
         {
             description: "Keep supported Python versions under manual control",
             matchManagers: ["pep621"],

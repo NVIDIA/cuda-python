@@ -201,16 +201,25 @@ to a different tree from the maintenance checkout.
 Mend Renovate supplements Dependabot. Dependabot continues to update GitHub
 Actions and pre-commit hook revisions through
 `.github/dependabot.yml`. Renovate updates Python build, test, and third-party
-dependencies in `pyproject.toml` and sample `requirements.txt` files through
-`.github/renovate.json5`, with at most three open PRs. Local CUDA Python package
-dependencies, CUDA-major selectors, and supported Python versions remain under
-manual control. Renovate does not update vendored dependencies or Pixi files.
+dependencies in `pyproject.toml` through `.github/renovate.json5`, with at most
+three open PRs. It filters updates against each manifest's Python requirement;
+CI tooling is explicitly constrained to the Python 3.11 runner. Local CUDA Python
+package dependencies, CUDA-major selectors, supported Python versions, and the
+NVSHMEM compatibility caps remain under manual control. Renovate does not update
+vendored dependencies or Pixi files.
 
-The bot-level configuration is `.github/renovate-global.json5`; configure the
-Mend runner to load it as its global configuration. It selects the repository
-configuration and skips onboarding. The repository configuration is also in a
-standard Renovate discovery location. No repository workflow or credentials
-are needed for the Mend-hosted app; the app must have access to the repository.
+For samples, Renovate raises existing lower bounds for `mpi4py`, `numpy`,
+`pillow`, `pyglet`, `tensorflow`, and `torch` in both `requirements.txt` files and
+PEP 723 inline script metadata. Requirements and inline metadata updates for a
+sample dependency are grouped together, with major upgrades kept separate.
+Updates are filtered for Python 3.11 compatibility. Unversioned requirements
+stay unversioned; other sample dependency floors are maintained manually.
+
+After merging the configuration into the default branch, an administrator must
+grant the Mend Renovate GitHub App access to the repository. The hosted app
+discovers `.github/renovate.json5` automatically; it does not support global
+configuration files. No repository workflow or credentials are needed. See the
+[Mend hosted app documentation](https://docs.mend.io/wsk/renovate-github-app).
 
 When reviewing an update, keep shared declarations in sync across package
 manifests, including `cuda_bindings_12/` and `cuda_bindings_13/`. Review and
@@ -218,11 +227,11 @@ validate the matching Pixi manifests and lockfiles manually while automated
 Pixi maintenance is paused. Neither Renovate nor Dependabot refreshes Pixi
 lockfiles during the pause described below.
 
-Validate the repository and global configuration together with the Renovate
-CLI (using a Node.js version supported by the installed Renovate release):
+Validate the repository configuration from the repository root using a Node.js
+version supported by the Renovate release:
 
 ```bash
-RENOVATE_CONFIG_FILE=.github/renovate-global.json5 renovate-config-validator --strict
+npx --yes --package renovate -- renovate-config-validator --strict
 ```
 
 ## Temporary Pixi Lockfile Maintenance Pause
