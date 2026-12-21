@@ -152,6 +152,7 @@ jobs:
       - name: Ensure GPU is working
         env:
           DRIVER: ${{ matrix.DRIVER }}
+          GPU_COUNT: ${{ matrix.GPU_COUNT }}
         run: |
           nvidia-smi
 
@@ -169,6 +170,11 @@ jobs:
             $versions = @(nvidia-smi --query-gpu=driver_version --format=csv,noheader)
             if ($LASTEXITCODE -ne 0 -or $versions.Count -eq 0) {
               Write-Error "Could not query the loaded driver version."
+              exit 1
+            }
+            # A GPU that did not come back after the device cycle is missing here.
+            if ($versions.Count -ne [int]$env:GPU_COUNT) {
+              Write-Error "Found $($versions.Count) GPU(s) after installing the driver; the runner has $($env:GPU_COUNT)."
               exit 1
             }
             foreach ($loaded in $versions) {
