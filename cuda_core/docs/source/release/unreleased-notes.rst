@@ -28,6 +28,13 @@ Deprecations
   is deprecated. Wrap it once with :meth:`Device.create_stream` and pass the
   resulting :class:`Stream` to ``wait()``.
 
+Highlights
+----------
+
+- ``cuda.core`` now requires ``cuda-bindings`` 12.9.11 or newer for CUDA 12
+  (the CUDA 13 floor remains ``cuda-bindings`` 13.5.0). See the
+  :ref:`support policy <cuda-core-bindings-floor>`.
+
 New features
 ------------
 

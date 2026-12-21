@@ -62,7 +62,7 @@ dependencies = [
 # floor through the cu<major> extra (see cuda/core/_bindings_floor.py and the
 # "Bumping the cuda-bindings floor" checklist in docs/agents/bindings-floor.md).
 [project.optional-dependencies]
-minimal-sysctk12 = ["cuda-bindings>=12.9.8,<13"]
+minimal-sysctk12 = ["cuda-bindings>=12.9.11,<13"]
 minimal-sysctk13 = ["cuda-bindings>=13.5.0,<14"]
 cu12 = ["cuda-core[minimal-sysctk12]", "cuda-bindings[all]", "cuda-toolkit==12.*"]
 cu13 = ["cuda-core[minimal-sysctk13]", "cuda-bindings[all]", "cuda-toolkit==13.*"]
