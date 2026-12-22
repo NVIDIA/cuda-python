@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=aaac7896390181ec86b43c291b7d46aa9ba2cb67603d9ce02a7b38856f9b9002
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b5019e5e1801165c40e205e14ca3a0d8b5460fd315a8820ea7042cf4f7af251e
 
 
 
@@ -297,7 +297,7 @@ cpdef object device_get_conf_compute_gpu_certificate(intptr_t device)
 cpdef device_set_conf_compute_unprotected_mem_size(intptr_t device, unsigned long long size_ki_b)
 cpdef system_set_conf_compute_gpus_ready_state(unsigned int is_accepting_work)
 cpdef object system_get_conf_compute_settings()
-cpdef char device_get_gsp_firmware_version(intptr_t device) except? 0
+cpdef str device_get_gsp_firmware_version(intptr_t device)
 cpdef tuple device_get_gsp_firmware_mode(intptr_t device)
 cpdef object device_get_sram_ecc_error_status(intptr_t device)
 cpdef int device_get_accounting_mode(intptr_t device) except? -1

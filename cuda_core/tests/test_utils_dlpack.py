@@ -167,6 +167,21 @@ def test_dlpack_derived_view_keeps_capsule_owned_storage_alive(init_cuda):
     assert exporter.array_ref() is None
 
 
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_dlpack_view_collected_in_reference_cycle_releases_storage():
+    """A view collected by the cyclic GC still calls the producer's deleter."""
+    exporter = _EphemeralDLPackExporter()
+    view = StridedMemoryView.from_dlpack(exporter, stream_ptr=-1)
+    # The view is tracked before the list, so the collector clears the view
+    # first instead of freeing it through the list's clear.
+    cycle = [view]
+    cycle.append(cycle)
+    del view, cycle
+    gc.collect()
+
+    assert exporter.array_ref() is None
+
+
 def test_dlpack_export_unversioned_capsule_and_deleter():
     """``__dlpack__()`` with no ``max_version`` yields an *unversioned* unused
     DLPack capsule; dropping it unconsumed runs ``_smv_pycapsule_deleter`` on

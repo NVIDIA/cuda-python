@@ -22,6 +22,5 @@ dependencies:
   # cuda_bindings_12/docs/source/conf.py uses the Furo theme.
   - furo
   - sphinx-toolbox
-  - pyclibrary
   - pip:
     - nvidia-sphinx-theme

@@ -18,7 +18,7 @@ from helpers.contexts import current_context_handle, no_current_context
 from helpers.latch import LatchKernel, hold_stream
 from helpers.logging import TimestampedLogger
 from helpers.memory import create_managed_memory_resource_or_skip
-from helpers.misc import run_in_threads
+from helpers.misc import run_in_threads, skip_if_timed_join_can_hang, timed_join_can_hang
 from helpers.oom_diagnostics import (
     DEFAULT_FILENAME,
     OOM_MARKER,
@@ -321,6 +321,9 @@ def _deny_mkdir(self, *args, **kwargs):
 _CHMOD_CANNOT_DENY_TRAVERSAL = sys.platform == "win32" or (hasattr(os, "geteuid") and os.geteuid() == 0)
 
 
+@pytest.mark.known_to_never_run_in_ci(
+    reason="CI runs Linux tests as root and chmod cannot deny traversal on Windows", cases=["untraversable_dir"]
+)
 @pytest.mark.agent_authored(model="claude-opus-5-5")
 @pytest.mark.parametrize(
     "failure",
@@ -706,6 +709,7 @@ def test_run_in_threads_aborts_the_barrier_for_the_waiting_threads():
         barrier.abort()
 
 
+@skip_if_timed_join_can_hang
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_run_in_threads_reports_a_thread_that_does_not_finish():
     release = threading.Event()
@@ -716,6 +720,7 @@ def test_run_in_threads_reports_a_thread_that_does_not_finish():
         release.set()
 
 
+@skip_if_timed_join_can_hang
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_run_in_threads_reports_a_stuck_thread_before_another_threads_failure():
     release = threading.Event()
@@ -731,6 +736,7 @@ def test_run_in_threads_reports_a_stuck_thread_before_another_threads_failure():
         release.set()
 
 
+@skip_if_timed_join_can_hang
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_run_in_threads_aborts_the_barrier_when_a_thread_times_out():
     barrier = threading.Barrier(2)
@@ -777,3 +783,23 @@ def test_run_in_threads_aborts_the_barrier_when_a_thread_fails_to_start(monkeypa
     finally:
         # Release the started thread if the helper did not, so the process can exit.
         barrier.abort()
+
+
+@pytest.mark.parametrize(
+    ("version_info", "platform", "implementation", "expected"),
+    [
+        ((3, 12, 16), "win32", "cpython", False),
+        ((3, 13, 0), "win32", "cpython", True),
+        ((3, 13, 18), "win32", "cpython", True),
+        ((3, 14, 10), "win32", "cpython", True),
+        ((3, 14, 11), "win32", "cpython", False),
+        ((3, 15, 2), "win32", "cpython", True),
+        ((3, 15, 3), "win32", "cpython", False),
+        ((3, 16, 0), "win32", "cpython", False),
+        ((3, 13, 18), "linux", "cpython", False),
+        ((3, 13, 18), "win32", "pypy", False),
+    ],
+)
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_timed_join_can_hang_covers_the_affected_cpython_releases(version_info, platform, implementation, expected):
+    assert timed_join_can_hang(version_info, platform, implementation) is expected

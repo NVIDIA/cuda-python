@@ -31,6 +31,7 @@ from helpers.ipc_pool_children import (
     child_unpickled_numa_id,
 )
 from helpers.memory import (
+    pool_test_stream,
     skip_if_host_numa_pinned_memory_unsupported,
     skip_if_pool_location_query_unsupported,
 )
@@ -85,7 +86,7 @@ class _IpcPoolFixtures:
     @pytest.fixture
     def exported_buffer(self, ipc_device, ipc_pool_memory_resource):
         ipc_device.set_current()
-        stream = ipc_device.default_stream
+        stream = pool_test_stream(ipc_device)
         buffer = ipc_pool_memory_resource.allocate(NBYTES, stream=stream)
         stream.sync()
         yield buffer
@@ -143,6 +144,7 @@ class TestIpcPoolKind(_IpcPoolFixtures):
             exported_buffer.ipc_descriptor,
         )
 
+    @pytest.mark.known_to_never_run_in_ci(reason="needs a host NUMA node other than 0 with memory and CPUs")
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     def test_imported_pinned_resource_reports_numa_id(self, ipc_device):
         skip_if_host_numa_pinned_memory_unsupported(ipc_device)

@@ -7,10 +7,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
-from cuda.bindings import driver, runtime
 from cuda.bindings._internal.utils import get_c_compiler
+from cuda.bindings._v2 import driver, runtime
 from cuda.bindings.utils import (
     check_nvvm_compiler_options,
     get_cuda_native_handle,
@@ -20,6 +21,7 @@ from cuda.bindings.utils import (
 from cuda.bindings.utils._ptx_utils import _ptx_to_cuda
 
 have_cufile = importlib.util.find_spec("cuda.bindings.cufile") is not None
+have_cudla = importlib.util.find_spec("cuda.bindings.cudla") is not None
 
 
 def _is_libnvvm_available() -> bool:
@@ -83,33 +85,43 @@ def test_ptx_mapping_covers_bindings_cuda_version():
     )
 
 
-@pytest.mark.parametrize(
-    "target",
-    (
-        driver.CUcontext,
-        driver.CUstream,
-        driver.CUevent,
-        driver.CUmodule,
-        driver.CUlibrary,
-        driver.CUfunction,
-        driver.CUkernel,
-        driver.CUgraph,
-        driver.CUgraphNode,
-        driver.CUgraphExec,
-        driver.CUmemoryPool,
-        runtime.cudaStream_t,
-        runtime.cudaEvent_t,
-        runtime.cudaGraph_t,
-        runtime.cudaGraphNode_t,
-        runtime.cudaGraphExec_t,
-        runtime.cudaMemPool_t,
-    ),
-)
-def test_get_handle(target):
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_get_handle_v2_int_passthrough():
+    # The _v2 bindings return handles as plain ints, which already are native handles.
     ptr = random.randint(1, 1024)
-    obj = target(ptr)
-    handle = get_cuda_native_handle(obj)
+    assert get_cuda_native_handle(ptr) == ptr
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.parametrize("dtype", (np.uint64, np.int64, np.uintp, np.int32))
+def test_get_handle_accepts_numpy_integers(dtype):
+    # Indexing the arrays that the _v2 bindings return (e.g. capture dependencies) gives NumPy integers.
+    ptr = random.randint(1, 1024)
+    handle = get_cuda_native_handle(np.array([ptr], dtype=dtype)[0])
+    assert type(handle) is int
     assert handle == ptr
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+@pytest.mark.parametrize("obj", (True, np.bool_(True), 1.5, np.float64(1.5), "1", b"1"))
+def test_get_handle_non_int_scalars_are_rejected(obj):
+    with pytest.raises(TypeError):
+        get_cuda_native_handle(obj)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_get_handle_v2_real_handles(device):
+    stream = driver.stream_create(0)
+    event = runtime.event_create()
+    graph = runtime.graph_create(0)
+    try:
+        for handle in (stream, event, graph):
+            assert isinstance(handle, int)
+            assert get_cuda_native_handle(handle) == handle
+    finally:
+        runtime.graph_destroy(graph)
+        runtime.event_destroy(event)
+        driver.stream_destroy_v2(stream)
 
 
 @pytest.mark.parametrize(
@@ -152,10 +164,17 @@ def test_get_handle_does_not_report_a_registered_type_as_unknown(monkeypatch):
     # Top-level modules for external Python use
     [
         "driver",
+        "runtime",
+        "nvfatbin",
         "nvjitlink",
+        "nvml",
         "nvrtc",
         "nvvm",
-        "runtime",
+        "utils",
+        "_v2.driver",
+        "_v2.nvrtc",
+        "_v2.runtime",
+        *(["cudla"] if have_cudla else []),
         *(["cufile"] if have_cufile else []),
     ],
 )
@@ -197,7 +216,7 @@ def test_check_nvvm_compiler_options_arch_detection():
     assert check_nvvm_compiler_options(["-arch=compute_99999"]) is False
 
 
-# This test is not currently run in any CI job
+@pytest.mark.known_to_never_run_in_ci
 def test_check_nvvm_compiler_options_no_libnvvm():
     if _libnvvm_available:
         pytest.skip("libNVVM is available; this test targets the fallback path")
