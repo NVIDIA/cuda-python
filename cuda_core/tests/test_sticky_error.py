@@ -8,7 +8,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from helpers import sticky_error
+from helpers import sticky_error, sticky_oom
 
 from cuda.bindings import driver
 
@@ -140,6 +140,7 @@ def test_after_two():
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         "PYTHONPATH": os.pathsep.join(filter(None, (str(tests_dir), os.environ.get("PYTHONPATH")))),
     }
+    env.pop(sticky_oom.DONE_FILE_ENV, None)
     result = subprocess.run(  # noqa: S603 - trusted interpreter and test-owned arguments
         [sys.executable, "-m", "pytest", "--noconftest", "-p", "conftest", "-v", test_file.name],
         capture_output=True,
