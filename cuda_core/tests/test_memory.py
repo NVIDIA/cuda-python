@@ -3862,7 +3862,7 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
     stop = threading.Event()
     nworkers = 4
     ready = threading.Barrier(nworkers + 1)
-    worker_attempts = [0] * nworkers
+    worker_successes = [0] * nworkers
     closes = [0]
 
     with ExitStack() as stack:
@@ -3914,12 +3914,13 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
                         mr = current[0]
                         if mr is None:
                             continue
-                        worker_attempts[idx] += 1
                         try:
                             use(mr, stream, idx)
                         except RuntimeError as exc:
                             if "has been closed" not in str(exc):
                                 raise
+                        else:
+                            worker_successes[idx] += 1
                 finally:
                     stream.sync()
 
@@ -3931,12 +3932,12 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
                 deadline = start + 0.3
                 max_deadline = start + 5.0
                 while time.monotonic() < deadline or (
-                    (closes[0] == 0 or not all(worker_attempts)) and time.monotonic() < max_deadline
+                    (closes[0] == 0 or not all(worker_successes)) and time.monotonic() < max_deadline
                 ):
                     with closing(make_mr()) as mr:
                         current[0] = mr
-                        for _ in range(100):
-                            pass
+                        time.sleep(0)
+                    current[0] = None
                     closes[0] += 1
             finally:
                 current[0] = None
@@ -3957,7 +3958,7 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
             raise
 
     assert closes[0] > 0
-    assert all(worker_attempts), f"expected all workers to exercise the pool, got {worker_attempts}"
+    assert all(worker_successes), f"expected all workers to complete operations on an open pool, got {worker_successes}"
 
 
 @pytest.mark.agent_authored(model="gemini-4-neon")
@@ -3978,7 +3979,7 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
     stop = threading.Event()
     nworkers = 4
     ready = threading.Barrier(nworkers + 1)
-    worker_attempts = [0] * nworkers
+    worker_successes = [0] * nworkers
     closes = [0]
 
     def worker(idx):
@@ -3990,7 +3991,6 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
                     mr = current[0]
                     if mr is None:
                         continue
-                    worker_attempts[idx] += 1
                     try:
                         _ = mr.is_closed
                         _ = mr.is_ipc_enabled
@@ -4005,6 +4005,8 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
                     except RuntimeError as exc:
                         if "has been closed" not in str(exc):
                             raise
+                    else:
+                        worker_successes[idx] += 1
             finally:
                 stream.sync()
 
@@ -4016,12 +4018,12 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
             deadline = start + 0.3
             max_deadline = start + 5.0
             while time.monotonic() < deadline or (
-                (closes[0] == 0 or not all(worker_attempts)) and time.monotonic() < max_deadline
+                (closes[0] == 0 or not all(worker_successes)) and time.monotonic() < max_deadline
             ):
                 with closing(PinnedMemoryResource(options=options)) as mr:
                     current[0] = mr
-                    for _ in range(100):
-                        pass
+                    time.sleep(0)
+                current[0] = None
                 closes[0] += 1
         finally:
             current[0] = None
@@ -4035,4 +4037,4 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
         )
 
     assert closes[0] > 0
-    assert all(worker_attempts), f"expected all workers to exercise the pool, got {worker_attempts}"
+    assert all(worker_successes), f"expected all workers to complete operations on an open pool, got {worker_successes}"

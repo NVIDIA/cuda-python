@@ -173,8 +173,8 @@ Fixes and enhancements
 - Closing a memory pool resource (:class:`DeviceMemoryResource`,
   :class:`PinnedMemoryResource`, or :class:`ManagedMemoryResource`) while
   another thread uses it no longer crashes the process under free-threaded
-  Python. Racing calls now either complete on a co-owned pool handle or raise
-  ``RuntimeError``.
+  Python. Racing calls now either run against a co-owned pool handle or raise
+  ``RuntimeError`` once the resource is closed.
   (`#3554 <https://github.com/NVIDIA/cuda-python/issues/3554>`__)
 
 Known issues
