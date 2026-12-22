@@ -3939,12 +3939,18 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
                 current[0] = None
                 stop.set()
 
-        with assert_no_cuda_warning():
-            run_in_threads(
-                [closer, *(functools.partial(worker, i) for i in range(nworkers))],
-                barrier=ready,
-                timeout=CHILD_TIMEOUT_SEC,
-            )
+        try:
+            with assert_no_cuda_warning():
+                run_in_threads(
+                    [closer, *(functools.partial(worker, i) for i in range(nworkers))],
+                    barrier=ready,
+                    timeout=CHILD_TIMEOUT_SEC,
+                )
+        except TimeoutError:
+            # A timed-out thread cannot be stopped and may still use the
+            # exporter or its buffers; leave them open per run_in_threads().
+            stack.pop_all()
+            raise
 
     assert closes[0] > 0
     assert all(worker_attempts), f"expected all workers to exercise the pool, got {worker_attempts}"
