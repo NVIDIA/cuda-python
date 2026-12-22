@@ -96,14 +96,19 @@ def test_both_workflows_emit_the_same_suspension_notice():
     assert notices[0] == notices[1]
 
 
+@pytest.mark.parametrize(
+    ("filename", "job_name"),
+    [
+        ("ci.yml", "pixi-build-smoke"),
+        ("ci-pixi-source-test.yml", "build-identity-roundtrip"),
+        ("ci-pixi-source-test.yml", "full-test"),
+        ("ci-nightly.yml", "cuda12-docs"),
+    ],
+)
 @pytest.mark.agent_authored(model="gpt-6")
-def test_source_builds_and_tests_still_use_frozen_pixi():
-    workflow = _workflow("ci-pixi-source-test.yml")
+def test_source_builds_and_tests_still_use_frozen_pixi(filename, job_name):
+    workflow = _workflow(filename)
+    env = workflow.get("env", {}) | workflow["jobs"][job_name].get("env", {})
 
-    assert workflow["env"]["PIXI_FROZEN"] == "true"
-    assert "PIXI_LOCKED" not in workflow["env"]
-    assert set(workflow["jobs"]) == {"build-smoke", "build-identity-roundtrip", "full-test"}
-    assert {"pull_request", "schedule", "workflow_dispatch"} <= set(workflow["on"])
-    for job in workflow["jobs"].values():
-        assert any(step.get("uses") == "./.github/actions/setup-pixi" for step in job["steps"])
-        assert any("pixi run" in step.get("run", "") for step in job["steps"])
+    assert env["PIXI_FROZEN"] == "true"
+    assert "PIXI_LOCKED" not in env

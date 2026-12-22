@@ -116,6 +116,7 @@ jobs:
       windows-arm64-single-cuda-major: ${{ steps.workplan.outputs.windows-arm64-single-cuda-major }}
       sdist-tests: ${{ steps.workplan.outputs.sdist-tests }}
       core-api-checks: ${{ steps.workplan.outputs.core-api-checks }}
+      pixi-packages: ${{ steps.pixi-packages.outputs.packages }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -146,6 +147,17 @@ jobs:
 
           base=$(git merge-base HEAD "origin/${BASE_REF}")
           echo "sha=${base}" >> "$GITHUB_OUTPUT"
+
+      # Keep source-build selection independent of wheel artifact reuse.
+      - name: Select Pixi source builds
+        id: pixi-packages
+        if: >-
+          ${{ startsWith(github.ref_name, 'pull-request/') &&
+              needs.should-skip.outputs.skip == 'false' &&
+              needs.should-skip.outputs.doc-only == 'false' }}
+        env:
+          MERGE_BASE: ${{ steps.merge-base.outputs.sha }}
+        run: python3 -m ci.tools.select_pixi_packages "$MERGE_BASE"
 
       - name: Resolve reusable base artifacts
         id: baseline
@@ -228,6 +240,83 @@ jobs:
           BASELINE_RUN_ID: ${{ steps.baseline.outputs.run_id }}
           RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: python3 -m ci.tools.compute_ci_plan
+
+  # Main wheel CI cannot catch Pixi source build and Cython placement
+  # regressions such as #2182. Validate the developer build on affected PRs.
+  pixi-build-smoke:
+    name: Pixi source-build smoke (linux-64, CPU)
+    if: >-
+      ${{ needs.detect-changes.outputs.pixi-packages != '' &&
+          needs.detect-changes.outputs.pixi-packages != '[]' }}
+    needs: detect-changes
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash --noprofile --norc -xeuo pipefail {0}
+    env:
+      # See the Pixi lockfile freshness pause documented in ci/README.md.
+      PIXI_FROZEN: "true"
+      BINDINGS_PACKAGES: ${{ needs.detect-changes.outputs.pixi-packages }}
+    steps:
+      - name: Checkout ${{ github.event.repository.name }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history + tags so setuptools-scm derives the real
+          # package version; a shallow checkout yields 0.1.dev1, which trips
+          # cuda.core's supported cuda.bindings-version guard.
+          fetch-depth: 0
+          persist-credentials: false
+          filter: blob:none
+          # Fetch CCCL separately: checkout's filter does not apply to submodules.
+          submodules: false
+
+      - name: Checkout CCCL submodule
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --force --depth=1 --filter=blob:none --recursive
+
+      - name: Setup pixi
+        uses: ./.github/actions/setup-pixi
+
+      - name: Source-build + import + cython-placement smoke
+        run: |
+          packages=$(jq -ce '.[]' <<< "$BINDINGS_PACKAGES")
+          while IFS= read -r -u 3 bindings_package; do
+            BINDINGS_ROOT=$(jq -r '.package_root' <<< "${bindings_package}")
+            CUDA_ENV=$(jq -r '.cuda_variant' <<< "${bindings_package}")
+            echo "::group::Source-build ${BINDINGS_ROOT} (${CUDA_ENV})"
+            # Avoid carrying Cython outputs between bindings packages or CUDA ABIs.
+            rm -rf cuda_core/build/cython cuda_core/cython_debug
+            find cuda_core/cuda/core -type f -name '*.so' -delete
+            find "${BINDINGS_ROOT}/tests/cython" cuda_core/tests/cython \
+              -maxdepth 1 -type f \( -name 'test_*.cpp' -o -name 'test_*.so' \) -delete
+
+            # pathfinder: pure-Python, no GPU.
+            pixi run -e "${CUDA_ENV}" test-pathfinder
+
+            # Force both source builds and import them to catch compile/ABI
+            # regressions such as #2182. cuda-core environments may use
+            # published bindings by design; wheel CI covers local pairing.
+            pixi run --manifest-path "${BINDINGS_ROOT}" -e "${CUDA_ENV}" \
+              python -c "import cuda.bindings.driver, cuda.bindings.nvrtc, cuda.bindings.runtime; print('bindings import OK')"
+            pixi run --manifest-path cuda_core -e "${CUDA_ENV}" \
+              python -c "import cuda.core; print('core import OK')"
+            pixi run --manifest-path "${BINDINGS_ROOT}" -e "${CUDA_ENV}" build-cython-tests
+            pixi run --manifest-path cuda_core -e "${CUDA_ENV}" build-cython-tests
+
+            # Confirm each extension landed next to its .pyx (catches #2180).
+            for d in "${BINDINGS_ROOT}/tests/cython" cuda_core/tests/cython; do
+              if ! compgen -G "${d}/*.cpython-*.so" > /dev/null; then
+                echo "::error::no compiled cython test .so in ${d} (placement regression)"
+                exit 1
+              fi
+            done
+            echo "::endgroup::"
+          done 3<<< "$packages"
+          echo "cython test extensions placed correctly"
 
   api-check-core-vs-release:
     name: API check (cuda_core vs. latest release)
@@ -661,11 +750,13 @@ jobs:
       - test-windows
       - api-check-core-vs-release
       - api-check-core-vs-base
+      - pixi-build-smoke
       - doc
     steps:
       - name: Exit
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          PIXI_PACKAGES: ${{ needs.detect-changes.outputs.pixi-packages }}
         run: |
           # GitHub treats `result == 'skipped'` as success for required
           # status checks (see CCCL gate comment + cccl#605). The previous
@@ -704,6 +795,13 @@ jobs:
           check_result "detect-changes"    "success"
           check_result "build-linux-64"    "success"
           check_result "doc"               "success"
+
+          # On regular PR CI, only an explicit empty selection waives Pixi.
+          pixi_expected="skipped"
+          if [[ "$is_pr" == "true" && "$doc_only" != "true" && "$PIXI_PACKAGES" != '[]' ]]; then
+            pixi_expected="success"
+          fi
+          check_result "pixi-build-smoke" "$pixi_expected"
 
           # Optional platform builds and wheel tests share the platform plan.
           # Only a literal false waives a job; a missing gate must fail.
