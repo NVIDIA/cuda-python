@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
+import sys
 from functools import cache
 
 import numpy as np
@@ -287,6 +288,7 @@ def test_device_set_hostname_v1_rejects_unterminated_hostname(all_devices):
         nvml.device_set_hostname_v1(all_devices[0], "a" * 64)
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="NVML hostname get/set is supported only on Linux")
 @pytest.mark.thread_unsafe(reason="Changes the device-wide hostname")
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
 def test_device_set_hostname_v1_longest_hostname(all_devices):
