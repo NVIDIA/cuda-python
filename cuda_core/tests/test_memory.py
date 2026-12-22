@@ -3841,6 +3841,9 @@ def test_vmm_repr_reports_device_binding(init_cuda, location):
     assert f"device={expected_device}" in repr(mr)
 
 
+_LEAKED_ON_TIMEOUT: list[ExitStack] = []
+
+
 @pytest.mark.agent_authored(model="gemini-4-neon")
 @pytest.mark.thread_unsafe(reason="spawns worker threads that race close() on a shared memory pool")
 @pytest.mark.parametrize("mode", ["ipc", "ipc_import", "alloc", "trim", "properties", "close"])
@@ -3948,8 +3951,9 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
                 )
         except TimeoutError:
             # A timed-out thread cannot be stopped and may still use the
-            # exporter or its buffers; leave them open per run_in_threads().
-            stack.pop_all()
+            # exporter or its buffers; retain them for the process lifetime
+            # per run_in_threads().
+            _LEAKED_ON_TIMEOUT.append(stack.pop_all())
             raise
 
     assert closes[0] > 0
