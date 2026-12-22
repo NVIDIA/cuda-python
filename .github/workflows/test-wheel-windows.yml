@@ -17,6 +17,10 @@ on:
         description: Normalized bindings registry JSON from the artifact source.
         type: string
         required: true
+      single-cuda-major:
+        description: Select tests for the current CUDA major only.
+        type: boolean
+        default: false
       matrix_filter:
         type: string
         default: "."
@@ -58,6 +62,7 @@ jobs:
       BUILD_TYPE: ${{ inputs.build-type }}
       WORKPLAN: ${{ inputs.workplan }}
       TEST_MODE: ${{ inputs.test-mode }}
+      SINGLE_CUDA_MAJOR: ${{ inputs.single-cuda-major }}
       ARCH: ${{ (inputs.host-platform == 'win-64' && 'amd64') ||
                 (inputs.host-platform == 'win-arm64' && 'arm64') }}
     outputs:
@@ -81,6 +86,13 @@ jobs:
         run: |
           # Read base matrix from YAML file for the specific architecture
           TEST_MATRIX=$(yq -o json ".windows[\"${BUILD_TYPE}\"] | map(select(.ARCH == \"${ARCH}\"))" ci/test-matrix.yml)
+
+          if [[ "$SINGLE_CUDA_MAJOR" == 'true' ]]; then
+            BINDINGS_CONFIG=$(jq -c '.package_roots |= map(select(.release_status == "current"))' <<< "$BINDINGS_CONFIG")
+            # Limit toolkit rows as well as the required local-wheel coverage.
+            current_major=$(jq -r '.package_roots[0].cuda_major' <<< "$BINDINGS_CONFIG")
+            TEST_MATRIX=$(jq -c --arg major "$current_major" 'map(select(.CUDA_VER | startswith($major + ".")))' <<< "$TEST_MATRIX")
+          fi
 
           # Apply the caller's free-form jq filter before shared Python selection.
           MATRIX=$(jq -c '${{ inputs.matrix_filter }}' <<< "$TEST_MATRIX" \
