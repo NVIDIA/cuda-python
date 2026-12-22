@@ -28,8 +28,8 @@ from libcpp.vector cimport vector
 
 from cuda.bindings cimport cynvrtc, cynvvm, cynvjitlink
 from cuda.core._rt cimport (
-    error_note_drain,
-    error_note_is_registered,
+    driver_log_drain_error_notes,
+    driver_log_is_registered,
     register_warning_category,
     take_last_error_detail,
 )
@@ -194,7 +194,7 @@ cdef int _raise_driver_error(cydriver.CUresult error) except -1 nogil:
     # The driver log messages this thread received since its last failure
     # (DriverLog.enable_error_note). Drained first, so every exit clears them.
     cdef vector[string] msgs
-    error_note_drain(msgs)
+    driver_log_drain_error_notes(msgs)
     # A context-scoped helper in the handle layer may have recorded why this
     # status needs more explanation (e.g. the caller's context was not restored).
     cdef const char* detail = take_last_error_detail(error)
@@ -217,7 +217,7 @@ cdef int _raise_driver_error(cydriver.CUresult error) except -1 nogil:
             exc = exc_type(f"{name.decode()}: {desc.decode()}")
         if detail != NULL:
             _attach_detail(exc, detail.decode())
-        if msgs.size() and error_note_is_registered():
+        if msgs.size() and driver_log_is_registered():
             exc.add_note("CUDA driver log")
             for m in msgs:
                 exc.add_note(m.decode("utf-8", "replace"))

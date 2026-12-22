@@ -30,7 +30,7 @@ namespace cuda_core::rt {
 // runs Python (see py_driver_fns.cpp), so a DRIVER_CALL must not run while the
 // thread holds a C++ lock. Prefer resolving the pointer before the lock with
 // `auto fn = DRIVER_FN(name);` and calling `fn(...)` under the lock (see
-// driver_log.cpp). Existing code may also call ensure_fn_table() before the
+// logging.cpp). Existing code may also call ensure_fn_table() before the
 // lock and use the raw pointer inside it (see deviceptr_import_ipc).
 //
 // After the fill a pointer is either the driver's entry point or null because
@@ -144,7 +144,7 @@ namespace cuda_core::rt {
     X(cuStreamIsCapturing, 10000)                                               \
     X(cuLaunchHostFunc, 10000)                                                  \
     X(cuThreadExchangeStreamCaptureMode, 10010)                                 \
-    /* Driver log (driver_log.hpp) */                                           \
+    /* Driver log (logging.hpp) */                                              \
     X(cuLogsRegisterCallback, 12090)                                            \
     X(cuLogsUnregisterCallback, 12090)
 

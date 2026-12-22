@@ -26,21 +26,21 @@ namespace cuda_core::rt {
 // ============================================================================
 
 // Register the callback. Idempotent: returns CUDA_SUCCESS if already registered.
-CUresult error_note_register() noexcept;
+CUresult driver_log_register_callback() noexcept;
 
 // Unregister the callback. Not registered: a silent no-op.
-CUresult error_note_unregister() noexcept;
+CUresult driver_log_unregister_callback() noexcept;
 
 // Whether the callback is registered. Lock-free.
-bool error_note_is_registered() noexcept;
+bool driver_log_is_registered() noexcept;
 
 // The most log lines each thread keeps (default 10). When the buffer is full,
 // a new line drops the oldest one. The caller checks
 // 1 <= n <= _MAX_ERROR_NOTE_BUFFER_SIZE (1000).
-int error_note_get_buffer_size() noexcept;
-void error_note_set_buffer_size(int n) noexcept;
+int driver_log_get_error_note_buffer_size() noexcept;
+void driver_log_set_error_note_buffer_size(int n) noexcept;
 
 // Copy this thread's log lines, oldest first, into `out` and clear the buffer.
-void error_note_drain(std::vector<std::string> &out) noexcept;
+void driver_log_drain_error_notes(std::vector<std::string> &out) noexcept;
 
 }  // namespace cuda_core::rt

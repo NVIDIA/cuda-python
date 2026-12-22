@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-// Driver log error notes. See driver_log.hpp.
+// Logging (driver log callback and error notes). See logging.hpp.
 //
 // The callback runs on the thread that made the failing driver call, under the
 // driver's log lock. It makes no driver call, takes no GIL and never throws.
@@ -16,7 +16,7 @@
 // unaffected.
 
 #include "driver_api.hpp"
-#include "driver_log.hpp"
+#include "logging.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
@@ -72,9 +72,10 @@ resize_buffer(LogBuffer &buf, std::size_t limit)
     buf.next = kept % limit;
 }
 
-// Guards only error_note_register() and error_note_unregister(), so that two
-// threads never call cuLogsRegisterCallback/cuLogsUnregisterCallback at the
-// same time. The log callback does not take it.
+// Guards only driver_log_register_callback() and
+// driver_log_unregister_callback(), so that two threads never call
+// cuLogsRegisterCallback/cuLogsUnregisterCallback at the same time. The log
+// callback does not take it.
 // Never destroyed. See "Process-wide state" in REGISTRY_DESIGN.md.
 std::mutex &
 reg_mutex() noexcept
@@ -111,7 +112,7 @@ on_driver_log(void * /*data*/, CUlogLevel /*level*/, char *message, std::size_t 
 }  // namespace
 
 CUresult
-error_note_register() noexcept
+driver_log_register_callback() noexcept
 {
     // Resolve before the lock: filling the table acquires the GIL.
     auto fn = DRIVER_FN(cuLogsRegisterCallback);
@@ -128,7 +129,7 @@ error_note_register() noexcept
 }
 
 CUresult
-error_note_unregister() noexcept
+driver_log_unregister_callback() noexcept
 {
     if (g_handle.load() == nullptr) {
         return CUDA_SUCCESS;
@@ -148,25 +149,25 @@ error_note_unregister() noexcept
 }
 
 bool
-error_note_is_registered() noexcept
+driver_log_is_registered() noexcept
 {
     return g_handle.load() != nullptr;
 }
 
 int
-error_note_get_buffer_size() noexcept
+driver_log_get_error_note_buffer_size() noexcept
 {
     return g_buffer_size.load();
 }
 
 void
-error_note_set_buffer_size(int n) noexcept
+driver_log_set_error_note_buffer_size(int n) noexcept
 {
     g_buffer_size.store(n);
 }
 
 void
-error_note_drain(std::vector<std::string> &out) noexcept
+driver_log_drain_error_notes(std::vector<std::string> &out) noexcept
 {
     out.clear();
     if (t_buf.count == 0) {

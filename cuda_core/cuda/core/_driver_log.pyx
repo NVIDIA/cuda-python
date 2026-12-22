@@ -5,11 +5,11 @@
 from cuda.bindings cimport cydriver
 
 from cuda.core._rt cimport (
-    error_note_get_buffer_size,
-    error_note_is_registered,
-    error_note_register,
-    error_note_set_buffer_size,
-    error_note_unregister,
+    driver_log_get_error_note_buffer_size,
+    driver_log_is_registered,
+    driver_log_register_callback,
+    driver_log_set_error_note_buffer_size,
+    driver_log_unregister_callback,
 )
 from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
 from cuda.core._utils.version cimport cy_driver_version
@@ -48,7 +48,7 @@ class DriverLog:
 
         .. versionadded:: 1.4.0
         """
-        return error_note_is_registered()
+        return driver_log_is_registered()
 
     @property
     def error_note_buffer_size(self) -> int:
@@ -59,7 +59,7 @@ class DriverLog:
 
         .. versionadded:: 1.4.0
         """
-        return error_note_get_buffer_size()
+        return driver_log_get_error_note_buffer_size()
 
     @error_note_buffer_size.setter
     def error_note_buffer_size(self, int n) -> None:
@@ -67,7 +67,7 @@ class DriverLog:
             raise ValueError(
                 f"error_note_buffer_size must be between 1 and {_MAX_ERROR_NOTE_BUFFER_SIZE} (got {n})"
             )
-        error_note_set_buffer_size(n)
+        driver_log_set_error_note_buffer_size(n)
 
     def enable_error_note(self) -> None:
         """Enable error notes for every thread. Calling it again has no effect.
@@ -83,7 +83,7 @@ class DriverLog:
         if cy_driver_version() < (12, 9, 0):
             raise NotImplementedError("DriverLog.enable_error_note() requires CUDA driver 12.9 or newer")
         with nogil:
-            st = error_note_register()
+            st = driver_log_register_callback()
         HANDLE_RETURN(st)
 
     def disable_error_note(self) -> None:
@@ -93,5 +93,5 @@ class DriverLog:
         """
         cdef cydriver.CUresult st
         with nogil:
-            st = error_note_unregister()
+            st = driver_log_unregister_callback()
         HANDLE_RETURN(st)

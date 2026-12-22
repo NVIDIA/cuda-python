@@ -64,13 +64,13 @@ cdef extern from "_cpp/rt/rt.hpp" namespace "cuda_core::rt":
         cydriver.CUresult status) noexcept nogil
     void clear_last_error_detail "cuda_core::rt::clear_last_error_detail" () noexcept nogil
 
-    # Driver log error notes
-    cydriver.CUresult error_note_register "cuda_core::rt::error_note_register" () noexcept nogil
-    cydriver.CUresult error_note_unregister "cuda_core::rt::error_note_unregister" () noexcept nogil
-    cpp_bool error_note_is_registered "cuda_core::rt::error_note_is_registered" () noexcept nogil
-    int error_note_get_buffer_size "cuda_core::rt::error_note_get_buffer_size" () noexcept nogil
-    void error_note_set_buffer_size "cuda_core::rt::error_note_set_buffer_size" (int n) noexcept nogil
-    void error_note_drain "cuda_core::rt::error_note_drain" (vector[string]& out) noexcept nogil
+    # Driver log
+    cydriver.CUresult driver_log_register_callback "cuda_core::rt::driver_log_register_callback" () noexcept nogil
+    cydriver.CUresult driver_log_unregister_callback "cuda_core::rt::driver_log_unregister_callback" () noexcept nogil
+    cpp_bool driver_log_is_registered "cuda_core::rt::driver_log_is_registered" () noexcept nogil
+    int driver_log_get_error_note_buffer_size "cuda_core::rt::driver_log_get_error_note_buffer_size" () noexcept nogil
+    void driver_log_set_error_note_buffer_size "cuda_core::rt::driver_log_set_error_note_buffer_size" (int n) noexcept nogil
+    void driver_log_drain_error_notes "cuda_core::rt::driver_log_drain_error_notes" (vector[string]& out) noexcept nogil
 
     # Context handles
     ContextHandle create_context_handle_ref "cuda_core::rt::create_context_handle_ref" (

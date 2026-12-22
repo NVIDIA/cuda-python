@@ -62,7 +62,7 @@ def test_neutral_files_do_not_name_python():
     """Every header except the seam and the umbrellas, and every source that does
     not include py.hpp, compiles without a Python include path."""
     neutral_sources = [p for p in SOURCES if "py.hpp" not in quoted_includes(p)]
-    assert {p.name for p in neutral_sources} == {"driver_api.cpp", "driver_log.cpp", "error.cpp"}
+    assert {p.name for p in neutral_sources} == {"driver_api.cpp", "error.cpp", "logging.cpp"}
     neutral = [p for p in HEADERS if p.name not in UMBRELLAS | {"py.hpp"}] + neutral_sources
     offenders = {p.name: PYTHON_TOKEN.findall(read(p)) for p in neutral}
     assert {name: hits for name, hits in offenders.items() if hits} == {}
