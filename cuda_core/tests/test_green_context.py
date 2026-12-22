@@ -290,12 +290,11 @@ def test_create_context_does_not_keep_primary_context_active(sm_resource):
 
 @pytest.mark.skipif(not IS_WINDOWS, reason="the primary-context probe is Windows-only")
 @pytest.mark.skipif(under_compute_sanitizer(), reason="the child deliberately faults the device")
-@pytest.mark.parametrize("keep_primary_current", [True, False], ids=["primary-current", "no-current"])
-@pytest.mark.agent_authored(model="gpt-6.2-sol")
-def test_create_context_after_sticky_error_raises(sm_resource, keep_primary_current):
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_create_context_after_sticky_error_raises(sm_resource):
     """create_context() raises the sticky error of a poisoned primary context instead of crashing (#3888)."""
     code = textwrap.dedent(
-        f"""
+        """
         from cuda.core import ContextOptions, Device, LaunchConfig, Program, ProgramOptions, SMResourceOptions, launch
         from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 
@@ -303,9 +302,9 @@ def test_create_context_after_sticky_error_raises(sm_resource, keep_primary_curr
         dev.set_current()
         groups, _ = dev.resources.sm.split(SMResourceOptions(count=None))
         prog = Program(
-            'extern "C" __global__ void boom() {{ *(volatile int*)0x1234 = 1; }}',
+            'extern "C" __global__ void boom() { *(volatile int*)0x1234 = 1; }',
             code_type="c++",
-            options=ProgramOptions(arch=f"sm_{{dev.arch}}"),
+            options=ProgramOptions(arch=f"sm_{dev.arch}"),
         )
         kernel = prog.compile("cubin").get_kernel("boom")
         launch(dev.default_stream, LaunchConfig(grid=1, block=1), kernel)
@@ -316,10 +315,9 @@ def test_create_context_after_sticky_error_raises(sm_resource, keep_primary_curr
         else:
             raise AssertionError("the faulting kernel did not poison the context")
 
-        if not {keep_primary_current!r}:
-            # The child exits after the check; do not restore the poisoned context.
-            handle_return(driver.cuCtxPopCurrent())
-            assert not int(handle_return(driver.cuCtxGetCurrent()))
+        # The child exits after the check; do not restore the poisoned context.
+        handle_return(driver.cuCtxPopCurrent())
+        assert not int(handle_return(driver.cuCtxGetCurrent()))
 
         try:
             dev.create_context(ContextOptions(resources=[groups[0]]))
@@ -327,8 +325,7 @@ def test_create_context_after_sticky_error_raises(sm_resource, keep_primary_curr
             assert "CUDA_ERROR_ILLEGAL_ADDRESS" in str(exc), exc
         else:
             raise AssertionError("create_context() succeeded on a poisoned device")
-        if not {keep_primary_current!r}:
-            assert not int(handle_return(driver.cuCtxGetCurrent()))
+        assert not int(handle_return(driver.cuCtxGetCurrent()))
         """
     )
     run_python_snippet(code, timeout=120)

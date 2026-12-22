@@ -198,32 +198,6 @@ publish_primary_context(int device_id, CUcontext ctx, const ContextHandle &h)
     return entry.h;
 }
 
-// Own one driver retain without publishing it to the primary-context cache.
-// The caller has released the GIL and holds no C++ lock.
-ContextHandle
-retain_primary_context(int device_id)
-{
-    // Allocate the box before retaining so allocation failure cannot leak a retain.
-    // clang-format off
-    auto box = std::shared_ptr<ContextBox>(
-        new ContextBox{nullptr, {}},
-        [device_id](const ContextBox *b) {
-            if (b->resource) {
-                GILReleaseGuard gil;
-                pw_cuDevicePrimaryCtxRelease(device_id);
-            }
-            delete b;
-        }
-    );
-    // clang-format on
-    CUcontext ctx = nullptr;
-    if (CUDA_SUCCESS != (err = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, device_id))) {
-        return {};
-    }
-    box->resource = ctx;
-    return ContextHandle(box, &box->resource);
-}
-
 // Wrap the CUcontext view of a green context that cuda.core just created, and
 // register the box so later lookups find it. registry must be the result of
 // context_registry(), so the registry is already initialized when the box's
@@ -314,7 +288,7 @@ namespace {
 // context is inactive or healthy. An inactive primary context cannot hold a
 // sticky error, so it is not retained just to be probed.
 CUresult
-primary_context_sticky_error(CUdevice dev)
+primary_context_sticky_error(CUdevice dev) noexcept
 {
     unsigned int flags = 0;
     int active = 0;
@@ -322,22 +296,22 @@ primary_context_sticky_error(CUdevice dev)
     if (status != CUDA_SUCCESS || !active) {
         return status;
     }
-    // Reuse cuda.core's retain if there is one. Otherwise borrow the active
-    // context only for the duration of the probe.
-    ContextHandle h_primary = lookup_primary_context(static_cast<int>(dev));
-    if (!h_primary) {
-        h_primary = retain_primary_context(static_cast<int>(dev));
-        if (!h_primary) {
-            return err;
-        }
+    CUcontext ctx = nullptr;
+    status = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, dev);
+    if (status != CUDA_SUCCESS) {
+        return status;
     }
+    // Non-owning handle for invoke_in_context only; never escapes this scope.
+    ContextHandle h_primary(std::shared_ptr<const void>{}, &ctx);
     // Unlike querying the default stream, this observes the context error
     // without invalidating captures in the primary context.
-    return invoke_in_context(h_primary, []() noexcept {
+    status = invoke_in_context(h_primary, []() noexcept {
         size_t free_bytes = 0;
         size_t total_bytes = 0;
         return DRIVER_CALL(cuMemGetInfo, &free_bytes, &total_bytes);
     });
+    pw_cuDevicePrimaryCtxRelease(dev);
+    return status;
 }
 }  // namespace
 #endif
@@ -380,17 +354,33 @@ create_green_ctx_handle(CUdevResource *resources, unsigned int nbResources, CUde
 ContextHandle
 get_primary_context(int device_id)
 {
-    if (ContextHandle h = lookup_primary_context(device_id)) {
-        return h;
-    }
-    // Retain with no lock held: the driver call can run Python. If another
-    // thread publishes first, h drops the extra retain outside the lock.
-    GILReleaseGuard gil;
-    ContextHandle h = retain_primary_context(device_id);
+    ContextHandle h = lookup_primary_context(device_id);
     if (!h) {
-        return {};
+        // Not retained yet. Retain with no lock held: the driver call can run
+        // Python (see driver_api.hpp).
+        GILReleaseGuard gil;
+        CUcontext ctx;
+        if (CUDA_SUCCESS != (err = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, device_id))) {
+            return {};
+        }
+
+        // clang-format off
+        auto box = std::shared_ptr<const ContextBox>(
+            new ContextBox{ctx, {}},
+            [device_id](const ContextBox *b) {
+                GILReleaseGuard gil;
+                pw_cuDevicePrimaryCtxRelease(device_id);
+                delete b;
+            }
+        );
+        // clang-format on
+        // If another thread published first, its handle is returned and this
+        // thread's box dies at the end of this block, outside the lock and
+        // with the GIL still released, which drops the extra retain.
+        h = publish_primary_context(device_id, ctx, ContextHandle(box, &box->resource));
     }
-    return publish_primary_context(device_id, as_cu(h), h);
+
+    return h;
 }
 
 ContextHandle
