@@ -235,3 +235,22 @@ def test_unknown_attribute_raises():
     log = DriverLog()
     with pytest.raises(AttributeError):
         log.error_note_buffersize = 50
+
+
+def test_thread_exit_with_buffered_lines(fail, init_cuda):
+    def worker():
+        Device(init_cuda.device_id).set_current()
+        other_library_fails()  # leaves lines buffered on thread exit
+
+    run_in_threads([worker, worker])
+    assert notes(fail) == [TITLE, R1025, RET]
+
+
+def _exit_with_buffered_lines_child():
+    Device().set_current()
+    DriverLog().enable_error_note()
+    other_library_fails()  # leaves lines buffered and callback registered on exit
+
+
+def test_process_exit_with_buffered_lines():
+    run_child(_exit_with_buffered_lines_child)

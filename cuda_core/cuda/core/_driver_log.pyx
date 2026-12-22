@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import atexit
+
 from cuda.bindings cimport cydriver
 
 from cuda.core._rt cimport (
@@ -95,3 +97,11 @@ class DriverLog:
         with nogil:
             st = driver_log_unregister_callback()
         HANDLE_RETURN(st)
+
+
+def _unregister_on_exit() -> None:
+    with nogil:
+        driver_log_unregister_callback()
+
+
+atexit.register(_unregister_on_exit)

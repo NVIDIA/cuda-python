@@ -53,3 +53,5 @@ class DriverLog:
 
         .. versionadded:: 1.4.0
         """
+
+def _unregister_on_exit() -> None: ...

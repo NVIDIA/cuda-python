@@ -23,6 +23,7 @@
 #include <mutex>
 #include <new>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -42,15 +43,34 @@ std::atomic<int> g_buffer_size{kDefaultBufferSize};
 // registered. Read lock-free.
 std::atomic<CUlogsCallbackHandle> g_handle{nullptr};
 
+// Trivially destructible per-thread lifetime state: remains safe to read after
+// ~LogBuffer() runs on an exiting thread, until the thread is completely gone.
+enum class BufState : unsigned char { unset, live, dead };
+static_assert(std::is_trivially_destructible_v<BufState>);
+thread_local BufState t_buf_state = BufState::unset;
+
 // Per-thread ring buffer. Resized only on first use or buffer_size change;
 // writes overwrite existing slots in O(1) with no allocation.
 struct LogBuffer {
     std::vector<std::string> slots;
     std::size_t next = 0;
     std::size_t count = 0;
+
+    LogBuffer() noexcept { t_buf_state = BufState::live; }
+    ~LogBuffer() { t_buf_state = BufState::dead; }
 };
 
-thread_local LogBuffer t_buf;
+// Returns this thread's buffer, or nullptr once it has been destroyed.
+// Checks t_buf_state first so a late callback never touches a destroyed buffer.
+LogBuffer *
+current_buffer() noexcept
+{
+    if (t_buf_state == BufState::dead) {
+        return nullptr;
+    }
+    thread_local LogBuffer buf;
+    return &buf;
+}
 
 void
 resize_buffer(LogBuffer &buf, std::size_t limit)
@@ -89,18 +109,22 @@ void CUDA_CB
 on_driver_log(void * /*data*/, CUlogLevel /*level*/, char *message, std::size_t length) noexcept
 {
     try {
+        LogBuffer *buf = current_buffer();
+        if (buf == nullptr) {
+            return;
+        }
         // FIFO: keep the newest buffer_size lines.
         const auto limit = static_cast<std::size_t>(g_buffer_size.load());
         if (limit == 0) {
             return;
         }
-        if (t_buf.slots.size() != limit) {
-            resize_buffer(t_buf, limit);
+        if (buf->slots.size() != limit) {
+            resize_buffer(*buf, limit);
         }
-        t_buf.slots[t_buf.next].assign(message, length);
-        t_buf.next = (t_buf.next + 1) % limit;
-        if (t_buf.count < limit) {
-            ++t_buf.count;
+        buf->slots[buf->next].assign(message, length);
+        buf->next = (buf->next + 1) % limit;
+        if (buf->count < limit) {
+            ++buf->count;
         }
     }
     // NOLINTNEXTLINE(bugprone-empty-catch): the callback must not throw.
@@ -170,23 +194,27 @@ void
 driver_log_drain_error_notes(std::vector<std::string> &out) noexcept
 {
     out.clear();
-    if (t_buf.count == 0) {
+    if (t_buf_state != BufState::live) {
         return;
     }
-    const std::size_t size = t_buf.slots.size();
-    const std::size_t start = (t_buf.next + size - t_buf.count) % size;
+    LogBuffer *buf = current_buffer();
+    if (buf == nullptr || buf->count == 0) {
+        return;
+    }
+    const std::size_t size = buf->slots.size();
+    const std::size_t start = (buf->next + size - buf->count) % size;
     try {
-        out.reserve(t_buf.count);
-        for (std::size_t i = 0; i < t_buf.count; ++i) {
-            out.push_back(t_buf.slots[(start + i) % size]);
+        out.reserve(buf->count);
+        for (std::size_t i = 0; i < buf->count; ++i) {
+            out.push_back(buf->slots[(start + i) % size]);
         }
     }
     // NOLINTNEXTLINE(bugprone-empty-catch): drain is noexcept on the error path.
     catch (...) {
         // Out of memory: return any notes already copied and still clear below.
     }
-    t_buf.count = 0;
-    t_buf.next = 0;
+    buf->count = 0;
+    buf->next = 0;
 }
 
 }  // namespace cuda_core::rt
