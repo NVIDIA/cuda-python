@@ -7,7 +7,7 @@ from itertools import cycle
 
 import pytest
 from helpers.buffers import PatternGen
-from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
+from helpers.child_processes import CHILD_TIMEOUT_SEC, join_subprocesses, start_subprocesses
 from helpers.ipc_buffer_children import reexport_process_b, reexport_process_c, send_buffers_child
 from helpers.memory import drain_on_exit, pool_test_stream
 
@@ -43,14 +43,11 @@ class TestIpcSendBuffers:
 
             # Start the child process.
             process = mp.Process(target=send_buffers_child, args=(device, buffers))
-            children.callback(process.close)
-            children.callback(kill_subprocesses, process)
-            process.start()
+            start_subprocesses(children, process)
 
             # Wait for the child process, then kill any survivor so subsequent
             # asserts cannot block on a held IPC handle.
-            process.join(timeout=CHILD_TIMEOUT_SEC)
-            survivors = kill_subprocesses(process)
+            survivors = join_subprocesses(process)
             assert not survivors, "child did not exit within timeout"
             assert process.exitcode == 0
 
@@ -101,11 +98,7 @@ class TestIpcReexport:
             # Spawn B and C.
             proc_b = mp.Process(target=reexport_process_b, args=(buffer, send_bc, event_b))
             proc_c = mp.Process(target=reexport_process_c, args=(recv_bc,))
-            children.callback(proc_b.close)
-            children.callback(proc_c.close)
-            children.callback(kill_subprocesses, proc_b, proc_c)
-            proc_b.start()
-            proc_c.start()
+            start_subprocesses(children, proc_b, proc_c)
             send_bc.close()
             recv_bc.close()
 
