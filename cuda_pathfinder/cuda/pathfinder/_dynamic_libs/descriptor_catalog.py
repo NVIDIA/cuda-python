@@ -654,8 +654,8 @@ DESCRIPTOR_CATALOG: tuple[DescriptorSpec, ...] = (
             dlls=("mathdx64_0.dll",),
             arches=("x64", "arm64"),
             site_packages=WindowsSearchDirs(
-                x64=("nvidia/cu13/bin", "nvidia/cu12/bin"),
-                arm64=("nvidia/cu13/bin", "nvidia/cu12/bin"),
+                x64=("nvidia/cu13/bin/x86_64", "nvidia/cu13/bin", "nvidia/cu12/bin"),
+                arm64=("nvidia/cu13/bin/arm64", "nvidia/cu13/bin", "nvidia/cu12/bin"),
             ),
         ),
         dependencies=("nvrtc",),
