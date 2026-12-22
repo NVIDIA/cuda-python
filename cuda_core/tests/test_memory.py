@@ -9,8 +9,9 @@ import multiprocessing as mp
 import sys
 import textwrap
 import threading
+import time
 import warnings
-from contextlib import closing
+from contextlib import ExitStack, closing
 
 from cuda.bindings import driver
 
@@ -3838,3 +3839,190 @@ def test_vmm_repr_reports_device_binding(init_cuda, location):
     assert mr.device == expected_device
     assert "VirtualMemoryResource" in repr(mr)
     assert f"device={expected_device}" in repr(mr)
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.thread_unsafe(reason="spawns worker threads that race close() on a shared memory pool")
+@pytest.mark.parametrize("mode", ["ipc", "ipc_import", "alloc", "trim", "properties", "close"])
+def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
+    """Closing a DeviceMemoryResource while other threads use it must not crash.
+
+    Regression test for #3554. A racing call either completes on a co-owned pool
+    handle or raises the closed-resource RuntimeError.
+    """
+    ipc_enabled = mode in ("ipc", "ipc_import")
+    if ipc_enabled and (platform.system() == "Windows" or not supports_ipc_mempool(mempool_device)):
+        pytest.skip("IPC memory pools are not supported on this device/platform")
+
+    options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
+    current = [None]
+    stop = threading.Event()
+    nworkers = 4
+    ready = threading.Barrier(nworkers + 1)
+    worker_attempts = [0] * nworkers
+    closes = [0]
+
+    with ExitStack() as stack:
+        descs = None
+        alloc_handle = None
+        if mode == "ipc_import":
+            setup_stream = stack.enter_context(closing(mempool_device.create_stream()))
+            exporter = stack.enter_context(closing(DeviceMemoryResource(mempool_device, options=options)))
+            alloc_handle = exporter.allocation_handle
+            stack.callback(setup_stream.sync)
+            src_bufs = [exporter.allocate(4096, stream=setup_stream) for _ in range(nworkers)]
+            for buf in src_bufs:
+                stack.callback(buf.close, setup_stream)
+            setup_stream.sync()
+            descs = [buf.ipc_descriptor for buf in src_bufs]
+
+        def make_mr():
+            if mode == "ipc_import":
+                return DeviceMemoryResource.from_allocation_handle(mempool_device, int(alloc_handle))
+            return DeviceMemoryResource(mempool_device, options=options)
+
+        def use(mr, stream, idx):
+            if mode == "ipc":
+                _ = mr.uuid
+                _ = mr.is_mapped
+                _ = mr.is_ipc_enabled
+                _ = mr.allocation_handle
+            elif mode == "ipc_import":
+                Buffer.from_ipc_descriptor(mr, descs[idx], stream=stream).close(stream)
+            elif mode == "alloc":
+                mr.allocate(4096, stream=stream).close(stream)
+            elif mode == "trim":
+                mr.trim()
+            elif mode == "properties":
+                _ = mr.is_closed
+                _ = mr.is_handle_owned
+                _ = mr.handle
+                _ = mr.attributes
+                _ = len(mr.peer_accessible_by)
+            elif mode == "close":
+                mr.close()
+
+        def worker(idx):
+            mempool_device.set_current()
+            with closing(mempool_device.create_stream()) as stream:
+                try:
+                    ready.wait()
+                    while not stop.is_set():
+                        mr = current[0]
+                        if mr is None:
+                            continue
+                        worker_attempts[idx] += 1
+                        try:
+                            use(mr, stream, idx)
+                        except RuntimeError as exc:
+                            if "has been closed" not in str(exc):
+                                raise
+                finally:
+                    stream.sync()
+
+        def closer():
+            mempool_device.set_current()
+            try:
+                ready.wait()
+                start = time.monotonic()
+                deadline = start + 0.3
+                max_deadline = start + 5.0
+                while time.monotonic() < deadline or (
+                    (closes[0] == 0 or not all(worker_attempts)) and time.monotonic() < max_deadline
+                ):
+                    with closing(make_mr()) as mr:
+                        current[0] = mr
+                        for _ in range(100):
+                            pass
+                    closes[0] += 1
+            finally:
+                current[0] = None
+                stop.set()
+
+        with assert_no_cuda_warning():
+            run_in_threads(
+                [closer, *(functools.partial(worker, i) for i in range(nworkers))],
+                barrier=ready,
+                timeout=CHILD_TIMEOUT_SEC,
+            )
+
+    assert closes[0] > 0
+    assert all(worker_attempts), f"expected all workers to exercise the pool, got {worker_attempts}"
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.thread_unsafe(reason="spawns worker threads that race close() on a shared pinned memory pool")
+def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
+    """Closing a PinnedMemoryResource while other threads use it must not crash (#3554)."""
+    device = init_cuda
+    skip_if_pinned_memory_unsupported(device)
+    ipc_enabled = (
+        platform.system() != "Windows"
+        and supports_ipc_mempool(device)
+        and device.properties.host_numa_id >= 0
+        and device.properties.host_numa_memory_pools_supported
+    )
+    options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
+
+    current = [None]
+    stop = threading.Event()
+    nworkers = 4
+    ready = threading.Barrier(nworkers + 1)
+    worker_attempts = [0] * nworkers
+    closes = [0]
+
+    def worker(idx):
+        device.set_current()
+        with closing(device.create_stream()) as stream:
+            try:
+                ready.wait()
+                while not stop.is_set():
+                    mr = current[0]
+                    if mr is None:
+                        continue
+                    worker_attempts[idx] += 1
+                    try:
+                        _ = mr.is_closed
+                        _ = mr.is_ipc_enabled
+                        _ = mr.is_mapped
+                        _ = mr.uuid
+                        _ = mr.handle
+                        if ipc_enabled:
+                            _ = mr.allocation_handle
+                        _ = mr.attributes
+                        mr.trim()
+                        mr.allocate(4096, stream=stream).close(stream)
+                    except RuntimeError as exc:
+                        if "has been closed" not in str(exc):
+                            raise
+            finally:
+                stream.sync()
+
+    def closer():
+        device.set_current()
+        try:
+            ready.wait()
+            start = time.monotonic()
+            deadline = start + 0.3
+            max_deadline = start + 5.0
+            while time.monotonic() < deadline or (
+                (closes[0] == 0 or not all(worker_attempts)) and time.monotonic() < max_deadline
+            ):
+                with closing(PinnedMemoryResource(options=options)) as mr:
+                    current[0] = mr
+                    for _ in range(100):
+                        pass
+                closes[0] += 1
+        finally:
+            current[0] = None
+            stop.set()
+
+    with assert_no_cuda_warning():
+        run_in_threads(
+            [closer, *(functools.partial(worker, i) for i in range(nworkers))],
+            barrier=ready,
+            timeout=CHILD_TIMEOUT_SEC,
+        )
+
+    assert closes[0] > 0
+    assert all(worker_attempts), f"expected all workers to exercise the pool, got {worker_attempts}"

@@ -13,13 +13,17 @@ from cuda.bindings cimport cydriver
 from cuda.core._memory._buffer cimport Buffer, Buffer_check_open, Buffer_from_deviceptr_handle
 from cuda.core._memory._memory_pool cimport (
     _MemPool,
+    MP_acquire,
+    MP_acquire_ipc,
     MP_check_open,
     MP_get_location,  # no-cython-lint
     MP_location_query_available,  # no-cython-lint
+    MP_require_open_ipc_data,
 )
 from cuda.core._stream cimport Stream, Stream_accept
 from cuda.core._rt cimport (
     DevicePtrHandle,
+    MemoryPoolHandle,
     create_fd_handle,
     create_mempool_handle_ipc,
     deviceptr_import_ipc,
@@ -551,9 +555,8 @@ cdef Buffer Buffer_from_ipc_descriptor(
             "this descriptor was exported from a memory pool buffer and must be imported with a "
             f"DeviceMemoryResource or PinnedMemoryResource, not {type(mr).__name__}")
     cdef _MemPool pool = <_MemPool>mr
-    MP_check_open(pool)
-    if not mr.is_ipc_enabled:
-        raise RuntimeError("Memory resource is not IPC-enabled")
+    cdef MemoryPoolHandle h_pool
+    MP_acquire_ipc(pool, h_pool)
     cdef size_t payload_size = len(ipc_descriptor._payload)
     cdef size_t expected_size = sizeof(cydriver.CUmemPoolPtrExportData)
     if payload_size < expected_size:
@@ -563,7 +566,7 @@ cdef Buffer Buffer_from_ipc_descriptor(
         )
     cdef Stream s = Stream_accept(stream)
     cdef DevicePtrHandle h_ptr = deviceptr_import_ipc(
-        pool._h_pool,
+        h_pool,
         ipc_descriptor.payload_ptr(),
         s._h_stream
     )
@@ -701,7 +704,7 @@ cdef _MemPool MP_from_registry(uuid):
 
 
 cdef _MemPool MP_register(_MemPool self, uuid):
-    MP_check_open(self)
+    cdef IPCDataForMR ipc_data = MP_require_open_ipc_data(self)
     cdef IPCAllocationHandle handle = None
     cdef _MemPool existing
     cdef object current = None
@@ -710,8 +713,8 @@ cdef _MemPool MP_register(_MemPool self, uuid):
     # Everything that can run Python code happens before the lock.
     cdef bytes key = _registry_key(uuid)
     ref = weakref.KeyedRef(self, _registry_remove, key)
-    if self.is_ipc_enabled:
-        handle = self._ipc_data._alloc_handle
+    if ipc_data is not None:
+        handle = ipc_data._alloc_handle
     while True:
         changed = False
         if handle is not None:
@@ -756,11 +759,12 @@ cdef _MemPool MP_register(_MemPool self, uuid):
 
 cdef IPCAllocationHandle MP_export_mempool(_MemPool self):
     # Note: This is Linux only (int for file descriptor)
-    MP_check_open(self)
+    cdef MemoryPoolHandle h_pool
+    MP_acquire(self, h_pool)
     cdef int fd
     with nogil:
         HANDLE_RETURN(cydriver.cuMemPoolExportToShareableHandle(
-            &fd, as_cu(self._h_pool), IPC_HANDLE_TYPE, 0)
+            &fd, as_cu(h_pool), IPC_HANDLE_TYPE, 0)
         )
     try:
         return IPCAllocationHandle._init(fd, uuid.uuid4())
