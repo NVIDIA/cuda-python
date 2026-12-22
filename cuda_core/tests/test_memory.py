@@ -3856,9 +3856,15 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
     ipc_enabled = mode in ("ipc", "ipc_import")
     if ipc_enabled and (platform.system() == "Windows" or not supports_ipc_mempool(mempool_device)):
         pytest.skip("IPC memory pools are not supported on this device/platform")
+    # NVBug 7008351: cuMemPoolDestroy with pending async frees leaves stale
+    # subpool references on other streams until CUDA driver 13.6.
+    if mode == "alloc" and platform.system() == "Windows" and driver_version() < (13, 6, 0):
+        pytest.skip("deferred mempool destroy UAF on drivers < 13.6 (NVBug 7008351)")
 
     options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
     current = [None]
+    pool_open = threading.Event()
+    all_succeeded = threading.Event()
     stop = threading.Event()
     nworkers = 4
     ready = threading.Barrier(nworkers + 1)
@@ -3913,6 +3919,7 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
                     while not stop.is_set():
                         mr = current[0]
                         if mr is None:
+                            pool_open.wait()
                             continue
                         try:
                             use(mr, stream, idx)
@@ -3921,6 +3928,8 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
                                 raise
                         else:
                             worker_successes[idx] += 1
+                            if worker_successes[idx] == 1 and all(worker_successes):
+                                all_succeeded.set()
                 finally:
                     stream.sync()
 
@@ -3932,16 +3941,22 @@ def test_mempool_close_racing_use_does_not_crash(mempool_device, mode):
                 deadline = start + 0.3
                 max_deadline = start + 5.0
                 while time.monotonic() < deadline or (
-                    (closes[0] == 0 or not all(worker_successes)) and time.monotonic() < max_deadline
+                    (closes[0] == 0 or not all_succeeded.is_set()) and time.monotonic() < max_deadline
                 ):
                     with closing(make_mr()) as mr:
                         current[0] = mr
-                        time.sleep(0)
+                        pool_open.set()
+                        if time.monotonic() < deadline:
+                            time.sleep(0)
+                        elif not all_succeeded.is_set():
+                            all_succeeded.wait(timeout=0.05)
+                    pool_open.clear()
                     current[0] = None
                     closes[0] += 1
             finally:
                 current[0] = None
                 stop.set()
+                pool_open.set()
 
         try:
             with assert_no_cuda_warning():
@@ -3967,6 +3982,10 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
     """Closing a PinnedMemoryResource while other threads use it must not crash (#3554)."""
     device = init_cuda
     skip_if_pinned_memory_unsupported(device)
+    # NVBug 7008351: cuMemPoolDestroy with pending async frees leaves stale
+    # subpool references on other streams until CUDA driver 13.6.
+    if platform.system() == "Windows" and driver_version() < (13, 6, 0):
+        pytest.skip("deferred mempool destroy UAF on drivers < 13.6 (NVBug 7008351)")
     ipc_enabled = (
         platform.system() != "Windows"
         and supports_ipc_mempool(device)
@@ -3976,6 +3995,8 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
     options = PinnedMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=ipc_enabled)
 
     current = [None]
+    pool_open = threading.Event()
+    all_succeeded = threading.Event()
     stop = threading.Event()
     nworkers = 4
     ready = threading.Barrier(nworkers + 1)
@@ -3990,6 +4011,7 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
                 while not stop.is_set():
                     mr = current[0]
                     if mr is None:
+                        pool_open.wait()
                         continue
                     try:
                         _ = mr.is_closed
@@ -4007,6 +4029,8 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
                             raise
                     else:
                         worker_successes[idx] += 1
+                        if worker_successes[idx] == 1 and all(worker_successes):
+                            all_succeeded.set()
             finally:
                 stream.sync()
 
@@ -4018,16 +4042,22 @@ def test_pinned_mempool_close_racing_use_does_not_crash(init_cuda):
             deadline = start + 0.3
             max_deadline = start + 5.0
             while time.monotonic() < deadline or (
-                (closes[0] == 0 or not all(worker_successes)) and time.monotonic() < max_deadline
+                (closes[0] == 0 or not all_succeeded.is_set()) and time.monotonic() < max_deadline
             ):
                 with closing(PinnedMemoryResource(options=options)) as mr:
                     current[0] = mr
-                    time.sleep(0)
+                    pool_open.set()
+                    if time.monotonic() < deadline:
+                        time.sleep(0)
+                    elif not all_succeeded.is_set():
+                        all_succeeded.wait(timeout=0.05)
+                pool_open.clear()
                 current[0] = None
                 closes[0] += 1
         finally:
             current[0] = None
             stop.set()
+            pool_open.set()
 
     with assert_no_cuda_warning():
         run_in_threads(
