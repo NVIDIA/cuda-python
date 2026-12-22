@@ -77,7 +77,9 @@ This file describes `cuda_core`, the high-level Pythonic CUDA subpackage in the
 violations of these invariants.
 
 - Concurrent mutation of one public object, or of distinct objects sharing
-  driver state, is the caller's responsibility: do not add locks for it.
+  driver state, is the caller's responsibility: do not add locks to serialize
+  operations, except short per-object critical sections that guard handle/field
+  swaps on `close()` against process crashes (see `docs/agents/concurrency.md`).
 - Do guard library-internal lazily-populated caches and module-level state on
   shared objects (`@cython.critical_section`, an atomic init flag, or
   `dict.setdefault`).

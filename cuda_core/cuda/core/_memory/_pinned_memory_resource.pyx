@@ -10,14 +10,16 @@ from cuda.core._memory._buffer cimport Buffer
 from cuda.core._memory._memory_pool cimport (
     _MemPool,
     _MP_allocate,
-    MP_check_open,
+    MP_acquire_for_alloc,
     MP_init_create_pool,
     MP_init_current_pool,
+    MP_require_open_ipc_data,
     MP_set_access,
 )
 from cuda.core._memory cimport _ipc
-from cuda.core._memory._ipc cimport IPCAllocationHandle
+from cuda.core._memory._ipc cimport IPCAllocationHandle, IPCDataForMR
 from cuda.core._memory._location cimport cumemlocation_from_id
+from cuda.core._rt cimport MemoryPoolHandle
 from cuda.core._stream cimport Stream, Stream_accept
 from cuda.core._utils.cuda_utils cimport (
     check_or_create_options,
@@ -152,9 +154,8 @@ cdef class PinnedMemoryResource(_MemPool):
             pool. Use :class:`LegacyPinnedMemoryResource` when stream-ordered
             allocation is not required.
         """
-        MP_check_open(self)
-        if self.is_mapped:
-            raise TypeError("Cannot allocate from a mapped IPC-enabled memory resource")
+        cdef MemoryPoolHandle h_pool
+        MP_acquire_for_alloc(self, h_pool)
         cdef Stream s = Stream_accept(stream)
         device = s.device
         if not _host_pool_supported(device, self._numa_id >= 0):
@@ -163,11 +164,11 @@ cdef class PinnedMemoryResource(_MemPool):
                 "host memory pool for PinnedMemoryResource. Use "
                 "LegacyPinnedMemoryResource if memory-pool features are not required."
             )
-        return _MP_allocate(self, size, s)
+        return _MP_allocate(self, h_pool, size, s)
 
     def __reduce__(self) -> tuple[object, ...]:
-        MP_check_open(self)
-        return PinnedMemoryResource.from_registry, (self.uuid,)
+        cdef IPCDataForMR ipc_data = MP_require_open_ipc_data(self)
+        return PinnedMemoryResource.from_registry, (getattr(ipc_data, 'uuid', None),)
 
     @staticmethod
     def from_registry(uuid: uuid.UUID) -> PinnedMemoryResource:  # no-cython-lint
@@ -275,10 +276,10 @@ cdef class PinnedMemoryResource(_MemPool):
         The handle can be used to share the memory pool with other processes.
         The handle is cached in this `MemoryResource` and owned by it.
         """
-        MP_check_open(self)
-        if not self.is_ipc_enabled:
+        cdef IPCDataForMR ipc_data = MP_require_open_ipc_data(self)
+        if ipc_data is None:
             raise RuntimeError("Memory resource is not IPC-enabled")
-        return self._ipc_data._alloc_handle
+        return ipc_data._alloc_handle
 
     @property
     def device_id(self) -> int:

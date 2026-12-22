@@ -245,7 +245,8 @@ cdef class _MemPool(MemoryResource):
     @property
     def is_closed(self) -> bool:
         """Whether this memory resource has been closed."""
-        return self._h_pool.get() == NULL
+        with cython.critical_section(self):
+            return self._h_pool.get() == NULL
 
     def allocate(self, size_t size, *, stream: Stream | GraphBuilder) -> Buffer:
         """Allocate a buffer of the requested size.
@@ -265,11 +266,10 @@ cdef class _MemPool(MemoryResource):
             The allocated buffer object, which is accessible on the device that this memory
             resource was created for.
         """
-        MP_check_open(self)
-        if self.is_mapped:
-            raise TypeError("Cannot allocate from a mapped IPC-enabled memory resource")
+        cdef MemoryPoolHandle h_pool
+        MP_acquire_for_alloc(self, h_pool)
         cdef Stream s = Stream_accept(stream)
-        return _MP_allocate(self, size, s)
+        return _MP_allocate(self, h_pool, size, s)
 
     def deallocate(
         self,
@@ -309,40 +309,62 @@ cdef class _MemPool(MemoryResource):
             Reserved memory, in bytes, that the pool keeps. Defaults to 0,
             which releases all unused memory.
         """
-        MP_check_open(self)
+        cdef MemoryPoolHandle h_pool
+        MP_acquire(self, h_pool)
         cdef cydriver.CUstreamCaptureMode mode
         cdef cydriver.CUresult err
         with nogil:
             _enter_relaxed_capture_mode(&mode)
-            err = cydriver.cuMemPoolTrimTo(as_cu(self._h_pool), min_bytes_to_keep)
+            err = cydriver.cuMemPoolTrimTo(as_cu(h_pool), min_bytes_to_keep)
             _exit_relaxed_capture_mode(err, &mode)
 
     @property
-    @cython.critical_section
     def attributes(self) -> _MemPoolAttributes:
         """:obj:`~_memory._memory_pool._MemPoolAttributes` object with the attributes of the memory pool."""
-        MP_check_open(self)
-        cdef _MemPoolAttributes attributes
-        if self._attributes is None:
-            attributes = _MemPoolAttributes._init(self._h_pool)
-            if self._attributes is None:
-                self._attributes = attributes
-        return self._attributes
+        cdef MemoryPoolHandle h_pool
+        cdef _MemPoolAttributes attributes = None
+        cdef _MemPoolAttributes result = None
+        cdef bint closed = False
+        with cython.critical_section(self):
+            if not self._h_pool:
+                closed = True
+            elif self._attributes is not None:
+                return self._attributes
+            else:
+                h_pool = self._h_pool
+        if closed:
+            raise RuntimeError(f"{self.__class__.__name__} has been closed")
+        attributes = _MemPoolAttributes._init(h_pool)
+        with cython.critical_section(self):
+            if not self._h_pool:
+                closed = True
+            else:
+                if self._attributes is None:
+                    self._attributes = attributes
+                result = self._attributes
+        if closed:
+            raise RuntimeError(f"{self.__class__.__name__} has been closed")
+        return result
 
     @property
     def handle(self) -> object:
         """Handle to the underlying memory pool."""
-        return as_py(self._h_pool)
+        cdef MemoryPoolHandle h_pool
+        with cython.critical_section(self):
+            h_pool = self._h_pool
+        return as_py(h_pool)
 
     @property
     def is_handle_owned(self) -> bool:
         """Whether the memory resource handle is owned. If False, ``close`` has no effect."""
-        return self._mempool_owned
+        with cython.critical_section(self):
+            return self._mempool_owned
 
     @property
     def is_ipc_enabled(self) -> bool:
         """Whether this memory resource has IPC enabled."""
-        return self._ipc_data is not None
+        with cython.critical_section(self):
+            return self._ipc_data is not None
 
     @property
     def is_mapped(self) -> bool:
@@ -350,7 +372,8 @@ cdef class _MemPool(MemoryResource):
         Whether this is a mapping of an IPC-enabled memory resource from
         another process.  If True, allocation is not permitted.
         """
-        return self._ipc_data is not None and self._ipc_data._is_mapped
+        with cython.critical_section(self):
+            return self._ipc_data is not None and self._ipc_data._is_mapped
 
     @property
     def uuid(self) -> uuid.UUID | None:
@@ -358,7 +381,8 @@ cdef class _MemPool(MemoryResource):
         A universally unique identifier for this memory resource. Meaningful
         only for IPC-enabled memory resources.
         """
-        return getattr(self._ipc_data, 'uuid', None)
+        cdef _ipc.IPCDataForMR ipc_data = MP_get_ipc_data(self)
+        return getattr(ipc_data, 'uuid', None)
 
 
 cdef int MP_init_create_pool(
@@ -440,7 +464,8 @@ cdef int MP_raise_release_threshold(_MemPool self) except? -1:
     The read and the write run in relaxed capture mode, like every pool
     attribute access (see ``_enter_relaxed_capture_mode``).
     """
-    MP_check_open(self)
+    cdef MemoryPoolHandle h_pool
+    MP_acquire(self, h_pool)
     cdef cydriver.cuuint64_t current_threshold
     cdef cydriver.cuuint64_t max_threshold = ULLONG_MAX
     cdef cydriver.CUstreamCaptureMode mode
@@ -448,13 +473,13 @@ cdef int MP_raise_release_threshold(_MemPool self) except? -1:
     with nogil:
         _enter_relaxed_capture_mode(&mode)
         err = cydriver.cuMemPoolGetAttribute(
-            as_cu(self._h_pool),
+            as_cu(h_pool),
             cydriver.CUmemPool_attribute.CU_MEMPOOL_ATTR_RELEASE_THRESHOLD,
             &current_threshold
         )
         if err == cydriver.CUDA_SUCCESS and current_threshold == 0:
             err = cydriver.cuMemPoolSetAttribute(
-                as_cu(self._h_pool),
+                as_cu(h_pool),
                 cydriver.CUmemPool_attribute.CU_MEMPOOL_ATTR_RELEASE_THRESHOLD,
                 &max_threshold
             )
@@ -482,18 +507,20 @@ cdef int MP_set_access(
     a combined call is not enough. Any other status, and a second failure for
     an entry, raise.
     """
+    cdef MemoryPoolHandle h_pool
+    MP_acquire(self, h_pool)
     cdef cydriver.CUstreamCaptureMode mode
     cdef cydriver.CUresult err = cydriver.CUDA_SUCCESS
     cdef size_t i
     with nogil:
         _enter_relaxed_capture_mode(&mode)
         if not retry_already_mapped:
-            err = cydriver.cuMemPoolSetAccess(as_cu(self._h_pool), desc, count)
+            err = cydriver.cuMemPoolSetAccess(as_cu(h_pool), desc, count)
         else:
             for i in range(count):
-                err = cydriver.cuMemPoolSetAccess(as_cu(self._h_pool), desc + i, 1)
+                err = cydriver.cuMemPoolSetAccess(as_cu(h_pool), desc + i, 1)
                 if err == cydriver.CUDA_ERROR_ALREADY_MAPPED:
-                    err = cydriver.cuMemPoolSetAccess(as_cu(self._h_pool), desc + i, 1)
+                    err = cydriver.cuMemPoolSetAccess(as_cu(h_pool), desc + i, 1)
                 if err != cydriver.CUDA_SUCCESS:
                     break
         _exit_relaxed_capture_mode(err, &mode)
@@ -524,6 +551,8 @@ cdef int MP_get_location(_MemPool self, cydriver.CUmemLocation* loc) except? -1:
     later driver (``MP_location_query_available``).
     """
     IF CUDA_CORE_BUILD_MAJOR >= 13:
+        cdef MemoryPoolHandle h_pool
+        MP_acquire(self, h_pool)
         cdef int loc_type = 0
         cdef int loc_id = 0
         cdef cydriver.CUstreamCaptureMode mode
@@ -531,13 +560,13 @@ cdef int MP_get_location(_MemPool self, cydriver.CUmemLocation* loc) except? -1:
         with nogil:
             _enter_relaxed_capture_mode(&mode)
             err = cydriver.cuMemPoolGetAttribute(
-                as_cu(self._h_pool),
+                as_cu(h_pool),
                 cydriver.CUmemPool_attribute.CU_MEMPOOL_ATTR_LOCATION_TYPE,
                 &loc_type
             )
             if err == cydriver.CUDA_SUCCESS:
                 err = cydriver.cuMemPoolGetAttribute(
-                    as_cu(self._h_pool),
+                    as_cu(h_pool),
                     cydriver.CUmemPool_attribute.CU_MEMPOOL_ATTR_LOCATION_ID,
                     &loc_id
                 )
@@ -561,13 +590,26 @@ cdef inline int check_not_capturing(cydriver.CUstream s) except?-1 nogil:
                            "a capturing stream (consider using GraphMemoryResource).")
 
 
-cdef Buffer _MP_allocate(_MemPool self, size_t size, Stream stream, type cls = Buffer):
-    MP_check_open(self)
+cdef int MP_acquire_for_alloc(_MemPool self, MemoryPoolHandle& h) except -1:
+    cdef bint is_mapped = False
+    with cython.critical_section(self):
+        if self._h_pool:
+            is_mapped = self._ipc_data is not None and self._ipc_data._is_mapped
+            if not is_mapped:
+                h = self._h_pool
+    if is_mapped:
+        raise TypeError("Cannot allocate from a mapped IPC-enabled memory resource")
+    if not h:
+        raise RuntimeError(f"{self.__class__.__name__} has been closed")
+    return 0
+
+
+cdef Buffer _MP_allocate(_MemPool self, MemoryPoolHandle& h_pool, size_t size, Stream stream, type cls = Buffer):
     cdef cydriver.CUstream s = as_cu(stream._h_stream)
     cdef DevicePtrHandle h_ptr
     with nogil:
         check_not_capturing(s)
-        h_ptr = deviceptr_alloc_from_pool(size, self._h_pool, stream._h_stream)
+        h_ptr = deviceptr_alloc_from_pool(size, h_pool, stream._h_stream)
     if not h_ptr:
         HANDLE_RETURN(get_last_error())
         raise RuntimeError(
@@ -588,12 +630,20 @@ cdef inline void _MP_deallocate(
         HANDLE_RETURN(cydriver.cuMemFreeAsync(devptr, s))
 
 cdef inline _MP_close(_MemPool self):
-    if not self._h_pool:
-        return
-
-    # Reset members in declaration order.
-    # The RAII deleter calls cuMemPoolDestroy if this is an owning handle.
-    self._h_pool.reset()
-    self._mempool_owned = False
-    self._ipc_data = None
-    self._attributes = None
+    cdef MemoryPoolHandle h_pool
+    cdef _ipc.IPCDataForMR _ipc_data = None
+    cdef object _attributes = None
+    with cython.critical_section(self):
+        if not self._h_pool:
+            return
+        # Move members into locals under the lock so concurrent readers never
+        # observe a handle or Python object being cleared; drop them outside
+        # the lock below.
+        h_pool.swap(self._h_pool)
+        self._mempool_owned = False
+        _ipc_data = self._ipc_data
+        self._ipc_data = None
+        _attributes = self._attributes
+        self._attributes = None
+    # h_pool, _ipc_data, and _attributes drop here, outside the lock.
+    # The RAII deleter calls cuMemPoolDestroy if this was the last owning handle.
