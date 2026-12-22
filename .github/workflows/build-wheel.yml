@@ -257,7 +257,7 @@ jobs:
 
       - name: Build cuda.bindings ${{ env.CURRENT_CUDA_MAJOR }} wheel
         if: ${{ env.BUILD_BINDINGS_CURRENT == 'true' }}
-        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e  # v4.3.5
+        uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93  # v4.4.0
         with:
           package-dir: ./${{ env.CURRENT_BINDINGS_ROOT }}/
           output-dir: ${{ env.CURRENT_BINDINGS_ARTIFACTS_DIR }}
@@ -360,7 +360,7 @@ jobs:
 
       - name: Build cuda.core ${{ env.CURRENT_CUDA_VARIANT }} wheel
         if: ${{ env.BUILD_CORE == 'true' }}
-        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e  # v4.3.5
+        uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93  # v4.4.0
         with:
           package-dir: ./cuda_core/
           output-dir: ${{ env.CUDA_CORE_ARTIFACTS_DIR }}
@@ -610,7 +610,7 @@ jobs:
 
       - name: Build cuda.bindings ${{ env.MAINTENANCE_CUDA_MAJOR }} wheel
         if: ${{ !inputs.single-cuda-major && env.BUILD_BINDINGS_MAINTENANCE == 'true' }}
-        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e  # v4.3.5
+        uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93  # v4.4.0
         with:
           package-dir: ./${{ env.MAINTENANCE_BINDINGS_ROOT }}/
           output-dir: ${{ env.MAINTENANCE_BINDINGS_ARTIFACTS_DIR }}
@@ -700,7 +700,7 @@ jobs:
 
       - name: Build cuda.core ${{ env.MAINTENANCE_CUDA_VARIANT }} wheel
         if: ${{ !inputs.single-cuda-major && env.BUILD_CORE == 'true' }}
-        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e  # v4.3.5
+        uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93  # v4.4.0
         with:
           package-dir: ./cuda_core/
           output-dir: ${{ env.CUDA_CORE_ARTIFACTS_DIR }}
