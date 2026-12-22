@@ -20,6 +20,7 @@ Welcome to the documentation for ``cuda.core``.
    api
    api_nvml
    environment_variables
+   security
    contribute
 
 .. toctree::
