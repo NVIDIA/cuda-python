@@ -2,8 +2,11 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import textwrap
+
 import numpy as np
 import pytest
+from cuda_python_test_helpers.subprocess_runner import run_python_snippet
 from helpers.contexts import assert_device_operations_use_bound_context, current_context_handle, use_context
 from helpers.misc import run_in_threads
 
@@ -24,6 +27,7 @@ from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda.core.graph import GraphDefinition
 from cuda.core.typing import WorkqueueSharingScopeType
+from cuda_python_test_helpers import under_compute_sanitizer
 
 # ---------------------------------------------------------------------------
 # Kernel source
@@ -225,6 +229,43 @@ def test_create_context_rejects_unsupported_resource(init_cuda):
     with pytest.raises(TypeError):
         init_cuda.create_context(ContextOptions(resources=[object()]))
     assert current_context_handle() == original_context
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+@pytest.mark.skipif(under_compute_sanitizer(), reason="the child deliberately faults the device")
+def test_create_context_after_sticky_error_raises(init_cuda, sm_resource):
+    """create_context() raises the sticky error of a poisoned primary context instead of crashing (#3888)."""
+    code = textwrap.dedent(
+        """
+        from cuda.core import ContextOptions, Device, LaunchConfig, Program, ProgramOptions, SMResourceOptions, launch
+        from cuda.core._utils.cuda_utils import CUDAError
+
+        dev = Device(0)
+        dev.set_current()
+        groups, _ = dev.resources.sm.split(SMResourceOptions(count=None))
+        prog = Program(
+            'extern "C" __global__ void boom() { *(volatile int*)0x1234 = 1; }',
+            code_type="c++",
+            options=ProgramOptions(arch=f"sm_{dev.arch}"),
+        )
+        kernel = prog.compile("cubin").get_kernel("boom")
+        launch(dev.default_stream, LaunchConfig(grid=1, block=1), kernel)
+        try:
+            dev.sync()
+        except CUDAError:
+            pass
+        else:
+            raise AssertionError("the faulting kernel did not poison the context")
+
+        try:
+            dev.create_context(ContextOptions(resources=[groups[0]]))
+        except CUDAError as exc:
+            assert "CUDA_ERROR_ILLEGAL_ADDRESS" in str(exc), exc
+        else:
+            raise AssertionError("create_context() succeeded on a poisoned device")
+        """
+    )
+    run_python_snippet(code, timeout=120)
 
 
 @pytest.mark.agent_authored(model="claude-opus-4.8")
