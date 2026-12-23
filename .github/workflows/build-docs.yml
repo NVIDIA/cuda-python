@@ -124,7 +124,8 @@ jobs:
         uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb  # v4.1.0
         with:
           activate-environment: cuda-python-docs
-          environment-file: ./.ci-control/cuda_python/docs/environment-docs.yml
+          # Sphinx extensions and their dependencies belong to the source revision.
+          environment-file: ./cuda_python/docs/environment-docs.yml
           miniforge-version: latest
           conda-remove-defaults: "true"
           python-version: 3.12
