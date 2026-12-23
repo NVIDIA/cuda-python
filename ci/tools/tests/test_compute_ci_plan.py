@@ -112,10 +112,18 @@ def test_windows_arm64_runs_only_for_selected_platforms_and_supported_bindings()
     )
     full = plan_for(baseline=False, config=config)
     assert full["scheduler"]["windows-arm64-build"]
+    assert full["scheduler"]["windows-arm64-test"]
     assert full["jobs"]["wheel_python_versions"]["linux-64"] == ["3.10", "3.12"]
     assert full["jobs"]["wheel_python_versions"]["win-arm64"] == ["3.12"]
     assert not plan_for(".github/workflows/test-wheel-linux.yml", config=config)["scheduler"]["windows-arm64-build"]
     assert not plan_for(release_tag="v12.9.11", config=config)["scheduler"]["windows-arm64-build"]
+
+    current_tests = plan_for("cuda_bindings_13/tests/test_driver.py", config=config)
+    assert current_tests["scheduler"]["windows-arm64-test"]
+    maintenance_tests = plan_for("cuda_bindings_12/tests/test_driver.py", config=config)
+    assert maintenance_tests["scheduler"]["windows-arm64-build"]
+    assert not maintenance_tests["scheduler"]["windows-arm64-test"]
+    assert not plan_for(".github/workflows/test-wheel-linux.yml", config=config)["scheduler"]["windows-arm64-test"]
 
 
 @pytest.mark.parametrize(
