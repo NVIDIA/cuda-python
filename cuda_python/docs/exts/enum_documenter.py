@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
+from dataclasses import dataclass
+from importlib import import_module
+from pathlib import Path
+
 from sphinx.ext.autodoc import ClassDocumenter
 
 
@@ -48,9 +52,29 @@ class EnumDocumenter(ClassDocumenter):
             self.add_line("", source_name)
 
 
+@dataclass(frozen=True)
+class _IsEnum:
+    """Pickleable autosummary template helper (Sphinx caches its context)."""
+
+    def __call__(self, module: str, objname: str) -> bool:
+        obj = import_module(module)
+        for part in objname.split("."):
+            obj = getattr(obj, part)
+        return hasattr(obj, "__members__")
+
+
+def _configure_autosummary(app, config):
+    # Sphinx 9 classifies enums as classes when generating autosummary stubs.
+    # Select autoenum in our class templates, leaving ordinary classes unchanged.
+    config.autosummary_context["is_enum"] = _IsEnum()
+    config.templates_path.append(str(Path(__file__).parent / "templates"))
+
+
 def setup(app):
     app.setup_extension("sphinx.ext.autodoc")  # Require autodoc extension
     app.add_autodocumenter(EnumDocumenter)
+    app.setup_extension("sphinx.ext.autosummary")
+    app.connect("config-inited", _configure_autosummary)
     return {
         "version": "1",
         "parallel_read_safe": True,
