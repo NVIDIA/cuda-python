@@ -93,6 +93,7 @@ class _IpcPoolFixtures:
         buffer.close(stream)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIpcPoolMatchingImport(_IpcPoolFixtures):
     """Importing a pool with the exporter's class works whether or not the pool's kind can be checked."""
 
@@ -106,6 +107,7 @@ class TestIpcPoolMatchingImport(_IpcPoolFixtures):
         )
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIpcPoolImportWithoutLocationQuery(_IpcPoolFixtures):
     """With a driver before 13.2, importing with the exporter's class works without the pool kind check."""
 
@@ -126,6 +128,7 @@ class TestIpcPoolKind(_IpcPoolFixtures):
     def _require_pool_location_query(self):
         skip_if_pool_location_query_unsupported()
 
+    @pytest.mark.imported_ipc_device_access
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     def test_mismatched_import_raises(self, ipc_pool_memory_resource, exported_buffer):
         run_child(
@@ -135,6 +138,7 @@ class TestIpcPoolKind(_IpcPoolFixtures):
             exported_buffer.ipc_descriptor,
         )
 
+    @pytest.mark.imported_ipc_device_access
     @pytest.mark.agent_authored(model="claude-opus-5-5")
     def test_rejected_import_keeps_existing_import(self, ipc_pool_memory_resource, exported_buffer):
         run_child(

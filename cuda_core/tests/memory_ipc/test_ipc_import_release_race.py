@@ -30,6 +30,7 @@ NBYTES = 4096
 pytestmark = pytest.mark.parallel_threads_limit(2)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIpcImportReleaseRace:
     """Imports that race the release of the last handle must stay usable and must not hang."""
 
