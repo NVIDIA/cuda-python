@@ -177,6 +177,12 @@ Fixes and enhancements
   ``RuntimeError`` once the resource is closed.
   (`#3554 <https://github.com/NVIDIA/cuda-python/issues/3554>`__)
 
+- On Windows, :meth:`Device.create_context` now raises :class:`CUDAError`
+  with the sticky error, such as ``CUDA_ERROR_ILLEGAL_ADDRESS``, when the
+  device's primary context has hit an unrecoverable error. It used to crash
+  the process with an access violation inside the CUDA driver.
+  (`#3888 <https://github.com/NVIDIA/cuda-python/issues/3888>`__)
+
 Known issues
 ------------
 
