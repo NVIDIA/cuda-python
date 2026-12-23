@@ -44,7 +44,7 @@
 
 
 
-    <script src="../_static/documentation_options.js?v=0ced712e"></script>
+    <script src="../_static/documentation_options.js?v=73aedc19"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev184';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev260';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -64,7 +64,7 @@
 
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="nvrtc" href="nvrtc.html" />
+    <link rel="next" title="runtime_v2" href="runtime_v2.html" />
     <link rel="prev" title="driver_v2" href="driver_v2.html" />
 
 
@@ -537,7 +537,7 @@
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release.html">Release Notes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../release/13.6.0-notes.html">13.6.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../release/unreleased-notes.html">Unreleased Developments</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.5.1-notes.html">13.5.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.5.0-notes.html">13.5.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../release/13.4.4-notes.html">13.4.4</a></li>
@@ -603,6 +603,7 @@
 <li class="toctree-l2"><a class="reference internal" href="driver.html">driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="driver_v2.html">driver_v2</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">runtime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtime_v2.html">runtime_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nvrtc.html">nvrtc</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nvrtc_v2.html">nvrtc_v2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nvjitlink.html">nvjitlink</a></li>
@@ -3245,7 +3246,7 @@ referring to linear memory</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cuda.bindings.runtime.cudaError_t">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cuda.bindings.runtime.</span></span><span class="sig-name descname"><span class="pre">cudaError_t</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.runtime.cudaError_t" title="Link to this definition">#</a></dt>
-<dd><p>impl_private CUDA error types</p>
+<dd><p>CUDA error types</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cuda.bindings.runtime.cudaError_t.cudaSuccess">
 <span class="sig-name descname"><span class="pre">cudaSuccess</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;cudaError_t.cudaSuccess:</span> <span class="pre">0&gt;</span></em><a class="headerlink" href="#cuda.bindings.runtime.cudaError_t.cudaSuccess" title="Link to this definition">#</a></dt>
@@ -10094,7 +10095,6 @@ unsignedintreserved[4]; cudaEglPlaneDesc;</p>
 </section>
 <section id="device-management">
 <h2>Device Management<a class="headerlink" href="#device-management" title="Link to this heading">#</a></h2>
-<p>impl_private</p>
 <p>MANBRIEF device management functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF</p>
 <p>This section describes the device management functions of the CUDA runtime application programming interface.</p>
 <dl class="py function">
@@ -10309,7 +10309,7 @@ allocatable in a 1D linear texture for given format descriptor
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>fmtDesc</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaChannelFormatDesc" title="cuda.bindings.runtime.cudaChannelFormatDesc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaChannelFormatDesc</span></code></a>) – Texture format description.</p></li>
-<li><p><strong>None</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – None</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Device on which the texture would be allocated.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -10963,12 +10963,12 @@ not valid.</p>
 device.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – None</p>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Device to query the default memory pool of</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><em>cudaError_t</em> – <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaSuccess" title="cuda.bindings.runtime.cudaError_t.cudaSuccess"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaSuccess</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorInvalidDevice" title="cuda.bindings.runtime.cudaError_t.cudaErrorInvalidDevice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorInvalidDevice</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue" title="cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorInvalidValue</span></code></a> <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported" title="cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorNotSupported</span></code></a></p></li>
-<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – None</p></li>
+<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – Returned default memory pool of the device</p></li>
 </ul>
 </p>
 </dd>
@@ -10991,8 +10991,8 @@ its default memory pool.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – None</p></li>
-<li><p><strong>memPool</strong> (<a class="reference internal" href="driver.html#cuda.bindings.driver.CUmemoryPool" title="cuda.bindings.driver.CUmemoryPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUmemoryPool</span></code></a> or <a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – None</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Device to set the current memory pool of</p></li>
+<li><p><strong>memPool</strong> (<a class="reference internal" href="driver.html#cuda.bindings.driver.CUmemoryPool" title="cuda.bindings.driver.CUmemoryPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUmemoryPool</span></code></a> or <a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – Memory pool to set as the current memory pool of the device</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -11022,12 +11022,12 @@ returned pool must have been set with <a class="reference internal" href="driver
 <a class="reference internal" href="#cuda.bindings.runtime.cudaDeviceSetMemPool" title="cuda.bindings.runtime.cudaDeviceSetMemPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaDeviceSetMemPool</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – None</p>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Device to query the current memory pool of</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><em>cudaError_t</em> – <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaSuccess" title="cuda.bindings.runtime.cudaError_t.cudaSuccess"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaSuccess</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue" title="cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorInvalidValue</span></code></a> <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported" title="cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorNotSupported</span></code></a></p></li>
-<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – None</p></li>
+<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – Returned current memory pool of the device</p></li>
 </ul>
 </p>
 </dd>
@@ -17590,12 +17590,12 @@ pools, all devices on the system must have non-zero
 <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported" title="cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorNotSupported</span></code></a></p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>poolProps</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPoolProps" title="cuda.bindings.runtime.cudaMemPoolProps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPoolProps</span></code></a>) – None</p>
+<dd class="field-odd"><p><strong>poolProps</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPoolProps" title="cuda.bindings.runtime.cudaMemPoolProps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPoolProps</span></code></a>) – Properties of the memory pool to create</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><em>cudaError_t</em> – <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaSuccess" title="cuda.bindings.runtime.cudaError_t.cudaSuccess"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaSuccess</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue" title="cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorInvalidValue</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported" title="cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorNotSupported</span></code></a></p></li>
-<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – None</p></li>
+<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – Returned handle of the new memory pool</p></li>
 </ul>
 </p>
 </dd>
@@ -17621,7 +17621,7 @@ automatically once there are no more outstanding allocations.</p>
 that device as the current mempool for that device.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>memPool</strong> (<a class="reference internal" href="driver.html#cuda.bindings.driver.CUmemoryPool" title="cuda.bindings.driver.CUmemoryPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUmemoryPool</span></code></a> or <a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – None</p>
+<dd class="field-odd"><p><strong>memPool</strong> (<a class="reference internal" href="driver.html#cuda.bindings.driver.CUmemoryPool" title="cuda.bindings.driver.CUmemoryPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUmemoryPool</span></code></a> or <a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – Memory pool to destroy</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaSuccess" title="cuda.bindings.runtime.cudaError_t.cudaSuccess"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaSuccess</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue" title="cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorInvalidValue</span></code></a></p>
@@ -17658,14 +17658,14 @@ cases, the call return <a class="reference internal" href="#cuda.bindings.runtim
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>location</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemLocation" title="cuda.bindings.runtime.cudaMemLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemLocation</span></code></a>) – None</p></li>
-<li><p><strong>typename</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemAllocationType" title="cuda.bindings.runtime.cudaMemAllocationType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemAllocationType</span></code></a>) – None</p></li>
+<li><p><strong>location</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemLocation" title="cuda.bindings.runtime.cudaMemLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemLocation</span></code></a>) – Memory location to query the default memory pool of</p></li>
+<li><p><strong>typename</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemAllocationType" title="cuda.bindings.runtime.cudaMemAllocationType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemAllocationType</span></code></a>) – Allocation type to query the default memory pool of</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><em>cudaError_t</em> – <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaSuccess" title="cuda.bindings.runtime.cudaError_t.cudaSuccess"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaSuccess</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue" title="cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorInvalidValue</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported" title="cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorNotSupported</span></code></a>,</p></li>
-<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – None</p></li>
+<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – Returned default memory pool</p></li>
 </ul>
 </p>
 </dd>
@@ -17704,14 +17704,14 @@ with <a class="reference internal" href="#cuda.bindings.runtime.cudaDeviceSetMem
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>location</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemLocation" title="cuda.bindings.runtime.cudaMemLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemLocation</span></code></a>) – None</p></li>
-<li><p><strong>typename</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemAllocationType" title="cuda.bindings.runtime.cudaMemAllocationType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemAllocationType</span></code></a>) – None</p></li>
+<li><p><strong>location</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemLocation" title="cuda.bindings.runtime.cudaMemLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemLocation</span></code></a>) – Memory location to query the current memory pool of</p></li>
+<li><p><strong>typename</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemAllocationType" title="cuda.bindings.runtime.cudaMemAllocationType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemAllocationType</span></code></a>) – Allocation type to query the current memory pool of</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><em>cudaError_t</em> – <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaSuccess" title="cuda.bindings.runtime.cudaError_t.cudaSuccess"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaSuccess</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue" title="cuda.bindings.runtime.cudaError_t.cudaErrorInvalidValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorInvalidValue</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported" title="cuda.bindings.runtime.cudaError_t.cudaErrorNotSupported"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaErrorNotSupported</span></code></a></p></li>
-<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – None</p></li>
+<li><p><strong>memPool</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – Returned current memory pool</p></li>
 </ul>
 </p>
 </dd>
@@ -17754,9 +17754,9 @@ please refer to the documentation for <a class="reference internal" href="#cuda.
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>location</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemLocation" title="cuda.bindings.runtime.cudaMemLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemLocation</span></code></a>) – None</p></li>
-<li><p><strong>typename</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemAllocationType" title="cuda.bindings.runtime.cudaMemAllocationType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemAllocationType</span></code></a>) – None</p></li>
-<li><p><strong>memPool</strong> (<a class="reference internal" href="driver.html#cuda.bindings.driver.CUmemoryPool" title="cuda.bindings.driver.CUmemoryPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUmemoryPool</span></code></a> or <a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – None</p></li>
+<li><p><strong>location</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemLocation" title="cuda.bindings.runtime.cudaMemLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemLocation</span></code></a>) – Memory location to set the current memory pool of</p></li>
+<li><p><strong>typename</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaMemAllocationType" title="cuda.bindings.runtime.cudaMemAllocationType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemAllocationType</span></code></a>) – Allocation type to set the current memory pool of</p></li>
+<li><p><strong>memPool</strong> (<a class="reference internal" href="driver.html#cuda.bindings.driver.CUmemoryPool" title="cuda.bindings.driver.CUmemoryPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CUmemoryPool</span></code></a> or <a class="reference internal" href="#cuda.bindings.runtime.cudaMemPool_t" title="cuda.bindings.runtime.cudaMemPool_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaMemPool_t</span></code></a>) – Memory pool to set as the current memory pool</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -18138,7 +18138,6 @@ device.</p>
 </section>
 <section id="opengl-interoperability">
 <h2>OpenGL Interoperability<a class="headerlink" href="#opengl-interoperability" title="Link to this heading">#</a></h2>
-<p>impl_private</p>
 <p>This section describes the OpenGL interoperability functions of the CUDA runtime application programming interface. Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cuda.bindings.runtime.cudaGLDeviceList">
@@ -18162,54 +18161,6 @@ device.</p>
 <dd><p>The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame</p>
 </dd></dl>
 
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="cuda.bindings.runtime.cudaGLGetDevices">
-<span class="sig-prename descclassname"><span class="pre">cuda.bindings.runtime.</span></span><span class="sig-name descname"><span class="pre">cudaGLGetDevices</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">cudaDeviceCount</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">deviceList:</span> <span class="pre">cudaGLDeviceList</span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span><a class="headerlink" href="#cuda.bindings.runtime.cudaGLGetDevices" title="Link to this definition">#</a></dt>
-<dd><p>Gets the CUDA devices associated with the current OpenGL context.</p>
-<p>Returns in <cite>*pCudaDeviceCount</cite> the number of CUDA-compatible devices
-corresponding to the current OpenGL context. Also returns in
-<cite>*pCudaDevices</cite> at most <cite>cudaDeviceCount</cite> of the CUDA-compatible
-devices corresponding to the current OpenGL context. If any of the GPUs
-being used by the current OpenGL context are not CUDA capable then the
-call will return cudaErrorNoDevice.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>cudaDeviceCount</strong> (<em>unsigned int</em>) – The size of the output device array <cite>pCudaDevices</cite></p></li>
-<li><p><strong>deviceList</strong> (<a class="reference internal" href="#cuda.bindings.runtime.cudaGLDeviceList" title="cuda.bindings.runtime.cudaGLDeviceList"><em>cudaGLDeviceList</em></a>) – The set of devices to return. This set may be cudaGLDeviceListAll
-for all devices, cudaGLDeviceListCurrentFrame for the devices used
-to render the current frame (in SLI), or cudaGLDeviceListNextFrame
-for the devices used to render the next frame (in SLI).</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><ul class="simple">
-<li><p><em>cudaError_t</em> – cudaSuccess
-cudaErrorNoDevice
-cudaErrorInvalidGraphicsContext
-cudaErrorUnknown</p></li>
-<li><p><strong>pCudaDeviceCount</strong> (<em>unsigned int</em>) – Returned number of CUDA devices corresponding to the current OpenGL
-context</p></li>
-<li><p><strong>pCudaDevices</strong> (<em>list[int]</em>) – Returned CUDA devices corresponding to the current OpenGL context</p></li>
-</ul>
-</p>
-</dd>
-</dl>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="#cuda.bindings.runtime.cudaGraphicsUnregisterResource" title="cuda.bindings.runtime.cudaGraphicsUnregisterResource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaGraphicsUnregisterResource</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaGraphicsMapResources" title="cuda.bindings.runtime.cudaGraphicsMapResources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaGraphicsMapResources</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaGraphicsSubResourceGetMappedArray" title="cuda.bindings.runtime.cudaGraphicsSubResourceGetMappedArray"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaGraphicsSubResourceGetMappedArray</span></code></a>, <a class="reference internal" href="#cuda.bindings.runtime.cudaGraphicsResourceGetMappedPointer" title="cuda.bindings.runtime.cudaGraphicsResourceGetMappedPointer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudaGraphicsResourceGetMappedPointer</span></code></a>, <a class="reference internal" href="driver.html#cuda.bindings.driver.cuGLGetDevices" title="cuda.bindings.driver.cuGLGetDevices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuGLGetDevices</span></code></a></p>
-</div>
-<p class="rubric">Notes</p>
-<p>This function is not supported on Mac OS X.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -24527,8 +24478,7 @@ undefined behavior.</p>
 <section id="c-api-routines">
 <h2>C++ API Routines<a class="headerlink" href="#c-api-routines" title="Link to this heading">#</a></h2>
 <p>C++-style interface built on top of CUDA runtime API.
-impl_private</p>
-<p>MANBRIEF C++ high level API functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF</p>
+MANBRIEF C++ high level API functions of the CUDA runtime API (CURRENT_FILE) ENDMANBRIEF</p>
 <p>This section describes the C++ high level API functions of the CUDA runtime application programming interface. To use these functions, your application needs to be compiled with the <code class="docutils literal notranslate"><span class="pre">nvcc</span></code> compiler.</p>
 </section>
 <section id="interactions-with-the-cuda-driver-api">
@@ -24693,11 +24643,11 @@ profiling to be done only on selective pieces of code.</p>
       </div>
     </a>
     <a class="right-next"
-       href="nvrtc.html"
+       href="runtime_v2.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">nvrtc</p>
+        <p class="prev-next-title">runtime_v2</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -26648,7 +26598,6 @@ profiling to be done only on selective pieces of code.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.runtime.cudaGLDeviceList.cudaGLDeviceListNextFrame"><code class="docutils literal notranslate"><span class="pre">cudaGLDeviceList.cudaGLDeviceListNextFrame</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.runtime.cudaGLGetDevices"><code class="docutils literal notranslate"><span class="pre">cudaGLGetDevices()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.runtime.cudaGraphicsGLRegisterImage"><code class="docutils literal notranslate"><span class="pre">cudaGraphicsGLRegisterImage()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda.bindings.runtime.cudaGraphicsGLRegisterBuffer"><code class="docutils literal notranslate"><span class="pre">cudaGraphicsGLRegisterBuffer()</span></code></a></li>
 </ul>
