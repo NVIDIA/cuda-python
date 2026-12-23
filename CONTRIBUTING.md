@@ -193,9 +193,9 @@ genuinely cannot provide tags; it is not a substitute for a correct clone.
 ## Dependency groups
 
 Each subpackage (`cuda_bindings_12`, `cuda_bindings_13`, `cuda_core`, and
-`cuda_pathfinder`) defines PEP 735 `[dependency-groups]` in its
-`pyproject.toml` so developers and QA can install build and test requirements
-without adding them to package runtime extras.
+`cuda_pathfinder`) defines [PEP 735](https://peps.python.org/pep-0735/)
+`[dependency-groups]` in its `pyproject.toml` so developers and QA can install
+build and test requirements without adding them to package runtime extras.
 
 | Group | Packages | Purpose |
 | --- | --- | --- |
