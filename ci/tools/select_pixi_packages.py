@@ -75,7 +75,8 @@ def select_pixi_packages(
             local = {root for root in roots if path == f"{root}/{filename}"}
             selected_roots.update(local or roots)
     if not selected_roots:
-        raise ValueError("no bindings package selected for source-build smoke tests")
+        # A path can trigger Pixi even when the wheel planner ignores it.
+        return list(packages)
     return [package for package in packages if package.package_root in selected_roots]
 
 

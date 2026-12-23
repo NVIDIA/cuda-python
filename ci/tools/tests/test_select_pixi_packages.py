@@ -66,3 +66,14 @@ def test_bindings_docs_do_not_select_another_root():
     )
 
     assert selected == [CURRENT]
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_gated_path_ignored_by_wheel_planner_selects_both_roots():
+    selected = select_pixi_packages(
+        CONFIG,
+        paths=[f"{CURRENT.package_root}/cuda/bindings/README.md"],
+        linked_paths=set(),
+    )
+
+    assert selected == list(CONFIG.package_roots)
