@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-DOWNLOAD_WHEELS = Path(__file__).parent.parent / "download-wheels"
+DOWNLOAD_WHEELS = Path(__file__).parents[1] / "download-wheels"
 FAKE_GH = r"""#!/usr/bin/env python3
 import fnmatch
 import json

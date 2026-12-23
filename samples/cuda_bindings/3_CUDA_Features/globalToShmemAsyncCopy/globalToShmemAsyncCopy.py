@@ -58,7 +58,7 @@ import sys
 from pathlib import Path
 
 # Add samples/cuda_bindings/Utilities/ to the import path for shared bindings helpers.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "Utilities"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Utilities"))
 
 import ctypes
 import math

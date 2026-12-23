@@ -58,7 +58,7 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "Utilities"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "Utilities"))
 
 try:
     import cupy as cp
@@ -145,7 +145,7 @@ def _get_cccl_include_paths() -> list:
     # libcudacxx (cccl) - preferred, provides <cuda/barrier> used below.
     try:
         cccl_dir = find_nvidia_header_directory("cccl")
-        if cccl_dir and os.path.isdir(cccl_dir):
+        if cccl_dir and Path(cccl_dir).is_dir():
             include_path.append(cccl_dir)
     except Exception:  # noqa: S110 - fallback probes continue below
         pass
@@ -153,7 +153,7 @@ def _get_cccl_include_paths() -> list:
     # CUDA runtime headers - needed for the CUtensorMap driver type.
     try:
         cudart_dir = find_nvidia_header_directory("cudart")
-        if cudart_dir and os.path.isdir(cudart_dir) and cudart_dir not in include_path:
+        if cudart_dir and Path(cudart_dir).is_dir() and cudart_dir not in include_path:
             include_path.append(cudart_dir)
     except Exception:  # noqa: S110 - fallback probes continue below
         pass
@@ -162,12 +162,12 @@ def _get_cccl_include_paths() -> list:
     if not include_path:
         cuda_path = get_cuda_path_or_home()
         if cuda_path is not None:
-            cuda_include = os.path.join(cuda_path, "include")
-            if os.path.isdir(cuda_include):
-                include_path.append(cuda_include)
-                cccl_include = os.path.join(cuda_include, "cccl")
-                if os.path.isdir(cccl_include):
-                    include_path.insert(0, cccl_include)
+            cuda_include = Path(cuda_path, "include")
+            if cuda_include.is_dir():
+                include_path.append(str(cuda_include))
+                cccl_include = cuda_include / "cccl"
+                if cccl_include.is_dir():
+                    include_path.insert(0, str(cccl_include))
 
     if not include_path:
         print(

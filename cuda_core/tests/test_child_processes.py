@@ -6,7 +6,7 @@
 import contextlib
 import gc
 import multiprocessing as mp
-import pathlib
+from pathlib import Path
 
 import pytest
 from helpers import child_processes
@@ -183,7 +183,7 @@ def test_warmup_retries_failure_and_caches_success(monkeypatch, processes):
     _assert_closed(processes)
 
 
-@pytest.mark.skipif(not pathlib.Path("/proc/self/fd").is_dir(), reason="requires Linux file descriptor accounting")
+@pytest.mark.skipif(not Path("/proc/self/fd").is_dir(), reason="requires Linux file descriptor accounting")
 @pytest.mark.agent_authored(model="gpt-6")
 def test_repeated_warmup_and_run_child_leave_fd_count_stable(processes):
     child_processes.warmup_multiprocessing()

@@ -37,7 +37,7 @@ from cuda.core._bindings_floor import (
     release_triple,
 )
 
-CUDA_CORE = Path(__file__).resolve().parent.parent
+CUDA_CORE = Path(__file__).resolve().parents[1]
 REPO = CUDA_CORE.parent
 HOOK = REPO / "toolshed" / "check_cuda_core_bindings_floor.py"
 
@@ -45,7 +45,7 @@ HOOK = REPO / "toolshed" / "check_cuda_core_bindings_floor.py"
 def _pyproject_extras():
     import tomllib
 
-    with open(CUDA_CORE / "pyproject.toml", "rb") as f:
+    with (CUDA_CORE / "pyproject.toml").open("rb") as f:
         return tomllib.load(f)["project"]["optional-dependencies"]
 
 

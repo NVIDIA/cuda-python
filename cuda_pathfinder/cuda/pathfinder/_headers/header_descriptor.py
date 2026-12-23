@@ -13,6 +13,7 @@ from __future__ import annotations
 import glob
 import os
 import sysconfig
+from pathlib import Path
 from typing import TypeAlias
 
 from cuda.pathfinder._headers.header_descriptor_catalog import (
@@ -20,6 +21,7 @@ from cuda.pathfinder._headers.header_descriptor_catalog import (
     HeaderDescriptorSpec,
 )
 from cuda.pathfinder._utils.platform_aware import Platform
+from cuda.pathfinder._utils.pycompat import is_dir
 
 HeaderDescriptor: TypeAlias = HeaderDescriptorSpec
 
@@ -39,21 +41,23 @@ def system_install_dir_patterns(desc: HeaderDescriptor, platform: Platform) -> t
     if rules.use_multiarch_include_dir:
         multiarch = sysconfig.get_config_var("MULTIARCH")
         if isinstance(multiarch, str) and multiarch:
-            patterns.append(os.path.join("/usr/include", multiarch))
+            patterns.append(str(Path("/usr/include", multiarch)))
     patterns.extend(os.path.expandvars(pattern) for pattern in rules.system_install_dirs)
     return tuple(patterns)
 
 
-def resolve_conda_anchor(desc: HeaderDescriptor, conda_prefix: str, platform: Platform) -> str | None:
+def resolve_conda_anchor(desc: HeaderDescriptor, conda_prefix: str, platform: Platform) -> Path | None:
     """Resolve the conda anchor point for header search on *platform*.
 
     Returns the directory that ``_locate_in_anchor_layout`` should use as
     *anchor_point*, or ``None`` if the conda layout is not usable.
     """
     if desc.conda_targets_layout and platform.conda_ctk_headers_in_targets:
-        targets_include_path = glob.glob(os.path.join(conda_prefix, "targets", "*", "include"))
-        if not targets_include_path or len(targets_include_path) != 1:
+        targets_include_path = list(map(Path, glob.glob(str(Path(conda_prefix, "targets", "*", "include")))))
+        if len(targets_include_path) != 1:
             return None
-        return os.path.dirname(targets_include_path[0])
+        return targets_include_path[0].parent
     anchor = platform.conda_root(conda_prefix)
-    return anchor if os.path.isdir(anchor) else None
+    if is_dir(anchor):
+        return anchor
+    return None

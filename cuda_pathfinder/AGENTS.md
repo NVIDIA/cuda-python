@@ -79,7 +79,7 @@ Windows.
   operating system (the `load_dl_*` loaders, `platform_loader.py`,
   `driver_info.py`, `windows_nsight.py`, `_utils/windows_arch.py`), the
   CTK-root canary probe, the site-packages scan, the Program Files lookup
-  for libraries (`SearchContext.program_files_root_globs`), and
+  for libraries (`SearchContext.program_files_root`), and
   `system_install_dir_patterns` for headers (it reads the machine's
   multiarch setting and expands environment variables). The public names
   chosen at import describe the running platform too: `SUPPORTED_LIBNAMES`,

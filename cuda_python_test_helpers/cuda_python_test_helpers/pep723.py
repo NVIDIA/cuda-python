@@ -3,17 +3,17 @@
 
 
 import importlib.metadata
-import os
 import re
+from pathlib import Path
 
 import pytest
 
 
 def has_package_requirements_or_skip(example):
-    example_name = os.path.basename(example)
+    example = Path(example)
+    example_name = example.name
 
-    with open(example, encoding="utf-8") as f:
-        content = f.read()
+    content = example.read_text(encoding="utf-8")
 
     # The canonical regex as defined in PEP 723
     pep723 = re.search(r"(?m)^# /// (?P<type>[a-zA-Z0-9-]+)$\s(?P<content>(^#(| .*)$\s)+)^# ///$", content)

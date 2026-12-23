@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
-import pathlib
 import sys
+from pathlib import Path
 from warnings import warn
 
 from setuptools import setup
@@ -36,7 +36,7 @@ class build_ext(_build_ext):
         # library_dirs into the generated sources, and under build isolation
         # sys.prefix is a fresh /tmp/build-env-<random> per build, which
         # defeats sccache's preprocessor cache.
-        prefix_lib = os.path.join(sys.prefix, "lib")
+        prefix_lib = str(Path(sys.prefix) / "lib")
         if prefix_lib not in self.library_dirs:
             self.library_dirs.append(prefix_lib)
 
@@ -56,14 +56,14 @@ class build_ext(_build_ext):
 
 REDIRECTOR_PTH = "_cuda_bindings_redirector.pth"
 REDIRECTOR_PY = "_cuda_bindings_redirector.py"
-SITE_PACKAGES = pathlib.Path("site-packages")
+SITE_PACKAGES = Path("site-packages")
 
 
 class build_py_with_redirector(build_py):  # noqa: N801
     """Include the redirector files in the generated wheel."""
 
     def copy_redirector_file(self, source, destination="."):
-        destination = pathlib.Path(self.build_lib) / destination
+        destination = Path(self.build_lib) / destination
         self.copy_file(str(source), str(destination), preserve_mode=0)
 
     def run(self):
@@ -83,7 +83,7 @@ class build_py_with_redirector(build_py):  # noqa: N801
 
     def get_output_mapping(self):
         mapping = super().get_output_mapping()
-        build_lib = pathlib.Path(self.build_lib)
+        build_lib = Path(self.build_lib)
         mapping[str(build_lib / REDIRECTOR_PTH)] = REDIRECTOR_PTH
         mapping[str(build_lib / REDIRECTOR_PY)] = REDIRECTOR_PY
         return mapping
@@ -95,11 +95,9 @@ class TopLevelFinderWithRedirector(_TopLevelFinder):
     def get_implementation(self):
         yield from super().get_implementation()
 
-        with open(SITE_PACKAGES / REDIRECTOR_PTH) as f:
-            yield (REDIRECTOR_PTH, f.read())
+        yield (REDIRECTOR_PTH, (SITE_PACKAGES / REDIRECTOR_PTH).read_text())
 
-        with open(SITE_PACKAGES / REDIRECTOR_PY) as f:
-            yield (REDIRECTOR_PY, f.read())
+        yield (REDIRECTOR_PY, (SITE_PACKAGES / REDIRECTOR_PY).read_text())
 
 
 class editable_wheel_with_redirector(editable_wheel):

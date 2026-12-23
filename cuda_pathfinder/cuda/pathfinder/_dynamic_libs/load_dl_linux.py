@@ -8,6 +8,7 @@ import ctypes.util
 import os
 import sys
 import warnings
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from cuda.pathfinder._dynamic_libs.load_dl_common import LoadedDL
@@ -17,6 +18,7 @@ from cuda.pathfinder._utils.found_via import (
     FOUND_VIA_SYSTEM_SEARCH,
     FOUND_VIA_WAS_ALREADY_LOADED_FROM_ELSEWHERE,
 )
+from cuda.pathfinder._utils.pycompat import is_file
 
 if TYPE_CHECKING:
     from cuda.pathfinder._dynamic_libs.lib_descriptor import LibDescriptor
@@ -132,7 +134,7 @@ def l_origin_for_dynamic_library(libname: str, handle: ctypes.CDLL) -> str:
 def abs_path_for_dynamic_library(libname: str, handle: ctypes.CDLL) -> str:
     l_name = l_name_for_dynamic_library(libname, handle)
     l_origin = l_origin_for_dynamic_library(libname, handle)
-    return os.path.join(l_origin, os.path.basename(l_name))
+    return str(Path(l_origin, Path(l_name).name))
 
 
 if sys.platform == "linux":
@@ -192,8 +194,8 @@ def _preload_nvrtc_builtins(found_path: str, found_via: str) -> None:
     # Let Conda packaging provide sibling lookup through RPATH.
     if found_via == FOUND_VIA_CONDA:
         return
-    real_path = os.path.realpath(found_path)
-    version = os.path.basename(real_path).removeprefix("libnvrtc.so.").split(".")
+    real_path = Path(found_path).resolve()
+    version = real_path.name.removeprefix("libnvrtc.so.").split(".")
     if found_via == FOUND_VIA_SITE_PACKAGES:
         # Retain only the historical 13.0 wheel workaround.
         if version[0] != "13":
@@ -208,14 +210,14 @@ def _preload_nvrtc_builtins(found_path: str, found_via: str) -> None:
             )
             return
         major, minor = version[0], version[1]
-    sibling = os.path.join(os.path.dirname(real_path), f"libnvrtc-builtins.so.{major}.{minor}")
-    if not os.path.isfile(sibling):
+    sibling = real_path.parent / f"libnvrtc-builtins.so.{major}.{minor}"
+    if not is_file(sibling):
         if found_via != FOUND_VIA_SITE_PACKAGES:
             warnings.warn(f"NVRTC builtins sibling not found: {sibling}", RuntimeWarning, stacklevel=2)
         return
     # If preloading fails, NVRTC's own builtins lookup may still succeed.
     try:
-        ctypes.CDLL(sibling, CDLL_MODE)
+        ctypes.CDLL(str(sibling), CDLL_MODE)
     except OSError as e:
         warnings.warn(
             f"Failed to preload {sibling} for {found_path}: {e}; NVRTC may fail when it loads its builtins itself",

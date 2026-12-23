@@ -2,24 +2,26 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import functools
-import os
 import site
 import sys
 from collections.abc import Sequence
+from pathlib import Path
+
+from cuda.pathfinder._utils.pycompat import is_dir
 
 
 @functools.cache
-def find_sub_dirs_cached(parent_dirs: Sequence[str], sub_dirs: Sequence[str]) -> list[str]:
+def find_sub_dirs_cached(parent_dirs: Sequence[str], sub_dirs: Sequence[str]) -> list[Path]:
     """Return ``parent_dir/<sub_dirs>`` for each parent directory that has it, in parent order."""
-    candidates = (os.path.join(parent_dir, *sub_dirs) for parent_dir in parent_dirs)
-    return [path for path in candidates if os.path.isdir(path)]
+    candidates = (Path(parent_dir, *sub_dirs) for parent_dir in parent_dirs)
+    return [path for path in candidates if is_dir(path)]
 
 
-def find_sub_dirs(parent_dirs: Sequence[str], sub_dirs: Sequence[str]) -> list[str]:
+def find_sub_dirs(parent_dirs: Sequence[str], sub_dirs: Sequence[str]) -> list[Path]:
     return find_sub_dirs_cached(tuple(parent_dirs), tuple(sub_dirs))
 
 
-def find_sub_dirs_all_sitepackages(sub_dirs: Sequence[str]) -> list[str]:
+def find_sub_dirs_all_sitepackages(sub_dirs: Sequence[str]) -> list[Path]:
     parent_dirs = list(site.getsitepackages())
     if site.ENABLE_USER_SITE:
         user_site = site.getusersitepackages()

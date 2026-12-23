@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import os
+from pathlib import Path
 import re
 import sys
 import tempfile
@@ -136,7 +137,7 @@ cdef class Program:
             frame = frame.f_back
         caller = "program"
         if frame:
-            caller = os.path.splitext(os.path.basename(frame.f_code.co_filename))[0]
+            caller = Path(frame.f_code.co_filename).stem
         match = re.search(r"__global__.*?(\w+)\s*\(", code, re.DOTALL)
         prefix = re.sub(r"\W", "_", f"{caller}_{match.group(1) if match else 'kernel'}_")
         try:
@@ -1128,8 +1129,7 @@ cdef object Program_compile_nvvm(Program self, str target_type, object logs):
         # Load libdevice if requested - following numba-cuda.
         if self._use_libdevice and not self._libdevice_added:
             libdevice_path = _find_libdevice_path()
-            with open(libdevice_path, "rb") as f:
-                libdevice_bytes = f.read()
+            libdevice_bytes = Path(libdevice_path).read_bytes()
             libdevice_ptr = <const char*>libdevice_bytes
             libdevice_len = len(libdevice_bytes)
             with nogil:

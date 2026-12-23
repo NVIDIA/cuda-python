@@ -7,10 +7,10 @@ import ctypes
 import ctypes.util
 import gc
 import os
-import pathlib
 import subprocess
 import sys
 import textwrap
+from pathlib import Path
 
 import numpy as np
 import pyglet
@@ -107,7 +107,7 @@ def test_egl_device_probe_does_not_import_pyglet_gl():
     )
     # The child inherits neither this process's sys.path nor conftest's
     # source-checkout fallback, so point it at the package the parent imported.
-    helpers_root = pathlib.Path(cuda_python_test_helpers.__file__).parents[1]
+    helpers_root = Path(cuda_python_test_helpers.__file__).parents[1]
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(p for p in (str(helpers_root), env.get("PYTHONPATH")) if p)
     proc = subprocess.run(  # noqa: S603 - trusted argv: this interpreter

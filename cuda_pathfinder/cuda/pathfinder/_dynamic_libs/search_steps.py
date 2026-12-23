@@ -23,9 +23,9 @@ current operating system. Platform differences are resolved up front into the
 :class:`~cuda.pathfinder._dynamic_libs.search_platform.SearchContext`.
 """
 
-import glob
 import os
 from collections.abc import Callable, Iterable, Iterator
+from pathlib import Path
 
 from cuda.pathfinder._dynamic_libs.search_platform import (
     FindResult,
@@ -42,8 +42,7 @@ from cuda.pathfinder._utils.found_via import (
     FOUND_VIA_SYSTEM_CTK_ROOT,
 )
 from cuda.pathfinder._utils.path_sort import numeric_aware_path_sort_key
-
-from .._utils.resolve_path import resolve_path
+from cuda.pathfinder._utils.pycompat import is_dir
 
 #: Type alias for a find step callable.
 FindStep = Callable[[SearchContext], FindResult | NotFound]
@@ -62,17 +61,19 @@ def first_hit(results: Iterable[FindResult | NotFound]) -> FindResult | NotFound
     return missed
 
 
-def _iter_lib_dirs(root: str, rel_dirs: tuple[str, ...]) -> Iterator[str]:
+def _iter_lib_dirs(root: Path, rel_dirs: tuple[str, ...]) -> Iterator[Path]:
     """Yield existing library directories under *root* in descriptor order."""
+    if not is_dir(root):
+        return
     for rel_path in rel_dirs:
-        for dirname in sorted(glob.glob(os.path.join(root, rel_path))):
-            if os.path.isdir(dirname):
-                yield resolve_path(dirname)
+        for dir_path in sorted(root.glob(rel_path)):
+            if is_dir(dir_path):
+                yield dir_path.resolve()
 
 
 def _find_under_root(
     ctx: SearchContext,
-    root: str,
+    root: Path,
     rel_dirs: tuple[str, ...],
     found_via: str,
 ) -> FindResult | NotFound:
@@ -80,7 +81,7 @@ def _find_under_root(
     return first_hit(find_lib_in_dir(ctx, lib_dir, found_via) for lib_dir in _iter_lib_dirs(root, rel_dirs))
 
 
-def _find_under_anchor_root(ctx: SearchContext, root: str, found_via: str) -> FindResult | NotFound:
+def _find_under_anchor_root(ctx: SearchContext, root: Path, found_via: str) -> FindResult | NotFound:
     """Resolve the descriptor's general anchors under *root*."""
     return _find_under_root(ctx, root, ctx.rules.anchor_rel_dirs, found_via)
 
@@ -94,14 +95,13 @@ def _derive_ctk_root_linux(resolved_lib_path: str) -> str | None:
     - ``$CTK_ROOT/targets/<triple>/lib64/libfoo.so.*``
     - ``$CTK_ROOT/targets/<triple>/lib/libfoo.so.*``
     """
-    lib_dir = os.path.dirname(resolved_lib_path)
-    basename = os.path.basename(lib_dir)
-    if basename in ("lib64", "lib"):
-        parent = os.path.dirname(lib_dir)
-        grandparent = os.path.dirname(parent)
-        if os.path.basename(grandparent) == "targets":
-            return os.path.dirname(grandparent)
-        return parent
+    lib_dir = Path(resolved_lib_path).parent
+    if lib_dir.name in ("lib64", "lib"):
+        parent = lib_dir.parent
+        grandparent = parent.parent
+        if grandparent.name == "targets":
+            return str(grandparent.parent)
+        return str(parent)
     return None
 
 
@@ -136,7 +136,7 @@ def derive_ctk_root(resolved_lib_path: str) -> str | None:
 
 def find_via_ctk_root(ctx: SearchContext, ctk_root: str) -> FindResult | NotFound:
     """Find a library under a previously derived CTK root."""
-    return _find_under_anchor_root(ctx, ctk_root, FOUND_VIA_SYSTEM_CTK_ROOT)
+    return _find_under_anchor_root(ctx, Path(ctk_root), FOUND_VIA_SYSTEM_CTK_ROOT)
 
 
 # ---------------------------------------------------------------------------
@@ -160,12 +160,12 @@ def find_in_conda(ctx: SearchContext) -> FindResult | NotFound:
     return _find_under_anchor_root(ctx, anchor, FOUND_VIA_CONDA)
 
 
-def _iter_install_root_env_vars(ctx: SearchContext) -> Iterator[tuple[str, str]]:
+def _iter_install_root_env_vars(ctx: SearchContext) -> Iterator[tuple[str, Path]]:
     """Yield (env_var, root) for each descriptor env var that is set and non-empty."""
     for env_var in ctx.rules.install_root_env_vars:
         root = os.environ.get(env_var)
         if root:
-            yield env_var, root
+            yield env_var, Path(root)
 
 
 def find_in_install_root_env_vars(ctx: SearchContext) -> FindResult | NotFound:
@@ -190,22 +190,24 @@ def find_in_cuda_path(ctx: SearchContext) -> FindResult | NotFound:
     cuda_home = get_cuda_path_or_home()
     if cuda_home is None:
         return NotFound()
-    return _find_under_anchor_root(ctx, cuda_home, FOUND_VIA_CUDA_PATH)
+    return _find_under_anchor_root(ctx, Path(cuda_home), FOUND_VIA_CUDA_PATH)
 
 
-def _iter_program_files_roots(ctx: SearchContext) -> Iterator[str]:
+def _iter_program_files_roots(ctx: SearchContext) -> Iterator[Path]:
     """Yield existing Program Files install roots, newest version first."""
-    for root_glob in ctx.program_files_root_globs():
-        for root in sorted(glob.glob(root_glob), key=numeric_aware_path_sort_key, reverse=True):
-            if os.path.isdir(root):
+    program_files = ctx.program_files_root()
+    if program_files is None or not is_dir(program_files):
+        return
+    for rel_glob in ctx.rules.program_files_rel_globs:
+        for root in sorted(program_files.glob(rel_glob), key=numeric_aware_path_sort_key, reverse=True):
+            if is_dir(root):
                 yield root
 
 
 def find_in_program_files_roots(ctx: SearchContext) -> FindResult | NotFound:
     """Search descriptor-configured installation roots under Program Files."""
     return first_hit(
-        _find_under_anchor_root(ctx, resolve_path(root), FOUND_VIA_PROGRAM_FILES)
-        for root in _iter_program_files_roots(ctx)
+        _find_under_anchor_root(ctx, root.resolve(), FOUND_VIA_PROGRAM_FILES) for root in _iter_program_files_roots(ctx)
     )
 
 

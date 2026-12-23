@@ -63,8 +63,7 @@ def main():
     cutile_path = max(cutile_files, key=lambda path: path.stat().st_mtime)
 
     # Read the binary content
-    with open(cutile_path, "rb") as f:
-        binary_content = f.read()
+    binary_content = cutile_path.read_bytes()
 
     # Encode with base64 in ASCII mode
     b64_encoded = base64.b64encode(binary_content).decode("ascii")

@@ -39,7 +39,7 @@ def test_exact_match(test_tree):
     parent_paths = test_tree["parent_paths"]
     base = test_tree["base"]
     result = find_sub_dirs(parent_paths, ("nvidia", "foo", "lib"))
-    expected = [str(base / "sys1" / "nvidia" / "foo" / "lib")]
+    expected = [base / "sys1" / "nvidia" / "foo" / "lib"]
     assert result == expected
 
 
@@ -63,7 +63,7 @@ def test_empty_parent_paths():
 def test_empty_sub_dirs(test_tree):
     parent_paths = test_tree["parent_paths"]
     result = find_sub_dirs(parent_paths, ())
-    expected = [p for p in parent_paths if Path(p).is_dir()]
+    expected = [Path(p) for p in parent_paths if Path(p).is_dir()]
     assert sorted(result) == sorted(expected)
 
 
@@ -126,9 +126,9 @@ def test_find_sub_dirs_all_sitepackages_venv_order(mocker, tmp_path):
 
     # Verify order: venv should come first, then user, then system
     assert len(result) == 3
-    assert result[0] == str(venv_site / "nvidia" / "cuda_runtime" / "lib")
-    assert result[1] == str(user_site / "nvidia" / "cuda_runtime" / "lib")
-    assert result[2] == str(system_site / "nvidia" / "cuda_runtime" / "lib")
+    assert result[0] == venv_site / "nvidia" / "cuda_runtime" / "lib"
+    assert result[1] == user_site / "nvidia" / "cuda_runtime" / "lib"
+    assert result[2] == system_site / "nvidia" / "cuda_runtime" / "lib"
 
 
 def test_find_sub_dirs_all_sitepackages_non_venv_order(mocker, tmp_path):
@@ -182,8 +182,8 @@ def test_find_sub_dirs_all_sitepackages_non_venv_order(mocker, tmp_path):
 
     # Verify order: user should come first, then system
     assert len(result) == 2
-    assert result[0] == str(user_site / "nvidia" / "cuda_runtime" / "lib")
-    assert result[1] == str(system_site / "nvidia" / "cuda_runtime" / "lib")
+    assert result[0] == user_site / "nvidia" / "cuda_runtime" / "lib"
+    assert result[1] == system_site / "nvidia" / "cuda_runtime" / "lib"
 
 
 def test_find_sub_dirs_all_sitepackages_venv_first_match(mocker, tmp_path):
@@ -237,5 +237,5 @@ def test_find_sub_dirs_all_sitepackages_venv_first_match(mocker, tmp_path):
 
     # Verify venv comes first (this would fail with old code that puts user first)
     assert len(result) >= 2
-    assert result[0] == str(venv_site / "nvidia" / "cuda_runtime" / "lib")
-    assert result[1] == str(user_site / "nvidia" / "cuda_runtime" / "lib")
+    assert result[0] == venv_site / "nvidia" / "cuda_runtime" / "lib"
+    assert result[1] == user_site / "nvidia" / "cuda_runtime" / "lib"

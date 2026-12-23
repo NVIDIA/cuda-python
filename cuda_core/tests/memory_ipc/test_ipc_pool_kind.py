@@ -13,6 +13,7 @@ resource is registered. The check needs a CUDA 13 build of cuda.core and a
 
 import contextlib
 import multiprocessing as mp
+from pathlib import Path
 
 import pytest
 from helpers.child_processes import run_child
@@ -68,9 +69,8 @@ def _nonzero_host_numa_node(sysfs=NUMA_SYSFS):
     cuMemPoolCreate rejects it as a host NUMA location (#3650).
     """
     try:
-        with open(f"{sysfs}/has_memory") as f_memory, open(f"{sysfs}/has_cpu") as f_cpu:
-            with_memory = _parse_node_list(f_memory.read())
-            with_cpu = _parse_node_list(f_cpu.read())
+        with_memory = _parse_node_list(Path(f"{sysfs}/has_memory").read_text())
+        with_cpu = _parse_node_list(Path(f"{sysfs}/has_cpu").read_text())
     except FileNotFoundError:
         return None
     return min((node for node in with_memory & with_cpu if node > 0), default=None)

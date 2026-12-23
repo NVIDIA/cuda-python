@@ -13,7 +13,7 @@ from types import ModuleType
 
 import pyperf
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BENCH_DIR = PROJECT_ROOT / "benchmarks"
 DEFAULT_OUTPUT = PROJECT_ROOT / "results-python.json"
 DEFAULT_MODULE_NAME_PREFIX = "cuda_bindings_bench"

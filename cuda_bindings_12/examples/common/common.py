@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
+from pathlib import Path
 
 import numpy as np
 from common.helper_cuda import checkCudaErrors
@@ -17,7 +18,7 @@ class KernelHelper:
             CUDA_HOME = os.getenv("CUDA_PATH")
         if CUDA_HOME is None:
             raise RuntimeError("Environment variable CUDA_HOME or CUDA_PATH is not set")
-        include_dirs = os.path.join(CUDA_HOME, "include")
+        include_dirs = str(Path(CUDA_HOME) / "include")
 
         # Initialize CUDA
         checkCudaErrors(cudart.cudaFree(0))

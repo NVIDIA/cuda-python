@@ -62,7 +62,7 @@ import platform
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "Utilities"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "Utilities"))
 
 try:
     import cupy as cp
@@ -92,10 +92,9 @@ def check_ipc_support(device) -> bool:
         print(f"IPC via POSIX file descriptors is only supported on Linux (detected {platform.system()}).")
         return False
     try:
-        with open("/proc/sys/kernel/osrelease") as _f:
-            if "microsoft" in _f.read().lower():
-                print("IPC memory pools are not supported on WSL.")
-                return False
+        if "microsoft" in Path("/proc/sys/kernel/osrelease").read_text().lower():
+            print("IPC memory pools are not supported on WSL.")
+            return False
     except OSError:
         pass
     if not device.properties.memory_pools_supported:

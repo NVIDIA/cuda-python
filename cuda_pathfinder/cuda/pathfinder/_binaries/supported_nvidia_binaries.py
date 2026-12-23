@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-import os
+from pathlib import Path
 
 # Site-packages bin directories where binaries might be found, in search order.
 # Based on NVIDIA wheel layouts (same for Linux and Windows)
-_CUDA_NVCC_BIN = os.path.join("nvidia", "cuda_nvcc", "bin")
-_CUDA13_BIN = os.path.join("nvidia", "cu13", "bin")
-_NSIGHT_SYSTEMS_BIN = os.path.join("nvidia", "nsight_systems", "bin")
-_NSIGHT_COMPUTE_BIN = os.path.join("nvidia", "nsight_compute", "bin")
+_CUDA_NVCC_BIN = Path("nvidia", "cuda_nvcc", "bin")
+_CUDA13_BIN = Path("nvidia", "cu13", "bin")
+_NSIGHT_SYSTEMS_BIN = Path("nvidia", "nsight_systems", "bin")
+_NSIGHT_COMPUTE_BIN = Path("nvidia", "nsight_compute", "bin")
 
 # Utility name -> site-packages bin directories to search, in order.
 # The table is the same on every platform; some utilities ship for one only.

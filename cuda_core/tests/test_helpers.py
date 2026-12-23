@@ -4,12 +4,12 @@
 
 import ctypes
 import os
-import pathlib
 import sys
 import threading
 import time
 import types
 from contextlib import closing
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -150,7 +150,7 @@ def _fake_item(rootpath, nodeid="tests/test_x.py::test_a", xmlpath=None):
     config = types.SimpleNamespace(
         rootpath=rootpath,
         option=types.SimpleNamespace(xmlpath=xmlpath),
-        invocation_params=types.SimpleNamespace(dir=pathlib.Path(rootpath)),
+        invocation_params=types.SimpleNamespace(dir=Path(rootpath)),
         pluginmanager=types.SimpleNamespace(get_plugin=lambda _: None),
     )
     return types.SimpleNamespace(nodeid=nodeid, config=config)
@@ -297,7 +297,7 @@ def test_oom_diagnostics_relative_junit_path_is_anchored_at_the_invocation_dir(t
     invocation.mkdir()
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
-    item = _fake_item(invocation, xmlpath=os.path.join("test-results", "junit-core.xml"))
+    item = _fake_item(invocation, xmlpath=str(Path("test-results", "junit-core.xml")))
 
     assert oom_artifact_path(item.config) == invocation / "test-results" / _JUNIT_ARTIFACT
 
@@ -351,7 +351,7 @@ def test_oom_diagnostics_unusable_artifact_directory_keeps_the_report(tmp_path, 
         bad_dir = blocker / "test-results"
     else:
         bad_dir = tmp_path / "test-results"
-        monkeypatch.setattr(pathlib.Path, "mkdir", _deny_mkdir)
+        monkeypatch.setattr(Path, "mkdir", _deny_mkdir)
     recorder = OomDiagnosticsRecorder()
     path = bad_dir / DEFAULT_FILENAME
 
@@ -803,3 +803,11 @@ def test_run_in_threads_aborts_the_barrier_when_a_thread_fails_to_start(monkeypa
 @pytest.mark.agent_authored(model="claude-opus-5-5")
 def test_timed_join_can_hang_covers_the_affected_cpython_releases(version_info, platform, implementation, expected):
     assert timed_join_can_hang(version_info, platform, implementation) is expected
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_oom_diagnostics_unresolvable_user_prefix_does_not_raise(tmp_path):
+    # Reporting an OOM must not fail because the junit path starts with "~user".
+    item = _fake_item(tmp_path, xmlpath="~no-such-user-for-oom-test/junit-core.xml")
+
+    assert oom_artifact_path(item.config).name == _JUNIT_ARTIFACT

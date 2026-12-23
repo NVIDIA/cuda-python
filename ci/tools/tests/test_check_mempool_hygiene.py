@@ -3,12 +3,12 @@
 
 from __future__ import annotations
 
-import os
 import sys
+from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 from check_mempool_hygiene import DEFAULT_TREES, main, violations_in
 
 

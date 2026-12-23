@@ -53,6 +53,7 @@ Waives when:
 
 import os
 import sys
+from pathlib import Path
 
 try:
     import numpy as np
@@ -115,13 +116,13 @@ def _find_include_paths():
     cuda_path = get_cuda_path_or_home()
     if cuda_path is None:
         return None
-    cuda_include = os.path.join(cuda_path, "include")
-    if not os.path.isdir(cuda_include):
+    cuda_include = Path(cuda_path, "include")
+    if not cuda_include.is_dir():
         return None
-    paths = [cuda_include]
-    cccl_include = os.path.join(cuda_include, "cccl")
-    if os.path.isdir(cccl_include):
-        paths.insert(0, cccl_include)
+    paths = [str(cuda_include)]
+    cccl_include = cuda_include / "cccl"
+    if cccl_include.is_dir():
+        paths.insert(0, str(cccl_include))
     return paths
 
 

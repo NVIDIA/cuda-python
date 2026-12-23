@@ -33,7 +33,7 @@ def _bindings_floor_substitutions() -> str:
     spec = importlib.util.spec_from_file_location("_bindings_floor", cuda_core / "cuda" / "core" / "_bindings_floor.py")
     floor = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(floor)
-    with open(cuda_core / "pyproject.toml", "rb") as f:
+    with (cuda_core / "pyproject.toml").open("rb") as f:
         extras = tomllib.load(f)["project"]["optional-dependencies"]
     return "".join(
         f".. |cuda-bindings-floor-cu{major}| replace:: {floor.format_version(triple)}\n"

@@ -9,6 +9,7 @@ import os
 import struct
 import sys
 import warnings
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from cuda.pathfinder._dynamic_libs.load_dl_common import LoadedDL
@@ -73,8 +74,9 @@ def add_dll_directory(dll_abs_path: str) -> None:
     Raises:
         AssertionError: If the directory containing the DLL does not exist
     """
-    dirpath = os.path.dirname(dll_abs_path)
-    assert os.path.isdir(dirpath), dll_abs_path
+    dir_path = Path(dll_abs_path).parent
+    assert dir_path.is_dir(), dll_abs_path
+    dirpath = str(dir_path)
 
     # Add the DLL directory to the native search path via the stdlib wrapper
     # around AddDllDirectory. This only affects the LOAD_LIBRARY_SEARCH_USER_DIRS

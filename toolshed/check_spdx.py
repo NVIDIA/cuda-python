@@ -55,8 +55,9 @@ def license_files_match_repository(filepaths):
 
 
 def load_spdx_ignore():
-    if Path(SPDX_IGNORE_FILENAME).exists():
-        with open(SPDX_IGNORE_FILENAME, encoding="utf-8") as f:
+    ignore_path = Path(SPDX_IGNORE_FILENAME)
+    if ignore_path.exists():
+        with ignore_path.open(encoding="utf-8") as f:
             lines = f.readlines()
     else:
         lines = []
@@ -197,8 +198,8 @@ def validate_or_fix_copyright(filepath, blob, fix):
 
 
 def find_or_fix_spdx(filepath, fix):
-    with open(filepath, "rb") as f:
-        blob = f.read()
+    path = Path(filepath)
+    blob = path.read_bytes()
     if len(blob.strip()) == 0:
         return True
 
@@ -214,8 +215,7 @@ def find_or_fix_spdx(filepath, fix):
     else:
         copyright_ok, updated_blob = validate_or_fix_copyright(filepath, blob, fix)
         if updated_blob != blob:
-            with open(filepath, "wb") as f:
-                f.write(updated_blob)
+            path.write_bytes(updated_blob)
         if not copyright_ok:
             good = False
 

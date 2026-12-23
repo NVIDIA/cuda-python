@@ -48,7 +48,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "Utilities"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "Utilities"))
 from cuda_samples_utils import print_gpu_info, verify_array_result
 
 EXIT_WAIVED = int(os.environ.get("CUDA_PYTHON_SAMPLE_WAIVER_EXIT_CODE", "2"))

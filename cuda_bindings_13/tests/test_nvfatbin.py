@@ -90,7 +90,7 @@ def PTX(arch, ptx_version):
 
 
 @pytest.fixture
-def nvcc_smoke(tmpdir) -> str:
+def nvcc_smoke(tmp_path) -> str:
     # TODO: Use cuda-pathfinder to locate nvcc on system.
     nvcc = shutil.which("nvcc")
     if nvcc is None:
@@ -98,10 +98,9 @@ def nvcc_smoke(tmpdir) -> str:
 
     # Smoke test: make sure nvcc is actually usable (toolkit + host compiler are set up),
     # not merely present on PATH.
-    src = tmpdir / "nvcc_smoke.cu"
-    out = tmpdir / "nvcc_smoke.o"
-    with open(src, "w") as f:
-        f.write("")
+    src = tmp_path / "nvcc_smoke.cu"
+    out = tmp_path / "nvcc_smoke.o"
+    src.write_text("")
     try:
         subprocess.run(  # noqa: S603
             [nvcc, "-c", str(src), "-o", str(out)],
@@ -144,16 +143,15 @@ def LTOIR(arch):
 
 
 @pytest.fixture
-def OBJECT(arch, tmpdir, nvcc_smoke):
+def OBJECT(arch, tmp_path, nvcc_smoke):
     empty_cplusplus_kernel = "__global__ void A() {}"
-    with open(tmpdir / "object.cu", "w") as f:
-        f.write(empty_cplusplus_kernel)
+    (tmp_path / "object.cu").write_text(empty_cplusplus_kernel)
 
     nvcc = nvcc_smoke
 
     # This is a test fixture that intentionally invokes a trusted tool (`nvcc`) to
     # compile a temporary CUDA translation unit.
-    cmd = [nvcc, "-c", "-arch", arch, "-o", str(tmpdir / "object.o"), str(tmpdir / "object.cu")]
+    cmd = [nvcc, "-c", "-arch", arch, "-o", str(tmp_path / "object.o"), str(tmp_path / "object.cu")]
     try:
         subprocess.run(  # noqa: S603
             cmd,
@@ -170,10 +168,7 @@ def OBJECT(arch, tmpdir, nvcc_smoke):
             f"stdout:\n{stdout}\n"
             f"stderr:\n{stderr}\n"
         ) from e
-    with open(tmpdir / "object.o", "rb") as f:
-        object = f.read()
-
-    return object
+    return (tmp_path / "object.o").read_bytes()
 
 
 @pytest.fixture

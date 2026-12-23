@@ -9,6 +9,7 @@
 # stays importable without CUDA or NVML installed.
 
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 # Always True, because the cuda-bindings floor made NVML support unconditional.
@@ -24,8 +25,7 @@ if not TYPE_CHECKING:
 # cuda_python_test_helpers/cuda_python_test_helpers/__init__.py.
 cdef bint _detect_wsl():
     try:
-        with open("/proc/sys/kernel/osrelease") as f:
-            data = f.read().lower()
+        data = Path("/proc/sys/kernel/osrelease").read_text().lower()
     except OSError:
         return False
     return "microsoft" in data or "wsl" in data

@@ -39,10 +39,10 @@ the summary.
 """
 
 import os
-import pathlib
 import sys
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 
 from cuda.bindings import driver
 from helpers.constants import POOL_SIZE
@@ -450,9 +450,11 @@ def artifact_path(config):
     """
     xmlpath = getattr(config.option, "xmlpath", None)
     if not xmlpath:
-        return pathlib.Path(config.rootpath) / DEFAULT_FILENAME
-    expanded = pathlib.Path(os.path.expanduser(os.path.expandvars(xmlpath)))
-    junit = pathlib.Path(os.path.normpath(config.invocation_params.dir / expanded))
+        return Path(config.rootpath) / DEFAULT_FILENAME
+    # Path.expanduser() raises RuntimeError for an unresolvable "~user"; this
+    # runs while reporting an OOM, so it must not raise. os.path leaves it as is.
+    expanded = Path(os.path.expanduser(os.path.expandvars(xmlpath)))  # noqa: PTH111
+    junit = Path(os.path.normpath(config.invocation_params.dir / expanded))
     return junit.with_name(f"{junit.stem}-oom-diagnostics.txt")
 
 

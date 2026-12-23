@@ -76,8 +76,8 @@ def filter_static_components(components: list[str], host_platform: str, cuda_ver
     return filtered
 
 
-def load_metadata(metadata_path: str) -> dict[str, Any]:
-    return json.loads(Path(metadata_path).read_text(encoding="utf-8"))
+def load_metadata(metadata_path: Path) -> dict[str, Any]:
+    return json.loads(metadata_path.read_text(encoding="utf-8"))
 
 
 def resolve_component_name(metadata: dict[str, Any], component: str) -> str:
@@ -141,15 +141,15 @@ def get_component_sha256(metadata: dict[str, Any], *, host_platform: str, compon
     return sha256
 
 
-def compute_file_sha256(path: str) -> str:
+def compute_file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
-    with open(path, "rb") as handle:
+    with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
 
 
-def verify_metadata_sha256(*, cuda_version: str, metadata_path: str, metadata_source: str = "public") -> int:
+def verify_metadata_sha256(*, cuda_version: str, metadata_path: Path, metadata_source: str = "public") -> int:
     """Verify the redistrib JSON against the pinned hash for its CUDA version.
 
     The pins describe the public developer.download.nvidia.com manifests. A
@@ -194,21 +194,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     filter_parser.add_argument("--host-platform", required=True)
     filter_parser.add_argument("--cuda-version", required=True)
     filter_parser.add_argument("--components", required=True)
-    filter_parser.add_argument("--metadata-path", required=True)
+    filter_parser.add_argument("--metadata-path", required=True, type=Path)
 
     relpath_parser = subparsers.add_parser("component-relative-path")
     relpath_parser.add_argument("--host-platform", required=True)
     relpath_parser.add_argument("--component", required=True)
-    relpath_parser.add_argument("--metadata-path", required=True)
+    relpath_parser.add_argument("--metadata-path", required=True, type=Path)
 
     sha_parser = subparsers.add_parser("component-sha256")
     sha_parser.add_argument("--host-platform", required=True)
     sha_parser.add_argument("--component", required=True)
-    sha_parser.add_argument("--metadata-path", required=True)
+    sha_parser.add_argument("--metadata-path", required=True, type=Path)
 
     verify_parser = subparsers.add_parser("verify-metadata")
     verify_parser.add_argument("--cuda-version", required=True)
-    verify_parser.add_argument("--metadata-path", required=True)
+    verify_parser.add_argument("--metadata-path", required=True, type=Path)
     verify_parser.add_argument("--metadata-source", choices=("public", "custom"), default="public")
     return parser.parse_args(argv)
 

@@ -55,6 +55,7 @@ import argparse
 import os
 import sys
 import time
+from pathlib import Path
 
 try:
     import cupy as cp
@@ -76,7 +77,7 @@ except ImportError as e:
     sys.exit(1)
 
 # Import utilities
-utilities_path = os.path.join(os.path.dirname(__file__), "..", "Utilities")
+utilities_path = str(Path(__file__).parents[1] / "Utilities")
 sys.path.insert(0, utilities_path)
 from cuda_samples_utils import verify_array_result
 

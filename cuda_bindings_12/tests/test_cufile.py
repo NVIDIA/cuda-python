@@ -5,11 +5,11 @@ import ctypes
 import errno
 import logging
 import os
-import pathlib
 import platform
 import tempfile
 from contextlib import suppress
 from functools import cache
+from pathlib import Path
 
 import pytest
 from cuda_python_test_helpers.filesystem import filesystem_type
@@ -31,7 +31,7 @@ except ImportError:
 
 def platform_is_wsl():
     """Check if running on Windows Subsystem for Linux (WSL)."""
-    return platform.system() == "Linux" and "microsoft" in pathlib.Path("/proc/version").read_text().lower()
+    return platform.system() == "Linux" and "microsoft" in Path("/proc/version").read_text().lower()
 
 
 if cufile is None:
@@ -47,12 +47,12 @@ def cufile_env_json():
     original_value = os.environ.get("CUFILE_ENV_PATH_JSON")
 
     # Use /etc/cufile.json if it exists, otherwise fallback to cufile.json in tests directory
-    if os.path.exists("/etc/cufile.json"):
+    if Path("/etc/cufile.json").exists():
         config_path = "/etc/cufile.json"
     else:
         # Get absolute path to cufile.json in the same directory as this test file
-        test_dir = os.path.dirname(os.path.abspath(__file__))
-        config_path = os.path.join(test_dir, "cufile.json")
+        test_dir = Path(__file__).absolute().parent
+        config_path = str(test_dir / "cufile.json")
 
     logging.info(f"Using cuFile config: {config_path}")
     os.environ["CUFILE_ENV_PATH_JSON"] = config_path
@@ -1686,7 +1686,7 @@ def test_set_get_parameter_string(tmp_path, monkeypatch):
     )
     empty_defaults = {
         cufile.StringConfigParameter.LOGGING_LEVEL: "DEBUG",
-        cufile.StringConfigParameter.ENV_LOGFILE_PATH: os.path.join(tempfile.gettempdir(), "cufile.log"),
+        cufile.StringConfigParameter.ENV_LOGFILE_PATH: str(Path(tempfile.gettempdir()) / "cufile.log"),
         cufile.StringConfigParameter.LOG_DIR: tempfile.gettempdir(),
     }
 

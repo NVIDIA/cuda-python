@@ -13,7 +13,7 @@ import yaml
 
 from ci.tools.bindings_config import load_config
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 from fetch_ctk_redistrib import (
     KNOWN_REDISTRIB_SHA256,
     compute_file_sha256,
@@ -92,9 +92,9 @@ def test_verify_metadata_match(tmp_path, monkeypatch):
     monkeypatch.setitem(
         sys.modules["fetch_ctk_redistrib"].KNOWN_REDISTRIB_SHA256,
         "1.2.3",
-        compute_file_sha256(str(f)),
+        compute_file_sha256(f),
     )
-    assert verify_metadata_sha256(cuda_version="1.2.3", metadata_path=str(f)) == 0
+    assert verify_metadata_sha256(cuda_version="1.2.3", metadata_path=f) == 0
 
 
 @pytest.mark.agent_authored(model="claude-opus-4.8")
@@ -106,14 +106,14 @@ def test_verify_metadata_mismatch_fails_closed(tmp_path, monkeypatch):
         "1.2.3",
         "f" * 64,
     )
-    assert verify_metadata_sha256(cuda_version="1.2.3", metadata_path=str(f)) == 1
+    assert verify_metadata_sha256(cuda_version="1.2.3", metadata_path=f) == 1
 
 
 @pytest.mark.agent_authored(model="claude-opus-5.5")
 def test_verify_metadata_unknown_version_fails_closed(tmp_path, capsys):
     f = tmp_path / "redistrib.json"
     f.write_bytes(b"whatever")
-    assert verify_metadata_sha256(cuda_version="99.9.9", metadata_path=str(f)) == 1
+    assert verify_metadata_sha256(cuda_version="99.9.9", metadata_path=f) == 1
     assert "ERROR" in capsys.readouterr().err
 
 
@@ -193,5 +193,5 @@ def test_main_verify_metadata_custom_source_ignores_public_pin(tmp_path, monkeyp
 def test_verify_metadata_custom_source_unpinned_version_warns(tmp_path, capsys):
     f = tmp_path / "redistrib.json"
     f.write_bytes(b"custom-server-metadata")
-    assert verify_metadata_sha256(cuda_version="99.9.9", metadata_path=str(f), metadata_source="custom") == 0
+    assert verify_metadata_sha256(cuda_version="99.9.9", metadata_path=f, metadata_source="custom") == 0
     assert "WARNING" in capsys.readouterr().err

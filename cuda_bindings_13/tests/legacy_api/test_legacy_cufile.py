@@ -4,12 +4,12 @@
 import ctypes
 import logging
 import os
-import pathlib
 import platform
 import subprocess
 import tempfile
 from contextlib import contextmanager, suppress
 from functools import cache
+from pathlib import Path
 
 import pytest
 from cuda_python_test_helpers.filesystem import filesystem_type
@@ -42,10 +42,10 @@ def _cufile_driver_session():
 def cufile_env_json(monkeypatch):
     """Set CUFILE_ENV_PATH_JSON environment variable for async tests."""
     # Get absolute path to cufile.json in the parent tests directory
-    test_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    config_path = os.path.join(test_dir, "cufile.json")
-    assert os.path.isfile(config_path)
-    monkeypatch.setenv("CUFILE_ENV_PATH_JSON", config_path)
+    test_dir = Path(__file__).absolute().parents[1]
+    config_path = test_dir / "cufile.json"
+    assert config_path.is_file()
+    monkeypatch.setenv("CUFILE_ENV_PATH_JSON", str(config_path))
     logging.info(f"Using cuFile config: {config_path}")
 
 
@@ -88,7 +88,7 @@ def isSupportedFilesystem():
 @cache
 def get_tegra_kind():
     """Detect Tegra device kind (Orin/Thor) via nvidia-smi, or None if not Tegra."""
-    if not pathlib.Path("/etc/nv_tegra_release").exists():
+    if not Path("/etc/nv_tegra_release").exists():
         return None
     out = subprocess.check_output(["nvidia-smi"], text=True, stderr=subprocess.STDOUT)  # noqa: S607
     tegra_kinds_found = []
@@ -103,7 +103,7 @@ def get_tegra_kind():
 pytestmark = [
     pytest.mark.skipif(not cufileLibraryAvailable(), reason="cuFile library not available on this system"),
     pytest.mark.skipif(
-        platform.system() == "Linux" and "microsoft" in pathlib.Path("/proc/version").read_text().lower(),
+        platform.system() == "Linux" and "microsoft" in Path("/proc/version").read_text().lower(),
         reason="skipping cuFile tests on WSL",
     ),
     pytest.mark.skipif(get_tegra_kind() == "Orin", reason="skipping cuFile tests on Orin (Tegra Linux)"),
@@ -1456,12 +1456,12 @@ def test_set_get_parameter_string(tmp_path):
         (cufile.StringConfigParameter.LOGGING_LEVEL, "INFO", "DEBUG"),  # Test logging level
         (
             cufile.StringConfigParameter.ENV_LOGFILE_PATH,
-            os.path.join(temp_dir, "cufile.log"),
+            str(Path(temp_dir) / "cufile.log"),
             str(tmp_path / "cufile.log"),
         ),  # Test environment log file path
         (
             cufile.StringConfigParameter.LOG_DIR,
-            os.path.join(temp_dir, "cufile_logs"),
+            str(Path(temp_dir) / "cufile_logs"),
             str(tmp_path),
         ),  # Test log directory
     )

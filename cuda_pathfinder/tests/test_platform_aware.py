@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import dataclasses
-import os
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -45,11 +45,12 @@ def test_display_names():
 
 @pytest.mark.agent_authored(model="claude-fable-5-2")
 def test_conda_root_is_the_library_directory_on_windows_only():
-    prefix = os.path.join(os.sep, "envs", "demo")
+    prefix = Path("/", "envs", "demo")
 
     assert LINUX.conda_root(prefix) == prefix
-    assert WINDOWS_X64.conda_root(prefix) == os.path.join(prefix, "Library")
-    assert WINDOWS_ARM64.conda_root(prefix) == os.path.join(prefix, "Library")
+    assert LINUX.conda_root(str(prefix)) == prefix
+    assert WINDOWS_X64.conda_root(prefix) == prefix / "Library"
+    assert WINDOWS_ARM64.conda_root(prefix) == prefix / "Library"
 
 
 @pytest.mark.parametrize(

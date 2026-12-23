@@ -49,7 +49,7 @@ def load_floor_module(repo_root: Path):
 
 
 def read_extras(repo_root: Path) -> dict[str, list[str]]:
-    with open(repo_root / PYPROJECT, "rb") as f:
+    with (repo_root / PYPROJECT).open("rb") as f:
         return tomllib.load(f)["project"]["optional-dependencies"]
 
 

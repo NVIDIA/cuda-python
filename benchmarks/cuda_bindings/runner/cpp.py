@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = PROJECT_ROOT / ".build" / "cpp"
 DEFAULT_OUTPUT = PROJECT_ROOT / "results-cpp.json"
 
@@ -60,7 +60,7 @@ def merge_pyperf_json(individual_files: list[Path], output_path: Path) -> int:
     all_benchmarks = []
 
     for path in individual_files:
-        with open(path) as f:
+        with path.open() as f:
             data = json.load(f)
 
         file_metadata = data.get("metadata", {})
@@ -84,7 +84,7 @@ def merge_pyperf_json(individual_files: list[Path], output_path: Path) -> int:
         "benchmarks": all_benchmarks,
     }
 
-    with open(output_path, "w") as f:
+    with output_path.open("w") as f:
         json.dump(merged, f)
 
     return len(all_benchmarks)

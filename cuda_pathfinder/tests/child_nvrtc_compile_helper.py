@@ -6,8 +6,8 @@ and print a JSON report including where libnvrtc-builtins was mapped from."""
 
 import ctypes
 import json
-import os
 import sys
+from pathlib import Path
 
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS
 from cuda.pathfinder._dynamic_libs.load_dl_linux import load_with_abs_path
@@ -15,11 +15,11 @@ from cuda.pathfinder._dynamic_libs.load_dl_linux import load_with_abs_path
 
 def _mapped_paths(basename_prefix: str) -> list[str]:
     paths = set()
-    with open("/proc/self/maps") as maps:
+    with Path("/proc/self/maps").open() as maps:
         for line in maps:
             fields = line.split(maxsplit=5)
-            if len(fields) == 6 and os.path.basename(fields[5].strip()).startswith(basename_prefix):
-                paths.add(os.path.realpath(fields[5].strip()))
+            if len(fields) == 6 and Path(fields[5].strip()).name.startswith(basename_prefix):
+                paths.add(str(Path(fields[5].strip()).resolve()))
     return sorted(paths)
 
 

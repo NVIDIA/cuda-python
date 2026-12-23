@@ -5,6 +5,7 @@ import functools
 import os
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from pathlib import Path
 
 from cuda.pathfinder._binaries import supported_nvidia_binaries, windows_nsight
 from cuda.pathfinder._dynamic_libs.canary_probe import resolve_ctk_root_via_canary
@@ -12,6 +13,7 @@ from cuda.pathfinder._utils.ctk_root_canary import CTK_ROOT_CANARY_ANCHOR_LIBNAM
 from cuda.pathfinder._utils.env_vars import get_conda_prefix, get_cuda_path_or_home
 from cuda.pathfinder._utils.find_sub_dirs import find_sub_dirs_all_sitepackages
 from cuda.pathfinder._utils.platform_aware import OsName, Platform, current_platform
+from cuda.pathfinder._utils.pycompat import is_file
 
 from .._utils.resolve_path import resolve_path
 
@@ -26,19 +28,19 @@ class UnsupportedBinaryError(Exception):
         return f"Binary '{self.utility}' is not supported. Supported utilities are: {supported_utilities}"
 
 
-def _is_executable_candidate(path: str, platform: Platform) -> bool:
-    if not os.path.isfile(path):
+def _is_executable_candidate(path: Path, platform: Platform) -> bool:
+    if not is_file(path):
         return False
     return not platform.executables_need_execute_bit or os.access(path, os.X_OK)
 
 
-def _ctk_bin_subdirs(root: str, platform: Platform) -> list[str]:
-    return [os.path.join(root, *parts) for parts in platform.ctk_bin_subdirs]
+def _ctk_bin_subdirs(root: Path, platform: Platform) -> list[Path]:
+    return [root.joinpath(*parts) for parts in platform.ctk_bin_subdirs]
 
 
-def _resolve_candidate_paths(candidates: Iterable[str], platform: Platform) -> str | None:
+def _resolve_candidate_paths(candidates: Iterable[Path], platform: Platform) -> str | None:
     """Return the first executable candidate, preserving candidate order."""
-    seen: set[str] = set()
+    seen: set[Path] = set()
     for candidate in candidates:
         if candidate in seen:
             continue
@@ -56,7 +58,7 @@ class _UtilityRules:
     names_tried_first: tuple[str, ...] = ()
     #: Candidate paths of a standalone install. When set, the search ends with them.
     #: This step reads the running machine (registry, machine architecture), not the Platform.
-    standalone_candidates: Callable[[], Iterable[str]] | None = None
+    standalone_candidates: Callable[[], Iterable[Path]] | None = None
     #: Paths under a CUDA Toolkit root. When set, they replace the search of its bin directories.
     ctk_rel_paths: tuple[tuple[str, ...], ...] = ()
 
@@ -77,26 +79,29 @@ _UTILITY_RULES: dict[tuple[OsName, str], _UtilityRules] = {
 }
 
 
-def _find_in_ctk_root(ctk_root: str, normalized_name: str, rules: _UtilityRules, platform: Platform) -> str | None:
+def _find_in_ctk_root(ctk_root: Path, normalized_name: str, rules: _UtilityRules, platform: Platform) -> str | None:
     if rules.ctk_rel_paths:
-        return _resolve_candidate_paths((os.path.join(ctk_root, *parts) for parts in rules.ctk_rel_paths), platform)
+        return _resolve_candidate_paths((ctk_root.joinpath(*parts) for parts in rules.ctk_rel_paths), platform)
     return _resolve_names_in_trusted_dirs((normalized_name,), _ctk_bin_subdirs(ctk_root, platform), platform)
 
 
-def _resolve_ctk_root_via_canary() -> str | None:
+def _resolve_ctk_root_via_canary() -> Path | None:
     ctk_root: str | None = resolve_ctk_root_via_canary(CTK_ROOT_CANARY_ANCHOR_LIBNAMES[0])
-    return ctk_root
+    if ctk_root is None:
+        return None
+    return Path(ctk_root)
 
 
-def _resolve_names_in_trusted_dirs(candidate_names: tuple[str, ...], dirs: list[str], platform: Platform) -> str | None:
+def _resolve_names_in_trusted_dirs(
+    candidate_names: tuple[str, ...], dirs: list[Path], platform: Platform
+) -> str | None:
     """Resolve ordered candidate names within each trusted directory."""
-    seen: set[str] = set()
+    seen: set[Path] = set()
     for directory in dirs:
         if directory in seen:
             continue
-        assert directory
         seen.add(directory)
-        found = _resolve_candidate_paths((os.path.join(directory, name) for name in candidate_names), platform)
+        found = _resolve_candidate_paths((directory / name for name in candidate_names), platform)
         if found is not None:
             return found
     return None
@@ -202,14 +207,14 @@ def _find_binary_utility(utility_name: str, platform: Platform) -> str | None:
 
     # 1. Search in site-packages (NVIDIA wheels)
     candidate_dirs = supported_nvidia_binaries.SITE_PACKAGES_BINDIRS.get(utility_name, ())
-    dirs = []
+    dirs: list[Path] = []
 
     for sub_dir in candidate_dirs:
-        dirs.extend(find_sub_dirs_all_sitepackages(sub_dir.split(os.sep)))
+        dirs.extend(find_sub_dirs_all_sitepackages(sub_dir.parts))
 
     # 2. Search in Conda environment
     if (conda_prefix := get_conda_prefix()) is not None:
-        dirs.append(os.path.join(platform.conda_root(conda_prefix), "bin"))
+        dirs.append(platform.conda_root(conda_prefix) / "bin")
 
     rules = _UTILITY_RULES.get((platform.os, utility_name), _DEFAULT_RULES)
     normalized_name = utility_name + platform.executable_suffix
@@ -224,7 +229,7 @@ def _find_binary_utility(utility_name: str, platform: Platform) -> str | None:
 
     # 3.2. Search in CUDA Toolkit (CUDA_PATH/CUDA_HOME).
     if (cuda_path := get_cuda_path_or_home()) is not None:
-        found = _find_in_ctk_root(cuda_path, normalized_name, rules, platform)
+        found = _find_in_ctk_root(Path(cuda_path), normalized_name, rules, platform)
         if found is not None:
             return found
 

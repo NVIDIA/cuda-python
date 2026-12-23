@@ -50,7 +50,7 @@ regular functions:
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "Utilities"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "Utilities"))
 
 try:
     import cupy as cp

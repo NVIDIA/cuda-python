@@ -10,10 +10,10 @@ likes, so Windows rules can be tested on Linux.
 """
 
 import dataclasses
-import os
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 from cuda.pathfinder._utils import windows_arch
@@ -44,7 +44,7 @@ class Platform:
     lib_searched_for_format: str
     #: Tests that a library file is built for this platform's architecture.
     #: Applied to the libraries whose catalog entry asks for them.
-    lib_arch_checks: tuple[Callable[[str], bool], ...] = ()
+    lib_arch_checks: tuple[Callable[[Path], bool], ...] = ()
     #: The not-found message when ``lib_arch_checks`` applied; takes ``lib``.
     lib_arch_miss_format: str = ""
     #: Directories under a CUDA Toolkit root that hold binary utilities, in search order.
@@ -60,9 +60,9 @@ class Platform:
         if (self.os == "windows") != (self.windows_arch is not None):
             raise ValueError(f"windows_arch is required on Windows and only there: {self!r}")
 
-    def conda_root(self, conda_prefix: str) -> str:
+    def conda_root(self, conda_prefix: str | Path) -> Path:
         """Return the directory in a conda environment that holds ``bin``, ``lib`` and ``include``."""
-        return os.path.join(conda_prefix, *self.conda_root_parts)
+        return Path(conda_prefix, *self.conda_root_parts)
 
 
 LINUX = Platform(

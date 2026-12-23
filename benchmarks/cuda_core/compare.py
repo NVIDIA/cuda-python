@@ -58,7 +58,7 @@ DIFFERENT_CODEPATH_MARKER = "*"
 
 def load_benchmarks(path: Path) -> dict[str, list[float]]:
     """Load a pyperf JSON file and return {name: [values]}."""
-    with open(path) as f:
+    with path.open() as f:
         data = json.load(f)
 
     results: dict[str, list[float]] = {}

@@ -476,7 +476,7 @@ def check(package: str, abi_dir: Path) -> bool:
                 continue
             if is_cython_module(module):
                 found_json = module_to_json(module)
-                with open(abi_path, encoding="utf-8") as f:
+                with abi_path.open(encoding="utf-8") as f:
                     expected_json = json.load(f)
                 print(f"Checking module: {so_path.relative_to(build_dir)}")
                 check_errors, check_allowed_changes = compare(expected_json, found_json)
@@ -524,7 +524,7 @@ def generate(package: str, abi_dir: Path) -> bool:
             print(f"Generating ABI from {so_path.relative_to(build_dir)}")
             abi_path = so_path_to_abi_path(so_path, build_dir, abi_dir)
             abi_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(abi_path, "w", encoding="utf-8") as f:
+            with abi_path.open("w", encoding="utf-8") as f:
                 json.dump(module_to_json(module), f, indent=2)
 
     return False

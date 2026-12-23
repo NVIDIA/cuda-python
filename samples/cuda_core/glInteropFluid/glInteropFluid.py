@@ -122,7 +122,7 @@ from cuda.core.typing import (
     ReadModeType,
 )
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Utilities"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Utilities"))
 from graphics import (
     gl_context_not_on_nvidia_gpu_reason,
     use_headless_gl_if_no_display,
