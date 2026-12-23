@@ -307,8 +307,8 @@ def test_create_context_after_sticky_error_raises(sm_resource):
             options=ProgramOptions(arch=f"sm_{dev.arch}"),
         )
         kernel = prog.compile("cubin").get_kernel("boom")
-        launch(dev.default_stream, LaunchConfig(grid=1, block=1), kernel)
         try:
+            launch(dev.default_stream, LaunchConfig(grid=1, block=1), kernel)
             dev.sync()
         except CUDAError as exc:
             assert "CUDA_ERROR_ILLEGAL_ADDRESS" in str(exc), exc
