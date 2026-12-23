@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8e61ff527aaf2b0c418daee441c57384911984aa1f9e1cd01148842923885ddb
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c79fb6dfab48111b2addda947b91c78eef3c9ed159f42b201ffc3e3fad11fa08
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -23238,7 +23238,13 @@ KernelNodeAttrValue = LaunchAttributeValue
 ###############################################################################
 
 cpdef int get_local_runtime_version() except? -1:
-    r"""Return the version of the CUDA runtime this module was loaded against.
+    r"""Return the version of the local CUDA Runtime shared library.
+
+    Locates and loads the local ``cudart`` shared library via
+    ``cuda.pathfinder`` and queries its version. Unlike `runtime_get_version`,
+    which returns the version statically linked into ``cuda.bindings``, this
+    returns the version of the shared library installed in the local
+    environment.
 
     Returns:
         int: The runtime version, encoded as ``1000 * major + 10 * minor``.

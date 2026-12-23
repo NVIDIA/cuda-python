@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9665a239b0dce55cf9b040580a9e44360e2147b76d86634b59cf464953784f4c
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=abee178f2c6d746d8f7ec1eb795a6f44cceb4dd14bd4ba7fb2ef8f3d4f129241
 from typing import Any, Optional
 import cython
 import ctypes
@@ -40621,29 +40621,27 @@ def cudaGraphicsVDPAURegisterOutputSurface(vdpSurface, unsigned int flags):
 
 @cython.embedsignature(True)
 def getLocalRuntimeVersion():
-    r""" Returns the CUDA Runtime version of local shared library.
+    r""" Returns the CUDA Runtime version of the local shared library.
 
-    Returns in `*runtimeVersion` the version number of the current CUDA
-    Runtime instance. The version is returned as (1000 * major + 10 *
-    minor). For example, CUDA 9.2 would be represented by 9020.
+    Locates and loads the local ``cudart`` shared library via
+    ``cuda.pathfinder`` and queries its version. The version is returned as
+    ``(1000 * major + 10 * minor)``. For example, CUDA 9.2 would be
+    represented by 9020.
 
-    As of CUDA 12.0, this function no longer initializes CUDA. The purpose
-    of this API is solely to return a compile-time constant stating the
-    CUDA Toolkit version in the above format.
-
-    This function automatically returns :py:obj:`~.cudaErrorInvalidValue`
-    if the `runtimeVersion` argument is NULL.
+    Unlike :py:obj:`~.cudaRuntimeGetVersion`, which returns the version
+    statically linked into ``cuda.bindings``, this returns the version of
+    the shared library installed in the local environment.
 
     Returns
     -------
     cudaError_t
         :py:obj:`~.cudaSuccess`, :py:obj:`~.cudaErrorInvalidValue`
     runtimeVersion : int
-        Returns the CUDA Runtime version.
+        Returns the CUDA Runtime version of the local shared library.
 
     See Also
     --------
-    :py:obj:`~.cudaDriverGetVersion`, :py:obj:`~.cuDriverGetVersion`
+    :py:obj:`~.cudaRuntimeGetVersion`, :py:obj:`~.cudaDriverGetVersion`, :py:obj:`~.cuDriverGetVersion`
     """
     cdef int runtimeVersion = 0
     err = cyruntime.getLocalRuntimeVersion(&runtimeVersion)
