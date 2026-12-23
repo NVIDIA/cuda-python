@@ -119,6 +119,7 @@ cuda/core/
     ├── types.hpp            # Handle aliases, tagged values, inline accessors
     ├── api.hpp              # Prototypes of the handle factories and accessors
     ├── driver_api.hpp/.cpp  # Driver function-pointer table, version-gated shims
+    ├── logging.hpp/.cpp     # Driver log callback, thread-local error-note ring buffer
     ├── error.hpp/.cpp       # Thread-local error state, non-propagating reporting
     ├── py.hpp               # The one header that includes <Python.h>
     ├── context_scope.hpp    # Scoped-context helpers (namespace detail)
@@ -231,9 +232,11 @@ table each. `create_*_handle` fills it after the library has loaded.
 Two rules follow:
 
 1. Do not make a `DRIVER_CALL` while the caller holds a C++ lock, because the
-   fill acquires the GIL. Resolve the table before the lock
-   (`ensure_fn_table(FnTable::driver)`) and use the raw pointer inside it,
-   marked `// raw:` (see `deviceptr_import_ipc`).
+   fill acquires the GIL. Prefer resolving the function before the lock with
+   `auto fn = DRIVER_FN(name);` and calling `fn(...)` under the lock (see
+   `logging.cpp`). Existing code may also call
+   `ensure_fn_table(FnTable::driver)` before the lock and use the raw pointer
+   inside it, marked `// raw:` (see `deviceptr_import_ipc`).
 2. If the Cython layer gates a driver function, gate it at the version
    cuda-bindings requests it at (the number in the table), not at the version
    the driver first shipped it.
@@ -434,6 +437,7 @@ exactly one of these; none is ever dropped.
 | C++, a deleter or deferred cleanup | A `pw_*` wrapper, or `report_cuda_error()` / `report_message()` | Emits `CUDAWarning`. Never raises. |
 | Cython or Python, a `__dealloc__` or destructor-path callback | `warnings.warn(msg, CUDAWarning, stacklevel=2)` | Same. |
 | A CUDA user-object destructor callback | Nothing that needs the GIL. Hand the work to the deferred-cleanup queue with `Py_AddPendingCall` | CUDA forbids driver calls there, and acquiring the GIL there can deadlock with a GIL holder blocked in a driver call. GIL-free C API that only schedules work is fine. |
+| The CUDA driver log callback (`logging.cpp`) | Write only to the thread-local buffer; drop on OOM | Runs on the driver's thread under its log lock. Must make no driver calls, acquire no GIL, and never throw. |
 
 ### `p_` versus `pw_`
 
