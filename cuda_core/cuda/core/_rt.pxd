@@ -6,6 +6,7 @@ from cpython.object cimport PyObject
 from libc.stddef cimport size_t
 from libc.stdint cimport intptr_t
 
+from libcpp cimport bool as cpp_bool
 from libcpp.memory cimport shared_ptr, unique_ptr
 from libcpp.vector cimport vector
 
@@ -188,6 +189,12 @@ cdef extern from "_cpp/rt/handles.hpp" namespace "cuda_core::rt":
 # Wrapper function declarations (implemented in _rt.pyx)
 #
 # Consumer modules cimport these. Calls go through _rt.so.
+#
+# A consumer calls each function through a pointer of the type declared here,
+# not the type in the C++ header, so return types must match the C++ exactly.
+# Declare a C++ bool return as cpp_bool, never bint (int): MSVC sets only the
+# low byte of the return register for a bool, so reading it as int on Windows
+# can turn false into true.
 # =============================================================================
 
 # Thread-local error handling
@@ -214,7 +221,6 @@ cdef GreenCtxHandle get_context_green_ctx(const ContextHandle& h) noexcept nogil
 cdef GreenCtxHandle create_green_ctx_handle(
     cydriver.CUdevResource* resources, unsigned int nbResources,
     cydriver.CUdevice dev, unsigned int flags) except+ nogil
-cdef GreenCtxHandle create_green_ctx_handle_ref(cydriver.CUgreenCtx ctx) except+ nogil
 cdef ContextHandle get_primary_context(int device_id) except+ nogil
 cdef ContextHandle get_current_context() except+ nogil
 cdef cydriver.CUresult context_synchronize(
@@ -241,7 +247,7 @@ cdef cydriver.CUresult launch_host_function(
 cdef ContextHandle get_stream_context(const StreamHandle& h) noexcept nogil
 cdef StreamHandle get_legacy_stream() except+ nogil
 cdef StreamHandle get_per_thread_stream() except+ nogil
-cdef StreamHandle create_context_bound_legacy_stream(
+cdef StreamHandle create_legacy_stream_for_context(
     const ContextHandle& h_context) except+ nogil
 
 # Event handles
@@ -256,9 +262,9 @@ cdef EventHandle create_event_handle_ipc(
     const cydriver.CUipcEventHandle& ipc_handle, bint is_blocking_sync) except+ nogil
 
 # Event metadata getters
-cdef bint get_event_timing_enabled(const EventHandle& h) noexcept nogil
-cdef bint get_event_is_blocking_sync(const EventHandle& h) noexcept nogil
-cdef bint get_event_ipc_enabled(const EventHandle& h) noexcept nogil
+cdef cpp_bool get_event_timing_enabled(const EventHandle& h) noexcept nogil
+cdef cpp_bool get_event_is_blocking_sync(const EventHandle& h) noexcept nogil
+cdef cpp_bool get_event_ipc_enabled(const EventHandle& h) noexcept nogil
 cdef int get_event_device_id(const EventHandle& h) noexcept nogil
 cdef ContextHandle get_event_context(const EventHandle& h) noexcept nogil
 
@@ -302,7 +308,7 @@ cdef MemAllocationHandle create_mem_allocation_handle(
     size_t size, const cydriver.CUmemAllocationProp& prop,
     const cydriver.CUmemAccessDesc* descs, size_t count) except+ nogil
 cdef size_t mem_allocation_size(const MemAllocationHandle& h) noexcept nogil
-cdef bint mem_allocation_is_imported(const MemAllocationHandle& h) noexcept nogil
+cdef cpp_bool mem_allocation_is_imported(const MemAllocationHandle& h) noexcept nogil
 cdef MemAllocationHandle import_mem_allocation_handle(
     void* os_handle, cydriver.CUmemAllocationHandleType handle_type, size_t size,
     const cydriver.CUmemAccessDesc* descs, size_t count) except+ nogil
@@ -338,6 +344,9 @@ cdef LibraryHandle get_kernel_library(const KernelHandle& h) noexcept nogil
 
 # Graph handles
 cdef GraphHandle create_graph_handle(cydriver.CUgraph graph) except+ nogil
+cdef cydriver.CUresult clone_graph_definition(
+    const GraphHandle& h_source, GraphHandle* out_clone) except+
+cdef cydriver.CUresult rollback_graph_clone(GraphHandle& h_clone) noexcept
 cdef GraphHandle create_child_graph_handle(
     cydriver.CUgraph child_graph, const GraphHandle& h_parent,
     cydriver.CUgraphNode owner_node) except+ nogil

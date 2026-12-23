@@ -39,7 +39,7 @@ echo "Creating environment '${ENV_NAME}'…"
 #            cuda_python/docs/environment-docs.yml. Please KEEP THEM IN SYNC!
 conda create -y -n "${ENV_NAME}" \
     "python=${PYVER}" \
-    "cython>=3.2.5,<3.3" \
+    "cython>=3.3.1,<3.4" \
     myst-parser \
     numpy \
     numpydoc \
@@ -50,9 +50,7 @@ conda create -y -n "${ENV_NAME}" \
     "sphinx>=9,<10" \
     sphinx-copybutton \
     myst-nb \
-    enum_tools \
-    furo \
-    pyclibrary
+    furo
 
 conda activate "${ENV_NAME}"
 python -m pip install --upgrade pip

@@ -59,15 +59,16 @@ Each frame:
 ### Hardware
 
 - NVIDIA GPU with Compute Capability 7.0 or higher
-- A display (X11 on Linux, native window server on macOS/Windows). Headless
-  Linux environments (no `$DISPLAY`) will waive the sample.
+- A display (X11 on Linux, native window server on macOS / Windows). On
+  Linux without `$DISPLAY`, the sample renders offscreen through EGL on the
+  GPU and checks that the last frame shows the CUDA kernel's output. It
+  waives when neither a display nor an NVIDIA EGL device is available.
 
 ### Software
 
-- CUDA Toolkit 13.0 or newer (matches `cuda-python` 13.x)
+- CUDA Toolkit 13.0 or newer
 - Python 3.11 or newer
-- `cuda-python` (>=13.0.0)
-- `cuda-core` (>=1.0.0)
+- `cuda-core[cu13]` (>=1.0.0)
 - `numpy` (>=2.3.2)
 - `pyglet` (>=2.0)
 
@@ -111,11 +112,8 @@ closes automatically after `--frames` frames:
 Rendered 60 frames via CUDA/OpenGL interop. Done
 ```
 
-On a headless Linux runner the sample self-waives with:
-
-```
-No DISPLAY available; waiving GL interop sample.
-```
+On a headless Linux runner the sample renders the same frames offscreen and
+prints the same message. It waives when no NVIDIA GL context is available.
 
 ## Files
 

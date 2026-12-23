@@ -12,6 +12,7 @@ from contextlib import suppress
 from functools import cache
 
 import pytest
+from cuda_python_test_helpers.filesystem import filesystem_type
 
 import cuda.bindings.driver as cuda
 
@@ -96,28 +97,7 @@ def cufileVersionLessThan(target):
 @cache
 def isSupportedFilesystem():
     """Check if the current filesystem is supported (ext4 or xfs)."""
-    try:
-        # Try to get filesystem type from /proc/mounts
-        with open("/proc/mounts") as f:
-            for line in f:
-                parts = line.split()
-                if len(parts) >= 2:
-                    mount_point = parts[1]
-                    fs_type = parts[2]
-
-                    # Check if current directory is under this mount point
-                    current_dir = os.path.abspath(".")
-                    if current_dir.startswith(mount_point):
-                        fs_type_lower = fs_type.lower()
-                        logging.info(f"Current filesystem type: {fs_type_lower}")
-                        return fs_type_lower in ["ext4", "xfs"]
-
-        # If we get here, we couldn't determine the filesystem type
-        logging.warning("Could not determine filesystem type from /proc/mounts")
-        return False
-    except Exception as e:
-        logging.error(f"Error checking filesystem type: {e}")
-        return False
+    return filesystem_type(os.getcwd()) in ("ext4", "xfs")
 
 
 # These tests open/close the process-global driver inside their bodies, so

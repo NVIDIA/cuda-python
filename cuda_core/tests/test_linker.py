@@ -21,7 +21,7 @@ from cuda.core import (
 )
 from cuda.core._module import ObjectCode
 from cuda.core._program import _can_load_generated_ptx
-from cuda.core._utils.cuda_utils import CUDAError
+from cuda.core._utils.cuda_utils import CUDAError, driver
 
 ARCH = "sm_" + "".join(f"{i}" for i in Device().compute_capability)
 
@@ -44,6 +44,25 @@ else:
 
     class nvJitLinkError(Exception):
         pass
+
+
+@pytest.fixture
+def culink_backend(monkeypatch, init_cuda):
+    """Force the driver (cuLink) linker backend for one test.
+
+    Every CI row has a current nvJitLink, so the driver backend, a supported
+    fallback, is otherwise never selected. Only the backend selection is faked:
+    linking still calls the real cuLink* APIs.
+    """
+    # cuLink JIT-compiles NVRTC's PTX, so the driver must accept its PTX version.
+    if not _can_load_generated_ptx():
+        pytest.skip("PTX version too new for current driver")
+    monkeypatch.setattr(_linker, "_use_nvjitlink_backend", False)
+    monkeypatch.setattr(_linker, "_driver", driver)
+    # Rebuild the driver input-type table on first use; restored on teardown.
+    monkeypatch.setattr(_linker, "_inited", False)
+    monkeypatch.setattr(_linker, "_driver_input_types", None)
+    assert Linker.which_backend() == "driver"
 
 
 @pytest.fixture
@@ -127,9 +146,7 @@ def test_linker_link_ptx_nvjitlink(compile_ltoir_functions):
     assert linked_code.name == options.name
 
 
-# This test is not currently run in any CI job
-@pytest.mark.skipif(not is_culink_backend, reason="nvjitlink requires lto for ptx linking")
-def test_linker_link_ptx_culink(compile_ptx_functions):
+def test_linker_link_ptx_culink(culink_backend, compile_ptx_functions):
     options = LinkerOptions(arch=ARCH)
     linker = Linker(*compile_ptx_functions, options=options)
     linked_code = linker.link("ptx")
@@ -312,13 +329,8 @@ def test_linker_handle(compile_ptx_functions):
     assert int(handle) != 0
 
 
-# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-5")
-@pytest.mark.skipif(not is_culink_backend, reason="driver backend regression test")
-def test_driver_linker_lifetime_no_heap_corruption(compile_ptx_functions):
-    if not _can_load_generated_ptx():
-        pytest.skip("PTX version too new for current driver")
-
+def test_driver_linker_lifetime_no_heap_corruption(culink_backend, compile_ptx_functions):
     linker = Linker(*compile_ptx_functions, options=LinkerOptions(arch=ARCH))
     linker.link("cubin")
     linker.close()
@@ -332,13 +344,8 @@ def test_driver_linker_lifetime_no_heap_corruption(compile_ptx_functions):
     linker.close()
 
 
-# This test is not currently run in any CI job
 @pytest.mark.agent_authored(model="gpt-5")
-@pytest.mark.skipif(not is_culink_backend, reason="driver backend regression test")
-def test_driver_linker_preserves_error_log_after_close(init_cuda):
-    if not _can_load_generated_ptx():
-        pytest.skip("PTX version too new for current driver")
-
+def test_driver_linker_preserves_error_log_after_close(culink_backend):
     bad_kernel = """
 extern __device__ int Z();
 __global__ void A() { int r = Z(); }
@@ -574,6 +581,66 @@ def test_numba_debug_ignored_by_driver_backend_too(driver_binding):
         opts = LinkerOptions(arch="sm_80", numba_debug=True)
     formatted_options, option_keys = opts._prepare_driver_options()
     assert not any("NUMBA" in str(key) for key in option_keys)
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+@pytest.mark.parametrize(
+    ("field", "flag"),
+    [("time", "-time"), ("optimize_unused_variables", "-optimize-unused-variables")],
+)
+def test_valueless_flags_are_gated_on_truthiness(field, flag):
+    """A valueless nvJitLink switch must not be emitted for ``False``.
+
+    Both were gated on ``is not None``, which is only correct for the flags
+    that emit an explicit value (``-ftz=true|false`` and friends). So
+    ``time=False`` turned timing *on*, and ``optimize_unused_variables=False``
+    turned the optimization *on* -- silently changing the linked binary by
+    dropping device variables the caller asked to keep.
+    """
+    assert flag in LinkerOptions(arch=ARCH, **{field: True})._prepare_nvjitlink_options()
+    assert flag not in LinkerOptions(arch=ARCH, **{field: False})._prepare_nvjitlink_options()
+    assert flag not in LinkerOptions(arch=ARCH)._prepare_nvjitlink_options()
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+@pytest.mark.parametrize(
+    ("field", "flag"),
+    [("kernels_used", "-kernels-used"), ("variables_used", "-variables-used")],
+)
+@pytest.mark.parametrize("factory", [list, tuple], ids=["list", "tuple"])
+def test_sequence_options_accept_tuples(field, flag, factory):
+    """``str | tuple[str] | list[str]`` must all reach the linker.
+
+    The dispatch tested ``isinstance(..., list)``, so the documented tuple form
+    matched neither branch: no option was emitted and nothing was raised, and
+    the link silently kept every kernel/variable the caller meant to filter.
+    """
+    emitted = LinkerOptions(arch=ARCH, **{field: factory(("A", "B"))})._prepare_nvjitlink_options()
+    assert f"{flag}=A" in emitted
+    assert f"{flag}=B" in emitted
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+def test_linker_options_accepts_name_none():
+    """``name`` is annotated ``str | None``; ``None`` must fall back to the
+    documented default instead of raising ``AttributeError`` from ``.encode()``.
+    Same fix as ProgramOptions received in #2517."""
+    assert LinkerOptions(arch=ARCH, name=None).name == "<default linker>"
+
+
+@pytest.mark.agent_authored(model="claude-opus-5")
+@pytest.mark.parametrize("field", ["time", "optimize_unused_variables"])
+def test_prepare_driver_options_ignores_disabled_flags(driver_binding, field):
+    """An option the caller turned OFF is not an option the driver must support.
+
+    ``time=False`` raised "time option is not supported by the driver API" and
+    ``optimize_unused_variables=False`` emitted a DeprecationWarning, both for
+    a flag that would never have been sent.
+    """
+    opts = LinkerOptions(arch="sm_80", **{field: False})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        opts._prepare_driver_options()
 
 
 def test_linker_empty_object_codes_raises():

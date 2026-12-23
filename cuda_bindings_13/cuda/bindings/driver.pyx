@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=492f91fc00c03619bc638a3d6751fe2fce43f64f4a6c853235cb6ff2d94ebab1
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ba0f937486fb6ec1bb64d9a31f500adb1b07680b5bb24af20702911abfc5be23
 from typing import Any, Optional
 import cython
 import ctypes
@@ -371,7 +371,7 @@ MAX_PLANES = cydriver.MAX_PLANES
 CUDA_EGL_INFINITE_TIMEOUT = cydriver.CUDA_EGL_INFINITE_TIMEOUT
 
 class CUipcMem_flags(_FastEnum):
-    """
+    r"""
     CUDA Ipc Mem Flags
     """
 
@@ -382,7 +382,7 @@ class CUipcMem_flags(_FastEnum):
     )
 
 class CUmemAttach_flags(_FastEnum):
-    """
+    r"""
     CUDA Mem Attach Flags
     """
 
@@ -405,7 +405,7 @@ class CUmemAttach_flags(_FastEnum):
     )
 
 class CUctx_flags(_FastEnum):
-    """
+    r"""
     Context creation flags
     """
 
@@ -475,7 +475,7 @@ class CUctx_flags(_FastEnum):
     CU_CTX_FLAGS_MASK = cydriver.CUctx_flags_enum.CU_CTX_FLAGS_MASK
 
 class CUevent_sched_flags(_FastEnum):
-    """
+    r"""
     Event sched flags
     """
 
@@ -504,7 +504,7 @@ class CUevent_sched_flags(_FastEnum):
     )
 
 class cl_event_flags(_FastEnum):
-    """
+    r"""
     NVCL event scheduling flags
     """
 
@@ -533,7 +533,7 @@ class cl_event_flags(_FastEnum):
     )
 
 class cl_context_flags(_FastEnum):
-    """
+    r"""
     NVCL context scheduling flags
     """
 
@@ -562,7 +562,7 @@ class cl_context_flags(_FastEnum):
     )
 
 class CUhostTaskSyncMode(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -579,7 +579,7 @@ class CUhostTaskSyncMode(_FastEnum):
     )
 
 class CUstream_flags(_FastEnum):
-    """
+    r"""
     Stream creation flags
     """
 
@@ -596,7 +596,7 @@ class CUstream_flags(_FastEnum):
     )
 
 class CUevent_flags(_FastEnum):
-    """
+    r"""
     Event creation flags
     """
 
@@ -625,7 +625,7 @@ class CUevent_flags(_FastEnum):
     )
 
 class CUevent_record_flags(_FastEnum):
-    """
+    r"""
     Event record flags
     """
 
@@ -643,7 +643,7 @@ class CUevent_record_flags(_FastEnum):
     )
 
 class CUevent_wait_flags(_FastEnum):
-    """
+    r"""
     Event wait flags
     """
 
@@ -661,7 +661,7 @@ class CUevent_wait_flags(_FastEnum):
     )
 
 class CUatomicOperation(_FastEnum):
-    """
+    r"""
     CUDA-valid Atomic Operations
     """
 
@@ -694,7 +694,7 @@ class CUatomicOperation(_FastEnum):
     CU_ATOMIC_OPERATION_MAX = cydriver.CUatomicOperation_enum.CU_ATOMIC_OPERATION_MAX
 
 class CUatomicOperationCapability(_FastEnum):
-    """
+    r"""
     CUDA-valid Atomic Operation capabilities
     """
 
@@ -713,7 +713,7 @@ class CUatomicOperationCapability(_FastEnum):
     CU_ATOMIC_CAPABILITY_VECTOR_32x4 = cydriver.CUatomicOperationCapability_enum.CU_ATOMIC_CAPABILITY_VECTOR_32x4
 
 class CUstreamWaitValue_flags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.cuStreamWaitValue32` and
     :py:obj:`~.cuStreamWaitValue64`
     """
@@ -721,7 +721,7 @@ class CUstreamWaitValue_flags(_FastEnum):
 
     CU_STREAM_WAIT_VALUE_GEQ = (
         cydriver.CUstreamWaitValue_flags_enum.CU_STREAM_WAIT_VALUE_GEQ,
-        'Wait until (int32_t)(*addr - value) >= 0 (or int64_t for 64 bit values).\n'
+        'Wait until (int32_t)(\\*addr - value) >= 0 (or int64_t for 64 bit values).\n'
         'Note this is a cyclic comparison which ignores wraparound. (Default\n'
         'behavior.)\n'
     )
@@ -729,20 +729,20 @@ class CUstreamWaitValue_flags(_FastEnum):
 
     CU_STREAM_WAIT_VALUE_EQ = (
         cydriver.CUstreamWaitValue_flags_enum.CU_STREAM_WAIT_VALUE_EQ,
-        'Wait until *addr == value.\n'
+        'Wait until \\*addr == value.\n'
     )
 
 
     CU_STREAM_WAIT_VALUE_AND = (
         cydriver.CUstreamWaitValue_flags_enum.CU_STREAM_WAIT_VALUE_AND,
-        'Wait until (*addr & value) != 0.\n'
+        'Wait until (\\*addr & value) != 0.\n'
     )
 
 
     CU_STREAM_WAIT_VALUE_NOR = (
         cydriver.CUstreamWaitValue_flags_enum.CU_STREAM_WAIT_VALUE_NOR,
-        'Wait until ~(*addr | value) != 0. Support for this operation can be queried\n'
-        'with :py:obj:`~.cuDeviceGetAttribute()` and\n'
+        'Wait until ~(\\*addr | value) != 0. Support for this operation can be\n'
+        'queried with :py:obj:`~.cuDeviceGetAttribute()` and\n'
         ':py:obj:`~.CU_DEVICE_ATTRIBUTE_CAN_USE_STREAM_WAIT_VALUE_NOR`.\n'
     )
 
@@ -761,7 +761,7 @@ class CUstreamWaitValue_flags(_FastEnum):
     )
 
 class CUstreamWriteValue_flags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.cuStreamWriteValue32`
     """
 
@@ -782,7 +782,7 @@ class CUstreamWriteValue_flags(_FastEnum):
     )
 
 class CUstreamBatchMemOpType(_FastEnum):
-    """
+    r"""
     Operations for :py:obj:`~.cuStreamBatchMemOp`
     """
 
@@ -831,7 +831,7 @@ class CUstreamBatchMemOpType(_FastEnum):
     )
 
 class CUstreamMemoryBarrier_flags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.CUstreamBatchMemOpParams.memoryBarrier`
     """
 
@@ -848,7 +848,7 @@ class CUstreamMemoryBarrier_flags(_FastEnum):
     )
 
 class CUstreamAtomicReductionOpType(_FastEnum):
-    """
+    r"""
     Atomic reduction operation types for
     :py:obj:`~.CUstreamBatchMemOpParams.atomicReduction.reductionOp`
     """
@@ -856,23 +856,23 @@ class CUstreamAtomicReductionOpType(_FastEnum):
 
     CU_STREAM_ATOMIC_REDUCTION_OP_ADD = (
         cydriver.CUstreamAtomicReductionOpType_enum.CU_STREAM_ATOMIC_REDUCTION_OP_ADD,
-        'Performs an atomic ADD: *(address) = *(address) + value\n'
+        'Performs an atomic ADD: \\*(address) = \\*(address) + value\n'
     )
 
 
     CU_STREAM_ATOMIC_REDUCTION_OP_AND = (
         cydriver.CUstreamAtomicReductionOpType_enum.CU_STREAM_ATOMIC_REDUCTION_OP_AND,
-        'Performs an atomic AND: *(address) = *(address) & value\n'
+        'Performs an atomic AND: \\*(address) = \\*(address) & value\n'
     )
 
 
     CU_STREAM_ATOMIC_REDUCTION_OP_OR = (
         cydriver.CUstreamAtomicReductionOpType_enum.CU_STREAM_ATOMIC_REDUCTION_OP_OR,
-        'Performs an atomic OR: *(address) = *(address) | value\n'
+        'Performs an atomic OR: \\*(address) = \\*(address) | value\n'
     )
 
 class CUstreamAtomicReductionDataType(_FastEnum):
-    """
+    r"""
     Atomic reduction data types for
     :py:obj:`~.CUstreamBatchMemOpParams.atomicReduction.dataType`
     """
@@ -882,7 +882,7 @@ class CUstreamAtomicReductionDataType(_FastEnum):
     CU_STREAM_ATOMIC_REDUCTION_UNSIGNED_64 = cydriver.CUstreamAtomicReductionDataType_enum.CU_STREAM_ATOMIC_REDUCTION_UNSIGNED_64
 
 class CUoccupancy_flags(_FastEnum):
-    """
+    r"""
     Occupancy calculator flag
     """
 
@@ -899,7 +899,7 @@ class CUoccupancy_flags(_FastEnum):
     )
 
 class CUstreamUpdateCaptureDependencies_flags(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.cuStreamUpdateCaptureDependencies`
     """
 
@@ -916,7 +916,7 @@ class CUstreamUpdateCaptureDependencies_flags(_FastEnum):
     )
 
 class CUasyncNotificationType(_FastEnum):
-    """
+    r"""
     Types of async notification that can be sent
     """
 
@@ -927,7 +927,7 @@ class CUasyncNotificationType(_FastEnum):
     )
 
 class CUarray_format(_FastEnum):
-    """
+    r"""
     Array formats
     """
 
@@ -1328,7 +1328,7 @@ class CUarray_format(_FastEnum):
     CU_AD_FORMAT_MAX = cydriver.CUarray_format_enum.CU_AD_FORMAT_MAX
 
 class CUaddress_mode(_FastEnum):
-    """
+    r"""
     Texture reference addressing modes
     """
 
@@ -1357,7 +1357,7 @@ class CUaddress_mode(_FastEnum):
     )
 
 class CUfilter_mode(_FastEnum):
-    """
+    r"""
     Texture reference filtering modes
     """
 
@@ -1374,7 +1374,7 @@ class CUfilter_mode(_FastEnum):
     )
 
 class CUdevice_attribute(_FastEnum):
-    """
+    r"""
     Device properties
     """
 
@@ -2437,7 +2437,7 @@ class CUdevice_attribute(_FastEnum):
     CU_DEVICE_ATTRIBUTE_MAX = cydriver.CUdevice_attribute_enum.CU_DEVICE_ATTRIBUTE_MAX
 
 class CUpointer_attribute(_FastEnum):
-    """
+    r"""
     Pointer information
     """
 
@@ -2584,7 +2584,7 @@ class CUpointer_attribute(_FastEnum):
     )
 
 class CUfunction_attribute(_FastEnum):
-    """
+    r"""
     Function properties
     """
 
@@ -2627,7 +2627,7 @@ class CUfunction_attribute(_FastEnum):
     CU_FUNC_ATTRIBUTE_PTX_VERSION = (
         cydriver.CUfunction_attribute_enum.CU_FUNC_ATTRIBUTE_PTX_VERSION,
         'The PTX virtual architecture version for which the function was compiled.\n'
-        'This value is the major PTX version * 10 + the minor PTX version, so a PTX\n'
+        'This value is the major PTX version \\* 10 + the minor PTX version, so a PTX\n'
         'version 1.3 function would return the value 13. Note that this may return\n'
         'the undefined value of 0 for cubins compiled prior to CUDA 3.0.\n'
     )
@@ -2636,7 +2636,7 @@ class CUfunction_attribute(_FastEnum):
     CU_FUNC_ATTRIBUTE_BINARY_VERSION = (
         cydriver.CUfunction_attribute_enum.CU_FUNC_ATTRIBUTE_BINARY_VERSION,
         'The binary architecture version for which the function was compiled. This\n'
-        'value is the major binary version * 10 + the minor binary version, so a\n'
+        'value is the major binary version \\* 10 + the minor binary version, so a\n'
         'binary version 1.3 function would return the value 13. Note that this will\n'
         'return a value of 10 for legacy cubins that do not have a properly-encoded\n'
         'binary architecture version.\n'
@@ -2772,7 +2772,7 @@ class CUfunction_attribute(_FastEnum):
     CU_FUNC_ATTRIBUTE_MAX = cydriver.CUfunction_attribute_enum.CU_FUNC_ATTRIBUTE_MAX
 
 class CUfunc_cache(_FastEnum):
-    """
+    r"""
     Function cache configurations
     """
 
@@ -2801,7 +2801,7 @@ class CUfunc_cache(_FastEnum):
     )
 
 class CUsharedconfig(_FastEnum):
-    """
+    r"""
     [Deprecated]  Shared memory configurations
     """
 
@@ -2824,7 +2824,7 @@ class CUsharedconfig(_FastEnum):
     )
 
 class CUshared_carveout(_FastEnum):
-    """
+    r"""
     Shared memory carveout configurations. These may be passed to
     :py:obj:`~.cuFuncSetAttribute` or :py:obj:`~.cuKernelSetAttribute`
     """
@@ -2848,7 +2848,7 @@ class CUshared_carveout(_FastEnum):
     )
 
 class CUmemorytype(_FastEnum):
-    """
+    r"""
     Memory types
     """
 
@@ -2877,7 +2877,7 @@ class CUmemorytype(_FastEnum):
     )
 
 class CUcomputemode(_FastEnum):
-    """
+    r"""
     Compute Modes
     """
 
@@ -2902,7 +2902,7 @@ class CUcomputemode(_FastEnum):
     )
 
 class CUmem_advise(_FastEnum):
-    """
+    r"""
     Memory advise values
     """
 
@@ -2945,7 +2945,7 @@ class CUmem_advise(_FastEnum):
     )
 
 class CUmem_range_attribute(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -2999,7 +2999,7 @@ class CUmem_range_attribute(_FastEnum):
     )
 
 class CUjit_option(_FastEnum):
-    """
+    r"""
     Online compiler and linker options
     """
 
@@ -3041,7 +3041,7 @@ class CUjit_option(_FastEnum):
         'Pointer to a buffer in which to print any log messages that are\n'
         'informational in nature (the buffer size is specified via option\n'
         ':py:obj:`~.CU_JIT_INFO_LOG_BUFFER_SIZE_BYTES`)\n'
-        'Option type: char *\n'
+        'Option type: char \\*\n'
         'Applies to: compiler and linker\n'
     )
 
@@ -3061,7 +3061,7 @@ class CUjit_option(_FastEnum):
         'Pointer to a buffer in which to print any log messages that reflect errors\n'
         '(the buffer size is specified via option\n'
         ':py:obj:`~.CU_JIT_ERROR_LOG_BUFFER_SIZE_BYTES`)\n'
-        'Option type: char *\n'
+        'Option type: char \\*\n'
         'Applies to: compiler and linker\n'
     )
 
@@ -3170,7 +3170,7 @@ class CUjit_option(_FastEnum):
         'It is only allowed to register symbols that correspond to unresolved global\n'
         'variables.\n'
         'It is illegal to register the same device symbol at multiple addresses.\n'
-        'Option type: const char **\n'
+        'Option type: const char \\*\\*\n'
         'Applies to: dynamic linker only\n'
     )
 
@@ -3180,7 +3180,7 @@ class CUjit_option(_FastEnum):
         'Array of host addresses that will be used to relocate corresponding device\n'
         'symbols stored in :py:obj:`~.CU_JIT_GLOBAL_SYMBOL_NAMES`.\n'
         'Must contain :py:obj:`~.CU_JIT_GLOBAL_SYMBOL_COUNT` entries.\n'
-        'Option type: void **\n'
+        'Option type: void \\*\\*\n'
         'Applies to: dynamic linker only\n'
     )
 
@@ -3334,7 +3334,7 @@ class CUjit_option(_FastEnum):
     CU_JIT_NUM_OPTIONS = cydriver.CUjit_option_enum.CU_JIT_NUM_OPTIONS
 
 class CUjit_target(_FastEnum):
-    """
+    r"""
     Online compilation targets
     """
 
@@ -3550,7 +3550,7 @@ class CUjit_target(_FastEnum):
     CU_TARGET_COMPUTE_121F = cydriver.CUjit_target_enum.CU_TARGET_COMPUTE_121F
 
 class CUjit_fallback(_FastEnum):
-    """
+    r"""
     Cubin matching fallback strategies
     """
 
@@ -3567,7 +3567,7 @@ class CUjit_fallback(_FastEnum):
     )
 
 class CUjit_cacheMode(_FastEnum):
-    """
+    r"""
     Caching modes for dlcm
     """
 
@@ -3590,7 +3590,7 @@ class CUjit_cacheMode(_FastEnum):
     )
 
 class CUjitInputType(_FastEnum):
-    """
+    r"""
     Device code formats
     """
 
@@ -3642,7 +3642,7 @@ class CUjitInputType(_FastEnum):
     CU_JIT_NUM_INPUT_TYPES = cydriver.CUjitInputType_enum.CU_JIT_NUM_INPUT_TYPES
 
 class CUgraphicsRegisterFlags(_FastEnum):
-    """
+    r"""
     Flags to register a graphics resource
     """
 
@@ -3657,7 +3657,7 @@ class CUgraphicsRegisterFlags(_FastEnum):
     CU_GRAPHICS_REGISTER_FLAGS_TEXTURE_GATHER = cydriver.CUgraphicsRegisterFlags_enum.CU_GRAPHICS_REGISTER_FLAGS_TEXTURE_GATHER
 
 class CUgraphicsMapResourceFlags(_FastEnum):
-    """
+    r"""
     Flags for mapping and unmapping interop resources
     """
 
@@ -3668,7 +3668,7 @@ class CUgraphicsMapResourceFlags(_FastEnum):
     CU_GRAPHICS_MAP_RESOURCE_FLAGS_WRITE_DISCARD = cydriver.CUgraphicsMapResourceFlags_enum.CU_GRAPHICS_MAP_RESOURCE_FLAGS_WRITE_DISCARD
 
 class CUarray_cubemap_face(_FastEnum):
-    """
+    r"""
     Array indices for cube faces
     """
 
@@ -3709,7 +3709,7 @@ class CUarray_cubemap_face(_FastEnum):
     )
 
 class CUlimit(_FastEnum):
-    """
+    r"""
     Limits
     """
 
@@ -3787,7 +3787,7 @@ class CUlimit(_FastEnum):
     CU_LIMIT_MAX = cydriver.CUlimit_enum.CU_LIMIT_MAX
 
 class CUresourcetype(_FastEnum):
-    """
+    r"""
     Resource types
     """
 
@@ -3816,7 +3816,7 @@ class CUresourcetype(_FastEnum):
     )
 
 class CUaccessProperty(_FastEnum):
-    """
+    r"""
     Specifies performance hint with :py:obj:`~.CUaccessPolicyWindow`
     for hitProp and missProp members.
     """
@@ -3840,7 +3840,7 @@ class CUaccessProperty(_FastEnum):
     )
 
 class CUgraphConditionalNodeType(_FastEnum):
-    """
+    r"""
     Conditional node types
     """
 
@@ -3868,7 +3868,7 @@ class CUgraphConditionalNodeType(_FastEnum):
     )
 
 class CUgraphNodeType(_FastEnum):
-    """
+    r"""
     Graph node types
     """
 
@@ -3997,7 +3997,7 @@ class CUgraphNodeType(_FastEnum):
     )
 
 class CUgraphDependencyType(_FastEnum):
-    """
+    r"""
     Type annotations that can be applied to graph edges as part of
     :py:obj:`~.CUgraphEdgeData`.
     """
@@ -4019,7 +4019,7 @@ class CUgraphDependencyType(_FastEnum):
     )
 
 class CUgraphInstantiateResult(_FastEnum):
-    """
+    r"""
     Graph instantiation results
     """
 
@@ -4063,7 +4063,7 @@ class CUgraphInstantiateResult(_FastEnum):
     )
 
 class CUsynchronizationPolicy(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -4076,7 +4076,7 @@ class CUsynchronizationPolicy(_FastEnum):
     CU_SYNC_POLICY_BLOCKING_SYNC = cydriver.CUsynchronizationPolicy_enum.CU_SYNC_POLICY_BLOCKING_SYNC
 
 class CUclusterSchedulingPolicy(_FastEnum):
-    """
+    r"""
     Cluster scheduling policies. These may be passed to
     :py:obj:`~.cuFuncSetAttribute` or :py:obj:`~.cuKernelSetAttribute`
     """
@@ -4102,7 +4102,7 @@ class CUclusterSchedulingPolicy(_FastEnum):
     CU_CLUSTER_SCHEDULING_POLICY_RUBIN_DSMEM_LOCALITY = cydriver.CUclusterSchedulingPolicy_enum.CU_CLUSTER_SCHEDULING_POLICY_RUBIN_DSMEM_LOCALITY
 
 class CUlaunchMemSyncDomain(_FastEnum):
-    """
+    r"""
     Memory Synchronization Domain  A kernel can be launched in a
     specified memory synchronization domain that affects all memory
     operations issued by that kernel. A memory barrier issued in one
@@ -4136,7 +4136,7 @@ class CUlaunchMemSyncDomain(_FastEnum):
     )
 
 class CUlaunchAttributePortableClusterMode(_FastEnum):
-    """
+    r"""
     Enum for defining applicability of portable cluster size, used with
     :py:obj:`~.cuLaunchKernelEx`
     """
@@ -4162,7 +4162,7 @@ class CUlaunchAttributePortableClusterMode(_FastEnum):
     )
 
 class CUsharedMemoryMode(_FastEnum):
-    """
+    r"""
     Shared memory related attributes for use with
     :py:obj:`~.cuLaunchKernelEx`
     """
@@ -4206,7 +4206,7 @@ class CUsharedMemoryMode(_FastEnum):
     )
 
 class CUlaunchAttributeID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.CUlaunchAttribute`
     """
@@ -4451,7 +4451,7 @@ class CUlaunchAttributeID(_FastEnum):
     )
 
 class CUstreamCaptureStatus(_FastEnum):
-    """
+    r"""
     Possible stream capture statuses returned by
     :py:obj:`~.cuStreamIsCapturing`
     """
@@ -4476,7 +4476,7 @@ class CUstreamCaptureStatus(_FastEnum):
     )
 
 class CUstreamCaptureMode(_FastEnum):
-    """
+    r"""
     Possible modes for stream capture thread interactions. For more
     details see :py:obj:`~.cuStreamBeginCapture` and
     :py:obj:`~.cuThreadExchangeStreamCaptureMode`
@@ -4489,7 +4489,7 @@ class CUstreamCaptureMode(_FastEnum):
     CU_STREAM_CAPTURE_MODE_RELAXED = cydriver.CUstreamCaptureMode_enum.CU_STREAM_CAPTURE_MODE_RELAXED
 
 class CUdriverProcAddress_flags(_FastEnum):
-    """
+    r"""
     Flags to specify search options. For more details see
     :py:obj:`~.cuGetProcAddress`
     """
@@ -4513,7 +4513,7 @@ class CUdriverProcAddress_flags(_FastEnum):
     )
 
 class CUdriverProcAddressQueryResult(_FastEnum):
-    """
+    r"""
     Flags to indicate search status. For more details see
     :py:obj:`~.cuGetProcAddress`
     """
@@ -4537,7 +4537,7 @@ class CUdriverProcAddressQueryResult(_FastEnum):
     )
 
 class CUexecAffinityType(_FastEnum):
-    """
+    r"""
     Execution Affinity Types
     """
 
@@ -4550,7 +4550,7 @@ class CUexecAffinityType(_FastEnum):
     CU_EXEC_AFFINITY_TYPE_MAX = cydriver.CUexecAffinityType_enum.CU_EXEC_AFFINITY_TYPE_MAX
 
 class CUcigDataType(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -4567,7 +4567,7 @@ class CUcigDataType(_FastEnum):
     )
 
 class CUstreamCigDataType(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -4584,7 +4584,7 @@ class CUstreamCigDataType(_FastEnum):
     )
 
 class CUlibraryOption(_FastEnum):
-    """
+    r"""
     Library options to be specified with
     :py:obj:`~.cuLibraryLoadData()` or
     :py:obj:`~.cuLibraryLoadFromFile()`
@@ -4608,7 +4608,7 @@ class CUlibraryOption(_FastEnum):
     CU_LIBRARY_NUM_OPTIONS = cydriver.CUlibraryOption_enum.CU_LIBRARY_NUM_OPTIONS
 
 class CUresult(_FastEnum):
-    """
+    r"""
     Error codes
     """
 
@@ -5430,7 +5430,7 @@ class CUresult(_FastEnum):
     )
 
 class CUdevice_P2PAttribute(_FastEnum):
-    """
+    r"""
     P2P Attributes
     """
 
@@ -5471,7 +5471,7 @@ class CUdevice_P2PAttribute(_FastEnum):
     )
 
 class CUresourceViewFormat(_FastEnum):
-    """
+    r"""
     Resource view format
     """
 
@@ -5686,7 +5686,7 @@ class CUresourceViewFormat(_FastEnum):
     )
 
 class CUtensorMapDataType(_FastEnum):
-    """
+    r"""
     Tensor map data type
     """
 
@@ -5723,7 +5723,7 @@ class CUtensorMapDataType(_FastEnum):
     CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B = cydriver.CUtensorMapDataType_enum.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B
 
 class CUtensorMapInterleave(_FastEnum):
-    """
+    r"""
     Tensor map interleave layout type
     """
 
@@ -5734,7 +5734,7 @@ class CUtensorMapInterleave(_FastEnum):
     CU_TENSOR_MAP_INTERLEAVE_32B = cydriver.CUtensorMapInterleave_enum.CU_TENSOR_MAP_INTERLEAVE_32B
 
 class CUtensorMapSwizzle(_FastEnum):
-    """
+    r"""
     Tensor map swizzling mode of shared memory banks
     """
 
@@ -5753,7 +5753,7 @@ class CUtensorMapSwizzle(_FastEnum):
     CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B = cydriver.CUtensorMapSwizzle_enum.CU_TENSOR_MAP_SWIZZLE_128B_ATOM_64B
 
 class CUtensorMapL2promotion(_FastEnum):
-    """
+    r"""
     Tensor map L2 promotion type
     """
 
@@ -5766,7 +5766,7 @@ class CUtensorMapL2promotion(_FastEnum):
     CU_TENSOR_MAP_L2_PROMOTION_L2_256B = cydriver.CUtensorMapL2promotion_enum.CU_TENSOR_MAP_L2_PROMOTION_L2_256B
 
 class CUtensorMapFloatOOBfill(_FastEnum):
-    """
+    r"""
     Tensor map out-of-bounds fill type
     """
 
@@ -5775,7 +5775,7 @@ class CUtensorMapFloatOOBfill(_FastEnum):
     CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA = cydriver.CUtensorMapFloatOOBfill_enum.CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA
 
 class CUtensorMapIm2ColWideMode(_FastEnum):
-    """
+    r"""
     Tensor map Im2Col wide mode
     """
 
@@ -5784,7 +5784,7 @@ class CUtensorMapIm2ColWideMode(_FastEnum):
     CU_TENSOR_MAP_IM2COL_WIDE_MODE_W128 = cydriver.CUtensorMapIm2ColWideMode_enum.CU_TENSOR_MAP_IM2COL_WIDE_MODE_W128
 
 class CUtensorMapAllocClass(_FastEnum):
-    """
+    r"""
     Tensor-map allocation class. On devices where allocation-class
     selection affects Tensor Memory Accelerator (TMA) out-of-bounds
     address generation, this controls the mode encoded in a
@@ -5819,7 +5819,7 @@ class CUtensorMapAllocClass(_FastEnum):
     )
 
 class CUDA_POINTER_ATTRIBUTE_ACCESS_FLAGS(_FastEnum):
-    """
+    r"""
     Access flags that specify the level of access the current context's
     device has on the memory referenced.
     """
@@ -5845,7 +5845,7 @@ class CUDA_POINTER_ATTRIBUTE_ACCESS_FLAGS(_FastEnum):
     )
 
 class CUexternalMemoryHandleType(_FastEnum):
-    """
+    r"""
     External memory handle types
     """
 
@@ -5904,7 +5904,7 @@ class CUexternalMemoryHandleType(_FastEnum):
     )
 
 class CUexternalSemaphoreHandleType(_FastEnum):
-    """
+    r"""
     External semaphore handle types
     """
 
@@ -5969,7 +5969,7 @@ class CUexternalSemaphoreHandleType(_FastEnum):
     )
 
 class CUmemAllocationHandleType(_FastEnum):
-    """
+    r"""
     Flags for specifying particular handle types
     """
 
@@ -6008,7 +6008,7 @@ class CUmemAllocationHandleType(_FastEnum):
     CU_MEM_HANDLE_TYPE_MAX = cydriver.CUmemAllocationHandleType_enum.CU_MEM_HANDLE_TYPE_MAX
 
 class CUmemAccess_flags(_FastEnum):
-    """
+    r"""
     Specifies the memory protection flags for mapping.
     """
 
@@ -6033,7 +6033,7 @@ class CUmemAccess_flags(_FastEnum):
     CU_MEM_ACCESS_FLAGS_PROT_MAX = cydriver.CUmemAccess_flags_enum.CU_MEM_ACCESS_FLAGS_PROT_MAX
 
 class CUmemLocationType(_FastEnum):
-    """
+    r"""
     Specifies the type of location
     """
 
@@ -6087,7 +6087,7 @@ class CUmemLocationType(_FastEnum):
     CU_MEM_LOCATION_TYPE_MAX = cydriver.CUmemLocationType_enum.CU_MEM_LOCATION_TYPE_MAX
 
 class CUmemAllocationType(_FastEnum):
-    """
+    r"""
     Defines the allocation types available
     """
 
@@ -6109,7 +6109,7 @@ class CUmemAllocationType(_FastEnum):
     CU_MEM_ALLOCATION_TYPE_MAX = cydriver.CUmemAllocationType_enum.CU_MEM_ALLOCATION_TYPE_MAX
 
 class CUmemAllocationGranularity_flags(_FastEnum):
-    """
+    r"""
     Flag for requesting different optimal and required granularities
     for an allocation.
     """
@@ -6127,7 +6127,7 @@ class CUmemAllocationGranularity_flags(_FastEnum):
     )
 
 class CUmemRangeHandleType(_FastEnum):
-    """
+    r"""
     Specifies the handle type for address range
     """
 
@@ -6136,7 +6136,7 @@ class CUmemRangeHandleType(_FastEnum):
     CU_MEM_RANGE_HANDLE_TYPE_MAX = cydriver.CUmemRangeHandleType_enum.CU_MEM_RANGE_HANDLE_TYPE_MAX
 
 class CUmemRangeFlags(_FastEnum):
-    """
+    r"""
     Flag for requesting handle type for address range.
     """
 
@@ -6147,7 +6147,7 @@ class CUmemRangeFlags(_FastEnum):
     )
 
 class CUarraySparseSubresourceType(_FastEnum):
-    """
+    r"""
     Sparse subresource types
     """
 
@@ -6156,7 +6156,7 @@ class CUarraySparseSubresourceType(_FastEnum):
     CU_ARRAY_SPARSE_SUBRESOURCE_TYPE_MIPTAIL = cydriver.CUarraySparseSubresourceType_enum.CU_ARRAY_SPARSE_SUBRESOURCE_TYPE_MIPTAIL
 
 class CUmemOperationType(_FastEnum):
-    """
+    r"""
     Memory operation types
     """
 
@@ -6165,14 +6165,14 @@ class CUmemOperationType(_FastEnum):
     CU_MEM_OPERATION_TYPE_UNMAP = cydriver.CUmemOperationType_enum.CU_MEM_OPERATION_TYPE_UNMAP
 
 class CUmemHandleType(_FastEnum):
-    """
+    r"""
     Memory handle types
     """
 
     CU_MEM_HANDLE_TYPE_GENERIC = cydriver.CUmemHandleType_enum.CU_MEM_HANDLE_TYPE_GENERIC
 
 class CUmemAllocationCompType(_FastEnum):
-    """
+    r"""
     Specifies compression attribute for an allocation.
     """
 
@@ -6189,7 +6189,7 @@ class CUmemAllocationCompType(_FastEnum):
     )
 
 class CUmulticastGranularity_flags(_FastEnum):
-    """
+    r"""
     Flags for querying different granularities for a multicast object
     """
 
@@ -6206,7 +6206,7 @@ class CUmulticastGranularity_flags(_FastEnum):
     )
 
 class CUgraphExecUpdateResult(_FastEnum):
-    """
+    r"""
     CUDA Graph Update error types
     """
 
@@ -6270,7 +6270,7 @@ class CUgraphExecUpdateResult(_FastEnum):
     )
 
 class CUmemPool_attribute(_FastEnum):
-    """
+    r"""
     CUDA memory pool attributes
     """
 
@@ -6402,7 +6402,7 @@ class CUmemPool_attribute(_FastEnum):
     )
 
 class CUmemcpyFlags(_FastEnum):
-    """
+    r"""
     Flags to specify for copies within a batch. For more details see
     :py:obj:`~.cuMemcpyBatchAsync`.
     """
@@ -6417,7 +6417,7 @@ class CUmemcpyFlags(_FastEnum):
     )
 
 class CUmemcpySrcAccessOrder(_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the source access ordering
     CUDA must maintain. The destination will always be accessed in
     stream order.
@@ -6462,7 +6462,7 @@ class CUmemcpySrcAccessOrder(_FastEnum):
     CU_MEMCPY_SRC_ACCESS_ORDER_MAX = cydriver.CUmemcpySrcAccessOrder_enum.CU_MEMCPY_SRC_ACCESS_ORDER_MAX
 
 class CUmemcpy3DOperandType(_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the operand type for
     individual copies specified in :py:obj:`~.cuMemcpy3DBatchAsync`.
     """
@@ -6482,7 +6482,7 @@ class CUmemcpy3DOperandType(_FastEnum):
     CU_MEMCPY_OPERAND_TYPE_MAX = cydriver.CUmemcpy3DOperandType_enum.CU_MEMCPY_OPERAND_TYPE_MAX
 
 class CUgraphMem_attribute(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -6516,7 +6516,7 @@ class CUgraphMem_attribute(_FastEnum):
     )
 
 class CUgraphChildGraphNodeOwnership(_FastEnum):
-    """
+    r"""
     Child graph node ownership
     """
 
@@ -6548,7 +6548,7 @@ class CUgraphChildGraphNodeOwnership(_FastEnum):
     )
 
 class CUflushGPUDirectRDMAWritesOptions(_FastEnum):
-    """
+    r"""
     Bitmasks for
     :py:obj:`~.CU_DEVICE_ATTRIBUTE_GPU_DIRECT_RDMA_FLUSH_WRITES_OPTIONS`
     """
@@ -6569,7 +6569,7 @@ class CUflushGPUDirectRDMAWritesOptions(_FastEnum):
     )
 
 class CUGPUDirectRDMAWritesOrdering(_FastEnum):
-    """
+    r"""
     Platform native ordering for GPUDirect RDMA writes
     """
 
@@ -6595,7 +6595,7 @@ class CUGPUDirectRDMAWritesOrdering(_FastEnum):
     )
 
 class CUflushGPUDirectRDMAWritesScope(_FastEnum):
-    """
+    r"""
     The scopes for :py:obj:`~.cuFlushGPUDirectRDMAWrites`
     """
 
@@ -6613,7 +6613,7 @@ class CUflushGPUDirectRDMAWritesScope(_FastEnum):
     )
 
 class CUflushGPUDirectRDMAWritesTarget(_FastEnum):
-    """
+    r"""
     The targets for :py:obj:`~.cuFlushGPUDirectRDMAWrites`
     """
 
@@ -6625,7 +6625,7 @@ class CUflushGPUDirectRDMAWritesTarget(_FastEnum):
     )
 
 class CUgraphDebugDot_flags(_FastEnum):
-    """
+    r"""
     The additional write options for :py:obj:`~.cuGraphDebugDotPrint`
     """
 
@@ -6738,7 +6738,7 @@ class CUgraphDebugDot_flags(_FastEnum):
     )
 
 class CUuserObject_flags(_FastEnum):
-    """
+    r"""
     Flags for user objects for graphs
     """
 
@@ -6749,7 +6749,7 @@ class CUuserObject_flags(_FastEnum):
     )
 
 class CUuserObjectRetain_flags(_FastEnum):
-    """
+    r"""
     Flags for retaining user object references for graphs
     """
 
@@ -6760,7 +6760,7 @@ class CUuserObjectRetain_flags(_FastEnum):
     )
 
 class CUgraphInstantiate_flags(_FastEnum):
-    """
+    r"""
     Flags for instantiating a graph
     """
 
@@ -6794,7 +6794,7 @@ class CUgraphInstantiate_flags(_FastEnum):
     )
 
 class CUdeviceNumaConfig(_FastEnum):
-    """
+    r"""
     CUDA device NUMA configuration
     """
 
@@ -6811,7 +6811,7 @@ class CUdeviceNumaConfig(_FastEnum):
     )
 
 class CUprocessState(_FastEnum):
-    """
+    r"""
     CUDA Process States
     """
 
@@ -6854,7 +6854,7 @@ class CUprocessState(_FastEnum):
     )
 
 class CUmoduleLoadingMode(_FastEnum):
-    """
+    r"""
     CUDA Lazy Loading status
     """
 
@@ -6871,7 +6871,7 @@ class CUmoduleLoadingMode(_FastEnum):
     )
 
 class CUmemDecompressAlgorithm(_FastEnum):
-    """
+    r"""
     Bitmasks for CU_DEVICE_ATTRIBUTE_MEM_DECOMPRESS_ALGORITHM_MASK.
     """
 
@@ -6900,7 +6900,7 @@ class CUmemDecompressAlgorithm(_FastEnum):
     )
 
 class CUcliqueType(_FastEnum):
-    """
+    r"""
     Fabric clique types
     """
 
@@ -6929,7 +6929,7 @@ class CUcliqueType(_FastEnum):
     )
 
 class CUlogicalEndpointIpcHandleType(_FastEnum):
-    """
+    r"""
     IPC handle types that can be requested/queried for a given logical
     endpoint
     """
@@ -6948,7 +6948,7 @@ class CUlogicalEndpointIpcHandleType(_FastEnum):
     )
 
 class CUlogicalEndpointType(_FastEnum):
-    """
+    r"""
     Logical endpoint type
     """
 
@@ -6959,7 +6959,7 @@ class CUlogicalEndpointType(_FastEnum):
     CU_LOGICAL_ENDPOINT_TYPE_MULTICAST = cydriver.CUlogicalEndpointType_enum.CU_LOGICAL_ENDPOINT_TYPE_MULTICAST
 
 class CUlogicalEndpointFlag(_FastEnum):
-    """
+    r"""
     Flags for :py:obj:`~.CUlogicalEndpointProp`
     """
 
@@ -6977,7 +6977,7 @@ class CUlogicalEndpointFlag(_FastEnum):
     )
 
 class CUfabricCpyOperandType(_FastEnum):
-    """
+    r"""
     These flags allow applications to convey the operand type for
     individual copies specified in :py:obj:`~.cuFabricCpyBatchAsync`.
     """
@@ -6997,7 +6997,7 @@ class CUfabricCpyOperandType(_FastEnum):
     CU_FABRIC_COPY_OPERAND_TYPE_MAX = cydriver.CUfabricCpyOperandType_enum.CU_FABRIC_COPY_OPERAND_TYPE_MAX
 
 class CUgraphRecaptureStatus(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -7021,7 +7021,7 @@ class CUgraphRecaptureStatus(_FastEnum):
     )
 
 class CUfunctionLoadingState(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -7032,7 +7032,7 @@ class CUfunctionLoadingState(_FastEnum):
     CU_FUNCTION_LOADING_STATE_MAX = cydriver.CUfunctionLoadingState_enum.CU_FUNCTION_LOADING_STATE_MAX
 
 class CUcoredumpSettings(_FastEnum):
-    """
+    r"""
     Flags for choosing a coredump attribute to get/set
     """
 
@@ -7053,7 +7053,7 @@ class CUcoredumpSettings(_FastEnum):
     CU_COREDUMP_MAX = cydriver.CUcoredumpSettings_enum.CU_COREDUMP_MAX
 
 class CUCoredumpGenerationFlags(_FastEnum):
-    """
+    r"""
     Flags for controlling coredump contents
     """
 
@@ -7084,7 +7084,7 @@ class CUCoredumpGenerationFlags(_FastEnum):
     CU_COREDUMP_LOG_ONLY = cydriver.CUCoredumpGenerationFlags.CU_COREDUMP_LOG_ONLY
 
 class CUgreenCtxCreate_flags(_FastEnum):
-    """
+    r"""
     Flags for green context creation
     """
 
@@ -7097,7 +7097,7 @@ class CUgreenCtxCreate_flags(_FastEnum):
     )
 
 class CUdevSmResourceGroup_flags(_FastEnum):
-    """
+    r"""
     Flags for a :py:obj:`~.CUdevSmResource` group
     """
 
@@ -7121,7 +7121,7 @@ class CUdevSmResourceGroup_flags(_FastEnum):
     )
 
 class CUdevSmResourceSplitByCount_flags(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -7130,7 +7130,7 @@ class CUdevSmResourceSplitByCount_flags(_FastEnum):
     CU_DEV_SM_RESOURCE_SPLIT_MAX_POTENTIAL_CLUSTER_SIZE = cydriver.CUdevSmResourceSplitByCount_flags.CU_DEV_SM_RESOURCE_SPLIT_MAX_POTENTIAL_CLUSTER_SIZE
 
 class CUdevResourceType(_FastEnum):
-    """
+    r"""
     Type of resource
     """
 
@@ -7155,7 +7155,7 @@ class CUdevResourceType(_FastEnum):
     )
 
 class CUdevWorkqueueConfigScope(_FastEnum):
-    """
+    r"""
     Sharing scope for workqueues
     """
 
@@ -7174,7 +7174,7 @@ class CUdevWorkqueueConfigScope(_FastEnum):
     )
 
 class CUlogLevel(_FastEnum):
-    """
+    r"""
 
     """
 
@@ -7183,7 +7183,7 @@ class CUlogLevel(_FastEnum):
     CU_LOG_LEVEL_WARNING = cydriver.CUlogLevel_enum.CU_LOG_LEVEL_WARNING
 
 class CUoutput_mode(_FastEnum):
-    """
+    r"""
     Profiler Output Modes
     """
 
@@ -7200,7 +7200,7 @@ class CUoutput_mode(_FastEnum):
     )
 
 class CUeglFrameType(_FastEnum):
-    """
+    r"""
     CUDA EglFrame type - array or pointer
     """
 
@@ -7217,7 +7217,7 @@ class CUeglFrameType(_FastEnum):
     )
 
 class CUeglResourceLocationFlags(_FastEnum):
-    """
+    r"""
     Resource location flags- sysmem or vidmem  For CUDA context on
     iGPU, since video and system memory are equivalent - these flags
     will not have an effect on the execution.  For CUDA context on
@@ -7244,7 +7244,7 @@ class CUeglResourceLocationFlags(_FastEnum):
     )
 
 class CUeglColorFormat(_FastEnum):
-    """
+    r"""
     CUDA EGL Color Format - The different planar and multiplanar
     formats currently supported for CUDA_EGL interops. Three channel
     formats are currently not supported for
@@ -8037,7 +8037,7 @@ class CUeglColorFormat(_FastEnum):
     CU_EGL_COLOR_FORMAT_MAX = cydriver.CUeglColorFormat_enum.CU_EGL_COLOR_FORMAT_MAX
 
 class CUGLDeviceList(_FastEnum):
-    """
+    r"""
     CUDA devices corresponding to an OpenGL device
     """
 
@@ -8062,7 +8062,7 @@ class CUGLDeviceList(_FastEnum):
     )
 
 class CUGLmap_flags(_FastEnum):
-    """
+    r"""
     Flags to map or unmap a resource
     """
 
@@ -8076,7 +8076,7 @@ cdef object _CUresult = CUresult
 cdef object _CUresult_SUCCESS = CUresult.CUDA_SUCCESS
 
 cdef class CUdeviceptr:
-    """
+    r"""
 
     CUDA device pointer CUdeviceptr is defined as an unsigned integer type whose size matches the size of a pointer on the target platform.
 
@@ -8103,7 +8103,7 @@ cdef class CUdeviceptr:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUdevice:
-    """
+    r"""
 
     CUDA device
 
@@ -8130,7 +8130,7 @@ cdef class CUdevice:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUtexObject:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -8157,7 +8157,7 @@ cdef class CUtexObject:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUsurfObject:
-    """
+    r"""
 
     An opaque value that represents a CUDA surface object
 
@@ -8184,7 +8184,7 @@ cdef class CUsurfObject:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphConditionalHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -8209,7 +8209,7 @@ cdef class CUgraphConditionalHandle:
         return <void_ptr>self._pvt_ptr
 
 class CUkernelNodeAttrID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.CUlaunchAttribute`
     """
@@ -8454,7 +8454,7 @@ class CUkernelNodeAttrID(_FastEnum):
     )
 
 class CUstreamAttrID(_FastEnum):
-    """
+    r"""
     Launch attributes enum; used as id field of
     :py:obj:`~.CUlaunchAttribute`
     """
@@ -8699,7 +8699,7 @@ class CUstreamAttrID(_FastEnum):
     )
 
 cdef class CUmemGenericAllocationHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -8724,7 +8724,7 @@ cdef class CUmemGenericAllocationHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlogicalEndpointId:
-    """
+    r"""
 
     Methods
     -------
@@ -8749,7 +8749,7 @@ cdef class CUlogicalEndpointId:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUcontext:
-    """
+    r"""
 
     A regular context handle
 
@@ -8783,7 +8783,7 @@ cdef class CUcontext:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUmodule:
-    """
+    r"""
 
     CUDA module
 
@@ -8817,7 +8817,7 @@ cdef class CUmodule:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUfunction:
-    """
+    r"""
 
     CUDA function
 
@@ -8851,7 +8851,7 @@ cdef class CUfunction:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlibrary:
-    """
+    r"""
 
     CUDA library
 
@@ -8885,7 +8885,7 @@ cdef class CUlibrary:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUkernel:
-    """
+    r"""
 
     CUDA kernel
 
@@ -8919,7 +8919,7 @@ cdef class CUkernel:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUarray:
-    """
+    r"""
 
     CUDA array
 
@@ -8953,7 +8953,7 @@ cdef class CUarray:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUmipmappedArray:
-    """
+    r"""
 
     CUDA mipmapped array
 
@@ -8987,7 +8987,7 @@ cdef class CUmipmappedArray:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUtexref:
-    """
+    r"""
 
     CUDA texture reference
 
@@ -9021,7 +9021,7 @@ cdef class CUtexref:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUsurfref:
-    """
+    r"""
 
     CUDA surface reference
 
@@ -9055,7 +9055,7 @@ cdef class CUsurfref:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUevent:
-    """
+    r"""
 
     CUDA event
 
@@ -9089,7 +9089,7 @@ cdef class CUevent:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUstream:
-    """
+    r"""
 
     CUDA stream
 
@@ -9125,7 +9125,7 @@ cdef class CUstream:
         return (0, <uintptr_t><void_ptr>(self._pvt_ptr[0]))
 
 cdef class CUgraphicsResource:
-    """
+    r"""
 
     CUDA graphics interop resource
 
@@ -9159,7 +9159,7 @@ cdef class CUgraphicsResource:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUexternalMemory:
-    """
+    r"""
 
     CUDA external memory
 
@@ -9193,7 +9193,7 @@ cdef class CUexternalMemory:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUexternalSemaphore:
-    """
+    r"""
 
     CUDA external semaphore
 
@@ -9227,7 +9227,7 @@ cdef class CUexternalSemaphore:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraph:
-    """
+    r"""
 
     CUDA graph
 
@@ -9261,7 +9261,7 @@ cdef class CUgraph:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphNode:
-    """
+    r"""
 
     CUDA graph node
 
@@ -9295,7 +9295,7 @@ cdef class CUgraphNode:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphExec:
-    """
+    r"""
 
     CUDA executable graph
 
@@ -9329,7 +9329,7 @@ cdef class CUgraphExec:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUmemoryPool:
-    """
+    r"""
 
     CUDA memory pool
 
@@ -9363,7 +9363,7 @@ cdef class CUmemoryPool:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUuserObject:
-    """
+    r"""
 
     CUDA user object for graphs
 
@@ -9397,7 +9397,7 @@ cdef class CUuserObject:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphDeviceNode:
-    """
+    r"""
 
     CUDA graph device node handle
 
@@ -9431,7 +9431,7 @@ cdef class CUgraphDeviceNode:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUasyncCallbackHandle:
-    """
+    r"""
 
     CUDA async notification callback handle
 
@@ -9465,7 +9465,7 @@ cdef class CUasyncCallbackHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgreenCtx:
-    """
+    r"""
 
     A green context handle. This handle can be used safely from only one CPU thread at a time. Created via cuGreenCtxCreate
 
@@ -9499,7 +9499,7 @@ cdef class CUgreenCtx:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlinkState:
-    """
+    r"""
 
     Methods
     -------
@@ -9531,7 +9531,7 @@ cdef class CUlinkState:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUcheckpointOperationHandle:
-    """
+    r"""
 
     Handle for a CUDA custom storage checkpoint or restore operation awaiting completion
 
@@ -9565,7 +9565,7 @@ cdef class CUcheckpointOperationHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUcoredumpCallbackHandle:
-    """ Opaque handle representing a registered coredump status callback.
+    r""" Opaque handle representing a registered coredump status callback.
 
     This handle is returned when registering a callback and must be provided when deregistering the callback.
 
@@ -9599,7 +9599,7 @@ cdef class CUcoredumpCallbackHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUdevResourceDesc:
-    """
+    r"""
 
     An opaque descriptor handle. The descriptor encapsulates multiple created and configured resources. Created via cuDevResourceGenerateDesc
 
@@ -9633,7 +9633,7 @@ cdef class CUdevResourceDesc:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlogsCallbackHandle:
-    """
+    r"""
 
     Methods
     -------
@@ -9665,7 +9665,7 @@ cdef class CUlogsCallbackHandle:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUeglStreamConnection:
-    """
+    r"""
 
     CUDA EGLSream Connection
 
@@ -9699,7 +9699,7 @@ cdef class CUeglStreamConnection:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLImageKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -9731,7 +9731,7 @@ cdef class EGLImageKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLStreamKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -9763,7 +9763,7 @@ cdef class EGLStreamKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLSyncKHR:
-    """
+    r"""
 
     Methods
     -------
@@ -9795,7 +9795,7 @@ cdef class EGLSyncKHR:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUasyncCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -9821,7 +9821,7 @@ cdef class CUasyncCallback:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUhostFn:
-    """
+    r"""
 
     Methods
     -------
@@ -9847,7 +9847,7 @@ cdef class CUhostFn:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUstreamCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -9873,7 +9873,7 @@ cdef class CUstreamCallback:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUoccupancyB2DSize:
-    """
+    r"""
 
     Methods
     -------
@@ -9899,7 +9899,7 @@ cdef class CUoccupancyB2DSize:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUgraphRecaptureCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -9925,7 +9925,7 @@ cdef class CUgraphRecaptureCallback:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUcoredumpStatusCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -9951,7 +9951,7 @@ cdef class CUcoredumpStatusCallback:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlogsCallback:
-    """
+    r"""
 
     Methods
     -------
@@ -9977,7 +9977,7 @@ cdef class CUlogsCallback:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUuuid_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10020,7 +10020,7 @@ cdef class CUuuid_st:
 
 
 cdef class CUmemFabricHandle_st:
-    """
+    r"""
     Fabric handle - An opaque handle representing a memory allocation
     that can be exported to processes in same or different nodes. For
     IPC between processes on different nodes they must be connected via
@@ -10074,7 +10074,7 @@ cdef class CUmemFabricHandle_st:
 
 
 cdef class CUipcEventHandle_st:
-    """
+    r"""
     CUDA IPC event handle
 
     Methods
@@ -10102,7 +10102,7 @@ cdef class CUipcEventHandle_st:
             return ''
 
 cdef class CUipcMemHandle_st:
-    """
+    r"""
     CUDA IPC mem handle
 
     Methods
@@ -10130,7 +10130,7 @@ cdef class CUipcMemHandle_st:
             return ''
 
 cdef class CUstreamMemOpWaitValueParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10307,7 +10307,7 @@ cdef class CUstreamMemOpWaitValueParams_st:
 
 
 cdef class CUstreamMemOpWriteValueParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10484,7 +10484,7 @@ cdef class CUstreamMemOpWriteValueParams_st:
 
 
 cdef class CUstreamMemOpFlushRemoteWritesParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10546,7 +10546,7 @@ cdef class CUstreamMemOpFlushRemoteWritesParams_st:
 
 
 cdef class CUstreamMemOpMemoryBarrierParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10608,7 +10608,7 @@ cdef class CUstreamMemOpMemoryBarrierParams_st:
 
 
 cdef class CUstreamMemOpAtomicReductionParams_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -10792,7 +10792,7 @@ cdef class CUstreamMemOpAtomicReductionParams_st:
 
 
 cdef class CUstreamBatchMemOpParams_union:
-    """
+    r"""
     Per-operation parameters for cuStreamBatchMemOp
 
     Attributes
@@ -10965,7 +10965,7 @@ cdef class CUstreamBatchMemOpParams_union:
 
 
 cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v1_st:
-    """
+    r"""
     Batch memory operation node parameters  Used in the legacy
     cuGraphAddBatchMemOpNode api. New code should use cuGraphAddNode()
 
@@ -11103,7 +11103,7 @@ cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v1_st:
 
 
 cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v2_st:
-    """
+    r"""
     Batch memory operation node parameters
 
     Attributes
@@ -11240,7 +11240,7 @@ cdef class CUDA_BATCH_MEM_OP_NODE_PARAMS_v2_st:
 
 
 cdef class anon_struct0:
-    """
+    r"""
     Attributes
     ----------
 
@@ -11284,7 +11284,7 @@ cdef class anon_struct0:
 
 
 cdef class anon_union2:
-    """
+    r"""
     Attributes
     ----------
 
@@ -11329,7 +11329,7 @@ cdef class anon_union2:
 
 
 cdef class CUasyncNotificationInfo_st:
-    """
+    r"""
     Information passed to the user via the async notification callback
 
     Attributes
@@ -11400,7 +11400,7 @@ cdef class CUasyncNotificationInfo_st:
 
 
 cdef class CUdevprop_st:
-    """
+    r"""
     Legacy device properties
 
     Attributes
@@ -11610,7 +11610,7 @@ cdef class CUdevprop_st:
 
 
 cdef class CUaccessPolicyWindow_st:
-    """
+    r"""
     Specifies an access policy for a window, a contiguous extent of
     memory beginning at base_ptr and ending at base_ptr + num_bytes.
     num_bytes is limited by
@@ -11743,7 +11743,7 @@ cdef class CUaccessPolicyWindow_st:
 
 
 cdef class CUDA_KERNEL_NODE_PARAMS_st:
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -11963,7 +11963,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_st:
 
 
 cdef class CUDA_KERNEL_NODE_PARAMS_v2_st:
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -12241,7 +12241,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_KERNEL_NODE_PARAMS_v3_st:
-    """
+    r"""
     GPU kernel node parameters
 
     Attributes
@@ -12519,7 +12519,7 @@ cdef class CUDA_KERNEL_NODE_PARAMS_v3_st:
 
 
 cdef class CUDA_MEMSET_NODE_PARAMS_st:
-    """
+    r"""
     Memset node parameters
 
     Attributes
@@ -12667,7 +12667,7 @@ cdef class CUDA_MEMSET_NODE_PARAMS_st:
 
 
 cdef class CUDA_MEMSET_NODE_PARAMS_v2_st:
-    """
+    r"""
     Memset node parameters
 
     Attributes
@@ -12843,7 +12843,7 @@ cdef class CUDA_MEMSET_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_HOST_NODE_PARAMS_st:
-    """
+    r"""
     Host node parameters
 
     Attributes
@@ -12919,7 +12919,7 @@ cdef class CUDA_HOST_NODE_PARAMS_st:
 
 
 cdef class CUDA_HOST_NODE_PARAMS_v2_st:
-    """
+    r"""
     Host node parameters
 
     Attributes
@@ -13071,7 +13071,7 @@ cdef class CUDA_HOST_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_CONDITIONAL_NODE_PARAMS:
-    """
+    r"""
     Conditional node parameters
 
     Attributes
@@ -13228,7 +13228,7 @@ cdef class CUDA_CONDITIONAL_NODE_PARAMS:
 
 
 cdef class CUgraphEdgeData_st:
-    """
+    r"""
     Optional annotation for edges in a CUDA graph. Note, all edges
     implicitly have annotations and default to a zero-initialized value
     if not specified. A zero-initialized struct indicates a standard
@@ -13330,7 +13330,7 @@ cdef class CUgraphEdgeData_st:
 
 
 cdef class CUDA_GRAPH_INSTANTIATE_PARAMS_st:
-    """
+    r"""
     Graph instantiation parameters
 
     Attributes
@@ -13462,7 +13462,7 @@ cdef class CUDA_GRAPH_INSTANTIATE_PARAMS_st:
 
 
 cdef class CUlaunchMemSyncDomainMap_st:
-    """
+    r"""
     Memory Synchronization Domain map  See ::cudaLaunchMemSyncDomain.
     By default, kernels are launched in domain 0. Kernel launched with
     CU_LAUNCH_MEM_SYNC_DOMAIN_REMOTE will have a different domain ID.
@@ -13534,7 +13534,7 @@ cdef class CUlaunchMemSyncDomainMap_st:
 
 
 cdef class anon_struct1:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13614,7 +13614,7 @@ cdef class anon_struct1:
 
 
 cdef class anon_struct2:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13703,7 +13703,7 @@ cdef class anon_struct2:
 
 
 cdef class anon_struct3:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13774,7 +13774,7 @@ cdef class anon_struct3:
 
 
 cdef class anon_struct4:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13854,7 +13854,7 @@ cdef class anon_struct4:
 
 
 cdef class anon_struct5:
-    """
+    r"""
     Attributes
     ----------
 
@@ -13925,7 +13925,7 @@ cdef class anon_struct5:
 
 
 cdef class CUlaunchAttributeValue_union:
-    """
+    r"""
     Launch attributes union; used as value field of CUlaunchAttribute
 
     Attributes
@@ -14352,7 +14352,7 @@ cdef class CUlaunchAttributeValue_union:
 
 
 cdef class CUlaunchAttribute_st:
-    """
+    r"""
     Launch attribute
 
     Attributes
@@ -14419,7 +14419,7 @@ cdef class CUlaunchAttribute_st:
 
 
 cdef class CUlaunchConfig_st:
-    """
+    r"""
     CUDA extensible launch configuration
 
     Attributes
@@ -14664,7 +14664,7 @@ cdef class CUlaunchConfig_st:
 
 
 cdef class CUexecAffinitySmCount_st:
-    """
+    r"""
     Value for CU_EXEC_AFFINITY_TYPE_SM_COUNT
 
     Attributes
@@ -14712,7 +14712,7 @@ cdef class CUexecAffinitySmCount_st:
 
 
 cdef class anon_union4:
-    """
+    r"""
     Attributes
     ----------
 
@@ -14757,7 +14757,7 @@ cdef class anon_union4:
 
 
 cdef class CUexecAffinityParam_st:
-    """
+    r"""
     Execution Affinity Parameters
 
     Attributes
@@ -14827,7 +14827,7 @@ cdef class CUexecAffinityParam_st:
 
 
 cdef class CUctxCigParam_st:
-    """
+    r"""
     CIG Context Create Params
 
     Attributes
@@ -14895,7 +14895,7 @@ cdef class CUctxCigParam_st:
 
 
 cdef class CUctxCreateParams_st:
-    """
+    r"""
     Params for creating CUDA context. Both execAffinityParams and
     cigParams cannot be non-NULL at the same time. If both are NULL,
     the context will be created as a regular CUDA context.
@@ -15039,7 +15039,7 @@ cdef class CUctxCreateParams_st:
 
 
 cdef class CUstreamCigParam_st:
-    """
+    r"""
     CIG Stream Capture Params
 
     Attributes
@@ -15107,7 +15107,7 @@ cdef class CUstreamCigParam_st:
 
 
 cdef class CUstreamCigCaptureParams_st:
-    """
+    r"""
     Params for capturing CUDA stream to CIG streamCigParams must be
     non-NULL.
 
@@ -15183,7 +15183,7 @@ cdef class CUstreamCigCaptureParams_st:
 
 
 cdef class CUlibraryHostUniversalFunctionAndDataTable_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -15285,7 +15285,7 @@ cdef class CUlibraryHostUniversalFunctionAndDataTable_st:
 
 
 cdef class CUDA_MEMCPY2D_st:
-    """
+    r"""
     2D memory copy parameters
 
     Attributes
@@ -15646,7 +15646,7 @@ cdef class CUDA_MEMCPY2D_st:
 
 
 cdef class CUDA_MEMCPY3D_st:
-    """
+    r"""
     3D memory copy parameters
 
     Attributes
@@ -16134,7 +16134,7 @@ cdef class CUDA_MEMCPY3D_st:
 
 
 cdef class CUDA_MEMCPY3D_PEER_st:
-    """
+    r"""
     3D memory cross-context copy parameters
 
     Attributes
@@ -16679,7 +16679,7 @@ cdef class CUDA_MEMCPY3D_PEER_st:
 
 
 cdef class CUDA_MEMCPY_NODE_PARAMS_st:
-    """
+    r"""
     Memcpy node parameters
 
     Attributes
@@ -16774,7 +16774,7 @@ cdef class CUDA_MEMCPY_NODE_PARAMS_st:
 
 
 cdef class CUDA_ARRAY_DESCRIPTOR_st:
-    """
+    r"""
     Array descriptor
 
     Attributes
@@ -16876,7 +16876,7 @@ cdef class CUDA_ARRAY_DESCRIPTOR_st:
 
 
 cdef class CUDA_ARRAY3D_DESCRIPTOR_st:
-    """
+    r"""
     3D array descriptor
 
     Attributes
@@ -17014,7 +17014,7 @@ cdef class CUDA_ARRAY3D_DESCRIPTOR_st:
 
 
 cdef class anon_struct6:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17094,7 +17094,7 @@ cdef class anon_struct6:
 
 
 cdef class CUDA_ARRAY_SPARSE_PROPERTIES_st:
-    """
+    r"""
     CUDA array sparse properties
 
     Attributes
@@ -17198,7 +17198,7 @@ cdef class CUDA_ARRAY_SPARSE_PROPERTIES_st:
 
 
 cdef class CUDA_ARRAY_MEMORY_REQUIREMENTS_st:
-    """
+    r"""
     CUDA array memory requirements
 
     Attributes
@@ -17264,7 +17264,7 @@ cdef class CUDA_ARRAY_MEMORY_REQUIREMENTS_st:
 
 
 cdef class anon_struct7:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17317,7 +17317,7 @@ cdef class anon_struct7:
 
 
 cdef class anon_struct8:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17370,7 +17370,7 @@ cdef class anon_struct8:
 
 
 cdef class anon_struct9:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17478,7 +17478,7 @@ cdef class anon_struct9:
 
 
 cdef class anon_struct10:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17622,7 +17622,7 @@ cdef class anon_struct10:
 
 
 cdef class anon_struct11:
-    """
+    r"""
     Methods
     -------
     getPtr()
@@ -17646,7 +17646,7 @@ cdef class anon_struct11:
             return ''
 
 cdef class anon_union5:
-    """
+    r"""
     Attributes
     ----------
 
@@ -17754,7 +17754,7 @@ cdef class anon_union5:
 
 
 cdef class CUDA_RESOURCE_DESC_st:
-    """
+    r"""
     CUDA Resource descriptor
 
     Attributes
@@ -17842,7 +17842,7 @@ cdef class CUDA_RESOURCE_DESC_st:
 
 
 cdef class CUDA_TEXTURE_DESC_st:
-    """
+    r"""
     Texture descriptor
 
     Attributes
@@ -18034,7 +18034,7 @@ cdef class CUDA_TEXTURE_DESC_st:
 
 
 cdef class CUDA_RESOURCE_VIEW_DESC_st:
-    """
+    r"""
     Resource view descriptor
 
     Attributes
@@ -18208,7 +18208,7 @@ cdef class CUDA_RESOURCE_VIEW_DESC_st:
 
 
 cdef class CUtensorMap_st:
-    """
+    r"""
     Tensor map descriptor. Requires compiler support for aligning to
     128 bytes.
 
@@ -18258,7 +18258,7 @@ cdef class CUtensorMap_st:
 
 
 cdef class CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_st:
-    """
+    r"""
     GPU Direct v3 tokens
 
     Attributes
@@ -18324,7 +18324,7 @@ cdef class CUDA_POINTER_ATTRIBUTE_P2P_TOKENS_st:
 
 
 cdef class CUDA_LAUNCH_PARAMS_st:
-    """
+    r"""
     Kernel launch parameters
 
     Attributes
@@ -18554,7 +18554,7 @@ cdef class CUDA_LAUNCH_PARAMS_st:
 
 
 cdef class anon_struct12:
-    """
+    r"""
     Attributes
     ----------
 
@@ -18618,7 +18618,7 @@ cdef class anon_struct12:
 
 
 cdef class anon_union6:
-    """
+    r"""
     Attributes
     ----------
 
@@ -18700,7 +18700,7 @@ cdef class anon_union6:
 
 
 cdef class CUDA_EXTERNAL_MEMORY_HANDLE_DESC_st:
-    """
+    r"""
     External memory handle descriptor
 
     Attributes
@@ -18806,7 +18806,7 @@ cdef class CUDA_EXTERNAL_MEMORY_HANDLE_DESC_st:
 
 
 cdef class CUDA_EXTERNAL_MEMORY_BUFFER_DESC_st:
-    """
+    r"""
     External memory buffer descriptor
 
     Attributes
@@ -18890,7 +18890,7 @@ cdef class CUDA_EXTERNAL_MEMORY_BUFFER_DESC_st:
 
 
 cdef class CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_st:
-    """
+    r"""
     External memory mipmap descriptor
 
     Attributes
@@ -18976,7 +18976,7 @@ cdef class CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC_st:
 
 
 cdef class anon_struct13:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19040,7 +19040,7 @@ cdef class anon_struct13:
 
 
 cdef class anon_union7:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19122,7 +19122,7 @@ cdef class anon_union7:
 
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_st:
-    """
+    r"""
     External semaphore handle descriptor
 
     Attributes
@@ -19210,7 +19210,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC_st:
 
 
 cdef class anon_struct14:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19254,7 +19254,7 @@ cdef class anon_struct14:
 
 
 cdef class anon_union8:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19299,7 +19299,7 @@ cdef class anon_union8:
 
 
 cdef class anon_struct15:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19343,7 +19343,7 @@ cdef class anon_struct15:
 
 
 cdef class anon_struct16:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19430,7 +19430,7 @@ cdef class anon_struct16:
 
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_st:
-    """
+    r"""
     External semaphore signal parameters
 
     Attributes
@@ -19504,7 +19504,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_st:
 
 
 cdef class anon_struct17:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19548,7 +19548,7 @@ cdef class anon_struct17:
 
 
 cdef class anon_union9:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19593,7 +19593,7 @@ cdef class anon_union9:
 
 
 cdef class anon_struct18:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19655,7 +19655,7 @@ cdef class anon_struct18:
 
 
 cdef class anon_struct19:
-    """
+    r"""
     Attributes
     ----------
 
@@ -19742,7 +19742,7 @@ cdef class anon_struct19:
 
 
 cdef class CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_st:
-    """
+    r"""
     External semaphore wait parameters
 
     Attributes
@@ -19816,7 +19816,7 @@ cdef class CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS_st:
 
 
 cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_st:
-    """
+    r"""
     Semaphore signal node parameters
 
     Attributes
@@ -19946,7 +19946,7 @@ cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_st:
 
 
 cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2_st:
-    """
+    r"""
     Semaphore signal node parameters
 
     Attributes
@@ -20134,7 +20134,7 @@ cdef class CUDA_EXT_SEM_SIGNAL_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_st:
-    """
+    r"""
     Semaphore wait node parameters
 
     Attributes
@@ -20264,7 +20264,7 @@ cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_st:
 
 
 cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2_st:
-    """
+    r"""
     Semaphore wait node parameters
 
     Attributes
@@ -20452,7 +20452,7 @@ cdef class CUDA_EXT_SEM_WAIT_NODE_PARAMS_v2_st:
 
 
 cdef class anon_union12:
-    """
+    r"""
     Attributes
     ----------
 
@@ -20533,7 +20533,7 @@ cdef class anon_union12:
 
 
 cdef class anon_struct20:
-    """
+    r"""
     Attributes
     ----------
 
@@ -20703,7 +20703,7 @@ cdef class anon_struct20:
 
 
 cdef class anon_struct21:
-    """
+    r"""
     Attributes
     ----------
 
@@ -20783,7 +20783,7 @@ cdef class anon_struct21:
 
 
 cdef class anon_union13:
-    """
+    r"""
     Attributes
     ----------
 
@@ -20849,7 +20849,7 @@ cdef class anon_union13:
 
 
 cdef class anon_union14:
-    """
+    r"""
     Attributes
     ----------
 
@@ -20903,7 +20903,7 @@ cdef class anon_union14:
 
 
 cdef class CUarrayMapInfo_st:
-    """
+    r"""
     Specifies the CUDA array or CUDA mipmapped array memory mapping
     information
 
@@ -21124,7 +21124,7 @@ cdef class CUarrayMapInfo_st:
 
 
 cdef class anon_struct22:
-    """
+    r"""
     Attributes
     ----------
 
@@ -21186,7 +21186,7 @@ cdef class anon_struct22:
 
 
 cdef class CUmemLocation_st:
-    """
+    r"""
     Specifies a memory location.
 
     Attributes
@@ -21277,7 +21277,7 @@ cdef class CUmemLocation_st:
 
 
 cdef class anon_struct23:
-    """
+    r"""
     Attributes
     ----------
 
@@ -21357,7 +21357,7 @@ cdef class anon_struct23:
 
 
 cdef class CUmemAllocationProp_st:
-    """
+    r"""
     Specifies the allocation properties for a allocation.
 
     Attributes
@@ -21486,7 +21486,7 @@ cdef class CUmemAllocationProp_st:
 
 
 cdef class CUmulticastObjectProp_st:
-    """
+    r"""
     Specifies the properties for a multicast object.
 
     Attributes
@@ -21591,7 +21591,7 @@ cdef class CUmulticastObjectProp_st:
 
 
 cdef class CUmemAccessDesc_st:
-    """
+    r"""
     Memory access descriptor
 
     Attributes
@@ -21658,7 +21658,7 @@ cdef class CUmemAccessDesc_st:
 
 
 cdef class CUgraphExecUpdateResultInfo_st:
-    """
+    r"""
     Result information returned by cuGraphExecUpdate
 
     Attributes
@@ -21764,7 +21764,7 @@ cdef class CUgraphExecUpdateResultInfo_st:
 
 
 cdef class CUmemPoolProps_st:
-    """
+    r"""
     Specifies the properties of allocations made from the pool.
 
     Attributes
@@ -21942,7 +21942,7 @@ cdef class CUmemPoolProps_st:
 
 
 cdef class CUmemPoolPtrExportData_st:
-    """
+    r"""
     Opaque data for exporting a pool allocation
 
     Methods
@@ -21970,7 +21970,7 @@ cdef class CUmemPoolPtrExportData_st:
             return ''
 
 cdef class CUmemcpyAttributes_st:
-    """
+    r"""
     Attributes specific to copies within a batch. For more details on
     usage see cuMemcpyBatchAsync.
 
@@ -22080,7 +22080,7 @@ cdef class CUmemcpyAttributes_st:
 
 
 cdef class CUoffset3D_st:
-    """
+    r"""
     Struct representing a 3D offset
 
     Attributes
@@ -22164,7 +22164,7 @@ cdef class CUoffset3D_st:
 
 
 cdef class CUextent3D_st:
-    """
+    r"""
     Struct representing width/height/depth of a CUarray in elements
 
     Attributes
@@ -22248,7 +22248,7 @@ cdef class CUextent3D_st:
 
 
 cdef class anon_struct24:
-    """
+    r"""
     Attributes
     ----------
 
@@ -22358,7 +22358,7 @@ cdef class anon_struct24:
 
 
 cdef class anon_struct25:
-    """
+    r"""
     Attributes
     ----------
 
@@ -22431,7 +22431,7 @@ cdef class anon_struct25:
 
 
 cdef class anon_union16:
-    """
+    r"""
     Attributes
     ----------
 
@@ -22497,7 +22497,7 @@ cdef class anon_union16:
 
 
 cdef class CUmemcpy3DOperand_st:
-    """
+    r"""
     Struct representing an operand for copy with cuMemcpy3DBatchAsync
 
     Attributes
@@ -22567,7 +22567,7 @@ cdef class CUmemcpy3DOperand_st:
 
 
 cdef class CUDA_MEMCPY3D_BATCH_OP_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -22693,7 +22693,7 @@ cdef class CUDA_MEMCPY3D_BATCH_OP_st:
 
 
 cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v1_st:
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -22856,7 +22856,7 @@ cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v1_st:
 
 
 cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v2_st:
-    """
+    r"""
     Memory allocation node parameters
 
     Attributes
@@ -23019,7 +23019,7 @@ cdef class CUDA_MEM_ALLOC_NODE_PARAMS_v2_st:
 
 
 cdef class CUDA_MEM_FREE_NODE_PARAMS_st:
-    """
+    r"""
     Memory free node parameters
 
     Attributes
@@ -23077,7 +23077,7 @@ cdef class CUDA_MEM_FREE_NODE_PARAMS_st:
 
 
 cdef class CUDA_CHILD_GRAPH_NODE_PARAMS_st:
-    """
+    r"""
     Child graph node parameters
 
     Attributes
@@ -23156,7 +23156,7 @@ cdef class CUDA_CHILD_GRAPH_NODE_PARAMS_st:
 
 
 cdef class CUDA_EVENT_RECORD_NODE_PARAMS_st:
-    """
+    r"""
     Event record node parameters
 
     Attributes
@@ -23271,7 +23271,7 @@ cdef class CUDA_EVENT_RECORD_NODE_PARAMS_st:
 
 
 cdef class CUDA_EVENT_WAIT_NODE_PARAMS_st:
-    """
+    r"""
     Event wait node parameters
 
     Attributes
@@ -23328,7 +23328,7 @@ cdef class CUDA_EVENT_WAIT_NODE_PARAMS_st:
 
 
 cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS_V1_st:
-    """
+    r"""
     CUDA Batch Memcpy Node Parameters
 
     Attributes
@@ -23607,7 +23607,7 @@ cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS_V1_st:
         self._gCtx._pvt_ptr[0] = cygCtx
 
     def set_dsts_srcs(self, dsts, srcs):
-        """Set dsts, srcs together: they share this struct's count field and can't be set independently."""
+        r"""Set dsts, srcs together: they share this struct's count field and can't be set independently."""
         if len(srcs) != len(dsts):
             raise ValueError('dsts and srcs must all have the same length')
 
@@ -23642,7 +23642,7 @@ cdef class CUDA_MEMCPY_BATCH_NODE_PARAMS_V1_st:
         self._pvt_ptr[0].count = <size_t>len(dsts)
 
 cdef class CUDA_FABRIC_COPY_BATCH_OP_st:
-    """
+    r"""
     Struct representing a single copy operation for use with
     cuFabricCpyBatchAsync
 
@@ -23749,7 +23749,7 @@ cdef class CUDA_FABRIC_COPY_BATCH_OP_st:
 
 
 cdef class CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st:
-    """
+    r"""
     CUDA fabric copy batch node parameters  The application must keep
     every logical endpoint ID referenced by `opList` valid and bound
     for as long as a graph or executable graph may use the node. Fabric
@@ -23929,7 +23929,7 @@ cdef class CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st:
 
 
 cdef class CUgraphNodeParams_st:
-    """
+    r"""
     Graph node parameters. See cuGraphAddNode.
 
     Attributes
@@ -24322,7 +24322,7 @@ cdef class CUgraphNodeParams_st:
 
 
 cdef class CUcheckpointCustomStoragePerDeviceData_st:
-    """
+    r"""
     Per-GPU data for zero-copy mapped device memory used with CUDA
     checkpoint/restore on custom storage
 
@@ -24428,7 +24428,7 @@ cdef class CUcheckpointCustomStoragePerDeviceData_st:
 
 
 cdef class CUcheckpointCustomStorageInfo_st:
-    """
+    r"""
     Output from CUDA custom storage checkpoint/restore: per-GPU device
     pointers and a handle to complete the operation
 
@@ -24549,7 +24549,7 @@ cdef class CUcheckpointCustomStorageInfo_st:
 
 
 cdef class CUcheckpointLockArgs_st:
-    """
+    r"""
     CUDA checkpoint optional lock arguments
 
     Attributes
@@ -24598,7 +24598,7 @@ cdef class CUcheckpointLockArgs_st:
 
 
 cdef class CUcheckpointCheckpointArgs_st:
-    """
+    r"""
     CUDA checkpoint optional checkpoint arguments
 
     Attributes
@@ -24647,7 +24647,7 @@ cdef class CUcheckpointCheckpointArgs_st:
 
 
 cdef class CUcheckpointGpuPair_st:
-    """
+    r"""
     CUDA checkpoint GPU UUID pairs for device remapping during restore
 
     Attributes
@@ -24717,7 +24717,7 @@ cdef class CUcheckpointGpuPair_st:
 
 
 cdef class CUcheckpointRestoreArgs_st:
-    """
+    r"""
     CUDA checkpoint optional restore arguments
 
     Attributes
@@ -24828,7 +24828,7 @@ cdef class CUcheckpointRestoreArgs_st:
 
 
 cdef class CUcheckpointUnlockArgs_st:
-    """
+    r"""
     CUDA checkpoint optional unlock arguments
 
     Methods
@@ -24856,7 +24856,7 @@ cdef class CUcheckpointUnlockArgs_st:
             return ''
 
 cdef class CUmemDecompressParams_st:
-    """
+    r"""
     Structure describing the parameters that compose a single
     decompression operation.
 
@@ -25003,7 +25003,7 @@ cdef class CUmemDecompressParams_st:
 
 
 cdef class CUcliqueInfo_st:
-    """
+    r"""
     Fabric clique information
 
     Attributes
@@ -25069,7 +25069,7 @@ cdef class CUcliqueInfo_st:
 
 
 cdef class CUlogicalEndpointFabricHandle_st:
-    """
+    r"""
     Fabric handle for a logical endpoint
 
     Attributes
@@ -25120,7 +25120,7 @@ cdef class CUlogicalEndpointFabricHandle_st:
 
 
 cdef class anon_struct26:
-    """
+    r"""
     Attributes
     ----------
 
@@ -25174,7 +25174,7 @@ cdef class anon_struct26:
 
 
 cdef class anon_struct27:
-    """
+    r"""
     Attributes
     ----------
 
@@ -25218,7 +25218,7 @@ cdef class anon_struct27:
 
 
 cdef class CUlogicalEndpointProp_struct:
-    """
+    r"""
     Properties of a logical endpoint construction
 
     Attributes
@@ -25364,7 +25364,7 @@ cdef class CUlogicalEndpointProp_struct:
 
 
 cdef class anon_struct28:
-    """
+    r"""
     Attributes
     ----------
 
@@ -25438,7 +25438,7 @@ cdef class anon_struct28:
 
 
 cdef class anon_struct29:
-    """
+    r"""
     Attributes
     ----------
 
@@ -25521,7 +25521,7 @@ cdef class anon_struct29:
 
 
 cdef class anon_union22:
-    """
+    r"""
     Attributes
     ----------
 
@@ -25587,7 +25587,7 @@ cdef class anon_union22:
 
 
 cdef class CUfabricCpyOperand_st:
-    """
+    r"""
     Struct representing an operand for copy with cuFabricCpyBatchAsync
 
     Attributes
@@ -25657,7 +25657,7 @@ cdef class CUfabricCpyOperand_st:
 
 
 cdef class CUdevSmResource_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -25783,7 +25783,7 @@ cdef class CUdevSmResource_st:
 
 
 cdef class CUdevWorkqueueConfigResource_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -25875,7 +25875,7 @@ cdef class CUdevWorkqueueConfigResource_st:
 
 
 cdef class CUdevWorkqueueResource_st:
-    """
+    r"""
     Methods
     -------
     getPtr()
@@ -25901,7 +25901,7 @@ cdef class CUdevWorkqueueResource_st:
             return ''
 
 cdef class CU_DEV_SM_RESOURCE_GROUP_PARAMS_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -26023,7 +26023,7 @@ cdef class CU_DEV_SM_RESOURCE_GROUP_PARAMS_st:
 
 
 cdef class CUdevResource_st:
-    """
+    r"""
     Attributes
     ----------
 
@@ -26222,7 +26222,7 @@ cdef class CUdevResource_st:
 
 
 cdef class anon_union24:
-    """
+    r"""
     Attributes
     ----------
 
@@ -26293,10 +26293,10 @@ cdef class anon_union24:
 
 
 cdef class CUeglFrame_st:
-    """
+    r"""
     CUDA EGLFrame structure Descriptor - structure defining one frame
     of EGL.  Each frame may contain one or more planes depending on
-    whether the surface * is Multiplanar or not.
+    whether the surface \* is Multiplanar or not.
 
     Attributes
     ----------
@@ -26509,7 +26509,7 @@ cdef class CUeglFrame_st:
 
 
 cdef class cuuint32_t:
-    """
+    r"""
 
     Methods
     -------
@@ -26534,7 +26534,7 @@ cdef class cuuint32_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class cuuint64_t:
-    """
+    r"""
 
     Methods
     -------
@@ -26559,7 +26559,7 @@ cdef class cuuint64_t:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUdeviceptr_v2:
-    """
+    r"""
 
     CUDA device pointer CUdeviceptr is defined as an unsigned integer type whose size matches the size of a pointer on the target platform.
 
@@ -26586,7 +26586,7 @@ cdef class CUdeviceptr_v2:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUdevice_v1:
-    """
+    r"""
 
     CUDA device
 
@@ -26613,7 +26613,7 @@ cdef class CUdevice_v1:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUtexObject_v1:
-    """
+    r"""
 
     An opaque value that represents a CUDA texture object
 
@@ -26640,7 +26640,7 @@ cdef class CUtexObject_v1:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUsurfObject_v1:
-    """
+    r"""
 
     An opaque value that represents a CUDA surface object
 
@@ -26667,7 +26667,7 @@ cdef class CUsurfObject_v1:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUmemGenericAllocationHandle_v1:
-    """
+    r"""
 
     Methods
     -------
@@ -26692,7 +26692,7 @@ cdef class CUmemGenericAllocationHandle_v1:
         return <void_ptr>self._pvt_ptr
 
 cdef class CUlogIterator:
-    """
+    r"""
 
     Methods
     -------
@@ -26717,7 +26717,7 @@ cdef class CUlogIterator:
         return <void_ptr>self._pvt_ptr
 
 cdef class GLenum:
-    """
+    r"""
 
     Methods
     -------
@@ -26742,7 +26742,7 @@ cdef class GLenum:
         return <void_ptr>self._pvt_ptr
 
 cdef class GLuint:
-    """
+    r"""
 
     Methods
     -------
@@ -26767,7 +26767,7 @@ cdef class GLuint:
         return <void_ptr>self._pvt_ptr
 
 cdef class EGLint:
-    """
+    r"""
 
     Methods
     -------
@@ -26792,7 +26792,7 @@ cdef class EGLint:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpDevice:
-    """
+    r"""
 
     Methods
     -------
@@ -26817,7 +26817,7 @@ cdef class VdpDevice:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpGetProcAddress:
-    """
+    r"""
 
     Methods
     -------
@@ -26842,7 +26842,7 @@ cdef class VdpGetProcAddress:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpVideoSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -26867,7 +26867,7 @@ cdef class VdpVideoSurface:
         return <void_ptr>self._pvt_ptr
 
 cdef class VdpOutputSurface:
-    """
+    r"""
 
     Methods
     -------
@@ -26893,7 +26893,7 @@ cdef class VdpOutputSurface:
 
 @cython.embedsignature(True)
 def cuGetErrorString(error not None : CUresult):
-    """ Gets the string description of an error code.
+    r""" Gets the string description of an error code.
 
     Sets `*pStr` to the address of a NULL-terminated string description of
     the error code `error`. If the error code is not recognized,
@@ -26926,7 +26926,7 @@ def cuGetErrorString(error not None : CUresult):
 
 @cython.embedsignature(True)
 def cuGetErrorName(error not None : CUresult):
-    """ Gets the string representation of an error code enum name.
+    r""" Gets the string representation of an error code enum name.
 
     Sets `*pStr` to the address of a NULL-terminated string representation
     of the name of the enum error code `error`. If the error code is not
@@ -26959,7 +26959,7 @@ def cuGetErrorName(error not None : CUresult):
 
 @cython.embedsignature(True)
 def cuInit(unsigned int Flags):
-    """ Initialize the CUDA driver API Initializes the driver API and must be called before any other function from the driver API in the current process. Currently, the `Flags` parameter must be 0. If :py:obj:`~.cuInit()` has not been called, any function from the driver API will return :py:obj:`~.CUDA_ERROR_NOT_INITIALIZED`. Repeated calls to :py:obj:`~.cuInit()` have no additional effect.
+    r""" Initialize the CUDA driver API Initializes the driver API and must be called before any other function from the driver API in the current process. Currently, the `Flags` parameter must be 0. If :py:obj:`~.cuInit()` has not been called, any function from the driver API will return :py:obj:`~.CUDA_ERROR_NOT_INITIALIZED`. Repeated calls to :py:obj:`~.cuInit()` have no additional effect.
 
     Note: cuInit preloads various libraries needed for JIT compilation. To
     opt-out of this behavior, set the environment variable
@@ -26983,10 +26983,10 @@ def cuInit(unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuDriverGetVersion():
-    """ Returns the latest CUDA version supported by driver.
+    r""" Returns the latest CUDA version supported by driver.
 
     Returns in `*driverVersion` the version of CUDA supported by the
-    driver. The version is returned as (1000 * major + 10 * minor). For
+    driver. The version is returned as (1000 \* major + 10 \* minor). For
     example, CUDA 9.2 would be represented by 9020.
 
     This function automatically returns
@@ -27012,7 +27012,7 @@ def cuDriverGetVersion():
 
 @cython.embedsignature(True)
 def cuDeviceGet(int ordinal):
-    """ Returns a handle to a compute device.
+    r""" Returns a handle to a compute device.
 
     Returns in `*device` a device handle given an ordinal in the range [0,
     :py:obj:`~.cuDeviceGetCount()`-1].
@@ -27042,7 +27042,7 @@ def cuDeviceGet(int ordinal):
 
 @cython.embedsignature(True)
 def cuDeviceGetCount():
-    """ Returns the number of compute-capable devices.
+    r""" Returns the number of compute-capable devices.
 
     Returns in `*count` the number of devices with compute capability
     greater than or equal to 2.0 that are available for execution. If there
@@ -27068,12 +27068,12 @@ def cuDeviceGetCount():
 
 @cython.embedsignature(True)
 def cuDeviceGetName(int length, dev):
-    """ Returns an identifier string for the device.
+    r""" Returns an identifier string for the device.
 
-    Returns an ASCII string identifying the device `dev` in the NULL-
-    terminated string pointed to by `name`. `length` specifies the maximum
-    length of the string that may be returned. `name` is shortened to the
-    specified `length`, if `length` is less than the device name
+    Returns an ASCII string identifying the device `dev` in the
+    NULL-terminated string pointed to by `name`. `length` specifies the
+    maximum length of the string that may be returned. `name` is shortened
+    to the specified `length`, if `length` is less than the device name
 
     Parameters
     ----------
@@ -27111,7 +27111,7 @@ def cuDeviceGetName(int length, dev):
 
 @cython.embedsignature(True)
 def cuDeviceGetUuid(dev):
-    """ Return an UUID for the device.
+    r""" Return an UUID for the device.
 
     Returns 16-octets identifying the device `dev` in the structure pointed
     by the `uuid`. If the device is in MIG mode, returns its MIG UUID which
@@ -27150,7 +27150,7 @@ def cuDeviceGetUuid(dev):
 
 @cython.embedsignature(True)
 def cuDeviceGetLuid(dev):
-    """ Return an LUID and device node mask for the device.
+    r""" Return an LUID and device node mask for the device.
 
     Return identifying information (`luid` and `deviceNodeMask`) to allow
     matching device with graphics APIs.
@@ -27191,7 +27191,7 @@ def cuDeviceGetLuid(dev):
 
 @cython.embedsignature(True)
 def cuDeviceTotalMem(dev):
-    """ Returns the total amount of memory on the device.
+    r""" Returns the total amount of memory on the device.
 
     Returns in `*bytes` the total amount of memory available on the device
     `dev` in bytes.
@@ -27229,7 +27229,7 @@ def cuDeviceTotalMem(dev):
 
 @cython.embedsignature(True)
 def cuDeviceGetTexture1DLinearMaxWidth(pformat not None : CUarray_format, unsigned numChannels, dev):
-    """ Returns the maximum number of elements allocatable in a 1D linear texture for a given texture element size.
+    r""" Returns the maximum number of elements allocatable in a 1D linear texture for a given texture element size.
 
     Returns in `maxWidthInElements` the maximum number of texture elements
     allocatable in a 1D linear texture for given `pformat` and
@@ -27274,7 +27274,7 @@ def cuDeviceGetTexture1DLinearMaxWidth(pformat not None : CUarray_format, unsign
 
 @cython.embedsignature(True)
 def cuDeviceGetAttribute(attrib not None : CUdevice_attribute, dev):
-    """ Returns information about the device.
+    r""" Returns information about the device.
 
     Returns in `*pi` the integer value of the attribute `attrib` on device
     `dev`.
@@ -27315,7 +27315,7 @@ def cuDeviceGetAttribute(attrib not None : CUdevice_attribute, dev):
 
 @cython.embedsignature(True)
 def cuDeviceGetHostAtomicCapabilities(operations : Optional[tuple[CUatomicOperation] | list[CUatomicOperation]], unsigned int count, dev):
-    """ Queries details about atomic operations supported between the device and host.
+    r""" Queries details about atomic operations supported between the device and host.
 
     Returns in `*capabilities` the details about requested atomic
     `*operations` over the the link between `dev` and the host. The
@@ -27383,7 +27383,7 @@ def cuDeviceGetHostAtomicCapabilities(operations : Optional[tuple[CUatomicOperat
 
 @cython.embedsignature(True)
 def cuDeviceGetNvSciSyncAttributes(nvSciSyncAttrList, dev, int flags):
-    """ Return NvSciSync attributes that this device can support.
+    r""" Return NvSciSync attributes that this device can support.
 
     Returns in `nvSciSyncAttrList`, the properties of NvSciSync that this
     CUDA device, `dev` can support. The returned `nvSciSyncAttrList` can be
@@ -27478,7 +27478,7 @@ def cuDeviceGetNvSciSyncAttributes(nvSciSyncAttrList, dev, int flags):
 
 @cython.embedsignature(True)
 def cuDeviceSetMemPool(dev, pool):
-    """ Sets the current memory pool of a device.
+    r""" Sets the current memory pool of a device.
 
     The memory pool must be local to the specified device.
     :py:obj:`~.cuMemAllocAsync` allocates from the current mempool of the
@@ -27527,7 +27527,7 @@ def cuDeviceSetMemPool(dev, pool):
 
 @cython.embedsignature(True)
 def cuDeviceGetMemPool(dev):
-    """ Gets the current mempool for a device.
+    r""" Gets the current mempool for a device.
 
     Returns the last pool provided to :py:obj:`~.cuDeviceSetMemPool` for
     this device or the device's default memory pool if
@@ -27568,7 +27568,7 @@ def cuDeviceGetMemPool(dev):
 
 @cython.embedsignature(True)
 def cuDeviceGetDefaultMemPool(dev):
-    """ Returns the default mempool of a device.
+    r""" Returns the default mempool of a device.
 
     The default mempool of a device contains device memory from that
     device.
@@ -27606,7 +27606,7 @@ def cuDeviceGetDefaultMemPool(dev):
 
 @cython.embedsignature(True)
 def cuDeviceGetExecAffinitySupport(typename not None : CUexecAffinityType, dev):
-    """ Returns information about the execution affinity support of the device.
+    r""" Returns information about the execution affinity support of the device.
 
     Returns in `*pi` whether execution affinity type `typename` is
     supported by device `dev`. The supported types are:
@@ -27651,7 +27651,7 @@ def cuDeviceGetExecAffinitySupport(typename not None : CUexecAffinityType, dev):
 
 @cython.embedsignature(True)
 def cuFlushGPUDirectRDMAWrites(target not None : CUflushGPUDirectRDMAWritesTarget, scope not None : CUflushGPUDirectRDMAWritesScope):
-    """ Blocks until remote writes are visible to the specified scope.
+    r""" Blocks until remote writes are visible to the specified scope.
 
     Blocks until GPUDirect RDMA writes to the target context via mappings
     created through APIs like nvidia_p2p_get_pages (see
@@ -27699,7 +27699,7 @@ def cuFlushGPUDirectRDMAWrites(target not None : CUflushGPUDirectRDMAWritesTarge
 
 @cython.embedsignature(True)
 def cuDeviceGetProperties(dev):
-    """ Returns properties for a selected device.
+    r""" Returns properties for a selected device.
 
     [Deprecated]
 
@@ -27716,10 +27716,10 @@ def cuDeviceGetProperties(dev):
     - :py:obj:`~.maxThreadsPerBlock` is the maximum number of threads per
       block;
 
-    - :py:obj:`~.maxThreadsDim`[3] is the maximum sizes of each dimension
+    - :py:obj:`~.maxThreadsDim`\[3] is the maximum sizes of each dimension
       of a block;
 
-    - :py:obj:`~.maxGridSize`[3] is the maximum sizes of each dimension of
+    - :py:obj:`~.maxGridSize`\[3] is the maximum sizes of each dimension of
       a grid;
 
     - :py:obj:`~.sharedMemPerBlock` is the total amount of shared memory
@@ -27776,7 +27776,7 @@ def cuDeviceGetProperties(dev):
 
 @cython.embedsignature(True)
 def cuDeviceComputeCapability(dev):
-    """ Returns the compute capability of the device.
+    r""" Returns the compute capability of the device.
 
     [Deprecated]
 
@@ -27822,7 +27822,7 @@ def cuDeviceComputeCapability(dev):
 
 @cython.embedsignature(True)
 def cuDevicePrimaryCtxRetain(dev):
-    """ Retain the primary context on the GPU.
+    r""" Retain the primary context on the GPU.
 
     Retains the primary context on the device. Once the user successfully
     retains the primary context, the primary context will be active and
@@ -27877,7 +27877,7 @@ def cuDevicePrimaryCtxRetain(dev):
 
 @cython.embedsignature(True)
 def cuDevicePrimaryCtxRelease(dev):
-    """ Release the primary context on the GPU.
+    r""" Release the primary context on the GPU.
 
     Releases the primary context interop on the device. A retained context
     should always be released once the user is done using it. The context
@@ -27920,7 +27920,7 @@ def cuDevicePrimaryCtxRelease(dev):
 
 @cython.embedsignature(True)
 def cuDevicePrimaryCtxSetFlags(dev, unsigned int flags):
-    """ Set flags for the primary context.
+    r""" Set flags for the primary context.
 
     Sets the flags for the primary context on the device overwriting
     perviously set ones.
@@ -28031,7 +28031,7 @@ def cuDevicePrimaryCtxSetFlags(dev, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuDevicePrimaryCtxGetState(dev):
-    """ Get the state of the primary context.
+    r""" Get the state of the primary context.
 
     Returns in `*flags` the flags for the primary context of `dev`, and in
     `*active` whether it is active. See
@@ -28073,7 +28073,7 @@ def cuDevicePrimaryCtxGetState(dev):
 
 @cython.embedsignature(True)
 def cuDevicePrimaryCtxReset(dev):
-    """ Destroy all allocations and reset all state on the primary context.
+    r""" Destroy all allocations and reset all state on the primary context.
 
     Explicitly destroys and cleans up all resources associated with the
     current device in the current process.
@@ -28115,7 +28115,7 @@ def cuDevicePrimaryCtxReset(dev):
 
 @cython.embedsignature(True)
 def cuCtxCreate(ctxCreateParams : Optional[CUctxCreateParams], unsigned int flags, dev):
-    """ Create a CUDA context.
+    r""" Create a CUDA context.
 
     Creates a new CUDA context and associates it with the calling thread.
     The `flags` parameter is described below. The context is created with a
@@ -28252,7 +28252,7 @@ def cuCtxCreate(ctxCreateParams : Optional[CUctxCreateParams], unsigned int flag
     The function :py:obj:`~.cuDeviceGetAttribute()` can be used with
     :py:obj:`~.CU_DEVICE_ATTRIBUTE_COMPUTE_MODE` to determine the compute
     mode of the device. The `nvidia-smi` tool can be used to set the
-    compute mode for * devices. Documentation for `nvidia-smi` can be
+    compute mode for \* devices. Documentation for `nvidia-smi` can be
     obtained by passing a -h option to it.
 
     Context creation will fail with :py:obj:`~.CUDA_ERROR_INVALID_VALUE` if
@@ -28301,7 +28301,7 @@ def cuCtxCreate(ctxCreateParams : Optional[CUctxCreateParams], unsigned int flag
 
 @cython.embedsignature(True)
 def cuCtxDestroy(ctx):
-    """ Destroy a CUDA context.
+    r""" Destroy a CUDA context.
 
     Destroys the CUDA context specified by `ctx`. The context `ctx` will be
     destroyed regardless of how many threads it is current to. It is the
@@ -28361,7 +28361,7 @@ def cuCtxDestroy(ctx):
 
 @cython.embedsignature(True)
 def cuCtxPushCurrent(ctx):
-    """ Pushes a context on the current CPU thread.
+    r""" Pushes a context on the current CPU thread.
 
     Pushes the given context `ctx` onto the CPU thread's stack of current
     contexts. The specified context becomes the CPU thread's current
@@ -28399,7 +28399,7 @@ def cuCtxPushCurrent(ctx):
 
 @cython.embedsignature(True)
 def cuCtxPopCurrent():
-    """ Pops the current CUDA context from the current CPU thread.
+    r""" Pops the current CUDA context from the current CPU thread.
 
     Pops the current CUDA context from the CPU thread and passes back the
     old context handle in `*pctx`. That context may then be made current to
@@ -28429,7 +28429,7 @@ def cuCtxPopCurrent():
 
 @cython.embedsignature(True)
 def cuCtxSetCurrent(ctx):
-    """ Binds the specified CUDA context to the calling CPU thread.
+    r""" Binds the specified CUDA context to the calling CPU thread.
 
     Binds the specified CUDA context to the calling CPU thread. If `ctx` is
     NULL then the CUDA context previously bound to the calling CPU thread
@@ -28469,7 +28469,7 @@ def cuCtxSetCurrent(ctx):
 
 @cython.embedsignature(True)
 def cuCtxGetCurrent():
-    """ Returns the CUDA context bound to the calling CPU thread.
+    r""" Returns the CUDA context bound to the calling CPU thread.
 
     Returns in `*pctx` the CUDA context bound to the calling CPU thread. If
     no context is bound to the calling CPU thread then `*pctx` is set to
@@ -28495,7 +28495,7 @@ def cuCtxGetCurrent():
 
 @cython.embedsignature(True)
 def cuCtxGetDevice():
-    """ Returns the device handle for the current context.
+    r""" Returns the device handle for the current context.
 
     Returns in `*device` the handle of the current context's device.
 
@@ -28519,7 +28519,7 @@ def cuCtxGetDevice():
 
 @cython.embedsignature(True)
 def cuCtxGetDevice_v2(ctx):
-    """ Returns the device handle for the specified context.
+    r""" Returns the device handle for the specified context.
 
     Returns in `*device` the handle of the specified context's device. If
     the specified context is NULL, the API will return the current
@@ -28558,7 +28558,7 @@ def cuCtxGetDevice_v2(ctx):
 
 @cython.embedsignature(True)
 def cuCtxGetFlags():
-    """ Returns the flags for the current context.
+    r""" Returns the flags for the current context.
 
     Returns in `*flags` the flags of the current context. See
     :py:obj:`~.cuCtxCreate` for flag values.
@@ -28583,7 +28583,7 @@ def cuCtxGetFlags():
 
 @cython.embedsignature(True)
 def cuCtxSetFlags(unsigned int flags):
-    """ Sets the flags for the current context.
+    r""" Sets the flags for the current context.
 
     Sets the flags for the current context overwriting previously set ones.
     See :py:obj:`~.cuDevicePrimaryCtxSetFlags` for flag values.
@@ -28608,7 +28608,7 @@ def cuCtxSetFlags(unsigned int flags):
 
 @cython.embedsignature(True)
 def cuCtxGetId(ctx):
-    """ Returns the unique Id associated with the context supplied.
+    r""" Returns the unique Id associated with the context supplied.
 
     Returns in `ctxId` the unique Id which is associated with a given
     context. The Id is unique for the life of the program for this instance
@@ -28648,7 +28648,7 @@ def cuCtxGetId(ctx):
 
 @cython.embedsignature(True)
 def cuCtxSynchronize():
-    """ Block for the current context's tasks to complete.
+    r""" Block for the current context's tasks to complete.
 
     Blocks until the current context has completed all preceding requested
     tasks. If the current context is the primary context, green contexts
@@ -28673,7 +28673,7 @@ def cuCtxSynchronize():
 
 @cython.embedsignature(True)
 def cuCtxSynchronize_v2(ctx):
-    """ Block for the specified context's tasks to complete.
+    r""" Block for the specified context's tasks to complete.
 
     Blocks until the specified context has completed all preceding
     requested tasks. If the specified context is the primary context, green
@@ -28715,7 +28715,7 @@ def cuCtxSynchronize_v2(ctx):
 
 @cython.embedsignature(True)
 def cuCtxSetLimit(limit not None : CUlimit, size_t value):
-    """ Set resource limits.
+    r""" Set resource limits.
 
     Setting `limit` to `value` is a request by the application to update
     the current limit maintained by the context. The driver is free to
@@ -28822,7 +28822,7 @@ def cuCtxSetLimit(limit not None : CUlimit, size_t value):
 
 @cython.embedsignature(True)
 def cuCtxGetLimit(limit not None : CUlimit):
-    """ Returns resource limits.
+    r""" Returns resource limits.
 
     Returns in `*pvalue` the current size of `limit`. The supported
     :py:obj:`~.CUlimit` values are:
@@ -28881,7 +28881,7 @@ def cuCtxGetLimit(limit not None : CUlimit):
 
 @cython.embedsignature(True)
 def cuCtxGetCacheConfig():
-    """ Returns the preferred cache configuration for the current context.
+    r""" Returns the preferred cache configuration for the current context.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this function returns through `pconfig` the preferred cache
@@ -28926,7 +28926,7 @@ def cuCtxGetCacheConfig():
 
 @cython.embedsignature(True)
 def cuCtxSetCacheConfig(config not None : CUfunc_cache):
-    """ Sets the preferred cache configuration for the current context.
+    r""" Sets the preferred cache configuration for the current context.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this sets through `config` the preferred cache configuration
@@ -28981,7 +28981,7 @@ def cuCtxSetCacheConfig(config not None : CUfunc_cache):
 
 @cython.embedsignature(True)
 def cuCtxGetApiVersion(ctx):
-    """ Gets the context's API version.
+    r""" Gets the context's API version.
 
     Returns a version number in `version` corresponding to the capabilities
     of the context (e.g. 3010 or 3020), which library developers can use to
@@ -29026,7 +29026,7 @@ def cuCtxGetApiVersion(ctx):
 
 @cython.embedsignature(True)
 def cuCtxGetStreamPriorityRange():
-    """ Returns numerical values that correspond to the least and greatest stream priorities.
+    r""" Returns numerical values that correspond to the least and greatest stream priorities.
 
     Returns in `*leastPriority` and `*greatestPriority` the numerical
     values that correspond to the least and greatest stream priorities
@@ -29069,7 +29069,7 @@ def cuCtxGetStreamPriorityRange():
 
 @cython.embedsignature(True)
 def cuCtxResetPersistingL2Cache():
-    """ Resets all persisting lines in cache to normal status.
+    r""" Resets all persisting lines in cache to normal status.
 
     :py:obj:`~.cuCtxResetPersistingL2Cache` Resets all persisting lines in
     cache to normal status. Takes effect on function return.
@@ -29089,7 +29089,7 @@ def cuCtxResetPersistingL2Cache():
 
 @cython.embedsignature(True)
 def cuCtxGetExecAffinity(typename not None : CUexecAffinityType):
-    """ Returns the execution affinity setting for the current context.
+    r""" Returns the execution affinity setting for the current context.
 
     Returns in `*pExecAffinity` the current value of `typename`. The
     supported :py:obj:`~.CUexecAffinityType` values are:
@@ -29123,7 +29123,7 @@ def cuCtxGetExecAffinity(typename not None : CUexecAffinityType):
 
 @cython.embedsignature(True)
 def cuCtxRecordEvent(hCtx, hEvent):
-    """ Records an event.
+    r""" Records an event.
 
     Captures in `hEvent` all the activities of the context `hCtx` at the
     time of this call. `hEvent` and `hCtx` must be from the same CUDA
@@ -29180,7 +29180,7 @@ def cuCtxRecordEvent(hCtx, hEvent):
 
 @cython.embedsignature(True)
 def cuCtxWaitEvent(hCtx, hEvent):
-    """ Make a context wait on an event.
+    r""" Make a context wait on an event.
 
     Makes all future work submitted to context `hCtx` wait for all work
     captured in `hEvent`. The synchronization will be performed on the
@@ -29236,7 +29236,7 @@ def cuCtxWaitEvent(hCtx, hEvent):
 
 @cython.embedsignature(True)
 def cuCtxAttach(unsigned int flags):
-    """ Increment a context's usage-count.
+    r""" Increment a context's usage-count.
 
     [Deprecated]
 
@@ -29274,7 +29274,7 @@ def cuCtxAttach(unsigned int flags):
 
 @cython.embedsignature(True)
 def cuCtxDetach(ctx):
-    """ Decrement a context's usage-count.
+    r""" Decrement a context's usage-count.
 
     [Deprecated]
 
@@ -29313,7 +29313,7 @@ def cuCtxDetach(ctx):
 
 @cython.embedsignature(True)
 def cuCtxGetSharedMemConfig():
-    """ Returns the current shared memory configuration for the current context.
+    r""" Returns the current shared memory configuration for the current context.
 
     [Deprecated]
 
@@ -29353,7 +29353,7 @@ def cuCtxGetSharedMemConfig():
 
 @cython.embedsignature(True)
 def cuCtxSetSharedMemConfig(config not None : CUsharedconfig):
-    """ Sets the shared memory configuration for the current context.
+    r""" Sets the shared memory configuration for the current context.
 
     [Deprecated]
 
@@ -29405,7 +29405,7 @@ def cuCtxSetSharedMemConfig(config not None : CUsharedconfig):
 
 @cython.embedsignature(True)
 def cuModuleLoad(char* fname):
-    """ Loads a compute module.
+    r""" Loads a compute module.
 
     Takes a filename `fname` and loads the corresponding module `module`
     into the current context. The CUDA driver API does not attempt to
@@ -29441,7 +29441,7 @@ def cuModuleLoad(char* fname):
 
 @cython.embedsignature(True)
 def cuModuleLoadData(image):
-    """ Load a module's data.
+    r""" Load a module's data.
 
     Takes a pointer `image` and loads the corresponding module `module`
     into the current context. The `image` may be a `cubin` or `fatbin` as
@@ -29476,7 +29476,7 @@ def cuModuleLoadData(image):
 
 @cython.embedsignature(True)
 def cuModuleLoadDataEx(image, unsigned int numOptions, options : Optional[tuple[CUjit_option] | list[CUjit_option]], optionValues : Optional[tuple[Any] | list[Any]]):
-    """ Load a module's data with options.
+    r""" Load a module's data with options.
 
     Takes a pointer `image` and loads the corresponding module `module`
     into the current context. The `image` may be a `cubin` or `fatbin` as
@@ -29527,7 +29527,7 @@ def cuModuleLoadDataEx(image, unsigned int numOptions, options : Optional[tuple[
 
 @cython.embedsignature(True)
 def cuModuleLoadFatBinary(fatCubin):
-    """ Load a module's data.
+    r""" Load a module's data.
 
     Takes a pointer `fatCubin` and loads the corresponding module `module`
     into the current context. The pointer represents a `fat binary` object,
@@ -29568,7 +29568,7 @@ def cuModuleLoadFatBinary(fatCubin):
 
 @cython.embedsignature(True)
 def cuModuleUnload(hmod):
-    """ Unloads a module.
+    r""" Unloads a module.
 
     Unloads a module `hmod` from the current context. Attempting to unload
     a module which was obtained from the Library Management API such as
@@ -29603,7 +29603,7 @@ def cuModuleUnload(hmod):
 
 @cython.embedsignature(True)
 def cuModuleGetLoadingMode():
-    """ Query lazy loading mode.
+    r""" Query lazy loading mode.
 
     Returns lazy loading mode Module loading mode is controlled by
     CUDA_MODULE_LOADING env variable
@@ -29628,7 +29628,7 @@ def cuModuleGetLoadingMode():
 
 @cython.embedsignature(True)
 def cuModuleGetFunction(hmod, char* name):
-    """ Returns a function handle.
+    r""" Returns a function handle.
 
     Returns in `*hfunc` the handle of the function of name `name` located
     in module `hmod`. If no function of that name exists,
@@ -29670,7 +29670,7 @@ def cuModuleGetFunction(hmod, char* name):
 
 @cython.embedsignature(True)
 def cuModuleGetFunctionCount(mod):
-    """ Returns the number of functions within a module.
+    r""" Returns the number of functions within a module.
 
     Returns in `count` the number of functions in `mod`.
 
@@ -29703,7 +29703,7 @@ def cuModuleGetFunctionCount(mod):
 
 @cython.embedsignature(True)
 def cuModuleEnumerateFunctions(unsigned int numFunctions, mod):
-    """ Returns the function handles within a module.
+    r""" Returns the function handles within a module.
 
     Returns in `functions` a maximum number of `numFunctions` function
     handles within `mod`. When function loading mode is set to LAZY the
@@ -29759,7 +29759,7 @@ def cuModuleEnumerateFunctions(unsigned int numFunctions, mod):
 
 @cython.embedsignature(True)
 def cuModuleGetGlobal(hmod, char* name):
-    """ Returns a global pointer from a module.
+    r""" Returns a global pointer from a module.
 
     Returns in `*dptr` and `*bytes` the base pointer and size of the global
     of name `name` located in module `hmod`. If no variable of that name
@@ -29805,7 +29805,7 @@ def cuModuleGetGlobal(hmod, char* name):
 
 @cython.embedsignature(True)
 def cuLinkCreate(unsigned int numOptions, options : Optional[tuple[CUjit_option] | list[CUjit_option]], optionValues : Optional[tuple[Any] | list[Any]]):
-    """ Creates a pending JIT linker invocation.
+    r""" Creates a pending JIT linker invocation.
 
     If the call is successful, the caller owns the returned
     :py:obj:`~.CUlinkState`, which should eventually be destroyed with
@@ -29836,7 +29836,7 @@ def cuLinkCreate(unsigned int numOptions, options : Optional[tuple[CUjit_option]
     options : list[:py:obj:`~.CUjit_option`]
         Array of linker and compiler options
     optionValues : list[Any]
-        Array of option values, each cast to void *
+        Array of option values, each cast to void \*
 
     Returns
     -------
@@ -29876,7 +29876,7 @@ def cuLinkCreate(unsigned int numOptions, options : Optional[tuple[CUjit_option]
 
 @cython.embedsignature(True)
 def cuLinkAddData(state, typename not None : CUjitInputType, data, size_t size, char* name, unsigned int numOptions, options : Optional[tuple[CUjit_option] | list[CUjit_option]], optionValues : Optional[tuple[Any] | list[Any]]):
-    """ Add an input to a pending linker invocation.
+    r""" Add an input to a pending linker invocation.
 
     Ownership of `data` is retained by the caller. No reference is retained
     to any inputs after this call returns.
@@ -29905,7 +29905,7 @@ def cuLinkAddData(state, typename not None : CUjitInputType, data, size_t size, 
         Options to be applied only for this input (overrides options from
         :py:obj:`~.cuLinkCreate`).
     optionValues : list[Any]
-        Array of option values, each cast to void *.
+        Array of option values, each cast to void \*.
 
     Returns
     -------
@@ -29948,7 +29948,7 @@ def cuLinkAddData(state, typename not None : CUjitInputType, data, size_t size, 
 
 @cython.embedsignature(True)
 def cuLinkAddFile(state, typename not None : CUjitInputType, char* path, unsigned int numOptions, options : Optional[tuple[CUjit_option] | list[CUjit_option]], optionValues : Optional[tuple[Any] | list[Any]]):
-    """ Add a file input to a pending linker invocation.
+    r""" Add a file input to a pending linker invocation.
 
     No reference is retained to any inputs after this call returns.
 
@@ -29975,7 +29975,7 @@ def cuLinkAddFile(state, typename not None : CUjitInputType, char* path, unsigne
         Options to be applied only for this input (overrides options from
         :py:obj:`~.cuLinkCreate`)
     optionValues : list[Any]
-        Array of option values, each cast to void *
+        Array of option values, each cast to void \*
 
     Returns
     -------
@@ -30015,7 +30015,7 @@ def cuLinkAddFile(state, typename not None : CUjitInputType, char* path, unsigne
 
 @cython.embedsignature(True)
 def cuLinkComplete(state):
-    """ Complete a pending linker invocation.
+    r""" Complete a pending linker invocation.
 
     Completes the pending linker action and returns the cubin image for the
     linked device code, which can be used with
@@ -30059,7 +30059,7 @@ def cuLinkComplete(state):
 
 @cython.embedsignature(True)
 def cuLinkDestroy(state):
-    """ Destroys state for a JIT linker invocation.
+    r""" Destroys state for a JIT linker invocation.
 
     Parameters
     ----------
@@ -30089,7 +30089,7 @@ def cuLinkDestroy(state):
 
 @cython.embedsignature(True)
 def cuModuleGetTexRef(hmod, char* name):
-    """ Returns a handle to a texture reference.
+    r""" Returns a handle to a texture reference.
 
     [Deprecated]
 
@@ -30135,7 +30135,7 @@ def cuModuleGetTexRef(hmod, char* name):
 
 @cython.embedsignature(True)
 def cuModuleGetSurfRef(hmod, char* name):
-    """ Returns a handle to a surface reference.
+    r""" Returns a handle to a surface reference.
 
     [Deprecated]
 
@@ -30179,7 +30179,7 @@ def cuModuleGetSurfRef(hmod, char* name):
 
 @cython.embedsignature(True)
 def cuLibraryLoadData(code, jitOptions : Optional[tuple[CUjit_option] | list[CUjit_option]], jitOptionsValues : Optional[tuple[Any] | list[Any]], unsigned int numJitOptions, libraryOptions : Optional[tuple[CUlibraryOption] | list[CUlibraryOption]], libraryOptionValues : Optional[tuple[Any] | list[Any]], unsigned int numLibraryOptions):
-    """ Load a library with specified code and options.
+    r""" Load a library with specified code and options.
 
     Takes a pointer `code` and loads the corresponding library `library`
     based on the application defined library loading mode:
@@ -30197,10 +30197,10 @@ def cuLibraryLoadData(code, jitOptions : Optional[tuple[CUjit_option] | list[CUj
     These environment variables are described in the CUDA programming guide
     under the "CUDA environment variables" section.
 
-    The `code` may be a `cubin` or `fatbin` as output by nvcc, or a NULL-
-    terminated `PTX`, either as output by nvcc or hand-written, or `Tile`
-    IR data. A fatbin should also contain relocatable code when doing
-    separate compilation.
+    The `code` may be a `cubin` or `fatbin` as output by nvcc, or a
+    NULL-terminated `PTX`, either as output by nvcc or hand-written, or
+    `Tile` IR data. A fatbin should also contain relocatable code when
+    doing separate compilation.
 
     Options are passed as an array via `jitOptions` and any corresponding
     parameters are passed in `jitOptionsValues`. The number of total JIT
@@ -30276,7 +30276,7 @@ def cuLibraryLoadData(code, jitOptions : Optional[tuple[CUjit_option] | list[CUj
 
 @cython.embedsignature(True)
 def cuLibraryLoadFromFile(char* fileName, jitOptions : Optional[tuple[CUjit_option] | list[CUjit_option]], jitOptionsValues : Optional[tuple[Any] | list[Any]], unsigned int numJitOptions, libraryOptions : Optional[tuple[CUlibraryOption] | list[CUlibraryOption]], libraryOptionValues : Optional[tuple[Any] | list[Any]], unsigned int numLibraryOptions):
-    """ Load a library with specified file and options.
+    r""" Load a library with specified file and options.
 
     Takes a pointer `code` and loads the corresponding library `library`
     based on the application defined library loading mode:
@@ -30370,7 +30370,7 @@ def cuLibraryLoadFromFile(char* fileName, jitOptions : Optional[tuple[CUjit_opti
 
 @cython.embedsignature(True)
 def cuLibraryUnload(library):
-    """ Unloads a library.
+    r""" Unloads a library.
 
     Unloads the library specified with `library`
 
@@ -30402,7 +30402,7 @@ def cuLibraryUnload(library):
 
 @cython.embedsignature(True)
 def cuLibraryGetKernel(library, char* name):
-    """ Returns a kernel handle.
+    r""" Returns a kernel handle.
 
     Returns in `pKernel` the handle of the kernel with name `name` located
     in library `library`. If kernel handle is not found, the call returns
@@ -30443,7 +30443,7 @@ def cuLibraryGetKernel(library, char* name):
 
 @cython.embedsignature(True)
 def cuLibraryGetKernelCount(lib):
-    """ Returns the number of kernels within a library.
+    r""" Returns the number of kernels within a library.
 
     Returns in `count` the number of kernels in `lib`.
 
@@ -30476,7 +30476,7 @@ def cuLibraryGetKernelCount(lib):
 
 @cython.embedsignature(True)
 def cuLibraryEnumerateKernels(unsigned int numKernels, lib):
-    """ Retrieve the kernel handles within a library.
+    r""" Retrieve the kernel handles within a library.
 
     Returns in `kernels` a maximum number of `numKernels` kernel handles
     within `lib`. The returned kernel handle becomes invalid when the
@@ -30526,7 +30526,7 @@ def cuLibraryEnumerateKernels(unsigned int numKernels, lib):
 
 @cython.embedsignature(True)
 def cuLibraryGetModule(library):
-    """ Returns a module handle.
+    r""" Returns a module handle.
 
     Returns in `pMod` the module handle associated with the current context
     located in library `library`. If module handle is not found, the call
@@ -30565,7 +30565,7 @@ def cuLibraryGetModule(library):
 
 @cython.embedsignature(True)
 def cuKernelGetFunction(kernel):
-    """ Returns a function handle.
+    r""" Returns a function handle.
 
     Returns in `pFunc` the handle of the function for the requested kernel
     `kernel` and the current context. If function handle is not found, the
@@ -30604,7 +30604,7 @@ def cuKernelGetFunction(kernel):
 
 @cython.embedsignature(True)
 def cuKernelGetLibrary(kernel):
-    """ Returns a library handle.
+    r""" Returns a library handle.
 
     Returns in `pLib` the handle of the library for the requested kernel
     `kernel`
@@ -30642,7 +30642,7 @@ def cuKernelGetLibrary(kernel):
 
 @cython.embedsignature(True)
 def cuLibraryGetGlobal(library, char* name):
-    """ Returns a global device pointer.
+    r""" Returns a global device pointer.
 
     Returns in `*dptr` and `*bytes` the base pointer and size of the global
     with name `name` for the requested library `library` and the current
@@ -30688,7 +30688,7 @@ def cuLibraryGetGlobal(library, char* name):
 
 @cython.embedsignature(True)
 def cuLibraryGetManaged(library, char* name):
-    """ Returns a pointer to managed memory.
+    r""" Returns a pointer to managed memory.
 
     Returns in `*dptr` and `*bytes` the base pointer and size of the
     managed memory with name `name` for the requested library `library`. If
@@ -30736,7 +30736,7 @@ def cuLibraryGetManaged(library, char* name):
 
 @cython.embedsignature(True)
 def cuLibraryGetUnifiedFunction(library, char* symbol):
-    """ Returns a pointer to a unified function.
+    r""" Returns a pointer to a unified function.
 
     Returns in `*fptr` the function pointer to a unified function denoted
     by `symbol`. If no unified function with name `symbol` exists, the call
@@ -30780,7 +30780,7 @@ def cuLibraryGetUnifiedFunction(library, char* symbol):
 
 @cython.embedsignature(True)
 def cuKernelGetAttribute(attrib not None : CUfunction_attribute, kernel, dev):
-    """ Returns information about a kernel.
+    r""" Returns information about a kernel.
 
     Returns in `*pi` the integer value of the attribute `attrib` for the
     kernel `kernel` for the requested device `dev`. The supported
@@ -30807,7 +30807,7 @@ def cuKernelGetAttribute(attrib not None : CUfunction_attribute, kernel, dev):
 
     - :py:obj:`~.CU_FUNC_ATTRIBUTE_PTX_VERSION`: The PTX virtual
       architecture version for which the kernel was compiled. This value is
-      the major PTX version * 10
+      the major PTX version \* 10
 
       - the minor PTX version, so a PTX version 1.3 function would return
         the value 13. Note that this may return the undefined value of 0
@@ -30815,7 +30815,7 @@ def cuKernelGetAttribute(attrib not None : CUfunction_attribute, kernel, dev):
 
     - :py:obj:`~.CU_FUNC_ATTRIBUTE_BINARY_VERSION`: The binary architecture
       version for which the kernel was compiled. This value is the major
-      binary version * 10 + the minor binary version, so a binary version
+      binary version \* 10 + the minor binary version, so a binary version
       1.3 function would return the value 13. Note that this will return a
       value of 10 for legacy cubins that do not have a properly-encoded
       binary architecture version.
@@ -30916,7 +30916,7 @@ def cuKernelGetAttribute(attrib not None : CUfunction_attribute, kernel, dev):
 
 @cython.embedsignature(True)
 def cuKernelSetAttribute(attrib not None : CUfunction_attribute, int val, kernel, dev):
-    """ Sets information about a kernel.
+    r""" Sets information about a kernel.
 
     This call sets the value of a specified attribute `attrib` on the
     kernel `kernel` for the requested device `dev` to an integer value
@@ -30936,10 +30936,10 @@ def cuKernelSetAttribute(attrib not None : CUfunction_attribute, int val, kernel
 
     - :py:obj:`~.CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES`: This is
       the maximum size in bytes of dynamically-allocated shared memory. The
-      value should contain the requested maximum size of dynamically-
-      allocated shared memory. The sum of this value and the function
-      attribute :py:obj:`~.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES` cannot
-      exceed the device attribute
+      value should contain the requested maximum size of
+      dynamically-allocated shared memory. The sum of this value and the
+      function attribute :py:obj:`~.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES`
+      cannot exceed the device attribute
       :py:obj:`~.CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN`.
       The maximal size of requestable dynamic shared memory may differ by
       GPU architecture.
@@ -31032,7 +31032,7 @@ def cuKernelSetAttribute(attrib not None : CUfunction_attribute, int val, kernel
 
 @cython.embedsignature(True)
 def cuKernelSetCacheConfig(kernel, config not None : CUfunc_cache, dev):
-    """ Sets the preferred cache configuration for a device kernel.
+    r""" Sets the preferred cache configuration for a device kernel.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this sets through `config` the preferred cache configuration
@@ -31113,7 +31113,7 @@ def cuKernelSetCacheConfig(kernel, config not None : CUfunc_cache, dev):
 
 @cython.embedsignature(True)
 def cuKernelGetName(hfunc):
-    """ Returns the function name for a :py:obj:`~.CUkernel` handle.
+    r""" Returns the function name for a :py:obj:`~.CUkernel` handle.
 
     Returns in `**name` the function name associated with the kernel handle
     `hfunc` . The function name is returned as a null-terminated string.
@@ -31152,7 +31152,7 @@ def cuKernelGetName(hfunc):
 
 @cython.embedsignature(True)
 def cuKernelGetParamInfo(kernel, size_t paramIndex):
-    """ Returns the offset and size of a kernel parameter in the device-side parameter layout.
+    r""" Returns the offset and size of a kernel parameter in the device-side parameter layout.
 
     Queries the kernel parameter at `paramIndex` into `kernel's` list of
     parameters, and returns in `paramOffset` and `paramSize` the offset and
@@ -31204,7 +31204,7 @@ def cuKernelGetParamInfo(kernel, size_t paramIndex):
 
 @cython.embedsignature(True)
 def cuKernelGetParamCount(kernel):
-    """ Returns the number of parameters used by the kernel.
+    r""" Returns the number of parameters used by the kernel.
 
     Queries the number of kernel parameters used by `kernel` and returns it
     in `paramCount`.
@@ -31242,17 +31242,17 @@ def cuKernelGetParamCount(kernel):
 
 @cython.embedsignature(True)
 def cuMemGetInfo():
-    """ Gets free and total memory.
+    r""" Gets free and total memory.
 
     Returns in `*total` the total amount of memory available to the the
     current context. Returns in `*free` the amount of memory on the device
     that is free according to the OS. CUDA is not guaranteed to be able to
-    allocate all of the memory that the OS reports as free. In a multi-
-    tenet situation, free estimate returned is prone to race condition
-    where a new allocation/free done by a different process or a different
-    thread in the same process between the time when free memory was
-    estimated and reported, will result in deviation in free value reported
-    and actual free memory.
+    allocate all of the memory that the OS reports as free. In a
+    multi-tenet situation, free estimate returned is prone to race
+    condition where a new allocation/free done by a different process or a
+    different thread in the same process between the time when free memory
+    was estimated and reported, will result in deviation in free value
+    reported and actual free memory.
 
     The integrated GPU on Tegra shares memory with CPU and other component
     of the SoC. The free and total values returned by the API excludes the
@@ -31284,7 +31284,7 @@ def cuMemGetInfo():
 
 @cython.embedsignature(True)
 def cuMemAlloc(size_t bytesize):
-    """ Allocates device memory.
+    r""" Allocates device memory.
 
     Allocates `bytesize` bytes of linear memory on the device and returns
     in `*dptr` a pointer to the allocated memory. The allocated memory is
@@ -31317,9 +31317,9 @@ def cuMemAlloc(size_t bytesize):
 
 @cython.embedsignature(True)
 def cuMemAllocPitch(size_t WidthInBytes, size_t Height, unsigned int ElementSizeBytes):
-    """ Allocates pitched device memory.
+    r""" Allocates pitched device memory.
 
-    Allocates at least `WidthInBytes` * `Height` bytes of linear memory on
+    Allocates at least `WidthInBytes` \* `Height` bytes of linear memory on
     the device and returns in `*dptr` a pointer to the allocated memory.
     The function may pad the allocation to ensure that corresponding
     pointers in any given row will continue to meet the alignment
@@ -31383,7 +31383,7 @@ def cuMemAllocPitch(size_t WidthInBytes, size_t Height, unsigned int ElementSize
 
 @cython.embedsignature(True)
 def cuMemFree(dptr):
-    """ Frees device memory.
+    r""" Frees device memory.
 
     Frees the memory space pointed to by `dptr`, which must have been
     returned by a previous call to one of the following memory allocation
@@ -31428,7 +31428,7 @@ def cuMemFree(dptr):
 
 @cython.embedsignature(True)
 def cuMemGetAddressRange(dptr):
-    """ Get information on memory allocations.
+    r""" Get information on memory allocations.
 
     Returns the base address in `*pbase` and size in `*psize` of the
     allocation that contains the input pointer `dptr`. Both parameters
@@ -31471,7 +31471,7 @@ def cuMemGetAddressRange(dptr):
 
 @cython.embedsignature(True)
 def cuMemAllocHost(size_t bytesize):
-    """ Allocates page-locked host memory.
+    r""" Allocates page-locked host memory.
 
     Allocates `bytesize` bytes of host memory that is page-locked and
     accessible to the device. The driver tracks the virtual memory ranges
@@ -31525,7 +31525,7 @@ def cuMemAllocHost(size_t bytesize):
 
 @cython.embedsignature(True)
 def cuMemFreeHost(p):
-    """ Frees page-locked host memory.
+    r""" Frees page-locked host memory.
 
     Frees the memory space pointed to by `p`, which must have been returned
     by a previous call to :py:obj:`~.cuMemAllocHost()`.
@@ -31553,7 +31553,7 @@ def cuMemFreeHost(p):
 
 @cython.embedsignature(True)
 def cuMemHostAlloc(size_t bytesize, unsigned int Flags):
-    """ Allocates page-locked host memory.
+    r""" Allocates page-locked host memory.
 
     Allocates `bytesize` bytes of host memory that is page-locked and
     accessible to the device. The driver tracks the virtual memory ranges
@@ -31643,7 +31643,7 @@ def cuMemHostAlloc(size_t bytesize, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuMemHostGetDevicePointer(p, unsigned int Flags):
-    """ Passes back device pointer of mapped pinned memory.
+    r""" Passes back device pointer of mapped pinned memory.
 
     Passes back the device pointer `pdptr` corresponding to the mapped,
     pinned host buffer `p` allocated by :py:obj:`~.cuMemHostAlloc`.
@@ -31704,7 +31704,7 @@ def cuMemHostGetDevicePointer(p, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuMemHostGetFlags(p):
-    """ Passes back flags that were used for a pinned allocation.
+    r""" Passes back flags that were used for a pinned allocation.
 
     Passes back the flags `pFlags` that were specified when allocating the
     pinned host buffer `p` allocated by :py:obj:`~.cuMemHostAlloc`.
@@ -31741,7 +31741,7 @@ def cuMemHostGetFlags(p):
 
 @cython.embedsignature(True)
 def cuMemAllocManaged(size_t bytesize, unsigned int flags):
-    """ Allocates memory that will be automatically managed by the Unified Memory system.
+    r""" Allocates memory that will be automatically managed by the Unified Memory system.
 
     Allocates `bytesize` bytes of managed memory on the device and returns
     in `*dptr` a pointer to the allocated memory. If the device doesn't
@@ -31777,8 +31777,8 @@ def cuMemAllocManaged(size_t bytesize, unsigned int flags):
     Memory allocated with :py:obj:`~.cuMemAllocManaged` should be released
     with :py:obj:`~.cuMemFree`.
 
-    Device memory oversubscription is possible for GPUs that have a non-
-    zero value for the device attribute
+    Device memory oversubscription is possible for GPUs that have a
+    non-zero value for the device attribute
     :py:obj:`~.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS`. Managed
     memory on such GPUs may be evicted from device memory to host memory at
     any time by the Unified Memory driver in order to make room for other
@@ -31811,8 +31811,8 @@ def cuMemAllocManaged(size_t bytesize, unsigned int flags):
     managed memory is system-dependent.
 
     - On Linux, the location chosen will be device memory as long as the
-      current set of active contexts are on devices that either have peer-
-      to-peer support with each other or have a non-zero value for the
+      current set of active contexts are on devices that either have
+      peer-to-peer support with each other or have a non-zero value for the
       device attribute
       :py:obj:`~.CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS`. If there
       is an active context on a GPU that does not have a non-zero value for
@@ -31887,7 +31887,7 @@ cdef void cuAsyncNotificationCallbackWrapper(cydriver.CUasyncNotificationInfo *i
 
 @cython.embedsignature(True)
 def cuDeviceRegisterAsyncNotification(device, callbackFunc, userData):
-    """ Registers a callback function to receive async notifications.
+    r""" Registers a callback function to receive async notifications.
 
     Registers `callbackFunc` to receive async notifications.
 
@@ -31968,7 +31968,7 @@ def cuDeviceRegisterAsyncNotification(device, callbackFunc, userData):
 
 @cython.embedsignature(True)
 def cuDeviceUnregisterAsyncNotification(device, callback):
-    """ Unregisters an async notification callback.
+    r""" Unregisters an async notification callback.
 
     Unregisters `callback` so that the corresponding callback function will
     stop receiving async notifications.
@@ -32014,7 +32014,7 @@ def cuDeviceUnregisterAsyncNotification(device, callback):
 
 @cython.embedsignature(True)
 def cuDeviceGetByPCIBusId(char* pciBusId):
-    """ Returns a handle to a compute device.
+    r""" Returns a handle to a compute device.
 
     Returns in `*device` a device handle given a PCI bus ID string.
 
@@ -32046,10 +32046,10 @@ def cuDeviceGetByPCIBusId(char* pciBusId):
 
 @cython.embedsignature(True)
 def cuDeviceGetPCIBusId(int length, dev):
-    """ Returns a PCI Bus Id string for the device.
+    r""" Returns a PCI Bus Id string for the device.
 
-    Returns an ASCII string identifying the device `dev` in the NULL-
-    terminated string pointed to by `pciBusId`. `length` specifies the
+    Returns an ASCII string identifying the device `dev` in the
+    NULL-terminated string pointed to by `pciBusId`. `length` specifies the
     maximum length of the string that may be returned.
 
     where `domain`, `bus`, `device`, and `function` are all hexadecimal
@@ -32092,7 +32092,7 @@ def cuDeviceGetPCIBusId(int length, dev):
 
 @cython.embedsignature(True)
 def cuIpcGetEventHandle(event):
-    """ Gets an interprocess handle for a previously allocated event.
+    r""" Gets an interprocess handle for a previously allocated event.
 
     Takes as input a previously allocated event. This event must have been
     created with the :py:obj:`~.CU_EVENT_INTERPROCESS` and
@@ -32150,7 +32150,7 @@ def cuIpcGetEventHandle(event):
 
 @cython.embedsignature(True)
 def cuIpcOpenEventHandle(handle not None : CUipcEventHandle):
-    """ Opens an interprocess event handle for use in the current process.
+    r""" Opens an interprocess event handle for use in the current process.
 
     Opens an interprocess event handle exported from another process with
     :py:obj:`~.cuIpcGetEventHandle`. This function returns a
@@ -32194,7 +32194,7 @@ def cuIpcOpenEventHandle(handle not None : CUipcEventHandle):
 
 @cython.embedsignature(True)
 def cuIpcGetMemHandle(dptr):
-    """ Gets an interprocess memory handle for an existing device memory allocation.
+    r""" Gets an interprocess memory handle for an existing device memory allocation.
 
     Takes a pointer to the base of an existing device memory allocation
     created with :py:obj:`~.cuMemAlloc` and exports it for use in another
@@ -32247,7 +32247,7 @@ def cuIpcGetMemHandle(dptr):
 
 @cython.embedsignature(True)
 def cuIpcOpenMemHandle(handle not None : CUipcMemHandle, unsigned int Flags):
-    """ Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
+    r""" Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
 
     Maps memory exported from another process with
     :py:obj:`~.cuIpcGetMemHandle` into the current device address space.
@@ -32313,7 +32313,7 @@ def cuIpcOpenMemHandle(handle not None : CUipcMemHandle, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuIpcCloseMemHandle(dptr):
-    """ Attempts to close memory mapped with :py:obj:`~.cuIpcOpenMemHandle`.
+    r""" Attempts to close memory mapped with :py:obj:`~.cuIpcOpenMemHandle`.
 
     Decrements the reference count of the memory returned by
     :py:obj:`~.cuIpcOpenMemHandle` by 1. When the reference count reaches
@@ -32359,7 +32359,7 @@ def cuIpcCloseMemHandle(dptr):
 
 @cython.embedsignature(True)
 def cuMemHostRegister(p, size_t bytesize, unsigned int Flags):
-    """ Registers an existing host memory range for use by CUDA.
+    r""" Registers an existing host memory range for use by CUDA.
 
     Page-locks the memory range specified by `p` and `bytesize` and maps it
     for the device(s) as specified by `Flags`. This memory range also is
@@ -32405,8 +32405,8 @@ def cuMemHostRegister(p, size_t bytesize, unsigned int Flags):
       does not have this attribute set will cause
       :py:obj:`~.cuMemHostRegister` to error with CUDA_ERROR_NOT_SUPPORTED.
 
-    All of these flags are orthogonal to one another: a developer may page-
-    lock memory that is portable or mapped with no restrictions.
+    All of these flags are orthogonal to one another: a developer may
+    page-lock memory that is portable or mapped with no restrictions.
 
     The :py:obj:`~.CU_MEMHOSTREGISTER_DEVICEMAP` flag may be specified on
     CUDA contexts for devices that do not support mapped pinned memory. The
@@ -32462,7 +32462,7 @@ def cuMemHostRegister(p, size_t bytesize, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuMemHostUnregister(p):
-    """ Unregisters a memory range that was registered with cuMemHostRegister.
+    r""" Unregisters a memory range that was registered with cuMemHostRegister.
 
     Unmaps the memory range whose base address is specified by `p`, and
     makes it pageable again.
@@ -32493,7 +32493,7 @@ def cuMemHostUnregister(p):
 
 @cython.embedsignature(True)
 def cuMemcpy(dst, src, size_t ByteCount):
-    """ Copies memory.
+    r""" Copies memory.
 
     Copies data between two pointers. `dst` and `src` are base pointers of
     the destination and source, respectively. `ByteCount` specifies the
@@ -32542,7 +32542,7 @@ def cuMemcpy(dst, src, size_t ByteCount):
 
 @cython.embedsignature(True)
 def cuMemcpyPeer(dstDevice, dstContext, srcDevice, srcContext, size_t ByteCount):
-    """ Copies device memory between two contexts.
+    r""" Copies device memory between two contexts.
 
     Copies from device memory in one context to device memory in another
     context. `dstDevice` is the base device pointer of the destination
@@ -32610,7 +32610,7 @@ def cuMemcpyPeer(dstDevice, dstContext, srcDevice, srcContext, size_t ByteCount)
 
 @cython.embedsignature(True)
 def cuMemcpyHtoD(dstDevice, srcHost, size_t ByteCount):
-    """ Copies memory from Host to Device.
+    r""" Copies memory from Host to Device.
 
     Copies from host memory to device memory. `dstDevice` and `srcHost` are
     the base addresses of the destination and source, respectively.
@@ -32651,7 +32651,7 @@ def cuMemcpyHtoD(dstDevice, srcHost, size_t ByteCount):
 
 @cython.embedsignature(True)
 def cuMemcpyDtoH(dstHost, srcDevice, size_t ByteCount):
-    """ Copies memory from Device to Host.
+    r""" Copies memory from Device to Host.
 
     Copies from device to host memory. `dstHost` and `srcDevice` specify
     the base pointers of the destination and source, respectively.
@@ -32692,7 +32692,7 @@ def cuMemcpyDtoH(dstHost, srcDevice, size_t ByteCount):
 
 @cython.embedsignature(True)
 def cuMemcpyDtoD(dstDevice, srcDevice, size_t ByteCount):
-    """ Copies memory from Device to Device.
+    r""" Copies memory from Device to Device.
 
     Copies from device memory to device memory. `dstDevice` and `srcDevice`
     are the base pointers of the destination and source, respectively.
@@ -32738,7 +32738,7 @@ def cuMemcpyDtoD(dstDevice, srcDevice, size_t ByteCount):
 
 @cython.embedsignature(True)
 def cuMemcpyDtoA(dstArray, size_t dstOffset, srcDevice, size_t ByteCount):
-    """ Copies memory from Device to Array.
+    r""" Copies memory from Device to Array.
 
     Copies from device memory to a 1D CUDA array. `dstArray` and
     `dstOffset` specify the CUDA array handle and starting index of the
@@ -32787,7 +32787,7 @@ def cuMemcpyDtoA(dstArray, size_t dstOffset, srcDevice, size_t ByteCount):
 
 @cython.embedsignature(True)
 def cuMemcpyAtoD(dstDevice, srcArray, size_t srcOffset, size_t ByteCount):
-    """ Copies memory from Array to Device.
+    r""" Copies memory from Array to Device.
 
     Copies from one 1D CUDA array to device memory. `dstDevice` specifies
     the base pointer of the destination and must be naturally aligned with
@@ -32838,7 +32838,7 @@ def cuMemcpyAtoD(dstDevice, srcArray, size_t srcOffset, size_t ByteCount):
 
 @cython.embedsignature(True)
 def cuMemcpyHtoA(dstArray, size_t dstOffset, srcHost, size_t ByteCount):
-    """ Copies memory from Host to Array.
+    r""" Copies memory from Host to Array.
 
     Copies from host memory to a 1D CUDA array. `dstArray` and `dstOffset`
     specify the CUDA array handle and starting offset in bytes of the
@@ -32882,7 +32882,7 @@ def cuMemcpyHtoA(dstArray, size_t dstOffset, srcHost, size_t ByteCount):
 
 @cython.embedsignature(True)
 def cuMemcpyAtoH(dstHost, srcArray, size_t srcOffset, size_t ByteCount):
-    """ Copies memory from Array to Host.
+    r""" Copies memory from Array to Host.
 
     Copies from one 1D CUDA array to host memory. `dstHost` specifies the
     base pointer of the destination. `srcArray` and `srcOffset` specify the
@@ -32926,7 +32926,7 @@ def cuMemcpyAtoH(dstHost, srcArray, size_t srcOffset, size_t ByteCount):
 
 @cython.embedsignature(True)
 def cuMemcpyAtoA(dstArray, size_t dstOffset, srcArray, size_t srcOffset, size_t ByteCount):
-    """ Copies memory from Array to Array.
+    r""" Copies memory from Array to Array.
 
     Copies from one 1D CUDA array to another. `dstArray` and `srcArray`
     specify the handles of the destination and source CUDA arrays for the
@@ -32980,7 +32980,7 @@ def cuMemcpyAtoA(dstArray, size_t dstOffset, srcArray, size_t srcOffset, size_t 
 
 @cython.embedsignature(True)
 def cuMemcpy2D(pCopy : Optional[CUDA_MEMCPY2D]):
-    """ Copies memory for 2D arrays.
+    r""" Copies memory for 2D arrays.
 
     Perform a 2D memory copy according to the parameters specified in
     `pCopy`. The :py:obj:`~.CUDA_MEMCPY2D` structure is defined as:
@@ -33104,7 +33104,7 @@ def cuMemcpy2D(pCopy : Optional[CUDA_MEMCPY2D]):
 
 @cython.embedsignature(True)
 def cuMemcpy2DUnaligned(pCopy : Optional[CUDA_MEMCPY2D]):
-    """ Copies memory for 2D arrays.
+    r""" Copies memory for 2D arrays.
 
     Perform a 2D memory copy according to the parameters specified in
     `pCopy`. The :py:obj:`~.CUDA_MEMCPY2D` structure is defined as:
@@ -33228,7 +33228,7 @@ def cuMemcpy2DUnaligned(pCopy : Optional[CUDA_MEMCPY2D]):
 
 @cython.embedsignature(True)
 def cuMemcpy3D(pCopy : Optional[CUDA_MEMCPY3D]):
-    """ Copies memory for 3D arrays.
+    r""" Copies memory for 3D arrays.
 
     Perform a 3D memory copy according to the parameters specified in
     `pCopy`. The :py:obj:`~.CUDA_MEMCPY3D` structure is defined as:
@@ -33355,7 +33355,7 @@ def cuMemcpy3D(pCopy : Optional[CUDA_MEMCPY3D]):
 
 @cython.embedsignature(True)
 def cuMemcpy3DPeer(pCopy : Optional[CUDA_MEMCPY3D_PEER]):
-    """ Copies memory between contexts.
+    r""" Copies memory between contexts.
 
     Perform a 3D memory copy according to the parameters specified in
     `pCopy`. See the definition of the :py:obj:`~.CUDA_MEMCPY3D_PEER`
@@ -33382,7 +33382,7 @@ def cuMemcpy3DPeer(pCopy : Optional[CUDA_MEMCPY3D_PEER]):
 
 @cython.embedsignature(True)
 def cuMemcpyAsync(dst, src, size_t ByteCount, hStream):
-    """ Copies memory asynchronously.
+    r""" Copies memory asynchronously.
 
     Copies data between two pointers. `dst` and `src` are base pointers of
     the destination and source, respectively. `ByteCount` specifies the
@@ -33441,7 +33441,7 @@ def cuMemcpyAsync(dst, src, size_t ByteCount, hStream):
 
 @cython.embedsignature(True)
 def cuMemcpyPeerAsync(dstDevice, dstContext, srcDevice, srcContext, size_t ByteCount, hStream):
-    """ Copies device memory between two contexts asynchronously.
+    r""" Copies device memory between two contexts asynchronously.
 
     Copies from device memory in one context to device memory in another
     context. `dstDevice` is the base device pointer of the destination
@@ -33519,7 +33519,7 @@ def cuMemcpyPeerAsync(dstDevice, dstContext, srcDevice, srcContext, size_t ByteC
 
 @cython.embedsignature(True)
 def cuMemcpyHtoDAsync(dstDevice, srcHost, size_t ByteCount, hStream):
-    """ Copies memory from Host to Device.
+    r""" Copies memory from Host to Device.
 
     Copies from host memory to device memory. `dstDevice` and `srcHost` are
     the base addresses of the destination and source, respectively.
@@ -33570,7 +33570,7 @@ def cuMemcpyHtoDAsync(dstDevice, srcHost, size_t ByteCount, hStream):
 
 @cython.embedsignature(True)
 def cuMemcpyDtoHAsync(dstHost, srcDevice, size_t ByteCount, hStream):
-    """ Copies memory from Device to Host.
+    r""" Copies memory from Device to Host.
 
     Copies from device to host memory. `dstHost` and `srcDevice` specify
     the base pointers of the destination and source, respectively.
@@ -33621,7 +33621,7 @@ def cuMemcpyDtoHAsync(dstHost, srcDevice, size_t ByteCount, hStream):
 
 @cython.embedsignature(True)
 def cuMemcpyDtoDAsync(dstDevice, srcDevice, size_t ByteCount, hStream):
-    """ Copies memory from Device to Device.
+    r""" Copies memory from Device to Device.
 
     Copies from device memory to device memory. `dstDevice` and `srcDevice`
     are the base pointers of the destination and source, respectively.
@@ -33677,7 +33677,7 @@ def cuMemcpyDtoDAsync(dstDevice, srcDevice, size_t ByteCount, hStream):
 
 @cython.embedsignature(True)
 def cuMemcpyHtoAAsync(dstArray, size_t dstOffset, srcHost, size_t ByteCount, hStream):
-    """ Copies memory from Host to Array.
+    r""" Copies memory from Host to Array.
 
     Copies from host memory to a 1D CUDA array. `dstArray` and `dstOffset`
     specify the CUDA array handle and starting offset in bytes of the
@@ -33731,7 +33731,7 @@ def cuMemcpyHtoAAsync(dstArray, size_t dstOffset, srcHost, size_t ByteCount, hSt
 
 @cython.embedsignature(True)
 def cuMemcpyAtoHAsync(dstHost, srcArray, size_t srcOffset, size_t ByteCount, hStream):
-    """ Copies memory from Array to Host.
+    r""" Copies memory from Array to Host.
 
     Copies from one 1D CUDA array to host memory. `dstHost` specifies the
     base pointer of the destination. `srcArray` and `srcOffset` specify the
@@ -33785,7 +33785,7 @@ def cuMemcpyAtoHAsync(dstHost, srcArray, size_t srcOffset, size_t ByteCount, hSt
 
 @cython.embedsignature(True)
 def cuMemcpy2DAsync(pCopy : Optional[CUDA_MEMCPY2D], hStream):
-    """ Copies memory for 2D arrays.
+    r""" Copies memory for 2D arrays.
 
     Perform a 2D memory copy according to the parameters specified in
     `pCopy`. The :py:obj:`~.CUDA_MEMCPY2D` structure is defined as:
@@ -33926,7 +33926,7 @@ def cuMemcpy2DAsync(pCopy : Optional[CUDA_MEMCPY2D], hStream):
 
 @cython.embedsignature(True)
 def cuMemcpy3DAsync(pCopy : Optional[CUDA_MEMCPY3D], hStream):
-    """ Copies memory for 3D arrays.
+    r""" Copies memory for 3D arrays.
 
     Perform a 3D memory copy according to the parameters specified in
     `pCopy`. The :py:obj:`~.CUDA_MEMCPY3D` structure is defined as:
@@ -34063,7 +34063,7 @@ def cuMemcpy3DAsync(pCopy : Optional[CUDA_MEMCPY3D], hStream):
 
 @cython.embedsignature(True)
 def cuMemcpy3DPeerAsync(pCopy : Optional[CUDA_MEMCPY3D_PEER], hStream):
-    """ Copies memory between contexts asynchronously.
+    r""" Copies memory between contexts asynchronously.
 
     Perform a 3D memory copy according to the parameters specified in
     `pCopy`. See the definition of the :py:obj:`~.CUDA_MEMCPY3D_PEER`
@@ -34100,7 +34100,7 @@ def cuMemcpy3DPeerAsync(pCopy : Optional[CUDA_MEMCPY3D_PEER], hStream):
 
 @cython.embedsignature(True)
 def cuMemcpyBatchAsync(dsts : Optional[tuple[CUdeviceptr] | list[CUdeviceptr]], srcs : Optional[tuple[CUdeviceptr] | list[CUdeviceptr]], sizes : tuple[int] | list[int], size_t count, attrs : Optional[tuple[CUmemcpyAttributes] | list[CUmemcpyAttributes]], attrsIdxs : tuple[int] | list[int], size_t numAttrs, hStream):
-    """ Performs a batch of memory copies asynchronously.
+    r""" Performs a batch of memory copies asynchronously.
 
     Performs a batch of memory copies. The batch as a whole executes in
     stream order but copies within a batch are not guaranteed to execute in
@@ -34269,7 +34269,7 @@ def cuMemcpyBatchAsync(dsts : Optional[tuple[CUdeviceptr] | list[CUdeviceptr]], 
 
 @cython.embedsignature(True)
 def cuMemcpy3DBatchAsync(size_t numOps, opList : Optional[tuple[CUDA_MEMCPY3D_BATCH_OP] | list[CUDA_MEMCPY3D_BATCH_OP]], unsigned long long flags, hStream):
-    """ Performs a batch of 3D memory copies asynchronously.
+    r""" Performs a batch of 3D memory copies asynchronously.
 
     Performs a batch of memory copies. The batch as a whole executes in
     stream order but copies within a batch are not guaranteed to execute in
@@ -34285,11 +34285,11 @@ def cuMemcpy3DBatchAsync(size_t numOps, opList : Optional[tuple[CUDA_MEMCPY3D_BA
     destination operands of a copy can either be a pointer or a CUDA array.
     The width, height and depth of a copy is specified in
     :py:obj:`~.CUDA_MEMCPY3D_BATCH_OP.extent`. The width, height and depth
-    of a copy are specified in elements and must not be zero. For pointer-
-    to-pointer copies, the element size is considered to be 1. For pointer
-    to CUDA array or vice versa copies, the element size is determined by
-    the CUDA array. For CUDA array to CUDA array copies, the element size
-    of the two CUDA arrays must match.
+    of a copy are specified in elements and must not be zero. For
+    pointer-to-pointer copies, the element size is considered to be 1. For
+    pointer to CUDA array or vice versa copies, the element size is
+    determined by the CUDA array. For CUDA array to CUDA array copies, the
+    element size of the two CUDA arrays must match.
 
     For a given operand, if :py:obj:`~.CUmemcpy3DOperand.type` is specified
     as :py:obj:`~.CU_MEMCPY_OPERAND_TYPE_POINTER`, then
@@ -34396,7 +34396,7 @@ def cuMemcpy3DBatchAsync(size_t numOps, opList : Optional[tuple[CUDA_MEMCPY3D_BA
 
 @cython.embedsignature(True)
 def cuMemcpyWithAttributesAsync(dst, src, size_t size, attr : Optional[CUmemcpyAttributes], hStream):
-    """
+    r"""
 
     Performs asynchronous memory copy operation with the specified
     attributes.
@@ -34463,7 +34463,7 @@ def cuMemcpyWithAttributesAsync(dst, src, size_t size, attr : Optional[CUmemcpyA
 
 @cython.embedsignature(True)
 def cuMemcpy3DWithAttributesAsync(op : Optional[CUDA_MEMCPY3D_BATCH_OP], unsigned long long flags, hStream):
-    """
+    r"""
 
     Performs 3D memory copy with attributes asynchronously
 
@@ -34508,7 +34508,7 @@ def cuMemcpy3DWithAttributesAsync(op : Optional[CUDA_MEMCPY3D_BATCH_OP], unsigne
 
 @cython.embedsignature(True)
 def cuMemsetD8(dstDevice, unsigned char uc, size_t N):
-    """ Initializes device memory.
+    r""" Initializes device memory.
 
     Sets the memory range of `N` 8-bit values to the specified value `uc`.
 
@@ -34544,7 +34544,7 @@ def cuMemsetD8(dstDevice, unsigned char uc, size_t N):
 
 @cython.embedsignature(True)
 def cuMemsetD16(dstDevice, unsigned short us, size_t N):
-    """ Initializes device memory.
+    r""" Initializes device memory.
 
     Sets the memory range of `N` 16-bit values to the specified value `us`.
     The `dstDevice` pointer must be two byte aligned.
@@ -34581,7 +34581,7 @@ def cuMemsetD16(dstDevice, unsigned short us, size_t N):
 
 @cython.embedsignature(True)
 def cuMemsetD32(dstDevice, unsigned int ui, size_t N):
-    """ Initializes device memory.
+    r""" Initializes device memory.
 
     Sets the memory range of `N` 32-bit values to the specified value `ui`.
     The `dstDevice` pointer must be four byte aligned.
@@ -34618,7 +34618,7 @@ def cuMemsetD32(dstDevice, unsigned int ui, size_t N):
 
 @cython.embedsignature(True)
 def cuMemsetD2D8(dstDevice, size_t dstPitch, unsigned char uc, size_t Width, size_t Height):
-    """ Initializes device memory.
+    r""" Initializes device memory.
 
     Sets the 2D memory range of `Width` 8-bit values to the specified value
     `uc`. `Height` specifies the number of rows to set, and `dstPitch`
@@ -34662,7 +34662,7 @@ def cuMemsetD2D8(dstDevice, size_t dstPitch, unsigned char uc, size_t Width, siz
 
 @cython.embedsignature(True)
 def cuMemsetD2D16(dstDevice, size_t dstPitch, unsigned short us, size_t Width, size_t Height):
-    """ Initializes device memory.
+    r""" Initializes device memory.
 
     Sets the 2D memory range of `Width` 16-bit values to the specified
     value `us`. `Height` specifies the number of rows to set, and
@@ -34707,7 +34707,7 @@ def cuMemsetD2D16(dstDevice, size_t dstPitch, unsigned short us, size_t Width, s
 
 @cython.embedsignature(True)
 def cuMemsetD2D32(dstDevice, size_t dstPitch, unsigned int ui, size_t Width, size_t Height):
-    """ Initializes device memory.
+    r""" Initializes device memory.
 
     Sets the 2D memory range of `Width` 32-bit values to the specified
     value `ui`. `Height` specifies the number of rows to set, and
@@ -34752,7 +34752,7 @@ def cuMemsetD2D32(dstDevice, size_t dstPitch, unsigned int ui, size_t Width, siz
 
 @cython.embedsignature(True)
 def cuMemsetD8Async(dstDevice, unsigned char uc, size_t N, hStream):
-    """ Sets device memory.
+    r""" Sets device memory.
 
     Sets the memory range of `N` 8-bit values to the specified value `uc`.
 
@@ -34798,7 +34798,7 @@ def cuMemsetD8Async(dstDevice, unsigned char uc, size_t N, hStream):
 
 @cython.embedsignature(True)
 def cuMemsetD16Async(dstDevice, unsigned short us, size_t N, hStream):
-    """ Sets device memory.
+    r""" Sets device memory.
 
     Sets the memory range of `N` 16-bit values to the specified value `us`.
     The `dstDevice` pointer must be two byte aligned.
@@ -34845,7 +34845,7 @@ def cuMemsetD16Async(dstDevice, unsigned short us, size_t N, hStream):
 
 @cython.embedsignature(True)
 def cuMemsetD32Async(dstDevice, unsigned int ui, size_t N, hStream):
-    """ Sets device memory.
+    r""" Sets device memory.
 
     Sets the memory range of `N` 32-bit values to the specified value `ui`.
     The `dstDevice` pointer must be four byte aligned.
@@ -34892,7 +34892,7 @@ def cuMemsetD32Async(dstDevice, unsigned int ui, size_t N, hStream):
 
 @cython.embedsignature(True)
 def cuMemsetD2D8Async(dstDevice, size_t dstPitch, unsigned char uc, size_t Width, size_t Height, hStream):
-    """ Sets device memory.
+    r""" Sets device memory.
 
     Sets the 2D memory range of `Width` 8-bit values to the specified value
     `uc`. `Height` specifies the number of rows to set, and `dstPitch`
@@ -34946,7 +34946,7 @@ def cuMemsetD2D8Async(dstDevice, size_t dstPitch, unsigned char uc, size_t Width
 
 @cython.embedsignature(True)
 def cuMemsetD2D16Async(dstDevice, size_t dstPitch, unsigned short us, size_t Width, size_t Height, hStream):
-    """ Sets device memory.
+    r""" Sets device memory.
 
     Sets the 2D memory range of `Width` 16-bit values to the specified
     value `us`. `Height` specifies the number of rows to set, and
@@ -35001,7 +35001,7 @@ def cuMemsetD2D16Async(dstDevice, size_t dstPitch, unsigned short us, size_t Wid
 
 @cython.embedsignature(True)
 def cuMemsetD2D32Async(dstDevice, size_t dstPitch, unsigned int ui, size_t Width, size_t Height, hStream):
-    """ Sets device memory.
+    r""" Sets device memory.
 
     Sets the 2D memory range of `Width` 32-bit values to the specified
     value `ui`. `Height` specifies the number of rows to set, and
@@ -35056,7 +35056,7 @@ def cuMemsetD2D32Async(dstDevice, size_t dstPitch, unsigned int ui, size_t Width
 
 @cython.embedsignature(True)
 def cuArrayCreate(pAllocateArray : Optional[CUDA_ARRAY_DESCRIPTOR]):
-    """ Creates a 1D or 2D CUDA array.
+    r""" Creates a 1D or 2D CUDA array.
 
     Creates a CUDA array according to the :py:obj:`~.CUDA_ARRAY_DESCRIPTOR`
     structure `pAllocateArray` and returns a handle to the new CUDA array
@@ -35067,8 +35067,8 @@ def cuArrayCreate(pAllocateArray : Optional[CUDA_ARRAY_DESCRIPTOR]):
     where:
 
     - `Width`, and `Height` are the width, and height of the CUDA array (in
-      elements); the CUDA array is one-dimensional if height is 0, two-
-      dimensional otherwise;
+      elements); the CUDA array is one-dimensional if height is 0,
+      two-dimensional otherwise;
 
     - :py:obj:`~.Format` specifies the format of the elements;
       :py:obj:`~.CUarray_format` is defined as:
@@ -35124,7 +35124,7 @@ def cuArrayCreate(pAllocateArray : Optional[CUDA_ARRAY_DESCRIPTOR]):
 
 @cython.embedsignature(True)
 def cuArrayGetDescriptor(hArray):
-    """ Get a 1D or 2D CUDA array descriptor.
+    r""" Get a 1D or 2D CUDA array descriptor.
 
     Returns in `*pArrayDescriptor` a descriptor containing information on
     the format and dimensions of the CUDA array `hArray`. It is useful for
@@ -35164,7 +35164,7 @@ def cuArrayGetDescriptor(hArray):
 
 @cython.embedsignature(True)
 def cuArrayGetSparseProperties(array):
-    """ Returns the layout properties of a sparse CUDA array.
+    r""" Returns the layout properties of a sparse CUDA array.
 
     Returns the layout properties of a sparse CUDA array in
     `sparseProperties` If the CUDA array is not allocated with flag
@@ -35217,7 +35217,7 @@ def cuArrayGetSparseProperties(array):
 
 @cython.embedsignature(True)
 def cuMipmappedArrayGetSparseProperties(mipmap):
-    """ Returns the layout properties of a sparse CUDA mipmapped array.
+    r""" Returns the layout properties of a sparse CUDA mipmapped array.
 
     Returns the sparse array layout properties in `sparseProperties` If the
     CUDA mipmapped array is not allocated with flag
@@ -35236,8 +35236,8 @@ def cuMipmappedArrayGetSparseProperties(mipmap):
     :py:obj:`~.CUDA_ARRAY_SPARSE_PROPERTIES.miptailSize` specifies mip tail
     size per layer. The returned value of
     :py:obj:`~.CUDA_ARRAY_SPARSE_PROPERTIES.miptailFirstLevel` is valid
-    only if :py:obj:`~.CUDA_ARRAY_SPARSE_PROPERTIES.miptailSize` is non-
-    zero.
+    only if :py:obj:`~.CUDA_ARRAY_SPARSE_PROPERTIES.miptailSize` is
+    non-zero.
 
     Parameters
     ----------
@@ -35272,7 +35272,7 @@ def cuMipmappedArrayGetSparseProperties(mipmap):
 
 @cython.embedsignature(True)
 def cuArrayGetMemoryRequirements(array, device):
-    """ Returns the memory requirements of a CUDA array.
+    r""" Returns the memory requirements of a CUDA array.
 
     Returns the memory requirements of a CUDA array in `memoryRequirements`
     If the CUDA array is not allocated with flag
@@ -35327,7 +35327,7 @@ def cuArrayGetMemoryRequirements(array, device):
 
 @cython.embedsignature(True)
 def cuMipmappedArrayGetMemoryRequirements(mipmap, device):
-    """ Returns the memory requirements of a CUDA mipmapped array.
+    r""" Returns the memory requirements of a CUDA mipmapped array.
 
     Returns the memory requirements of a CUDA mipmapped array in
     `memoryRequirements` If the CUDA mipmapped array is not allocated with
@@ -35383,7 +35383,7 @@ def cuMipmappedArrayGetMemoryRequirements(mipmap, device):
 
 @cython.embedsignature(True)
 def cuArrayGetPlane(hArray, unsigned int planeIdx):
-    """ Gets a CUDA array plane from a CUDA array.
+    r""" Gets a CUDA array plane from a CUDA array.
 
     Returns in `pPlaneArray` a CUDA array that represents a single format
     plane of the CUDA array `hArray`.
@@ -35436,7 +35436,7 @@ def cuArrayGetPlane(hArray, unsigned int planeIdx):
 
 @cython.embedsignature(True)
 def cuArrayDestroy(hArray):
-    """ Destroys a CUDA array.
+    r""" Destroys a CUDA array.
 
     Destroys the CUDA array `hArray`.
 
@@ -35468,7 +35468,7 @@ def cuArrayDestroy(hArray):
 
 @cython.embedsignature(True)
 def cuArray3DCreate(pAllocateArray : Optional[CUDA_ARRAY3D_DESCRIPTOR]):
-    """ Creates a 3D CUDA array.
+    r""" Creates a 3D CUDA array.
 
     Creates a CUDA array according to the
     :py:obj:`~.CUDA_ARRAY3D_DESCRIPTOR` structure `pAllocateArray` and
@@ -35494,8 +35494,8 @@ def cuArray3DCreate(pAllocateArray : Optional[CUDA_ARRAY3D_DESCRIPTOR]):
         the :py:obj:`~.CUDA_ARRAY3D_LAYERED` flag is set. Each layer is a
         1D array. The number of layers is determined by the depth extent.
 
-      - A 2D layered CUDA array is allocated if all three extents are non-
-        zero and the :py:obj:`~.CUDA_ARRAY3D_LAYERED` flag is set. Each
+      - A 2D layered CUDA array is allocated if all three extents are
+        non-zero and the :py:obj:`~.CUDA_ARRAY3D_LAYERED` flag is set. Each
         layer is a 2D array. The number of layers is determined by the
         depth extent.
 
@@ -35600,7 +35600,7 @@ def cuArray3DCreate(pAllocateArray : Optional[CUDA_ARRAY3D_DESCRIPTOR]):
 
 @cython.embedsignature(True)
 def cuArray3DGetDescriptor(hArray):
-    """ Get a 3D CUDA array descriptor.
+    r""" Get a 3D CUDA array descriptor.
 
     Returns in `*pArrayDescriptor` a descriptor containing information on
     the format and dimensions of the CUDA array `hArray`. It is useful for
@@ -35644,7 +35644,7 @@ def cuArray3DGetDescriptor(hArray):
 
 @cython.embedsignature(True)
 def cuMipmappedArrayCreate(pMipmappedArrayDesc : Optional[CUDA_ARRAY3D_DESCRIPTOR], unsigned int numMipmapLevels):
-    """ Creates a CUDA mipmapped array.
+    r""" Creates a CUDA mipmapped array.
 
     Creates a CUDA mipmapped array according to the
     :py:obj:`~.CUDA_ARRAY3D_DESCRIPTOR` structure `pMipmappedArrayDesc` and
@@ -35668,8 +35668,8 @@ def cuMipmappedArrayCreate(pMipmappedArrayDesc : Optional[CUDA_ARRAY3D_DESCRIPTO
 
       - A 2D mipmapped array is allocated if only `Depth` extent is zero.
 
-      - A 3D mipmapped array is allocated if all three extents are non-
-        zero.
+      - A 3D mipmapped array is allocated if all three extents are
+        non-zero.
 
       - A 1D layered CUDA mipmapped array is allocated if only `Height` is
         zero and the :py:obj:`~.CUDA_ARRAY3D_LAYERED` flag is set. Each
@@ -35718,10 +35718,10 @@ def cuMipmappedArrayCreate(pMipmappedArrayDesc : Optional[CUDA_ARRAY3D_DESCRIPTO
         fail when attempting to bind a mipmap level of the CUDA mipmapped
         array to a surface reference.
 
-    - :py:obj:`~.CUDA_ARRAY3D_CUBEMAP` to enable creation of mipmapped
-    cubemaps. If this flag is set, `Width` must be equal to `Height`, and
-    `Depth` must be six. If the :py:obj:`~.CUDA_ARRAY3D_LAYERED` flag is
-    also set, then `Depth` must be a multiple of six.
+      - :py:obj:`~.CUDA_ARRAY3D_CUBEMAP` to enable creation of mipmapped
+        cubemaps. If this flag is set, `Width` must be equal to `Height`,
+        and `Depth` must be six. If the :py:obj:`~.CUDA_ARRAY3D_LAYERED`
+        flag is also set, then `Depth` must be a multiple of six.
 
       - :py:obj:`~.CUDA_ARRAY3D_TEXTURE_GATHER` to indicate that the CUDA
         mipmapped array will be used for texture gather. Texture gather can
@@ -35764,7 +35764,7 @@ def cuMipmappedArrayCreate(pMipmappedArrayDesc : Optional[CUDA_ARRAY3D_DESCRIPTO
 
 @cython.embedsignature(True)
 def cuMipmappedArrayGetLevel(hMipmappedArray, unsigned int level):
-    """ Gets a mipmap level of a CUDA mipmapped array.
+    r""" Gets a mipmap level of a CUDA mipmapped array.
 
     Returns in `*pLevelArray` a CUDA array that represents a single mipmap
     level of the CUDA mipmapped array `hMipmappedArray`.
@@ -35807,7 +35807,7 @@ def cuMipmappedArrayGetLevel(hMipmappedArray, unsigned int level):
 
 @cython.embedsignature(True)
 def cuMipmappedArrayDestroy(hMipmappedArray):
-    """ Destroys a CUDA mipmapped array.
+    r""" Destroys a CUDA mipmapped array.
 
     Destroys the CUDA mipmapped array `hMipmappedArray`.
 
@@ -35839,7 +35839,7 @@ def cuMipmappedArrayDestroy(hMipmappedArray):
 
 @cython.embedsignature(True)
 def cuMemGetHandleForAddressRange(dptr, size_t size, handleType not None : CUmemRangeHandleType, unsigned long long flags):
-    """ Retrieve handle for an address range.
+    r""" Retrieve handle for an address range.
 
     Get a handle of the specified type to an address range. When requesting
     :py:obj:`~.CUmemRangeHandleType.CU_MEM_RANGE_HANDLE_TYPE_DMA_BUF_FD`,
@@ -35931,7 +35931,7 @@ def cuMemGetHandleForAddressRange(dptr, size_t size, handleType not None : CUmem
 
 @cython.embedsignature(True)
 def cuMemBatchDecompressAsync(paramsArray : Optional[CUmemDecompressParams], size_t count, unsigned int flags, stream):
-    """ Submit a batch of `count` independent decompression operations.
+    r""" Submit a batch of `count` independent decompression operations.
 
     Each of the `count` decompression operations is described by a single
     entry in the `paramsArray` array. Once the batch has been submitted,
@@ -36013,7 +36013,7 @@ def cuMemBatchDecompressAsync(paramsArray : Optional[CUmemDecompressParams], siz
 
 @cython.embedsignature(True)
 def cuMemAddressReserve(size_t size, size_t alignment, addr, unsigned long long flags):
-    """ Allocate an address range reservation.
+    r""" Allocate an address range reservation.
 
     Reserves a virtual address range based on the given parameters, giving
     the starting address of the range in `ptr`. This API requires a system
@@ -36063,7 +36063,7 @@ def cuMemAddressReserve(size_t size, size_t alignment, addr, unsigned long long 
 
 @cython.embedsignature(True)
 def cuMemAddressFree(ptr, size_t size):
-    """ Free an address range reservation.
+    r""" Free an address range reservation.
 
     Frees a virtual address range reserved by cuMemAddressReserve. The size
     must match what was given to memAddressReserve and the ptr given must
@@ -36099,7 +36099,7 @@ def cuMemAddressFree(ptr, size_t size):
 
 @cython.embedsignature(True)
 def cuMemCreate(size_t size, prop : Optional[CUmemAllocationProp], unsigned long long flags):
-    """ Create a CUDA memory handle representing a memory allocation of a given size described by the given properties.
+    r""" Create a CUDA memory handle representing a memory allocation of a given size described by the given properties.
 
     This creates a memory allocation on the target device specified through
     the `prop` structure. The created allocation will not have any device
@@ -36203,7 +36203,7 @@ def cuMemCreate(size_t size, prop : Optional[CUmemAllocationProp], unsigned long
 
 @cython.embedsignature(True)
 def cuMemRelease(handle):
-    """ Release a memory handle representing a memory allocation which was previously allocated through cuMemCreate.
+    r""" Release a memory handle representing a memory allocation which was previously allocated through cuMemCreate.
 
     Frees the memory that was allocated on a device through cuMemCreate.
 
@@ -36244,7 +36244,7 @@ def cuMemRelease(handle):
 
 @cython.embedsignature(True)
 def cuMemMap(ptr, size_t size, size_t offset, handle, unsigned long long flags):
-    """ Maps an allocation handle to a reserved virtual address range.
+    r""" Maps an allocation handle to a reserved virtual address range.
 
     Maps bytes of memory represented by `handle` starting from byte
     `offset` to `size` to address range [`addr`, `addr` + `size`]. This
@@ -36328,7 +36328,7 @@ def cuMemMap(ptr, size_t size, size_t offset, handle, unsigned long long flags):
 
 @cython.embedsignature(True)
 def cuMemMapArrayAsync(mapInfoList : Optional[tuple[CUarrayMapInfo] | list[CUarrayMapInfo]], unsigned int count, hStream):
-    """ Maps or unmaps subregions of sparse CUDA arrays and sparse CUDA mipmapped arrays.
+    r""" Maps or unmaps subregions of sparse CUDA arrays and sparse CUDA mipmapped arrays.
 
     Performs map or unmap operations on subregions of sparse CUDA arrays
     and sparse CUDA mipmapped arrays. Each operation is specified by a
@@ -36448,7 +36448,7 @@ def cuMemMapArrayAsync(mapInfoList : Optional[tuple[CUarrayMapInfo] | list[CUarr
     allocation as specified by :py:obj:`~.CUarrayMapInfo.memHandle`.
 
     :py:obj:`~.CUarrayMapInfo.flags` and
-    :py:obj:`~.CUarrayMapInfo.reserved`[] are unused and must be set to
+    :py:obj:`~.CUarrayMapInfo.reserved`\[] are unused and must be set to
     zero.
 
     Parameters
@@ -36498,7 +36498,7 @@ def cuMemMapArrayAsync(mapInfoList : Optional[tuple[CUarrayMapInfo] | list[CUarr
 
 @cython.embedsignature(True)
 def cuMemUnmap(ptr, size_t size):
-    """ Unmap the backing memory of a given address range.
+    r""" Unmap the backing memory of a given address range.
 
     The range must be the entire contiguous address range that was mapped
     to. In other words, :py:obj:`~.cuMemUnmap` cannot unmap a sub-range of
@@ -36543,7 +36543,7 @@ def cuMemUnmap(ptr, size_t size):
 
 @cython.embedsignature(True)
 def cuMemSetAccess(ptr, size_t size, desc : Optional[tuple[CUmemAccessDesc] | list[CUmemAccessDesc]], size_t count):
-    """ Set the access flags for each location specified in `desc` for the given virtual address range.
+    r""" Set the access flags for each location specified in `desc` for the given virtual address range.
 
     Given the virtual address range via `ptr` and `size`, and the locations
     in the array given by `desc` and `count`, set the access flags for the
@@ -36613,7 +36613,7 @@ def cuMemSetAccess(ptr, size_t size, desc : Optional[tuple[CUmemAccessDesc] | li
 
 @cython.embedsignature(True)
 def cuMemGetAccess(location : Optional[CUmemLocation], ptr):
-    """ Get the access `flags` set for the given `location` and `ptr`.
+    r""" Get the access `flags` set for the given `location` and `ptr`.
 
     Parameters
     ----------
@@ -36651,7 +36651,7 @@ def cuMemGetAccess(location : Optional[CUmemLocation], ptr):
 
 @cython.embedsignature(True)
 def cuMemExportToShareableHandle(handle, handleType not None : CUmemAllocationHandleType, unsigned long long flags):
-    """ Exports an allocation to a requested shareable handle type.
+    r""" Exports an allocation to a requested shareable handle type.
 
     Given a CUDA memory handle, create a shareable memory allocation handle
     that can be used to share the memory with other processes. The
@@ -36708,7 +36708,7 @@ def cuMemExportToShareableHandle(handle, handleType not None : CUmemAllocationHa
 
 @cython.embedsignature(True)
 def cuMemImportFromShareableHandle(osHandle, shHandleType not None : CUmemAllocationHandleType):
-    """ Imports an allocation from a requested shareable handle type.
+    r""" Imports an allocation from a requested shareable handle type.
 
     If the current process cannot support the memory described by this
     shareable handle, this API will error as
@@ -36756,7 +36756,7 @@ def cuMemImportFromShareableHandle(osHandle, shHandleType not None : CUmemAlloca
 
 @cython.embedsignature(True)
 def cuMemGetAllocationGranularity(prop : Optional[CUmemAllocationProp], option not None : CUmemAllocationGranularity_flags):
-    """ Calculates either the minimal or recommended granularity.
+    r""" Calculates either the minimal or recommended granularity.
 
     Calculates either the minimal or recommended granularity for a given
     allocation specification and returns it in granularity. This
@@ -36792,7 +36792,7 @@ def cuMemGetAllocationGranularity(prop : Optional[CUmemAllocationProp], option n
 
 @cython.embedsignature(True)
 def cuMemGetAllocationPropertiesFromHandle(handle):
-    """ Retrieve the contents of the property structure defining properties for this handle.
+    r""" Retrieve the contents of the property structure defining properties for this handle.
 
     Parameters
     ----------
@@ -36828,7 +36828,7 @@ def cuMemGetAllocationPropertiesFromHandle(handle):
 
 @cython.embedsignature(True)
 def cuMemRetainAllocationHandle(addr):
-    """ Given an address `addr`, returns the allocation handle of the backing memory allocation.
+    r""" Given an address `addr`, returns the allocation handle of the backing memory allocation.
 
     The handle is guaranteed to be the same handle value used to map the
     memory. If the address requested is not mapped, the function will fail.
@@ -36867,7 +36867,7 @@ def cuMemRetainAllocationHandle(addr):
 
 @cython.embedsignature(True)
 def cuMemFreeAsync(dptr, hStream):
-    """ Frees memory with stream ordered semantics.
+    r""" Frees memory with stream ordered semantics.
 
     Inserts a free operation into `hStream`. The allocation must not be
     accessed after stream execution reaches the free. After this API
@@ -36912,10 +36912,10 @@ def cuMemFreeAsync(dptr, hStream):
 
 @cython.embedsignature(True)
 def cuMemAllocAsync(size_t bytesize, hStream):
-    """ Allocates memory with stream ordered semantics.
+    r""" Allocates memory with stream ordered semantics.
 
     Inserts an allocation operation into `hStream`. A pointer to the
-    allocated memory is returned immediately in *dptr. The allocation must
+    allocated memory is returned immediately in \*dptr. The allocation must
     not be accessed until the the allocation operation completes. The
     allocation comes from the memory pool current to the stream's device.
 
@@ -36963,7 +36963,7 @@ def cuMemAllocAsync(size_t bytesize, hStream):
 
 @cython.embedsignature(True)
 def cuMemPoolTrimTo(pool, size_t minBytesToKeep):
-    """ Tries to release memory back to the OS.
+    r""" Tries to release memory back to the OS.
 
     Releases memory back to the OS until the pool contains fewer than
     minBytesToKeep reserved bytes, or there is no more memory that the
@@ -37010,7 +37010,7 @@ def cuMemPoolTrimTo(pool, size_t minBytesToKeep):
 
 @cython.embedsignature(True)
 def cuMemPoolSetAttribute(pool, attr not None : CUmemPool_attribute, value):
-    """ Sets attributes of a memory pool.
+    r""" Sets attributes of a memory pool.
 
     Supported attributes are:
 
@@ -37082,7 +37082,7 @@ def cuMemPoolSetAttribute(pool, attr not None : CUmemPool_attribute, value):
 
 @cython.embedsignature(True)
 def cuMemPoolGetAttribute(pool, attr not None : CUmemPool_attribute):
-    """ Gets attributes of a memory pool.
+    r""" Gets attributes of a memory pool.
 
     Supported attributes are:
 
@@ -37203,7 +37203,7 @@ def cuMemPoolGetAttribute(pool, attr not None : CUmemPool_attribute):
 
 @cython.embedsignature(True)
 def cuMemPoolSetAccess(pool, map : Optional[tuple[CUmemAccessDesc] | list[CUmemAccessDesc]], size_t count):
-    """ Controls visibility of pools between devices.
+    r""" Controls visibility of pools between devices.
 
     Parameters
     ----------
@@ -37253,7 +37253,7 @@ def cuMemPoolSetAccess(pool, map : Optional[tuple[CUmemAccessDesc] | list[CUmemA
 
 @cython.embedsignature(True)
 def cuMemPoolGetAccess(memPool, location : Optional[CUmemLocation]):
-    """ Returns the accessibility of a pool from a device.
+    r""" Returns the accessibility of a pool from a device.
 
     Returns the accessibility of the pool's memory from the specified
     location.
@@ -37294,7 +37294,7 @@ def cuMemPoolGetAccess(memPool, location : Optional[CUmemLocation]):
 
 @cython.embedsignature(True)
 def cuMemPoolCreate(poolProps : Optional[CUmemPoolProps]):
-    """ Creates a memory pool.
+    r""" Creates a memory pool.
 
     Creates a CUDA memory pool and returns the handle in `pool`. The
     `poolProps` determines the properties of the pool such as the backing
@@ -37403,7 +37403,7 @@ def cuMemPoolCreate(poolProps : Optional[CUmemPoolProps]):
 
 @cython.embedsignature(True)
 def cuMemPoolDestroy(pool):
-    """ Destroys the specified memory pool.
+    r""" Destroys the specified memory pool.
 
     If any pointers obtained from this pool haven't been freed or the pool
     has free operations that haven't completed when
@@ -37446,7 +37446,7 @@ def cuMemPoolDestroy(pool):
 
 @cython.embedsignature(True)
 def cuMemGetDefaultMemPool(location : Optional[CUmemLocation], typename not None : CUmemAllocationType):
-    """ Returns the default memory pool for a given location and allocation type.
+    r""" Returns the default memory pool for a given location and allocation type.
 
     The memory location can be of one of
     :py:obj:`~.CU_MEM_LOCATION_TYPE_DEVICE`,
@@ -37491,7 +37491,7 @@ def cuMemGetDefaultMemPool(location : Optional[CUmemLocation], typename not None
 
 @cython.embedsignature(True)
 def cuMemGetMemPool(location : Optional[CUmemLocation], typename not None : CUmemAllocationType):
-    """ Gets the current memory pool for a memory location and of a particular allocation type.
+    r""" Gets the current memory pool for a memory location and of a particular allocation type.
 
     The memory location can be of one of
     :py:obj:`~.CU_MEM_LOCATION_TYPE_DEVICE`,
@@ -37546,7 +37546,7 @@ def cuMemGetMemPool(location : Optional[CUmemLocation], typename not None : CUme
 
 @cython.embedsignature(True)
 def cuMemSetMemPool(location : Optional[CUmemLocation], typename not None : CUmemAllocationType, pool):
-    """ Sets the current memory pool for a memory location and allocation type.
+    r""" Sets the current memory pool for a memory location and allocation type.
 
     The memory location can be of one of
     :py:obj:`~.CU_MEM_LOCATION_TYPE_DEVICE`,
@@ -37611,10 +37611,10 @@ def cuMemSetMemPool(location : Optional[CUmemLocation], typename not None : CUme
 
 @cython.embedsignature(True)
 def cuMemAllocFromPoolAsync(size_t bytesize, pool, hStream):
-    """ Allocates memory from a specified pool with stream ordered semantics.
+    r""" Allocates memory from a specified pool with stream ordered semantics.
 
     Inserts an allocation operation into `hStream`. A pointer to the
-    allocated memory is returned immediately in *dptr. The allocation must
+    allocated memory is returned immediately in \*dptr. The allocation must
     not be accessed until the the allocation operation completes. The
     allocation comes from the specified memory pool.
 
@@ -37671,7 +37671,7 @@ def cuMemAllocFromPoolAsync(size_t bytesize, pool, hStream):
 
 @cython.embedsignature(True)
 def cuMemPoolExportToShareableHandle(pool, handleType not None : CUmemAllocationHandleType, unsigned long long flags):
-    """ Exports a memory pool to the requested handle type.
+    r""" Exports a memory pool to the requested handle type.
 
     Given an IPC capable mempool, create an OS handle to share the pool
     with another process. A recipient process can convert the shareable
@@ -37725,7 +37725,7 @@ def cuMemPoolExportToShareableHandle(pool, handleType not None : CUmemAllocation
 
 @cython.embedsignature(True)
 def cuMemPoolImportFromShareableHandle(handle, handleType not None : CUmemAllocationHandleType, unsigned long long flags):
-    """ imports a memory pool from a shared handle.
+    r""" imports a memory pool from a shared handle.
 
     Specific allocations can be imported from the imported pool with
     cuMemPoolImportPointer.
@@ -37772,7 +37772,7 @@ def cuMemPoolImportFromShareableHandle(handle, handleType not None : CUmemAlloca
 
 @cython.embedsignature(True)
 def cuMemPoolExportPointer(ptr):
-    """ Export data to share a memory pool allocation between processes.
+    r""" Export data to share a memory pool allocation between processes.
 
     Constructs `shareData_out` for sharing a specific allocation from an
     already shared memory pool. The recipient process can import the
@@ -37812,7 +37812,7 @@ def cuMemPoolExportPointer(ptr):
 
 @cython.embedsignature(True)
 def cuMemPoolImportPointer(pool, shareData : Optional[CUmemPoolPtrExportData]):
-    """ Import a memory pool allocation from another process.
+    r""" Import a memory pool allocation from another process.
 
     Returns in `ptr_out` a pointer to the imported memory. The imported
     memory must not be accessed before the allocation operation completes
@@ -37862,7 +37862,7 @@ def cuMemPoolImportPointer(pool, shareData : Optional[CUmemPoolPtrExportData]):
 
 @cython.embedsignature(True)
 def cuMulticastCreate(prop : Optional[CUmulticastObjectProp]):
-    """ Create a generic allocation handle representing a multicast object described by the given properties.
+    r""" Create a generic allocation handle representing a multicast object described by the given properties.
 
     This creates a multicast object as described by `prop`. The number of
     participating devices is specified by
@@ -37922,7 +37922,7 @@ def cuMulticastCreate(prop : Optional[CUmulticastObjectProp]):
 
 @cython.embedsignature(True)
 def cuMulticastAddDevice(mcHandle, dev):
-    """ Associate a device to a multicast object.
+    r""" Associate a device to a multicast object.
 
     Associates a device to a multicast object. The added device will be a
     part of the multicast team of size specified by
@@ -37980,7 +37980,7 @@ def cuMulticastAddDevice(mcHandle, dev):
 
 @cython.embedsignature(True)
 def cuMulticastBindMem(mcHandle, size_t mcOffset, memHandle, size_t memOffset, size_t size, unsigned long long flags):
-    """ Bind a memory allocation represented by a handle to a multicast object.
+    r""" Bind a memory allocation represented by a handle to a multicast object.
 
     Binds a memory allocation specified by `memHandle` and created via
     :py:obj:`~.cuMemCreate` to a multicast object represented by `mcHandle`
@@ -38085,7 +38085,7 @@ def cuMulticastBindMem(mcHandle, size_t mcOffset, memHandle, size_t memOffset, s
 
 @cython.embedsignature(True)
 def cuMulticastBindMem_v2(mcHandle, dev, size_t mcOffset, memHandle, size_t memOffset, size_t size, unsigned long long flags):
-    """ Bind a memory allocation represented by a handle to a multicast object.
+    r""" Bind a memory allocation represented by a handle to a multicast object.
 
     Binds a memory allocation specified by `memHandle` and created via
     :py:obj:`~.cuMemCreate` to a multicast object represented by `mcHandle`
@@ -38209,7 +38209,7 @@ def cuMulticastBindMem_v2(mcHandle, dev, size_t mcOffset, memHandle, size_t memO
 
 @cython.embedsignature(True)
 def cuMulticastBindAddr(mcHandle, size_t mcOffset, memptr, size_t size, unsigned long long flags):
-    """ Bind a memory allocation represented by a virtual address to a multicast object.
+    r""" Bind a memory allocation represented by a virtual address to a multicast object.
 
     Binds a memory allocation specified by its mapped address `memptr` to a
     multicast object represented by `mcHandle`. The memory must have been
@@ -38309,7 +38309,7 @@ def cuMulticastBindAddr(mcHandle, size_t mcOffset, memptr, size_t size, unsigned
 
 @cython.embedsignature(True)
 def cuMulticastBindAddr_v2(mcHandle, dev, size_t mcOffset, memptr, size_t size, unsigned long long flags):
-    """ Bind a memory allocation represented by a virtual address to a multicast object.
+    r""" Bind a memory allocation represented by a virtual address to a multicast object.
 
     Binds a memory allocation specified by its mapped address `memptr` to a
     multicast object represented by `mcHandle`. The binding will be
@@ -38426,7 +38426,7 @@ def cuMulticastBindAddr_v2(mcHandle, dev, size_t mcOffset, memptr, size_t size, 
 
 @cython.embedsignature(True)
 def cuMulticastUnbind(mcHandle, dev, size_t mcOffset, size_t size):
-    """ Unbind any memory allocations bound to a multicast object at a given offset and upto a given size.
+    r""" Unbind any memory allocations bound to a multicast object at a given offset and upto a given size.
 
     Unbinds any memory allocations hosted on `dev` and bound to a multicast
     object at `mcOffset` and upto a given `size`. The intended `size` of
@@ -38484,7 +38484,7 @@ def cuMulticastUnbind(mcHandle, dev, size_t mcOffset, size_t size):
 
 @cython.embedsignature(True)
 def cuMulticastGetGranularity(prop : Optional[CUmulticastObjectProp], option not None : CUmulticastGranularity_flags):
-    """ Calculates either the minimal or recommended granularity for multicast object.
+    r""" Calculates either the minimal or recommended granularity for multicast object.
 
     Calculates either the minimal or recommended granularity for a given
     set of multicast object properties and returns it in granularity. This
@@ -38522,7 +38522,7 @@ def cuMulticastGetGranularity(prop : Optional[CUmulticastObjectProp], option not
 
 @cython.embedsignature(True)
 def cuDeviceGetFabricClusterUuid(dev):
-    """ Retrieves the fabric cluster UUID.
+    r""" Retrieves the fabric cluster UUID.
 
     Retrieves the fabric cluster UUID for the given device.
 
@@ -38555,7 +38555,7 @@ def cuDeviceGetFabricClusterUuid(dev):
 
 @cython.embedsignature(True)
 def cuDeviceGetCliqueCount(dev):
-    """ Retrieves the number of fabric cliques.
+    r""" Retrieves the number of fabric cliques.
 
     Retrieves the number of fabric cliques that the device is part of.
 
@@ -38588,7 +38588,7 @@ def cuDeviceGetCliqueCount(dev):
 
 @cython.embedsignature(True)
 def cuDeviceGetCliqueInfo(size_t count, dev):
-    """ Retrieves fabric clique information.
+    r""" Retrieves fabric clique information.
 
     Returns the fabric clique information for the cliques that the device
     is a part of. User must specify the size of the `cliqueInfo` array in
@@ -38642,7 +38642,7 @@ def cuDeviceGetCliqueInfo(size_t count, dev):
 
 @cython.embedsignature(True)
 def cuLogicalEndpointIdReserve(count):
-    """ Reserves a range of logical endpoint ids.
+    r""" Reserves a range of logical endpoint ids.
 
     Reserves a range of logical endpoint ids starting at `*baseLeId` and
     extending for `count`. The reserved ids can be used to create or import
@@ -38660,7 +38660,7 @@ def cuLogicalEndpointIdReserve(count):
         :py:obj:`~.CUDA_SUCCESS`, :py:obj:`~.CUDA_ERROR_INVALID_VALUE`, :py:obj:`~.CUDA_ERROR_NOT_INITIALIZED`, :py:obj:`~.CUDA_ERROR_DEINITIALIZED`, :py:obj:`~.CUDA_ERROR_NOT_PERMITTED`, :py:obj:`~.CUDA_ERROR_NOT_SUPPORTED`, :py:obj:`~.CUDA_ERROR_OUT_OF_MEMORY`,
     baseLeId : :py:obj:`~.CUlogicalEndpointId`
         If :py:obj:`~.cuLogicalEndpointIdReserve` returns CUDA_SUCCESS,
-        *baseLeId contains the base logical endpoint id of the reserved
+        \*baseLeId contains the base logical endpoint id of the reserved
         logical endpoint id range.
 
     See Also
@@ -38684,7 +38684,7 @@ def cuLogicalEndpointIdReserve(count):
 
 @cython.embedsignature(True)
 def cuLogicalEndpointIdRelease(baseLeId, count):
-    """ Releases a range of logical endpoint ids.
+    r""" Releases a range of logical endpoint ids.
 
     Releases up to `count` logical endpoint ids starting at `baseLeId`. The
     range of ids represented by [`baseLeId`, `baseLeId` + `count`) must all
@@ -38729,7 +38729,7 @@ def cuLogicalEndpointIdRelease(baseLeId, count):
 
 @cython.embedsignature(True)
 def cuLogicalEndpointCreate(leId, prop : Optional[CUlogicalEndpointProp]):
-    """ Creates a logical endpoint with the requested properties and associates it with the logical endpoint id.
+    r""" Creates a logical endpoint with the requested properties and associates it with the logical endpoint id.
 
     This creates a logical endpoint as described by `prop`. The number of
     participating devices is determined by the
@@ -38796,7 +38796,7 @@ def cuLogicalEndpointCreate(leId, prop : Optional[CUlogicalEndpointProp]):
 
 @cython.embedsignature(True)
 def cuLogicalEndpointAddDevice(leId, dev):
-    """ Associates a device to a multicast logical endpoint.
+    r""" Associates a device to a multicast logical endpoint.
 
     Associates a device to a logical endpoint. The type of the logical
     endpoint must be :py:obj:`~.CU_LOGICAL_ENDPOINT_TYPE_MULTICAST`. The
@@ -38852,7 +38852,7 @@ def cuLogicalEndpointAddDevice(leId, dev):
 
 @cython.embedsignature(True)
 def cuLogicalEndpointDestroy(leId):
-    """ Removes the association of the logical endpoint from the logical endpoint id.
+    r""" Removes the association of the logical endpoint from the logical endpoint id.
 
     Removes the association between the logical endpoint id and the logical
     endpoint resources. Any memory bound by this process to any device
@@ -38888,7 +38888,7 @@ def cuLogicalEndpointDestroy(leId):
 
 @cython.embedsignature(True)
 def cuLogicalEndpointBindAddr(leId, dev, offset, ptr, size, unsigned long long flags):
-    """ Bind a memory allocation represented by a virtual address to a logical endpoint.
+    r""" Bind a memory allocation represented by a virtual address to a logical endpoint.
 
     Binds the memory allocation specified by its mapped address `ptr` to a
     logical endpoint represented by `leId` at the offset `offset`. The
@@ -39000,7 +39000,7 @@ def cuLogicalEndpointBindAddr(leId, dev, offset, ptr, size, unsigned long long f
 
 @cython.embedsignature(True)
 def cuLogicalEndpointBindMem(leId, dev, offset, memHandle, memOffset, size, unsigned long long flags):
-    """ Binds memory object represented by a handle to the logical endpoint.
+    r""" Binds memory object represented by a handle to the logical endpoint.
 
     Binds the memory allocation specified by `memHandle` to a logical
     endpoint represented by `leId` at the offset `offset`. The memory must
@@ -39127,7 +39127,7 @@ def cuLogicalEndpointBindMem(leId, dev, offset, memHandle, memOffset, size, unsi
 
 @cython.embedsignature(True)
 def cuLogicalEndpointUnbind(leId, dev, offset, size):
-    """ Unbinds any binding at offset from the logical endpoint.
+    r""" Unbinds any binding at offset from the logical endpoint.
 
     Unbinds any memory allocations bound to the logical endpoint on `dev`
     at `offset` and up to the given `size`. The intended `size` of the
@@ -39197,7 +39197,7 @@ def cuLogicalEndpointUnbind(leId, dev, offset, size):
 
 @cython.embedsignature(True)
 def cuLogicalEndpointExport(leId, handleType not None : CUlogicalEndpointIpcHandleType):
-    """ Exports a logical endpoint associated with leId to an IPC handle.
+    r""" Exports a logical endpoint associated with leId to an IPC handle.
 
     Given a logical endpoint id `leId`, create a shareable handle `handle`
     that can be used to share the logical endpoint with other processes.
@@ -39244,7 +39244,7 @@ def cuLogicalEndpointExport(leId, handleType not None : CUlogicalEndpointIpcHand
 
 @cython.embedsignature(True)
 def cuLogicalEndpointImport(leId, handle, handleType not None : CUlogicalEndpointIpcHandleType):
-    """ Imports a logical endpoint from the given IPC handle and associates it with a logical endpoint id.
+    r""" Imports a logical endpoint from the given IPC handle and associates it with a logical endpoint id.
 
     Imports a logical endpoint from the given IPC `handle` and associates
     it with the logical endpoint id specified by `leId`.
@@ -39294,7 +39294,7 @@ def cuLogicalEndpointImport(leId, handle, handleType not None : CUlogicalEndpoin
 
 @cython.embedsignature(True)
 def cuLogicalEndpointGetLimits(prop : Optional[CUlogicalEndpointProp]):
-    """ Calculates the minimum alignment and the maximum size for the given logical endpoint properties.
+    r""" Calculates the minimum alignment and the maximum size for the given logical endpoint properties.
 
     The `bindAlignment` can be used as a multiple for size and bind offset
     values. The `maxSize` is the maximum size of the logical endpoint. If
@@ -39330,7 +39330,7 @@ def cuLogicalEndpointGetLimits(prop : Optional[CUlogicalEndpointProp]):
 
 @cython.embedsignature(True)
 def cuLogicalEndpointQuery(leId, count):
-    """ Determines if all logical endpoints in the range have been successfully constructed.
+    r""" Determines if all logical endpoints in the range have been successfully constructed.
 
     Queries the driver to determine if all logical endpoints in the given
     range starting at `leId` and extending for `count` have been
@@ -39396,7 +39396,7 @@ def cuLogicalEndpointQuery(leId, count):
 
 @cython.embedsignature(True)
 def cuFabricCpyBatchAsync(size_t numOps, opList : Optional[tuple[CUDA_FABRIC_COPY_BATCH_OP] | list[CUDA_FABRIC_COPY_BATCH_OP]], unsigned long long flags, hStream):
-    """ Performs a batch of copies over a fabric asynchronously.
+    r""" Performs a batch of copies over a fabric asynchronously.
 
     The batch as a whole executes in stream order but copies within a batch
     are not guaranteed to execute in any specific order. Specifying
@@ -39493,7 +39493,7 @@ def cuFabricCpyBatchAsync(size_t numOps, opList : Optional[tuple[CUDA_FABRIC_COP
 
 @cython.embedsignature(True)
 def cuPointerGetAttribute(attribute not None : CUpointer_attribute, ptr):
-    """ Returns information about a pointer.
+    r""" Returns information about a pointer.
 
     The supported attributes are:
 
@@ -39501,7 +39501,7 @@ def cuPointerGetAttribute(attribute not None : CUpointer_attribute, ptr):
 
     - Returns in `*data` the :py:obj:`~.CUcontext` in which `ptr` was
       allocated or registered. The type of `data` must be
-      :py:obj:`~.CUcontext` *.
+      :py:obj:`~.CUcontext` \*.
 
     - If `ptr` was not allocated by, mapped by, or registered with a
       :py:obj:`~.CUcontext` which uses unified virtual addressing then
@@ -39533,7 +39533,7 @@ def cuPointerGetAttribute(attribute not None : CUpointer_attribute, ptr):
 
     - Returns in `*data` the device pointer value through which `ptr` may
       be accessed by kernels running in the current :py:obj:`~.CUcontext`.
-      The type of `data` must be :py:obj:`~.CUdeviceptr` *.
+      The type of `data` must be :py:obj:`~.CUdeviceptr` \*.
 
     - If there exists no device pointer value through which kernels running
       in the current :py:obj:`~.CUcontext` may access `ptr` then
@@ -39548,10 +39548,10 @@ def cuPointerGetAttribute(attribute not None : CUpointer_attribute, ptr):
     - :py:obj:`~.CU_POINTER_ATTRIBUTE_HOST_POINTER`:
 
     - Returns in `*data` the host pointer value through which `ptr` may be
-      accessed by by the host program. The type of `data` must be void **.
-      If there exists no host pointer value through which the host program
-      may directly access `ptr` then :py:obj:`~.CUDA_ERROR_INVALID_VALUE`
-      is returned.
+      accessed by by the host program. The type of `data` must be void
+      \*\*. If there exists no host pointer value through which the host
+      program may directly access `ptr` then
+      :py:obj:`~.CUDA_ERROR_INVALID_VALUE` is returned.
 
     - Except in the exceptional disjoint addressing cases discussed below,
       the value returned in `*data` will equal the input value `ptr`.
@@ -39713,7 +39713,7 @@ def cuPointerGetAttribute(attribute not None : CUpointer_attribute, ptr):
 
 @cython.embedsignature(True)
 def cuMemPrefetchAsync(devPtr, size_t count, location not None : CUmemLocation, unsigned int flags, hStream):
-    """ Prefetches memory to the specified destination location.
+    r""" Prefetches memory to the specified destination location.
 
     Prefetches memory to the specified destination location. `devPtr` is
     the base device pointer of the memory to be prefetched and `location`
@@ -39835,7 +39835,7 @@ def cuMemPrefetchAsync(devPtr, size_t count, location not None : CUmemLocation, 
 
 @cython.embedsignature(True)
 def cuMemAdvise(devPtr, size_t count, advice not None : CUmem_advise, location not None : CUmemLocation):
-    """ Advise about the usage of a given memory range.
+    r""" Advise about the usage of a given memory range.
 
     Advise the Unified Memory subsystem about the usage pattern for the
     memory range starting at `devPtr` with a size of `count` bytes. The
@@ -39846,17 +39846,18 @@ def cuMemAdvise(devPtr, size_t count, advice not None : CUmem_advise, location n
     variables. The memory range could also refer to system-allocated
     pageable memory provided it represents a valid, host-accessible region
     of memory and all additional constraints imposed by `advice` as
-    outlined below are also satisfied. Specifying an invalid system-
-    allocated pageable memory range results in an error being returned.
+    outlined below are also satisfied. Specifying an invalid
+    system-allocated pageable memory range results in an error being
+    returned.
 
     The `advice` parameter can take the following values:
 
     - :py:obj:`~.CU_MEM_ADVISE_SET_READ_MOSTLY`: This implies that the data
       is mostly going to be read from and only occasionally written to. Any
-      read accesses from any processor to this region will create a read-
-      only copy of at least the accessed pages in that processor's memory.
-      Additionally, if :py:obj:`~.cuMemPrefetchAsync` is called on this
-      region, it will create a read-only copy of the data on the
+      read accesses from any processor to this region will create a
+      read-only copy of at least the accessed pages in that processor's
+      memory. Additionally, if :py:obj:`~.cuMemPrefetchAsync` is called on
+      this region, it will create a read-only copy of the data on the
       destination processor. If the target location for
       :py:obj:`~.cuMemPrefetchAsync` is a host NUMA node and a read-only
       copy already exists on another host NUMA node, that copy will be
@@ -39875,8 +39876,8 @@ def cuMemAdvise(devPtr, size_t count, advice not None : CUmem_advise, location n
       destroyed. If the memory region refers to valid system-allocated
       pageable memory, then the accessing device must have a non-zero value
       for the device attribute
-      :py:obj:`~.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS` for a read-
-      only copy to be created on that device. Note however that if the
+      :py:obj:`~.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS` for a
+      read-only copy to be created on that device. Note however that if the
       accessing device also has a non-zero value for the device attribute
       :py:obj:`~.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES`,
       then setting this advice will not create a read-only copy when that
@@ -39936,8 +39937,8 @@ def cuMemAdvise(devPtr, size_t count, advice not None : CUmem_advise, location n
       :py:obj:`~.CU_MEM_ADVISE_SET_READ_MOSTLY`. If the memory region
       refers to valid system-allocated pageable memory, and
       :py:obj:`~.CUmemLocation.type` is CU_MEM_LOCATION_TYPE_DEVICE then
-      :py:obj:`~.CUmemLocation.id` must be a valid device that has a non-
-      zero alue for the device attribute
+      :py:obj:`~.CUmemLocation.id` must be a valid device that has a
+      non-zero alue for the device attribute
       :py:obj:`~.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS`.
 
     - :py:obj:`~.CU_MEM_ADVISE_UNSET_PREFERRED_LOCATION`: Undoes the effect
@@ -39979,9 +39980,9 @@ def cuMemAdvise(devPtr, size_t count, advice not None : CUmem_advise, location n
       the preferred location of this memory region or any subset of it is
       also `location`, then the policies associated with
       :py:obj:`~.CU_MEM_ADVISE_SET_PREFERRED_LOCATION` will override the
-      policies of this advice. If the memory region refers to valid system-
-      allocated pageable memory, and :py:obj:`~.CUmemLocation.type` is
-      :py:obj:`~.CU_MEM_LOCATION_TYPE_DEVICE` then device in
+      policies of this advice. If the memory region refers to valid
+      system-allocated pageable memory, and :py:obj:`~.CUmemLocation.type`
+      is :py:obj:`~.CU_MEM_LOCATION_TYPE_DEVICE` then device in
       :py:obj:`~.CUmemLocation.id` must have a non-zero value for the
       device attribute
       :py:obj:`~.CU_DEVICE_ATTRIBUTE_PAGEABLE_MEMORY_ACCESS`. Additionally,
@@ -40039,7 +40040,7 @@ def cuMemAdvise(devPtr, size_t count, advice not None : CUmem_advise, location n
 
 @cython.embedsignature(True)
 def cuMemPrefetchBatchAsync(dptrs : Optional[tuple[CUdeviceptr] | list[CUdeviceptr]], sizes : tuple[int] | list[int], size_t count, prefetchLocs : Optional[tuple[CUmemLocation] | list[CUmemLocation]], prefetchLocIdxs : tuple[int] | list[int], size_t numPrefetchLocs, unsigned long long flags, hStream):
-    """ Performs a batch of memory prefetches asynchronously.
+    r""" Performs a batch of memory prefetches asynchronously.
 
     Performs a batch of memory prefetches. The batch as a whole executes in
     stream order but operations within a batch are not guaranteed to
@@ -40156,7 +40157,7 @@ def cuMemPrefetchBatchAsync(dptrs : Optional[tuple[CUdeviceptr] | list[CUdevicep
 
 @cython.embedsignature(True)
 def cuMemDiscardBatchAsync(dptrs : Optional[tuple[CUdeviceptr] | list[CUdeviceptr]], sizes : tuple[int] | list[int], size_t count, unsigned long long flags, hStream):
-    """ Performs a batch of memory discards asynchronously.
+    r""" Performs a batch of memory discards asynchronously.
 
     Performs a batch of memory discards. The batch as a whole executes in
     stream order but operations within a batch are not guaranteed to
@@ -40238,7 +40239,7 @@ def cuMemDiscardBatchAsync(dptrs : Optional[tuple[CUdeviceptr] | list[CUdevicept
 
 @cython.embedsignature(True)
 def cuMemDiscardAndPrefetchBatchAsync(dptrs : Optional[tuple[CUdeviceptr] | list[CUdeviceptr]], sizes : tuple[int] | list[int], size_t count, prefetchLocs : Optional[tuple[CUmemLocation] | list[CUmemLocation]], prefetchLocIdxs : tuple[int] | list[int], size_t numPrefetchLocs, unsigned long long flags, hStream):
-    """ Performs a batch of memory discards and prefetches asynchronously.
+    r""" Performs a batch of memory discards and prefetches asynchronously.
 
     Performs a batch of memory discards followed by prefetches. The batch
     as a whole executes in stream order but operations within a batch are
@@ -40363,7 +40364,7 @@ def cuMemDiscardAndPrefetchBatchAsync(dptrs : Optional[tuple[CUdeviceptr] | list
 
 @cython.embedsignature(True)
 def cuMemGetLocationInfo(ptr, size_t size, size_t summaryGranularity, size_t samplingGranularity, location_out : Optional[CUmemLocation]):
-    """ Gets residency information for a memory address range.
+    r""" Gets residency information for a memory address range.
 
     Retrieves memory location information for the specified address range
     starting at `ptr` with size `size`. The API summarizes the location
@@ -40445,7 +40446,7 @@ def cuMemGetLocationInfo(ptr, size_t size, size_t summaryGranularity, size_t sam
 
 @cython.embedsignature(True)
 def cuMemRangeGetAttribute(size_t dataSize, attribute not None : CUmem_range_attribute, devPtr, size_t count):
-    """ Query an attribute of a given memory range.
+    r""" Query an attribute of a given memory range.
 
     Query an attribute about the memory range starting at `devPtr` with a
     size of `count` bytes. The memory range must refer to managed memory
@@ -40600,7 +40601,7 @@ def cuMemRangeGetAttribute(size_t dataSize, attribute not None : CUmem_range_att
 
 @cython.embedsignature(True)
 def cuMemRangeGetAttributes(dataSizes : tuple[int] | list[int], attributes : Optional[tuple[CUmem_range_attribute] | list[CUmem_range_attribute]], size_t numAttributes, devPtr, size_t count):
-    """ Query attributes of a given memory range.
+    r""" Query attributes of a given memory range.
 
     Query attributes of the memory range starting at `devPtr` with a size
     of `count` bytes. The memory range must refer to managed memory
@@ -40684,7 +40685,7 @@ def cuMemRangeGetAttributes(dataSizes : tuple[int] | list[int], attributes : Opt
 
 @cython.embedsignature(True)
 def cuPointerSetAttribute(value, attribute not None : CUpointer_attribute, ptr):
-    """ Set attributes on a previously allocated memory region.
+    r""" Set attributes on a previously allocated memory region.
 
     The supported attributes are:
 
@@ -40737,7 +40738,7 @@ def cuPointerSetAttribute(value, attribute not None : CUpointer_attribute, ptr):
 
 @cython.embedsignature(True)
 def cuPointerGetAttributes(unsigned int numAttributes, attributes : Optional[tuple[CUpointer_attribute] | list[CUpointer_attribute]], ptr):
-    """ Returns information about a pointer.
+    r""" Returns information about a pointer.
 
     The supported attributes are (refer to
     :py:obj:`~.cuPointerGetAttribute` for attribute descriptions and
@@ -40830,7 +40831,7 @@ def cuPointerGetAttributes(unsigned int numAttributes, attributes : Optional[tup
 
 @cython.embedsignature(True)
 def cuStreamCreate(unsigned int Flags):
-    """ Create a stream.
+    r""" Create a stream.
 
     Creates a stream and returns a handle in `phStream`. The `Flags`
     argument determines behaviors of the stream.
@@ -40869,7 +40870,7 @@ def cuStreamCreate(unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuStreamCreateWithPriority(unsigned int flags, int priority):
-    """ Create a stream with the given priority.
+    r""" Create a stream with the given priority.
 
     Creates a stream with the specified priority and returns a handle in
     `phStream`. This affects the scheduling priority of work in the stream.
@@ -40921,7 +40922,7 @@ def cuStreamCreateWithPriority(unsigned int flags, int priority):
 
 @cython.embedsignature(True)
 def cuStreamBeginCaptureToCig(hStream, streamCigCaptureParams : Optional[CUstreamCigCaptureParams]):
-    """ Begins capture to CIG on a stream.
+    r""" Begins capture to CIG on a stream.
 
     Support for CIG streams with D3D12 can be determined using
     :py:obj:`~.cuDeviceGetAttribute()` with
@@ -41018,7 +41019,7 @@ def cuStreamBeginCaptureToCig(hStream, streamCigCaptureParams : Optional[CUstrea
 
 @cython.embedsignature(True)
 def cuStreamEndCaptureToCig(hStream):
-    """ Ends CIG capture on a stream.
+    r""" Ends CIG capture on a stream.
 
     End CIG capture on `hStream`. Capture must have been initiated on
     `hStream` via a call to :py:obj:`~.cuStreamBeginCaptureToCig`. Once
@@ -41060,7 +41061,7 @@ def cuStreamEndCaptureToCig(hStream):
 
 @cython.embedsignature(True)
 def cuStreamGetPriority(hStream):
-    """ Query the priority of a given stream.
+    r""" Query the priority of a given stream.
 
     Query the priority of a stream created using
     :py:obj:`~.cuStreamCreate`, :py:obj:`~.cuStreamCreateWithPriority` or
@@ -41105,7 +41106,7 @@ def cuStreamGetPriority(hStream):
 
 @cython.embedsignature(True)
 def cuStreamGetDevice(hStream):
-    """ Returns the device handle of the stream.
+    r""" Returns the device handle of the stream.
 
     Returns in `*device` the device handle of the stream
 
@@ -41142,7 +41143,7 @@ def cuStreamGetDevice(hStream):
 
 @cython.embedsignature(True)
 def cuStreamGetFlags(hStream):
-    """ Query the flags of a given stream.
+    r""" Query the flags of a given stream.
 
     Query the flags of a stream created using :py:obj:`~.cuStreamCreate`,
     :py:obj:`~.cuStreamCreateWithPriority` or
@@ -41184,7 +41185,7 @@ def cuStreamGetFlags(hStream):
 
 @cython.embedsignature(True)
 def cuStreamGetId(hStream):
-    """ Returns the unique Id associated with the stream handle supplied.
+    r""" Returns the unique Id associated with the stream handle supplied.
 
     Returns in `streamId` the unique Id which is associated with the given
     stream handle. The Id is unique for the life of the program.
@@ -41238,7 +41239,7 @@ def cuStreamGetId(hStream):
 
 @cython.embedsignature(True)
 def cuStreamGetCtx(hStream):
-    """ Query the context associated with a stream.
+    r""" Query the context associated with a stream.
 
     Returns the CUDA context that the stream is associated with.
 
@@ -41300,7 +41301,7 @@ def cuStreamGetCtx(hStream):
 
 @cython.embedsignature(True)
 def cuStreamGetCtx_v2(hStream):
-    """ Query the contexts associated with a stream.
+    r""" Query the contexts associated with a stream.
 
     Returns the contexts that the stream is associated with.
 
@@ -41375,7 +41376,7 @@ def cuStreamGetCtx_v2(hStream):
 
 @cython.embedsignature(True)
 def cuStreamWaitEvent(hStream, hEvent, unsigned int Flags):
-    """ Make a compute stream wait on an event.
+    r""" Make a compute stream wait on an event.
 
     Makes all future work submitted to `hStream` wait for all work captured
     in `hEvent`. See :py:obj:`~.cuEventRecord()` for details on what is
@@ -41444,7 +41445,7 @@ cdef void cuStreamCallbackWrapper(cydriver.CUstream stream, cydriver.CUresult st
 
 @cython.embedsignature(True)
 def cuStreamAddCallback(hStream, callback, userData, unsigned int flags):
-    """ Add a callback to a compute stream.
+    r""" Add a callback to a compute stream.
 
     Adds a callback to be called on the host after all currently enqueued
     items in the stream have completed. For each cuStreamAddCallback call,
@@ -41546,7 +41547,7 @@ def cuStreamAddCallback(hStream, callback, userData, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuStreamBeginCapture(hStream, mode not None : CUstreamCaptureMode):
-    """ Begins graph capture on a stream.
+    r""" Begins graph capture on a stream.
 
     Begin graph capture on `hStream`. When a stream is in capture mode, all
     operations pushed into the stream will not be executed, but will
@@ -41599,7 +41600,7 @@ def cuStreamBeginCapture(hStream, mode not None : CUstreamCaptureMode):
 
 @cython.embedsignature(True)
 def cuStreamBeginRecaptureToGraph(hStream, mode not None : CUstreamCaptureMode, hGraph, callbackFunc, userData):
-    """ Begin graph capture on a stream to an existing graph.
+    r""" Begin graph capture on a stream to an existing graph.
 
     Begin graph capture on `hStream` to the existing `hGraph`. The node
     creation order while recapturing the graph must be identical to the
@@ -41685,7 +41686,7 @@ def cuStreamBeginRecaptureToGraph(hStream, mode not None : CUstreamCaptureMode, 
 
 @cython.embedsignature(True)
 def cuStreamBeginCaptureToGraph(hStream, hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], dependencyData : Optional[tuple[CUgraphEdgeData] | list[CUgraphEdgeData]], size_t numDependencies, mode not None : CUstreamCaptureMode):
-    """ Begins graph capture on a stream to an existing graph.
+    r""" Begins graph capture on a stream to an existing graph.
 
     Begin graph capture on `hStream`, placing new nodes into an existing
     graph. When a stream is in capture mode, all operations pushed into the
@@ -41788,7 +41789,7 @@ def cuStreamBeginCaptureToGraph(hStream, hGraph, dependencies : Optional[tuple[C
 
 @cython.embedsignature(True)
 def cuThreadExchangeStreamCaptureMode(mode not None : CUstreamCaptureMode):
-    """ Swaps the stream capture interaction mode for a thread.
+    r""" Swaps the stream capture interaction mode for a thread.
 
     Sets the calling thread's stream capture interaction mode to the value
     contained in `*mode`, and overwrites `*mode` with the previous mode for
@@ -41859,7 +41860,7 @@ def cuThreadExchangeStreamCaptureMode(mode not None : CUstreamCaptureMode):
 
 @cython.embedsignature(True)
 def cuStreamEndCapture(hStream):
-    """ Ends capture on a stream, returning the captured graph.
+    r""" Ends capture on a stream, returning the captured graph.
 
     End capture on `hStream`, returning the captured graph via `phGraph`.
     Capture must have been initiated on `hStream` via a call to
@@ -41904,7 +41905,7 @@ def cuStreamEndCapture(hStream):
 
 @cython.embedsignature(True)
 def cuStreamIsCapturing(hStream):
-    """ Returns a stream's capture status.
+    r""" Returns a stream's capture status.
 
     Return the capture status of `hStream` via `captureStatus`. After a
     successful call, `*captureStatus` will contain one of the following:
@@ -41964,7 +41965,7 @@ def cuStreamIsCapturing(hStream):
 
 @cython.embedsignature(True)
 def cuStreamGetCaptureInfo(hStream):
-    """ Query a stream's capture state.
+    r""" Query a stream's capture state.
 
     Query stream state related to stream capture.
 
@@ -42021,8 +42022,8 @@ def cuStreamGetCaptureInfo(hStream):
     edgeData_out : list[:py:obj:`~.CUgraphEdgeData`]
         Optional location to store a pointer to an array of graph edge
         data. This array parallels `dependencies_out`; the next node to be
-        added has an edge to `dependencies_out`[i] with annotation
-        `edgeData_out`[i] for each `i`. The array pointer is valid until
+        added has an edge to `dependencies_out`\[i] with annotation
+        `edgeData_out`\[i] for each `i`. The array pointer is valid until
         the next API call which operates on the stream or until the capture
         is terminated.
     numDependencies_out : int
@@ -42065,7 +42066,7 @@ def cuStreamGetCaptureInfo(hStream):
 
 @cython.embedsignature(True)
 def cuStreamUpdateCaptureDependencies(hStream, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], dependencyData : Optional[tuple[CUgraphEdgeData] | list[CUgraphEdgeData]], size_t numDependencies, unsigned int flags):
-    """ Update the set of dependencies in a capturing stream.
+    r""" Update the set of dependencies in a capturing stream.
 
     Modifies the dependency set of a capturing stream. The dependency set
     is the set of nodes that the next captured node in the stream will
@@ -42149,7 +42150,7 @@ def cuStreamUpdateCaptureDependencies(hStream, dependencies : Optional[tuple[CUg
 
 @cython.embedsignature(True)
 def cuStreamAttachMemAsync(hStream, dptr, size_t length, unsigned int flags):
-    """ Attach memory to a stream asynchronously.
+    r""" Attach memory to a stream asynchronously.
 
     Enqueues an operation in `hStream` to specify stream association of
     `length` bytes of memory starting from `dptr`. This function is a
@@ -42259,7 +42260,7 @@ def cuStreamAttachMemAsync(hStream, dptr, size_t length, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuStreamQuery(hStream):
-    """ Determine status of a compute stream.
+    r""" Determine status of a compute stream.
 
     Returns :py:obj:`~.CUDA_SUCCESS` if all operations in the stream
     specified by `hStream` have completed, or
@@ -42297,7 +42298,7 @@ def cuStreamQuery(hStream):
 
 @cython.embedsignature(True)
 def cuStreamSynchronize(hStream):
-    """ Wait until a stream's tasks are completed.
+    r""" Wait until a stream's tasks are completed.
 
     Waits until the device has completed all operations in the stream
     specified by `hStream`. If the context was created with the
@@ -42334,7 +42335,7 @@ def cuStreamSynchronize(hStream):
 
 @cython.embedsignature(True)
 def cuStreamDestroy(hStream):
-    """ Destroys a stream.
+    r""" Destroys a stream.
 
     Destroys the stream specified by `hStream`.
 
@@ -42372,7 +42373,7 @@ def cuStreamDestroy(hStream):
 
 @cython.embedsignature(True)
 def cuStreamCopyAttributes(dst, src):
-    """ Copies attributes from source stream to destination stream.
+    r""" Copies attributes from source stream to destination stream.
 
     Copies attributes from source stream `src` to destination stream `dst`.
     Both streams must have the same context.
@@ -42415,7 +42416,7 @@ def cuStreamCopyAttributes(dst, src):
 
 @cython.embedsignature(True)
 def cuStreamGetAttribute(hStream, attr not None : CUstreamAttrID):
-    """ Queries stream attribute.
+    r""" Queries stream attribute.
 
     Queries attribute `attr` from `hStream` and stores it in corresponding
     member of `value_out`.
@@ -42454,7 +42455,7 @@ def cuStreamGetAttribute(hStream, attr not None : CUstreamAttrID):
 
 @cython.embedsignature(True)
 def cuStreamSetAttribute(hStream, attr not None : CUstreamAttrID, value : Optional[CUstreamAttrValue]):
-    """ Sets stream attribute.
+    r""" Sets stream attribute.
 
     Sets attribute `attr` on `hStream` from corresponding attribute of
     `value`. The updated attribute will be applied to subsequent work
@@ -42493,9 +42494,9 @@ def cuStreamSetAttribute(hStream, attr not None : CUstreamAttrID, value : Option
 
 @cython.embedsignature(True)
 def cuEventCreate(unsigned int Flags):
-    """ Creates an event.
+    r""" Creates an event.
 
-    Creates an event *phEvent for the current context with the flags
+    Creates an event \*phEvent for the current context with the flags
     specified via `Flags`. Valid flags include:
 
     - :py:obj:`~.CU_EVENT_DEFAULT`: Default event creation flag.
@@ -42541,7 +42542,7 @@ def cuEventCreate(unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuEventRecord(hEvent, hStream):
-    """ Records an event.
+    r""" Records an event.
 
     Captures in `hEvent` the contents of `hStream` at the time of this
     call. `hEvent` and `hStream` must be from the same context otherwise
@@ -42598,7 +42599,7 @@ def cuEventRecord(hEvent, hStream):
 
 @cython.embedsignature(True)
 def cuEventRecordWithFlags(hEvent, hStream, unsigned int flags):
-    """ Records an event.
+    r""" Records an event.
 
     Captures in `hEvent` the contents of `hStream` at the time of this
     call. `hEvent` and `hStream` must be from the same context otherwise
@@ -42665,7 +42666,7 @@ def cuEventRecordWithFlags(hEvent, hStream, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuEventQuery(hEvent):
-    """ Queries an event's status.
+    r""" Queries an event's status.
 
     Queries the status of all work currently captured by `hEvent`. See
     :py:obj:`~.cuEventRecord()` for details on what is captured by an
@@ -42707,7 +42708,7 @@ def cuEventQuery(hEvent):
 
 @cython.embedsignature(True)
 def cuEventSynchronize(hEvent):
-    """ Waits for an event to complete.
+    r""" Waits for an event to complete.
 
     Waits until the completion of all work currently captured in `hEvent`.
     See :py:obj:`~.cuEventRecord()` for details on what is captured by an
@@ -42748,7 +42749,7 @@ def cuEventSynchronize(hEvent):
 
 @cython.embedsignature(True)
 def cuEventDestroy(hEvent):
-    """ Destroys an event.
+    r""" Destroys an event.
 
     Destroys the event specified by `hEvent`.
 
@@ -42786,7 +42787,7 @@ def cuEventDestroy(hEvent):
 
 @cython.embedsignature(True)
 def cuEventElapsedTime(hStart, hEnd):
-    """ Computes the elapsed time between two events.
+    r""" Computes the elapsed time between two events.
 
     Computes the elapsed time between two events (in milliseconds with a
     resolution of around 0.5 microseconds). Note this API is not guaranteed
@@ -42856,7 +42857,7 @@ def cuEventElapsedTime(hStart, hEnd):
 
 @cython.embedsignature(True)
 def cuImportExternalMemory(memHandleDesc : Optional[CUDA_EXTERNAL_MEMORY_HANDLE_DESC]):
-    """ Imports an external memory object.
+    r""" Imports an external memory object.
 
     Imports an externally allocated memory object and returns a handle to
     that in `extMem_out`.
@@ -43016,7 +43017,7 @@ def cuImportExternalMemory(memHandleDesc : Optional[CUDA_EXTERNAL_MEMORY_HANDLE_
 
 @cython.embedsignature(True)
 def cuExternalMemoryGetMappedBuffer(extMem, bufferDesc : Optional[CUDA_EXTERNAL_MEMORY_BUFFER_DESC]):
-    """ Maps a buffer onto an imported memory object.
+    r""" Maps a buffer onto an imported memory object.
 
     Maps a buffer onto an imported memory object and returns a device
     pointer in `devPtr`.
@@ -43083,7 +43084,7 @@ def cuExternalMemoryGetMappedBuffer(extMem, bufferDesc : Optional[CUDA_EXTERNAL_
 
 @cython.embedsignature(True)
 def cuExternalMemoryGetMappedMipmappedArray(extMem, mipmapDesc : Optional[CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC]):
-    """ Maps a CUDA mipmapped array onto an external memory object.
+    r""" Maps a CUDA mipmapped array onto an external memory object.
 
     Maps a CUDA mipmapped array onto an external object and returns a
     handle to it in `mipmap`.
@@ -43156,7 +43157,7 @@ def cuExternalMemoryGetMappedMipmappedArray(extMem, mipmapDesc : Optional[CUDA_E
 
 @cython.embedsignature(True)
 def cuDestroyExternalMemory(extMem):
-    """ Destroys an external memory object.
+    r""" Destroys an external memory object.
 
     Destroys the specified external memory object. Any existing buffers and
     CUDA mipmapped arrays mapped onto this object must no longer be used
@@ -43191,7 +43192,7 @@ def cuDestroyExternalMemory(extMem):
 
 @cython.embedsignature(True)
 def cuImportExternalSemaphore(semHandleDesc : Optional[CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC]):
-    """ Imports an external semaphore.
+    r""" Imports an external semaphore.
 
     Imports an externally allocated synchronization object and returns a
     handle to that in `extSem_out`.
@@ -43336,7 +43337,7 @@ def cuImportExternalSemaphore(semHandleDesc : Optional[CUDA_EXTERNAL_SEMAPHORE_H
 
 @cython.embedsignature(True)
 def cuSignalExternalSemaphoresAsync(extSemArray : Optional[tuple[CUexternalSemaphore] | list[CUexternalSemaphore]], paramsArray : Optional[tuple[CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS] | list[CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS]], unsigned int numExtSems, stream):
-    """ Signals a set of external semaphore objects.
+    r""" Signals a set of external semaphore objects.
 
     Enqueues a signal operation on a set of externally allocated semaphore
     object in the specified stream. The operations will be executed when
@@ -43486,7 +43487,7 @@ def cuSignalExternalSemaphoresAsync(extSemArray : Optional[tuple[CUexternalSemap
 
 @cython.embedsignature(True)
 def cuWaitExternalSemaphoresAsync(extSemArray : Optional[tuple[CUexternalSemaphore] | list[CUexternalSemaphore]], paramsArray : Optional[tuple[CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS] | list[CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS]], unsigned int numExtSems, stream):
-    """ Waits on a set of external semaphore objects.
+    r""" Waits on a set of external semaphore objects.
 
     Enqueues a wait operation on a set of externally allocated semaphore
     object in the specified stream. The operations will be executed when
@@ -43613,7 +43614,7 @@ def cuWaitExternalSemaphoresAsync(extSemArray : Optional[tuple[CUexternalSemapho
 
 @cython.embedsignature(True)
 def cuDestroyExternalSemaphore(extSem):
-    """ Destroys an external semaphore.
+    r""" Destroys an external semaphore.
 
     Destroys an external semaphore object and releases any references to
     the underlying resource. Any outstanding signals or waits must have
@@ -43647,12 +43648,12 @@ def cuDestroyExternalSemaphore(extSem):
 
 @cython.embedsignature(True)
 def cuStreamWaitValue32(stream, addr, value, unsigned int flags):
-    """ Wait on a memory location.
+    r""" Wait on a memory location.
 
     Enqueues a synchronization of the stream on the given memory location.
     Work ordered after the operation will block until the given condition
     on the memory is satisfied. By default, the condition is to wait for
-    (int32_t)(*addr - value) >= 0, a cyclic greater-or-equal. Other
+    (int32_t)(\*addr - value) >= 0, a cyclic greater-or-equal. Other
     condition types can be specified via `flags`.
 
     If the memory was registered via :py:obj:`~.cuMemHostRegister()`, the
@@ -43718,12 +43719,12 @@ def cuStreamWaitValue32(stream, addr, value, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuStreamWaitValue64(stream, addr, value, unsigned int flags):
-    """ Wait on a memory location.
+    r""" Wait on a memory location.
 
     Enqueues a synchronization of the stream on the given memory location.
     Work ordered after the operation will block until the given condition
     on the memory is satisfied. By default, the condition is to wait for
-    (int64_t)(*addr - value) >= 0, a cyclic greater-or-equal. Other
+    (int64_t)(\*addr - value) >= 0, a cyclic greater-or-equal. Other
     condition types can be specified via `flags`.
 
     If the memory was registered via :py:obj:`~.cuMemHostRegister()`, the
@@ -43787,7 +43788,7 @@ def cuStreamWaitValue64(stream, addr, value, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuStreamWriteValue32(stream, addr, value, unsigned int flags):
-    """ Write a value to memory.
+    r""" Write a value to memory.
 
     Write a value to memory.
 
@@ -43846,7 +43847,7 @@ def cuStreamWriteValue32(stream, addr, value, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuStreamWriteValue64(stream, addr, value, unsigned int flags):
-    """ Write a value to memory.
+    r""" Write a value to memory.
 
     Write a value to memory.
 
@@ -43907,7 +43908,7 @@ def cuStreamWriteValue64(stream, addr, value, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuStreamBatchMemOp(stream, unsigned int count, paramArray : Optional[tuple[CUstreamBatchMemOpParams] | list[CUstreamBatchMemOpParams]], unsigned int flags):
-    """ Batch operations to synchronize the stream via memory operations.
+    r""" Batch operations to synchronize the stream via memory operations.
 
     This is a batch version of :py:obj:`~.cuStreamWaitValue32()` and
     :py:obj:`~.cuStreamWriteValue32()`. Batching operations may avoid some
@@ -43977,7 +43978,7 @@ def cuStreamBatchMemOp(stream, unsigned int count, paramArray : Optional[tuple[C
 
 @cython.embedsignature(True)
 def cuFuncGetAttribute(attrib not None : CUfunction_attribute, hfunc):
-    """ Returns information about a function.
+    r""" Returns information about a function.
 
     Returns in `*pi` the integer value of the attribute `attrib` on the
     kernel given by `hfunc`. The supported attributes are:
@@ -44003,7 +44004,7 @@ def cuFuncGetAttribute(attrib not None : CUfunction_attribute, hfunc):
 
     - :py:obj:`~.CU_FUNC_ATTRIBUTE_PTX_VERSION`: The PTX virtual
       architecture version for which the function was compiled. This value
-      is the major PTX version * 10
+      is the major PTX version \* 10
 
       - the minor PTX version, so a PTX version 1.3 function would return
         the value 13. Note that this may return the undefined value of 0
@@ -44011,7 +44012,7 @@ def cuFuncGetAttribute(attrib not None : CUfunction_attribute, hfunc):
 
     - :py:obj:`~.CU_FUNC_ATTRIBUTE_BINARY_VERSION`: The binary architecture
       version for which the function was compiled. This value is the major
-      binary version * 10 + the minor binary version, so a binary version
+      binary version \* 10 + the minor binary version, so a binary version
       1.3 function would return the value 13. Note that this will return a
       value of 10 for legacy cubins that do not have a properly-encoded
       binary architecture version.
@@ -44114,7 +44115,7 @@ def cuFuncGetAttribute(attrib not None : CUfunction_attribute, hfunc):
 
 @cython.embedsignature(True)
 def cuFuncSetAttribute(hfunc, attrib not None : CUfunction_attribute, int value):
-    """ Sets information about a function.
+    r""" Sets information about a function.
 
     This call sets the value of a specified attribute `attrib` on the
     kernel given by `hfunc` to an integer value specified by `val` This
@@ -44127,10 +44128,10 @@ def cuFuncSetAttribute(hfunc, attrib not None : CUfunction_attribute, int value)
 
     - :py:obj:`~.CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES`: This
       maximum size in bytes of dynamically-allocated shared memory. The
-      value should contain the requested maximum size of dynamically-
-      allocated shared memory. The sum of this value and the function
-      attribute :py:obj:`~.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES` cannot
-      exceed the device attribute
+      value should contain the requested maximum size of
+      dynamically-allocated shared memory. The sum of this value and the
+      function attribute :py:obj:`~.CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES`
+      cannot exceed the device attribute
       :py:obj:`~.CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN`.
       The maximal size of requestable dynamic shared memory may differ by
       GPU architecture.
@@ -44209,7 +44210,7 @@ def cuFuncSetAttribute(hfunc, attrib not None : CUfunction_attribute, int value)
 
 @cython.embedsignature(True)
 def cuFuncSetCacheConfig(hfunc, config not None : CUfunc_cache):
-    """ Sets the preferred cache configuration for a device function.
+    r""" Sets the preferred cache configuration for a device function.
 
     On devices where the L1 cache and shared memory use the same hardware
     resources, this sets through `config` the preferred cache configuration
@@ -44272,7 +44273,7 @@ def cuFuncSetCacheConfig(hfunc, config not None : CUfunc_cache):
 
 @cython.embedsignature(True)
 def cuFuncGetModule(hfunc):
-    """ Returns a module handle.
+    r""" Returns a module handle.
 
     Returns in `*hmod` the handle of the module that function `hfunc` is
     located in. The lifetime of the module corresponds to the lifetime of
@@ -44313,7 +44314,7 @@ def cuFuncGetModule(hfunc):
 
 @cython.embedsignature(True)
 def cuFuncGetName(hfunc):
-    """ Returns the function name for a :py:obj:`~.CUfunction` handle.
+    r""" Returns the function name for a :py:obj:`~.CUfunction` handle.
 
     Returns in `**name` the function name associated with the function
     handle `hfunc` . The function name is returned as a null-terminated
@@ -44352,7 +44353,7 @@ def cuFuncGetName(hfunc):
 
 @cython.embedsignature(True)
 def cuFuncGetParamInfo(func, size_t paramIndex):
-    """ Returns the offset and size of a kernel parameter in the device-side parameter layout.
+    r""" Returns the offset and size of a kernel parameter in the device-side parameter layout.
 
     Queries the kernel parameter at `paramIndex` into `func's` list of
     parameters, and returns in `paramOffset` and `paramSize` the offset and
@@ -44404,7 +44405,7 @@ def cuFuncGetParamInfo(func, size_t paramIndex):
 
 @cython.embedsignature(True)
 def cuFuncGetParamCount(func):
-    """ Returns the number of parameters used by the function.
+    r""" Returns the number of parameters used by the function.
 
     Queries the number of kernel parameters used by `func` and returns it
     in `paramCount`.
@@ -44442,7 +44443,7 @@ def cuFuncGetParamCount(func):
 
 @cython.embedsignature(True)
 def cuFuncIsLoaded(function):
-    """ Returns if the function is loaded.
+    r""" Returns if the function is loaded.
 
     Returns in `state` the loading state of `function`.
 
@@ -44479,7 +44480,7 @@ def cuFuncIsLoaded(function):
 
 @cython.embedsignature(True)
 def cuFuncLoad(function):
-    """ Loads a function.
+    r""" Loads a function.
 
     Finalizes function loading for `function`. Calling this API with a
     fully loaded function has no effect.
@@ -44512,7 +44513,7 @@ def cuFuncLoad(function):
 
 @cython.embedsignature(True)
 def cuLaunchKernel(f, unsigned int gridDimX, unsigned int gridDimY, unsigned int gridDimZ, unsigned int blockDimX, unsigned int blockDimY, unsigned int blockDimZ, unsigned int sharedMemBytes, hStream, kernelParams, void_ptr extra):
-    """ Launches a CUDA function :py:obj:`~.CUfunction` or a CUDA kernel :py:obj:`~.CUkernel`.
+    r""" Launches a CUDA function :py:obj:`~.CUfunction` or a CUDA kernel :py:obj:`~.CUkernel`.
 
     Invokes the function :py:obj:`~.CUfunction` or the kernel
     :py:obj:`~.CUkernel` `f` on a `gridDimX` x `gridDimY` x `gridDimZ` grid
@@ -44526,7 +44527,7 @@ def cuLaunchKernel(f, unsigned int gridDimX, unsigned int gridDimY, unsigned int
 
     1) Kernel parameters can be specified via `kernelParams`. If `f` has N
     parameters, then `kernelParams` needs to be an array of N pointers.
-    Each of `kernelParams`[0] through `kernelParams`[N-1] must point to a
+    Each of `kernelParams`\[0] through `kernelParams`\[N-1] must point to a
     region of memory from which the actual kernel parameter will be copied.
     The number of kernel parameters and their offsets and sizes do not need
     to be specified as that information is retrieved directly from the
@@ -44642,7 +44643,7 @@ def cuLaunchKernel(f, unsigned int gridDimX, unsigned int gridDimY, unsigned int
 
 @cython.embedsignature(True)
 def cuLaunchKernelEx(config : Optional[CUlaunchConfig], f, kernelParams, void_ptr extra):
-    """ Launches a CUDA function :py:obj:`~.CUfunction` or a CUDA kernel :py:obj:`~.CUkernel` with launch-time configuration.
+    r""" Launches a CUDA function :py:obj:`~.CUfunction` or a CUDA kernel :py:obj:`~.CUkernel` with launch-time configuration.
 
     Invokes the function :py:obj:`~.CUfunction` or the kernel
     :py:obj:`~.CUkernel` `f` with the specified launch-time configuration
@@ -44672,8 +44673,8 @@ def cuLaunchKernelEx(config : Optional[CUlaunchConfig], f, kernelParams, void_pt
     - :py:obj:`~.CUlaunchConfig.blockDimZ` is the Z dimension of each
       thread block.
 
-    - :py:obj:`~.CUlaunchConfig.sharedMemBytes` is the dynamic shared-
-      memory size per thread block in bytes.
+    - :py:obj:`~.CUlaunchConfig.sharedMemBytes` is the dynamic
+      shared-memory size per thread block in bytes.
 
     - :py:obj:`~.CUlaunchConfig.hStream` is the handle to the stream to
       perform the launch in. The CUDA context associated with this stream
@@ -44763,10 +44764,10 @@ def cuLaunchKernelEx(config : Optional[CUlaunchConfig], f, kernelParams, void_pt
     :py:obj:`~.CU_EVENT_DISABLE_TIMING` flag set).
 
     Setting :py:obj:`~.CU_LAUNCH_ATTRIBUTE_DEVICE_UPDATABLE_KERNEL_NODE` to
-    1 on a captured launch causes the resulting kernel node to be device-
-    updatable. This attribute is specific to graphs, and passing it to a
-    launch in a non-capturing stream results in an error. Passing a value
-    other than 0 or 1 is not allowed.
+    1 on a captured launch causes the resulting kernel node to be
+    device-updatable. This attribute is specific to graphs, and passing it
+    to a launch in a non-capturing stream results in an error. Passing a
+    value other than 0 or 1 is not allowed.
 
     On success, a handle will be returned via
     :py:obj:`~.CUlaunchAttributeValue.deviceUpdatableKernelNode.devNode`
@@ -44880,7 +44881,7 @@ def cuLaunchKernelEx(config : Optional[CUlaunchConfig], f, kernelParams, void_pt
 
 @cython.embedsignature(True)
 def cuLaunchCooperativeKernel(f, unsigned int gridDimX, unsigned int gridDimY, unsigned int gridDimZ, unsigned int blockDimX, unsigned int blockDimY, unsigned int blockDimZ, unsigned int sharedMemBytes, hStream, kernelParams):
-    """ Launches a CUDA function :py:obj:`~.CUfunction` or a CUDA kernel :py:obj:`~.CUkernel` where thread blocks can cooperate and synchronize as they execute.
+    r""" Launches a CUDA function :py:obj:`~.CUfunction` or a CUDA kernel :py:obj:`~.CUkernel` where thread blocks can cooperate and synchronize as they execute.
 
     Invokes the function :py:obj:`~.CUfunction` or the kernel
     :py:obj:`~.CUkernel` `f` on a `gridDimX` x `gridDimY` x `gridDimZ` grid
@@ -44905,7 +44906,7 @@ def cuLaunchCooperativeKernel(f, unsigned int gridDimX, unsigned int gridDimY, u
 
     Kernel parameters must be specified via `kernelParams`. If `f` has N
     parameters, then `kernelParams` needs to be an array of N pointers.
-    Each of `kernelParams`[0] through `kernelParams`[N-1] must point to a
+    Each of `kernelParams`\[0] through `kernelParams`\[N-1] must point to a
     region of memory from which the actual kernel parameter will be copied.
     The number of kernel parameters and their offsets and sizes do not need
     to be specified as that information is retrieved directly from the
@@ -44990,7 +44991,7 @@ def cuLaunchCooperativeKernel(f, unsigned int gridDimX, unsigned int gridDimY, u
 
 @cython.embedsignature(True)
 def cuLaunchHostFunc(hStream, fn, userData):
-    """ Enqueues a host function call in a stream.
+    r""" Enqueues a host function call in a stream.
 
     Enqueues a host function to run in a stream. The function will be
     called after currently enqueued work and will block work added after
@@ -45074,7 +45075,7 @@ def cuLaunchHostFunc(hStream, fn, userData):
 
 @cython.embedsignature(True)
 def cuLaunchHostFunc_v2(hStream, fn, userData, unsigned int syncMode):
-    """ Enqueues a host function call in a stream.
+    r""" Enqueues a host function call in a stream.
 
     Enqueues a host function to run in a stream. The function will be
     called after currently enqueued work and will block work added after
@@ -45160,7 +45161,7 @@ def cuLaunchHostFunc_v2(hStream, fn, userData, unsigned int syncMode):
 
 @cython.embedsignature(True)
 def cuFuncSetBlockShape(hfunc, int x, int y, int z):
-    """ Sets the block-dimensions for the function.
+    r""" Sets the block-dimensions for the function.
 
     [Deprecated]
 
@@ -45201,7 +45202,7 @@ def cuFuncSetBlockShape(hfunc, int x, int y, int z):
 
 @cython.embedsignature(True)
 def cuFuncSetSharedSize(hfunc, unsigned int numbytes):
-    """ Sets the dynamic shared-memory size for the function.
+    r""" Sets the dynamic shared-memory size for the function.
 
     [Deprecated]
 
@@ -45239,7 +45240,7 @@ def cuFuncSetSharedSize(hfunc, unsigned int numbytes):
 
 @cython.embedsignature(True)
 def cuParamSetSize(hfunc, unsigned int numbytes):
-    """ Sets the parameter size for the function.
+    r""" Sets the parameter size for the function.
 
     [Deprecated]
 
@@ -45276,7 +45277,7 @@ def cuParamSetSize(hfunc, unsigned int numbytes):
 
 @cython.embedsignature(True)
 def cuParamSeti(hfunc, int offset, unsigned int value):
-    """ Adds an integer parameter to the function's argument list.
+    r""" Adds an integer parameter to the function's argument list.
 
     [Deprecated]
 
@@ -45316,7 +45317,7 @@ def cuParamSeti(hfunc, int offset, unsigned int value):
 
 @cython.embedsignature(True)
 def cuParamSetf(hfunc, int offset, float value):
-    """ Adds a floating-point parameter to the function's argument list.
+    r""" Adds a floating-point parameter to the function's argument list.
 
     [Deprecated]
 
@@ -45356,7 +45357,7 @@ def cuParamSetf(hfunc, int offset, float value):
 
 @cython.embedsignature(True)
 def cuParamSetv(hfunc, int offset, ptr, unsigned int numbytes):
-    """ Adds arbitrary data to the function's argument list.
+    r""" Adds arbitrary data to the function's argument list.
 
     [Deprecated]
 
@@ -45401,7 +45402,7 @@ def cuParamSetv(hfunc, int offset, ptr, unsigned int numbytes):
 
 @cython.embedsignature(True)
 def cuLaunch(f):
-    """ Launches a CUDA function.
+    r""" Launches a CUDA function.
 
     [Deprecated]
 
@@ -45417,9 +45418,9 @@ def cuLaunch(f):
 
     Launching a function via :py:obj:`~.cuLaunchKernel()` invalidates the
     function's block shape, dynamic shared memory size, and parameter
-    information. After launching via cuLaunchKernel, this state must be re-
-    initialized prior to calling this function. Failure to do so results in
-    undefined behavior.
+    information. After launching via cuLaunchKernel, this state must be
+    re-initialized prior to calling this function. Failure to do so results
+    in undefined behavior.
 
     Parameters
     ----------
@@ -45449,7 +45450,7 @@ def cuLaunch(f):
 
 @cython.embedsignature(True)
 def cuLaunchGrid(f, int grid_width, int grid_height):
-    """ Launches a CUDA function.
+    r""" Launches a CUDA function.
 
     [Deprecated]
 
@@ -45465,9 +45466,9 @@ def cuLaunchGrid(f, int grid_width, int grid_height):
 
     Launching a function via :py:obj:`~.cuLaunchKernel()` invalidates the
     function's block shape, dynamic shared memory size, and parameter
-    information. After launching via cuLaunchKernel, this state must be re-
-    initialized prior to calling this function. Failure to do so results in
-    undefined behavior.
+    information. After launching via cuLaunchKernel, this state must be
+    re-initialized prior to calling this function. Failure to do so results
+    in undefined behavior.
 
     Parameters
     ----------
@@ -45501,7 +45502,7 @@ def cuLaunchGrid(f, int grid_width, int grid_height):
 
 @cython.embedsignature(True)
 def cuLaunchGridAsync(f, int grid_width, int grid_height, hStream):
-    """ Launches a CUDA function.
+    r""" Launches a CUDA function.
 
     [Deprecated]
 
@@ -45517,9 +45518,9 @@ def cuLaunchGridAsync(f, int grid_width, int grid_height, hStream):
 
     Launching a function via :py:obj:`~.cuLaunchKernel()` invalidates the
     function's block shape, dynamic shared memory size, and parameter
-    information. After launching via cuLaunchKernel, this state must be re-
-    initialized prior to calling this function. Failure to do so results in
-    undefined behavior.
+    information. After launching via cuLaunchKernel, this state must be
+    re-initialized prior to calling this function. Failure to do so results
+    in undefined behavior.
 
     \note_null_stream
 
@@ -45569,7 +45570,7 @@ def cuLaunchGridAsync(f, int grid_width, int grid_height, hStream):
 
 @cython.embedsignature(True)
 def cuLaunchCooperativeKernelMultiDevice(launchParamsList : Optional[tuple[CUDA_LAUNCH_PARAMS] | list[CUDA_LAUNCH_PARAMS]], unsigned int numDevices, unsigned int flags):
-    """ Launches CUDA functions on multiple devices where thread blocks can cooperate and synchronize as they execute.
+    r""" Launches CUDA functions on multiple devices where thread blocks can cooperate and synchronize as they execute.
 
     [Deprecated]
 
@@ -45645,9 +45646,9 @@ def cuLaunchCooperativeKernelMultiDevice(launchParamsList : Optional[tuple[CUDA_
     - :py:obj:`~.CUDA_LAUNCH_PARAMS.blockDimZ` is the Z dimension of each
       thread block. This must match across all kernels launched.
 
-    - :py:obj:`~.CUDA_LAUNCH_PARAMS.sharedMemBytes` is the dynamic shared-
-      memory size per thread block in bytes. This must match across all
-      kernels launched.
+    - :py:obj:`~.CUDA_LAUNCH_PARAMS.sharedMemBytes` is the dynamic
+      shared-memory size per thread block in bytes. This must match across
+      all kernels launched.
 
     - :py:obj:`~.CUDA_LAUNCH_PARAMS.hStream` is the handle to the stream to
       perform the launch in. This cannot be the NULL stream or
@@ -45659,8 +45660,8 @@ def cuLaunchCooperativeKernelMultiDevice(launchParamsList : Optional[tuple[CUDA_
       to kernel parameters. If :py:obj:`~.CUDA_LAUNCH_PARAMS.function` has
       N parameters, then :py:obj:`~.CUDA_LAUNCH_PARAMS.kernelParams` needs
       to be an array of N pointers. Each of
-      :py:obj:`~.CUDA_LAUNCH_PARAMS.kernelParams`[0] through
-      :py:obj:`~.CUDA_LAUNCH_PARAMS.kernelParams`[N-1] must point to a
+      :py:obj:`~.CUDA_LAUNCH_PARAMS.kernelParams`\[0] through
+      :py:obj:`~.CUDA_LAUNCH_PARAMS.kernelParams`\[N-1] must point to a
       region of memory from which the actual kernel parameter will be
       copied. The number of kernel parameters and their offsets and sizes
       do not need to be specified as that information is retrieved directly
@@ -45740,7 +45741,7 @@ def cuLaunchCooperativeKernelMultiDevice(launchParamsList : Optional[tuple[CUDA_
 
 @cython.embedsignature(True)
 def cuParamSetTexRef(hfunc, int texunit, hTexRef):
-    """ Adds a texture-reference to the function's argument list.
+    r""" Adds a texture-reference to the function's argument list.
 
     [Deprecated]
 
@@ -45786,7 +45787,7 @@ def cuParamSetTexRef(hfunc, int texunit, hTexRef):
 
 @cython.embedsignature(True)
 def cuFuncSetSharedMemConfig(hfunc, config not None : CUsharedconfig):
-    """ Sets the shared memory configuration for a device function.
+    r""" Sets the shared memory configuration for a device function.
 
     [Deprecated]
 
@@ -45856,7 +45857,7 @@ def cuFuncSetSharedMemConfig(hfunc, config not None : CUsharedconfig):
 
 @cython.embedsignature(True)
 def cuGraphCreate(unsigned int flags):
-    """ Creates a graph.
+    r""" Creates a graph.
 
     Creates an empty graph, which is returned via `phGraph`.
 
@@ -45885,7 +45886,7 @@ def cuGraphCreate(unsigned int flags):
 
 @cython.embedsignature(True)
 def cuGraphAddKernelNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, nodeParams : Optional[CUDA_KERNEL_NODE_PARAMS]):
-    """ Creates a kernel execution node and adds it to a graph.
+    r""" Creates a kernel execution node and adds it to a graph.
 
     Creates a new kernel execution node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and
@@ -45909,11 +45910,11 @@ def cuGraphAddKernelNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | li
 
     1) Kernel parameters can be specified via `kernelParams`. If the kernel
     has N parameters, then `kernelParams` needs to be an array of N
-    pointers. Each pointer, from `kernelParams`[0] to `kernelParams`[N-1],
-    points to the region of memory from which the actual parameter will be
-    copied. The number of kernel parameters and their offsets and sizes do
-    not need to be specified as that information is retrieved directly from
-    the kernel's image.
+    pointers. Each pointer, from `kernelParams`\[0] to
+    `kernelParams`\[N-1], points to the region of memory from which the
+    actual parameter will be copied. The number of kernel parameters and
+    their offsets and sizes do not need to be specified as that information
+    is retrieved directly from the kernel's image.
 
     2) Kernel parameters for non-cooperative kernels can also be packaged
     by the application into a single buffer that is passed in via `extra`.
@@ -46008,7 +46009,7 @@ def cuGraphAddKernelNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | li
 
 @cython.embedsignature(True)
 def cuGraphKernelNodeGetParams(hNode):
-    """ Returns a kernel node's parameters.
+    r""" Returns a kernel node's parameters.
 
     Returns the parameters of kernel node `hNode` in `nodeParams`. The
     `kernelParams` or `extra` array returned in `nodeParams`, as well as
@@ -46058,7 +46059,7 @@ def cuGraphKernelNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphKernelNodeSetParams(hNode, nodeParams : Optional[CUDA_KERNEL_NODE_PARAMS]):
-    """ Sets a kernel node's parameters.
+    r""" Sets a kernel node's parameters.
 
     Sets the parameters of kernel node `hNode` to `nodeParams`.
 
@@ -46097,7 +46098,7 @@ def cuGraphKernelNodeSetParams(hNode, nodeParams : Optional[CUDA_KERNEL_NODE_PAR
 
 @cython.embedsignature(True)
 def cuGraphAddMemcpyNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, copyParams : Optional[CUDA_MEMCPY3D], ctx):
-    """ Creates a memcpy node and adds it to a graph.
+    r""" Creates a memcpy node and adds it to a graph.
 
     Creates a new memcpy node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies`. It is
@@ -46189,7 +46190,7 @@ def cuGraphAddMemcpyNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | li
 
 @cython.embedsignature(True)
 def cuGraphMemcpyNodeGetParams(hNode):
-    """ Returns a memcpy node's parameters.
+    r""" Returns a memcpy node's parameters.
 
     Returns the parameters of memcpy node `hNode` in `nodeParams`.
 
@@ -46230,7 +46231,7 @@ def cuGraphMemcpyNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphMemcpyNodeSetParams(hNode, nodeParams : Optional[CUDA_MEMCPY3D]):
-    """ Sets a memcpy node's parameters.
+    r""" Sets a memcpy node's parameters.
 
     Sets the parameters of memcpy node `hNode` to `nodeParams`.
 
@@ -46269,7 +46270,7 @@ def cuGraphMemcpyNodeSetParams(hNode, nodeParams : Optional[CUDA_MEMCPY3D]):
 
 @cython.embedsignature(True)
 def cuGraphAddMemsetNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, memsetParams : Optional[CUDA_MEMSET_NODE_PARAMS], ctx):
-    """ Creates a memset node and adds it to a graph.
+    r""" Creates a memset node and adds it to a graph.
 
     Creates a new memset node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies`. It is
@@ -46351,7 +46352,7 @@ def cuGraphAddMemsetNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | li
 
 @cython.embedsignature(True)
 def cuGraphMemsetNodeGetParams(hNode):
-    """ Returns a memset node's parameters.
+    r""" Returns a memset node's parameters.
 
     Returns the parameters of memset node `hNode` in `nodeParams`.
 
@@ -46392,7 +46393,7 @@ def cuGraphMemsetNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphMemsetNodeSetParams(hNode, nodeParams : Optional[CUDA_MEMSET_NODE_PARAMS]):
-    """ Sets a memset node's parameters.
+    r""" Sets a memset node's parameters.
 
     Sets the parameters of memset node `hNode` to `nodeParams`.
 
@@ -46431,7 +46432,7 @@ def cuGraphMemsetNodeSetParams(hNode, nodeParams : Optional[CUDA_MEMSET_NODE_PAR
 
 @cython.embedsignature(True)
 def cuGraphAddHostNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, nodeParams : Optional[CUDA_HOST_NODE_PARAMS]):
-    """ Creates a host execution node and adds it to a graph.
+    r""" Creates a host execution node and adds it to a graph.
 
     Creates a new CPU execution node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and
@@ -46503,7 +46504,7 @@ def cuGraphAddHostNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list
 
 @cython.embedsignature(True)
 def cuGraphHostNodeGetParams(hNode):
-    """ Returns a host node's parameters.
+    r""" Returns a host node's parameters.
 
     Returns the parameters of host node `hNode` in `nodeParams`.
 
@@ -46544,7 +46545,7 @@ def cuGraphHostNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphHostNodeSetParams(hNode, nodeParams : Optional[CUDA_HOST_NODE_PARAMS]):
-    """ Sets a host node's parameters.
+    r""" Sets a host node's parameters.
 
     Sets the parameters of host node `hNode` to `nodeParams`.
 
@@ -46583,7 +46584,7 @@ def cuGraphHostNodeSetParams(hNode, nodeParams : Optional[CUDA_HOST_NODE_PARAMS]
 
 @cython.embedsignature(True)
 def cuGraphAddChildGraphNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, childGraph):
-    """ Creates a child graph node and adds it to a graph.
+    r""" Creates a child graph node and adds it to a graph.
 
     Creates a new node which executes an embedded graph, and adds it to
     `hGraph` with `numDependencies` dependencies specified via
@@ -46665,7 +46666,7 @@ def cuGraphAddChildGraphNode(hGraph, dependencies : Optional[tuple[CUgraphNode] 
 
 @cython.embedsignature(True)
 def cuGraphChildGraphNodeGetGraph(hNode):
-    """ Gets a handle to the embedded graph of a child graph node.
+    r""" Gets a handle to the embedded graph of a child graph node.
 
     Gets a handle to the embedded graph in a child graph node. This call
     does not clone the graph. Changes to the graph will be reflected in the
@@ -46711,7 +46712,7 @@ def cuGraphChildGraphNodeGetGraph(hNode):
 
 @cython.embedsignature(True)
 def cuGraphAddEmptyNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies):
-    """ Creates an empty node and adds it to a graph.
+    r""" Creates an empty node and adds it to a graph.
 
     Creates a new node which performs no operation, and adds it to `hGraph`
     with `numDependencies` dependencies specified via `dependencies`. It is
@@ -46783,7 +46784,7 @@ def cuGraphAddEmptyNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | lis
 
 @cython.embedsignature(True)
 def cuGraphAddEventRecordNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, event):
-    """ Creates an event record node and adds it to a graph.
+    r""" Creates an event record node and adds it to a graph.
 
     Creates a new event record node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and event
@@ -46862,7 +46863,7 @@ def cuGraphAddEventRecordNode(hGraph, dependencies : Optional[tuple[CUgraphNode]
 
 @cython.embedsignature(True)
 def cuGraphEventRecordNodeGetEvent(hNode):
-    """ Returns the event associated with an event record node.
+    r""" Returns the event associated with an event record node.
 
     Returns the event of event record node `hNode` in `event_out`.
 
@@ -46903,7 +46904,7 @@ def cuGraphEventRecordNodeGetEvent(hNode):
 
 @cython.embedsignature(True)
 def cuGraphEventRecordNodeSetEvent(hNode, event):
-    """ Sets an event record node's event.
+    r""" Sets an event record node's event.
 
     Sets the event of event record node `hNode` to `event`.
 
@@ -46951,7 +46952,7 @@ def cuGraphEventRecordNodeSetEvent(hNode, event):
 
 @cython.embedsignature(True)
 def cuGraphAddEventWaitNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, event):
-    """ Creates an event wait node and adds it to a graph.
+    r""" Creates an event wait node and adds it to a graph.
 
     Creates a new event wait node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and event
@@ -47032,7 +47033,7 @@ def cuGraphAddEventWaitNode(hGraph, dependencies : Optional[tuple[CUgraphNode] |
 
 @cython.embedsignature(True)
 def cuGraphEventWaitNodeGetEvent(hNode):
-    """ Returns the event associated with an event wait node.
+    r""" Returns the event associated with an event wait node.
 
     Returns the event of event wait node `hNode` in `event_out`.
 
@@ -47073,7 +47074,7 @@ def cuGraphEventWaitNodeGetEvent(hNode):
 
 @cython.embedsignature(True)
 def cuGraphEventWaitNodeSetEvent(hNode, event):
-    """ Sets an event wait node's event.
+    r""" Sets an event wait node's event.
 
     Sets the event of event wait node `hNode` to `event`.
 
@@ -47119,7 +47120,7 @@ def cuGraphEventWaitNodeSetEvent(hNode, event):
 
 @cython.embedsignature(True)
 def cuGraphAddExternalSemaphoresSignalNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, nodeParams : Optional[CUDA_EXT_SEM_SIGNAL_NODE_PARAMS]):
-    """ Creates an external semaphore signal node and adds it to a graph.
+    r""" Creates an external semaphore signal node and adds it to a graph.
 
     Creates a new external semaphore signal node and adds it to `hGraph`
     with `numDependencies` dependencies specified via `dependencies` and
@@ -47192,7 +47193,7 @@ def cuGraphAddExternalSemaphoresSignalNode(hGraph, dependencies : Optional[tuple
 
 @cython.embedsignature(True)
 def cuGraphExternalSemaphoresSignalNodeGetParams(hNode):
-    """ Returns an external semaphore signal node's parameters.
+    r""" Returns an external semaphore signal node's parameters.
 
     Returns the parameters of an external semaphore signal node `hNode` in
     `params_out`. The `extSemArray` and `paramsArray` returned in
@@ -47239,7 +47240,7 @@ def cuGraphExternalSemaphoresSignalNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphExternalSemaphoresSignalNodeSetParams(hNode, nodeParams : Optional[CUDA_EXT_SEM_SIGNAL_NODE_PARAMS]):
-    """ Sets an external semaphore signal node's parameters.
+    r""" Sets an external semaphore signal node's parameters.
 
     Sets the parameters of an external semaphore signal node `hNode` to
     `nodeParams`.
@@ -47279,7 +47280,7 @@ def cuGraphExternalSemaphoresSignalNodeSetParams(hNode, nodeParams : Optional[CU
 
 @cython.embedsignature(True)
 def cuGraphAddExternalSemaphoresWaitNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, nodeParams : Optional[CUDA_EXT_SEM_WAIT_NODE_PARAMS]):
-    """ Creates an external semaphore wait node and adds it to a graph.
+    r""" Creates an external semaphore wait node and adds it to a graph.
 
     Creates a new external semaphore wait node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and
@@ -47352,7 +47353,7 @@ def cuGraphAddExternalSemaphoresWaitNode(hGraph, dependencies : Optional[tuple[C
 
 @cython.embedsignature(True)
 def cuGraphExternalSemaphoresWaitNodeGetParams(hNode):
-    """ Returns an external semaphore wait node's parameters.
+    r""" Returns an external semaphore wait node's parameters.
 
     Returns the parameters of an external semaphore wait node `hNode` in
     `params_out`. The `extSemArray` and `paramsArray` returned in
@@ -47399,7 +47400,7 @@ def cuGraphExternalSemaphoresWaitNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphExternalSemaphoresWaitNodeSetParams(hNode, nodeParams : Optional[CUDA_EXT_SEM_WAIT_NODE_PARAMS]):
-    """ Sets an external semaphore wait node's parameters.
+    r""" Sets an external semaphore wait node's parameters.
 
     Sets the parameters of an external semaphore wait node `hNode` to
     `nodeParams`.
@@ -47439,7 +47440,7 @@ def cuGraphExternalSemaphoresWaitNodeSetParams(hNode, nodeParams : Optional[CUDA
 
 @cython.embedsignature(True)
 def cuGraphAddBatchMemOpNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, nodeParams : Optional[CUDA_BATCH_MEM_OP_NODE_PARAMS]):
-    """ Creates a batch memory operation node and adds it to a graph.
+    r""" Creates a batch memory operation node and adds it to a graph.
 
     Creates a new batch memory operation node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and
@@ -47513,7 +47514,7 @@ def cuGraphAddBatchMemOpNode(hGraph, dependencies : Optional[tuple[CUgraphNode] 
 
 @cython.embedsignature(True)
 def cuGraphBatchMemOpNodeGetParams(hNode):
-    """ Returns a batch mem op node's parameters.
+    r""" Returns a batch mem op node's parameters.
 
     Returns the parameters of batch mem op node `hNode` in
     `nodeParams_out`. The `paramArray` returned in `nodeParams_out` is
@@ -47559,7 +47560,7 @@ def cuGraphBatchMemOpNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphBatchMemOpNodeSetParams(hNode, nodeParams : Optional[CUDA_BATCH_MEM_OP_NODE_PARAMS]):
-    """ Sets a batch mem op node's parameters.
+    r""" Sets a batch mem op node's parameters.
 
     Sets the parameters of batch mem op node `hNode` to `nodeParams`.
 
@@ -47601,7 +47602,7 @@ def cuGraphBatchMemOpNodeSetParams(hNode, nodeParams : Optional[CUDA_BATCH_MEM_O
 
 @cython.embedsignature(True)
 def cuGraphExecBatchMemOpNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUDA_BATCH_MEM_OP_NODE_PARAMS]):
-    """ Sets the parameters for a batch mem op node in the given graphExec.
+    r""" Sets the parameters for a batch mem op node in the given graphExec.
 
     Sets the parameters of a batch mem op node in an executable graph
     `hGraphExec`. The node is identified by the corresponding node `hNode`
@@ -47673,7 +47674,7 @@ def cuGraphExecBatchMemOpNodeSetParams(hGraphExec, hNode, nodeParams : Optional[
 
 @cython.embedsignature(True)
 def cuGraphAddMemAllocNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, nodeParams : Optional[CUDA_MEM_ALLOC_NODE_PARAMS]):
-    """ Creates an allocation node and adds it to a graph.
+    r""" Creates an allocation node and adds it to a graph.
 
     Creates a new allocation node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and
@@ -47786,7 +47787,7 @@ def cuGraphAddMemAllocNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | 
 
 @cython.embedsignature(True)
 def cuGraphMemAllocNodeGetParams(hNode):
-    """ Returns a memory alloc node's parameters.
+    r""" Returns a memory alloc node's parameters.
 
     Returns the parameters of a memory alloc node `hNode` in `params_out`.
     The `poolProps` and `accessDescs` returned in `params_out`, are owned
@@ -47830,7 +47831,7 @@ def cuGraphMemAllocNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphAddMemFreeNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], size_t numDependencies, dptr):
-    """ Creates a memory free node and adds it to a graph.
+    r""" Creates a memory free node and adds it to a graph.
 
     Creates a new memory free node and adds it to `hGraph` with
     `numDependencies` dependencies specified via `dependencies` and
@@ -47927,7 +47928,7 @@ def cuGraphAddMemFreeNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | l
 
 @cython.embedsignature(True)
 def cuGraphMemFreeNodeGetParams(hNode):
-    """ Returns a memory free node's parameters.
+    r""" Returns a memory free node's parameters.
 
     Returns the address of a memory free node `hNode` in `dptr_out`.
 
@@ -47968,7 +47969,7 @@ def cuGraphMemFreeNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuDeviceGraphMemTrim(device):
-    """ Free unused memory that was cached on the specified device for use with graphs back to the OS.
+    r""" Free unused memory that was cached on the specified device for use with graphs back to the OS.
 
     Blocks which are not in use by a graph that is either currently
     executing or scheduled to execute are freed back to the operating
@@ -48002,7 +48003,7 @@ def cuDeviceGraphMemTrim(device):
 
 @cython.embedsignature(True)
 def cuDeviceGetGraphMemAttribute(device, attr not None : CUgraphMem_attribute):
-    """ Query asynchronous allocation attributes related to graphs.
+    r""" Query asynchronous allocation attributes related to graphs.
 
     Valid attributes are:
 
@@ -48058,7 +48059,7 @@ def cuDeviceGetGraphMemAttribute(device, attr not None : CUgraphMem_attribute):
 
 @cython.embedsignature(True)
 def cuDeviceSetGraphMemAttribute(device, attr not None : CUgraphMem_attribute, value):
-    """ Set asynchronous allocation attributes related to graphs.
+    r""" Set asynchronous allocation attributes related to graphs.
 
     Valid attributes are:
 
@@ -48105,7 +48106,7 @@ def cuDeviceSetGraphMemAttribute(device, attr not None : CUgraphMem_attribute, v
 
 @cython.embedsignature(True)
 def cuGraphClone(originalGraph):
-    """ Clones a graph.
+    r""" Clones a graph.
 
     This function creates a copy of `originalGraph` and returns it in
     `phGraphClone`. All parameters are copied into the cloned graph. The
@@ -48152,7 +48153,7 @@ def cuGraphClone(originalGraph):
 
 @cython.embedsignature(True)
 def cuGraphNodeFindInClone(hOriginalNode, hClonedGraph):
-    """ Finds a cloned version of a node.
+    r""" Finds a cloned version of a node.
 
     This function returns the node in `hClonedGraph` corresponding to
     `hOriginalNode` in the original graph.
@@ -48206,7 +48207,7 @@ def cuGraphNodeFindInClone(hOriginalNode, hClonedGraph):
 
 @cython.embedsignature(True)
 def cuGraphNodeGetType(hNode):
-    """ Returns a node's type.
+    r""" Returns a node's type.
 
     Returns the node type of `hNode` in `typename`.
 
@@ -48243,7 +48244,7 @@ def cuGraphNodeGetType(hNode):
 
 @cython.embedsignature(True)
 def cuGraphNodeGetContainingGraph(hNode):
-    """ Returns the graph that contains a given graph node.
+    r""" Returns the graph that contains a given graph node.
 
     Returns the graph that contains `hNode` in `*phGraph`. If `hNode` is in
     a child graph, the child graph it is in is returned.
@@ -48281,7 +48282,7 @@ def cuGraphNodeGetContainingGraph(hNode):
 
 @cython.embedsignature(True)
 def cuGraphNodeGetLocalId(hNode):
-    """ Returns the local node id of a given graph node.
+    r""" Returns the local node id of a given graph node.
 
     Returns the node id of `hNode` in `*nodeId`. The nodeId matches that
     referenced by :py:obj:`~.cuGraphDebugDotPrint`. The local nodeId and
@@ -48320,7 +48321,7 @@ def cuGraphNodeGetLocalId(hNode):
 
 @cython.embedsignature(True)
 def cuGraphNodeGetToolsId(hNode):
-    """ Returns an id used by tools to identify a given node.
+    r""" Returns an id used by tools to identify a given node.
 
     Parameters
     ----------
@@ -48355,7 +48356,7 @@ def cuGraphNodeGetToolsId(hNode):
 
 @cython.embedsignature(True)
 def cuGraphGetId(hGraph):
-    """ Returns the id of a given graph.
+    r""" Returns the id of a given graph.
 
     Returns the id of `hGraph` in `*graphId`. The value in `*graphId` will
     match that referenced by :py:obj:`~.cuGraphDebugDotPrint`.
@@ -48393,7 +48394,7 @@ def cuGraphGetId(hGraph):
 
 @cython.embedsignature(True)
 def cuGraphExecGetId(hGraphExec):
-    """ Returns the id of a given graph exec.
+    r""" Returns the id of a given graph exec.
 
     Returns the id of `hGraphExec` in `*graphId`. The value in `*graphId`
     will match that referenced by :py:obj:`~.cuGraphDebugDotPrint`.
@@ -48431,7 +48432,7 @@ def cuGraphExecGetId(hGraphExec):
 
 @cython.embedsignature(True)
 def cuGraphGetNodes(hGraph, size_t numNodes = 0):
-    """ Returns a graph's nodes.
+    r""" Returns a graph's nodes.
 
     Returns a list of `hGraph's` nodes. `nodes` may be NULL, in which case
     this function will return the number of nodes in `numNodes`. Otherwise,
@@ -48489,7 +48490,7 @@ def cuGraphGetNodes(hGraph, size_t numNodes = 0):
 
 @cython.embedsignature(True)
 def cuGraphGetRootNodes(hGraph, size_t numRootNodes = 0):
-    """ Returns a graph's root nodes.
+    r""" Returns a graph's root nodes.
 
     Returns a list of `hGraph's` root nodes. `rootNodes` may be NULL, in
     which case this function will return the number of root nodes in
@@ -48547,12 +48548,12 @@ def cuGraphGetRootNodes(hGraph, size_t numRootNodes = 0):
 
 @cython.embedsignature(True)
 def cuGraphGetEdges(hGraph, size_t numEdges = 0):
-    """ Returns a graph's dependency edges.
+    r""" Returns a graph's dependency edges.
 
     Returns a list of `hGraph's` dependency edges. Edges are returned via
     corresponding indices in `from`, `to` and `edgeData`; that is, the node
-    in `to`[i] has a dependency on the node in `from`[i] with data
-    `edgeData`[i]. `from` and `to` may both be NULL, in which case this
+    in `to`\[i] has a dependency on the node in `from`\[i] with data
+    `edgeData`\[i]. `from` and `to` may both be NULL, in which case this
     function only returns the number of edges in `numEdges`. Otherwise,
     `numEdges` entries will be filled in. If `numEdges` is higher than the
     actual number of edges, the remaining entries in `from` and `to` will
@@ -48640,7 +48641,7 @@ def cuGraphGetEdges(hGraph, size_t numEdges = 0):
 
 @cython.embedsignature(True)
 def cuGraphNodeGetDependencies(hNode, size_t numDependencies = 0):
-    """ Returns a node's dependencies.
+    r""" Returns a node's dependencies.
 
     Returns a list of `node's` dependencies. `dependencies` may be NULL, in
     which case this function will return the number of dependencies in
@@ -48718,7 +48719,7 @@ def cuGraphNodeGetDependencies(hNode, size_t numDependencies = 0):
 
 @cython.embedsignature(True)
 def cuGraphNodeGetDependentNodes(hNode, size_t numDependentNodes = 0):
-    """ Returns a node's dependent nodes.
+    r""" Returns a node's dependent nodes.
 
     Returns a list of `node's` dependent nodes. `dependentNodes` may be
     NULL, in which case this function will return the number of dependent
@@ -48796,7 +48797,7 @@ def cuGraphNodeGetDependentNodes(hNode, size_t numDependentNodes = 0):
 
 @cython.embedsignature(True)
 def cuGraphAddDependencies(hGraph, from_ : Optional[tuple[CUgraphNode] | list[CUgraphNode]], to : Optional[tuple[CUgraphNode] | list[CUgraphNode]], edgeData : Optional[tuple[CUgraphEdgeData] | list[CUgraphEdgeData]], size_t numDependencies):
-    """ Adds dependency edges to a graph.
+    r""" Adds dependency edges to a graph.
 
     The number of dependencies to be added is defined by `numDependencies`
     Elements in `from` and `to` at corresponding indices define a
@@ -48886,7 +48887,7 @@ def cuGraphAddDependencies(hGraph, from_ : Optional[tuple[CUgraphNode] | list[CU
 
 @cython.embedsignature(True)
 def cuGraphRemoveDependencies(hGraph, from_ : Optional[tuple[CUgraphNode] | list[CUgraphNode]], to : Optional[tuple[CUgraphNode] | list[CUgraphNode]], edgeData : Optional[tuple[CUgraphEdgeData] | list[CUgraphEdgeData]], size_t numDependencies):
-    """ Removes dependency edges from a graph.
+    r""" Removes dependency edges from a graph.
 
     The number of `dependencies` to be removed is defined by
     `numDependencies`. Elements in `from` and `to` at corresponding indices
@@ -48982,7 +48983,7 @@ def cuGraphRemoveDependencies(hGraph, from_ : Optional[tuple[CUgraphNode] | list
 
 @cython.embedsignature(True)
 def cuGraphDestroyNode(hNode):
-    """ Remove a node from the graph.
+    r""" Remove a node from the graph.
 
     Removes `hNode` from its graph. This operation also severs any
     dependencies of other nodes on `hNode` and vice versa.
@@ -49018,7 +49019,7 @@ def cuGraphDestroyNode(hNode):
 
 @cython.embedsignature(True)
 def cuGraphInstantiate(hGraph, unsigned long long flags):
-    """ Creates an executable graph from a graph.
+    r""" Creates an executable graph from a graph.
 
     Instantiates `hGraph` as an executable graph. The graph is validated
     for any structural constraints or intra-node constraints which were not
@@ -49120,7 +49121,7 @@ def cuGraphInstantiate(hGraph, unsigned long long flags):
 
 @cython.embedsignature(True)
 def cuGraphInstantiateWithParams(hGraph, instantiateParams : Optional[CUDA_GRAPH_INSTANTIATE_PARAMS]):
-    """ Creates an executable graph from a graph.
+    r""" Creates an executable graph from a graph.
 
     Instantiates `hGraph` as an executable graph according to the
     `instantiateParams` structure. The graph is validated for any
@@ -49263,7 +49264,7 @@ def cuGraphInstantiateWithParams(hGraph, instantiateParams : Optional[CUDA_GRAPH
 
 @cython.embedsignature(True)
 def cuGraphExecGetFlags(hGraphExec):
-    """ Query the instantiation flags of an executable graph.
+    r""" Query the instantiation flags of an executable graph.
 
     Returns the flags that were passed to instantiation for the given
     executable graph. :py:obj:`~.CUDA_GRAPH_INSTANTIATE_FLAG_UPLOAD` will
@@ -49303,7 +49304,7 @@ def cuGraphExecGetFlags(hGraphExec):
 
 @cython.embedsignature(True)
 def cuGraphExecKernelNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUDA_KERNEL_NODE_PARAMS]):
-    """ Sets the parameters for a kernel node in the given graphExec.
+    r""" Sets the parameters for a kernel node in the given graphExec.
 
     Sets the parameters of a kernel node in an executable graph
     `hGraphExec`. The node is identified by the corresponding node `hNode`
@@ -49385,7 +49386,7 @@ def cuGraphExecKernelNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUDA
 
 @cython.embedsignature(True)
 def cuGraphExecMemcpyNodeSetParams(hGraphExec, hNode, copyParams : Optional[CUDA_MEMCPY3D], ctx):
-    """ Sets the parameters for a memcpy node in the given graphExec.
+    r""" Sets the parameters for a memcpy node in the given graphExec.
 
     Updates the work represented by `hNode` in `hGraphExec` as though
     `hNode` had contained `copyParams` at instantiation. hNode must remain
@@ -49461,7 +49462,7 @@ def cuGraphExecMemcpyNodeSetParams(hGraphExec, hNode, copyParams : Optional[CUDA
 
 @cython.embedsignature(True)
 def cuGraphExecMemsetNodeSetParams(hGraphExec, hNode, memsetParams : Optional[CUDA_MEMSET_NODE_PARAMS], ctx):
-    """ Sets the parameters for a memset node in the given graphExec.
+    r""" Sets the parameters for a memset node in the given graphExec.
 
     Updates the work represented by `hNode` in `hGraphExec` as though
     `hNode` had contained `memsetParams` at instantiation. hNode must
@@ -49542,7 +49543,7 @@ def cuGraphExecMemsetNodeSetParams(hGraphExec, hNode, memsetParams : Optional[CU
 
 @cython.embedsignature(True)
 def cuGraphExecHostNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUDA_HOST_NODE_PARAMS]):
-    """ Sets the parameters for a host node in the given graphExec.
+    r""" Sets the parameters for a host node in the given graphExec.
 
     Updates the work represented by `hNode` in `hGraphExec` as though
     `hNode` had contained `nodeParams` at instantiation. hNode must remain
@@ -49598,7 +49599,7 @@ def cuGraphExecHostNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUDA_H
 
 @cython.embedsignature(True)
 def cuGraphExecChildGraphNodeSetParams(hGraphExec, hNode, childGraph):
-    """ Updates node parameters in the child graph node in the given graphExec.
+    r""" Updates node parameters in the child graph node in the given graphExec.
 
     Updates the work represented by `hNode` in `hGraphExec` as though the
     nodes contained in `hNode's` graph had the parameters contained in
@@ -49669,7 +49670,7 @@ def cuGraphExecChildGraphNodeSetParams(hGraphExec, hNode, childGraph):
 
 @cython.embedsignature(True)
 def cuGraphExecEventRecordNodeSetEvent(hGraphExec, hNode, event):
-    """ Sets the event for an event record node in the given graphExec.
+    r""" Sets the event for an event record node in the given graphExec.
 
     Sets the event of an event record node in an executable graph
     `hGraphExec`. The node is identified by the corresponding node `hNode`
@@ -49733,7 +49734,7 @@ def cuGraphExecEventRecordNodeSetEvent(hGraphExec, hNode, event):
 
 @cython.embedsignature(True)
 def cuGraphExecEventWaitNodeSetEvent(hGraphExec, hNode, event):
-    """ Sets the event for an event wait node in the given graphExec.
+    r""" Sets the event for an event wait node in the given graphExec.
 
     Sets the event of an event wait node in an executable graph
     `hGraphExec`. The node is identified by the corresponding node `hNode`
@@ -49797,7 +49798,7 @@ def cuGraphExecEventWaitNodeSetEvent(hGraphExec, hNode, event):
 
 @cython.embedsignature(True)
 def cuGraphExecExternalSemaphoresSignalNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUDA_EXT_SEM_SIGNAL_NODE_PARAMS]):
-    """ Sets the parameters for an external semaphore signal node in the given graphExec.
+    r""" Sets the parameters for an external semaphore signal node in the given graphExec.
 
     Sets the parameters of an external semaphore signal node in an
     executable graph `hGraphExec`. The node is identified by the
@@ -49858,7 +49859,7 @@ def cuGraphExecExternalSemaphoresSignalNodeSetParams(hGraphExec, hNode, nodePara
 
 @cython.embedsignature(True)
 def cuGraphExecExternalSemaphoresWaitNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUDA_EXT_SEM_WAIT_NODE_PARAMS]):
-    """ Sets the parameters for an external semaphore wait node in the given graphExec.
+    r""" Sets the parameters for an external semaphore wait node in the given graphExec.
 
     Sets the parameters of an external semaphore wait node in an executable
     graph `hGraphExec`. The node is identified by the corresponding node
@@ -49919,15 +49920,15 @@ def cuGraphExecExternalSemaphoresWaitNodeSetParams(hGraphExec, hNode, nodeParams
 
 @cython.embedsignature(True)
 def cuGraphNodeSetEnabled(hGraphExec, hNode, unsigned int isEnabled):
-    """ Enables or disables the specified node in the given graphExec.
+    r""" Enables or disables the specified node in the given graphExec.
 
     Sets `hNode` to be either enabled or disabled. Disabled nodes are
     functionally equivalent to empty nodes until they are reenabled.
     Existing node parameters are not affected by disabling/enabling the
     node.
 
-    The node is identified by the corresponding node `hNode` in the non-
-    executable graph, from which the executable graph was instantiated.
+    The node is identified by the corresponding node `hNode` in the
+    non-executable graph, from which the executable graph was instantiated.
 
     `hNode` must not have been removed from the original graph.
 
@@ -49981,12 +49982,12 @@ def cuGraphNodeSetEnabled(hGraphExec, hNode, unsigned int isEnabled):
 
 @cython.embedsignature(True)
 def cuGraphNodeGetEnabled(hGraphExec, hNode):
-    """ Query whether a node in the given graphExec is enabled.
+    r""" Query whether a node in the given graphExec is enabled.
 
     Sets isEnabled to 1 if `hNode` is enabled, or 0 if `hNode` is disabled.
 
-    The node is identified by the corresponding node `hNode` in the non-
-    executable graph, from which the executable graph was instantiated.
+    The node is identified by the corresponding node `hNode` in the
+    non-executable graph, from which the executable graph was instantiated.
 
     `hNode` must not have been removed from the original graph.
 
@@ -50037,7 +50038,7 @@ def cuGraphNodeGetEnabled(hGraphExec, hNode):
 
 @cython.embedsignature(True)
 def cuGraphUpload(hGraphExec, hStream):
-    """ Uploads an executable graph in a stream.
+    r""" Uploads an executable graph in a stream.
 
     Uploads `hGraphExec` to the device in `hStream` without executing it.
     Uploads of the same `hGraphExec` will be serialized. Each upload is
@@ -50083,7 +50084,7 @@ def cuGraphUpload(hGraphExec, hStream):
 
 @cython.embedsignature(True)
 def cuGraphLaunch(hGraphExec, hStream):
-    """ Launches an executable graph in a stream.
+    r""" Launches an executable graph in a stream.
 
     Executes `hGraphExec` in `hStream`. Only one instance of `hGraphExec`
     may be executing at a time. Each launch is ordered behind both any
@@ -50134,7 +50135,7 @@ def cuGraphLaunch(hGraphExec, hStream):
 
 @cython.embedsignature(True)
 def cuGraphExecDestroy(hGraphExec):
-    """ Destroys an executable graph.
+    r""" Destroys an executable graph.
 
     Destroys the executable graph specified by `hGraphExec`, as well as all
     of its executable nodes. If the executable graph is in-flight, it will
@@ -50168,7 +50169,7 @@ def cuGraphExecDestroy(hGraphExec):
 
 @cython.embedsignature(True)
 def cuGraphDestroy(hGraph):
-    """ Destroys a graph.
+    r""" Destroys a graph.
 
     Destroys the graph specified by `hGraph`, as well as all of its nodes.
 
@@ -50200,7 +50201,7 @@ def cuGraphDestroy(hGraph):
 
 @cython.embedsignature(True)
 def cuGraphExecUpdate(hGraphExec, hGraph):
-    """ Check whether an executable graph can be updated with a graph and perform the update if possible.
+    r""" Check whether an executable graph can be updated with a graph and perform the update if possible.
 
     Updates the node parameters in the instantiated graph specified by
     `hGraphExec` with the node parameters in a topologically identical
@@ -50377,7 +50378,7 @@ def cuGraphExecUpdate(hGraphExec, hGraph):
 
 @cython.embedsignature(True)
 def cuGraphKernelNodeCopyAttributes(dst, src):
-    """ Copies attributes from source node to destination node.
+    r""" Copies attributes from source node to destination node.
 
     Copies attributes from source node `src` to destination node `dst`.
     Both node must have the same context.
@@ -50421,7 +50422,7 @@ def cuGraphKernelNodeCopyAttributes(dst, src):
 
 @cython.embedsignature(True)
 def cuGraphKernelNodeGetAttribute(hNode, attr not None : CUkernelNodeAttrID):
-    """ Queries node attribute.
+    r""" Queries node attribute.
 
     Queries attribute `attr` from node `hNode` and stores it in
     corresponding member of `value_out`.
@@ -50460,7 +50461,7 @@ def cuGraphKernelNodeGetAttribute(hNode, attr not None : CUkernelNodeAttrID):
 
 @cython.embedsignature(True)
 def cuGraphKernelNodeSetAttribute(hNode, attr not None : CUkernelNodeAttrID, value : Optional[CUkernelNodeAttrValue]):
-    """ Sets node attribute.
+    r""" Sets node attribute.
 
     Sets attribute `attr` on node `hNode` from corresponding attribute of
     `value`.
@@ -50498,7 +50499,7 @@ def cuGraphKernelNodeSetAttribute(hNode, attr not None : CUkernelNodeAttrID, val
 
 @cython.embedsignature(True)
 def cuGraphDebugDotPrint(hGraph, char* path, unsigned int flags):
-    """ Write a DOT file describing graph structure.
+    r""" Write a DOT file describing graph structure.
 
     Using the provided `hGraph`, write to `path` a DOT formatted
     description of the graph. By default this includes the graph topology,
@@ -50535,7 +50536,7 @@ def cuGraphDebugDotPrint(hGraph, char* path, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuUserObjectCreate(ptr, destroy, unsigned int initialRefcount, unsigned int flags):
-    """ Create a user object.
+    r""" Create a user object.
 
     Create a user object with the specified destructor callback and initial
     reference count. The initial references are owned by the caller.
@@ -50595,7 +50596,7 @@ def cuUserObjectCreate(ptr, destroy, unsigned int initialRefcount, unsigned int 
 
 @cython.embedsignature(True)
 def cuUserObjectRetain(object, unsigned int count):
-    """ Retain a reference to a user object.
+    r""" Retain a reference to a user object.
 
     Retains new references to a user object. The new references are owned
     by the caller.
@@ -50634,7 +50635,7 @@ def cuUserObjectRetain(object, unsigned int count):
 
 @cython.embedsignature(True)
 def cuUserObjectRelease(object, unsigned int count):
-    """ Release a reference to a user object.
+    r""" Release a reference to a user object.
 
     Releases user object references owned by the caller. The object's
     destructor is invoked if the reference count reaches zero.
@@ -50676,7 +50677,7 @@ def cuUserObjectRelease(object, unsigned int count):
 
 @cython.embedsignature(True)
 def cuGraphRetainUserObject(graph, object, unsigned int count, unsigned int flags):
-    """ Retain a reference to a user object from a graph.
+    r""" Retain a reference to a user object from a graph.
 
     Creates or moves user object references that will be owned by a CUDA
     graph.
@@ -50729,7 +50730,7 @@ def cuGraphRetainUserObject(graph, object, unsigned int count, unsigned int flag
 
 @cython.embedsignature(True)
 def cuGraphReleaseUserObject(graph, object, unsigned int count):
-    """ Release a user object reference from a graph.
+    r""" Release a user object reference from a graph.
 
     Releases user object references owned by a graph.
 
@@ -50777,7 +50778,7 @@ def cuGraphReleaseUserObject(graph, object, unsigned int count):
 
 @cython.embedsignature(True)
 def cuGraphAddNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], dependencyData : Optional[tuple[CUgraphEdgeData] | list[CUgraphEdgeData]], size_t numDependencies, nodeParams : Optional[CUgraphNodeParams]):
-    """ Adds a node of arbitrary type to a graph.
+    r""" Adds a node of arbitrary type to a graph.
 
     Creates a new node in `hGraph` described by `nodeParams` with
     `numDependencies` dependencies specified via `dependencies`.
@@ -50870,7 +50871,7 @@ def cuGraphAddNode(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUg
 
 @cython.embedsignature(True)
 def cuGraphAddNode_v3(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[CUgraphNode]], dependencyData : Optional[tuple[CUgraphEdgeData] | list[CUgraphEdgeData]], size_t numDependencies, nodeParams : Optional[CUgraphNodeParams]):
-    """ Adds a node of arbitrary type to a graph.
+    r""" Adds a node of arbitrary type to a graph.
 
     Creates a new node in `hGraph` described by `nodeParams` with
     `numDependencies` dependencies specified via `dependencies`.
@@ -50968,7 +50969,7 @@ def cuGraphAddNode_v3(hGraph, dependencies : Optional[tuple[CUgraphNode] | list[
 
 @cython.embedsignature(True)
 def cuGraphNodeSetParams(hNode, nodeParams : Optional[CUgraphNodeParams]):
-    """ Update a graph node's parameters.
+    r""" Update a graph node's parameters.
 
     Sets the parameters of graph node `hNode` to `nodeParams`. The node
     type specified by `nodeParams->type` must match the type of `hNode`.
@@ -51009,7 +51010,7 @@ def cuGraphNodeSetParams(hNode, nodeParams : Optional[CUgraphNodeParams]):
 
 @cython.embedsignature(True)
 def cuGraphNodeSetParams_v2(hNode, nodeParams : Optional[CUgraphNodeParams]):
-    """ Update a graph node's parameters.
+    r""" Update a graph node's parameters.
 
     Sets the parameters of graph node `hNode` to `nodeParams`. The node
     type specified by `nodeParams->type` must match the type of `hNode`.
@@ -51055,7 +51056,7 @@ def cuGraphNodeSetParams_v2(hNode, nodeParams : Optional[CUgraphNodeParams]):
 
 @cython.embedsignature(True)
 def cuGraphNodeGetParams(hNode):
-    """ Return a graph node's parameters.
+    r""" Return a graph node's parameters.
 
     Returns the parameters of graph node `hNode` in `*nodeParams`.
 
@@ -51105,11 +51106,11 @@ def cuGraphNodeGetParams(hNode):
 
 @cython.embedsignature(True)
 def cuGraphExecNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUgraphNodeParams]):
-    """ Update a graph node's parameters in an instantiated graph.
+    r""" Update a graph node's parameters in an instantiated graph.
 
     Sets the parameters of a node in an executable graph `hGraphExec`. The
-    node is identified by the corresponding node `hNode` in the non-
-    executable graph from which the executable graph was instantiated.
+    node is identified by the corresponding node `hNode` in the
+    non-executable graph from which the executable graph was instantiated.
     `hNode` must not have been removed from the original graph.
 
     The modifications only affect future launches of `hGraphExec`. Already
@@ -51162,7 +51163,7 @@ def cuGraphExecNodeSetParams(hGraphExec, hNode, nodeParams : Optional[CUgraphNod
 
 @cython.embedsignature(True)
 def cuGraphConditionalHandleCreate(hGraph, ctx, unsigned int defaultLaunchValue, unsigned int flags):
-    """ Create a conditional handle.
+    r""" Create a conditional handle.
 
     Creates a conditional handle associated with `hGraph`.
 
@@ -51224,7 +51225,7 @@ def cuGraphConditionalHandleCreate(hGraph, ctx, unsigned int defaultLaunchValue,
 
 @cython.embedsignature(True)
 def cuOccupancyMaxActiveBlocksPerMultiprocessor(func, int blockSize, size_t dynamicSMemSize):
-    """ Returns occupancy of a function.
+    r""" Returns occupancy of a function.
 
     Returns in `*numBlocks` the number of the maximum active blocks per
     streaming multiprocessor.
@@ -51272,7 +51273,7 @@ def cuOccupancyMaxActiveBlocksPerMultiprocessor(func, int blockSize, size_t dyna
 
 @cython.embedsignature(True)
 def cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(func, int blockSize, size_t dynamicSMemSize, unsigned int flags):
-    """ Returns occupancy of a function.
+    r""" Returns occupancy of a function.
 
     Returns in `*numBlocks` the number of the maximum active blocks per
     streaming multiprocessor.
@@ -51338,7 +51339,7 @@ def cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(func, int blockSize, si
 
 @cython.embedsignature(True)
 def cuOccupancyMaxPotentialBlockSize(func, blockSizeToDynamicSMemSize, size_t dynamicSMemSize, int blockSizeLimit):
-    """ Suggest a launch configuration with reasonable occupancy.
+    r""" Suggest a launch configuration with reasonable occupancy.
 
     Returns in `*blockSize` a reasonable block size that can achieve the
     maximum occupancy (or, the maximum number of active warps with the
@@ -51422,7 +51423,7 @@ def cuOccupancyMaxPotentialBlockSize(func, blockSizeToDynamicSMemSize, size_t dy
 
 @cython.embedsignature(True)
 def cuOccupancyMaxPotentialBlockSizeWithFlags(func, blockSizeToDynamicSMemSize, size_t dynamicSMemSize, int blockSizeLimit, unsigned int flags):
-    """ Suggest a launch configuration with reasonable occupancy.
+    r""" Suggest a launch configuration with reasonable occupancy.
 
     An extended version of :py:obj:`~.cuOccupancyMaxPotentialBlockSize`. In
     addition to arguments passed to
@@ -51505,7 +51506,7 @@ def cuOccupancyMaxPotentialBlockSizeWithFlags(func, blockSizeToDynamicSMemSize, 
 
 @cython.embedsignature(True)
 def cuOccupancyAvailableDynamicSMemPerBlock(func, int numBlocks, int blockSize):
-    """ Returns dynamic shared memory available per block when launching `numBlocks` blocks on SM.
+    r""" Returns dynamic shared memory available per block when launching `numBlocks` blocks on SM.
 
     Returns in `*dynamicSmemSize` the maximum size of dynamic shared memory
     to allow `numBlocks` blocks per SM.
@@ -51549,7 +51550,7 @@ def cuOccupancyAvailableDynamicSMemPerBlock(func, int numBlocks, int blockSize):
 
 @cython.embedsignature(True)
 def cuOccupancyMaxPotentialClusterSize(func, config : Optional[CUlaunchConfig]):
-    """ Given the kernel function (`func`) and launch configuration (`config`), return the maximum cluster size in `*clusterSize`.
+    r""" Given the kernel function (`func`) and launch configuration (`config`), return the maximum cluster size in `*clusterSize`.
 
     The cluster dimensions in `config` are ignored. If func has a required
     cluster size set (see :py:obj:`~.cudaFuncGetAttributes` /
@@ -51606,7 +51607,7 @@ def cuOccupancyMaxPotentialClusterSize(func, config : Optional[CUlaunchConfig]):
 
 @cython.embedsignature(True)
 def cuOccupancyMaxActiveClusters(func, config : Optional[CUlaunchConfig]):
-    """ Given the kernel function (`func`) and launch configuration (`config`), return the maximum number of clusters that could co-exist on the target device in `*numClusters`.
+    r""" Given the kernel function (`func`) and launch configuration (`config`), return the maximum number of clusters that could co-exist on the target device in `*numClusters`.
 
     If the function has required cluster size already set (see
     :py:obj:`~.cudaFuncGetAttributes` / :py:obj:`~.cuFuncGetAttribute`),
@@ -51663,7 +51664,7 @@ def cuOccupancyMaxActiveClusters(func, config : Optional[CUlaunchConfig]):
 
 @cython.embedsignature(True)
 def cuTexRefSetArray(hTexRef, hArray, unsigned int Flags):
-    """ Binds an array as a texture reference.
+    r""" Binds an array as a texture reference.
 
     [Deprecated]
 
@@ -51713,7 +51714,7 @@ def cuTexRefSetArray(hTexRef, hArray, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuTexRefSetMipmappedArray(hTexRef, hMipmappedArray, unsigned int Flags):
-    """ Binds a mipmapped array to a texture reference.
+    r""" Binds a mipmapped array to a texture reference.
 
     [Deprecated]
 
@@ -51763,7 +51764,7 @@ def cuTexRefSetMipmappedArray(hTexRef, hMipmappedArray, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuTexRefSetAddress(hTexRef, dptr, size_t numbytes):
-    """ Binds an address as a texture reference.
+    r""" Binds an address as a texture reference.
 
     [Deprecated]
 
@@ -51835,7 +51836,7 @@ def cuTexRefSetAddress(hTexRef, dptr, size_t numbytes):
 
 @cython.embedsignature(True)
 def cuTexRefSetAddress2D(hTexRef, desc : Optional[CUDA_ARRAY_DESCRIPTOR], dptr, size_t Pitch):
-    """ Binds an address as a 2D texture reference.
+    r""" Binds an address as a 2D texture reference.
 
     [Deprecated]
 
@@ -51852,11 +51853,11 @@ def cuTexRefSetAddress2D(hTexRef, desc : Optional[CUDA_ARRAY_DESCRIPTOR], dptr, 
     Function calls to :py:obj:`~.cuTexRefSetFormat()` cannot follow calls
     to :py:obj:`~.cuTexRefSetAddress2D()` for the same texture reference.
 
-    It is required that `dptr` be aligned to the appropriate hardware-
-    specific texture alignment. You can query this value using the device
-    attribute :py:obj:`~.CU_DEVICE_ATTRIBUTE_TEXTURE_ALIGNMENT`. If an
-    unaligned `dptr` is supplied, :py:obj:`~.CUDA_ERROR_INVALID_VALUE` is
-    returned.
+    It is required that `dptr` be aligned to the appropriate
+    hardware-specific texture alignment. You can query this value using the
+    device attribute :py:obj:`~.CU_DEVICE_ATTRIBUTE_TEXTURE_ALIGNMENT`. If
+    an unaligned `dptr` is supplied, :py:obj:`~.CUDA_ERROR_INVALID_VALUE`
+    is returned.
 
     `Pitch` has to be aligned to the hardware-specific texture pitch
     alignment. This value can be queried using the device attribute
@@ -51913,7 +51914,7 @@ def cuTexRefSetAddress2D(hTexRef, desc : Optional[CUDA_ARRAY_DESCRIPTOR], dptr, 
 
 @cython.embedsignature(True)
 def cuTexRefSetFormat(hTexRef, fmt not None : CUarray_format, int NumPackedComponents):
-    """ Sets the format for a texture reference.
+    r""" Sets the format for a texture reference.
 
     [Deprecated]
 
@@ -51956,7 +51957,7 @@ def cuTexRefSetFormat(hTexRef, fmt not None : CUarray_format, int NumPackedCompo
 
 @cython.embedsignature(True)
 def cuTexRefSetAddressMode(hTexRef, int dim, am not None : CUaddress_mode):
-    """ Sets the addressing mode for a texture reference.
+    r""" Sets the addressing mode for a texture reference.
 
     [Deprecated]
 
@@ -52006,7 +52007,7 @@ def cuTexRefSetAddressMode(hTexRef, int dim, am not None : CUaddress_mode):
 
 @cython.embedsignature(True)
 def cuTexRefSetFilterMode(hTexRef, fm not None : CUfilter_mode):
-    """ Sets the filtering mode for a texture reference.
+    r""" Sets the filtering mode for a texture reference.
 
     [Deprecated]
 
@@ -52050,7 +52051,7 @@ def cuTexRefSetFilterMode(hTexRef, fm not None : CUfilter_mode):
 
 @cython.embedsignature(True)
 def cuTexRefSetMipmapFilterMode(hTexRef, fm not None : CUfilter_mode):
-    """ Sets the mipmap filtering mode for a texture reference.
+    r""" Sets the mipmap filtering mode for a texture reference.
 
     [Deprecated]
 
@@ -52094,7 +52095,7 @@ def cuTexRefSetMipmapFilterMode(hTexRef, fm not None : CUfilter_mode):
 
 @cython.embedsignature(True)
 def cuTexRefSetMipmapLevelBias(hTexRef, float bias):
-    """ Sets the mipmap level bias for a texture reference.
+    r""" Sets the mipmap level bias for a texture reference.
 
     [Deprecated]
 
@@ -52135,7 +52136,7 @@ def cuTexRefSetMipmapLevelBias(hTexRef, float bias):
 
 @cython.embedsignature(True)
 def cuTexRefSetMipmapLevelClamp(hTexRef, float minMipmapLevelClamp, float maxMipmapLevelClamp):
-    """ Sets the mipmap min/max mipmap level clamps for a texture reference.
+    r""" Sets the mipmap min/max mipmap level clamps for a texture reference.
 
     [Deprecated]
 
@@ -52178,7 +52179,7 @@ def cuTexRefSetMipmapLevelClamp(hTexRef, float minMipmapLevelClamp, float maxMip
 
 @cython.embedsignature(True)
 def cuTexRefSetMaxAnisotropy(hTexRef, unsigned int maxAniso):
-    """ Sets the maximum anisotropy for a texture reference.
+    r""" Sets the maximum anisotropy for a texture reference.
 
     [Deprecated]
 
@@ -52218,7 +52219,7 @@ def cuTexRefSetMaxAnisotropy(hTexRef, unsigned int maxAniso):
 
 @cython.embedsignature(True)
 def cuTexRefSetBorderColor(hTexRef, float pBorderColor):
-    """ Sets the border color for a texture reference.
+    r""" Sets the border color for a texture reference.
 
     [Deprecated]
 
@@ -52263,7 +52264,7 @@ def cuTexRefSetBorderColor(hTexRef, float pBorderColor):
 
 @cython.embedsignature(True)
 def cuTexRefSetFlags(hTexRef, unsigned int Flags):
-    """ Sets the flags for a texture reference.
+    r""" Sets the flags for a texture reference.
 
     [Deprecated]
 
@@ -52318,7 +52319,7 @@ def cuTexRefSetFlags(hTexRef, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuTexRefGetAddress(hTexRef):
-    """ Gets the address associated with a texture reference.
+    r""" Gets the address associated with a texture reference.
 
     [Deprecated]
 
@@ -52359,7 +52360,7 @@ def cuTexRefGetAddress(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetArray(hTexRef):
-    """ Gets the array bound to a texture reference.
+    r""" Gets the array bound to a texture reference.
 
     [Deprecated]
 
@@ -52400,7 +52401,7 @@ def cuTexRefGetArray(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetMipmappedArray(hTexRef):
-    """ Gets the mipmapped array bound to a texture reference.
+    r""" Gets the mipmapped array bound to a texture reference.
 
     [Deprecated]
 
@@ -52442,7 +52443,7 @@ def cuTexRefGetMipmappedArray(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetAddressMode(hTexRef, int dim):
-    """ Gets the addressing mode used by a texture reference.
+    r""" Gets the addressing mode used by a texture reference.
 
     [Deprecated]
 
@@ -52485,7 +52486,7 @@ def cuTexRefGetAddressMode(hTexRef, int dim):
 
 @cython.embedsignature(True)
 def cuTexRefGetFilterMode(hTexRef):
-    """ Gets the filter-mode used by a texture reference.
+    r""" Gets the filter-mode used by a texture reference.
 
     [Deprecated]
 
@@ -52525,7 +52526,7 @@ def cuTexRefGetFilterMode(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetFormat(hTexRef):
-    """ Gets the format used by a texture reference.
+    r""" Gets the format used by a texture reference.
 
     [Deprecated]
 
@@ -52569,7 +52570,7 @@ def cuTexRefGetFormat(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetMipmapFilterMode(hTexRef):
-    """ Gets the mipmap filtering mode for a texture reference.
+    r""" Gets the mipmap filtering mode for a texture reference.
 
     [Deprecated]
 
@@ -52609,7 +52610,7 @@ def cuTexRefGetMipmapFilterMode(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetMipmapLevelBias(hTexRef):
-    """ Gets the mipmap level bias for a texture reference.
+    r""" Gets the mipmap level bias for a texture reference.
 
     [Deprecated]
 
@@ -52650,7 +52651,7 @@ def cuTexRefGetMipmapLevelBias(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetMipmapLevelClamp(hTexRef):
-    """ Gets the min/max mipmap level clamps for a texture reference.
+    r""" Gets the min/max mipmap level clamps for a texture reference.
 
     [Deprecated]
 
@@ -52694,7 +52695,7 @@ def cuTexRefGetMipmapLevelClamp(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetMaxAnisotropy(hTexRef):
-    """ Gets the maximum anisotropy for a texture reference.
+    r""" Gets the maximum anisotropy for a texture reference.
 
     [Deprecated]
 
@@ -52734,7 +52735,7 @@ def cuTexRefGetMaxAnisotropy(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetBorderColor(hTexRef):
-    """ Gets the border color used by a texture reference.
+    r""" Gets the border color used by a texture reference.
 
     [Deprecated]
 
@@ -52777,7 +52778,7 @@ def cuTexRefGetBorderColor(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefGetFlags(hTexRef):
-    """ Gets the flags used by a texture reference.
+    r""" Gets the flags used by a texture reference.
 
     [Deprecated]
 
@@ -52816,7 +52817,7 @@ def cuTexRefGetFlags(hTexRef):
 
 @cython.embedsignature(True)
 def cuTexRefCreate():
-    """ Creates a texture reference.
+    r""" Creates a texture reference.
 
     [Deprecated]
 
@@ -52847,7 +52848,7 @@ def cuTexRefCreate():
 
 @cython.embedsignature(True)
 def cuTexRefDestroy(hTexRef):
-    """ Destroys a texture reference.
+    r""" Destroys a texture reference.
 
     [Deprecated]
 
@@ -52881,7 +52882,7 @@ def cuTexRefDestroy(hTexRef):
 
 @cython.embedsignature(True)
 def cuSurfRefSetArray(hSurfRef, hArray, unsigned int Flags):
-    """ Sets the CUDA array for a surface reference.
+    r""" Sets the CUDA array for a surface reference.
 
     [Deprecated]
 
@@ -52932,7 +52933,7 @@ def cuSurfRefSetArray(hSurfRef, hArray, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuSurfRefGetArray(hSurfRef):
-    """ Passes back the CUDA array bound to a surface reference.
+    r""" Passes back the CUDA array bound to a surface reference.
 
     [Deprecated]
 
@@ -52973,7 +52974,7 @@ def cuSurfRefGetArray(hSurfRef):
 
 @cython.embedsignature(True)
 def cuTexObjectCreate(pResDesc : Optional[CUDA_RESOURCE_DESC], pTexDesc : Optional[CUDA_TEXTURE_DESC], pResViewDesc : Optional[CUDA_RESOURCE_VIEW_DESC]):
-    """ Creates a texture object.
+    r""" Creates a texture object.
 
     Creates a texture object and returns it in `pTexObject`. `pResDesc`
     describes the data to texture from. `pTexDesc` describes how the data
@@ -53021,7 +53022,7 @@ def cuTexObjectCreate(pResDesc : Optional[CUDA_RESOURCE_DESC], pTexDesc : Option
     specifies the size of the array in bytes. The total number of elements
     in the linear address range cannot exceed
     :py:obj:`~.CU_DEVICE_ATTRIBUTE_MAXIMUM_TEXTURE1D_LINEAR_WIDTH`. The
-    number of elements is computed as (sizeInBytes / (sizeof(format) *
+    number of elements is computed as (sizeInBytes / (sizeof(format) \*
     numChannels)).
 
     If :py:obj:`~.CUDA_RESOURCE_DESC.resType` is set to
@@ -53209,7 +53210,7 @@ def cuTexObjectCreate(pResDesc : Optional[CUDA_RESOURCE_DESC], pTexDesc : Option
 
 @cython.embedsignature(True)
 def cuTexObjectDestroy(texObject):
-    """ Destroys a texture object.
+    r""" Destroys a texture object.
 
     Destroys the texture object specified by `texObject`.
 
@@ -53241,7 +53242,7 @@ def cuTexObjectDestroy(texObject):
 
 @cython.embedsignature(True)
 def cuTexObjectGetResourceDesc(texObject):
-    """ Returns a texture object's resource descriptor.
+    r""" Returns a texture object's resource descriptor.
 
     Returns the resource descriptor for the texture object specified by
     `texObject`.
@@ -53279,7 +53280,7 @@ def cuTexObjectGetResourceDesc(texObject):
 
 @cython.embedsignature(True)
 def cuTexObjectGetTextureDesc(texObject):
-    """ Returns a texture object's texture descriptor.
+    r""" Returns a texture object's texture descriptor.
 
     Returns the texture descriptor for the texture object specified by
     `texObject`.
@@ -53317,7 +53318,7 @@ def cuTexObjectGetTextureDesc(texObject):
 
 @cython.embedsignature(True)
 def cuTexObjectGetResourceViewDesc(texObject):
-    """ Returns a texture object's resource view descriptor.
+    r""" Returns a texture object's resource view descriptor.
 
     Returns the resource view descriptor for the texture object specified
     by `texObject`. If no resource view was set for `texObject`, the
@@ -53356,7 +53357,7 @@ def cuTexObjectGetResourceViewDesc(texObject):
 
 @cython.embedsignature(True)
 def cuSurfObjectCreate(pResDesc : Optional[CUDA_RESOURCE_DESC]):
-    """ Creates a surface object.
+    r""" Creates a surface object.
 
     Creates a surface object and returns it in `pSurfObject`. `pResDesc`
     describes the data to perform surface load/stores on.
@@ -53396,7 +53397,7 @@ def cuSurfObjectCreate(pResDesc : Optional[CUDA_RESOURCE_DESC]):
 
 @cython.embedsignature(True)
 def cuSurfObjectDestroy(surfObject):
-    """ Destroys a surface object.
+    r""" Destroys a surface object.
 
     Destroys the surface object specified by `surfObject`.
 
@@ -53428,7 +53429,7 @@ def cuSurfObjectDestroy(surfObject):
 
 @cython.embedsignature(True)
 def cuSurfObjectGetResourceDesc(surfObject):
-    """ Returns a surface object's resource descriptor.
+    r""" Returns a surface object's resource descriptor.
 
     Returns the resource descriptor for the surface object specified by
     `surfObject`.
@@ -53466,7 +53467,7 @@ def cuSurfObjectGetResourceDesc(surfObject):
 
 @cython.embedsignature(True)
 def cuTensorMapEncodeTiled(tensorDataType not None : CUtensorMapDataType, tensorRank, globalAddress, globalDim : Optional[tuple[cuuint64_t] | list[cuuint64_t]], globalStrides : Optional[tuple[cuuint64_t] | list[cuuint64_t]], boxDim : Optional[tuple[cuuint32_t] | list[cuuint32_t]], elementStrides : Optional[tuple[cuuint32_t] | list[cuuint32_t]], interleave not None : CUtensorMapInterleave, swizzle not None : CUtensorMapSwizzle, l2Promotion not None : CUtensorMapL2promotion, oobFill not None : CUtensorMapFloatOOBfill):
-    """ Create a tensor map descriptor object representing tiled memory region.
+    r""" Create a tensor map descriptor object representing tiled memory region.
 
     Creates a descriptor for Tensor Memory Access (TMA) object specified by
     the parameters describing a tiled region and returns it in `tensorMap`.
@@ -53512,64 +53513,64 @@ def cuTensorMapEncodeTiled(tensorDataType not None : CUtensorMapDataType, tensor
         :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, `globalAddress`
         must be 32 byte aligned.
 
-    `globalDim` array, which specifies tensor size of each of the
-    `tensorRank` dimensions, must be non-zero and less than or equal to
-    2^32. Additionally, the following requirements need to be met for the
-    packed data types:
+    - `globalDim` array, which specifies tensor size of each of the
+      `tensorRank` dimensions, must be non-zero and less than or equal to
+      2^32. Additionally, the following requirements need to be met for the
+      packed data types:
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, globalDim[0] must
-      be a multiple of 128.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, globalDim[0]
+        must be a multiple of 128.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`[0] must
-      be a multiple of 2.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`\[0]
+        must be a multiple of 2.
 
-    - Dimension for the packed data types must reflect the number of
-      individual U# values.
+      - Dimension for the packed data types must reflect the number of
+        individual U# values.
 
-    `globalStrides` array, which specifies tensor stride of each of the
-    lower `tensorRank` - 1 dimensions in bytes, must be a multiple of 16
-    and less than 2^40. Additionally, the following requirements need to be
-    met:
+    - `globalStrides` array, which specifies tensor stride of each of the
+      lower `tensorRank` - 1 dimensions in bytes, must be a multiple of 16
+      and less than 2^40. Additionally, the following requirements need to
+      be met:
 
-    - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_32B`, the
-      strides must be a multiple of 32.
+      - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_32B`, the
+        strides must be a multiple of 32.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, the strides must
-      be a multiple of 32. Each following dimension specified includes
-      previous dimension stride:
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, the strides must
+        be a multiple of 32. Each following dimension specified includes
+        previous dimension stride:
 
-    - **View CUDA Toolkit Documentation for a C++ code example**
+      - **View CUDA Toolkit Documentation for a C++ code example**
 
-    `boxDim` array, which specifies number of elements to be traversed
-    along each of the `tensorRank` dimensions, must be non-zero and less
-    than or equal to 256. Additionally, the following requirements need to
-    be met:
+    - `boxDim` array, which specifies number of elements to be traversed
+      along each of the `tensorRank` dimensions, must be non-zero and less
+      than or equal to 256. Additionally, the following requirements need
+      to be met:
 
-    - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE`, {
-      `boxDim`[0] * elementSizeInBytes( `tensorDataType` ) } must be a
-      multiple of 16 bytes.
+      - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE`, {
+        `boxDim`\[0] \* elementSizeInBytes( `tensorDataType` ) } must be a
+        multiple of 16 bytes.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, boxDim[0] must be
-      128.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, boxDim[0] must
+        be 128.
 
-    `elementStrides` array, which specifies the iteration step along each
-    of the `tensorRank` dimensions, must be non-zero and less than or equal
-    to 8. Note that when `interleave` is
-    :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE`, the first element of this
-    array is ignored since TMA doesn’t support the stride for dimension
-    zero. When all elements of `elementStrides` array is one, `boxDim`
-    specifies the number of elements to load. However, if the
-    `elementStrides`[i] is not equal to one, then TMA loads ceil(
-    `boxDim`[i] / `elementStrides`[i]) number of elements along i-th
-    dimension. To load N elements along i-th dimension, `boxDim`[i] must be
-    set to N * `elementStrides`[i].
+    - `elementStrides` array, which specifies the iteration step along each
+      of the `tensorRank` dimensions, must be non-zero and less than or
+      equal to 8. Note that when `interleave` is
+      :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE`, the first element of this
+      array is ignored since TMA doesn’t support the stride for dimension
+      zero. When all elements of `elementStrides` array is one, `boxDim`
+      specifies the number of elements to load. However, if the
+      `elementStrides`\[i] is not equal to one, then TMA loads ceil(
+      `boxDim`\[i] / `elementStrides`\[i]) number of elements along i-th
+      dimension. To load N elements along i-th dimension, `boxDim`\[i] must
+      be set to N \* `elementStrides`\[i].
 
     - `interleave` specifies the interleaved layout of type
       :py:obj:`~.CUtensorMapInterleave`, which is defined as:
@@ -53581,9 +53582,9 @@ def cuTensorMapEncodeTiled(tensorDataType not None : CUtensorMapDataType, tensor
       uses 32 bytes. When `interleave` is
       :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_NONE` and `swizzle` is not
       :py:obj:`~.CU_TENSOR_MAP_SWIZZLE_NONE`, the bounding box inner
-      dimension (computed as `boxDim`[0] multiplied by element size derived
-      from `tensorDataType`) must be less than or equal to the swizzle
-      size.
+      dimension (computed as `boxDim`\[0] multiplied by element size
+      derived from `tensorDataType`) must be less than or equal to the
+      swizzle size.
 
       - CU_TENSOR_MAP_SWIZZLE_32B requires the bounding box inner dimension
         to be <= 32.
@@ -53773,7 +53774,7 @@ def cuTensorMapEncodeTiled(tensorDataType not None : CUtensorMapDataType, tensor
 
 @cython.embedsignature(True)
 def cuTensorMapEncodeIm2col(tensorDataType not None : CUtensorMapDataType, tensorRank, globalAddress, globalDim : Optional[tuple[cuuint64_t] | list[cuuint64_t]], globalStrides : Optional[tuple[cuuint64_t] | list[cuuint64_t]], pixelBoxLowerCorner : Optional[tuple[int] | list[int]], pixelBoxUpperCorner : Optional[tuple[int] | list[int]], channelsPerPixel, pixelsPerColumn, elementStrides : Optional[tuple[cuuint32_t] | list[cuuint32_t]], interleave not None : CUtensorMapInterleave, swizzle not None : CUtensorMapSwizzle, l2Promotion not None : CUtensorMapL2promotion, oobFill not None : CUtensorMapFloatOOBfill):
-    """ Create a tensor map descriptor object representing im2col memory region.
+    r""" Create a tensor map descriptor object representing im2col memory region.
 
     Creates a descriptor for Tensor Memory Access (TMA) object specified by
     the parameters describing a im2col memory layout and returns it in
@@ -53829,7 +53830,7 @@ def cuTensorMapEncodeIm2col(tensorDataType not None : CUtensorMapDataType, tenso
         must be a multiple of 128.
 
       - When `tensorDataType` is
-        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`[0]
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`\[0]
         must be a multiple of 2.
 
       - Dimension for the packed data types must reflect the number of
@@ -53896,10 +53897,10 @@ def cuTensorMapEncodeIm2col(tensorDataType not None : CUtensorMapDataType, tenso
       array is ignored since TMA doesn’t support the stride for dimension
       zero. When all elements of the `elementStrides` array are one,
       `boxDim` specifies the number of elements to load. However, if
-      `elementStrides`[i] is not equal to one for some `i`, then TMA loads
-      ceil( `boxDim`[i] / `elementStrides`[i]) number of elements along
-      i-th dimension. To load N elements along i-th dimension, `boxDim`[i]
-      must be set to N * `elementStrides`[i].
+      `elementStrides`\[i] is not equal to one for some `i`, then TMA loads
+      ceil( `boxDim`\[i] / `elementStrides`\[i]) number of elements along
+      i-th dimension. To load N elements along i-th dimension, `boxDim`\[i]
+      must be set to N \* `elementStrides`\[i].
 
     - `interleave` specifies the interleaved layout of type
       :py:obj:`~.CUtensorMapInterleave`, which is defined as:
@@ -54117,7 +54118,7 @@ def cuTensorMapEncodeIm2col(tensorDataType not None : CUtensorMapDataType, tenso
 
 @cython.embedsignature(True)
 def cuTensorMapEncodeIm2colWide(tensorDataType not None : CUtensorMapDataType, tensorRank, globalAddress, globalDim : Optional[tuple[cuuint64_t] | list[cuuint64_t]], globalStrides : Optional[tuple[cuuint64_t] | list[cuuint64_t]], int pixelBoxLowerCornerWidth, int pixelBoxUpperCornerWidth, channelsPerPixel, pixelsPerColumn, elementStrides : Optional[tuple[cuuint32_t] | list[cuuint32_t]], interleave not None : CUtensorMapInterleave, mode not None : CUtensorMapIm2ColWideMode, swizzle not None : CUtensorMapSwizzle, l2Promotion not None : CUtensorMapL2promotion, oobFill not None : CUtensorMapFloatOOBfill):
-    """ Create a tensor map descriptor object representing im2col memory region, but where the elements are exclusively loaded along the W dimension.
+    r""" Create a tensor map descriptor object representing im2col memory region, but where the elements are exclusively loaded along the W dimension.
 
     Creates a descriptor for Tensor Memory Access (TMA) object specified by
     the parameters describing a im2col memory layout and where the row is
@@ -54163,42 +54164,42 @@ def cuTensorMapEncodeIm2colWide(tensorDataType not None : CUtensorMapDataType, t
         :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, `globalAddress`
         must be 32 byte aligned.
 
-    `globalDim` array, which specifies tensor size of each of the
-    `tensorRank` dimensions, must be non-zero and less than or equal to
-    2^32. Additionally, the following requirements need to be met for the
-    packed data types:
+    - `globalDim` array, which specifies tensor size of each of the
+      `tensorRank` dimensions, must be non-zero and less than or equal to
+      2^32. Additionally, the following requirements need to be met for the
+      packed data types:
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, globalDim[0] must
-      be a multiple of 128.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, globalDim[0]
+        must be a multiple of 128.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`[0] must
-      be a multiple of 2.
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B`, `globalDim`\[0]
+        must be a multiple of 2.
 
-    - Dimension for the packed data types must reflect the number of
-      individual U# values.
+      - Dimension for the packed data types must reflect the number of
+        individual U# values.
 
-    `globalStrides` array, which specifies tensor stride of each of the
-    lower `tensorRank` - 1 dimensions in bytes, must be a multiple of 16
-    and less than 2^40. Additionally, the following requirements need to be
-    met:
+    - `globalStrides` array, which specifies tensor stride of each of the
+      lower `tensorRank` - 1 dimensions in bytes, must be a multiple of 16
+      and less than 2^40. Additionally, the following requirements need to
+      be met:
 
-    - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_32B`, the
-      strides must be a multiple of 32.
+      - When `interleave` is :py:obj:`~.CU_TENSOR_MAP_INTERLEAVE_32B`, the
+        strides must be a multiple of 32.
 
-    - When `tensorDataType` is
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
-      :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, the strides must
-      be a multiple of 32. Each following dimension specified includes
-      previous dimension stride:
+      - When `tensorDataType` is
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U6_ALIGN16B` or
+        :py:obj:`~.CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN16B`, the strides must
+        be a multiple of 32. Each following dimension specified includes
+        previous dimension stride:
 
-    - **View CUDA Toolkit Documentation for a C++ code example**
+      - **View CUDA Toolkit Documentation for a C++ code example**
 
-    `pixelBoxLowerCornerWidth` specifies the coordinate offset W of the
-    bounding box from left corner. The offset must be within range [-32768,
-    32767].
+    - `pixelBoxLowerCornerWidth` specifies the coordinate offset W of the
+      bounding box from left corner. The offset must be within range
+      [-32768, 32767].
 
     - `pixelBoxUpperCornerWidth` specifies the coordinate offset W of the
       bounding box from right corner. The offset must be within range
@@ -54227,10 +54228,10 @@ def cuTensorMapEncodeIm2colWide(tensorDataType not None : CUtensorMapDataType, t
       array is ignored since TMA doesn’t support the stride for dimension
       zero. When all elements of the `elementStrides` array are one,
       `boxDim` specifies the number of elements to load. However, if
-      `elementStrides`[i] is not equal to one for some `i`, then TMA loads
-      ceil( `boxDim`[i] / `elementStrides`[i]) number of elements along
-      i-th dimension. To load N elements along i-th dimension, `boxDim`[i]
-      must be set to N * `elementStrides`[i].
+      `elementStrides`\[i] is not equal to one for some `i`, then TMA loads
+      ceil( `boxDim`\[i] / `elementStrides`\[i]) number of elements along
+      i-th dimension. To load N elements along i-th dimension, `boxDim`\[i]
+      must be set to N \* `elementStrides`\[i].
 
     - `interleave` specifies the interleaved layout of type
       :py:obj:`~.CUtensorMapInterleave`, which is defined as:
@@ -54446,7 +54447,7 @@ def cuTensorMapEncodeIm2colWide(tensorDataType not None : CUtensorMapDataType, t
 
 @cython.embedsignature(True)
 def cuTensorMapReplaceAddress(tensorMap : Optional[CUtensorMap], globalAddress):
-    """ Modify an existing tensor map descriptor with an updated global address.
+    r""" Modify an existing tensor map descriptor with an updated global address.
 
     Modifies the descriptor for Tensor Memory Access (TMA) object passed in
     `tensorMap` with an updated `globalAddress`.
@@ -54482,7 +54483,7 @@ def cuTensorMapReplaceAddress(tensorMap : Optional[CUtensorMap], globalAddress):
 
 @cython.embedsignature(True)
 def cuTensorMapSetAllocationClass(tensorMap : Optional[CUtensorMap], allocClass not None : CUtensorMapAllocClass):
-    """ Sets the allocation class of an already-encoded tensor map.
+    r""" Sets the allocation class of an already-encoded tensor map.
 
     Requests a Tensor Memory Accelerator (TMA) allocation class for an
     existing `tensorMap` that was previously initialized by a tensor-map
@@ -54516,10 +54517,10 @@ def cuTensorMapSetAllocationClass(tensorMap : Optional[CUtensorMap], allocClass 
     after the call, which is always
     :py:obj:`~.CU_TENSOR_MAP_ALLOC_CLASS_SMALL` or
     :py:obj:`~.CU_TENSOR_MAP_ALLOC_CLASS_LARGE` (never
-    :py:obj:`~.CU_TENSOR_MAP_ALLOC_CLASS_AUTO`). If `outAllocClass` is non-
-    NULL, it is initialized to :py:obj:`~.CU_TENSOR_MAP_ALLOC_CLASS_SMALL`
-    before validation. On failure, `tensorMap` is not modified and
-    `outAllocClass` remains SMALL.
+    :py:obj:`~.CU_TENSOR_MAP_ALLOC_CLASS_AUTO`). If `outAllocClass` is
+    non-NULL, it is initialized to
+    :py:obj:`~.CU_TENSOR_MAP_ALLOC_CLASS_SMALL` before validation. On
+    failure, `tensorMap` is not modified and `outAllocClass` remains SMALL.
 
     On architectures where allocation-class selection has no effect, all
     three requests succeed without changing `tensorMap` and report
@@ -54554,7 +54555,7 @@ def cuTensorMapSetAllocationClass(tensorMap : Optional[CUtensorMap], allocClass 
 
 @cython.embedsignature(True)
 def cuDeviceCanAccessPeer(dev, peerDev):
-    """ Queries if a device may directly access a peer device's memory.
+    r""" Queries if a device may directly access a peer device's memory.
 
     Returns in `*canAccessPeer` a value of 1 if contexts on `dev` are
     capable of directly accessing memory from contexts on `peerDev` and 0
@@ -54607,7 +54608,7 @@ def cuDeviceCanAccessPeer(dev, peerDev):
 
 @cython.embedsignature(True)
 def cuCtxEnablePeerAccess(peerContext, unsigned int Flags):
-    """ Enables direct access to memory allocations in a peer context.
+    r""" Enables direct access to memory allocations in a peer context.
 
     If both the current context and `peerContext` are on devices which
     support unified addressing (as may be queried using
@@ -54674,7 +54675,7 @@ def cuCtxEnablePeerAccess(peerContext, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuCtxDisablePeerAccess(peerContext):
-    """ Disables direct access to memory allocations in a peer context and unregisters any registered allocations.
+    r""" Disables direct access to memory allocations in a peer context and unregisters any registered allocations.
 
     Returns :py:obj:`~.CUDA_ERROR_PEER_ACCESS_NOT_ENABLED` if direct peer
     access has not yet been enabled from `peerContext` to the current
@@ -54711,7 +54712,7 @@ def cuCtxDisablePeerAccess(peerContext):
 
 @cython.embedsignature(True)
 def cuDeviceGetP2PAttribute(attrib not None : CUdevice_P2PAttribute, srcDevice, dstDevice):
-    """ Queries attributes of the link between two devices.
+    r""" Queries attributes of the link between two devices.
 
     Returns in `*value` the value of the requested attribute `attrib` of
     the link between `srcDevice` and `dstDevice`. The supported attributes
@@ -54787,7 +54788,7 @@ def cuDeviceGetP2PAttribute(attrib not None : CUdevice_P2PAttribute, srcDevice, 
 
 @cython.embedsignature(True)
 def cuDeviceGetP2PAtomicCapabilities(operations : Optional[tuple[CUatomicOperation] | list[CUatomicOperation]], unsigned int count, srcDevice, dstDevice):
-    """ Queries details about atomic operations supported between two devices.
+    r""" Queries details about atomic operations supported between two devices.
 
     Returns in `*capabilities` the details about requested atomic
     `*operations` over the the link between `srcDevice` and `dstDevice`.
@@ -54867,7 +54868,7 @@ def cuDeviceGetP2PAtomicCapabilities(operations : Optional[tuple[CUatomicOperati
 
 @cython.embedsignature(True)
 def cuGraphicsUnregisterResource(resource):
-    """ Unregisters a graphics resource for access by CUDA.
+    r""" Unregisters a graphics resource for access by CUDA.
 
     Unregisters the graphics resource `resource` so it is not accessible by
     CUDA unless registered again.
@@ -54903,7 +54904,7 @@ def cuGraphicsUnregisterResource(resource):
 
 @cython.embedsignature(True)
 def cuGraphicsSubResourceGetMappedArray(resource, unsigned int arrayIndex, unsigned int mipLevel):
-    """ Get an array through which to access a subresource of a mapped graphics resource.
+    r""" Get an array through which to access a subresource of a mapped graphics resource.
 
     Returns in `*pArray` an array through which the subresource of the
     mapped graphics resource `resource` which corresponds to array index
@@ -54958,7 +54959,7 @@ def cuGraphicsSubResourceGetMappedArray(resource, unsigned int arrayIndex, unsig
 
 @cython.embedsignature(True)
 def cuGraphicsResourceGetMappedMipmappedArray(resource):
-    """ Get a mipmapped array through which to access a mapped graphics resource.
+    r""" Get a mipmapped array through which to access a mapped graphics resource.
 
     Returns in `*pMipmappedArray` a mipmapped array through which the
     mapped graphics resource `resource`. The value set in
@@ -55002,7 +55003,7 @@ def cuGraphicsResourceGetMappedMipmappedArray(resource):
 
 @cython.embedsignature(True)
 def cuGraphicsResourceGetMappedPointer(resource):
-    """ Get a device pointer through which to access a mapped graphics resource.
+    r""" Get a device pointer through which to access a mapped graphics resource.
 
     Returns in `*pDevPtr` a pointer through which the mapped graphics
     resource `resource` may be accessed. Returns in `pSize` the size of the
@@ -55050,7 +55051,7 @@ def cuGraphicsResourceGetMappedPointer(resource):
 
 @cython.embedsignature(True)
 def cuGraphicsResourceSetMapFlags(resource, unsigned int flags):
-    """ Set usage flags for mapping a graphics resource.
+    r""" Set usage flags for mapping a graphics resource.
 
     Set `flags` for mapping the graphics resource `resource`.
 
@@ -55106,7 +55107,7 @@ def cuGraphicsResourceSetMapFlags(resource, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuGraphicsMapResources(unsigned int count, resources, hStream):
-    """ Map graphics resources for access by CUDA.
+    r""" Map graphics resources for access by CUDA.
 
     Maps the `count` graphics resources in `resources` for access by CUDA.
 
@@ -55166,7 +55167,7 @@ def cuGraphicsMapResources(unsigned int count, resources, hStream):
 
 @cython.embedsignature(True)
 def cuGraphicsUnmapResources(unsigned int count, resources, hStream):
-    """ Unmap graphics resources.
+    r""" Unmap graphics resources.
 
     Unmaps the `count` graphics resources in `resources`.
 
@@ -55224,12 +55225,12 @@ def cuGraphicsUnmapResources(unsigned int count, resources, hStream):
 
 @cython.embedsignature(True)
 def cuGetProcAddress(char* symbol, int cudaVersion, flags):
-    """ Returns the requested driver API function pointer.
+    r""" Returns the requested driver API function pointer.
 
     Returns in `**pfn` the address of the CUDA driver function for the
     requested CUDA version and flags.
 
-    The CUDA version is specified as (1000 * major + 10 * minor), so CUDA
+    The CUDA version is specified as (1000 \* major + 10 \* minor), so CUDA
     11.2 should be specified as 11020. For a requested driver symbol, if
     the specified CUDA version is greater than or equal to the CUDA version
     in which the driver symbol was introduced, this API will return the
@@ -55327,7 +55328,7 @@ def cuGetProcAddress(char* symbol, int cudaVersion, flags):
 
 @cython.embedsignature(True)
 def cuCoredumpGetAttribute(attrib not None : CUcoredumpSettings):
-    """ Allows caller to fetch a coredump attribute value for the current context.
+    r""" Allows caller to fetch a coredump attribute value for the current context.
 
     Returns in `*value` the requested value specified by `attrib`. It is up
     to the caller to ensure that the data type and size of `*value` matches
@@ -55470,7 +55471,7 @@ def cuCoredumpGetAttribute(attrib not None : CUcoredumpSettings):
 
 @cython.embedsignature(True)
 def cuCoredumpGetAttributeGlobal(attrib not None : CUcoredumpSettings):
-    """ Allows caller to fetch a coredump attribute value for the entire application.
+    r""" Allows caller to fetch a coredump attribute value for the entire application.
 
     Returns in `*value` the requested value specified by `attrib`. It is up
     to the caller to ensure that the data type and size of `*value` matches
@@ -55609,10 +55610,10 @@ def cuCoredumpGetAttributeGlobal(attrib not None : CUcoredumpSettings):
 
 @cython.embedsignature(True)
 def cuCoredumpSetAttribute(attrib not None : CUcoredumpSettings, value):
-    """ Allows caller to set a coredump attribute value for the current context.
+    r""" Allows caller to set a coredump attribute value for the current context.
 
-    This function should be considered an alternate interface to the CUDA-
-    GDB environment variables defined in this document:
+    This function should be considered an alternate interface to the
+    CUDA-GDB environment variables defined in this document:
     https://docs.nvidia.com/cuda/cuda-gdb/index.html#gpu-coredump
 
     An important design decision to note is that any coredump environment
@@ -55757,10 +55758,10 @@ def cuCoredumpSetAttribute(attrib not None : CUcoredumpSettings, value):
 
 @cython.embedsignature(True)
 def cuCoredumpSetAttributeGlobal(attrib not None : CUcoredumpSettings, value):
-    """ Allows caller to set a coredump attribute value globally.
+    r""" Allows caller to set a coredump attribute value globally.
 
-    This function should be considered an alternate interface to the CUDA-
-    GDB environment variables defined in this document:
+    This function should be considered an alternate interface to the
+    CUDA-GDB environment variables defined in this document:
     https://docs.nvidia.com/cuda/cuda-gdb/index.html#gpu-coredump
 
     An important design decision to note is that any coredump environment
@@ -55910,7 +55911,7 @@ def cuCoredumpSetAttributeGlobal(attrib not None : CUcoredumpSettings, value):
 
 @cython.embedsignature(True)
 def cuCoredumpRegisterStartCallback(callback, userData):
-    """ Register a callback to be invoked when a GPU coredump begins.
+    r""" Register a callback to be invoked when a GPU coredump begins.
 
     This function registers a callback that will be called when a GPU
     coredump is initiated, before any coredump data is collected. Callbacks
@@ -55960,7 +55961,7 @@ def cuCoredumpRegisterStartCallback(callback, userData):
 
 @cython.embedsignature(True)
 def cuCoredumpRegisterCompleteCallback(callback, userData):
-    """ Register a callback to be invoked when a GPU coredump completes.
+    r""" Register a callback to be invoked when a GPU coredump completes.
 
     This function registers a callback that will be called when a GPU
     coredump has been fully collected and written to disk. Callbacks are
@@ -56010,7 +56011,7 @@ def cuCoredumpRegisterCompleteCallback(callback, userData):
 
 @cython.embedsignature(True)
 def cuCoredumpDeregisterStartCallback(callback):
-    """ Deregister a previously registered coredump start callback.
+    r""" Deregister a previously registered coredump start callback.
 
     This function removes a callback that was registered with
     :py:obj:`~.cuCoredumpRegisterStartCallback`. The callback handle
@@ -56048,7 +56049,7 @@ def cuCoredumpDeregisterStartCallback(callback):
 
 @cython.embedsignature(True)
 def cuCoredumpDeregisterCompleteCallback(callback):
-    """ Deregister a previously registered coredump complete callback.
+    r""" Deregister a previously registered coredump complete callback.
 
     This function removes a callback that was registered with
     :py:obj:`~.cuCoredumpRegisterCompleteCallback`. The callback handle
@@ -56086,7 +56087,7 @@ def cuCoredumpDeregisterCompleteCallback(callback):
 
 @cython.embedsignature(True)
 def cuGetExportTable(pExportTableId : Optional[CUuuid]):
-    """
+    r"""
 
     Parameters
     ----------
@@ -56110,7 +56111,7 @@ def cuGetExportTable(pExportTableId : Optional[CUuuid]):
 
 @cython.embedsignature(True)
 def cuGreenCtxCreate(desc, dev, unsigned int flags):
-    """ Creates a green context with a specified set of resources.
+    r""" Creates a green context with a specified set of resources.
 
     This API creates a green context with the resources specified in the
     descriptor `desc` and returns it in the handle represented by `phCtx`.
@@ -56181,7 +56182,7 @@ def cuGreenCtxCreate(desc, dev, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuGreenCtxDestroy(hCtx):
-    """ Destroys a green context.
+    r""" Destroys a green context.
 
     Destroys the green context, releasing the primary context of the device
     that this green context was created for. Any resources provisioned for
@@ -56228,7 +56229,7 @@ def cuGreenCtxDestroy(hCtx):
 
 @cython.embedsignature(True)
 def cuCtxFromGreenCtx(hCtx):
-    """ Returns a :py:obj:`~.CUcontext` handle for a green context.
+    r""" Returns a :py:obj:`~.CUcontext` handle for a green context.
 
     This API returns in `pContext` a :py:obj:`~.CUcontext` handle that
     represents the specified green context `hCtx`. The returned handle can
@@ -56293,7 +56294,7 @@ def cuCtxFromGreenCtx(hCtx):
 
 @cython.embedsignature(True)
 def cuDeviceGetDevResource(device, typename not None : CUdevResourceType):
-    """ Get device resources.
+    r""" Get device resources.
 
     Get the `typename` resources available to the `device`. This may often
     be the starting point for further partitioning or configuring of
@@ -56337,7 +56338,7 @@ def cuDeviceGetDevResource(device, typename not None : CUdevResourceType):
 
 @cython.embedsignature(True)
 def cuCtxGetDevResource(hCtx, typename not None : CUdevResourceType):
-    """ Get context resources.
+    r""" Get context resources.
 
     Get the `typename` resources available to the context represented by
     `hCtx`  Note: The API is not supported on 32-bit platforms.
@@ -56378,7 +56379,7 @@ def cuCtxGetDevResource(hCtx, typename not None : CUdevResourceType):
 
 @cython.embedsignature(True)
 def cuGreenCtxGetDevResource(hCtx, typename not None : CUdevResourceType):
-    """ Get green context resources.
+    r""" Get green context resources.
 
     Get the `typename` resources available to the green context represented
     by `hCtx`
@@ -56419,7 +56420,7 @@ def cuGreenCtxGetDevResource(hCtx, typename not None : CUdevResourceType):
 
 @cython.embedsignature(True)
 def cuDevSmResourceSplitByCount(unsigned int nbGroups, input_ : Optional[CUdevResource], unsigned int flags, unsigned int minCount):
-    """ Splits `CU_DEV_RESOURCE_TYPE_SM` resources.
+    r""" Splits `CU_DEV_RESOURCE_TYPE_SM` resources.
 
     Splits `CU_DEV_RESOURCE_TYPE_SM` resources into `nbGroups`, adhering to
     the minimum SM count specified in `minCount` and the usage flags in
@@ -56540,7 +56541,7 @@ def cuDevSmResourceSplitByCount(unsigned int nbGroups, input_ : Optional[CUdevRe
 
 @cython.embedsignature(True)
 def cuDevSmResourceSplit(unsigned int nbGroups, input_ : Optional[CUdevResource], unsigned int flags, groupParams : Optional[tuple[CU_DEV_SM_RESOURCE_GROUP_PARAMS] | list[CU_DEV_SM_RESOURCE_GROUP_PARAMS]]):
-    """ Splits a `CU_DEV_RESOURCE_TYPE_SM` resource into structured groups.
+    r""" Splits a `CU_DEV_RESOURCE_TYPE_SM` resource into structured groups.
 
     This API will split a resource of :py:obj:`~.CU_DEV_RESOURCE_TYPE_SM`
     into `nbGroups` structured device resource groups (the `result` array),
@@ -56550,10 +56551,10 @@ def cuDevSmResourceSplit(unsigned int nbGroups, input_ : Optional[CUdevResource]
     This co-scheduling can be specified via the `coscheduledSmCount` field
     of the `groupParams` structure, while the `smCount` will specify how
     many SMs are required in total for that result. The remainder is always
-    “unstructured”, it does not have any set guarantees with respect to co-
-    scheduling and those properties will need to either be queried via the
-    occupancy set of APIs or further split into structured groups by this
-    API.
+    “unstructured”, it does not have any set guarantees with respect to
+    co-scheduling and those properties will need to either be queried via
+    the occupancy set of APIs or further split into structured groups by
+    this API.
 
     The API has a discovery mode for use cases where it is difficult to
     know ahead of time what the SM count should be. Discovery happens when
@@ -56615,28 +56616,32 @@ def cuDevSmResourceSplit(unsigned int nbGroups, input_ : Optional[CUdevResource]
 
       - `flags:`
 
-    - `CU_DEV_SM_RESOURCE_GROUP_BACKFILL:` Treats constraints as a hint,
-    ignoring them if necessary to reach the requested `smCount`. Lets
-    `smCount` be a non-multiple of `coscheduledSmCount`, filling the
-    difference between SM count and already assigned co-scheduled groupings
-    with other SMs. This lets any resulting group behave similar to the
-    `remainder` group for example. When used with
-    `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID`, backfill fills up to the
-    requested `smCount` using the target locality domain first, then SMs
-    not attributed to any locality domain, then SMs from other locality
-    domains. If no SMs can be found in the requested locality domain,
-    CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION is returned. When used with
-    `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS`, backfill
-    follows the same behavior after first consuming all SMs from the target
-    locality domain.
+        - `CU_DEV_SM_RESOURCE_GROUP_BACKFILL:` Treats constraints as a
+          hint, ignoring them if necessary to reach the requested
+          `smCount`. Lets `smCount` be a non-multiple of
+          `coscheduledSmCount`, filling the difference between SM count and
+          already assigned co-scheduled groupings with other SMs. This lets
+          any resulting group behave similar to the `remainder` group for
+          example. When used with
+          `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID`, backfill fills up
+          to the requested `smCount` using the target locality domain
+          first, then SMs not attributed to any locality domain, then SMs
+          from other locality domains. If no SMs can be found in the
+          requested locality domain,
+          CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION is returned. When used
+          with `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS`,
+          backfill follows the same behavior after first consuming all SMs
+          from the target locality domain.
 
-    - `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID:` Specifies that the SM
-    partition should be localized to the specified `localityDomainId`.
+        - `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID:` Specifies that the
+          SM partition should be localized to the specified
+          `localityDomainId`.
 
-    - `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS:` Modifier
-    to :py:obj:`~.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID` which allows
-    selection of SMs in the locality domain exceeding the
-    :py:obj:`~.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT`.
+        - `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS:`
+          Modifier to
+          :py:obj:`~.CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID` which
+          allows selection of SMs in the locality domain exceeding the
+          :py:obj:`~.CUdevice_attribute.CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT`.
 
       - `localityDomainId:` Specifies the locality domain that the
         partitioned SMs must be located on. Only valid when
@@ -56738,7 +56743,7 @@ def cuDevSmResourceSplit(unsigned int nbGroups, input_ : Optional[CUdevResource]
 
 @cython.embedsignature(True)
 def cuDevResourceGenerateDesc(resources : Optional[tuple[CUdevResource] | list[CUdevResource]], unsigned int nbResources):
-    """ Generate a resource descriptor.
+    r""" Generate a resource descriptor.
 
     Generates a single resource descriptor with the set of resources
     specified in `resources`. The generated resource descriptor is
@@ -56806,7 +56811,7 @@ def cuDevResourceGenerateDesc(resources : Optional[tuple[CUdevResource] | list[C
 
 @cython.embedsignature(True)
 def cuGreenCtxRecordEvent(hCtx, hEvent):
-    """ Records an event.
+    r""" Records an event.
 
     Captures in `hEvent` all the activities of the green context of `hCtx`
     at the time of this call. `hEvent` and `hCtx` must be from the same
@@ -56858,7 +56863,7 @@ def cuGreenCtxRecordEvent(hCtx, hEvent):
 
 @cython.embedsignature(True)
 def cuGreenCtxWaitEvent(hCtx, hEvent):
-    """ Make a green context wait on an event.
+    r""" Make a green context wait on an event.
 
     Makes all future work submitted to green context `hCtx` wait for all
     work captured in `hEvent`. The synchronization will be performed on the
@@ -56910,7 +56915,7 @@ def cuGreenCtxWaitEvent(hCtx, hEvent):
 
 @cython.embedsignature(True)
 def cuStreamGetGreenCtx(hStream):
-    """ Query the green context associated with a stream.
+    r""" Query the green context associated with a stream.
 
     Returns the CUDA green context that the stream is associated with, or
     NULL if the stream is not associated with any green context.
@@ -56967,7 +56972,7 @@ def cuStreamGetGreenCtx(hStream):
 
 @cython.embedsignature(True)
 def cuGreenCtxStreamCreate(greenCtx, unsigned int flags, int priority):
-    """ Create a stream for use in the green context.
+    r""" Create a stream for use in the green context.
 
     Creates a stream for use in the specified green context `greenCtx` and
     returns a handle in `phStream`. The stream can be destroyed by calling
@@ -57039,7 +57044,7 @@ def cuGreenCtxStreamCreate(greenCtx, unsigned int flags, int priority):
 
 @cython.embedsignature(True)
 def cuGreenCtxGetId(greenCtx):
-    """ Returns the unique Id associated with the green context supplied.
+    r""" Returns the unique Id associated with the green context supplied.
 
     Returns in `greenCtxId` the unique Id which is associated with a given
     green context. The Id is unique for the life of the program for this
@@ -57080,7 +57085,7 @@ def cuGreenCtxGetId(greenCtx):
 
 @cython.embedsignature(True)
 def cuStreamGetDevResource(hStream, typename not None : CUdevResourceType):
-    """ Get stream resources.
+    r""" Get stream resources.
 
     Get the `typename` resources available to the `hStream` and store them
     in `resource`.
@@ -57137,7 +57142,7 @@ cdef void cuLogsCallbackWrapper(void *data, cydriver.CUlogLevel logLevel, char *
 
 @cython.embedsignature(True)
 def cuLogsRegisterCallback(callbackFunc, userData):
-    """ Register a callback function to receive error log messages.
+    r""" Register a callback function to receive error log messages.
 
     Parameters
     ----------
@@ -57187,7 +57192,7 @@ def cuLogsRegisterCallback(callbackFunc, userData):
 
 @cython.embedsignature(True)
 def cuLogsUnregisterCallback(callback):
-    """ Unregister a log message callback.
+    r""" Unregister a log message callback.
 
     Parameters
     ----------
@@ -57215,7 +57220,7 @@ def cuLogsUnregisterCallback(callback):
 
 @cython.embedsignature(True)
 def cuLogsCurrent(unsigned int flags):
-    """ Sets log iterator to point to the end of log buffer, where the next message would be written.
+    r""" Sets log iterator to point to the end of log buffer, where the next message would be written.
 
     Parameters
     ----------
@@ -57238,7 +57243,7 @@ def cuLogsCurrent(unsigned int flags):
 
 @cython.embedsignature(True)
 def cuLogsDumpToFile(iterator : Optional[CUlogIterator], char* pathToFile, unsigned int flags):
-    """ Dump accumulated driver logs into a file.
+    r""" Dump accumulated driver logs into a file.
 
     Logs generated by the driver are stored in an internal buffer and can
     be copied out using this API. This API dumps all driver logs starting
@@ -57279,19 +57284,19 @@ def cuLogsDumpToFile(iterator : Optional[CUlogIterator], char* pathToFile, unsig
 
 @cython.embedsignature(True)
 def cuLogsDumpToMemory(iterator : Optional[CUlogIterator], char* buffer, size_t size, unsigned int flags):
-    """ Dump accumulated driver logs into a buffer.
+    r""" Dump accumulated driver logs into a buffer.
 
     Logs generated by the driver are stored in an internal buffer and can
     be copied out using this API. This API dumps driver logs from
     `iterator` into `buffer` up to the size specified in `*size`. The
     driver will always null terminate the buffer but there will not be a
-    null character between log entries, only a newline \n. The driver will
-    then return the actual number of bytes written in `*size`, excluding
-    the null terminator. If there are no messages to dump, `*size` will be
-    set to 0 and the function will return :py:obj:`~.CUDA_SUCCESS`. If the
-    provided `buffer` is not large enough to hold any messages, `*size`
-    will be set to 0 and the function will return
-    :py:obj:`~.CUDA_ERROR_INVALID_VALUE`.
+    null character between log entries, only a newline ``\n``. The driver
+    will then return the actual number of bytes written in `*size`,
+    excluding the null terminator. If there are no messages to dump,
+    `*size` will be set to 0 and the function will return
+    :py:obj:`~.CUDA_SUCCESS`. If the provided `buffer` is not large enough
+    to hold any messages, `*size` will be set to 0 and the function will
+    return :py:obj:`~.CUDA_ERROR_INVALID_VALUE`.
 
     Parameters
     ----------
@@ -57334,7 +57339,7 @@ def cuLogsDumpToMemory(iterator : Optional[CUlogIterator], char* buffer, size_t 
 
 @cython.embedsignature(True)
 def cuCheckpointProcessGetRestoreThreadId(int pid):
-    """ Returns the restore thread ID for a CUDA process.
+    r""" Returns the restore thread ID for a CUDA process.
 
     Returns in `*tid` the thread ID of the CUDA restore thread for the
     process specified by `pid`.
@@ -57360,7 +57365,7 @@ def cuCheckpointProcessGetRestoreThreadId(int pid):
 
 @cython.embedsignature(True)
 def cuCheckpointProcessGetState(int pid):
-    """ Returns the process state of a CUDA process.
+    r""" Returns the process state of a CUDA process.
 
     Returns in `*state` the current state of the CUDA process specified by
     `pid`.
@@ -57386,7 +57391,7 @@ def cuCheckpointProcessGetState(int pid):
 
 @cython.embedsignature(True)
 def cuCheckpointProcessLock(int pid, args : Optional[CUcheckpointLockArgs]):
-    """ Lock a running CUDA process.
+    r""" Lock a running CUDA process.
 
     Lock the CUDA process specified by `pid` which will block further CUDA
     API calls. Process must be in the RUNNING state in order to lock.
@@ -57415,7 +57420,7 @@ def cuCheckpointProcessLock(int pid, args : Optional[CUcheckpointLockArgs]):
 
 @cython.embedsignature(True)
 def cuCheckpointProcessCheckpoint(int pid, args : Optional[CUcheckpointCheckpointArgs]):
-    """ Checkpoint a CUDA process's GPU memory contents.
+    r""" Checkpoint a CUDA process's GPU memory contents.
 
     Checkpoints a CUDA process specified by `pid`. The GPU memory contents
     will be brought into host memory or mapped onto the calling process's
@@ -57492,7 +57497,7 @@ def cuCheckpointProcessCheckpoint(int pid, args : Optional[CUcheckpointCheckpoin
 
 @cython.embedsignature(True)
 def cuCheckpointProcessRestore(int pid, args : Optional[CUcheckpointRestoreArgs]):
-    """ Restore a CUDA process's GPU memory contents from its last checkpoint.
+    r""" Restore a CUDA process's GPU memory contents from its last checkpoint.
 
     Restores a CUDA process specified by `pid` from its last checkpoint.
     Process must be in the :py:obj:`~.CU_PROCESS_STATE_CHECKPOINTED` state
@@ -57579,7 +57584,7 @@ def cuCheckpointProcessRestore(int pid, args : Optional[CUcheckpointRestoreArgs]
 
 @cython.embedsignature(True)
 def cuCheckpointOperationComplete(handle):
-    """ Complete a custom-storage checkpoint or restore operation.
+    r""" Complete a custom-storage checkpoint or restore operation.
 
     After :py:obj:`~.cuCheckpointProcessCheckpoint` or
     :py:obj:`~.cuCheckpointProcessRestore` with custom storage,
@@ -57637,7 +57642,7 @@ def cuCheckpointOperationComplete(handle):
 
 @cython.embedsignature(True)
 def cuCheckpointProcessUnlock(int pid, args : Optional[CUcheckpointUnlockArgs]):
-    """ Unlock a CUDA process to allow CUDA API calls.
+    r""" Unlock a CUDA process to allow CUDA API calls.
 
     Unlocks a process specified by `pid` allowing it to resume making CUDA
     API calls. Process must be in the LOCKED state.
@@ -57663,7 +57668,7 @@ def cuCheckpointProcessUnlock(int pid, args : Optional[CUcheckpointUnlockArgs]):
 
 @cython.embedsignature(True)
 def cuProfilerStart():
-    """ Enable profiling.
+    r""" Enable profiling.
 
     Enables profile collection by the active profiling tool for the current
     context. If profiling is already enabled, then
@@ -57688,7 +57693,7 @@ def cuProfilerStart():
 
 @cython.embedsignature(True)
 def cuProfilerStop():
-    """ Disable profiling.
+    r""" Disable profiling.
 
     Disables profile collection by the active profiling tool for the
     current context. If profiling is already disabled, then
@@ -57713,7 +57718,7 @@ def cuProfilerStop():
 
 @cython.embedsignature(True)
 def cuGraphicsEGLRegisterImage(image, unsigned int flags):
-    """ Registers an EGL image.
+    r""" Registers an EGL image.
 
     Registers the :py:obj:`~.EGLImageKHR` specified by `image` for access
     by CUDA. A handle to the registered object is returned as
@@ -57787,7 +57792,7 @@ def cuGraphicsEGLRegisterImage(image, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuEGLStreamConsumerConnect(stream):
-    """ Connect CUDA to EGLStream as a consumer.
+    r""" Connect CUDA to EGLStream as a consumer.
 
     Connect CUDA as a consumer to :py:obj:`~.EGLStreamKHR` specified by
     `stream`.
@@ -57828,7 +57833,7 @@ def cuEGLStreamConsumerConnect(stream):
 
 @cython.embedsignature(True)
 def cuEGLStreamConsumerConnectWithFlags(stream, unsigned int flags):
-    """ Connect CUDA to EGLStream as a consumer with given flags.
+    r""" Connect CUDA to EGLStream as a consumer with given flags.
 
     Connect CUDA as a consumer to :py:obj:`~.EGLStreamKHR` specified by
     `stream` with specified `flags` defined by
@@ -57873,7 +57878,7 @@ def cuEGLStreamConsumerConnectWithFlags(stream, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuEGLStreamConsumerDisconnect(conn):
-    """ Disconnect CUDA as a consumer to EGLStream .
+    r""" Disconnect CUDA as a consumer to EGLStream .
 
     Disconnect CUDA as a consumer to :py:obj:`~.EGLStreamKHR`.
 
@@ -57907,7 +57912,7 @@ def cuEGLStreamConsumerDisconnect(conn):
 
 @cython.embedsignature(True)
 def cuEGLStreamConsumerAcquireFrame(conn, pCudaResource, pStream, unsigned int timeout):
-    """ Acquire an image frame from the EGLStream with CUDA as a consumer.
+    r""" Acquire an image frame from the EGLStream with CUDA as a consumer.
 
     Acquire an image frame from :py:obj:`~.EGLStreamKHR`. This API can also
     acquire an old frame presented by the producer unless explicitly
@@ -57976,7 +57981,7 @@ def cuEGLStreamConsumerAcquireFrame(conn, pCudaResource, pStream, unsigned int t
 
 @cython.embedsignature(True)
 def cuEGLStreamConsumerReleaseFrame(conn, pCudaResource, pStream):
-    """ Releases the last frame acquired from the EGLStream.
+    r""" Releases the last frame acquired from the EGLStream.
 
     Release the acquired image frame specified by `pCudaResource` to
     :py:obj:`~.EGLStreamKHR`. If EGL_SUPPORT_REUSE_NV flag is set to
@@ -58036,7 +58041,7 @@ def cuEGLStreamConsumerReleaseFrame(conn, pCudaResource, pStream):
 
 @cython.embedsignature(True)
 def cuEGLStreamProducerConnect(stream, width, height):
-    """ Connect CUDA to EGLStream as a producer.
+    r""" Connect CUDA to EGLStream as a producer.
 
     Connect CUDA as a producer to :py:obj:`~.EGLStreamKHR` specified by
     `stream`.
@@ -58097,7 +58102,7 @@ def cuEGLStreamProducerConnect(stream, width, height):
 
 @cython.embedsignature(True)
 def cuEGLStreamProducerDisconnect(conn):
-    """ Disconnect CUDA as a producer to EGLStream .
+    r""" Disconnect CUDA as a producer to EGLStream .
 
     Disconnect CUDA as a producer to :py:obj:`~.EGLStreamKHR`.
 
@@ -58131,7 +58136,7 @@ def cuEGLStreamProducerDisconnect(conn):
 
 @cython.embedsignature(True)
 def cuEGLStreamProducerPresentFrame(conn, eglframe not None : CUeglFrame, pStream):
-    """ Present a CUDA eglFrame to the EGLStream with CUDA as a producer.
+    r""" Present a CUDA eglFrame to the EGLStream with CUDA as a producer.
 
     When a frame is presented by the producer, it gets associated with the
     EGLStream and thus it is illegal to free the frame before the producer
@@ -58149,8 +58154,8 @@ def cuEGLStreamProducerPresentFrame(conn, eglframe not None : CUeglFrame, pStrea
 
     For :py:obj:`~.CUeglFrame` of type :py:obj:`~.CU_EGL_FRAME_TYPE_PITCH`,
     the application may present sub-region of a memory allocation. In that
-    case, the pitched pointer will specify the start address of the sub-
-    region in the allocation and corresponding :py:obj:`~.CUeglFrame`
+    case, the pitched pointer will specify the start address of the
+    sub-region in the allocation and corresponding :py:obj:`~.CUeglFrame`
     fields will specify the dimensions of the sub-region.
 
     Parameters
@@ -58198,7 +58203,7 @@ def cuEGLStreamProducerPresentFrame(conn, eglframe not None : CUeglFrame, pStrea
 
 @cython.embedsignature(True)
 def cuEGLStreamProducerReturnFrame(conn, eglframe : Optional[CUeglFrame], pStream):
-    """ Return the CUDA eglFrame to the EGLStream released by the consumer.
+    r""" Return the CUDA eglFrame to the EGLStream released by the consumer.
 
     This API can potentially return CUDA_ERROR_LAUNCH_TIMEOUT if the
     consumer has not returned a frame to EGL stream. If timeout is returned
@@ -58250,7 +58255,7 @@ def cuEGLStreamProducerReturnFrame(conn, eglframe : Optional[CUeglFrame], pStrea
 
 @cython.embedsignature(True)
 def cuGraphicsResourceGetMappedEglFrame(resource, unsigned int index, unsigned int mipLevel):
-    """ Get an eglFrame through which to access a registered EGL graphics resource.
+    r""" Get an eglFrame through which to access a registered EGL graphics resource.
 
     Returns in `*eglFrame` an eglFrame pointer through which the registered
     graphics resource `resource` may be accessed. This API can only be
@@ -58300,9 +58305,9 @@ def cuGraphicsResourceGetMappedEglFrame(resource, unsigned int index, unsigned i
 
 @cython.embedsignature(True)
 def cuEventCreateFromEGLSync(eglSync, unsigned int flags):
-    """ Creates an event from EGLSync object.
+    r""" Creates an event from EGLSync object.
 
-    Creates an event *phEvent from an :py:obj:`~.EGLSyncKHR` eglSync with
+    Creates an event \*phEvent from an :py:obj:`~.EGLSyncKHR` eglSync with
     the flags specified via `flags`. Valid flags include:
 
     - :py:obj:`~.CU_EVENT_DEFAULT`: Default event creation flag.
@@ -58356,7 +58361,7 @@ def cuEventCreateFromEGLSync(eglSync, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuGraphicsGLRegisterBuffer(buffer, unsigned int Flags):
-    """ Registers an OpenGL buffer object.
+    r""" Registers an OpenGL buffer object.
 
     Registers the buffer object specified by `buffer` for access by CUDA. A
     handle to the registered object is returned as `pCudaResource`. The
@@ -58410,7 +58415,7 @@ def cuGraphicsGLRegisterBuffer(buffer, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuGraphicsGLRegisterImage(image, target, unsigned int Flags):
-    """ Register an OpenGL texture or renderbuffer object.
+    r""" Register an OpenGL texture or renderbuffer object.
 
     Registers the texture or renderbuffer object specified by `image` for
     access by CUDA.   A handle to the registered object is returned as
@@ -58507,7 +58512,7 @@ def cuGraphicsGLRegisterImage(image, target, unsigned int Flags):
 
 @cython.embedsignature(True)
 def cuGLGetDevices(unsigned int cudaDeviceCount, deviceList not None : CUGLDeviceList):
-    """ Gets the CUDA devices associated with the current OpenGL context.
+    r""" Gets the CUDA devices associated with the current OpenGL context.
 
     Returns in `*pCudaDeviceCount` the number of CUDA-compatible devices
     corresponding to the current OpenGL context. Also returns in
@@ -58573,7 +58578,7 @@ def cuGLGetDevices(unsigned int cudaDeviceCount, deviceList not None : CUGLDevic
 
 @cython.embedsignature(True)
 def cuVDPAUGetDevice(vdpDevice, vdpGetProcAddress):
-    """ Gets the CUDA device associated with a VDPAU device.
+    r""" Gets the CUDA device associated with a VDPAU device.
 
     Returns in `*pDevice` the CUDA device associated with a `vdpDevice`, if
     applicable.
@@ -58623,7 +58628,7 @@ def cuVDPAUGetDevice(vdpDevice, vdpGetProcAddress):
 
 @cython.embedsignature(True)
 def cuVDPAUCtxCreate(unsigned int flags, device, vdpDevice, vdpGetProcAddress):
-    """ Create a CUDA context for interoperability with VDPAU.
+    r""" Create a CUDA context for interoperability with VDPAU.
 
     Creates a new CUDA context, initializes VDPAU interoperability, and
     associates the CUDA context with the calling thread. It must be called
@@ -58688,7 +58693,7 @@ def cuVDPAUCtxCreate(unsigned int flags, device, vdpDevice, vdpGetProcAddress):
 
 @cython.embedsignature(True)
 def cuGraphicsVDPAURegisterVideoSurface(vdpSurface, unsigned int flags):
-    """ Registers a VDPAU :py:obj:`~.VdpVideoSurface` object.
+    r""" Registers a VDPAU :py:obj:`~.VdpVideoSurface` object.
 
     Registers the :py:obj:`~.VdpVideoSurface` specified by `vdpSurface` for
     access by CUDA. A handle to the registered object is returned as
@@ -58749,7 +58754,7 @@ def cuGraphicsVDPAURegisterVideoSurface(vdpSurface, unsigned int flags):
 
 @cython.embedsignature(True)
 def cuGraphicsVDPAURegisterOutputSurface(vdpSurface, unsigned int flags):
-    """ Registers a VDPAU :py:obj:`~.VdpOutputSurface` object.
+    r""" Registers a VDPAU :py:obj:`~.VdpOutputSurface` object.
 
     Registers the :py:obj:`~.VdpOutputSurface` specified by `vdpSurface`
     for access by CUDA. A handle to the registered object is returned as
@@ -58833,7 +58838,7 @@ cdef cudaBindingsDriverGlobal m_global = cudaBindingsDriverGlobal()
 
 @cython.embedsignature(True)
 def sizeof(objType):
-    """ Returns the size of provided CUDA Python structure in bytes
+    r""" Returns the size of provided CUDA Python structure in bytes
 
     Parameters
     ----------

@@ -2,8 +2,8 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 12.9.0. Do not modify it directly.
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=36a7791c9beebf176ce4c16aed0fff1fc7c0c1987f8cee588a039cccd958a9b0
 
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=94543d1d167795e83519d0d89c96062e57b7ca1809e2188bbfe019d3eca16cb3
 -----
 nvrtc
 -----
@@ -89,8 +89,6 @@ NVRTC defines the following type and functions for actual compilation.
 .. autofunction:: cuda.bindings.nvrtc.nvrtcGetPTX
 .. autofunction:: cuda.bindings.nvrtc.nvrtcGetCUBINSize
 .. autofunction:: cuda.bindings.nvrtc.nvrtcGetCUBIN
-.. autofunction:: cuda.bindings.nvrtc.nvrtcGetNVVMSize
-.. autofunction:: cuda.bindings.nvrtc.nvrtcGetNVVM
 .. autofunction:: cuda.bindings.nvrtc.nvrtcGetLTOIRSize
 .. autofunction:: cuda.bindings.nvrtc.nvrtcGetLTOIR
 .. autofunction:: cuda.bindings.nvrtc.nvrtcGetOptiXIRSize

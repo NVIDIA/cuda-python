@@ -61,8 +61,9 @@ def run_download(tmp_path, artifacts, component, *, package=None, tag=""):
 
 @pytest.mark.parametrize("component", ["cuda-bindings", "cuda-python"])
 @pytest.mark.parametrize("major,toolkit", [(12, "12.9.1"), (13, "13.3.0")])
-@pytest.mark.agent_authored(model="gpt-6.1-sol")
-def test_release_stages_only_wheels_for_its_exact_toolkit(tmp_path, component, major, toolkit):
+@pytest.mark.parametrize("tagged", [True, False])
+@pytest.mark.agent_authored(model="gpt-6")
+def test_release_stages_only_wheels_for_its_exact_toolkit(tmp_path, component, major, toolkit, tagged):
     release = f"{toolkit.rsplit('.', 1)[0]}.99"
     package = {"package_root": f"cuda_bindings_{major}", "toolkit_version": toolkit, "release_version": release}
     prefix = "cuda-bindings-python312" if component == "cuda-bindings" else "cuda-python-wheel"
@@ -73,7 +74,7 @@ def test_release_stages_only_wheels_for_its_exact_toolkit(tmp_path, component, m
         [f"{prefix}-cuda11.8.0{suffix}", expected, f"{expected}-tests", "cuda-python-wheel"],
         component,
         package=package,
-        tag=f"v{package['release_version']}",
+        tag=f"v{package['release_version']}" if tagged else "",
     )
     assert result.returncode == 0, result.stderr
     assert {path.name for path in (tmp_path / "dist").iterdir()} == {f"{expected}.whl"}

@@ -6,29 +6,23 @@
 import contextlib
 import gc
 import multiprocessing as mp
-import os
 import pathlib
-import threading
 
 import pytest
 from helpers import child_processes
+from helpers.child_process_children import (
+    _echo_once,
+    _exit_failure,
+    _exit_failure_with_connection,
+    _exit_without_sending,
+    _wait_forever,
+    _wait_forever_with_connection,
+    _write_arguments,
+)
 
 pytestmark = pytest.mark.thread_unsafe(
     reason="changes multiprocessing globals and counts process-wide file descriptors"
 )
-
-
-def _write_arguments(path, *args):
-    path.write_text(repr(args))
-
-
-def _exit_failure():
-    raise SystemExit(7)
-
-
-def _wait_forever(ready):
-    ready.set()
-    threading.Event().wait()
 
 
 @pytest.fixture(autouse=True)
@@ -122,6 +116,58 @@ def test_run_child_kills_child_when_join_is_interrupted(monkeypatch, processes):
     _assert_closed(processes)
 
 
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_child_exporter_round_trips_messages_and_closes_process(processes):
+    with child_processes.child_with_process(_echo_once) as (connection, process):
+        connection.send({"payload": 42})
+        assert child_processes.receive_with_timeout(connection) == {"payload": 42}
+        assert process.pid is not None
+    _assert_closed(processes)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_child_exporter_reports_failed_exit_and_closes_process(processes):
+    with (
+        pytest.raises(AssertionError, match="exited with code 7"),
+        child_processes.child_exporter(_exit_failure_with_connection),
+    ):
+        pass
+    _assert_closed(processes)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_receive_with_timeout_fails_and_kills_unresponsive_child(monkeypatch, processes):
+    ready = mp.Event()
+    _timeout_after_start(monkeypatch, ready)
+    with (
+        pytest.raises(AssertionError, match="did not respond"),
+        child_processes.child_exporter(_wait_forever_with_connection, ready) as connection,
+    ):
+        child_processes.receive_with_timeout(connection)
+    assert ready.is_set()
+    _assert_closed(processes)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_receive_with_timeout_raises_eof_when_child_exits_without_sending(processes):
+    with pytest.raises(EOFError), child_processes.child_exporter(_exit_without_sending) as connection:
+        child_processes.receive_with_timeout(connection)
+    _assert_closed(processes)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_child_exporter_kills_hung_child_at_join(monkeypatch, processes):
+    ready = mp.Event()
+    _timeout_after_start(monkeypatch, ready)
+    with (
+        pytest.raises(AssertionError, match="did not exit"),
+        child_processes.child_exporter(_wait_forever_with_connection, ready),
+    ):
+        pass
+    assert ready.is_set()
+    _assert_closed(processes)
+
+
 @pytest.mark.agent_authored(model="gpt-6")
 def test_warmup_retries_failure_and_caches_success(monkeypatch, processes):
     noop = child_processes.noop
@@ -142,9 +188,9 @@ def test_warmup_retries_failure_and_caches_success(monkeypatch, processes):
 def test_repeated_warmup_and_run_child_leave_fd_count_stable(processes):
     child_processes.warmup_multiprocessing()
     gc.collect()
-    initial_fds = len(os.listdir("/proc/self/fd"))
+    initial_fds = child_processes.open_fds()
     for _ in range(3):
         child_processes.warmup_multiprocessing()
         child_processes.run_child(child_processes.noop, 42, "discarded", None)
-    assert len(os.listdir("/proc/self/fd")) == initial_fds
+    assert child_processes.open_fds() == initial_fds
     _assert_closed(processes)

@@ -99,7 +99,14 @@ get_box(const KernelHandle &h)
 }
 
 // See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle)
-static HandleRegistry<CUkernel, KernelHandle> kernel_registry;
+// Never destroyed: a thread still in nogil code, or a handle deleter, can reach
+// it during static destruction. See "Process-wide state" in REGISTRY_DESIGN.md.
+static HandleRegistry<CUkernel, KernelHandle> &
+kernel_registry()
+{
+    static auto *registry = new HandleRegistry<CUkernel, KernelHandle>;
+    return *registry;
+}
 
 KernelHandle
 create_kernel_handle(const LibraryHandle &h_library, const char *name)
@@ -110,16 +117,18 @@ create_kernel_handle(const LibraryHandle &h_library, const char *name)
         return {};
     }
 
-    auto box = std::make_shared<const KernelBox>(KernelBox{kernel, h_library});
-    KernelHandle h(box, &box->resource);
-    kernel_registry.register_handle(kernel, h);
-    return h;
+    // Repeated queries can return the same CUkernel. Share the live box so
+    // dropping a later wrapper cannot hide the library from raw-handle lookups.
+    return kernel_registry().get_or_create(kernel, [kernel, &h_library] {
+        auto box = std::make_shared<const KernelBox>(KernelBox{kernel, h_library});
+        return KernelHandle(box, &box->resource);
+    });
 }
 
 KernelHandle
 create_kernel_handle_ref(CUkernel kernel)
 {
-    if (auto h = kernel_registry.lookup(kernel)) {
+    if (auto h = kernel_registry().lookup(kernel)) {
         return h;
     }
     auto box = std::make_shared<const KernelBox>(KernelBox{kernel, {}});

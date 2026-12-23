@@ -28,6 +28,13 @@ Rather than providing 1:1 equivalents of the CUDA driver and runtime APIs
 - :class:`graph.GraphBuilder` for building and executing CUDA graphs.
 - :class:`Stream` and :class:`Event` for asynchronous execution and timing.
 
+.. note::
+
+   ``cuda.core`` is named for the *core* software functionality of the CUDA platform
+   (devices, streams, events, memory management, compilation, and launching), not GPU
+   hardware "CUDA cores". It does not expose or directly schedule work on individual
+   hardware CUDA cores.
+
 Example: Compiling and Launching a CUDA kernel
 ----------------------------------------------
 

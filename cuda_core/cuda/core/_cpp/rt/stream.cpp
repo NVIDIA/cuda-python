@@ -28,8 +28,9 @@ is_default_stream(CUstream stream) noexcept
 
 namespace detail {
 // Return the context a deallocation-stream token must run under. Real streams
-// resolve their own context; default-stream tokens use the context bound at
-// allocation time. Warn when PTDS deallocation crosses host threads.
+// resolve their owning context; default-stream tokens use the context assigned
+// to them.
+// Warn when PTDS deallocation crosses host threads.
 ContextHandle
 deallocation_context(const DeallocationStream &stream) noexcept
 {
@@ -65,13 +66,24 @@ get_box(const StreamHandle &h) noexcept
     return reinterpret_cast<const StreamBox *>(reinterpret_cast<const char *>(p) - offsetof(StreamBox, resource));
 }
 
-// See REGISTRY_DESIGN.md (Level 1: Driver Handle -> Resource Handle)
-HandleRegistry<CUstream, StreamHandle> stream_registry;
+// Holds only streams that cuda.core owns. See REGISTRY_DESIGN.md
+// (Level 1: Driver Handle -> Resource Handle).
+// Never destroyed: a thread still in nogil code, or a handle deleter, can reach
+// it during static destruction. See "Process-wide state" in REGISTRY_DESIGN.md.
+HandleRegistry<CUstream, StreamHandle> &
+stream_registry()
+{
+    static auto *registry = new HandleRegistry<CUstream, StreamHandle>;
+    return *registry;
+}
 }  // namespace
 
 StreamHandle
 create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priority)
 {
+    // Create the registry before the resource: if that fails, nothing needs
+    // cleanup, and the deleter's registry access cannot fail afterwards.
+    auto &registry = stream_registry();
     GILReleaseGuard gil;
     CUstream stream = nullptr;
     GreenCtxHandle h_green = get_context_green_ctx(h_ctx);
@@ -95,7 +107,7 @@ create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priorit
     auto box = std::shared_ptr<const StreamBox>(
         new StreamBox{stream, h_ctx},
         [](const StreamBox *b) {
-            stream_registry.unregister_handle(b->resource);
+            stream_registry().unregister_handle(b->resource);
             GILReleaseGuard gil;
             pw_cuStreamDestroy(b->resource);
             delete b;
@@ -103,34 +115,24 @@ create_stream_handle(const ContextHandle &h_ctx, unsigned int flags, int priorit
     );
     // clang-format on
     StreamHandle h(box, &box->resource);
-    stream_registry.register_handle(stream, h);
+    registry.register_handle(stream, h);
     return h;
 }
 
 StreamHandle
 create_stream_handle_ref(CUstream stream)
 {
-    if (auto h = stream_registry.lookup(stream)) {
+    if (auto h = stream_registry().lookup(stream)) {
         return h;
     }
-    // clang-format off
-    auto box = std::shared_ptr<const StreamBox>(
-        new StreamBox{stream, {}},
-        [](const StreamBox *b) {
-            stream_registry.unregister_handle(b->resource);
-            delete b;
-        }
-    );
-    // clang-format on
-    StreamHandle h(box, &box->resource);
-    stream_registry.register_handle(stream, h);
-    return h;
+    auto box = std::make_shared<const StreamBox>(StreamBox{stream, {}});
+    return StreamHandle(box, &box->resource);
 }
 
 StreamHandle
 create_stream_handle_with_owner(CUstream stream, PyObject *owner)
 {
-    if (auto h = stream_registry.lookup(stream)) {
+    if (auto h = stream_registry().lookup(stream)) {
         // Reuse handles that already carry structural context metadata, e.g.
         // cuda-core-owned streams.
         if (get_box(h)->h_context) {
@@ -172,22 +174,24 @@ get_stream_context(const StreamHandle &h) noexcept
     return h ? get_box(h)->h_context : ContextHandle{};
 }
 
+// The default-stream handles are never destroyed, like the registries: see
+// "Process-wide state" in REGISTRY_DESIGN.md.
 StreamHandle
 get_legacy_stream()
 {
-    static StreamHandle handle = create_stream_handle_ref(CU_STREAM_LEGACY);
-    return handle;
+    static auto *handle = new StreamHandle(create_stream_handle_ref(CU_STREAM_LEGACY));
+    return *handle;
 }
 
 StreamHandle
 get_per_thread_stream()
 {
-    static StreamHandle handle = create_stream_handle_ref(CU_STREAM_PER_THREAD);
-    return handle;
+    static auto *handle = new StreamHandle(create_stream_handle_ref(CU_STREAM_PER_THREAD));
+    return *handle;
 }
 
 StreamHandle
-create_context_bound_legacy_stream(const ContextHandle &h_context)
+create_legacy_stream_for_context(const ContextHandle &h_context)
 {
     if (!h_context) {
         return {};
@@ -204,7 +208,7 @@ create_context_bound_legacy_stream(const ContextHandle &h_context)
 // A DeallocationStream is a StreamHandle used for ordering frees. It differs
 // from an ordinary StreamHandle only for default-stream tokens, for which it
 // stores the (de)allocation context. Ordinarily, the LEGACY and PER_THREAD
-// default streams resolve to whichever context is active at the time they are
+// default streams resolve to whichever context is current at the time they are
 // used, but for storing deallocation recipes we need to pin the context. With
 // the PER_THREAD token, it is not possible to restore the original stream when
 // deallocation runs on a different thread. Therefore, in that case the
@@ -213,11 +217,11 @@ create_context_bound_legacy_stream(const ContextHandle &h_context)
 // ============================================================================
 
 namespace detail {
-// Real streams are copied unchanged. Default-stream tokens without an embedded
-// context are bound to the current context. Returns false (and sets err) when a
-// default-stream token cannot be bound because no context is current. Binding
-// a default-stream token allocates (the bound StreamBox and the current-context
-// handle), so this may throw std::bad_alloc and must not be noexcept.
+// Real streams are copied unchanged. Default-stream tokens without an assigned
+// context are assigned the current context. Returns false (and sets err) when
+// no context is current to assign. Assigning a context to a default-stream
+// token allocates (the new StreamBox and the current-context handle), so this
+// may throw std::bad_alloc and must not be noexcept.
 bool
 make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
 {
@@ -232,7 +236,7 @@ make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
         return true;
     }
 
-    StreamHandle h_bound = h;
+    StreamHandle h_assigned = h;
     if (!get_stream_context(h)) {
         ContextHandle h_ctx = get_current_context();
         if (!h_ctx) {
@@ -244,14 +248,14 @@ make_deallocation_stream(const StreamHandle &h, DeallocationStream &out)
         // Do not register in stream_registry: the token value alone is not
         // a unique stream identity (context is part of the meaning).
         auto box = std::make_shared<const StreamBox>(StreamBox{stream, h_ctx});
-        h_bound = StreamHandle(box, &box->resource);
+        h_assigned = StreamHandle(box, &box->resource);
     }
 
     std::thread::id ptds_tid{};
     if (stream == CU_STREAM_PER_THREAD) {
         ptds_tid = std::this_thread::get_id();
     }
-    out = DeallocationStream{std::move(h_bound), ptds_tid};
+    out = DeallocationStream{std::move(h_assigned), ptds_tid};
     return true;
 }
 }  // namespace detail

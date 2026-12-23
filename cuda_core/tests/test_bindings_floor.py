@@ -7,24 +7,24 @@
 The tests cover the floor as read from the pyproject extras and the import-time check
 built on it. They also cover the consistency hook that guards the pyproject extras and the docs.
 
-The tests check source-tree properties and pure functions and need no GPU. The file
-also runs with --noconftest, which skips the CUDA setup in conftest.py. The consistency
+The tests check source-tree properties and pure functions and need no GPU. The import
+tests run child interpreters through cuda_python_test_helpers, which conftest.py puts on
+sys.path, so --noconftest works only where that package is installed. The consistency
 tests read pyproject.toml and documentation from the checkout. They need the source
 tree next to the tests. Every CI job that runs tests/ has it.
 
-    pytest tests/test_bindings_floor.py -v --noconftest
+    pytest tests/test_bindings_floor.py -v
 """
 
 import importlib.util
-import os
+import json
 import re
 import shutil
-import subprocess
-import sys
 import textwrap
 from pathlib import Path
 
 import pytest
+from cuda_python_test_helpers.subprocess_runner import run_python_snippet
 
 from cuda.core import _bindings_floor as floor_mod
 from cuda.core._bindings_floor import (
@@ -294,12 +294,9 @@ class TestCheckInstalledBindings:
             self.check(installed)
 
 
-class TestImportTimeCheck:
-    """`import cuda.core` runs check_installed_bindings against the installed build's record
-    before it imports any extension module. A fake cuda.bindings in a child interpreter
-    exercises the reject paths end to end. Issue #2783 asked for this test."""
-
-    _CHILD = textwrap.dedent("""
+def _fake_bindings(version, cuda_version):
+    """Child setup: a fake cuda.bindings that reports `version` and a driver CUDA_VERSION macro."""
+    return textwrap.dedent(f"""
         import sys, types
         fake = types.ModuleType("cuda.bindings")
         fake.__version__ = {version!r}
@@ -308,13 +305,75 @@ class TestImportTimeCheck:
         fake.driver = driver
         sys.modules["cuda.bindings"] = fake
         sys.modules["cuda.bindings.driver"] = driver
-        try:
-            import cuda.core
-        except ImportError as exc:
-            print("IMPORTERROR:", exc)
-            raise SystemExit(0)
-        raise SystemExit("cuda.core imported with a fake cuda-bindings " + fake.__version__)
     """)
+
+
+# Child setup: cuda.bindings is not installed. A None entry makes `from cuda import bindings`
+# raise ModuleNotFoundError with name "cuda.bindings".
+_NO_BINDINGS = 'import sys\nsys.modules["cuda.bindings"] = None\n'
+
+# Child setup: cuda.bindings is installed, but importing it fails on another missing module.
+_BINDINGS_MISSING_DEPENDENCY = textwrap.dedent("""
+    import importlib.abc, importlib.util, sys
+
+    class _Loader(importlib.abc.Loader):
+        def create_module(self, spec):
+            return None
+
+        def exec_module(self, module):
+            import missing_dependency_of_cuda_bindings_for_test  # noqa: F401
+
+    class _Finder(importlib.abc.MetaPathFinder):
+        def find_spec(self, name, path, target=None):
+            if name == "cuda.bindings":
+                return importlib.util.spec_from_loader(name, _Loader())
+
+    sys.meta_path.insert(0, _Finder())
+""")
+
+# Child setup: the build metadata is missing. The editable install would otherwise supply
+# cuda.core._build_info from the source tree, which a copied package tree cannot hide.
+_NO_BUILD_INFO = 'import sys\nsys.modules["cuda.core._build_info"] = None\n'
+
+# Run after the setup: import cuda.core and report the ImportError that it raises.
+_CHILD_IMPORT = textwrap.dedent("""
+    import json
+    try:
+        import cuda.core
+    except ImportError as exc:
+        cause = exc.__cause__
+        print(json.dumps({
+            "type": type(exc).__name__,
+            "name": exc.name,
+            "message": str(exc),
+            "cause": None if cause is None else [type(cause).__name__, cause.name],
+            "suppress_context": exc.__suppress_context__,
+        }))
+        raise SystemExit(0)
+    raise SystemExit("cuda.core imported despite the injected failure")
+""")
+
+
+class TestImportTimeCheck:
+    """`import cuda.core` runs check_installed_bindings against the installed build's record
+    before it imports any extension module. Each test starts a child interpreter, injects one
+    failure into its import system, and checks the ImportError that `import cuda.core` raises.
+    Issue #2783 asked for this test."""
+
+    @staticmethod
+    def _fake_core_tree(root, builds):
+        """Copy the files that cuda/core/__init__.py needs before it loads the build record
+        into a tree under `root` that a child can put first on PYTHONPATH. Each name in
+        `builds` becomes an empty build directory such as cu12. Returns the root of the tree.
+        `root` must be the test's own tmp_path: a fixture-level one is shared by the threads
+        that pytest-run-parallel starts for a single test."""
+        core = root / "tree" / "cuda" / "core"
+        core.mkdir(parents=True)
+        for name in ("__init__.py", "_version.py", "_bindings_floor.py"):
+            shutil.copy(Path(floor_mod.__file__).parent / name, core)
+        for build in builds:
+            (core / f"cu{build}").mkdir()
+        return root / "tree"
 
     @staticmethod
     def _build():
@@ -322,21 +381,18 @@ class TestImportTimeCheck:
 
         return _build_info.CUDA_MAJOR, _build_info.CUDA_VERSION, tuple(_build_info.CUDA_BINDINGS_FLOOR)
 
-    def _import_error(self, version, cuda_version, tmp_path):
-        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}  # the installed build, not a source tree
-        result = subprocess.run(  # noqa: S603
-            [sys.executable, "-c", self._CHILD.format(version=version, cuda_version=cuda_version)],
-            cwd=tmp_path,
-            env=env,
-            capture_output=True,
-            text=True,
-            stdin=subprocess.DEVNULL,
+    @staticmethod
+    def _import_error(setup, cwd, pythonpath=None):
+        """Run `setup`, then `import cuda.core`, in a child. Returns the ImportError it reports.
+        The child runs the installed build, not a source tree, unless `pythonpath` is given."""
+        result = run_python_snippet(
+            setup + _CHILD_IMPORT,
+            cwd=cwd,
             timeout=120,
-            check=False,
+            unset_env=("PYTHONPATH",),
+            extra_env=None if pythonpath is None else {"PYTHONPATH": str(pythonpath)},
         )
-        assert result.returncode == 0, result.stdout + result.stderr
-        assert result.stdout.startswith("IMPORTERROR:"), result.stdout
-        return result.stdout
+        return json.loads(result.stdout)
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
     def test_the_build_record_comes_from_the_compiler(self):
@@ -351,7 +407,7 @@ class TestImportTimeCheck:
     def test_below_the_floor_fails_at_import_with_the_fix(self, tmp_path):
         major, cuda_version, floor = self._build()
         below = f"{major}.0.1"
-        message = self._import_error(below, major * 1000, tmp_path)
+        message = self._import_error(_fake_bindings(below, major * 1000), tmp_path)["message"]
         assert f"requires cuda-bindings >= {format_version(floor)} for CUDA {major}" in message
         assert f'pip install -U "cuda-bindings>={format_version(floor)},<{major + 1}"' in message
 
@@ -359,7 +415,7 @@ class TestImportTimeCheck:
     def test_bindings_from_an_older_header_fail_at_import(self, tmp_path):
         major, cuda_version, floor = self._build()
         # At the floor by version, but generated from a header one minor below the build's.
-        message = self._import_error(format_version(floor), cuda_version - 10, tmp_path)
+        message = self._import_error(_fake_bindings(format_version(floor), cuda_version - 10), tmp_path)["message"]
         assert f"was compiled against CUDA {major}.{header_minor(cuda_version)[1]} headers" in message
 
     @pytest.mark.agent_authored(model="claude-fable-5-1")
@@ -369,14 +425,46 @@ class TestImportTimeCheck:
         # build. A foreign major, such as a shallow clone's 0.1.dev1, stops earlier there with
         # "no build for CUDA 0".
         no_triple = f"{major}.4"
-        message = self._import_error(no_triple, cuda_version, tmp_path)
+        message = self._import_error(_fake_bindings(no_triple, cuda_version), tmp_path)["message"]
         assert (
             f"requires a cuda-bindings {major}.x release, but the installed cuda-bindings version is {no_triple}"
             in message
         )
         # No major at all.
-        message = self._import_error("garbage", cuda_version, tmp_path)
+        message = self._import_error(_fake_bindings("garbage", cuda_version), tmp_path)["message"]
         assert "requires a cuda-bindings release, but the installed cuda-bindings version is 'garbage'" in message
+
+    @pytest.mark.agent_authored(model="claude-sonnet-5-5")
+    @pytest.mark.parametrize(
+        ("builds", "expected"),
+        [
+            ([], "has not been built"),
+            ([12], "has builds for CUDA 12, not for CUDA 13"),
+        ],
+    )
+    def test_missing_build_record_names_the_available_builds(self, tmp_path, builds, expected):
+        """A package tree without this major's build record fails with the builds it does have."""
+        error = self._import_error(
+            _fake_bindings("13.5.0", 13050) + _NO_BUILD_INFO,
+            tmp_path,
+            pythonpath=self._fake_core_tree(tmp_path, builds),
+        )
+        assert expected in error["message"]
+        assert error["cause"] == ["ModuleNotFoundError", "cuda.core._build_info"]
+
+    @pytest.mark.agent_authored(model="claude-sonnet-5-5")
+    def test_missing_bindings_fails_with_the_install_hint(self, tmp_path):
+        error = self._import_error(_NO_BINDINGS, tmp_path)
+        assert error["type"] == "ImportError"
+        assert "requires cuda-bindings" in error["message"]
+        assert "Install cuda-core[cu12] or cuda-core[cu13]" in error["message"]
+        assert error["suppress_context"]
+
+    @pytest.mark.agent_authored(model="claude-sonnet-5-5")
+    def test_a_missing_dependency_of_the_bindings_is_not_reported_as_missing_bindings(self, tmp_path):
+        error = self._import_error(_BINDINGS_MISSING_DEPENDENCY, tmp_path)
+        assert error["type"] == "ModuleNotFoundError"
+        assert error["name"] == "missing_dependency_of_cuda_bindings_for_test"
 
 
 class TestConsistencyHook:

@@ -13,9 +13,15 @@ except ImportError:
 else:
     HAVE_PSUTIL = True
 import pytest
-from helpers.child_processes import child_timeout_sec, kill_subprocesses, noop, run_child, warmup_multiprocessing
+from helpers.child_processes import (
+    CHILD_TIMEOUT_SEC,
+    child_main_bad,
+    kill_subprocesses,
+    noop,
+    run_child,
+    warmup_multiprocessing,
+)
 
-CHILD_TIMEOUT_SEC = child_timeout_sec()
 NBYTES = 64
 
 USING_FDS = platform.system() == "Linux"
@@ -26,15 +32,11 @@ skip_if_unrunnable = pytest.mark.skipif(
 pytestmark = pytest.mark.thread_unsafe(reason="Tests number of fds which is shared.")
 
 
-# For the VirtualMR parameter case:
-# This test is not currently run in any CI job
 @pytest.mark.flaky(reruns=2)
 @skip_if_unrunnable
-def test_alloc_handle(ipc_memory_resource):
+def test_alloc_handle(ipc_pool_memory_resource):
     """Check for fd leaks in allocation_handle."""
-    mr = ipc_memory_resource
-    if not hasattr(mr, "allocation_handle"):
-        pytest.skip("allocation handles are pool-only")
+    mr = ipc_pool_memory_resource
     with CheckFDLeaks():
         [mr.allocation_handle for _ in range(10)]
 
@@ -59,10 +61,6 @@ def exec_launch_failure(obj, number=1):
         assert process.exitcode != 0
 
 
-def child_main_bad():
-    """Fails when passed arguments."""
-
-
 def exec_reduce_failure(obj, number=1):
     """
     Unsuccessfully try to launch a child process. This fails before
@@ -81,12 +79,6 @@ class Irreducible:
         raise RuntimeError("Irreducible")
 
 
-def _get_alloc_handle(mr, _stream):
-    if not hasattr(mr, "allocation_handle"):
-        pytest.skip("allocation handles are pool-only")
-    return mr.allocation_handle
-
-
 def _get_mr(mr, _stream):
     return mr
 
@@ -99,20 +91,11 @@ def _get_buffer_desc(mr, stream):
     return mr.allocate(NBYTES, stream=stream).ipc_descriptor
 
 
-# For VirtualMR with getobject=alloc_handle (all launchers):
-# This test is not currently run in any CI job
-@pytest.mark.flaky(reruns=2)
-@skip_if_unrunnable
-@pytest.mark.parametrize(
-    "getobject",
-    [_get_alloc_handle, _get_mr, _get_buffer, _get_buffer_desc],
-    ids=["alloc_handle", "mr", "buffer", "buffer_desc"],
-)
-@pytest.mark.parametrize("launcher", [exec_success, exec_launch_failure, exec_reduce_failure])
-def test_pass_object(ipc_device, ipc_memory_resource, launcher, getobject):
-    """Check for fd leaks when an object is sent as a subprocess argument."""
-    mr = ipc_memory_resource
-    stream = ipc_device.default_stream
+LAUNCHERS = [exec_success, exec_launch_failure, exec_reduce_failure]
+
+
+def _check_pass_object(device, mr, launcher, getobject):
+    stream = device.default_stream
     with CheckFDLeaks():
         obj = getobject(mr, stream)
         stream.sync()
@@ -120,6 +103,27 @@ def test_pass_object(ipc_device, ipc_memory_resource, launcher, getobject):
             launcher(obj, number=2)
         finally:
             del obj
+
+
+@pytest.mark.flaky(reruns=2)
+@skip_if_unrunnable
+@pytest.mark.parametrize(
+    "getobject",
+    [_get_mr, _get_buffer, _get_buffer_desc],
+    ids=["mr", "buffer", "buffer_desc"],
+)
+@pytest.mark.parametrize("launcher", LAUNCHERS)
+def test_pass_object(ipc_device, ipc_memory_resource, launcher, getobject):
+    """Check for fd leaks when an object is sent as a subprocess argument."""
+    _check_pass_object(ipc_device, ipc_memory_resource, launcher, getobject)
+
+
+@pytest.mark.flaky(reruns=2)
+@skip_if_unrunnable
+@pytest.mark.parametrize("launcher", LAUNCHERS)
+def test_pass_alloc_handle(ipc_device, ipc_pool_memory_resource, launcher):
+    """Check for fd leaks when an allocation handle is sent as a subprocess argument."""
+    _check_pass_object(ipc_device, ipc_pool_memory_resource, launcher, lambda mr, _stream: mr.allocation_handle)
 
 
 class CheckFDLeaks:

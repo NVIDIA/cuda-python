@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=0af7e354161a1b02160f05a035142fb5042cba981abc1c661dedc9706e1523d8
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=5c33f696be5a656a615499f25699c678f7a25ee645274cc3302d692e70cdaa61
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -53,6 +53,7 @@ ctypedef int (*_cyb_cuGetProcAddress_v2_T)(const char *, void **, int, cuuint64_
 
 cdef int _cyb___py_driver_init = 0
 cdef dict _cyb_func_ptrs = None
+cdef object _cyb_func_ptrs_lock = _cyb_threading.Lock()
 cdef object _cyb_symbol_lock = _cyb_threading.Lock()
 
 # <<<< END OF PREAMBLE CONTENT >>>>
@@ -2734,25 +2735,26 @@ cdef inline int _check_or_init_driver() except -1 nogil:
     return _init_driver()
 
 
-cpdef dict _inspect_function_pointers():
-    global _cyb_func_ptrs
-    if _cyb_func_ptrs is not None:
-        return _cyb_func_ptrs
-
+cdef dict _build_function_pointers():
     _check_or_init_driver()
     cdef dict data = {}
     cdef Py_ssize_t i
     for i in range(_cyb_driver_n_functions):
         data['__' + _cyb_driver_names[i].decode()] = <intptr_t>_cyb_driver_slots[i][0]
-    _cyb_func_ptrs = data
     return data
 
 
-cpdef _inspect_function_pointer(str name):
+cpdef dict _inspect_function_pointers():
     global _cyb_func_ptrs
     if _cyb_func_ptrs is None:
-        _cyb_func_ptrs = _inspect_function_pointers()
-    return _cyb_func_ptrs[name]
+        with _cyb_func_ptrs_lock:
+            if _cyb_func_ptrs is None:
+                _cyb_func_ptrs = _build_function_pointers()
+    return _cyb_func_ptrs
+
+
+cpdef _inspect_function_pointer(str name):
+    return _inspect_function_pointers()[name]
 
 
 

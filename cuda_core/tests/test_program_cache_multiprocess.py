@@ -11,43 +11,7 @@ from __future__ import annotations
 
 import multiprocessing as _mp
 
-
-def _worker_write(root: str, key: bytes, payload: bytes) -> None:
-    from cuda.core.utils import FileStreamProgramCache
-
-    with FileStreamProgramCache(root) as cache:
-        cache[key] = payload
-
-
-def _worker_write_many(root: str, base: int, n: int) -> None:
-    from cuda.core.utils import FileStreamProgramCache
-
-    with FileStreamProgramCache(root) as cache:
-        for i in range(n):
-            key = f"proc-{base}-key-{i}".encode()
-            cache[key] = f"payload-{base}-{i}".encode()
-
-
-def _worker_reader(root: str, key: bytes, expected: bytes, rounds: int, result_queue) -> None:
-    """Hit ``cache.get(key)`` ``rounds`` times and report (hits, mismatches).
-
-    A mismatch means a read returned non-``None`` but the bytes differed
-    from ``expected`` -- that's the torn-file case the cache must never
-    expose.
-    """
-    from cuda.core.utils import FileStreamProgramCache
-
-    hits = 0
-    mismatches = 0
-    for _ in range(rounds):
-        with FileStreamProgramCache(root) as cache:
-            got = cache.get(key)
-            if got is None:
-                continue
-            hits += 1
-            if got != expected:
-                mismatches += 1
-    result_queue.put((hits, mismatches))
+from helpers.program_cache_children import worker_reader, worker_write, worker_write_many
 
 
 def test_concurrent_writers_same_key_no_corruption(tmp_path):
@@ -57,7 +21,7 @@ def test_concurrent_writers_same_key_no_corruption(tmp_path):
     ctx = _mp.get_context("spawn")
     procs = [
         ctx.Process(
-            target=_worker_write,
+            target=worker_write,
             args=(root, b"shared", f"v{i}".encode() * 64),
         )
         for i in range(6)
@@ -83,7 +47,7 @@ def test_concurrent_writers_distinct_keys_all_survive(tmp_path):
     n_procs = 4
     per_proc = 25
     ctx = _mp.get_context("spawn")
-    procs = [ctx.Process(target=_worker_write_many, args=(root, base, per_proc)) for base in range(n_procs)]
+    procs = [ctx.Process(target=worker_write_many, args=(root, base, per_proc)) for base in range(n_procs)]
     for p in procs:
         p.start()
     for p in procs:
@@ -109,8 +73,8 @@ def test_concurrent_reader_never_sees_torn_file(tmp_path):
 
     ctx = _mp.get_context("spawn")
     queue = ctx.Queue()
-    writer = ctx.Process(target=_worker_write_many, args=(root, 99, 50))
-    reader = ctx.Process(target=_worker_reader, args=(root, b"k", seed, 200, queue))
+    writer = ctx.Process(target=worker_write_many, args=(root, 99, 50))
+    reader = ctx.Process(target=worker_reader, args=(root, b"k", seed, 200, queue))
     reader.start()
     writer.start()
     writer.join(timeout=60)

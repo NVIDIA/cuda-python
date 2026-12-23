@@ -976,9 +976,11 @@ class Device:
     and use the same GPU device.
 
     While acting as the entry point, many other CUDA resources can be
-    allocated such as streams and buffers. Any :obj:`~_context.Context` dependent
-    resource created through this device, will continue to refer to
-    this device's context.
+    allocated such as streams and buffers. Context-dependent resources
+    created through this device, such as streams and events, are created in
+    the device's bound context (see :attr:`context`), not in whichever
+    context is current on the calling thread. The exception is
+    :meth:`allocate`, which delegates to :attr:`memory_resource`.
 
     Newly returned :obj:`~_device.Device` objects are thread-local singletons
     for a specified device.
@@ -1175,7 +1177,18 @@ class Device:
 
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this device.
+        """Return this device's bound :obj:`~_context.Context`.
+
+        The bound context is the context that :meth:`set_current` most
+        recently made current for this device on the calling thread: the
+        primary context, or the ``ctx`` passed to it, such as a green context.
+        Device methods that create resources or synchronize use the bound
+        context even when a different context is current, and do not change
+        which context is current. The exception is :meth:`allocate`, which
+        delegates to :attr:`memory_resource`; the memory resource and the
+        stream passed to it determine where memory is allocated. Changes to
+        the current context made other than through :meth:`set_current` do
+        not change the bound context.
 
         Note
         ----
@@ -1183,7 +1196,10 @@ class Device:
 
         """
         self._check_context_initialized()
-        return self._context
+        # Hand out a wrapper of its own: closing it must not drop the reference
+        # this Device keeps for its bound context (#3534).
+        cdef Context ctx = self._context
+        return Context._from_handle(Context, ctx._h_context, ctx._device_id)
 
     @property
     def memory_resource(self) -> MemoryResource:
@@ -1225,8 +1241,9 @@ class Device:
         If set, returns a per-thread default stream. Otherwise returns
         the legacy stream.
 
-        A default-stream token uses the device that is current when the token
-        is used.
+        The token has no owning context. It resolves against the CUDA context
+        current on the calling thread when used, regardless of which
+        :class:`Device` returned it.
 
         """
         return default_stream()
@@ -1251,31 +1268,33 @@ class Device:
         return _device_from_uuid, (self.uuid,)
 
     def set_current(self, Context ctx: Context | None = None) -> Context | None:
-        """Set device to be used for GPU executions.
+        """Make a CUDA context current on the calling host thread.
 
-        Initializes CUDA and sets the calling thread to a valid CUDA
-        context. By default the primary context is used, but optional `ctx`
-        parameter can be used to explicitly supply a :obj:`~_context.Context` object.
+        If ``ctx`` is omitted or ``None``, this method makes the device's
+        primary context current, even if a different context on the same
+        device is already current. Otherwise, it makes the supplied context,
+        such as a green context, current. In either case, it replaces the top
+        of the calling thread's context stack if the stack is not empty. The
+        context made current also becomes the bound context (see
+        :attr:`context`) of the device it belongs to.
 
-        Providing a `ctx` causes the previous set context to be popped and returned.
-
-        If `ctx` was created on a different device than this receiver, the call
-        is delegated to that device's own :meth:`set_current`. This keeps the
-        owning device's bookkeeping consistent and lets a context this method
-        handed out for a foreign device be pushed back through any ``Device``
+        If ``ctx`` was created on a different device than this receiver, the call
+        is delegated to that device's own :meth:`set_current`. This keeps that
+        device's bookkeeping consistent and lets a context this method handed
+        out for a different device be made current again through any ``Device``
         object, matching the CUDA context stack's own thread-wide semantics.
 
         Parameters
         ----------
         ctx : :obj:`~_context.Context`, optional
-            Optional context to push onto this device's current thread stack.
+            Context to make current instead of the primary context.
 
         Returns
         -------
         :obj:`~_context.Context`, optional
-            The previous context, or ``None`` if no context was current. When
-            returned, its ``device_id`` identifies the device that was
-            previously current.
+            If ``ctx`` is a :obj:`~_context.Context` and the calling thread
+            already had a current context, return that previous context.
+            Otherwise, return ``None``.
 
         Examples
         --------
@@ -1292,18 +1311,25 @@ class Device:
         cdef cydriver.CUcontext prev_ctx, curr_ctx
         cdef cydriver.CUdevice prev_dev
         cdef Context prev_owned = None
+        cdef Context own_ctx
 
         if ctx is not None:
             Context_check_open(ctx)
             if ctx._device_id != self._device_id:
                 # The CUDA context stack is per-thread, not per-Device-object,
                 # so pushing/popping a foreign-device context is delegated to
-                # the device that owns it; its own bookkeeping (_context,
-                # _has_inited) is what should track this push, not ours.
+                # the device that owns it. Its bookkeeping (_context,
+                # _has_inited) is updated for the new bound context; ours is not.
                 return Device(ctx._device_id).set_current(ctx)
             if self._has_inited and self._context is not None:
                 prev_owned = self._context
-            curr_ctx = as_cu(ctx._h_context)
+            # Keep our own reference to the bound context so closing the
+            # caller's Context does not destroy a cuda.core green context
+            # while it is still bound (#3534). Take the reference before
+            # releasing the GIL so a close() on another thread cannot empty
+            # the caller's handle between the switch and the copy.
+            own_ctx = Context._from_handle(Context, ctx._h_context, ctx._device_id)
+            curr_ctx = as_cu(own_ctx._h_context)
             prev_ctx = NULL
             with nogil:
                 HANDLE_RETURN(cydriver.cuCtxGetCurrent(&prev_ctx))
@@ -1316,7 +1342,7 @@ class Device:
                 # would.
                 HANDLE_RETURN(cydriver.cuCtxSetCurrent(curr_ctx))
             self._has_inited = True
-            self._context = ctx  # Store owning context reference
+            self._context = own_ctx
             if prev_ctx != NULL:
                 if prev_owned is not None and as_cu(prev_owned._h_context) == prev_ctx:
                     return prev_owned
@@ -1333,7 +1359,7 @@ class Device:
             with nogil:
                 HANDLE_RETURN(cydriver.cuCtxSetCurrent(as_cu(h_context)))
             self._has_inited = True
-            self._context = Context._from_handle(Context, h_context, self._device_id)  # Store owning context
+            self._context = Context._from_handle(Context, h_context, self._device_id)  # Store an owning handle
 
     def create_context(self, options: ContextOptions | None = None) -> Context:
         """Create a new :obj:`~_context.Context` object.
@@ -1655,6 +1681,7 @@ def _device_from_uuid(device_uuid: str) -> Device:
         f"no CUDA device visible to this process has UUID {device_uuid}; the visible devices are: "
         f"{visible}. Make the device visible to this process, for example through CUDA_VISIBLE_DEVICES."
     )
+
 
 
 cdef inline int Device_ensure_cuda_initialized() except? -1:

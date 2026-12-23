@@ -29,9 +29,64 @@ carries timing/IPC flags, `KernelBox` carries the library dependency).
 Without this level, a round-tripped handle would produce a new Box
 with default metadata, losing information that was set at creation.
 
+For process-wide raw-handle registries, a lookup can recover an owning
+handle but never registers a borrowed one. On a miss, a `_ref` constructor
+returns a new unregistered handle. A borrowed handle can outlive the driver
+resource; if the driver reuses the address, a registry could return stale
+metadata or let the old box's deleter erase the new owner's entry.
+
 Instances: `context_registry`, `stream_registry`, `event_registry`,
 `kernel_registry`, and, per `GraphBox`, one registry for its direct child
 graphs and one for its nodes.
+
+### Primary contexts
+
+Primary contexts that cuda.core has retained are not in `context_registry`.
+`get_primary_context` keeps one owning handle per device in a process-wide
+cache (`primary_context_cache` in `_cpp/rt/context.cpp`), filled on first use,
+and `create_context_handle_ref` searches that cache before the registry. The
+driver has one primary context per device per process, so one owner per
+process matches it; per-thread owners registered under the same `CUcontext`
+key would overwrite and erase each other's entries. The cache assumes that no
+code outside cuda.core calls `cuDevicePrimaryCtxReset`; it does not detect a
+reset, and cuda.core has no reset API.
+
+`context_registry` holds only owning green-context handles. Newly created
+green contexts are registered directly, without a lookup that could return an
+existing handle and discard the new context's owner (#3533). A lookup for a
+context that cuda.core neither retained nor created returns a borrowed handle.
+That includes a primary context another library made current before cuda.core
+retained it.
+
+### Process-wide state
+
+Every registry above that is not owned by a `GraphBox`, and the driver function
+table's fill mutex (`py_driver_fns.cpp`), lives in a function-local static that
+is never destroyed: a registry is allocated with `new` and never deleted, and
+the mutex is built in static storage, because its callers are `noexcept`. A
+namespace-scope global would be destroyed when the process exits, after the
+interpreter has shut down. At that point a thread can still be running native
+code: a daemon thread is not joined, and a thread inside a CUDA call has
+released the GIL. Such a thread, or a handle deleter running late, would lock a
+destroyed mutex or search a destroyed map, which is undefined behavior and can
+crash the process on exit. A registry holds only weak references and a mutex, so
+never destroying it leaks no CUDA resource and only keeps a little host memory
+until the process ends. The pointer stays reachable, so leak checkers do not
+report it. The primary-context cache and the default-stream handles of
+`get_legacy_stream` and `get_per_thread_stream` follow the same rule.
+
+A registry is created on first use, and creating it can fail. A function that
+creates a resource and registers it therefore gets the registry before it
+creates the resource: a failure there leaves nothing to clean up. Otherwise the
+resource's deleter could be the registry's first use, retrying the allocation
+in a destructor, and some resources cannot be fully rolled back (an imported
+IPC pool keeps its driver reference while buffers imported from it are alive).
+
+These statics are process-wide because all of `_cpp/rt/` is compiled into one
+extension, `_rt`. Each loaded `_rt` binary owns one set of registries, and the
+other `cuda.core` extensions reach them through the Cython C API of `_rt`. A
+static in a source compiled into a second extension would be per-module, not
+process-wide.
 
 ### Imports that wait for an in-flight release
 

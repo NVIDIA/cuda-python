@@ -6,6 +6,7 @@ import ctypes
 import sys
 import threading
 import time
+import warnings
 import weakref
 from contextlib import closing
 
@@ -92,6 +93,17 @@ def test_host_launch_ctypes_bytes_user_data_is_copied(init_cuda):
             gate.set()
         stream.sync()
         assert seen == [bytes(range(N))]
+
+
+@pytest.mark.agent_authored(model="gpt-6-sol")
+def test_host_launch_ctypes_empty_user_data_runs_callback(init_cuda):
+    """An empty byte payload still invokes the ctypes host callback."""
+    called = []
+    callback = ctypes.CFUNCTYPE(None, ctypes.c_void_p)(lambda _data: called.append(True))
+    with closing(init_cuda.create_stream()) as stream:
+        host_launch(stream, callback, user_data=b"")
+        stream.sync()
+        assert called == [True]
 
 
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
@@ -226,12 +238,21 @@ def test_host_launch_rejects_none_stream(init_cuda):
 
 
 @pytest.mark.agent_authored(model="gpt-6.1-sol")
-def test_host_launch_accepts_stream_protocol_with_deprecation(init_cuda):
-    dev = Device(0)
-    dev.set_current()
+def test_foreign_stream_deprecation(init_cuda):
+    dev = init_cuda
     ran = []
-    with closing(dev.create_stream()) as stream:
+    with closing(dev.create_stream()) as producer, closing(dev.create_stream()) as consumer:
+        foreign = StreamWrapper(producer)
         with pytest.warns(DeprecationWarning, match="stream protocol is deprecated"):
-            host_launch(StreamWrapper(stream), lambda: ran.append(True))
-        stream.sync()
+            host_launch(foreign, lambda: ran.append(True))
+        with pytest.warns(DeprecationWarning, match=r"using device\.create_stream\(obj\)") as caught:
+            consumer.wait(foreign)
+        assert caught[0].filename == __file__
+        consumer.sync()
         assert ran == [True]
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            with closing(dev.create_stream(foreign)) as wrapped:
+                consumer.wait(wrapped)
+                consumer.sync()

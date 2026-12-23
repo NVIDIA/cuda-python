@@ -17,8 +17,12 @@ from packaging.utils import canonicalize_name
 
 
 class _Distribution:
-    def __init__(self, version: str, extras: tuple[str, ...] = ()) -> None:
+    def __init__(self, version: str, extras: tuple[str, ...] = (), requires: tuple[str, ...] | None = None) -> None:
         self.version = version
+        if requires is None:
+            self.requires = None
+        else:
+            self.requires = list(requires)
         self.metadata = Message()
         for extra in extras:
             self.metadata["Provides-Extra"] = extra
@@ -39,8 +43,8 @@ def installed_distributions(monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setattr(run_samples.importlib.metadata, "distribution", distribution)
 
-    def install(name: str, version: str, extras: tuple[str, ...] = ()) -> None:
-        installed[canonicalize_name(name)] = _Distribution(version, extras)
+    def install(name: str, version: str, extras: tuple[str, ...] = (), requires: tuple[str, ...] | None = None) -> None:
+        installed[canonicalize_name(name)] = _Distribution(version, extras, requires)
 
     return install, requested
 
@@ -524,3 +528,64 @@ def test_importable_module_does_not_satisfy_distribution_requirement(
 
     assert len(missing) == 1
     assert "no provider distribution installed" in missing[0]
+
+
+# Mirrors cuda-core's metadata: cu13 -> cuda-core[minimal-sysctk13] -> cuda-bindings.
+_CUDA_CORE_REQUIRES = (
+    'cuda-bindings>=13.5.0,<14; extra == "minimal-sysctk13"',
+    'cuda-core[minimal-sysctk13]; extra == "cu13"',
+)
+_CUDA_CORE_EXTRAS = ("minimal-sysctk13", "cu13")
+
+
+@pytest.mark.parametrize(
+    ("bindings_version", "is_met"),
+    [
+        ("13.5.0", True),
+        ("12.9.8", False),
+    ],
+)
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_extra_dependencies_are_checked_transitively(
+    tmp_path: Path, installed_distributions, bindings_version: str, is_met: bool
+) -> None:
+    install, _ = installed_distributions
+    install("cuda-core", "1.3.0", extras=_CUDA_CORE_EXTRAS, requires=_CUDA_CORE_REQUIRES)
+    install("cuda-bindings", bindings_version)
+
+    missing = run_samples.missing_dependencies(_sample(tmp_path, "['cuda-core[cu13]>=1.1']"))
+
+    if is_met:
+        assert missing == []
+    else:
+        assert len(missing) == 1
+        assert "extra minimal-sysctk13 requires cuda-bindings<14,>=13.5.0" in missing[0]
+        assert f"cuda-bindings {bindings_version}" in missing[0]
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_extra_dependency_that_is_not_installed_is_accepted(tmp_path: Path, installed_distributions) -> None:
+    install, requested = installed_distributions
+    install("cuda-core", "1.3.0", extras=_CUDA_CORE_EXTRAS, requires=_CUDA_CORE_REQUIRES)
+
+    missing = run_samples.missing_dependencies(_sample(tmp_path, "['cuda-core[cu13]>=1.1']"))
+
+    assert missing == []
+    assert "cuda-bindings" in requested
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_extra_dependency_cycle_terminates(tmp_path: Path, installed_distributions) -> None:
+    install, _ = installed_distributions
+    install(
+        "alpha",
+        "1.0",
+        extras=("a", "b"),
+        requires=('alpha[b]; extra == "a"', 'alpha[a]; extra == "b"', 'beta>=2; extra == "b"'),
+    )
+    install("beta", "1.0")
+
+    missing = run_samples.missing_dependencies(_sample(tmp_path, "['alpha[a]']"))
+
+    assert len(missing) == 1
+    assert "extra b requires beta>=2" in missing[0]
