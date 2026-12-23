@@ -96,7 +96,7 @@ if os.environ.get("CI"):
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ["_static"]
+html_static_path = []  # No source/_static directory.
 
 # Allow overwriting CUDA Python's domain name for local development. See:
 #   - https://stackoverflow.com/a/61694897/2344149

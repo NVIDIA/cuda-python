@@ -44,6 +44,14 @@ extensions = [
     "sphinx_copybutton",
 ]
 
+# Sphinx 9 otherwise retains a preceding document's default-role directive.
+# Preserve the normal Docutils interpretation of single-backtick text.
+default_role = "title-reference"
+
+# Keep the class-based autodoc implementation used by Sphinx 8 for
+# Cython binding classes and their generated constructor documentation.
+autodoc_use_legacy_class_based = True
+
 nb_execution_mode = "off"
 numfig = True
 
