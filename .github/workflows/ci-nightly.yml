@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       documentation-links-only:
-        description: "Test the nightly link checker without wheel or GPU jobs"
+        description: "Run nightly docs builds, link checks, and CI tool tests"
         type: boolean
         default: false
       run-id:
@@ -47,6 +47,28 @@ jobs:
     with:
       concurrency-suffix: ${{ inputs.documentation-links-only && 'links-only' || 'full' }}
       refresh-cache: true
+
+  cuda12-docs:
+    name: "Nightly: CUDA 12.9 bindings docs (Pixi)"
+    if: ${{ github.repository_owner == 'nvidia' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PIXI_FROZEN: "true"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # setuptools-scm needs reachable release tags.
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Setup pixi
+        uses: ./.github/actions/setup-pixi
+      - name: Build CUDA 12.9 bindings docs from source
+        run: pixi run --manifest-path cuda_bindings_12/pixi.toml -e docs build-docs
 
   test-ci-tools-for-release:
     name: "Nightly: CI tools for release"
@@ -389,6 +411,7 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - documentation-links
+      - cuda12-docs
       - test-ci-tools-for-release
       - find-wheels
       - test-pytorch-linux
@@ -411,7 +434,7 @@ jobs:
           if [[ "${LINKS_ONLY}" == "true" ]]; then
             # GPU jobs depend on find-wheels and must stay skipped in this mode.
             jq -e 'all(to_entries[];
-              if .key == "documentation-links" or .key == "test-ci-tools-for-release"
+              if .key == "documentation-links" or .key == "cuda12-docs" or .key == "test-ci-tools-for-release"
               then .value.result == "success"
               else .value.result == "skipped"
               end)' <<< "${NEEDS_JSON}"
@@ -424,6 +447,7 @@ jobs:
           # and explicitly check each result rather than relying on the
           # default behaviour.
           if ${{ needs.documentation-links.result != 'success' ||
+                 needs.cuda12-docs.result != 'success' ||
                  needs.test-ci-tools-for-release.result == 'cancelled' ||
                  needs.test-ci-tools-for-release.result == 'failure' ||
                  needs.find-wheels.result != 'success' }}; then

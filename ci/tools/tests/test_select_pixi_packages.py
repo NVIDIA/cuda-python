@@ -14,40 +14,66 @@ CONFIG = BindingsConfig((CURRENT, MAINTENANCE), ("3.13",))
 
 
 @pytest.mark.parametrize("package", CONFIG.package_roots, ids=lambda package: package.release_status)
-@pytest.mark.parametrize("relative", ("cuda/bindings/driver.pyx", "pixi.lock", "docs/source/install.rst"))
+@pytest.mark.parametrize("relative", ("cuda/bindings/driver.pyx", "pixi.lock"))
 @pytest.mark.agent_authored(model="gpt-6")
-def test_package_source_manifest_and_docs_changes_select_only_their_root(package, relative):
-    selected, docs = select_pixi_packages(CONFIG, paths=[f"{package.package_root}/{relative}"], linked_paths=set())
+def test_package_source_and_lock_changes_select_only_their_root(package, relative):
+    selected = select_pixi_packages(CONFIG, paths=[f"{package.package_root}/{relative}"], linked_paths=set())
 
     assert selected == [package]
-    assert docs == ([package] if relative.startswith("docs/") else [])
 
 
-@pytest.mark.parametrize("path", ("cuda_core/build_hooks.py", "cuda_core/pixi.toml"))
+@pytest.mark.parametrize(
+    "path",
+    ("cuda_core/build_hooks.py", "cuda_python_test_helpers/pyproject.toml", ".github/workflows/ci.yml"),
+)
 @pytest.mark.agent_authored(model="gpt-6")
-def test_shared_abi_or_environment_changes_select_both_roots(path):
-    selected, docs = select_pixi_packages(CONFIG, paths=[path], linked_paths=set())
+def test_shared_build_inputs_select_both_roots(path):
+    selected = select_pixi_packages(CONFIG, paths=[path], linked_paths=set())
 
-    assert set(selected) == set(CONFIG.package_roots)
-    assert docs == []
+    assert selected == list(CONFIG.package_roots)
+
+
+@pytest.mark.parametrize(
+    "path",
+    (
+        f"{CURRENT.package_root}/docs/source/install.rst",
+        f"{CURRENT.package_root}/cuda/bindings/AGENTS.md",
+        "cuda_core/cuda/core/_device.pyx",
+    ),
+)
+@pytest.mark.agent_authored(model="gpt-6")
+def test_paths_outside_the_smoke_gate_skip_source_builds(path):
+    assert select_pixi_packages(CONFIG, paths=[path], linked_paths=set()) == []
 
 
 @pytest.mark.agent_authored(model="gpt-6")
-def test_mixed_docs_and_manifest_changes_keep_both_builds_but_only_changed_docs():
-    selected, docs = select_pixi_packages(
+def test_triggered_smoke_accounts_for_other_source_changes():
+    selected = select_pixi_packages(
+        CONFIG,
+        paths=[f"{CURRENT.package_root}/pixi.toml", "cuda_core/cuda/core/_device.pyx"],
+        linked_paths=set(),
+    )
+
+    assert selected == list(CONFIG.package_roots)
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_bindings_docs_do_not_select_another_root():
+    selected = select_pixi_packages(
         CONFIG,
         paths=[f"{MAINTENANCE.package_root}/docs/source/install.rst", f"{CURRENT.package_root}/pixi.toml"],
         linked_paths=set(),
     )
 
-    assert set(selected) == set(CONFIG.package_roots)
-    assert docs == [MAINTENANCE]
+    assert selected == [CURRENT]
 
 
-@pytest.mark.parametrize(("cuda_env", "package"), (("", CURRENT), ("cu12", MAINTENANCE)))
 @pytest.mark.agent_authored(model="gpt-6")
-def test_manual_runs_select_current_by_default_or_the_requested_registered_abi(cuda_env, package):
-    selected, docs = select_pixi_packages(CONFIG, paths=[], linked_paths=set(), cuda_env=cuda_env)
+def test_gated_path_ignored_by_wheel_planner_selects_both_roots():
+    selected = select_pixi_packages(
+        CONFIG,
+        paths=[f"{CURRENT.package_root}/cuda/bindings/README.md"],
+        linked_paths=set(),
+    )
 
-    assert selected == [package]
-    assert docs == []
+    assert selected == list(CONFIG.package_roots)
