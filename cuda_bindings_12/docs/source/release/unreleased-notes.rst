@@ -88,6 +88,11 @@ Bug Fixes
   ``cuda.core.system.Device.compute_running_processes``.
   (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
 
+* Assigning a struct-array wrapper of ``nvml`` or ``cufile`` to an element or slice of another wrapper of the
+  same type (for example ``a[0] = b[0]`` or ``a[0:2] = b``) now copies its elements. Before, it raised
+  ``OverflowError``, or stored the address of the wrapper in the first field if that fit. The key may be an
+  integer, a NumPy integer or a slice. A source whose size does not match the destination raises ``ValueError``.
+
 Deprecations
 ------------
 

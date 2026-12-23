@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated with version 12.9.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8584bcede4cc6c30a92820d61f8b74e3e207c21dcadf9baaf7e6ae244f646a25
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=025108e5ffdb7127ed1505b107823939c93ad9c0bc904eaeb05e38e28751717e
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -84,6 +84,28 @@ cdef inline intptr_t _cyb_array_ptr(object arr) except? 0:
     ptr = <intptr_t>view.buf
     _cyb_cpython.PyBuffer_Release(&view)
     return ptr
+
+cdef _cyb_array_setitem(data, key, val, lowpp_type):
+    if isinstance(val, lowpp_type):
+        # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+        if isinstance(key, tuple) and len(key) == 1:
+            key = key[0]
+        if not isinstance(key, slice):
+            try:
+                key = key.__index__()  # int, NumPy integer, 0-d integer array
+            except (AttributeError, TypeError):
+                pass
+            else:
+                size = data.size
+                if key >= size or key <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key < 0:
+                    key += size
+                key = slice(key, key+1)
+        val = val._data
+        if data[key].shape != val.shape:
+            raise ValueError("size of the value does not match the size of the destination")
+    data[key] = val
 
 cdef _cyb_from_buffer(buffer, size, lowpp_type):
     cdef _cyb_cpython.Py_buffer view
@@ -626,7 +648,7 @@ cdef class IOEvents:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, IOEvents)
 
     @staticmethod
     def from_buffer(buffer):
@@ -973,7 +995,7 @@ cdef class Descr:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, Descr)
 
     @staticmethod
     def from_buffer(buffer):
@@ -1192,7 +1214,7 @@ cdef class IOParams:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, IOParams)
 
     @staticmethod
     def from_buffer(buffer):

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a371a7209690f4ecf971fa11a5c99e8e6507840cf382ec2767cbd1349f995bfb
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3a0ad7f62694a439b9a82118e32bdb1641d64e4a2f1f70fa3727135677528de8
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -153,6 +153,28 @@ cdef inline intptr_t _cyb_array_ptr(object arr) except? 0:
     ptr = <intptr_t>view.buf
     _cyb_cpython.PyBuffer_Release(&view)
     return ptr
+
+cdef _cyb_array_setitem(data, key, val, lowpp_type):
+    if isinstance(val, lowpp_type):
+        # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+        if isinstance(key, tuple) and len(key) == 1:
+            key = key[0]
+        if not isinstance(key, slice):
+            try:
+                key = key.__index__()  # int, NumPy integer, 0-d integer array
+            except (AttributeError, TypeError):
+                pass
+            else:
+                size = data.size
+                if key >= size or key <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key < 0:
+                    key += size
+                key = slice(key, key+1)
+        val = val._data
+        if data[key].shape != val.shape:
+            raise ValueError("size of the value does not match the size of the destination")
+    data[key] = val
 
 cdef Py_ssize_t _cyb_check_same_length(bint is_set, Py_ssize_t count, Py_ssize_t length, name, names) except -1:
     if is_set and length != count:
@@ -6046,7 +6068,7 @@ cdef class GraphEdgeData:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, GraphEdgeData)
 
     @staticmethod
     def from_buffer(buffer):
@@ -11463,7 +11485,7 @@ cdef class LaunchParams_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, LaunchParams_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -15698,7 +15720,7 @@ cdef class MemDecompressParams:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, MemDecompressParams)
 
     @staticmethod
     def from_buffer(buffer):
@@ -16434,7 +16456,7 @@ cdef class DevSmResourceGroupParams:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, DevSmResourceGroupParams)
 
     @staticmethod
     def from_buffer(buffer):
@@ -17215,7 +17237,7 @@ cdef class CliqueInfo:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, CliqueInfo)
 
     @staticmethod
     def from_buffer(buffer):
@@ -21339,7 +21361,7 @@ cdef class StreamBatchMemOpParams_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, StreamBatchMemOpParams_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -21846,7 +21868,7 @@ cdef class ExecAffinityParam_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ExecAffinityParam_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -22542,7 +22564,7 @@ cdef class ExternalSemaphoreSignalParams_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ExternalSemaphoreSignalParams_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -22720,7 +22742,7 @@ cdef class ExternalSemaphoreWaitParams_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ExternalSemaphoreWaitParams_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -23060,7 +23082,7 @@ cdef class ArrayMapInfo_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ArrayMapInfo_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -23251,7 +23273,7 @@ cdef class MemLocation_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, MemLocation_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -23849,7 +23871,7 @@ cdef class DevResource_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, DevResource_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -25946,7 +25968,7 @@ cdef class MemAccessDesc_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, MemAccessDesc_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -26366,7 +26388,7 @@ cdef class MemCpyAttributes_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, MemCpyAttributes_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -28214,7 +28236,7 @@ cdef class MemCpy3dBatchOp_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, MemCpy3dBatchOp_v1)
 
     @staticmethod
     def from_buffer(buffer):

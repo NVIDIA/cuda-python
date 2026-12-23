@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e52ba2d94aa0acbea24823d06cf5f234001d1630346ca1438cb6d18bb080ba91
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=ff091f45e0d5a5ff43cfac59c8eefc941b0d0f9cfc5d48377dab627517eb16d5
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -88,6 +88,28 @@ cdef inline intptr_t _cyb_array_ptr(object arr) except? 0:
     ptr = <intptr_t>view.buf
     _cyb_cpython.PyBuffer_Release(&view)
     return ptr
+
+cdef _cyb_array_setitem(data, key, val, lowpp_type):
+    if isinstance(val, lowpp_type):
+        # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+        if isinstance(key, tuple) and len(key) == 1:
+            key = key[0]
+        if not isinstance(key, slice):
+            try:
+                key = key.__index__()  # int, NumPy integer, 0-d integer array
+            except (AttributeError, TypeError):
+                pass
+            else:
+                size = data.size
+                if key >= size or key <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key < 0:
+                    key += size
+                key = slice(key, key+1)
+        val = val._data
+        if data[key].shape != val.shape:
+            raise ValueError("size of the value does not match the size of the destination")
+    data[key] = val
 
 cdef _cyb_from_buffer(buffer, size, lowpp_type):
     cdef _cyb_cpython.Py_buffer view
@@ -630,7 +652,7 @@ cdef class IOEvents:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, IOEvents)
 
     @staticmethod
     def from_buffer(buffer):
@@ -1362,7 +1384,7 @@ cdef class PerGpuStats:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PerGpuStats)
 
     @staticmethod
     def from_buffer(buffer):
@@ -1541,7 +1563,7 @@ cdef class IOVec:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, IOVec)
 
     @staticmethod
     def from_buffer(buffer):
@@ -2802,7 +2824,7 @@ cdef class Descr:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, Descr)
 
     @staticmethod
     def from_buffer(buffer):
@@ -3021,7 +3043,7 @@ cdef class IOParams:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, IOParams)
 
     @staticmethod
     def from_buffer(buffer):
