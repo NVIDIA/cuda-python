@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e52ba2d94aa0acbea24823d06cf5f234001d1630346ca1438cb6d18bb080ba91
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=0556cfabe312bfbb04a25baabbb5ce26b065ba30310a37b045be756f2a9a7027
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1693,11 +1693,10 @@ cdef class _py_anon_pod2:
         )
 
     @batch.setter
-    def batch(self, val):
+    def batch(self, _py_anon_pod3 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod2 instance is read-only")
-        cdef _py_anon_pod3 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch), <void *>(val_._get_ptr()), sizeof(cuda_bindings_cufile__anon_pod3) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch), <void *>(val._get_ptr()), sizeof(cuda_bindings_cufile__anon_pod3) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -1903,11 +1902,10 @@ cdef class StatsLevel1:
         )
 
     @read_ops.setter
-    def read_ops(self, val):
+    def read_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].read_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].read_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def write_ops(self):
@@ -1919,11 +1917,10 @@ cdef class StatsLevel1:
         )
 
     @write_ops.setter
-    def write_ops(self, val):
+    def write_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].write_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].write_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def hdl_register_ops(self):
@@ -1935,11 +1932,10 @@ cdef class StatsLevel1:
         )
 
     @hdl_register_ops.setter
-    def hdl_register_ops(self, val):
+    def hdl_register_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].hdl_register_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].hdl_register_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def hdl_deregister_ops(self):
@@ -1951,11 +1947,10 @@ cdef class StatsLevel1:
         )
 
     @hdl_deregister_ops.setter
-    def hdl_deregister_ops(self, val):
+    def hdl_deregister_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].hdl_deregister_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].hdl_deregister_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def buf_register_ops(self):
@@ -1967,11 +1962,10 @@ cdef class StatsLevel1:
         )
 
     @buf_register_ops.setter
-    def buf_register_ops(self, val):
+    def buf_register_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].buf_register_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].buf_register_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def buf_deregister_ops(self):
@@ -1983,11 +1977,10 @@ cdef class StatsLevel1:
         )
 
     @buf_deregister_ops.setter
-    def buf_deregister_ops(self, val):
+    def buf_deregister_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].buf_deregister_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].buf_deregister_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_submit_ops(self):
@@ -1999,11 +1992,10 @@ cdef class StatsLevel1:
         )
 
     @batch_submit_ops.setter
-    def batch_submit_ops(self, val):
+    def batch_submit_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_submit_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_submit_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_complete_ops(self):
@@ -2015,11 +2007,10 @@ cdef class StatsLevel1:
         )
 
     @batch_complete_ops.setter
-    def batch_complete_ops(self, val):
+    def batch_complete_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_complete_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_complete_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_setup_ops(self):
@@ -2031,11 +2022,10 @@ cdef class StatsLevel1:
         )
 
     @batch_setup_ops.setter
-    def batch_setup_ops(self, val):
+    def batch_setup_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_setup_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_setup_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_cancel_ops(self):
@@ -2047,11 +2037,10 @@ cdef class StatsLevel1:
         )
 
     @batch_cancel_ops.setter
-    def batch_cancel_ops(self, val):
+    def batch_cancel_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_cancel_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_cancel_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_destroy_ops(self):
@@ -2063,11 +2052,10 @@ cdef class StatsLevel1:
         )
 
     @batch_destroy_ops.setter
-    def batch_destroy_ops(self, val):
+    def batch_destroy_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_destroy_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_destroy_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_enqueued_ops(self):
@@ -2079,11 +2067,10 @@ cdef class StatsLevel1:
         )
 
     @batch_enqueued_ops.setter
-    def batch_enqueued_ops(self, val):
+    def batch_enqueued_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_enqueued_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_enqueued_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_posix_enqueued_ops(self):
@@ -2095,11 +2082,10 @@ cdef class StatsLevel1:
         )
 
     @batch_posix_enqueued_ops.setter
-    def batch_posix_enqueued_ops(self, val):
+    def batch_posix_enqueued_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_posix_enqueued_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_posix_enqueued_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_processed_ops(self):
@@ -2111,11 +2097,10 @@ cdef class StatsLevel1:
         )
 
     @batch_processed_ops.setter
-    def batch_processed_ops(self, val):
+    def batch_processed_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_processed_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_processed_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_posix_processed_ops(self):
@@ -2127,11 +2112,10 @@ cdef class StatsLevel1:
         )
 
     @batch_posix_processed_ops.setter
-    def batch_posix_processed_ops(self, val):
+    def batch_posix_processed_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_posix_processed_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_posix_processed_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_nvfs_submit_ops(self):
@@ -2143,11 +2127,10 @@ cdef class StatsLevel1:
         )
 
     @batch_nvfs_submit_ops.setter
-    def batch_nvfs_submit_ops(self, val):
+    def batch_nvfs_submit_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_nvfs_submit_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_nvfs_submit_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_p2p_submit_ops(self):
@@ -2159,11 +2142,10 @@ cdef class StatsLevel1:
         )
 
     @batch_p2p_submit_ops.setter
-    def batch_p2p_submit_ops(self, val):
+    def batch_p2p_submit_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_p2p_submit_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_p2p_submit_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_aio_submit_ops(self):
@@ -2175,11 +2157,10 @@ cdef class StatsLevel1:
         )
 
     @batch_aio_submit_ops.setter
-    def batch_aio_submit_ops(self, val):
+    def batch_aio_submit_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_aio_submit_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_aio_submit_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_iouring_submit_ops(self):
@@ -2191,11 +2172,10 @@ cdef class StatsLevel1:
         )
 
     @batch_iouring_submit_ops.setter
-    def batch_iouring_submit_ops(self, val):
+    def batch_iouring_submit_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_iouring_submit_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_iouring_submit_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_mixed_io_submit_ops(self):
@@ -2207,11 +2187,10 @@ cdef class StatsLevel1:
         )
 
     @batch_mixed_io_submit_ops.setter
-    def batch_mixed_io_submit_ops(self, val):
+    def batch_mixed_io_submit_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_mixed_io_submit_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_mixed_io_submit_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def batch_total_submit_ops(self):
@@ -2223,11 +2202,10 @@ cdef class StatsLevel1:
         )
 
     @batch_total_submit_ops.setter
-    def batch_total_submit_ops(self, val):
+    def batch_total_submit_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch_total_submit_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch_total_submit_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def readv_ops(self):
@@ -2239,11 +2217,10 @@ cdef class StatsLevel1:
         )
 
     @readv_ops.setter
-    def readv_ops(self, val):
+    def readv_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].readv_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].readv_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def writev_ops(self):
@@ -2255,11 +2232,10 @@ cdef class StatsLevel1:
         )
 
     @writev_ops.setter
-    def writev_ops(self, val):
+    def writev_ops(self, OpCounter val not None):
         if self._readonly:
             raise ValueError("This StatsLevel1 instance is read-only")
-        cdef OpCounter val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].writev_ops), <void *>(val_._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].writev_ops), <void *>(val._get_ptr()), sizeof(CUfileOpCounter_t) * 1)
 
     @property
     def read_bytes(self):
@@ -3175,11 +3151,10 @@ cdef class StatsLevel2:
         )
 
     @basic.setter
-    def basic(self, val):
+    def basic(self, StatsLevel1 val not None):
         if self._readonly:
             raise ValueError("This StatsLevel2 instance is read-only")
-        cdef StatsLevel1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].basic), <void *>(val_._get_ptr()), sizeof(CUfileStatsLevel1_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].basic), <void *>(val._get_ptr()), sizeof(CUfileStatsLevel1_t) * 1)
 
     @property
     def read_size_kb_hist(self):
@@ -3367,11 +3342,10 @@ cdef class StatsLevel3:
         )
 
     @detailed.setter
-    def detailed(self, val):
+    def detailed(self, StatsLevel2 val not None):
         if self._readonly:
             raise ValueError("This StatsLevel3 instance is read-only")
-        cdef StatsLevel2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].detailed), <void *>(val_._get_ptr()), sizeof(CUfileStatsLevel2_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].detailed), <void *>(val._get_ptr()), sizeof(CUfileStatsLevel2_t) * 1)
 
     @property
     def per_gpu_stats(self):
@@ -3384,13 +3358,12 @@ cdef class StatsLevel3:
         )
 
     @per_gpu_stats.setter
-    def per_gpu_stats(self, val):
+    def per_gpu_stats(self, PerGpuStats val not None):
         if self._readonly:
             raise ValueError("This StatsLevel3 instance is read-only")
-        cdef PerGpuStats val_ = val
         if len(val) != 16:
             raise ValueError(f"Expected length { 16 } for field per_gpu_stats, got {len(val)}")
-        _cyb_memcpy(<void *>&(self._ptr[0].per_gpu_stats), <void *>(val_._get_ptr()), sizeof(CUfilePerGpuStats_t) * 16)
+        _cyb_memcpy(<void *>&(self._ptr[0].per_gpu_stats), <void *>(val._get_ptr()), sizeof(CUfilePerGpuStats_t) * 16)
 
     @property
     def num_gpus(self):

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=65b53e37e08464301afcc3a7537d23e736d17c19cae9894e9fb39440430c00e7
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=9e71927b2174bb3e2ad9bd0ae714045b9e80fa31398f49538ea160997dc33015
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -23812,11 +23812,10 @@ cdef class ExcludedDeviceInfo:
         )
 
     @pci_info.setter
-    def pci_info(self, val):
+    def pci_info(self, PciInfo val not None):
         if self._readonly:
             raise ValueError("This ExcludedDeviceInfo instance is read-only")
-        cdef PciInfo val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].pciInfo), <void *>(val_._get_ptr()), sizeof(nvmlPciInfo_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].pciInfo), <void *>(val._get_ptr()), sizeof(nvmlPciInfo_t) * 1)
 
     @property
     def uuid(self):
@@ -24168,16 +24167,15 @@ cdef class BridgeChipHierarchy:
         )
 
     @bridge_chip_info.setter
-    def bridge_chip_info(self, val):
+    def bridge_chip_info(self, BridgeChipInfo val not None):
         if self._readonly:
             raise ValueError("This BridgeChipHierarchy instance is read-only")
-        cdef BridgeChipInfo val_ = val
         if len(val) > 128:
             raise ValueError(f"Expected length < 128 for field bridge_chip_info, got {len(val)}")
         self._ptr[0].bridgeCount = len(val)
         if len(val) == 0:
             return
-        _cyb_memcpy(<void *>&(self._ptr[0].bridgeChipInfo), <void *>(val_._get_ptr()), sizeof(nvmlBridgeChipInfo_t) * self._ptr[0].bridgeCount)
+        _cyb_memcpy(<void *>&(self._ptr[0].bridgeChipInfo), <void *>(val._get_ptr()), sizeof(nvmlBridgeChipInfo_t) * self._ptr[0].bridgeCount)
 
     @staticmethod
     def from_buffer(buffer):
@@ -25229,11 +25227,10 @@ cdef class PRMCounterValue_v1:
         )
 
     @output_value.setter
-    def output_value(self, val):
+    def output_value(self, Value val not None):
         if self._readonly:
             raise ValueError("This PRMCounterValue_v1 instance is read-only")
-        cdef Value val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].outputValue), <void *>(val_._get_ptr()), sizeof(nvmlValue_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].outputValue), <void *>(val._get_ptr()), sizeof(nvmlValue_t) * 1)
 
     @property
     def status(self):
@@ -25401,13 +25398,12 @@ cdef class GpuThermalSettings:
         )
 
     @sensor.setter
-    def sensor(self, val):
+    def sensor(self, _py_anon_pod0 val not None):
         if self._readonly:
             raise ValueError("This GpuThermalSettings instance is read-only")
-        cdef _py_anon_pod0 val_ = val
         if len(val) != 3:
             raise ValueError(f"Expected length { 3 } for field sensor, got {len(val)}")
-        _cyb_memcpy(<void *>&(self._ptr[0].sensor), <void *>(val_._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod0) * 3)
+        _cyb_memcpy(<void *>&(self._ptr[0].sensor), <void *>(val._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod0) * 3)
 
     @property
     def count(self):
@@ -25561,16 +25557,15 @@ cdef class ClkMonStatus:
         )
 
     @clk_mon_list.setter
-    def clk_mon_list(self, val):
+    def clk_mon_list(self, ClkMonFaultInfo val not None):
         if self._readonly:
             raise ValueError("This ClkMonStatus instance is read-only")
-        cdef ClkMonFaultInfo val_ = val
         if len(val) > 32:
             raise ValueError(f"Expected length < 32 for field clk_mon_list, got {len(val)}")
         self._ptr[0].clkMonListSize = len(val)
         if len(val) == 0:
             return
-        _cyb_memcpy(<void *>&(self._ptr[0].clkMonList), <void *>(val_._get_ptr()), sizeof(nvmlClkMonFaultInfo_t) * self._ptr[0].clkMonListSize)
+        _cyb_memcpy(<void *>&(self._ptr[0].clkMonList), <void *>(val._get_ptr()), sizeof(nvmlClkMonFaultInfo_t) * self._ptr[0].clkMonListSize)
 
     @property
     def b_global_status(self):
@@ -25917,13 +25912,12 @@ cdef class GpuDynamicPstatesInfo:
         )
 
     @utilization.setter
-    def utilization(self, val):
+    def utilization(self, _py_anon_pod1 val not None):
         if self._readonly:
             raise ValueError("This GpuDynamicPstatesInfo instance is read-only")
-        cdef _py_anon_pod1 val_ = val
         if len(val) != 8:
             raise ValueError(f"Expected length { 8 } for field utilization, got {len(val)}")
-        _cyb_memcpy(<void *>&(self._ptr[0].utilization), <void *>(val_._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod1) * 8)
+        _cyb_memcpy(<void *>&(self._ptr[0].utilization), <void *>(val._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod1) * 8)
 
     @property
     def flags_(self):
@@ -26277,11 +26271,10 @@ cdef class VgpuSchedulerParams:
         )
 
     @vgpu_sched_data_with_arr.setter
-    def vgpu_sched_data_with_arr(self, val):
+    def vgpu_sched_data_with_arr(self, _py_anon_pod2 val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerParams instance is read-only")
-        cdef _py_anon_pod2 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].vgpuSchedDataWithARR), <void *>(val_._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod2) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].vgpuSchedDataWithARR), <void *>(val._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod2) * 1)
 
     @property
     def vgpu_sched_data(self):
@@ -26293,11 +26286,10 @@ cdef class VgpuSchedulerParams:
         )
 
     @vgpu_sched_data.setter
-    def vgpu_sched_data(self, val):
+    def vgpu_sched_data(self, _py_anon_pod3 val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerParams instance is read-only")
-        cdef _py_anon_pod3 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].vgpuSchedData), <void *>(val_._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod3) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].vgpuSchedData), <void *>(val._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod3) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -26450,11 +26442,10 @@ cdef class VgpuSchedulerSetParams:
         )
 
     @vgpu_sched_data_with_arr.setter
-    def vgpu_sched_data_with_arr(self, val):
+    def vgpu_sched_data_with_arr(self, _py_anon_pod4 val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerSetParams instance is read-only")
-        cdef _py_anon_pod4 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].vgpuSchedDataWithARR), <void *>(val_._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod4) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].vgpuSchedDataWithARR), <void *>(val._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod4) * 1)
 
     @property
     def vgpu_sched_data(self):
@@ -26466,11 +26457,10 @@ cdef class VgpuSchedulerSetParams:
         )
 
     @vgpu_sched_data.setter
-    def vgpu_sched_data(self, val):
+    def vgpu_sched_data(self, _py_anon_pod5 val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerSetParams instance is read-only")
-        cdef _py_anon_pod5 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].vgpuSchedData), <void *>(val_._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod5) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].vgpuSchedData), <void *>(val._get_ptr()), sizeof(cuda_bindings_nvml__anon_pod5) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -26616,11 +26606,10 @@ cdef class VgpuLicenseInfo:
         )
 
     @license_expiry.setter
-    def license_expiry(self, val):
+    def license_expiry(self, VgpuLicenseExpiry val not None):
         if self._readonly:
             raise ValueError("This VgpuLicenseInfo instance is read-only")
-        cdef VgpuLicenseExpiry val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].licenseExpiry), <void *>(val_._get_ptr()), sizeof(nvmlVgpuLicenseExpiry_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].licenseExpiry), <void *>(val._get_ptr()), sizeof(nvmlVgpuLicenseExpiry_t) * 1)
 
     @property
     def is_licensed(self):
@@ -27013,13 +27002,12 @@ cdef class UnitFanSpeeds:
         )
 
     @fans.setter
-    def fans(self, val):
+    def fans(self, UnitFanInfo val not None):
         if self._readonly:
             raise ValueError("This UnitFanSpeeds instance is read-only")
-        cdef UnitFanInfo val_ = val
         if len(val) != 24:
             raise ValueError(f"Expected length { 24 } for field fans, got {len(val)}")
-        _cyb_memcpy(<void *>&(self._ptr[0].fans), <void *>(val_._get_ptr()), sizeof(nvmlUnitFanInfo_t) * 24)
+        _cyb_memcpy(<void *>&(self._ptr[0].fans), <void *>(val._get_ptr()), sizeof(nvmlUnitFanInfo_t) * 24)
 
     @property
     def count(self):
@@ -27177,11 +27165,10 @@ cdef class VgpuPgpuMetadata:
         )
 
     @host_supported_vgpu_range.setter
-    def host_supported_vgpu_range(self, val):
+    def host_supported_vgpu_range(self, VgpuVersion val not None):
         if self._readonly:
             raise ValueError("This VgpuPgpuMetadata instance is read-only")
-        cdef VgpuVersion val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].hostSupportedVgpuRange), <void *>(val_._get_ptr()), sizeof(nvmlVgpuVersion_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].hostSupportedVgpuRange), <void *>(val._get_ptr()), sizeof(nvmlVgpuVersion_t) * 1)
 
     @property
     def version(self):
@@ -27401,11 +27388,10 @@ cdef class GpuInstanceInfo:
         )
 
     @placement.setter
-    def placement(self, val):
+    def placement(self, GpuInstancePlacement val not None):
         if self._readonly:
             raise ValueError("This GpuInstanceInfo instance is read-only")
-        cdef GpuInstancePlacement val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].placement), <void *>(val_._get_ptr()), sizeof(nvmlGpuInstancePlacement_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].placement), <void *>(val._get_ptr()), sizeof(nvmlGpuInstancePlacement_t) * 1)
 
     @property
     def device_(self):
@@ -27583,11 +27569,10 @@ cdef class ComputeInstanceInfo:
         )
 
     @placement.setter
-    def placement(self, val):
+    def placement(self, ComputeInstancePlacement val not None):
         if self._readonly:
             raise ValueError("This ComputeInstanceInfo instance is read-only")
-        cdef ComputeInstancePlacement val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].placement), <void *>(val_._get_ptr()), sizeof(nvmlComputeInstancePlacement_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].placement), <void *>(val._get_ptr()), sizeof(nvmlComputeInstancePlacement_t) * 1)
 
     @property
     def device_(self):
@@ -27963,16 +27948,15 @@ cdef class NvlinkFirmwareInfo:
         )
 
     @firmware_version.setter
-    def firmware_version(self, val):
+    def firmware_version(self, NvlinkFirmwareVersion val not None):
         if self._readonly:
             raise ValueError("This NvlinkFirmwareInfo instance is read-only")
-        cdef NvlinkFirmwareVersion val_ = val
         if len(val) > 100:
             raise ValueError(f"Expected length < 100 for field firmware_version, got {len(val)}")
         self._ptr[0].numValidEntries = len(val)
         if len(val) == 0:
             return
-        _cyb_memcpy(<void *>&(self._ptr[0].firmwareVersion), <void *>(val_._get_ptr()), sizeof(nvmlNvlinkFirmwareVersion_t) * self._ptr[0].numValidEntries)
+        _cyb_memcpy(<void *>&(self._ptr[0].firmwareVersion), <void *>(val._get_ptr()), sizeof(nvmlNvlinkFirmwareVersion_t) * self._ptr[0].numValidEntries)
 
     @staticmethod
     def from_buffer(buffer):
@@ -28122,13 +28106,12 @@ cdef class VgpuSchedulerLogInfo_v2:
         )
 
     @log_entries.setter
-    def log_entries(self, val):
+    def log_entries(self, VgpuSchedulerLogEntry_v2 val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerLogInfo_v2 instance is read-only")
-        cdef VgpuSchedulerLogEntry_v2 val_ = val
         if len(val) != 200:
             raise ValueError(f"Expected length { 200 } for field log_entries, got {len(val)}")
-        _cyb_memcpy(<void *>&(self._ptr[0].logEntries), <void *>(val_._get_ptr()), sizeof(nvmlVgpuSchedulerLogEntry_v2_t) * 200)
+        _cyb_memcpy(<void *>&(self._ptr[0].logEntries), <void *>(val._get_ptr()), sizeof(nvmlVgpuSchedulerLogEntry_v2_t) * 200)
 
     @property
     def engine_id(self):
@@ -28325,11 +28308,10 @@ cdef class GetCPER_v1:
         )
 
     @cursor.setter
-    def cursor(self, val):
+    def cursor(self, CPERCursor_v1 val not None):
         if self._readonly:
             raise ValueError("This GetCPER_v1 instance is read-only")
-        cdef CPERCursor_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].cursor), <void *>(val_._get_ptr()), sizeof(nvmlCPERCursor_v1_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].cursor), <void *>(val._get_ptr()), sizeof(nvmlCPERCursor_v1_t) * 1)
 
     @property
     def buffer(self):
@@ -28886,13 +28868,12 @@ cdef class GpuFabricInfo_v4:
         )
 
     @cliques.setter
-    def cliques(self, val):
+    def cliques(self, GpuFabricClique_v1 val not None):
         if self._readonly:
             raise ValueError("This GpuFabricInfo_v4 instance is read-only")
-        cdef GpuFabricClique_v1 val_ = val
         if len(val) != 64:
             raise ValueError(f"Expected length { 64 } for field cliques, got {len(val)}")
-        _cyb_memcpy(<void *>&(self._ptr[0].cliques), <void *>(val_._get_ptr()), sizeof(nvmlGpuFabricClique_v1_t) * 64)
+        _cyb_memcpy(<void *>&(self._ptr[0].cliques), <void *>(val._get_ptr()), sizeof(nvmlGpuFabricClique_v1_t) * 64)
 
     @property
     def cluster_uuid(self):
@@ -29281,11 +29262,10 @@ cdef class EccBankRemapperStatus_v1:
         )
 
     @histogram.setter
-    def histogram(self, val):
+    def histogram(self, EccBankRemapperHistogram_v1 val not None):
         if self._readonly:
             raise ValueError("This EccBankRemapperStatus_v1 instance is read-only")
-        cdef EccBankRemapperHistogram_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].histogram), <void *>(val_._get_ptr()), sizeof(nvmlEccBankRemapperHistogram_v1_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].histogram), <void *>(val._get_ptr()), sizeof(nvmlEccBankRemapperHistogram_v1_t) * 1)
 
     @property
     def active_remappings(self):
@@ -29462,11 +29442,10 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
         )
 
     @local_gpu_nvle_private_info.setter
-    def local_gpu_nvle_private_info(self, val):
+    def local_gpu_nvle_private_info(self, NvlinkNvlePrivateInfo_v1 val not None):
         if self._readonly:
             raise ValueError("This NvlinkSetupNvleEncryptionKey_v1 instance is read-only")
-        cdef NvlinkNvlePrivateInfo_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].localGpuNvlePrivateInfo), <void *>(val_._get_ptr()), sizeof(nvmlNvlinkNvlePrivateInfo_v1_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].localGpuNvlePrivateInfo), <void *>(val._get_ptr()), sizeof(nvmlNvlinkNvlePrivateInfo_v1_t) * 1)
 
     @property
     def remote_gpu_nvle_private_info(self):
@@ -29478,11 +29457,10 @@ cdef class NvlinkSetupNvleEncryptionKey_v1:
         )
 
     @remote_gpu_nvle_private_info.setter
-    def remote_gpu_nvle_private_info(self, val):
+    def remote_gpu_nvle_private_info(self, NvlinkNvlePrivateInfo_v1 val not None):
         if self._readonly:
             raise ValueError("This NvlinkSetupNvleEncryptionKey_v1 instance is read-only")
-        cdef NvlinkNvlePrivateInfo_v1 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].remoteGpuNvlePrivateInfo), <void *>(val_._get_ptr()), sizeof(nvmlNvlinkNvlePrivateInfo_v1_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].remoteGpuNvlePrivateInfo), <void *>(val._get_ptr()), sizeof(nvmlNvlinkNvlePrivateInfo_v1_t) * 1)
 
     @property
     def nvle_key(self):
@@ -30065,11 +30043,10 @@ cdef class VgpuSchedulerLog:
         )
 
     @scheduler_params.setter
-    def scheduler_params(self, val):
+    def scheduler_params(self, VgpuSchedulerParams val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerLog instance is read-only")
-        cdef VgpuSchedulerParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val_._get_ptr()), sizeof(nvmlVgpuSchedulerParams_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val._get_ptr()), sizeof(nvmlVgpuSchedulerParams_t) * 1)
 
     @property
     def log_entries(self):
@@ -30082,13 +30059,12 @@ cdef class VgpuSchedulerLog:
         )
 
     @log_entries.setter
-    def log_entries(self, val):
+    def log_entries(self, VgpuSchedulerLogEntry val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerLog instance is read-only")
-        cdef VgpuSchedulerLogEntry val_ = val
         if len(val) != 200:
             raise ValueError(f"Expected length { 200 } for field log_entries, got {len(val)}")
-        _cyb_memcpy(<void *>&(self._ptr[0].logEntries), <void *>(val_._get_ptr()), sizeof(nvmlVgpuSchedulerLogEntry_t) * 200)
+        _cyb_memcpy(<void *>&(self._ptr[0].logEntries), <void *>(val._get_ptr()), sizeof(nvmlVgpuSchedulerLogEntry_t) * 200)
 
     @property
     def engine_id(self):
@@ -30274,11 +30250,10 @@ cdef class VgpuSchedulerGetState:
         )
 
     @scheduler_params.setter
-    def scheduler_params(self, val):
+    def scheduler_params(self, VgpuSchedulerParams val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerGetState instance is read-only")
-        cdef VgpuSchedulerParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val_._get_ptr()), sizeof(nvmlVgpuSchedulerParams_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val._get_ptr()), sizeof(nvmlVgpuSchedulerParams_t) * 1)
 
     @property
     def scheduler_policy(self):
@@ -30444,11 +30419,10 @@ cdef class VgpuSchedulerStateInfo_v1:
         )
 
     @scheduler_params.setter
-    def scheduler_params(self, val):
+    def scheduler_params(self, VgpuSchedulerParams val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerStateInfo_v1 instance is read-only")
-        cdef VgpuSchedulerParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val_._get_ptr()), sizeof(nvmlVgpuSchedulerParams_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val._get_ptr()), sizeof(nvmlVgpuSchedulerParams_t) * 1)
 
     @property
     def version(self):
@@ -30638,11 +30612,10 @@ cdef class VgpuSchedulerLogInfo_v1:
         )
 
     @scheduler_params.setter
-    def scheduler_params(self, val):
+    def scheduler_params(self, VgpuSchedulerParams val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerLogInfo_v1 instance is read-only")
-        cdef VgpuSchedulerParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val_._get_ptr()), sizeof(nvmlVgpuSchedulerParams_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val._get_ptr()), sizeof(nvmlVgpuSchedulerParams_t) * 1)
 
     @property
     def log_entries(self):
@@ -30655,13 +30628,12 @@ cdef class VgpuSchedulerLogInfo_v1:
         )
 
     @log_entries.setter
-    def log_entries(self, val):
+    def log_entries(self, VgpuSchedulerLogEntry val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerLogInfo_v1 instance is read-only")
-        cdef VgpuSchedulerLogEntry val_ = val
         if len(val) != 200:
             raise ValueError(f"Expected length { 200 } for field log_entries, got {len(val)}")
-        _cyb_memcpy(<void *>&(self._ptr[0].logEntries), <void *>(val_._get_ptr()), sizeof(nvmlVgpuSchedulerLogEntry_t) * 200)
+        _cyb_memcpy(<void *>&(self._ptr[0].logEntries), <void *>(val._get_ptr()), sizeof(nvmlVgpuSchedulerLogEntry_t) * 200)
 
     @property
     def version(self):
@@ -30860,11 +30832,10 @@ cdef class VgpuSchedulerState_v1:
         )
 
     @scheduler_params.setter
-    def scheduler_params(self, val):
+    def scheduler_params(self, VgpuSchedulerSetParams val not None):
         if self._readonly:
             raise ValueError("This VgpuSchedulerState_v1 instance is read-only")
-        cdef VgpuSchedulerSetParams val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val_._get_ptr()), sizeof(nvmlVgpuSchedulerSetParams_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].schedulerParams), <void *>(val._get_ptr()), sizeof(nvmlVgpuSchedulerSetParams_t) * 1)
 
     @property
     def version(self):
@@ -31051,16 +31022,15 @@ cdef class GridLicensableFeatures:
         )
 
     @grid_licensable_features.setter
-    def grid_licensable_features(self, val):
+    def grid_licensable_features(self, GridLicensableFeature val not None):
         if self._readonly:
             raise ValueError("This GridLicensableFeatures instance is read-only")
-        cdef GridLicensableFeature val_ = val
         if len(val) > 3:
             raise ValueError(f"Expected length < 3 for field grid_licensable_features, got {len(val)}")
         self._ptr[0].licensableFeaturesCount = len(val)
         if len(val) == 0:
             return
-        _cyb_memcpy(<void *>&(self._ptr[0].gridLicensableFeatures), <void *>(val_._get_ptr()), sizeof(nvmlGridLicensableFeature_t) * self._ptr[0].licensableFeaturesCount)
+        _cyb_memcpy(<void *>&(self._ptr[0].gridLicensableFeatures), <void *>(val._get_ptr()), sizeof(nvmlGridLicensableFeature_t) * self._ptr[0].licensableFeaturesCount)
 
     @property
     def is_grid_license_supported(self):
@@ -31213,11 +31183,10 @@ cdef class NvLinkInfo_v2:
         )
 
     @firmware_info.setter
-    def firmware_info(self, val):
+    def firmware_info(self, NvlinkFirmwareInfo val not None):
         if self._readonly:
             raise ValueError("This NvLinkInfo_v2 instance is read-only")
-        cdef NvlinkFirmwareInfo val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].firmwareInfo), <void *>(val_._get_ptr()), sizeof(nvmlNvlinkFirmwareInfo_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].firmwareInfo), <void *>(val._get_ptr()), sizeof(nvmlNvlinkFirmwareInfo_t) * 1)
 
     @property
     def version(self):
@@ -31381,11 +31350,10 @@ cdef class NvLinkInfo_v3:
         )
 
     @firmware_info.setter
-    def firmware_info(self, val):
+    def firmware_info(self, NvlinkFirmwareInfo val not None):
         if self._readonly:
             raise ValueError("This NvLinkInfo_v3 instance is read-only")
-        cdef NvlinkFirmwareInfo val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].firmwareInfo), <void *>(val_._get_ptr()), sizeof(nvmlNvlinkFirmwareInfo_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].firmwareInfo), <void *>(val._get_ptr()), sizeof(nvmlNvlinkFirmwareInfo_t) * 1)
 
     @property
     def is_nvle_enabled(self):
@@ -32495,11 +32463,10 @@ cdef class _py_anon_pod8:
         )
 
     @dlppc2x.setter
-    def dlppc2x(self, val):
+    def dlppc2x(self, PerfMetricsDlppc2xSample val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod8 instance is read-only")
-        cdef PerfMetricsDlppc2xSample val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].dlppc2x), <void *>(val_._get_ptr()), sizeof(nvmlPerfMetricsDlppc2xSample_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].dlppc2x), <void *>(val._get_ptr()), sizeof(nvmlPerfMetricsDlppc2xSample_t) * 1)
 
     @property
     def pfpp1x(self):
@@ -32512,11 +32479,10 @@ cdef class _py_anon_pod8:
         )
 
     @pfpp1x.setter
-    def pfpp1x(self, val):
+    def pfpp1x(self, PerfMetricsPfpp1xSample val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod8 instance is read-only")
-        cdef PerfMetricsPfpp1xSample val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].pfpp1x), <void *>(val_._get_ptr()), sizeof(nvmlPerfMetricsPfpp1xSample_t) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].pfpp1x), <void *>(val._get_ptr()), sizeof(nvmlPerfMetricsPfpp1xSample_t) * 1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -33013,16 +32979,15 @@ cdef class PerfMetricsSamples_v1:
         )
 
     @samples.setter
-    def samples(self, val):
+    def samples(self, PerfMetricsSample val not None):
         if self._readonly:
             raise ValueError("This PerfMetricsSamples_v1 instance is read-only")
-        cdef PerfMetricsSample val_ = val
         if len(val) > 13:
             raise ValueError(f"Expected length < 13 for field samples, got {len(val)}")
         self._ptr[0].numSamples = len(val)
         if len(val) == 0:
             return
-        _cyb_memcpy(<void *>&(self._ptr[0].samples), <void *>(val_._get_ptr()), sizeof(nvmlPerfMetricsSample_t) * self._ptr[0].numSamples)
+        _cyb_memcpy(<void *>&(self._ptr[0].samples), <void *>(val._get_ptr()), sizeof(nvmlPerfMetricsSample_t) * self._ptr[0].numSamples)
 
     @staticmethod
     def from_buffer(buffer):

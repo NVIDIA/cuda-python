@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=e2dd61eb0d1396da070ce7005ceeec0edfa64b8f6f71c6f0a932c69a8b26169d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=89cb9e2ef4bdadbda244debacaf57a48637cb6525978886178c50943a8dea85e
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -1843,8 +1843,6 @@ cdef extern from 'cuda.h':
     ctypedef unsigned int CUlogIterator 'CUlogIterator'
 
 
-ctypedef CUDA_FABRIC_COPY_BATCH_OP_st CUDA_FABRIC_COPY_BATCH_OP_v1
-
 cdef extern from 'cuda.h':
     ctypedef struct CUctx_st:
         pass
@@ -2333,10 +2331,6 @@ cdef extern from 'cuda.h':
 
 
 cdef extern from 'cuda.h':
-    ctypedef CUDA_FABRIC_COPY_BATCH_OP_v1 CUDA_FABRIC_COPY_BATCH_OP 'CUDA_FABRIC_COPY_BATCH_OP'
-
-
-cdef extern from 'cuda.h':
     cdef struct CUDA_KERNEL_NODE_PARAMS_st:
         CUfunction func
         unsigned int gridDimX
@@ -2779,15 +2773,6 @@ cdef extern from 'cuda.h':
     ctypedef CUDA_EVENT_RECORD_NODE_PARAMS_st CUDA_EVENT_RECORD_NODE_PARAMS
 
 cdef extern from 'cuda.h':
-    cdef struct CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st:
-        size_t numOps
-        CUDA_FABRIC_COPY_BATCH_OP* opList
-        unsigned long long flags
-        CUcontext ctx
-        CUgreenCtx gCtx
-    ctypedef CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1
-
-cdef extern from 'cuda.h':
     cdef struct CUasyncNotificationInfo_st:
         CUasyncNotificationType type
         cuda_bindings_driver__anon_pod2 info
@@ -2919,10 +2904,6 @@ cdef extern from 'cuda.h':
         CUlaunchAttributeID id
         CUlaunchAttributeValue value
     ctypedef CUlaunchAttribute_st CUlaunchAttribute
-
-cdef extern from 'cuda.h':
-    ctypedef CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 CUDA_FABRIC_CPY_BATCH_NODE_PARAMS 'CUDA_FABRIC_CPY_BATCH_NODE_PARAMS'
-
 
 cdef extern from 'cuda.h':
     ctypedef void (*CUasyncCallback 'CUasyncCallback')(
@@ -3241,11 +3222,49 @@ cdef extern from 'cuda.h':
 
 
 cdef extern from 'cuda.h':
+    cdef struct CUDA_FABRIC_COPY_BATCH_OP_st:
+        CUfabricCpyOperand src
+        CUfabricCpyOperand dst
+        size_t size
+        unsigned int flags
+    ctypedef CUDA_FABRIC_COPY_BATCH_OP_st CUDA_FABRIC_COPY_BATCH_OP_v1
+
+cdef extern from 'cuda.h':
     ctypedef struct CUDA_FABRIC_COPY_BATCH_OP_st 'CUDA_FABRIC_COPY_BATCH_OP_st':
         CUfabricCpyOperand src
         CUfabricCpyOperand dst
         size_t size
         unsigned int flags
+
+cdef extern from 'cuda.h':
+    cdef struct CUDA_MEMCPY3D_BATCH_OP_st:
+        CUmemcpy3DOperand src
+        CUmemcpy3DOperand dst
+        CUextent3D extent
+        CUmemcpySrcAccessOrder srcAccessOrder
+        unsigned int flags
+    ctypedef CUDA_MEMCPY3D_BATCH_OP_st CUDA_MEMCPY3D_BATCH_OP_v1
+
+cdef extern from 'cuda.h':
+    ctypedef CUDA_FABRIC_COPY_BATCH_OP_v1 CUDA_FABRIC_COPY_BATCH_OP 'CUDA_FABRIC_COPY_BATCH_OP'
+
+
+cdef extern from 'cuda.h':
+    ctypedef CUDA_MEMCPY3D_BATCH_OP_v1 CUDA_MEMCPY3D_BATCH_OP 'CUDA_MEMCPY3D_BATCH_OP'
+
+
+cdef extern from 'cuda.h':
+    cdef struct CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st:
+        size_t numOps
+        CUDA_FABRIC_COPY_BATCH_OP* opList
+        unsigned long long flags
+        CUcontext ctx
+        CUgreenCtx gCtx
+    ctypedef CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1_st CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1
+
+cdef extern from 'cuda.h':
+    ctypedef CUDA_FABRIC_CPY_BATCH_NODE_PARAMS_V1 CUDA_FABRIC_CPY_BATCH_NODE_PARAMS 'CUDA_FABRIC_CPY_BATCH_NODE_PARAMS'
+
 
 cdef extern from 'cuda.h':
     cdef struct CUgraphNodeParams_st:
@@ -3272,15 +3291,6 @@ cdef extern from 'cuda.h':
     ctypedef CUgraphNodeParams_st CUgraphNodeParams
 
 cdef extern from 'cuda.h':
-    cdef struct CUDA_MEMCPY3D_BATCH_OP_st:
-        CUmemcpy3DOperand src
-        CUmemcpy3DOperand dst
-        CUextent3D extent
-        CUmemcpySrcAccessOrder srcAccessOrder
-        unsigned int flags
-    ctypedef CUDA_MEMCPY3D_BATCH_OP_st CUDA_MEMCPY3D_BATCH_OP_v1
-
-cdef extern from 'cuda.h':
     ctypedef CUresult (*CUgraphRecaptureCallback 'CUgraphRecaptureCallback')(
         void* data,
         CUgraphNode node,
@@ -3288,10 +3298,6 @@ cdef extern from 'cuda.h':
         const CUgraphNodeParams* recaptureParams,
         CUgraphRecaptureStatus status
     )
-
-
-cdef extern from 'cuda.h':
-    ctypedef CUDA_MEMCPY3D_BATCH_OP_v1 CUDA_MEMCPY3D_BATCH_OP 'CUDA_MEMCPY3D_BATCH_OP'
 
 
 
