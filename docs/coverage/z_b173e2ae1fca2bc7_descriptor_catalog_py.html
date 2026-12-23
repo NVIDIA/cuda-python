@@ -8,29 +8,29 @@
     <script type="text/javascript">
         contexts = {
   "a": "(empty)",
-  "b": "tests/test_ctk_root_discovery.py::test_canary_finds_nvvm|run",
-  "c": "tests/test_ctk_root_discovery.py::test_canary_fires_only_after_all_earlier_steps_fail|run",
-  "d": "tests/test_ctk_root_discovery.py::test_canary_misses_when_ctk_root_unrecognized|run",
-  "e": "tests/test_ctk_root_discovery.py::test_canary_misses_when_nvvm_not_in_ctk_root|run",
-  "f": "tests/test_ctk_root_discovery.py::test_canary_misses_when_subprocess_probe_fails|run",
-  "g": "tests/test_ctk_root_discovery.py::test_canary_skips_when_abs_path_none|run",
-  "h": "tests/test_ctk_root_discovery.py::test_cuda_home_takes_priority_over_canary|run",
-  "i": "tests/test_ctk_root_discovery.py::test_non_discoverable_lib_skips_canary_probe|run",
-  "j": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_finds_nvvm|run",
-  "k": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_misses_when_dir_missing|run",
-  "l": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
-  "m": "tests/test_driver_lib_loading.py::test_load_lib_no_cache_does_not_dispatch_ctk_lib_to_driver_path|run",
-  "n": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_skips_the_disk_search_but_loads_dependencies|run",
-  "o": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_survives_unlistable_wheel_dir_of_optional_dependency|run",
-  "p": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[conda]|run",
-  "q": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[site-packages]|run",
-  "r": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[system-search]|run",
-  "s": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-found]|run",
-  "t": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-missed]|run",
-  "u": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_unloaded_library_search_failure_precedes_dependency_loading|run",
-  "v": "tests/test_search_steps.py::test_library_rules_say_when_a_library_does_not_ship_for_a_platform|run",
-  "w": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_windows_arm64_prefers_arch_dir|run",
-  "x": "tests/test_cudart.py::test_getLocalRuntimeVersion|run",
+  "b": "tests/legacy_api/test_legacy_cudart.py::test_getLocalRuntimeVersion|run",
+  "c": "tests/test_ctk_root_discovery.py::test_canary_finds_nvvm|run",
+  "d": "tests/test_ctk_root_discovery.py::test_canary_fires_only_after_all_earlier_steps_fail|run",
+  "e": "tests/test_ctk_root_discovery.py::test_canary_misses_when_ctk_root_unrecognized|run",
+  "f": "tests/test_ctk_root_discovery.py::test_canary_misses_when_nvvm_not_in_ctk_root|run",
+  "g": "tests/test_ctk_root_discovery.py::test_canary_misses_when_subprocess_probe_fails|run",
+  "h": "tests/test_ctk_root_discovery.py::test_canary_skips_when_abs_path_none|run",
+  "i": "tests/test_ctk_root_discovery.py::test_cuda_home_takes_priority_over_canary|run",
+  "j": "tests/test_ctk_root_discovery.py::test_non_discoverable_lib_skips_canary_probe|run",
+  "k": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_finds_nvvm|run",
+  "l": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_misses_when_dir_missing|run",
+  "m": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
+  "n": "tests/test_driver_lib_loading.py::test_load_lib_no_cache_does_not_dispatch_ctk_lib_to_driver_path|run",
+  "o": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_skips_the_disk_search_but_loads_dependencies|run",
+  "p": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_already_loaded_library_survives_unlistable_wheel_dir_of_optional_dependency|run",
+  "q": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[conda]|run",
+  "r": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[site-packages]|run",
+  "s": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cuda_path_is_a_fallback_to_environment_and_native_search[system-search]|run",
+  "t": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-found]|run",
+  "u": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_library_loaded_during_early_search_reuses_existing_handle[wheel-missed]|run",
+  "v": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_unloaded_library_search_failure_precedes_dependency_loading|run",
+  "w": "tests/test_search_steps.py::test_library_rules_say_when_a_library_does_not_ship_for_a_platform|run",
+  "x": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_windows_arm64_prefers_arch_dir|run",
   "y": "tests/test_load_nvidia_dynamic_lib.py::test_library_filenames_belong_to_one_libname[windows]|run",
   "z": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cudnn_arm64_archive_layout_reaches_loader|run",
   "A": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_find_lib_in_dir_reports_an_unlistable_directory_as_a_miss[windows]|run",
@@ -79,114 +79,113 @@
   "*": "tests/test_search_steps.py::test_only_flagged_libraries_get_the_platform_file_checks[nvvm-platform4-True-No arm64-compatible PE file: known nvvm DLL]|run",
   "+": "tests/test_search_steps.py::test_search_context_reads_the_rules_of_the_platform[windows-arm64]|run",
   ",": "tests/test_search_steps.py::test_search_context_reads_the_rules_of_the_platform[windows-x64]|run",
-  "-": "tests/legacy_api/test_legacy_cudart.py::test_getLocalRuntimeVersion|run",
-  ".": "tests/test_ctk_root_discovery.py::test_not_found_error_lists_every_miss_in_search_order|run",
-  "/": "tests/test_load_nvidia_dynamic_lib.py::test_library_filenames_belong_to_one_libname[linux]|run",
-  ":": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_found_in_conda|run",
-  ";": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_not_found_raises_error|run",
-  "=": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_search_order_conda_before_cuda_home|run",
-  "?": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_find_lib_in_dir_reports_an_unlistable_directory_as_a_miss[linux]|run",
-  "@": "tests/test_search_steps.py::TestAnchorRelDirs::test_nvvm_cuda_home_linux|run",
-  "[": "tests/test_search_steps.py::TestFindInConda::test_found_linux|run",
-  "]": "tests/test_search_steps.py::TestFindInConda::test_linux_declared_versioned_soname_found_in_lib_dir|run",
-  "^": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.5.0]|run",
-  "_": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.backup]|run",
-  "`": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.14]|run",
-  "{": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so]|run",
-  "|": "tests/test_search_steps.py::TestFindInConda::test_misses_with_empty_conda_prefix|run",
-  "}": "tests/test_search_steps.py::TestFindInConda::test_misses_without_conda_prefix|run",
-  "~": "tests/test_search_steps.py::TestFindInCudaHome::test_found_linux|run",
-  "ab": "tests/test_search_steps.py::TestFindInCudaHome::test_misses_without_env_var|run",
-  "bb": "tests/test_search_steps.py::TestFindInCudaHome::test_symlink_parent_root_selects_correct_library|run",
-  "cb": "tests/test_search_steps.py::TestFindInSitePackages::test_found_linux|run",
-  "db": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_declared_sonames_follow_preference_order|run",
-  "eb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_declared_versioned_soname_does_not_need_unversioned_link|run",
-  "fb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_rejects_undeclared_filename[libcudart.so.13.5.0]|run",
-  "gb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_rejects_undeclared_filename[libcudart.so.13.backup]|run",
-  "hb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_rejects_undeclared_filename[libcudart.so.14]|run",
-  "ib": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_rejects_undeclared_filename[libcudart.so]|run",
-  "jb": "tests/test_search_steps.py::TestFindInSitePackages::test_misses_when_no_rel_dirs|run",
-  "kb": "tests/test_search_steps.py::TestFindInSitePackages::test_not_found_appends_error|run",
-  "lb": "tests/test_search_steps.py::TestFindInSitePackages::test_nvvm_linux_wheel_accepts_declared_unversioned_filename|run",
-  "mb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_nccl_home_prefers_canonical_installed_layout|run",
-  "nb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[cudnn-CUDNN_PATH-lib64-libcudnn.so.9]|run",
-  "ob": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[cudnn-CUDNN_PATH-lib-libcudnn.so.9]|run",
-  "pb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-build/lib-libnccl.so.2]|run",
-  "qb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-lib64-libnccl.so.2]|run",
-  "rb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-lib-libnccl.so.2]|run",
-  "sb": "tests/test_search_steps.py::TestMissReports::test_product_root_miss_reports_each_directory_searched|run",
-  "tb": "tests/test_search_steps.py::TestRunFindSteps::test_combines_misses_in_step_order|run",
-  "ub": "tests/test_search_steps.py::TestRunFindSteps::test_empty_steps|run",
-  "vb": "tests/test_search_steps.py::TestRunFindSteps::test_returns_first_hit|run",
-  "wb": "tests/test_search_steps.py::TestRunFindSteps::test_returns_not_found_when_all_miss|run",
-  "xb": "tests/test_search_steps.py::TestRunFindSteps::test_skips_misses_returns_later_hit|run",
-  "yb": "tests/test_search_steps.py::TestSearchContext::test_lib_searched_for_linux|run",
-  "zb": "tests/test_search_steps.py::TestSearchContext::test_raise_not_found_empty_messages|run",
-  "Ab": "tests/test_search_steps.py::TestSearchContext::test_raise_not_found_includes_messages|run",
-  "Bb": "tests/test_search_steps.py::test_only_flagged_libraries_get_the_platform_file_checks[cudart-platform0-False-No such file: libcudart.so.13 or libcudart.so.12]|run",
-  "Cb": "tests/test_search_steps.py::test_only_flagged_libraries_get_the_platform_file_checks[nvvm-platform2-False-No such file: libnvvm.so.4 or libnvvm.so]|run",
-  "Db": "tests/test_search_steps.py::test_search_context_reads_the_rules_of_the_platform[linux]|run",
-  "Eb": "tests/test_search_steps.py::TestAnchorRelDirs::test_windows_search_dirs_arch_only_constructors|run",
-  "Fb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cublasLt]|run",
-  "Gb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cublas]|run",
-  "Hb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cublasmp]|run",
-  "Ib": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cuda]|run",
-  "Jb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudart]|run",
-  "Kb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudensitymat]|run",
-  "Lb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudla]|run",
-  "Mb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudnn]|run",
-  "Nb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudss]|run",
-  "Ob": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cufftMp]|run",
-  "Pb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cufft]|run",
-  "Qb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cufftw]|run",
-  "Rb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cufile]|run",
-  "Sb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cupauliprop]|run",
-  "Tb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cupti]|run",
-  "Ub": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[curand]|run",
-  "Vb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusolverMg]|run",
-  "Wb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusolverMp]|run",
-  "Xb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusolver]|run",
-  "Yb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusparseLt]|run",
-  "Zb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusparse]|run",
-  "0b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[custabilizer]|run",
-  "1b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[custatevec]|run",
-  "2b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cutensorMg]|run",
-  "3b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cutensorMp]|run",
-  "4b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cutensor]|run",
-  "5b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cutensornet]|run",
-  "6b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[mathdx]|run",
-  "7b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nccl]|run",
-  "8b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppc]|run",
-  "9b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppial]|run",
-  "!b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppicc]|run",
-  "#b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppidei]|run",
-  "$b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppif]|run",
-  "%b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppig]|run",
-  "'b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppim]|run",
-  "(b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppist]|run",
-  ")b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppisu]|run",
-  "*b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppitc]|run",
-  "+b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[npps]|run",
-  ",b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvJitLink]|run",
-  "-b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvblas]|run",
-  ".b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvcudla]|run",
-  "/b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvfatbin]|run",
-  ":b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvjpeg]|run",
-  ";b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvml]|run",
-  "=b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvpl_fftw]|run",
-  "?b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvrtc]|run",
-  "@b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvshmem_host]|run",
-  "[b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvvm]|run",
-  "]b": "tests/test_descriptor_catalog.py::test_windows_search_dirs_do_not_include_unsupported_arches[cudla]|run",
-  "^b": "tests/test_load_nvidia_dynamic_lib.py::test_supported_libnames_windows_site_packages_libdirs_ctk_consistency[arm64]|run",
-  "_b": "tests/test_load_nvidia_dynamic_lib.py::test_supported_libnames_windows_site_packages_libdirs_ctk_consistency[x64]|run",
-  "`b": "tests/test_search_steps.py::TestAnchorRelDirs::test_cudla_uses_arm64_only_windows_anchor|run",
-  "{b": "tests/test_search_steps.py::TestAnchorRelDirs::test_cupti_has_custom_windows_paths|run",
-  "|b": "tests/test_search_steps.py::TestAnchorRelDirs::test_nvvm_has_custom_windows_paths|run",
-  "}b": "tests/test_search_steps.py::TestAnchorRelDirs::test_regular_ctk_libs_use_defaults[cublas]|run",
-  "~b": "tests/test_search_steps.py::TestAnchorRelDirs::test_regular_ctk_libs_use_defaults[cudart]|run",
-  "ac": "tests/test_search_steps.py::TestAnchorRelDirs::test_regular_ctk_libs_use_defaults[nvrtc]|run",
-  "bc": "tests/test_descriptor_catalog.py::test_cudnn_metadata_matches_supported_layouts|run"
+  "-": "tests/test_ctk_root_discovery.py::test_not_found_error_lists_every_miss_in_search_order|run",
+  ".": "tests/test_load_nvidia_dynamic_lib.py::test_library_filenames_belong_to_one_libname[linux]|run",
+  "/": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_found_in_conda|run",
+  ":": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_not_found_raises_error|run",
+  ";": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_cupti_search_order_conda_before_cuda_home|run",
+  "=": "tests/test_load_nvidia_dynamic_lib_using_mocker.py::test_find_lib_in_dir_reports_an_unlistable_directory_as_a_miss[linux]|run",
+  "?": "tests/test_search_steps.py::TestAnchorRelDirs::test_nvvm_cuda_home_linux|run",
+  "@": "tests/test_search_steps.py::TestFindInConda::test_found_linux|run",
+  "[": "tests/test_search_steps.py::TestFindInConda::test_linux_declared_versioned_soname_found_in_lib_dir|run",
+  "]": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.5.0]|run",
+  "^": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.13.backup]|run",
+  "_": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.14]|run",
+  "`": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so]|run",
+  "{": "tests/test_search_steps.py::TestFindInConda::test_misses_with_empty_conda_prefix|run",
+  "|": "tests/test_search_steps.py::TestFindInConda::test_misses_without_conda_prefix|run",
+  "}": "tests/test_search_steps.py::TestFindInCudaHome::test_found_linux|run",
+  "~": "tests/test_search_steps.py::TestFindInCudaHome::test_misses_without_env_var|run",
+  "ab": "tests/test_search_steps.py::TestFindInCudaHome::test_symlink_parent_root_selects_correct_library|run",
+  "bb": "tests/test_search_steps.py::TestFindInSitePackages::test_found_linux|run",
+  "cb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_declared_sonames_follow_preference_order|run",
+  "db": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_declared_versioned_soname_does_not_need_unversioned_link|run",
+  "eb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_rejects_undeclared_filename[libcudart.so.13.5.0]|run",
+  "fb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_rejects_undeclared_filename[libcudart.so.13.backup]|run",
+  "gb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_rejects_undeclared_filename[libcudart.so.14]|run",
+  "hb": "tests/test_search_steps.py::TestFindInSitePackages::test_linux_rejects_undeclared_filename[libcudart.so]|run",
+  "ib": "tests/test_search_steps.py::TestFindInSitePackages::test_misses_when_no_rel_dirs|run",
+  "jb": "tests/test_search_steps.py::TestFindInSitePackages::test_not_found_appends_error|run",
+  "kb": "tests/test_search_steps.py::TestFindInSitePackages::test_nvvm_linux_wheel_accepts_declared_unversioned_filename|run",
+  "lb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_nccl_home_prefers_canonical_installed_layout|run",
+  "mb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[cudnn-CUDNN_PATH-lib64-libcudnn.so.9]|run",
+  "nb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[cudnn-CUDNN_PATH-lib-libcudnn.so.9]|run",
+  "ob": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-build/lib-libnccl.so.2]|run",
+  "pb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-lib64-libnccl.so.2]|run",
+  "qb": "tests/test_search_steps.py::TestLinuxInstallRoots::test_product_root_finds_supported_layouts[nccl-NCCL_HOME-lib-libnccl.so.2]|run",
+  "rb": "tests/test_search_steps.py::TestMissReports::test_product_root_miss_reports_each_directory_searched|run",
+  "sb": "tests/test_search_steps.py::TestRunFindSteps::test_combines_misses_in_step_order|run",
+  "tb": "tests/test_search_steps.py::TestRunFindSteps::test_empty_steps|run",
+  "ub": "tests/test_search_steps.py::TestRunFindSteps::test_returns_first_hit|run",
+  "vb": "tests/test_search_steps.py::TestRunFindSteps::test_returns_not_found_when_all_miss|run",
+  "wb": "tests/test_search_steps.py::TestRunFindSteps::test_skips_misses_returns_later_hit|run",
+  "xb": "tests/test_search_steps.py::TestSearchContext::test_lib_searched_for_linux|run",
+  "yb": "tests/test_search_steps.py::TestSearchContext::test_raise_not_found_empty_messages|run",
+  "zb": "tests/test_search_steps.py::TestSearchContext::test_raise_not_found_includes_messages|run",
+  "Ab": "tests/test_search_steps.py::test_only_flagged_libraries_get_the_platform_file_checks[cudart-platform0-False-No such file: libcudart.so.13 or libcudart.so.12]|run",
+  "Bb": "tests/test_search_steps.py::test_only_flagged_libraries_get_the_platform_file_checks[nvvm-platform2-False-No such file: libnvvm.so.4 or libnvvm.so]|run",
+  "Cb": "tests/test_search_steps.py::test_search_context_reads_the_rules_of_the_platform[linux]|run",
+  "Db": "tests/test_search_steps.py::TestAnchorRelDirs::test_windows_search_dirs_arch_only_constructors|run",
+  "Eb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cublasLt]|run",
+  "Fb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cublas]|run",
+  "Gb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cublasmp]|run",
+  "Hb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cuda]|run",
+  "Ib": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudart]|run",
+  "Jb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudensitymat]|run",
+  "Kb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudla]|run",
+  "Lb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudnn]|run",
+  "Mb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cudss]|run",
+  "Nb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cufftMp]|run",
+  "Ob": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cufft]|run",
+  "Pb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cufftw]|run",
+  "Qb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cufile]|run",
+  "Rb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cupauliprop]|run",
+  "Sb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cupti]|run",
+  "Tb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[curand]|run",
+  "Ub": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusolverMg]|run",
+  "Vb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusolverMp]|run",
+  "Wb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusolver]|run",
+  "Xb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusparseLt]|run",
+  "Yb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cusparse]|run",
+  "Zb": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[custabilizer]|run",
+  "0b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[custatevec]|run",
+  "1b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cutensorMg]|run",
+  "2b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cutensorMp]|run",
+  "3b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cutensor]|run",
+  "4b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[cutensornet]|run",
+  "5b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[mathdx]|run",
+  "6b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nccl]|run",
+  "7b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppc]|run",
+  "8b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppial]|run",
+  "9b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppicc]|run",
+  "!b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppidei]|run",
+  "#b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppif]|run",
+  "$b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppig]|run",
+  "%b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppim]|run",
+  "'b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppist]|run",
+  "(b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppisu]|run",
+  ")b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nppitc]|run",
+  "*b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[npps]|run",
+  "+b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvJitLink]|run",
+  ",b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvblas]|run",
+  "-b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvcudla]|run",
+  ".b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvfatbin]|run",
+  "/b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvjpeg]|run",
+  ":b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvml]|run",
+  ";b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvpl_fftw]|run",
+  "=b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvrtc]|run",
+  "?b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvshmem_host]|run",
+  "@b": "tests/test_descriptor_catalog.py::test_windows_install_root_env_metadata_is_complete[nvvm]|run",
+  "[b": "tests/test_descriptor_catalog.py::test_windows_search_dirs_do_not_include_unsupported_arches[cudla]|run",
+  "]b": "tests/test_load_nvidia_dynamic_lib.py::test_supported_libnames_windows_site_packages_libdirs_ctk_consistency[arm64]|run",
+  "^b": "tests/test_load_nvidia_dynamic_lib.py::test_supported_libnames_windows_site_packages_libdirs_ctk_consistency[x64]|run",
+  "_b": "tests/test_search_steps.py::TestAnchorRelDirs::test_cudla_uses_arm64_only_windows_anchor|run",
+  "`b": "tests/test_search_steps.py::TestAnchorRelDirs::test_cupti_has_custom_windows_paths|run",
+  "{b": "tests/test_search_steps.py::TestAnchorRelDirs::test_nvvm_has_custom_windows_paths|run",
+  "|b": "tests/test_search_steps.py::TestAnchorRelDirs::test_regular_ctk_libs_use_defaults[cublas]|run",
+  "}b": "tests/test_search_steps.py::TestAnchorRelDirs::test_regular_ctk_libs_use_defaults[cudart]|run",
+  "~b": "tests/test_search_steps.py::TestAnchorRelDirs::test_regular_ctk_libs_use_defaults[nvrtc]|run",
+  "ac": "tests/test_descriptor_catalog.py::test_cudnn_metadata_matches_supported_layouts|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -249,7 +248,7 @@
             <a id="nextFileLink" class="nav" href="z_b173e2ae1fca2bc7_dynamic_lib_subprocess_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 00:55 +0000
+            created at 2026-12-23 01:12 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -289,15 +288,15 @@
     <p class="pln"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">    <span class="op">@</span><span class="nam">classmethod</span>&nbsp;</span><span class="r"><label for="ctxs24" class="ctx">(empty)</label></span></p>
     <p class="run"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">    <span class="key">def</span> <span class="nam">x64_only</span><span class="op">(</span><span class="nam">cls</span><span class="op">,</span> <span class="op">*</span><span class="nam">paths</span><span class="op">:</span> <span class="nam">str</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">WindowsSearchDirs</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs25" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">        <span class="key">return</span> <span class="nam">cls</span><span class="op">(</span><span class="nam">x64</span><span class="op">=</span><span class="nam">paths</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs26"><span class="r"><label for="ctxs26" class="ctx">3 ctx</label></span><span class="ctxs">2a bcEb</span></p>
+    <p class="run"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">        <span class="key">return</span> <span class="nam">cls</span><span class="op">(</span><span class="nam">x64</span><span class="op">=</span><span class="nam">paths</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs26"><span class="r"><label for="ctxs26" class="ctx">3 ctx</label></span><span class="ctxs">2a acDb</span></p>
     <p class="pln"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t">    <span class="op">@</span><span class="nam">classmethod</span>&nbsp;</span><span class="r"><label for="ctxs28" class="ctx">(empty)</label></span></p>
     <p class="run"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t">    <span class="key">def</span> <span class="nam">arm64_only</span><span class="op">(</span><span class="nam">cls</span><span class="op">,</span> <span class="op">*</span><span class="nam">paths</span><span class="op">:</span> <span class="nam">str</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">WindowsSearchDirs</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs29" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">        <span class="key">return</span> <span class="nam">cls</span><span class="op">(</span><span class="nam">arm64</span><span class="op">=</span><span class="nam">paths</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs30"><span class="r"><label for="ctxs30" class="ctx">2 ctx</label></span><span class="ctxs">2a Eb</span></p>
+    <p class="run"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">        <span class="key">return</span> <span class="nam">cls</span><span class="op">(</span><span class="nam">arm64</span><span class="op">=</span><span class="nam">paths</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs30"><span class="r"><label for="ctxs30" class="ctx">2 ctx</label></span><span class="ctxs">2a Db</span></p>
     <p class="pln"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="key">def</span> <span class="nam">for_arch</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">target_arch</span><span class="op">:</span> <span class="nam">WindowsArch</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">tuple</span><span class="op">[</span><span class="nam">str</span><span class="op">,</span> <span class="op">...</span><span class="op">]</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs32" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">        <span class="nam">dirs</span><span class="op">:</span> <span class="nam">tuple</span><span class="op">[</span><span class="nam">str</span><span class="op">,</span> <span class="op">...</span><span class="op">]</span> <span class="op">=</span> <span class="nam">getattr</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">target_arch</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs33"><span class="r"><label for="ctxs33" class="ctx">131 ctx</label></span><span class="ctxs">2a b c d e f g h i j k l w x FbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]bm y ^b_bn o p q r z A s t u `b{b|b}b~bacB C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 ! # $ % ' v ( ) * + , </span></p>
-    <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">        <span class="key">return</span> <span class="nam">dirs</span>&nbsp;</span><input type="checkbox" id="ctxs34"><span class="r"><label for="ctxs34" class="ctx">131 ctx</label></span><span class="ctxs">2a b c d e f g h i j k l w x FbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]bm y ^b_bn o p q r z A s t u `b{b|b}b~bacB C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 ! # $ % ' v ( ) * + , </span></p>
+    <p class="run"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">        <span class="nam">dirs</span><span class="op">:</span> <span class="nam">tuple</span><span class="op">[</span><span class="nam">str</span><span class="op">,</span> <span class="op">...</span><span class="op">]</span> <span class="op">=</span> <span class="nam">getattr</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">target_arch</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs33"><span class="r"><label for="ctxs33" class="ctx">131 ctx</label></span><span class="ctxs">2a b c d e f g h i j k l m x EbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[bn y ]b^bo p q r s z A t u v _b`b{b|b}b~bB C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 ! # $ % ' w ( ) * + , </span></p>
+    <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">        <span class="key">return</span> <span class="nam">dirs</span>&nbsp;</span><input type="checkbox" id="ctxs34"><span class="r"><label for="ctxs34" class="ctx">131 ctx</label></span><span class="ctxs">2a b c d e f g h i j k l m x EbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[bn y ]b^bo p q r s z A t u v _b`b{b|b}b~bB C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 ! # $ % ' w ( ) * + , </span></p>
     <p class="pln"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t"><span class="com"># Windows CTK before 13.4 was x64-only and used the common bin directory.</span>&nbsp;</span><span class="r"></span></p>
@@ -344,7 +343,7 @@
     <p class="pln"><span class="n"><a id="t78" href="#t78">78</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t79" href="#t79">79</a></span><span class="t">    <span class="key">def</span> <span class="nam">rules</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">_windows_arch</span><span class="op">:</span> <span class="key">None</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">LibRules</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs79" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t80" href="#t80">80</a></span><span class="t">        <span class="com"># Takes the same argument as WindowsLib.rules; Linux has one layout.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t81" href="#t81">81</a></span><span class="t">        <span class="key">return</span> <span class="nam">LibRules</span><span class="op">(</span>&nbsp;</span><input type="checkbox" id="ctxs81"><span class="r"><label for="ctxs81" class="ctx">69 ctx</label></span><span class="ctxs">2a - b c d e f g h i . j k l m / n o p q r : ; = ? s t u @ [ ] ^ _ ` { | } ~ abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbv BbCbDb</span></p>
+    <p class="run"><span class="n"><a id="t81" href="#t81">81</a></span><span class="t">        <span class="key">return</span> <span class="nam">LibRules</span><span class="op">(</span>&nbsp;</span><input type="checkbox" id="ctxs81"><span class="r"><label for="ctxs81" class="ctx">69 ctx</label></span><span class="ctxs">2a b c d e f g h i j - k l m n . o p q r s / : ; = t u v ? @ [ ] ^ _ ` { | } ~ abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbw AbBbCb</span></p>
     <p class="run run2"><span class="n"><a id="t82" href="#t82">82</a></span><span class="t">            <span class="nam">is_available</span><span class="op">=</span><span class="nam">bool</span><span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">sonames</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t83" href="#t83">83</a></span><span class="t">            <span class="nam">filenames</span><span class="op">=</span><span class="nam">self</span><span class="op">.</span><span class="nam">sonames</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t84" href="#t84">84</a></span><span class="t">            <span class="nam">site_packages_rel_dirs</span><span class="op">=</span><span class="nam">self</span><span class="op">.</span><span class="nam">site_packages</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -371,7 +370,7 @@
     <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t">    <span class="nam">check_binary_arch</span><span class="op">:</span> <span class="nam">bool</span> <span class="op">=</span> <span class="key">False</span>&nbsp;</span><span class="r"><label for="ctxs105" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t106" href="#t106">106</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t107" href="#t107">107</a></span><span class="t">    <span class="key">def</span> <span class="nam">rules</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">arch</span><span class="op">:</span> <span class="nam">WindowsArch</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">LibRules</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs107" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t">        <span class="key">return</span> <span class="nam">LibRules</span><span class="op">(</span>&nbsp;</span><input type="checkbox" id="ctxs108"><span class="r"><label for="ctxs108" class="ctx">72 ctx</label></span><span class="ctxs">1abcdefghijklwxmynopqrzAstuBCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%'v()*+,</span></p>
+    <p class="run"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t">        <span class="key">return</span> <span class="nam">LibRules</span><span class="op">(</span>&nbsp;</span><input type="checkbox" id="ctxs108"><span class="r"><label for="ctxs108" class="ctx">72 ctx</label></span><span class="ctxs">1abcdefghijklmxnyopqrszAtuvBCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%'w()*+,</span></p>
     <p class="run run2"><span class="n"><a id="t109" href="#t109">109</a></span><span class="t">            <span class="nam">is_available</span><span class="op">=</span><span class="nam">arch</span> <span class="key">in</span> <span class="nam">self</span><span class="op">.</span><span class="nam">arches</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t110" href="#t110">110</a></span><span class="t">            <span class="nam">filenames</span><span class="op">=</span><span class="nam">self</span><span class="op">.</span><span class="nam">dlls</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t111" href="#t111">111</a></span><span class="t">            <span class="nam">site_packages_rel_dirs</span><span class="op">=</span><span class="nam">self</span><span class="op">.</span><span class="nam">site_packages</span><span class="op">.</span><span class="nam">for_arch</span><span class="op">(</span><span class="nam">arch</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -399,8 +398,8 @@
     <p class="pln"><span class="n"><a id="t133" href="#t133">133</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t134" href="#t134">134</a></span><span class="t">    <span class="key">def</span> <span class="nam">on</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">platform</span><span class="op">:</span> <span class="nam">Platform</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">LibRules</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs134" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t135" href="#t135">135</a></span><span class="t">        <span class="str">&quot;&quot;&quot;The search rules of this library on *platform*.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t136" href="#t136">136</a></span><span class="t">        <span class="nam">rules</span><span class="op">:</span> <span class="nam">LibRules</span> <span class="op">=</span> <span class="nam">getattr</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">platform</span><span class="op">.</span><span class="nam">os</span><span class="op">)</span><span class="op">.</span><span class="nam">rules</span><span class="op">(</span><span class="nam">platform</span><span class="op">.</span><span class="nam">windows_arch</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs136"><span class="r"><label for="ctxs136" class="ctx">119 ctx</label></span><span class="ctxs">2a - b c d e f g h i . j k l w x m / y n o p q r z : ; = ? A s t u @ B C [ D E ] ^ _ ` { | } ~ F G abH I J K bbL M N cbO P Q R S dbebfbgbhbibjbkbT U lbV W X Y Z 0 1 2 mbnbobpbqbrbsb3 tbubvbwbxbyb4 zbAb5 6 7 8 9 ! # $ % ' v Bb( Cb) * Db+ , </span></p>
-    <p class="run"><span class="n"><a id="t137" href="#t137">137</a></span><span class="t">        <span class="key">return</span> <span class="nam">rules</span>&nbsp;</span><input type="checkbox" id="ctxs137"><span class="r"><label for="ctxs137" class="ctx">119 ctx</label></span><span class="ctxs">2a - b c d e f g h i . j k l w x m / y n o p q r z : ; = ? A s t u @ B C [ D E ] ^ _ ` { | } ~ F G abH I J K bbL M N cbO P Q R S dbebfbgbhbibjbkbT U lbV W X Y Z 0 1 2 mbnbobpbqbrbsb3 tbubvbwbxbyb4 zbAb5 6 7 8 9 ! # $ % ' v Bb( Cb) * Db+ , </span></p>
+    <p class="run"><span class="n"><a id="t136" href="#t136">136</a></span><span class="t">        <span class="nam">rules</span><span class="op">:</span> <span class="nam">LibRules</span> <span class="op">=</span> <span class="nam">getattr</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">platform</span><span class="op">.</span><span class="nam">os</span><span class="op">)</span><span class="op">.</span><span class="nam">rules</span><span class="op">(</span><span class="nam">platform</span><span class="op">.</span><span class="nam">windows_arch</span><span class="op">)</span>&nbsp;</span><input type="checkbox" id="ctxs136"><span class="r"><label for="ctxs136" class="ctx">118 ctx</label></span><span class="ctxs">2a b c d e f g h i j - k l m x n . y o p q r s z / : ; = A t u v ? B C @ D E [ ] ^ _ ` { | } F G ~ H I J K abL M N bbO P Q R S cbdbebfbgbhbibjbT U kbV W X Y Z 0 1 2 lbmbnbobpbqbrb3 sbtbubvbwbxb4 ybzb5 6 7 8 9 ! # $ % ' w Ab( Bb) * Cb+ , </span></p>
+    <p class="run"><span class="n"><a id="t137" href="#t137">137</a></span><span class="t">        <span class="key">return</span> <span class="nam">rules</span>&nbsp;</span><input type="checkbox" id="ctxs137"><span class="r"><label for="ctxs137" class="ctx">118 ctx</label></span><span class="ctxs">2a b c d e f g h i j - k l m x n . y o p q r s z / : ; = A t u v ? B C @ D E [ ] ^ _ ` { | } F G ~ H I J K abL M N bbO P Q R S cbdbebfbgbhbibjbT U kbV W X Y Z 0 1 2 lbmbnbobpbqbrb3 sbtbubvbwbxb4 ybzb5 6 7 8 9 ! # $ % ' w Ab( Bb) * Cb+ , </span></p>
     <p class="pln"><span class="n"><a id="t138" href="#t138">138</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t139" href="#t139">139</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t140" href="#t140">140</a></span><span class="t"><span class="nam">DESCRIPTOR_CATALOG</span><span class="op">:</span> <span class="nam">tuple</span><span class="op">[</span><span class="nam">DescriptorSpec</span><span class="op">,</span> <span class="op">...</span><span class="op">]</span> <span class="op">=</span> <span class="op">(</span>&nbsp;</span><span class="r"><label for="ctxs140" class="ctx">(empty)</label></span></p>
@@ -920,8 +919,8 @@
     <p class="run run2"><span class="n"><a id="t654" href="#t654">654</a></span><span class="t">            <span class="nam">dlls</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;mathdx64_0.dll&quot;</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t655" href="#t655">655</a></span><span class="t">            <span class="nam">arches</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;x64&quot;</span><span class="op">,</span> <span class="str">&quot;arm64&quot;</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t656" href="#t656">656</a></span><span class="t">            <span class="nam">site_packages</span><span class="op">=</span><span class="nam">WindowsSearchDirs</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t657" href="#t657">657</a></span><span class="t">                <span class="nam">x64</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;nvidia/cu13/bin&quot;</span><span class="op">,</span> <span class="str">&quot;nvidia/cu12/bin&quot;</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t658" href="#t658">658</a></span><span class="t">                <span class="nam">arm64</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;nvidia/cu13/bin&quot;</span><span class="op">,</span> <span class="str">&quot;nvidia/cu12/bin&quot;</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t657" href="#t657">657</a></span><span class="t">                <span class="nam">x64</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;nvidia/cu13/bin/x86_64&quot;</span><span class="op">,</span> <span class="str">&quot;nvidia/cu13/bin&quot;</span><span class="op">,</span> <span class="str">&quot;nvidia/cu12/bin&quot;</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t658" href="#t658">658</a></span><span class="t">                <span class="nam">arm64</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;nvidia/cu13/bin/arm64&quot;</span><span class="op">,</span> <span class="str">&quot;nvidia/cu13/bin&quot;</span><span class="op">,</span> <span class="str">&quot;nvidia/cu12/bin&quot;</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t659" href="#t659">659</a></span><span class="t">            <span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t660" href="#t660">660</a></span><span class="t">        <span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t661" href="#t661">661</a></span><span class="t">        <span class="nam">dependencies</span><span class="op">=</span><span class="op">(</span><span class="str">&quot;nvrtc&quot;</span><span class="op">,</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -1117,7 +1116,7 @@
             <a class="nav" href="z_b173e2ae1fca2bc7_dynamic_lib_subprocess_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 00:55 +0000
+            created at 2026-12-23 01:12 +0000
         </p>
     </div>
 </footer>

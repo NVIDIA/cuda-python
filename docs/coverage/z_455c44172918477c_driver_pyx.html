@@ -94,14 +94,14 @@
   "`": "tests/test_cufile.py::test_buf_register_host_memory|run",
   "{": "tests/test_cufile.py::test_cufile_read_write_host_memory|run",
   "|": "tests/nvml/test_cuda.py::test_cuda_device_order|run",
-  "}": "tests/test_cufile.py::test_batch_io_cancel|setup",
+  "}": "tests/test_cufile.py::test_buf_register_host_memory|setup",
   "~": "tests/test_cuda.py::test_get_error_string_and_name_reject_unknown_error_code|run",
   "ab": "tests/test_cuda.py::test_array_member_assignment_and_aliased_dealloc|run",
   "bb": "tests/test_cuda.py::test_device_set_graph_mem_attribute_takes_a_value|run",
   "cb": "tests/test_cufile.py::test_batch_io_basic|setup",
-  "db": "tests/test_cufile.py::test_batch_io_large_operations|setup",
-  "eb": "tests/test_cufile.py::test_buf_register_already_registered|setup",
-  "fb": "tests/test_cufile.py::test_buf_register_host_memory|setup",
+  "db": "tests/test_cufile.py::test_batch_io_cancel|setup",
+  "eb": "tests/test_cufile.py::test_batch_io_large_operations|setup",
+  "fb": "tests/test_cufile.py::test_buf_register_already_registered|setup",
   "gb": "tests/test_cufile.py::test_buf_register_invalid_flags|setup",
   "hb": "tests/test_cufile.py::test_buf_register_large_buffer|setup",
   "ib": "tests/test_cufile.py::test_buf_register_multiple_buffers|setup",
@@ -131,51 +131,51 @@
   "Gb": "tests/example_tests/test_cuda_bindings_utils.py::test_requirement_not_met_uses_negotiated_waiver_code|setup",
   "Hb": "tests/example_tests/test_cuda_bindings_utils.py::test_value_flag_accepts_documented_and_legacy_forms[kernel=7-kernel=-7]|setup",
   "Ib": "tests/example_tests/test_interactive_sample_configuration.py::test_iso_fd_modelling_has_headless_test_configuration|setup",
-  "Jb": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/0_Introduction/simpleCubemapTexture]|setup",
-  "Kb": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/2_Concepts_and_Techniques/streamOrderedAllocation]|setup",
-  "Lb": "tests/nvml/test_compute_mode.py::test_compute_mode_supported_nonroot|setup",
-  "Mb": "tests/nvml/test_cuda.py::test_cuda_device_order|setup",
-  "Nb": "tests/nvml/test_device.py::test_device_get_active_vgpus_no_namerror|setup",
-  "Ob": "tests/nvml/test_device.py::test_device_get_samples_zero_result_returns_tuple|setup",
-  "Pb": "tests/nvml/test_gpu.py::test_conf_compute_gpu_certificate|setup",
-  "Qb": "tests/nvml/test_gpu.py::test_gpu_get_module_id|setup",
-  "Rb": "tests/nvml/test_init.py::test_devices_are_the_same_architecture|setup",
-  "Sb": "tests/nvml/test_init.py::test_init_check_index|setup",
-  "Tb": "tests/nvml/test_nvlink.py::test_nvlink_get_link_count|setup",
-  "Ub": "tests/nvml/test_page_retirement.py::test_page_retirement_supported|setup",
-  "Vb": "tests/nvml/test_pci.py::test_bridge_chip_hierarchy_t|setup",
-  "Wb": "tests/nvml/test_pci.py::test_discover_gpus|setup",
-  "Xb": "tests/nvml/test_pynvml.py::test_device_get_utilization_rates|setup",
-  "Yb": "tests/nvml/test_pynvml.py::test_nvml_system_get_process_name|setup",
-  "Zb": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|setup",
-  "0b": "tests/nvml/test_util.py::test_supports_nvlink_queries_a_real_field_id|setup",
-  "1b": "tests/test_basics.py::test_enum[MyIntEnum]|setup",
-  "2b": "tests/test_basics.py::test_enum_doc|setup",
-  "3b": "tests/test_build_hooks.py::TestCythonAlias::test_no_filesystem_changes_when_cache_disabled|setup",
-  "4b": "tests/test_build_hooks.py::TestCythonCachePath::test_windows_disable_path_warns_and_returns_none|setup",
-  "5b": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|setup",
-  "6b": "tests/test_cuda.py::test_cuda_uuid_list_access|setup",
-  "7b": "tests/test_cuda.py::test_memcpy_rejects_buffers_smaller_than_byte_count|setup",
-  "8b": "tests/test_cudart.py::test_cudart_cudaGetTextureObjectTextureDesc|setup",
-  "9b": "tests/test_cudart.py::test_profiler|setup",
-  "!b": "tests/test_envvar.py::test_envvar_bool_parsing[off]|setup",
-  "#b": "tests/test_envvar.py::test_envvar_bool_unset_returns_default[True]|setup",
-  "$b": "tests/test_graph_node_params_lifetime.py::test_pointer_members_are_plain_int_addresses|setup",
-  "%b": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[None]|setup",
-  "'b": "tests/test_graphics_apis.py::test_cuda_gl_register_image_smoketest[\u003cGraphicsRegisterFlags.NONE: 0\u003e]|setup",
-  "(b": "tests/test_interoperability.py::test_interop_graph|setup",
-  ")b": "tests/test_kernelParams.py::test_kernelParams_buffer_protocol[by-address]|setup",
-  "*b": "tests/test_kernelParams.py::test_kernelParams_buffer_protocol_numpy|setup",
-  "+b": "tests/test_nvfatbin.py::test_get_error_string[\u003cResult.ERROR_COMPRESSED_SIZE_EXCEEDED: 7\u003e]|setup",
-  ",b": "tests/test_nvfatbin.py::test_nvfatbin_add_cubin[sm_90]|setup",
-  "-b": "tests/test_nvjitlink.py::test_add_file[sm_80_7.0]|setup",
-  ".b": "tests/test_nvjitlink.py::test_complete_empty[sm_90]|setup",
-  "/b": "tests/test_nvrtc.py::test_get_bundled_headers_info|setup",
-  ":b": "tests/test_nvrtc.py::test_install_and_remove_bundled_headers|setup",
-  ";b": "tests/test_nvvm.py::test_c_or_v_program_fail_bad_option[bitcode_static-compile_program]|setup",
-  "=b": "tests/test_nvvm.py::test_verify_program_with_minimal_nvvm_ir[txt-options1]|setup",
-  "?b": "tests/test_utils.py::test_check_nvvm_compiler_options_valid|setup",
-  "@b": "tests/test_utils.py::test_get_handle_error[None]|setup",
+  "Jb": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/0_Introduction/clockNvrtc]|setup",
+  "Kb": "tests/nvml/test_compute_mode.py::test_compute_mode_supported_nonroot|setup",
+  "Lb": "tests/nvml/test_cuda.py::test_cuda_device_order|setup",
+  "Mb": "tests/nvml/test_device.py::test_device_get_samples_zero_result_returns_tuple|setup",
+  "Nb": "tests/nvml/test_device.py::test_get_nv_link_supported_bw_modes|setup",
+  "Ob": "tests/nvml/test_gpu.py::test_gpu_conf_compute_attestation_report|setup",
+  "Pb": "tests/nvml/test_gpu.py::test_gpu_get_module_id|setup",
+  "Qb": "tests/nvml/test_init.py::test_init_check_index|setup",
+  "Rb": "tests/nvml/test_nvlink.py::test_device_set_nvlink_device_low_power_threshold|setup",
+  "Sb": "tests/nvml/test_nvlink.py::test_nvlink_get_link_count|setup",
+  "Tb": "tests/nvml/test_page_retirement.py::test_page_retirement_notsupported|setup",
+  "Ub": "tests/nvml/test_pci.py::test_discover_gpus|setup",
+  "Vb": "tests/nvml/test_pynvml.py::test_device_get_handle_by_pci_bus_id|setup",
+  "Wb": "tests/nvml/test_pynvml.py::test_system_get_nvml_version|setup",
+  "Xb": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|setup",
+  "Yb": "tests/nvml/test_util.py::test_supports_nvlink_queries_a_real_field_id|setup",
+  "Zb": "tests/test_basics.py::test_enum[MyFastEnum]|setup",
+  "0b": "tests/test_basics.py::test_enum[MyIntEnum]|setup",
+  "1b": "tests/test_build_hooks.py::TestDropEmptyVenvIncludeDir::test_outside_a_venv_returns_the_list_unchanged|setup",
+  "2b": "tests/test_build_hooks.py::TestResolveToolchain::test_msvc_flag_set|setup",
+  "3b": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|setup",
+  "4b": "tests/test_cuda.py::test_coredump_bool_uses_single_byte_storage|setup",
+  "5b": "tests/test_cuda.py::test_cuda_cuModuleLoadDataEx_returns_option_values|setup",
+  "6b": "tests/test_cudart.py::test_cudart_cudaMemcpy3DPeerAsync|setup",
+  "7b": "tests/test_cudart.py::test_cudart_graphs|setup",
+  "8b": "tests/test_envvar.py::test_envvar_bool_parsing[negative-zero]|setup",
+  "9b": "tests/test_envvar.py::test_envvar_bool_parsing[true]|setup",
+  "!b": "tests/test_graph_node_params_lifetime.py::test_attrs_and_num_attrs_are_independent_fields|setup",
+  "#b": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[0x1000]|setup",
+  "$b": "tests/test_graphics_apis.py::test_cuda_gl_register_image_smoketest[\u003cGraphicsRegisterFlags.NONE: 0\u003e]|setup",
+  "%b": "tests/test_graphics_apis.py::test_cuda_register_image_invalid|setup",
+  "'b": "tests/test_interoperability.py::test_interop_stream|setup",
+  "(b": "tests/test_kernelParams.py::test_kernelParams_buffer_protocol_numpy|setup",
+  ")b": "tests/test_kernelParams.py::test_kernelParams_types_cuda|setup",
+  "*b": "tests/test_nvfatbin.py::test_nvfatbin_add_ptx[sm_100-6.4]|setup",
+  "+b": "tests/test_nvfatbin.py::test_nvfatbin_add_reloc[sm_100]|setup",
+  ",b": "tests/test_nvjitlink.py::test_complete_empty[sm_80]|setup",
+  "-b": "tests/test_nvjitlink.py::test_complete_empty[sm_100]|setup",
+  ".b": "tests/test_nvrtc.py::test_get_lowered_name_failure|setup",
+  "/b": "tests/test_nvrtc.py::test_install_and_remove_bundled_headers|setup",
+  ":b": "tests/test_nvvm.py::test_c_or_v_program_fail_bad_option[txt-compile_program]|setup",
+  ";b": "tests/test_nvvm.py::test_c_or_v_program_fail_invalid_ir[verify_program]|setup",
+  "=b": "tests/test_utils.py::test_check_nvvm_compiler_options_valid|setup",
+  "?b": "tests/test_utils.py::test_get_handle_error[target2]|setup",
+  "@b": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_no_warning_when_same_major_version|setup",
   "[b": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_not_suppressed_when_env_var_is_zero|setup",
   "]b": "tests/test_cuda.py::test_cuFuncGetName_failure|run",
   "^b": "tests/test_cuda.py::test_cuKernelGetName_failure|run",
@@ -202,87 +202,86 @@
   "oc": "tests/test_cuda.py::test_thread_exchange_stream_capture_mode|run",
   "pc": "tests/test_cufile.py::test_get_bar_size_in_kb|run",
   "qc": "tests/test_cuda.py::test_locality_domain_id_any_sentinel|run",
-  "rc": "tests/example_tests/test_cuda_bindings_utils.py::test_requirement_not_met_uses_standalone_waiver_code|teardown",
-  "sc": "tests/example_tests/test_cuda_bindings_utils.py::test_value_flag_accepts_documented_and_legacy_forms[--kernel=7-kernel=-7]|teardown",
+  "rc": "tests/example_tests/test_cuda_bindings_utils.py::test_invalid_integer_value_preserves_zero_default[--device=invalid]|teardown",
+  "sc": "tests/example_tests/test_cuda_bindings_utils.py::test_value_flag_accepts_documented_and_legacy_forms[kernel=7-kernel=-7]|teardown",
   "tc": "tests/example_tests/test_interactive_sample_configuration.py::test_iso_fd_modelling_exposes_no_display_option|teardown",
-  "uc": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/0_Introduction/clockNvrtc]|teardown",
-  "vc": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/0_Introduction/vectorAddDriverApi]|teardown",
-  "wc": "tests/nvml/test_compute_mode.py::test_compute_mode_supported_nonroot|teardown",
-  "xc": "tests/nvml/test_cuda.py::test_cuda_device_order|teardown",
-  "yc": "tests/nvml/test_device.py::test_device_get_processes_utilization_info|teardown",
-  "zc": "tests/nvml/test_device.py::test_set_power_management_limit|teardown",
-  "Ac": "tests/nvml/test_gpu.py::test_conf_compute_gpu_certificate|teardown",
-  "Bc": "tests/nvml/test_gpu.py::test_gpu_conf_compute_attestation_report|teardown",
-  "Cc": "tests/nvml/test_init.py::test_devices_are_the_same_architecture|teardown",
-  "Dc": "tests/nvml/test_init.py::test_init_check_index|teardown",
-  "Ec": "tests/nvml/test_nvlink.py::test_device_set_nvlink_device_low_power_threshold|teardown",
-  "Fc": "tests/nvml/test_page_retirement.py::test_page_retirement_notsupported|teardown",
+  "uc": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/3_CUDA_Features/cudaGraphsManualNodes]|teardown",
+  "vc": "tests/nvml/test_compute_mode.py::test_compute_mode_supported_nonroot|teardown",
+  "wc": "tests/nvml/test_cuda.py::test_cuda_device_order|teardown",
+  "xc": "tests/nvml/test_device.py::test_device_set_hostname_v1_longest_hostname|teardown",
+  "yc": "tests/nvml/test_device.py::test_set_power_management_limit|teardown",
+  "zc": "tests/nvml/test_gpu.py::test_gpu_conf_compute_attestation_report|teardown",
+  "Ac": "tests/nvml/test_gpu.py::test_gpu_get_platform_info|teardown",
+  "Bc": "tests/nvml/test_init.py::test_devices_are_the_same_architecture|teardown",
+  "Cc": "tests/nvml/test_nvlink.py::test_device_set_nvlink_device_low_power_threshold|teardown",
+  "Dc": "tests/nvml/test_nvlink.py::test_nvlink_get_link_count|teardown",
+  "Ec": "tests/nvml/test_page_retirement.py::test_page_retirement_supported|teardown",
+  "Fc": "tests/nvml/test_pci.py::test_bridge_chip_hierarchy_t|teardown",
   "Gc": "tests/nvml/test_pci.py::test_bridge_chip_info|teardown",
-  "Hc": "tests/nvml/test_pci.py::test_discover_gpus|teardown",
-  "Ic": "tests/nvml/test_pynvml.py::test_device_get_cpu_affinity_within_scope[\u003cAffinityScope.SOCKET: 1\u003e]|teardown",
-  "Jc": "tests/nvml/test_pynvml.py::test_system_get_cuda_driver_version|teardown",
-  "Kc": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|teardown",
-  "Lc": "tests/nvml/test_util.py::test_supports_nvlink_queries_a_real_field_id|teardown",
+  "Hc": "tests/nvml/test_pynvml.py::test_device_get_memory_info|teardown",
+  "Ic": "tests/nvml/test_pynvml.py::test_system_get_cuda_driver_version|teardown",
+  "Jc": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|teardown",
+  "Kc": "tests/nvml/test_util.py::test_supports_nvlink_queries_a_real_field_id|teardown",
+  "Lc": "tests/test_basics.py::test_enum[MyFastEnum]|teardown",
   "Mc": "tests/test_basics.py::test_enum[MyIntEnum]|teardown",
-  "Nc": "tests/test_basics.py::test_enum_doc|teardown",
-  "Oc": "tests/test_build_hooks.py::TestDistutilsLinkerIntegration::test_linker_so_cxx_keeps_env_prefix|teardown",
-  "Pc": "tests/test_build_hooks.py::TestDistutilsLinkerIntegration::test_linker_so_cxx_swaps_compiler_and_keeps_sysconfig_flags|teardown",
-  "Qc": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|teardown",
-  "Rc": "tests/test_cuda.py::test_all_CUresult_codes|teardown",
-  "Sc": "tests/test_cuda.py::test_cuMemHostRegister_read_only_buffer|teardown",
-  "Tc": "tests/test_cudart.py::test_cudart_library_load_data_binary_is_preserved_requires_contiguous_code|teardown",
-  "Uc": "tests/test_cudart.py::test_cudart_user_object_create_ptr_forms[none]|teardown",
-  "Vc": "tests/test_cufile.py::test_batch_io_basic|teardown",
-  "Wc": "tests/test_cufile.py::test_batch_io_cancel|teardown",
-  "Xc": "tests/test_cufile.py::test_batch_io_large_operations|teardown",
-  "Yc": "tests/test_cufile.py::test_buf_register_already_registered|teardown",
-  "Zc": "tests/test_cufile.py::test_buf_register_host_memory|teardown",
-  "0c": "tests/test_cufile.py::test_buf_register_invalid_flags|teardown",
-  "1c": "tests/test_cufile.py::test_buf_register_large_buffer|teardown",
-  "2c": "tests/test_cufile.py::test_buf_register_multiple_buffers|teardown",
-  "3c": "tests/test_cufile.py::test_buf_register_simple|teardown",
-  "4c": "tests/test_cufile.py::test_cufile_async_read_write|teardown",
-  "5c": "tests/test_cufile.py::test_cufile_read_async|teardown",
-  "6c": "tests/test_cufile.py::test_cufile_read_write_host_memory|teardown",
-  "7c": "tests/test_cufile.py::test_cufile_read_write_large|teardown",
-  "8c": "tests/test_cufile.py::test_cufile_read_write|teardown",
-  "9c": "tests/test_cufile.py::test_cufile_success_defined|teardown",
-  "!c": "tests/test_cufile.py::test_cufile_write_async|teardown",
-  "#c": "tests/test_cufile.py::test_get_bar_size_in_kb|teardown",
-  "$c": "tests/test_cufile.py::test_get_parameter_min_max_value|teardown",
-  "%c": "tests/test_cufile.py::test_get_stats_l1|teardown",
-  "'c": "tests/test_cufile.py::test_get_stats_l2|teardown",
-  "(c": "tests/test_cufile.py::test_get_stats_l3|teardown",
-  ")c": "tests/test_cufile.py::test_handle_register|teardown",
-  "*c": "tests/test_cufile.py::test_set_get_parameter_bool|teardown",
-  "+c": "tests/test_cufile.py::test_set_get_parameter_size_t|teardown",
-  ",c": "tests/test_cufile.py::test_set_get_parameter_string|teardown",
-  "-c": "tests/test_cufile.py::test_set_parameter_posix_pool_slab_array|teardown",
-  ".c": "tests/test_cufile.py::test_set_stats_level|teardown",
-  "/c": "tests/test_cufile.py::test_stats_start_stop|teardown",
-  ":c": "tests/test_envvar.py::test_envvar_bool_parsing[false]|teardown",
-  ";c": "tests/test_envvar.py::test_envvar_bool_parsing[one]|teardown",
-  "=c": "tests/test_graph_node_params_lifetime.py::test_attrs_and_num_attrs_are_independent_fields|teardown",
-  "?c": "tests/test_graph_node_params_lifetime.py::test_dsts_and_srcs_are_set_independently_of_count|teardown",
-  "@c": "tests/test_graphics_apis.py::test_cuda_register_image_invalid|teardown",
-  "[c": "tests/test_interoperability.py::test_interop_deviceptr|teardown",
-  "]c": "tests/test_interoperability.py::test_interop_stream|teardown",
-  "^c": "tests/test_kernelParams.py::test_kernelParams_c_int_out_of_range_raises|teardown",
-  "_c": "tests/test_kernelParams.py::test_kernelParams_types_cuda|teardown",
-  "`c": "tests/test_nvfatbin.py::test_get_error_string[\u003cResult.ERROR_INVALID_INDEX: 15\u003e]|teardown",
-  "{c": "tests/test_nvfatbin.py::test_get_error_string[\u003cResult.SUCCESS: 0\u003e]|teardown",
-  "|c": "tests/test_nvjitlink.py::test_get_info_log[sm_80_7.0]|teardown",
-  "}c": "tests/test_nvjitlink.py::test_get_linked_cubin[sm_100_8.8]|teardown",
-  "~c": "tests/test_nvrtc.py::test_get_lowered_name_failure|teardown",
-  "ad": "tests/test_nvrtc.py::test_install_and_remove_bundled_headers|teardown",
-  "bd": "tests/test_nvvm.py::test_c_or_v_program_fail_bad_option[bitcode_static-verify_program]|teardown",
-  "cd": "tests/test_nvvm.py::test_compile_program_with_minimal_nvvm_ir[txt-options3]|teardown",
-  "dd": "tests/test_utils.py::test_get_c_compiler|teardown",
-  "ed": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[1_1]|teardown",
-  "fd": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_only_issued_once|teardown",
-  "gd": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_when_compile_major_newer|teardown",
-  "hd": "tests/test_cuda.py::test_CUmemDecompressParams_st|run",
-  "id": "tests/test_cuda.py::test_driver_namespace_naming|run"
+  "Nc": "tests/test_build_hooks.py::TestCudaHeaderCheck::test_an_unreadable_cuda_h_is_a_clear_error|teardown",
+  "Oc": "tests/test_build_hooks.py::TestWithCompiler::test_drops_launcher_before_compiler|teardown",
+  "Pc": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|teardown",
+  "Qc": "tests/test_cuda.py::test_cuda_memPool_attr|teardown",
+  "Rc": "tests/test_cuda.py::test_get_error_string_and_name_reject_unknown_error_code|teardown",
+  "Sc": "tests/test_cudart.py::test_cudart_cudaGetTextureObjectTextureDesc|teardown",
+  "Tc": "tests/test_cudart.py::test_cudart_cudaMemcpyToArray_DtoD|teardown",
+  "Uc": "tests/test_cufile.py::test_batch_io_basic|teardown",
+  "Vc": "tests/test_cufile.py::test_batch_io_cancel|teardown",
+  "Wc": "tests/test_cufile.py::test_batch_io_large_operations|teardown",
+  "Xc": "tests/test_cufile.py::test_buf_register_already_registered|teardown",
+  "Yc": "tests/test_cufile.py::test_buf_register_host_memory|teardown",
+  "Zc": "tests/test_cufile.py::test_buf_register_invalid_flags|teardown",
+  "0c": "tests/test_cufile.py::test_buf_register_large_buffer|teardown",
+  "1c": "tests/test_cufile.py::test_buf_register_multiple_buffers|teardown",
+  "2c": "tests/test_cufile.py::test_buf_register_simple|teardown",
+  "3c": "tests/test_cufile.py::test_cufile_async_read_write|teardown",
+  "4c": "tests/test_cufile.py::test_cufile_read_async|teardown",
+  "5c": "tests/test_cufile.py::test_cufile_read_write_host_memory|teardown",
+  "6c": "tests/test_cufile.py::test_cufile_read_write_large|teardown",
+  "7c": "tests/test_cufile.py::test_cufile_read_write|teardown",
+  "8c": "tests/test_cufile.py::test_cufile_success_defined|teardown",
+  "9c": "tests/test_cufile.py::test_cufile_write_async|teardown",
+  "!c": "tests/test_cufile.py::test_get_bar_size_in_kb|teardown",
+  "#c": "tests/test_cufile.py::test_get_parameter_min_max_value|teardown",
+  "$c": "tests/test_cufile.py::test_get_stats_l1|teardown",
+  "%c": "tests/test_cufile.py::test_get_stats_l2|teardown",
+  "'c": "tests/test_cufile.py::test_get_stats_l3|teardown",
+  "(c": "tests/test_cufile.py::test_handle_register|teardown",
+  ")c": "tests/test_cufile.py::test_set_get_parameter_bool|teardown",
+  "*c": "tests/test_cufile.py::test_set_get_parameter_size_t|teardown",
+  "+c": "tests/test_cufile.py::test_set_get_parameter_string|teardown",
+  ",c": "tests/test_cufile.py::test_set_parameter_posix_pool_slab_array|teardown",
+  "-c": "tests/test_cufile.py::test_set_stats_level|teardown",
+  ".c": "tests/test_cufile.py::test_stats_start_stop|teardown",
+  "/c": "tests/test_envvar.py::test_envvar_bool_parsing[one]|teardown",
+  ":c": "tests/test_envvar.py::test_envvar_bool_parsing[unrecognised]|teardown",
+  ";c": "tests/test_graph_node_params_lifetime.py::test_dsts_and_srcs_are_set_independently_of_count|teardown",
+  "=c": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[None]|teardown",
+  "?c": "tests/test_graphics_apis.py::test_cuda_gl_register_image_smoketest[\u003cGraphicsRegisterFlags.NONE: 0\u003e]|teardown",
+  "@c": "tests/test_graphics_apis.py::test_cuda_gl_register_image_smoketest[\u003cGraphicsRegisterFlags.WRITE_DISCARD: 2\u003e]|teardown",
+  "[c": "tests/test_interoperability.py::test_interop_graphExec|teardown",
+  "]c": "tests/test_kernelParams.py::test_kernelParams_buffer_protocol[by-address]|teardown",
+  "^c": "tests/test_kernelParams.py::test_kernelParams_buffer_protocol[not-by-address]|teardown",
+  "_c": "tests/test_nvfatbin.py::test_nvfatbin_add_cubin[sm_75]|teardown",
+  "`c": "tests/test_nvfatbin.py::test_nvfatbin_add_ptx[sm_100-8.5]|teardown",
+  "{c": "tests/test_nvjitlink.py::test_get_linked_cubin[sm_100_8.8]|teardown",
+  "|c": "tests/test_nvjitlink.py::test_unrecognized_option_error|teardown",
+  "}c": "tests/test_nvrtc.py::test_get_lowered_name_failure|teardown",
+  "~c": "tests/test_nvrtc.py::test_install_and_remove_bundled_headers|teardown",
+  "ad": "tests/test_nvvm.py::test_get_buffer_empty[get_program_log_size-get_program_log]|teardown",
+  "bd": "tests/test_nvvm.py::test_verify_program_with_minimal_nvvm_ir[bitcode_static-options2]|teardown",
+  "cd": "tests/test_utils.py::test_cyclical_imports[_v2.nvrtc]|teardown",
+  "dd": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[1_1]|teardown",
+  "ed": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_suppressed_by_env_var|teardown",
+  "fd": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_when_compile_major_newer|teardown",
+  "gd": "tests/test_cuda.py::test_CUmemDecompressParams_st|run",
+  "hd": "tests/test_cuda.py::test_driver_namespace_naming|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -345,7 +344,7 @@
             <a id="nextFileLink" class="nav" href="z_455c44172918477c_nvrtc_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 00:55 +0000
+            created at 2026-12-23 01:12 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -3202,10 +3201,10 @@
     <p class="pln"><span class="n"><a id="t2840" href="#t2840">2840</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2841" href="#t2841">2841</a></span><span class="t"><span class="txt">@cython.profile(False)</span>&nbsp;</span><span class="r"><label for="ctxs2841" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t2842" href="#t2842">2842</a></span><span class="t"><span class="txt">cdef int check_status(int status) except 1 nogil:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2843" href="#t2843">2843</a></span><span class="t"><span class="txt">    if status != 0:</span>&nbsp;</span><input type="checkbox" id="ctxs2843"><span class="r"><label for="ctxs2843" class="ctx">252 ctx</label></span><span class="ctxs">2GbrcscHbtcIbucJbvcKbLbwc| MbxcNbycObzcPbAcBcQbRbCcSbDcEcTbFcUbVbGcWbHcIcXbYbJcZbKc0bLc1bMc2bNc3b4bOcPc_b5bQc^ Rcv 3 Fbw s ]bP i `br j 5 6 ^b7 Sc? % Q E G B O V U y f 0 p o 2 m = 6b' |b{bbbM 9 + . q N - ~ _ K F R b l J 7b/ ! nc8 oc8bTcUc9bW cbVcbc} WcX dbXcccebYc` fbZcdcgb0cechb1cfcib2cgcjb3cL kb4cS lb5c{ mb6cY nb7cZ ob8cpb9cT qb!cpcrb#csb$c( tb%c) ub'c* vb(cwb)cxb*cyb+czb,cAb-cBb.cCb/c:c!b;c#b=c?c$b%b'b@chc[cic, @ jc(bD kc]ce d x )bt u *bk ^cn h g _cC +b`c{c,b-b.b|c}c/b~c:bad;bbdcd=b?bdd@bedlc[bfdgd</span></p>
+    <p class="run"><span class="n"><a id="t2843" href="#t2843">2843</a></span><span class="t"><span class="txt">    if status != 0:</span>&nbsp;</span><input type="checkbox" id="ctxs2843"><span class="r"><label for="ctxs2843" class="ctx">251 ctx</label></span><span class="ctxs">2rcGbHbsctcIbJbucKbvc| LbwcMbxcNbycObzcPbAcBcQbRbCcSbDcTbEcFcGcUbVbHcIcWbXbJcYbKcZbLc0bMcNc1b2bOc_b3bPc^ v 3 4bFbw s ]bP i `br j 5 6 ^b7 ? % Q E G B O V U 5by f 0 p Qco 2 m = ' |b{bbbM 9 + . q N - ~ Rc_ K F R b l J / ! nc8 ocSc6bTc7bW cbUcbcdbVcX ebWcccfbXc` } YcdcgbZcechb0cfcib1cgcjb2cL kb3cS lb4c{ mb5cY nb6cZ ob7cpb8cT qb9cpcrb!csb#c( tb$c) ub%c* vb'cwb(cxb)cyb*czb+cAb,cBb-cCb.c8b/c9b:c!b;c#b=c$b?c@c%bhcic, [c@ jcD kc'be d x ]ct ^cu (bk n h g )bC _c*b`c+b,b-b{c|c.b}c/b~c:b;badbd=bcd?bddlc@b[bedfd</span></p>
     <p class="run"><span class="n"><a id="t2844" href="#t2844">2844</a></span><span class="t"><span class="txt">        with gil:</span>&nbsp;</span><input type="checkbox" id="ctxs2844"><span class="r"><label for="ctxs2844" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
     <p class="run"><span class="n"><a id="t2845" href="#t2845">2845</a></span><span class="t"><span class="txt">            raise _driver_error_factory(status)</span>&nbsp;</span><input type="checkbox" id="ctxs2845"><span class="r"><label for="ctxs2845" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
-    <p class="run"><span class="n"><a id="t2846" href="#t2846">2846</a></span><span class="t"><span class="txt">    return status</span>&nbsp;</span><input type="checkbox" id="ctxs2846"><span class="r"><label for="ctxs2846" class="ctx">247 ctx</label></span><span class="ctxs">2GbrcscHbtcIbucJbvcKbLbwc| MbxcNbycObzcPbAcBcQbRbCcSbDcEcTbFcUbVbGcWbHcIcXbYbJcZbKc0bLc1bMc2bNc3b4bOcPc_b5bQc^ Rcv 3 w s P i `br j 5 6 7 Sc? % Q E G B V U y f 0 p o 2 m = 6b' |b{bbbM 9 + . q N - _ K F R b l J 7b/ ! nc8 oc8bTcUc9bW cbVcbc} WcX dbXcccebYc` fbZcdcgb0cechb1cfcib2cgcjb3cL kb4cS lb5c{ mb6cY nb7cZ ob8cpb9cT qb!cpcrb#csb$c( tb%c) ub'c* vb(cwb)cxb*cyb+czb,cAb-cBb.cCb/c:c!b;c#b=c?c$b%b'b@chc[cic, @ jc(bD kc]ce d x )bt u *bk ^cn h g _cC +b`c{c,b-b.b|c}c/b~c:bad;bbdcd=b?bdd@bedlc[bfdgd</span></p>
+    <p class="run"><span class="n"><a id="t2846" href="#t2846">2846</a></span><span class="t"><span class="txt">    return status</span>&nbsp;</span><input type="checkbox" id="ctxs2846"><span class="r"><label for="ctxs2846" class="ctx">246 ctx</label></span><span class="ctxs">2rcGbHbsctcIbJbucKbvc| LbwcMbxcNbycObzcPbAcBcQbRbCcSbDcTbEcFcGcUbVbHcIcWbXbJcYbKcZbLc0bMcNc1b2bOc_b3bPc^ v 3 4bw s P i `br j 5 6 7 ? % Q E G B V U 5by f 0 p Qco 2 m = ' |b{bbbM 9 + . q N - Rc_ K F R b l J / ! nc8 ocSc6bTc7bW cbUcbcdbVcX ebWcccfbXc` } YcdcgbZcechb0cfcib1cgcjb2cL kb3cS lb4c{ mb5cY nb6cZ ob7cpb8cT qb9cpcrb!csb#c( tb$c) ub%c* vb'cwb(cxb)cyb*czb+cAb,cBb-cCb.c8b/c9b:c!b;c#b=c$b?c@c%bhcic, [c@ jcD kc'be d x ]ct ^cu (bk n h g )bC _c*b`c+b,b-b{c|c.b}c/b~c:b;badbd=bcd?bddlc@b[bedfd</span></p>
     <p class="pln"><span class="n"><a id="t2847" href="#t2847">2847</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2848" href="#t2848">2848</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2849" href="#t2849">2849</a></span><span class="t"><span class="txt">@cython.profile(False)</span>&nbsp;</span><span class="r"><label for="ctxs2849" class="ctx">(empty)</label></span></p>
@@ -15909,8 +15908,8 @@
     <p class="pln"><span class="n"><a id="t15547" href="#t15547">15547</a></span><span class="t"><span class="txt">        object _owner</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15548" href="#t15548">15548</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15549" href="#t15549">15549</a></span><span class="t"><span class="txt">    def __init__(self, size=1):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t15550" href="#t15550">15550</a></span><span class="t"><span class="txt">        self._data = _numpy.zeros(size, dtype=mem_decompress_params_dtype_record)</span>&nbsp;</span><input type="checkbox" id="ctxs15550"><span class="r"><label for="ctxs15550" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
-    <p class="run"><span class="n"><a id="t15551" href="#t15551">15551</a></span><span class="t"><span class="txt">        assert self._data.itemsize == sizeof(CUmemDecompressParams), \</span>&nbsp;</span><input type="checkbox" id="ctxs15551"><span class="r"><label for="ctxs15551" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
+    <p class="run"><span class="n"><a id="t15550" href="#t15550">15550</a></span><span class="t"><span class="txt">        self._data = _numpy.zeros(size, dtype=mem_decompress_params_dtype_record)</span>&nbsp;</span><input type="checkbox" id="ctxs15550"><span class="r"><label for="ctxs15550" class="ctx">1 ctx</label></span><span class="ctxs">2gd</span></p>
+    <p class="run"><span class="n"><a id="t15551" href="#t15551">15551</a></span><span class="t"><span class="txt">        assert self._data.itemsize == sizeof(CUmemDecompressParams), \</span>&nbsp;</span><input type="checkbox" id="ctxs15551"><span class="r"><label for="ctxs15551" class="ctx">1 ctx</label></span><span class="ctxs">2gd</span></p>
     <p class="mis show_mis"><span class="n"><a id="t15552" href="#t15552">15552</a></span><span class="t"><span class="txt">            f&quot;itemsize {self._data.itemsize} mismatches struct size { sizeof(CUmemDecompressParams) }&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15553" href="#t15553">15553</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15554" href="#t15554">15554</a></span><span class="t"><span class="txt">    def __repr__(self):</span>&nbsp;</span><span class="r"></span></p>
@@ -15985,8 +15984,8 @@
     <p class="pln"><span class="n"><a id="t15623" href="#t15623">15623</a></span><span class="t"><span class="txt">    @property</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15624" href="#t15624">15624</a></span><span class="t"><span class="txt">    def dst_act_bytes(self):</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15625" href="#t15625">15625</a></span><span class="t"><span class="txt">        r&quot;&quot;&quot;Union[~_numpy.intp, int]: &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t15626" href="#t15626">15626</a></span><span class="t"><span class="txt">        if self._data.size == 1:</span>&nbsp;</span><input type="checkbox" id="ctxs15626"><span class="r"><label for="ctxs15626" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
-    <p class="run"><span class="n"><a id="t15627" href="#t15627">15627</a></span><span class="t"><span class="txt">            return int(self._data[&quot;dst_act_bytes&quot;][0])</span>&nbsp;</span><input type="checkbox" id="ctxs15627"><span class="r"><label for="ctxs15627" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
+    <p class="run"><span class="n"><a id="t15626" href="#t15626">15626</a></span><span class="t"><span class="txt">        if self._data.size == 1:</span>&nbsp;</span><input type="checkbox" id="ctxs15626"><span class="r"><label for="ctxs15626" class="ctx">1 ctx</label></span><span class="ctxs">2gd</span></p>
+    <p class="run"><span class="n"><a id="t15627" href="#t15627">15627</a></span><span class="t"><span class="txt">            return int(self._data[&quot;dst_act_bytes&quot;][0])</span>&nbsp;</span><input type="checkbox" id="ctxs15627"><span class="r"><label for="ctxs15627" class="ctx">1 ctx</label></span><span class="ctxs">2gd</span></p>
     <p class="mis show_mis"><span class="n"><a id="t15628" href="#t15628">15628</a></span><span class="t"><span class="txt">        return self._data[&quot;dst_act_bytes&quot;]</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15629" href="#t15629">15629</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15630" href="#t15630">15630</a></span><span class="t"><span class="txt">    @dst_act_bytes.setter</span>&nbsp;</span><span class="r"></span></p>
@@ -16658,8 +16657,8 @@
     <p class="pln"><span class="n"><a id="t16296" href="#t16296">16296</a></span><span class="t"><span class="txt">        object _owner</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16297" href="#t16297">16297</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16298" href="#t16298">16298</a></span><span class="t"><span class="txt">    def __init__(self, size=1):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t16299" href="#t16299">16299</a></span><span class="t"><span class="txt">        self._data = _numpy.zeros(size, dtype=dev_sm_resource_group_params_dtype_record)</span>&nbsp;</span><input type="checkbox" id="ctxs16299"><span class="r"><label for="ctxs16299" class="ctx">3 ctx</label></span><span class="ctxs">2w idqc</span></p>
-    <p class="run"><span class="n"><a id="t16300" href="#t16300">16300</a></span><span class="t"><span class="txt">        assert self._data.itemsize == sizeof(CU_DEV_SM_RESOURCE_GROUP_PARAMS), \</span>&nbsp;</span><input type="checkbox" id="ctxs16300"><span class="r"><label for="ctxs16300" class="ctx">3 ctx</label></span><span class="ctxs">2w idqc</span></p>
+    <p class="run"><span class="n"><a id="t16299" href="#t16299">16299</a></span><span class="t"><span class="txt">        self._data = _numpy.zeros(size, dtype=dev_sm_resource_group_params_dtype_record)</span>&nbsp;</span><input type="checkbox" id="ctxs16299"><span class="r"><label for="ctxs16299" class="ctx">3 ctx</label></span><span class="ctxs">2w hdqc</span></p>
+    <p class="run"><span class="n"><a id="t16300" href="#t16300">16300</a></span><span class="t"><span class="txt">        assert self._data.itemsize == sizeof(CU_DEV_SM_RESOURCE_GROUP_PARAMS), \</span>&nbsp;</span><input type="checkbox" id="ctxs16300"><span class="r"><label for="ctxs16300" class="ctx">3 ctx</label></span><span class="ctxs">2w hdqc</span></p>
     <p class="mis show_mis"><span class="n"><a id="t16301" href="#t16301">16301</a></span><span class="t"><span class="txt">            f&quot;itemsize {self._data.itemsize} mismatches struct size { sizeof(CU_DEV_SM_RESOURCE_GROUP_PARAMS) }&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16302" href="#t16302">16302</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16303" href="#t16303">16303</a></span><span class="t"><span class="txt">    def __repr__(self):</span>&nbsp;</span><span class="r"></span></p>
@@ -16687,7 +16686,7 @@
     <p class="mis show_mis"><span class="n"><a id="t16325" href="#t16325">16325</a></span><span class="t"><span class="txt">        return _cyb_array_ptr(self._data)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16326" href="#t16326">16326</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16327" href="#t16327">16327</a></span><span class="t"><span class="txt">    def __len__(self):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t16328" href="#t16328">16328</a></span><span class="t"><span class="txt">        return self._data.size</span>&nbsp;</span><input type="checkbox" id="ctxs16328"><span class="r"><label for="ctxs16328" class="ctx">1 ctx</label></span><span class="ctxs">2id</span></p>
+    <p class="run"><span class="n"><a id="t16328" href="#t16328">16328</a></span><span class="t"><span class="txt">        return self._data.size</span>&nbsp;</span><input type="checkbox" id="ctxs16328"><span class="r"><label for="ctxs16328" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
     <p class="pln"><span class="n"><a id="t16329" href="#t16329">16329</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16330" href="#t16330">16330</a></span><span class="t"><span class="txt">    def __eq__(self, other):</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t16331" href="#t16331">16331</a></span><span class="t"><span class="txt">        cdef object self_data = self._data</span>&nbsp;</span><span class="r"></span></p>
@@ -30946,9 +30945,9 @@
     <p class="pln"><span class="n"><a id="t30584" href="#t30584">30584</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30585" href="#t30585">30585</a></span><span class="t"><span class="txt">    .. seealso:: `cuInit`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30586" href="#t30586">30586</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t30587" href="#t30587">30587</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30587"><span class="r"><label for="ctxs30587" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKbLb| MbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b_b5b6b7b8b9bcb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30588" href="#t30588">30588</a></span><span class="t"><span class="txt">        __status__ = cuInit(flags)</span>&nbsp;</span><input type="checkbox" id="ctxs30588"><span class="r"><label for="ctxs30588" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKbLb| MbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b_b5b6b7b8b9bcb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30589" href="#t30589">30589</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30589"><span class="r"><label for="ctxs30589" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKbLb| MbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b_b5b6b7b8b9bcb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30587" href="#t30587">30587</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30587"><span class="r"><label for="ctxs30587" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKb| LbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b_b3b4b5b6b7bcbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30588" href="#t30588">30588</a></span><span class="t"><span class="txt">        __status__ = cuInit(flags)</span>&nbsp;</span><input type="checkbox" id="ctxs30588"><span class="r"><label for="ctxs30588" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKb| LbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b_b3b4b5b6b7bcbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30589" href="#t30589">30589</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30589"><span class="r"><label for="ctxs30589" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKb| LbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b_b3b4b5b6b7bcbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
     <p class="pln"><span class="n"><a id="t30590" href="#t30590">30590</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30591" href="#t30591">30591</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t30592" href="#t30592">30592</a></span><span class="t"><span class="txt">cpdef int driver_get_version() except? -1:</span>&nbsp;</span><span class="r"><label for="ctxs30592" class="ctx">(empty)</label></span></p>
@@ -30988,11 +30987,11 @@
     <p class="pln"><span class="n"><a id="t30626" href="#t30626">30626</a></span><span class="t"><span class="txt">    .. seealso:: `cuDeviceGet`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30627" href="#t30627">30627</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30628" href="#t30628">30628</a></span><span class="t"><span class="txt">    cdef CUdevice device</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t30629" href="#t30629">30629</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;device, 0, sizeof(device))</span>&nbsp;</span><input type="checkbox" id="ctxs30629"><span class="r"><label for="ctxs30629" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b- 7b8b9bcb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30630" href="#t30630">30630</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30630"><span class="r"><label for="ctxs30630" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b- 7b8b9bcb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30631" href="#t30631">30631</a></span><span class="t"><span class="txt">        __status__ = cuDeviceGet(&amp;device, ordinal)</span>&nbsp;</span><input type="checkbox" id="ctxs30631"><span class="r"><label for="ctxs30631" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b- 7b8b9bcb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30632" href="#t30632">30632</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30632"><span class="r"><label for="ctxs30632" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b- 7b8b9bcb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30633" href="#t30633">30633</a></span><span class="t"><span class="txt">    return device</span>&nbsp;</span><input type="checkbox" id="ctxs30633"><span class="r"><label for="ctxs30633" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b- 7b8b9bcb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30629" href="#t30629">30629</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;device, 0, sizeof(device))</span>&nbsp;</span><input type="checkbox" id="ctxs30629"><span class="r"><label for="ctxs30629" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7bcbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30630" href="#t30630">30630</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30630"><span class="r"><label for="ctxs30630" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7bcbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30631" href="#t30631">30631</a></span><span class="t"><span class="txt">        __status__ = cuDeviceGet(&amp;device, ordinal)</span>&nbsp;</span><input type="checkbox" id="ctxs30631"><span class="r"><label for="ctxs30631" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7bcbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30632" href="#t30632">30632</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30632"><span class="r"><label for="ctxs30632" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7bcbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30633" href="#t30633">30633</a></span><span class="t"><span class="txt">    return device</span>&nbsp;</span><input type="checkbox" id="ctxs30633"><span class="r"><label for="ctxs30633" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7bcbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
     <p class="pln"><span class="n"><a id="t30634" href="#t30634">30634</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30635" href="#t30635">30635</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t30636" href="#t30636">30636</a></span><span class="t"><span class="txt">cpdef int device_get_count() except? -1:</span>&nbsp;</span><span class="r"><label for="ctxs30636" class="ctx">(empty)</label></span></p>
@@ -31387,11 +31386,11 @@
     <p class="pln"><span class="n"><a id="t31025" href="#t31025">31025</a></span><span class="t"><span class="txt">    .. seealso:: `cuDevicePrimaryCtxRetain`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31026" href="#t31026">31026</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31027" href="#t31027">31027</a></span><span class="t"><span class="txt">    cdef CUcontext pctx</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31028" href="#t31028">31028</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;pctx, 0, sizeof(pctx))</span>&nbsp;</span><input type="checkbox" id="ctxs31028"><span class="r"><label for="ctxs31028" class="ctx">28 ctx</label></span><span class="ctxs">2cb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31029" href="#t31029">31029</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31029"><span class="r"><label for="ctxs31029" class="ctx">28 ctx</label></span><span class="ctxs">2cb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31030" href="#t31030">31030</a></span><span class="t"><span class="txt">        __status__ = cuDevicePrimaryCtxRetain(&amp;pctx, &lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31030"><span class="r"><label for="ctxs31030" class="ctx">28 ctx</label></span><span class="ctxs">2cb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31031" href="#t31031">31031</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31031"><span class="r"><label for="ctxs31031" class="ctx">28 ctx</label></span><span class="ctxs">2cb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31032" href="#t31032">31032</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;pctx</span>&nbsp;</span><input type="checkbox" id="ctxs31032"><span class="r"><label for="ctxs31032" class="ctx">28 ctx</label></span><span class="ctxs">2cb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31028" href="#t31028">31028</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;pctx, 0, sizeof(pctx))</span>&nbsp;</span><input type="checkbox" id="ctxs31028"><span class="r"><label for="ctxs31028" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31029" href="#t31029">31029</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31029"><span class="r"><label for="ctxs31029" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31030" href="#t31030">31030</a></span><span class="t"><span class="txt">        __status__ = cuDevicePrimaryCtxRetain(&amp;pctx, &lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31030"><span class="r"><label for="ctxs31030" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31031" href="#t31031">31031</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31031"><span class="r"><label for="ctxs31031" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31032" href="#t31032">31032</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;pctx</span>&nbsp;</span><input type="checkbox" id="ctxs31032"><span class="r"><label for="ctxs31032" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
     <p class="pln"><span class="n"><a id="t31033" href="#t31033">31033</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31034" href="#t31034">31034</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31035" href="#t31035">31035</a></span><span class="t"><span class="txt">cpdef device_primary_ctx_release_v2(int dev):</span>&nbsp;</span><span class="r"><label for="ctxs31035" class="ctx">(empty)</label></span></p>
@@ -31412,9 +31411,9 @@
     <p class="pln"><span class="n"><a id="t31050" href="#t31050">31050</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31051" href="#t31051">31051</a></span><span class="t"><span class="txt">    .. seealso:: `cuDevicePrimaryCtxRelease_v2`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31052" href="#t31052">31052</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31053" href="#t31053">31053</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31053"><span class="r"><label for="ctxs31053" class="ctx">29 ctx</label></span><span class="ctxs">2Vc} WcXcYcZc0c1c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c</span></p>
-    <p class="run"><span class="n"><a id="t31054" href="#t31054">31054</a></span><span class="t"><span class="txt">        __status__ = cuDevicePrimaryCtxRelease(&lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31054"><span class="r"><label for="ctxs31054" class="ctx">29 ctx</label></span><span class="ctxs">2Vc} WcXcYcZc0c1c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c</span></p>
-    <p class="run"><span class="n"><a id="t31055" href="#t31055">31055</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31055"><span class="r"><label for="ctxs31055" class="ctx">29 ctx</label></span><span class="ctxs">2Vc} WcXcYcZc0c1c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c</span></p>
+    <p class="run"><span class="n"><a id="t31053" href="#t31053">31053</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31053"><span class="r"><label for="ctxs31053" class="ctx">29 ctx</label></span><span class="ctxs">2UcVcWcXc} YcZc0c1c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c</span></p>
+    <p class="run"><span class="n"><a id="t31054" href="#t31054">31054</a></span><span class="t"><span class="txt">        __status__ = cuDevicePrimaryCtxRelease(&lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31054"><span class="r"><label for="ctxs31054" class="ctx">29 ctx</label></span><span class="ctxs">2UcVcWcXc} YcZc0c1c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c</span></p>
+    <p class="run"><span class="n"><a id="t31055" href="#t31055">31055</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31055"><span class="r"><label for="ctxs31055" class="ctx">29 ctx</label></span><span class="ctxs">2UcVcWcXc} YcZc0c1c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c</span></p>
     <p class="pln"><span class="n"><a id="t31056" href="#t31056">31056</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31057" href="#t31057">31057</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31058" href="#t31058">31058</a></span><span class="t"><span class="txt">cpdef device_primary_ctx_set_flags_v2(int dev, unsigned int flags):</span>&nbsp;</span><span class="r"><label for="ctxs31058" class="ctx">(empty)</label></span></p>
@@ -31847,9 +31846,9 @@
     <p class="pln"><span class="n"><a id="t31485" href="#t31485">31485</a></span><span class="t"><span class="txt">        explicitly.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31486" href="#t31486">31486</a></span><span class="t"><span class="txt">    .. seealso:: `cuCtxDestroy_v2`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31487" href="#t31487">31487</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31488" href="#t31488">31488</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31488"><span class="r"><label for="ctxs31488" class="ctx">51 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUc:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfdgd</span></p>
-    <p class="run"><span class="n"><a id="t31489" href="#t31489">31489</a></span><span class="t"><span class="txt">        __status__ = cuCtxDestroy(&lt;CUcontext&gt;ctx)</span>&nbsp;</span><input type="checkbox" id="ctxs31489"><span class="r"><label for="ctxs31489" class="ctx">51 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUc:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfdgd</span></p>
-    <p class="run"><span class="n"><a id="t31490" href="#t31490">31490</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31490"><span class="r"><label for="ctxs31490" class="ctx">51 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUc:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfdgd</span></p>
+    <p class="run"><span class="n"><a id="t31488" href="#t31488">31488</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31488"><span class="r"><label for="ctxs31488" class="ctx">50 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTc/c:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfd</span></p>
+    <p class="run"><span class="n"><a id="t31489" href="#t31489">31489</a></span><span class="t"><span class="txt">        __status__ = cuCtxDestroy(&lt;CUcontext&gt;ctx)</span>&nbsp;</span><input type="checkbox" id="ctxs31489"><span class="r"><label for="ctxs31489" class="ctx">50 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTc/c:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfd</span></p>
+    <p class="run"><span class="n"><a id="t31490" href="#t31490">31490</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31490"><span class="r"><label for="ctxs31490" class="ctx">50 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTc/c:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfd</span></p>
     <p class="pln"><span class="n"><a id="t31491" href="#t31491">31491</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31492" href="#t31492">31492</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31493" href="#t31493">31493</a></span><span class="t"><span class="txt">cpdef ctx_push_current_v2(intptr_t ctx):</span>&nbsp;</span><span class="r"><label for="ctxs31493" class="ctx">(empty)</label></span></p>
@@ -31910,9 +31909,9 @@
     <p class="pln"><span class="n"><a id="t31548" href="#t31548">31548</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31549" href="#t31549">31549</a></span><span class="t"><span class="txt">    .. seealso:: `cuCtxSetCurrent`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31550" href="#t31550">31550</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31551" href="#t31551">31551</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31551"><span class="r"><label for="ctxs31551" class="ctx">28 ctx</label></span><span class="ctxs">2cb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31552" href="#t31552">31552</a></span><span class="t"><span class="txt">        __status__ = cuCtxSetCurrent(&lt;CUcontext&gt;ctx)</span>&nbsp;</span><input type="checkbox" id="ctxs31552"><span class="r"><label for="ctxs31552" class="ctx">28 ctx</label></span><span class="ctxs">2cb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31553" href="#t31553">31553</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31553"><span class="r"><label for="ctxs31553" class="ctx">28 ctx</label></span><span class="ctxs">2cb} dbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31551" href="#t31551">31551</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31551"><span class="r"><label for="ctxs31551" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31552" href="#t31552">31552</a></span><span class="t"><span class="txt">        __status__ = cuCtxSetCurrent(&lt;CUcontext&gt;ctx)</span>&nbsp;</span><input type="checkbox" id="ctxs31552"><span class="r"><label for="ctxs31552" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31553" href="#t31553">31553</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31553"><span class="r"><label for="ctxs31553" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfb} gbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
     <p class="pln"><span class="n"><a id="t31554" href="#t31554">31554</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31555" href="#t31555">31555</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31556" href="#t31556">31556</a></span><span class="t"><span class="txt">cpdef intptr_t ctx_get_current() except? 0:</span>&nbsp;</span><span class="r"><label for="ctxs31556" class="ctx">(empty)</label></span></p>
@@ -48697,7 +48696,7 @@
             <a class="nav" href="z_455c44172918477c_nvrtc_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 00:55 +0000
+            created at 2026-12-23 01:12 +0000
         </p>
     </div>
 </footer>
