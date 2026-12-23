@@ -282,10 +282,52 @@ get_context_green_ctx(const ContextHandle &h) noexcept
     return get_box(h)->h_green_ctx;
 }
 
+#ifdef _WIN32
+namespace {
+// The sticky error of the device's primary context, or CUDA_SUCCESS when that
+// context is inactive or healthy. An inactive primary context cannot hold a
+// sticky error, so it is not retained just to be probed.
+CUresult
+primary_context_sticky_error(CUdevice dev) noexcept
+{
+    unsigned int flags = 0;
+    int active = 0;
+    CUresult status = DRIVER_CALL(cuDevicePrimaryCtxGetState, dev, &flags, &active);
+    if (status != CUDA_SUCCESS || !active) {
+        return status;
+    }
+    CUcontext ctx = nullptr;
+    status = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, dev);
+    if (status != CUDA_SUCCESS) {
+        return status;
+    }
+    // Non-owning handle for invoke_in_context only; never escapes this scope.
+    ContextHandle h_primary(std::shared_ptr<const void>{}, &ctx);
+    // Unlike querying the default stream, this observes the context error
+    // without invalidating captures in the primary context.
+    status = invoke_in_context(h_primary, []() noexcept {
+        size_t free_bytes = 0;
+        size_t total_bytes = 0;
+        return DRIVER_CALL(cuMemGetInfo, &free_bytes, &total_bytes);
+    });
+    pw_cuDevicePrimaryCtxRelease(dev);
+    return status;
+}
+}  // namespace
+#endif
+
 GreenCtxHandle
 create_green_ctx_handle(CUdevResource *resources, unsigned int nbResources, CUdevice dev, unsigned int flags)
 {
     GILReleaseGuard gil;
+#ifdef _WIN32
+    // The Windows driver's cuGreenCtxCreate dereferences NULL instead of
+    // returning the sticky error when the device's primary context is
+    // poisoned (#3888).
+    if (CUDA_SUCCESS != (err = primary_context_sticky_error(dev))) {
+        return {};
+    }
+#endif
     CUdevResourceDesc desc = nullptr;
     if (CUDA_SUCCESS != (err = DRIVER_CALL(cuDevResourceGenerateDesc, &desc, resources, nbResources))) {
         return {};
