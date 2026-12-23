@@ -130,11 +130,14 @@ Requirements
 
 * CUDA Toolkit headers [#]_
 * CUDA Runtime static library [#]_
+* CUDA C++ demangler static library (Linux) [#]_
 * A git clone of the repository that includes tags [#]_
 
 .. [#] User projects that ``cimport`` CUDA symbols in Cython must also use CUDA Toolkit (CTK) types as provided by the ``cuda.bindings`` major.minor version. This results in CTK headers becoming a transitive dependency of downstream projects through CUDA Python.
 
 .. [#] The CUDA Runtime static library (``libcudart_static.a`` on Linux, ``cudart_static.lib`` on Windows) is part of the CUDA Toolkit. If using conda packages, it is contained in the ``cuda-cudart-static`` package.
+
+.. [#] The CUDA C++ demangler static library (``libcufilt.a``) and its header (``nv_decode.h``) are part of the ``cuda_cuxxfilt`` component of the CUDA Toolkit. If using conda packages, they are contained in the ``cuda-cuxxfilt`` package. They are used by :func:`cuda.bindings.utils.demangle`, which is currently available on Linux only.
 
 .. [#] The version is derived from git tags via ``setuptools-scm``, so the clone
    must include a reachable tag matching the release line configured in this
