@@ -141,15 +141,25 @@ def _stop_if_driver_is_stuck_in_oom(item):
 _poisoned_context = None  # (nodeid, error name) of the failure that stopped the run
 
 
-def _stop_if_context_is_poisoned(item, call):
+def _stop_run_for_poisoned_context(item, error_name):
     global _poisoned_context
+    if _poisoned_context is None:
+        _poisoned_context = (item.nodeid, error_name)
+        item.session.shouldfail = f"CUDA context poisoned by {error_name} at {item.nodeid}"
+    # pytest-rerunfailures retries before pytest looks at shouldfail, and the retry would
+    # replace this attempt's traceback. The plugin re-reads the marker's condition before
+    # each retry, so this stops retries only once the context is known to be poisoned.
+    if item.get_closest_marker("flaky") is not None:
+        item.add_marker(pytest.mark.flaky(condition=False), append=False)
+
+
+def _stop_if_context_is_poisoned(item, call):
     if _poisoned_context is not None or sticky_error.sticky_error_name(call.excinfo.value) is None:
         return
     # Only now ask the driver: a message that names a sticky error does not prove one occurred.
     error_name = sticky_error.poisoning_error_name()
     if error_name is not None:
-        _poisoned_context = (item.nodeid, error_name)
-        item.session.shouldfail = f"CUDA context poisoned by {error_name} at {item.nodeid}"
+        _stop_run_for_poisoned_context(item, error_name)
 
 
 def pytest_runtest_logstart(nodeid, location):
@@ -403,6 +413,12 @@ def init_cuda(request):
         try:
             device.sync()
         except BaseException as exc:
+            # A test can return before its CUDA work completes, so this sync can be the
+            # first call to see a fault. Record it before the context is popped below:
+            # the report hook would find no context left to probe.
+            error_name = sticky_error.sticky_error_name(exc)
+            if error_name is not None:
+                _stop_run_for_poisoned_context(request.node, error_name)
             if primary_error is None:
                 primary_error = exc
                 raise

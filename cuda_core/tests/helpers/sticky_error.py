@@ -65,9 +65,18 @@ def poisoning_error_name():
     ``cuCtxSynchronize`` is the probe: a poisoned context returns the sticky error
     although nothing is pending, which an ordinary failure never does. Needs a
     current context; returns None without one, so the next failing test (the cascade
-    produces many) gets another chance. Never changes the current context.
+    produces many) gets another chance. Never changes the current context. The query
+    for the current context can itself report the sticky error, and then that is the
+    answer. Any other failure of the query raises rather than reporting a healthy driver.
     """
-    if current_context_handle() == 0:
+    try:
+        has_context = current_context_handle() != 0
+    except Exception as exc:
+        name = sticky_error_name(exc)
+        if name is None:
+            raise
+        return name
+    if not has_context:
         return None
     (err,) = driver.cuCtxSynchronize()
     name = getattr(err, "name", None)
