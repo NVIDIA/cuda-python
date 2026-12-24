@@ -10,23 +10,15 @@
   "a": "(empty)",
   "b": "tests/graph/test_graph_node_update.py::test_child_graph_update_transfers_source_owners_to_executable|run",
   "c": "tests/graph/test_graph_node_update.py::test_executable_node_view_retains_source_only_while_live|run",
-  "d": "tests/graph/test_graph_definition_lifetime.py::test_inflight_launch_retains_attachments_until_completion[device_mr]|run",
-  "e": "tests/graph/test_graph_definition_lifetime.py::test_inflight_launch_retains_attachments_until_completion[vmm]|run",
-  "f": "tests/graph/test_graph_definition_lifetime.py::test_memcpy_buffer_allocations_released_after_graph_destroyed|run",
-  "g": "tests/graph/test_graph_definition_lifetime.py::test_memcpy_node_retains_vmm_range_across_grow|run",
-  "h": "tests/graph/test_graph_node_update.py::test_closing_executable_during_launch_defers_owner_release|run",
-  "i": "tests/graph/test_graph_node_update.py::test_inflight_launch_defers_replaced_executable_owners|run",
-  "j": "tests/graph/test_graph_node_update.py::test_rejected_executable_update_rolls_back_owners|run",
-  "k": "tests/graph/test_graph_definition_integration.py::test_heat_diffusion|setup",
-  "l": "tests/test_tensor_map.py::TestTensorMapDtypeMapping::test_dtype_mapping[int64-5]|setup",
-  "m": "tests/test_error_handling.py::test_cleanup_reports_restore_failure_as_warning|run",
-  "n": "tests/test_error_handling.py::test_create_stream_raises_when_context_cannot_be_restored|run",
-  "o": "tests/test_error_handling.py::test_escalated_cudawarning_from_cleanup_is_not_a_crash|run",
-  "p": "tests/test_error_handling.py::test_failed_call_raises_its_own_error_with_the_restore_failure_attached|run",
-  "q": "tests/test_error_handling.py::test_independent_cleanup_failures_are_reported_separately|run",
-  "r": "tests/test_error_handling.py::test_sync_raises_when_context_cannot_be_restored|run",
-  "s": "tests/test_error_handling.py::test_unused_restore_fault_does_not_fire_without_a_context_switch|run",
-  "t": "tests/test_error_handling.py::test_rollback_failure_is_attached_to_the_propagating_exception|run"
+  "d": "tests/graph/test_graph_node_update.py::test_closing_executable_during_launch_defers_owner_release|run",
+  "e": "tests/graph/test_graph_node_update.py::test_inflight_launch_defers_replaced_executable_owners|run",
+  "f": "tests/graph/test_graph_node_update.py::test_rejected_executable_update_rolls_back_owners|run",
+  "g": "tests/memory_ipc/test_memory_ipc.py::TestIpcMempool::test_main[DeviceMR]|setup",
+  "h": "tests/test_error_handling.py::test_create_stream_raises_when_context_cannot_be_restored|run",
+  "i": "tests/test_error_handling.py::test_failed_call_raises_its_own_error_with_the_restore_failure_attached|run",
+  "j": "tests/test_error_handling.py::test_sync_raises_when_context_cannot_be_restored|run",
+  "k": "tests/test_error_handling.py::test_unused_restore_fault_does_not_fire_without_a_context_switch|run",
+  "l": "tests/test_error_handling.py::test_rollback_failure_is_attached_to_the_propagating_exception|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -89,7 +81,7 @@
             <a id="nextFileLink" class="nav" href="z_b1c5cc5642be1834_cuda_utils_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-23 01:12 +0000
+            created at 2026-12-24 00:54 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -191,7 +183,7 @@
     <p class="pln"><span class="n"><a id="t85" href="#t85">85</a></span><span class="t"><span class="txt">    cdef OpaqueWeakHandle _w</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t86" href="#t86">86</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t87" href="#t87">87</a></span><span class="t"><span class="txt">    def __bool__(self):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t88" href="#t88">88</a></span><span class="t"><span class="txt">        return not self._w.expired()</span>&nbsp;</span><input type="checkbox" id="ctxs88"><span class="r"><label for="ctxs88" class="ctx">9 ctx</label></span><span class="ctxs">1defgbhcij</span></p>
+    <p class="run"><span class="n"><a id="t88" href="#t88">88</a></span><span class="t"><span class="txt">        return not self._w.expired()</span>&nbsp;</span><input type="checkbox" id="ctxs88"><span class="r"><label for="ctxs88" class="ctx">5 ctx</label></span><span class="ctxs">1bdcef</span></p>
     <p class="pln"><span class="n"><a id="t89" href="#t89">89</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t90" href="#t90">90</a></span><span class="t"><span class="txt">    def expired(self):</span>&nbsp;</span><span class="r"><label for="ctxs90" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t91" href="#t91">91</a></span><span class="t"><span class="txt">        &quot;&quot;&quot;Return ``True`` once every strong owner of the handle is gone.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
@@ -206,16 +198,16 @@
     <p class="pln"><span class="n"><a id="t100" href="#t100">100</a></span><span class="t"><span class="txt">    # Build the weak handle from a (temporary) strong handle. The strong copy</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t101" href="#t101">101</a></span><span class="t"><span class="txt">    # lives only for the duration of this call, so it does not perturb the</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t102" href="#t102">102</a></span><span class="t"><span class="txt">    # reference count the weak handle later reports.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t103" href="#t103">103</a></span><span class="t"><span class="txt">    cdef WeakHandle wh = WeakHandle.__new__(WeakHandle)</span>&nbsp;</span><input type="checkbox" id="ctxs103"><span class="r"><label for="ctxs103" class="ctx">9 ctx</label></span><span class="ctxs">1defgbhcij</span></p>
-    <p class="run"><span class="n"><a id="t104" href="#t104">104</a></span><span class="t"><span class="txt">    wh._w = make_weak(h)</span>&nbsp;</span><input type="checkbox" id="ctxs104"><span class="r"><label for="ctxs104" class="ctx">10 ctx</label></span><span class="ctxs">1adefgbhcij</span></p>
-    <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t"><span class="txt">    return wh</span>&nbsp;</span><input type="checkbox" id="ctxs105"><span class="r"><label for="ctxs105" class="ctx">9 ctx</label></span><span class="ctxs">1defgbhcij</span></p>
+    <p class="run"><span class="n"><a id="t103" href="#t103">103</a></span><span class="t"><span class="txt">    cdef WeakHandle wh = WeakHandle.__new__(WeakHandle)</span>&nbsp;</span><input type="checkbox" id="ctxs103"><span class="r"><label for="ctxs103" class="ctx">5 ctx</label></span><span class="ctxs">1bdcef</span></p>
+    <p class="run"><span class="n"><a id="t104" href="#t104">104</a></span><span class="t"><span class="txt">    wh._w = make_weak(h)</span>&nbsp;</span><input type="checkbox" id="ctxs104"><span class="r"><label for="ctxs104" class="ctx">6 ctx</label></span><span class="ctxs">1abdcef</span></p>
+    <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t"><span class="txt">    return wh</span>&nbsp;</span><input type="checkbox" id="ctxs105"><span class="r"><label for="ctxs105" class="ctx">5 ctx</label></span><span class="ctxs">1bdcef</span></p>
     <p class="pln"><span class="n"><a id="t106" href="#t106">106</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t107" href="#t107">107</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t"><span class="txt">cdef WeakHandle _weak_from_buffer(Buffer buf):</span>&nbsp;</span><span class="r"><label for="ctxs108" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t109" href="#t109">109</a></span><span class="t"><span class="txt">    cdef OpaqueHandle h = buf._h_ptr</span>&nbsp;</span><input type="checkbox" id="ctxs109"><span class="r"><label for="ctxs109" class="ctx">7 ctx</label></span><span class="ctxs">1defghij</span></p>
-    <p class="run"><span class="n"><a id="t110" href="#t110">110</a></span><span class="t"><span class="txt">    if not h:</span>&nbsp;</span><input type="checkbox" id="ctxs110"><span class="r"><label for="ctxs110" class="ctx">7 ctx</label></span><span class="ctxs">1defghij</span></p>
+    <p class="run"><span class="n"><a id="t109" href="#t109">109</a></span><span class="t"><span class="txt">    cdef OpaqueHandle h = buf._h_ptr</span>&nbsp;</span><input type="checkbox" id="ctxs109"><span class="r"><label for="ctxs109" class="ctx">3 ctx</label></span><span class="ctxs">1def</span></p>
+    <p class="run"><span class="n"><a id="t110" href="#t110">110</a></span><span class="t"><span class="txt">    if not h:</span>&nbsp;</span><input type="checkbox" id="ctxs110"><span class="r"><label for="ctxs110" class="ctx">3 ctx</label></span><span class="ctxs">1def</span></p>
     <p class="mis show_mis"><span class="n"><a id="t111" href="#t111">111</a></span><span class="t"><span class="txt">        raise ValueError(&quot;Buffer has no active allocation&quot;)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t112" href="#t112">112</a></span><span class="t"><span class="txt">    return _weak_from_opaque(h)</span>&nbsp;</span><input type="checkbox" id="ctxs112"><span class="r"><label for="ctxs112" class="ctx">7 ctx</label></span><span class="ctxs">1defghij</span></p>
+    <p class="run"><span class="n"><a id="t112" href="#t112">112</a></span><span class="t"><span class="txt">    return _weak_from_opaque(h)</span>&nbsp;</span><input type="checkbox" id="ctxs112"><span class="r"><label for="ctxs112" class="ctx">3 ctx</label></span><span class="ctxs">1def</span></p>
     <p class="pln"><span class="n"><a id="t113" href="#t113">113</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t114" href="#t114">114</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t115" href="#t115">115</a></span><span class="t"><span class="txt">cdef WeakHandle _weak_from_graph_definition(GraphDefinition graph):</span>&nbsp;</span><span class="r"><label for="ctxs115" class="ctx">(empty)</label></span></p>
@@ -239,8 +231,8 @@
     <p class="pln"><span class="n"><a id="t133" href="#t133">133</a></span><span class="t"><span class="txt">    TypeError</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t134" href="#t134">134</a></span><span class="t"><span class="txt">        If ``obj`` is not a supported type.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t135" href="#t135">135</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t136" href="#t136">136</a></span><span class="t"><span class="txt">    if isinstance(obj, Buffer):</span>&nbsp;</span><input type="checkbox" id="ctxs136"><span class="r"><label for="ctxs136" class="ctx">9 ctx</label></span><span class="ctxs">1defgbhcij</span></p>
-    <p class="run"><span class="n"><a id="t137" href="#t137">137</a></span><span class="t"><span class="txt">        return _weak_from_buffer(obj)</span>&nbsp;</span><input type="checkbox" id="ctxs137"><span class="r"><label for="ctxs137" class="ctx">7 ctx</label></span><span class="ctxs">1defghij</span></p>
+    <p class="run"><span class="n"><a id="t136" href="#t136">136</a></span><span class="t"><span class="txt">    if isinstance(obj, Buffer):</span>&nbsp;</span><input type="checkbox" id="ctxs136"><span class="r"><label for="ctxs136" class="ctx">5 ctx</label></span><span class="ctxs">1bdcef</span></p>
+    <p class="run"><span class="n"><a id="t137" href="#t137">137</a></span><span class="t"><span class="txt">        return _weak_from_buffer(obj)</span>&nbsp;</span><input type="checkbox" id="ctxs137"><span class="r"><label for="ctxs137" class="ctx">3 ctx</label></span><span class="ctxs">1def</span></p>
     <p class="run"><span class="n"><a id="t138" href="#t138">138</a></span><span class="t"><span class="txt">    if isinstance(obj, GraphDefinition):</span>&nbsp;</span><input type="checkbox" id="ctxs138"><span class="r"><label for="ctxs138" class="ctx">2 ctx</label></span><span class="ctxs">1bc</span></p>
     <p class="run"><span class="n"><a id="t139" href="#t139">139</a></span><span class="t"><span class="txt">        return _weak_from_graph_definition(obj)</span>&nbsp;</span><input type="checkbox" id="ctxs139"><span class="r"><label for="ctxs139" class="ctx">2 ctx</label></span><span class="ctxs">1bc</span></p>
     <p class="mis show_mis"><span class="n"><a id="t140" href="#t140">140</a></span><span class="t"><span class="txt">    raise TypeError(</span>&nbsp;</span><span class="r"></span></p>
@@ -258,7 +250,7 @@
     <p class="pln"><span class="n"><a id="t152" href="#t152">152</a></span><span class="t"><span class="txt">    Called inside an ``except`` block it adds a note to the exception being</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t153" href="#t153">153</a></span><span class="t"><span class="txt">    handled (Python 3.11+); anywhere else it emits a ``CUDAWarning``.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t154" href="#t154">154</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t155" href="#t155">155</a></span><span class="t"><span class="txt">    attach_rollback_failure(b&quot;cuTestOperation&quot;, &lt;cydriver.CUresult&gt;status, b&quot;failed while testing&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs155"><span class="r"><label for="ctxs155" class="ctx">1 ctx</label></span><span class="ctxs">1t</span></p>
+    <p class="run"><span class="n"><a id="t155" href="#t155">155</a></span><span class="t"><span class="txt">    attach_rollback_failure(b&quot;cuTestOperation&quot;, &lt;cydriver.CUresult&gt;status, b&quot;failed while testing&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs155"><span class="r"><label for="ctxs155" class="ctx">1 ctx</label></span><span class="ctxs">1l</span></p>
     <p class="pln"><span class="n"><a id="t156" href="#t156">156</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t157" href="#t157">157</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t158" href="#t158">158</a></span><span class="t"><span class="txt"># The wrappers run on driver calls from any thread, with or without the GIL,</span>&nbsp;</span><span class="r"></span></p>
@@ -429,13 +421,13 @@
     <p class="pln"><span class="n"><a id="t323" href="#t323">323</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t324" href="#t324">324</a></span><span class="t"><span class="txt">def _inspect_with_wrappers():</span>&nbsp;</span><span class="r"><label for="ctxs324" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t325" href="#t325">325</a></span><span class="t"><span class="txt">    global _wrappers_installed</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t326" href="#t326">326</a></span><span class="t"><span class="txt">    pointers = dict(_inspect_without_wrappers())</span>&nbsp;</span><input type="checkbox" id="ctxs326"><span class="r"><label for="ctxs326" class="ctx">2 ctx</label></span><span class="ctxs">1kl</span></p>
-    <p class="run"><span class="n"><a id="t327" href="#t327">327</a></span><span class="t"><span class="txt">    pointers[&quot;__cuCtxSetCurrent&quot;] = _wrap_ctx_set_current(pointers[&quot;__cuCtxSetCurrent&quot;])</span>&nbsp;</span><input type="checkbox" id="ctxs327"><span class="r"><label for="ctxs327" class="ctx">2 ctx</label></span><span class="ctxs">1kl</span></p>
-    <p class="run"><span class="n"><a id="t328" href="#t328">328</a></span><span class="t"><span class="txt">    pointers[&quot;__cuMemPoolSetAccess&quot;] = _wrap_mempool_set_access(pointers[&quot;__cuMemPoolSetAccess&quot;])</span>&nbsp;</span><input type="checkbox" id="ctxs328"><span class="r"><label for="ctxs328" class="ctx">2 ctx</label></span><span class="ctxs">1kl</span></p>
-    <p class="run"><span class="n"><a id="t329" href="#t329">329</a></span><span class="t"><span class="txt">    pointers[&quot;__cuMemPoolImportFromShareableHandle&quot;] = _wrap_mempool_import(</span>&nbsp;</span><input type="checkbox" id="ctxs329"><span class="r"><label for="ctxs329" class="ctx">2 ctx</label></span><span class="ctxs">1kl</span></p>
-    <p class="run"><span class="n"><a id="t330" href="#t330">330</a></span><span class="t"><span class="txt">        pointers[&quot;__cuMemPoolImportFromShareableHandle&quot;])</span>&nbsp;</span><input type="checkbox" id="ctxs330"><span class="r"><label for="ctxs330" class="ctx">2 ctx</label></span><span class="ctxs">1kl</span></p>
-    <p class="run"><span class="n"><a id="t331" href="#t331">331</a></span><span class="t"><span class="txt">    _wrappers_installed = True</span>&nbsp;</span><input type="checkbox" id="ctxs331"><span class="r"><label for="ctxs331" class="ctx">2 ctx</label></span><span class="ctxs">1kl</span></p>
-    <p class="run"><span class="n"><a id="t332" href="#t332">332</a></span><span class="t"><span class="txt">    return pointers</span>&nbsp;</span><input type="checkbox" id="ctxs332"><span class="r"><label for="ctxs332" class="ctx">2 ctx</label></span><span class="ctxs">1kl</span></p>
+    <p class="run"><span class="n"><a id="t326" href="#t326">326</a></span><span class="t"><span class="txt">    pointers = dict(_inspect_without_wrappers())</span>&nbsp;</span><input type="checkbox" id="ctxs326"><span class="r"><label for="ctxs326" class="ctx">1 ctx</label></span><span class="ctxs">1g</span></p>
+    <p class="run"><span class="n"><a id="t327" href="#t327">327</a></span><span class="t"><span class="txt">    pointers[&quot;__cuCtxSetCurrent&quot;] = _wrap_ctx_set_current(pointers[&quot;__cuCtxSetCurrent&quot;])</span>&nbsp;</span><input type="checkbox" id="ctxs327"><span class="r"><label for="ctxs327" class="ctx">1 ctx</label></span><span class="ctxs">1g</span></p>
+    <p class="run"><span class="n"><a id="t328" href="#t328">328</a></span><span class="t"><span class="txt">    pointers[&quot;__cuMemPoolSetAccess&quot;] = _wrap_mempool_set_access(pointers[&quot;__cuMemPoolSetAccess&quot;])</span>&nbsp;</span><input type="checkbox" id="ctxs328"><span class="r"><label for="ctxs328" class="ctx">1 ctx</label></span><span class="ctxs">1g</span></p>
+    <p class="run"><span class="n"><a id="t329" href="#t329">329</a></span><span class="t"><span class="txt">    pointers[&quot;__cuMemPoolImportFromShareableHandle&quot;] = _wrap_mempool_import(</span>&nbsp;</span><input type="checkbox" id="ctxs329"><span class="r"><label for="ctxs329" class="ctx">1 ctx</label></span><span class="ctxs">1g</span></p>
+    <p class="run"><span class="n"><a id="t330" href="#t330">330</a></span><span class="t"><span class="txt">        pointers[&quot;__cuMemPoolImportFromShareableHandle&quot;])</span>&nbsp;</span><input type="checkbox" id="ctxs330"><span class="r"><label for="ctxs330" class="ctx">1 ctx</label></span><span class="ctxs">1g</span></p>
+    <p class="run"><span class="n"><a id="t331" href="#t331">331</a></span><span class="t"><span class="txt">    _wrappers_installed = True</span>&nbsp;</span><input type="checkbox" id="ctxs331"><span class="r"><label for="ctxs331" class="ctx">1 ctx</label></span><span class="ctxs">1g</span></p>
+    <p class="run"><span class="n"><a id="t332" href="#t332">332</a></span><span class="t"><span class="txt">    return pointers</span>&nbsp;</span><input type="checkbox" id="ctxs332"><span class="r"><label for="ctxs332" class="ctx">1 ctx</label></span><span class="ctxs">1g</span></p>
     <p class="pln"><span class="n"><a id="t333" href="#t333">333</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t334" href="#t334">334</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t335" href="#t335">335</a></span><span class="t"><span class="txt">def install_driver_fn_wrappers():</span>&nbsp;</span><span class="r"><label for="ctxs335" class="ctx">(empty)</label></span></p>
@@ -451,13 +443,13 @@
     <p class="pln"><span class="n"><a id="t345" href="#t345">345</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t346" href="#t346">346</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t347" href="#t347">347</a></span><span class="t"><span class="txt">cdef int _require_driver_fn_wrappers() except -1:</span>&nbsp;</span><span class="r"><label for="ctxs347" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t348" href="#t348">348</a></span><span class="t"><span class="txt">    if not _wrappers_installed:</span>&nbsp;</span><input type="checkbox" id="ctxs348"><span class="r"><label for="ctxs348" class="ctx">7 ctx</label></span><span class="ctxs">1mnopqrs</span></p>
+    <p class="run"><span class="n"><a id="t348" href="#t348">348</a></span><span class="t"><span class="txt">    if not _wrappers_installed:</span>&nbsp;</span><input type="checkbox" id="ctxs348"><span class="r"><label for="ctxs348" class="ctx">4 ctx</label></span><span class="ctxs">1hijk</span></p>
     <p class="mis show_mis"><span class="n"><a id="t349" href="#t349">349</a></span><span class="t"><span class="txt">        raise RuntimeError(</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t350" href="#t350">350</a></span><span class="t"><span class="txt">            &quot;cuda.core&#x27;s driver function table does not hold the test wrappers yet. &quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t351" href="#t351">351</a></span><span class="t"><span class="txt">            &quot;Either install_driver_fn_wrappers() was not called before cuda.core&#x27;s first driver call &quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t352" href="#t352">352</a></span><span class="t"><span class="txt">            &quot;in this process, or cuda.core has not made a driver call yet; arm the wrapper after one&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t353" href="#t353">353</a></span><span class="t"><span class="txt">        )</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t354" href="#t354">354</a></span><span class="t"><span class="txt">    return 0</span>&nbsp;</span><input type="checkbox" id="ctxs354"><span class="r"><label for="ctxs354" class="ctx">7 ctx</label></span><span class="ctxs">1mnopqrs</span></p>
+    <p class="run"><span class="n"><a id="t354" href="#t354">354</a></span><span class="t"><span class="txt">    return 0</span>&nbsp;</span><input type="checkbox" id="ctxs354"><span class="r"><label for="ctxs354" class="ctx">4 ctx</label></span><span class="ctxs">1hijk</span></p>
     <p class="pln"><span class="n"><a id="t355" href="#t355">355</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t356" href="#t356">356</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t357" href="#t357">357</a></span><span class="t"><span class="txt">def arm_pool_release_gate(intptr_t pool, double timeout_sec, double grace_sec):</span>&nbsp;</span><span class="r"><label for="ctxs357" class="ctx">(empty)</label></span></p>
@@ -515,11 +507,11 @@
     <p class="pln"><span class="n"><a id="t409" href="#t409">409</a></span><span class="t"><span class="txt">    restore the caller&#x27;s afterwards, and it does not switch to a context that</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t410" href="#t410">410</a></span><span class="t"><span class="txt">    is already current, so only a restoration can fail. 0 disarms the fault.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t411" href="#t411">411</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t412" href="#t412">412</a></span><span class="t"><span class="txt">    cdef cydriver.CUcontext current = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs412"><span class="r"><label for="ctxs412" class="ctx">7 ctx</label></span><span class="ctxs">1mnopqrs</span></p>
-    <p class="run"><span class="n"><a id="t413" href="#t413">413</a></span><span class="t"><span class="txt">    if status:</span>&nbsp;</span><input type="checkbox" id="ctxs413"><span class="r"><label for="ctxs413" class="ctx">7 ctx</label></span><span class="ctxs">1mnopqrs</span></p>
-    <p class="run"><span class="n"><a id="t414" href="#t414">414</a></span><span class="t"><span class="txt">        _require_driver_fn_wrappers()</span>&nbsp;</span><input type="checkbox" id="ctxs414"><span class="r"><label for="ctxs414" class="ctx">7 ctx</label></span><span class="ctxs">1mnopqrs</span></p>
-    <p class="run"><span class="n"><a id="t415" href="#t415">415</a></span><span class="t"><span class="txt">        HANDLE_RETURN(cydriver.cuCtxGetCurrent(&amp;current))</span>&nbsp;</span><input type="checkbox" id="ctxs415"><span class="r"><label for="ctxs415" class="ctx">7 ctx</label></span><span class="ctxs">1mnopqrs</span></p>
-    <p class="run"><span class="n"><a id="t416" href="#t416">416</a></span><span class="t"><span class="txt">    _set_ctx_set_current_fault(&lt;cydriver.CUresult&gt;status, current)</span>&nbsp;</span><input type="checkbox" id="ctxs416"><span class="r"><label for="ctxs416" class="ctx">7 ctx</label></span><span class="ctxs">1mnopqrs</span></p>
+    <p class="run"><span class="n"><a id="t412" href="#t412">412</a></span><span class="t"><span class="txt">    cdef cydriver.CUcontext current = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs412"><span class="r"><label for="ctxs412" class="ctx">4 ctx</label></span><span class="ctxs">1hijk</span></p>
+    <p class="run"><span class="n"><a id="t413" href="#t413">413</a></span><span class="t"><span class="txt">    if status:</span>&nbsp;</span><input type="checkbox" id="ctxs413"><span class="r"><label for="ctxs413" class="ctx">4 ctx</label></span><span class="ctxs">1hijk</span></p>
+    <p class="run"><span class="n"><a id="t414" href="#t414">414</a></span><span class="t"><span class="txt">        _require_driver_fn_wrappers()</span>&nbsp;</span><input type="checkbox" id="ctxs414"><span class="r"><label for="ctxs414" class="ctx">4 ctx</label></span><span class="ctxs">1hijk</span></p>
+    <p class="run"><span class="n"><a id="t415" href="#t415">415</a></span><span class="t"><span class="txt">        HANDLE_RETURN(cydriver.cuCtxGetCurrent(&amp;current))</span>&nbsp;</span><input type="checkbox" id="ctxs415"><span class="r"><label for="ctxs415" class="ctx">4 ctx</label></span><span class="ctxs">1hijk</span></p>
+    <p class="run"><span class="n"><a id="t416" href="#t416">416</a></span><span class="t"><span class="txt">    _set_ctx_set_current_fault(&lt;cydriver.CUresult&gt;status, current)</span>&nbsp;</span><input type="checkbox" id="ctxs416"><span class="r"><label for="ctxs416" class="ctx">4 ctx</label></span><span class="ctxs">1hijk</span></p>
 </main>
 <footer>
     <div class="content">
@@ -529,7 +521,7 @@
             <a class="nav" href="z_b1c5cc5642be1834_cuda_utils_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-23 01:12 +0000
+            created at 2026-12-24 00:54 +0000
         </p>
     </div>
 </footer>
