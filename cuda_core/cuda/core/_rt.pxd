@@ -223,6 +223,10 @@ cdef GreenCtxHandle create_green_ctx_handle(
     cydriver.CUdevice dev, unsigned int flags) except+ nogil
 cdef ContextHandle get_primary_context(int device_id) except+ nogil
 cdef ContextHandle get_current_context() except+ nogil
+cdef cydriver.CUresult enter_context(
+    const ContextHandle& h_context, cydriver.CUcontext* previous, int* changed) noexcept nogil
+cdef cydriver.CUresult exit_context(
+    cydriver.CUcontext previous, int changed, cydriver.CUresult operation_status) noexcept nogil
 cdef cydriver.CUresult context_synchronize(
     const ContextHandle& h_context) noexcept nogil
 cdef cydriver.CUresult context_get_stream_priority_range(
