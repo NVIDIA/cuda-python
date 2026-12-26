@@ -94,7 +94,7 @@
   "`": "tests/test_cufile.py::test_buf_register_host_memory|run",
   "{": "tests/test_cufile.py::test_cufile_read_write_host_memory|run",
   "|": "tests/nvml/test_cuda.py::test_cuda_device_order|run",
-  "}": "tests/test_cufile.py::test_buf_register_multiple_buffers|setup",
+  "}": "tests/test_cufile.py::test_set_stats_level|setup",
   "~": "tests/test_cuda.py::test_get_error_string_and_name_reject_unknown_error_code|run",
   "ab": "tests/test_cuda.py::test_array_member_assignment_and_aliased_dealloc|run",
   "bb": "tests/test_cuda.py::test_device_set_graph_mem_attribute_takes_a_value|run",
@@ -105,184 +105,190 @@
   "gb": "tests/test_cufile.py::test_buf_register_host_memory|setup",
   "hb": "tests/test_cufile.py::test_buf_register_invalid_flags|setup",
   "ib": "tests/test_cufile.py::test_buf_register_large_buffer|setup",
-  "jb": "tests/test_cufile.py::test_buf_register_simple|setup",
-  "kb": "tests/test_cufile.py::test_cufile_async_read_write|setup",
-  "lb": "tests/test_cufile.py::test_cufile_read_async|setup",
-  "mb": "tests/test_cufile.py::test_cufile_read_write_host_memory|setup",
-  "nb": "tests/test_cufile.py::test_cufile_read_write_large|setup",
-  "ob": "tests/test_cufile.py::test_cufile_read_write|setup",
-  "pb": "tests/test_cufile.py::test_cufile_success_defined|setup",
-  "qb": "tests/test_cufile.py::test_cufile_write_async|setup",
-  "rb": "tests/test_cufile.py::test_get_bar_size_in_kb|setup",
-  "sb": "tests/test_cufile.py::test_get_parameter_min_max_value|setup",
-  "tb": "tests/test_cufile.py::test_get_stats_l1|setup",
-  "ub": "tests/test_cufile.py::test_get_stats_l2|setup",
-  "vb": "tests/test_cufile.py::test_get_stats_l3|setup",
-  "wb": "tests/test_cufile.py::test_handle_register|setup",
-  "xb": "tests/test_cufile.py::test_set_get_parameter_bool|setup",
-  "yb": "tests/test_cufile.py::test_set_get_parameter_size_t|setup",
-  "zb": "tests/test_cufile.py::test_set_get_parameter_string|setup",
-  "Ab": "tests/test_cufile.py::test_set_parameter_posix_pool_slab_array|setup",
-  "Bb": "tests/test_cufile.py::test_set_stats_level|setup",
+  "jb": "tests/test_cufile.py::test_buf_register_multiple_buffers|setup",
+  "kb": "tests/test_cufile.py::test_buf_register_simple|setup",
+  "lb": "tests/test_cufile.py::test_cufile_async_read_write|setup",
+  "mb": "tests/test_cufile.py::test_cufile_read_async|setup",
+  "nb": "tests/test_cufile.py::test_cufile_read_write_host_memory|setup",
+  "ob": "tests/test_cufile.py::test_cufile_read_write_large|setup",
+  "pb": "tests/test_cufile.py::test_cufile_read_write|setup",
+  "qb": "tests/test_cufile.py::test_cufile_success_defined|setup",
+  "rb": "tests/test_cufile.py::test_cufile_write_async|setup",
+  "sb": "tests/test_cufile.py::test_get_bar_size_in_kb|setup",
+  "tb": "tests/test_cufile.py::test_get_parameter_min_max_value|setup",
+  "ub": "tests/test_cufile.py::test_get_stats_l1|setup",
+  "vb": "tests/test_cufile.py::test_get_stats_l2|setup",
+  "wb": "tests/test_cufile.py::test_get_stats_l3|setup",
+  "xb": "tests/test_cufile.py::test_handle_register|setup",
+  "yb": "tests/test_cufile.py::test_set_get_parameter_bool|setup",
+  "zb": "tests/test_cufile.py::test_set_get_parameter_size_t|setup",
+  "Ab": "tests/test_cufile.py::test_set_get_parameter_string|setup",
+  "Bb": "tests/test_cufile.py::test_set_parameter_posix_pool_slab_array|setup",
   "Cb": "tests/test_cufile.py::test_stats_start_stop|setup",
   "Db": "tests/test_cuda.py::test_cuda_repr|run",
   "Eb": "tests/test_graph_node_params_lifetime.py::test_dsts_and_srcs_are_set_independently_of_count|run",
   "Fb": "tests/test_cuda.py::test_cuCheckpointProcessGetState_failure|run",
-  "Gb": "tests/example_tests/test_cuda_bindings_utils.py::test_invalid_integer_value_preserves_zero_default[--device=]|setup",
-  "Hb": "tests/example_tests/test_cuda_bindings_utils.py::test_value_flag_accepts_documented_and_legacy_forms[--device=3-device=-3]|setup",
-  "Ib": "tests/example_tests/test_interactive_sample_configuration.py::test_iso_fd_modelling_has_headless_test_configuration|setup",
-  "Jb": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/0_Introduction/systemWideAtomics]|setup",
-  "Kb": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/4_CUDA_Libraries/conjugateGradientMultiBlockCG]|setup",
-  "Lb": "tests/nvml/test_compute_mode.py::test_compute_mode_supported_nonroot|setup",
-  "Mb": "tests/nvml/test_cuda.py::test_cuda_device_order|setup",
-  "Nb": "tests/nvml/test_device.py::test_device_get_pdi|setup",
-  "Ob": "tests/nvml/test_device.py::test_device_get_supported_vgpus_no_namerror|setup",
-  "Pb": "tests/nvml/test_gpu.py::test_gpu_conf_compute_attestation_report|setup",
-  "Qb": "tests/nvml/test_gpu.py::test_gpu_get_platform_info|setup",
-  "Rb": "tests/nvml/test_init.py::test_devices_are_the_same_architecture|setup",
-  "Sb": "tests/nvml/test_nvlink.py::test_device_set_nvlink_device_low_power_threshold|setup",
-  "Tb": "tests/nvml/test_nvlink.py::test_nvlink_get_link_count|setup",
-  "Ub": "tests/nvml/test_page_retirement.py::test_page_retirement_notsupported|setup",
-  "Vb": "tests/nvml/test_pci.py::test_bridge_chip_info|setup",
-  "Wb": "tests/nvml/test_pci.py::test_discover_gpus|setup",
-  "Xb": "tests/nvml/test_pynvml.py::test_device_get_attributes|setup",
-  "Yb": "tests/nvml/test_pynvml.py::test_device_get_memory_affinity[\u003cAffinityScope.SOCKET: 1\u003e]|setup",
-  "Zb": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|setup",
-  "0b": "tests/nvml/test_util.py::test_supports_nvlink_queries_a_real_field_id|setup",
-  "1b": "tests/test_basics.py::test_enum[MyFastEnum]|setup",
-  "2b": "tests/test_build_hooks.py::TestAbiStampPath::test_stamp_path_is_scoped_to_extension_abi|setup",
-  "3b": "tests/test_build_hooks.py::TestCythonAlias::test_no_filesystem_changes_when_cache_disabled|setup",
-  "4b": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|setup",
-  "5b": "tests/test_cuda.py::test_cuStreamGetDevResource|setup",
-  "6b": "tests/test_cuda.py::test_graph_batch_node_params_runtime[memcpy_batch-MemcpyBatchNodeParamsV1-memcpy_batch_node_params_v1_dtype-count]|setup",
-  "7b": "tests/test_cudart.py::test_cudaDeviceGetDevResource|setup",
-  "8b": "tests/test_cudart.py::test_cudart_list_access|setup",
-  "9b": "tests/test_envvar.py::test_envvar_bool_unset_returns_default[False]|setup",
-  "!b": "tests/test_envvar.py::test_envvar_bool_unset_returns_default[True]|setup",
-  "#b": "tests/test_graph_node_params_lifetime.py::test_embedded_batch_member_survives_parent_deletion|setup",
-  "$b": "tests/test_graph_node_params_lifetime.py::test_memcpy_batch_assignment_copies_the_struct_bytes|setup",
-  "%b": "tests/test_graphics_apis.py::test_cuda_gl_register_image_smoketest[\u003cGraphicsRegisterFlags.WRITE_DISCARD: 2\u003e]|setup",
-  "'b": "tests/test_graphics_apis.py::test_cuda_register_image_invalid|setup",
-  "(b": "tests/test_interoperability.py::test_interop_stream|setup",
-  ")b": "tests/test_kernelParams.py::test_kernelParams[ctypes]|setup",
-  "*b": "tests/test_kernelParams.py::test_kernelParams_types_cuda|setup",
-  "+b": "tests/test_nvfatbin.py::test_get_error_string[\u003cResult.ERROR_MISSING_PTX_ARCH: 12\u003e]|setup",
-  ",b": "tests/test_nvfatbin.py::test_nvfatbin_add_ptx[sm_80-8.5]|setup",
-  "-b": "tests/test_nvjitlink.py::test_add_file[sm_80_7.0]|setup",
-  ".b": "tests/test_nvjitlink.py::test_get_info_log[sm_100_8.8]|setup",
-  "/b": "tests/test_nvrtc.py::test_get_lowered_name|setup",
-  ":b": "tests/test_nvvm.py::test_c_or_v_program_fail_bad_option[txt-verify_program]|setup",
-  ";b": "tests/test_nvvm.py::test_c_or_v_program_fail_invalid_ir[verify_program]|setup",
-  "=b": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[True]|setup",
-  "?b": "tests/test_utils.py::test_get_handle_non_int_scalars_are_rejected[obj1]|setup",
-  "@b": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_no_warning_when_driver_newer|setup",
-  "[b": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_only_issued_once|setup",
-  "]b": "tests/test_cuda.py::test_cuFuncGetName_failure|run",
-  "^b": "tests/test_cuda.py::test_cuKernelGetName_failure|run",
-  "_b": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|run",
-  "`b": "tests/test_cuda.py::test_cuGraphGetId|run",
-  "{b": "tests/test_cuda.py::test_device_get_host_atomic_capabilities_item_size|run",
-  "|b": "tests/test_cuda.py::test_culogs_register_explicit_callback_address|run",
-  "}b": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[0x1000]|run",
-  "~b": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[None]|run",
-  "ac": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[value1]|run",
-  "bc": "tests/test_cufile.py::test_batch_io_cancel|run",
-  "cc": "tests/test_cufile.py::test_buf_register_already_registered|run",
-  "dc": "tests/test_cufile.py::test_buf_register_invalid_flags|run",
-  "ec": "tests/test_cufile.py::test_buf_register_large_buffer|run",
-  "fc": "tests/test_cufile.py::test_buf_register_multiple_buffers|run",
-  "gc": "tests/test_cufile.py::test_buf_register_simple|run",
-  "hc": "tests/test_interoperability.py::test_interop_deviceptr|run",
-  "ic": "tests/test_interoperability.py::test_interop_event|run",
-  "jc": "tests/test_interoperability.py::test_interop_graph|run",
-  "kc": "tests/test_interoperability.py::test_interop_stream|run",
-  "lc": "tests/test_utils.py::test_get_handle_v2_real_handles|run",
-  "mc": "tests/test_cuda.py::test_invalid_repr_attribute|run",
-  "nc": "tests/test_cuda.py::test_profiler|run",
-  "oc": "tests/test_cuda.py::test_thread_exchange_stream_capture_mode|run",
-  "pc": "tests/test_cufile.py::test_get_bar_size_in_kb|run",
-  "qc": "tests/test_cuda.py::test_locality_domain_id_any_sentinel|run",
-  "rc": "tests/example_tests/test_cuda_bindings_utils.py::test_flag_parameter_accepts_leading_dashes|teardown",
-  "sc": "tests/example_tests/test_cuda_bindings_utils.py::test_value_flag_accepts_documented_and_legacy_forms[kernel=7-kernel=-7]|teardown",
-  "tc": "tests/example_tests/test_interactive_sample_configuration.py::test_iso_fd_modelling_exposes_no_display_option|teardown",
-  "uc": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/0_Introduction/simpleCubemapTexture]|teardown",
-  "vc": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/3_CUDA_Features/globalToShmemAsyncCopy]|teardown",
-  "wc": "tests/nvml/test_compute_mode.py::test_compute_mode_supported_nonroot|teardown",
-  "xc": "tests/nvml/test_cuda.py::test_cuda_device_order|teardown",
-  "yc": "tests/nvml/test_device.py::test_device_capabilities|teardown",
-  "zc": "tests/nvml/test_device.py::test_device_get_running_processes[device_get_compute_running_processes_v3]|teardown",
-  "Ac": "tests/nvml/test_gpu.py::test_conf_compute_attestation_report_t|teardown",
-  "Bc": "tests/nvml/test_gpu.py::test_gpu_get_module_id|teardown",
-  "Cc": "tests/nvml/test_init.py::test_init_ref_count|teardown",
-  "Dc": "tests/nvml/test_nvlink.py::test_device_set_nvlink_device_low_power_threshold|teardown",
-  "Ec": "tests/nvml/test_nvlink.py::test_nvlink_get_link_count|teardown",
-  "Fc": "tests/nvml/test_page_retirement.py::test_page_retirement_supported|teardown",
-  "Gc": "tests/nvml/test_pci.py::test_bridge_chip_hierarchy_t|teardown",
-  "Hc": "tests/nvml/test_pci.py::test_bridge_chip_info|teardown",
-  "Ic": "tests/nvml/test_pynvml.py::test_device_get_p2p_status[\u003cGpuP2PCapsIndex.UNKNOWN: 5\u003e]|teardown",
-  "Jc": "tests/nvml/test_pynvml.py::test_system_get_cuda_driver_version|teardown",
-  "Kc": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|teardown",
-  "Lc": "tests/nvml/test_util.py::test_supports_nvlink_queries_a_real_field_id|teardown",
-  "Mc": "tests/test_basics.py::test_enum[MyIntEnum]|teardown",
-  "Nc": "tests/test_basics.py::test_enum_doc|teardown",
-  "Oc": "tests/test_build_hooks.py::TestDropEmptyVenvIncludeDir::test_missing_venv_include_dir_is_dropped|teardown",
-  "Pc": "tests/test_build_hooks.py::TestDropEmptyVenvIncludeDir::test_venv_include_dir_with_a_header_is_kept|teardown",
-  "Qc": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|teardown",
-  "Rc": "tests/test_cuda.py::test_coredump_bool_uses_single_byte_storage|teardown",
-  "Sc": "tests/test_cuda.py::test_cuGraphExecGetId|teardown",
-  "Tc": "tests/test_cudart.py::test_cudaDevResourceGenerateDesc|teardown",
-  "Uc": "tests/test_cudart.py::test_cudart_library_load_data_binary_is_preserved_requires_contiguous_code|teardown",
-  "Vc": "tests/test_cufile.py::test_batch_io_basic|teardown",
-  "Wc": "tests/test_cufile.py::test_batch_io_cancel|teardown",
-  "Xc": "tests/test_cufile.py::test_batch_io_large_operations|teardown",
-  "Yc": "tests/test_cufile.py::test_buf_register_already_registered|teardown",
-  "Zc": "tests/test_cufile.py::test_buf_register_host_memory|teardown",
-  "0c": "tests/test_cufile.py::test_buf_register_invalid_flags|teardown",
-  "1c": "tests/test_cufile.py::test_buf_register_large_buffer|teardown",
-  "2c": "tests/test_cufile.py::test_buf_register_multiple_buffers|teardown",
-  "3c": "tests/test_cufile.py::test_buf_register_simple|teardown",
-  "4c": "tests/test_cufile.py::test_cufile_async_read_write|teardown",
-  "5c": "tests/test_cufile.py::test_cufile_read_async|teardown",
-  "6c": "tests/test_cufile.py::test_cufile_read_write_host_memory|teardown",
-  "7c": "tests/test_cufile.py::test_cufile_read_write_large|teardown",
-  "8c": "tests/test_cufile.py::test_cufile_read_write|teardown",
-  "9c": "tests/test_cufile.py::test_cufile_success_defined|teardown",
-  "!c": "tests/test_cufile.py::test_cufile_write_async|teardown",
-  "#c": "tests/test_cufile.py::test_get_bar_size_in_kb|teardown",
-  "$c": "tests/test_cufile.py::test_get_parameter_min_max_value|teardown",
-  "%c": "tests/test_cufile.py::test_get_stats_l1|teardown",
-  "'c": "tests/test_cufile.py::test_get_stats_l2|teardown",
-  "(c": "tests/test_cufile.py::test_get_stats_l3|teardown",
-  ")c": "tests/test_cufile.py::test_handle_register|teardown",
-  "*c": "tests/test_cufile.py::test_set_get_parameter_bool|teardown",
-  "+c": "tests/test_cufile.py::test_set_get_parameter_size_t|teardown",
-  ",c": "tests/test_cufile.py::test_set_get_parameter_string|teardown",
-  "-c": "tests/test_cufile.py::test_set_parameter_posix_pool_slab_array|teardown",
-  ".c": "tests/test_cufile.py::test_set_stats_level|teardown",
-  "/c": "tests/test_cufile.py::test_stats_start_stop|teardown",
-  ":c": "tests/test_envvar.py::test_envvar_bool_parsing[unrecognised]|teardown",
-  ";c": "tests/test_envvar.py::test_envvar_bool_parsing[yes]|teardown",
-  "=c": "tests/test_graph_node_params_lifetime.py::test_embedded_batch_member_survives_parent_deletion|teardown",
-  "?c": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[None]|teardown",
-  "@c": "tests/test_graphics_apis.py::test_cuda_gl_register_image_smoketest[\u003cGraphicsRegisterFlags.NONE: 0\u003e]|teardown",
-  "[c": "tests/test_graphics_apis.py::test_cuda_register_image_invalid|teardown",
-  "]c": "tests/test_interoperability.py::test_interop_graphNode|teardown",
-  "^c": "tests/test_interoperability.py::test_interop_graph|teardown",
-  "_c": "tests/test_kernelParams.py::test_kernelParams_empty|teardown",
-  "`c": "tests/test_nvfatbin.py::test_nvfatbin_add_cubin_ELF_ARCH_MISMATCH|teardown",
-  "{c": "tests/test_nvfatbin.py::test_nvfatbin_add_ptx[sm_80-6.4]|teardown",
-  "|c": "tests/test_nvjitlink.py::test_create_and_destroy[sm_100]|teardown",
-  "}c": "tests/test_nvjitlink.py::test_get_error_log[sm_80]|teardown",
-  "~c": "tests/test_nvrtc.py::test_get_lowered_name_failure|teardown",
-  "ad": "tests/test_nvrtc.py::test_install_and_remove_bundled_headers|teardown",
-  "bd": "tests/test_nvvm.py::test_c_or_v_program_fail_no_module[verify_program]|teardown",
-  "cd": "tests/test_nvvm.py::test_compile_program_with_minimal_nvvm_ir[txt-options1]|teardown",
-  "dd": "tests/test_utils.py::test_cyclical_imports[_v2.runtime]|teardown",
-  "ed": "tests/test_utils.py::test_cyclical_imports[nvvm]|teardown",
-  "fd": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_suppressed_by_env_var|teardown",
-  "gd": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_when_compile_major_newer|teardown",
-  "hd": "tests/test_cuda.py::test_CUmemDecompressParams_st|run",
-  "id": "tests/test_cuda.py::test_driver_namespace_naming|run"
+  "Gb": "tests/example_tests/test_cuda_bindings_utils.py::test_bare_flag_accepts_documented_and_legacy_forms|setup",
+  "Hb": "tests/example_tests/test_cuda_bindings_utils.py::test_requirement_not_met_uses_negotiated_waiver_code|setup",
+  "Ib": "tests/example_tests/test_interactive_sample_configuration.py::test_iso_fd_modelling_exposes_no_display_option|setup",
+  "Jb": "tests/example_tests/test_interactive_sample_configuration.py::test_iso_fd_modelling_has_headless_test_configuration|setup",
+  "Kb": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/0_Introduction/clockNvrtc]|setup",
+  "Lb": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/extra/isoFdModelling]|setup",
+  "Mb": "tests/nvml/test_compute_mode.py::test_compute_mode_supported_nonroot|setup",
+  "Nb": "tests/nvml/test_cuda.py::test_cuda_device_order|setup",
+  "Ob": "tests/nvml/test_device.py::test_gpu_instance_get_compute_instances_empty_result|setup",
+  "Pb": "tests/nvml/test_device.py::test_read_write_prm|setup",
+  "Qb": "tests/nvml/test_gpu.py::test_conf_compute_attestation_report_t|setup",
+  "Rb": "tests/nvml/test_gpu.py::test_conf_compute_gpu_certificate|setup",
+  "Sb": "tests/nvml/test_init.py::test_devices_are_the_same_architecture|setup",
+  "Tb": "tests/nvml/test_nvlink.py::test_device_set_nvlink_device_low_power_threshold|setup",
+  "Ub": "tests/nvml/test_nvlink.py::test_nvlink_get_link_count|setup",
+  "Vb": "tests/nvml/test_page_retirement.py::test_page_retirement_notsupported|setup",
+  "Wb": "tests/nvml/test_page_retirement.py::test_page_retirement_supported|setup",
+  "Xb": "tests/nvml/test_pci.py::test_bridge_chip_info|setup",
+  "Yb": "tests/nvml/test_pci.py::test_discover_gpus|setup",
+  "Zb": "tests/nvml/test_pynvml.py::test_device_get_power_usage|setup",
+  "0b": "tests/nvml/test_pynvml.py::test_nvml_system_get_process_name|setup",
+  "1b": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|setup",
+  "2b": "tests/nvml/test_util.py::test_supports_nvlink_queries_a_real_field_id|setup",
+  "3b": "tests/test_basics.py::test_enum[MyFastEnum]|setup",
+  "4b": "tests/test_basics.py::test_enum[MyIntEnum]|setup",
+  "5b": "tests/test_build_hooks.py::TestBuildKeyStamp::test_same_key_does_not_force|setup",
+  "6b": "tests/test_build_hooks.py::TestWithCompiler::test_keeps_flags_that_were_part_of_sysconfig_cxx|setup",
+  "7b": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|setup",
+  "8b": "tests/test_cuda.py::test_cuda_struct_list_of_enums|setup",
+  "9b": "tests/test_cuda.py::test_ffi_coverage_new_mempool_attributes|setup",
+  "!b": "tests/test_cudart.py::test_cudart_user_object_create_ptr_forms[none]|setup",
+  "#b": "tests/test_cudart.py::test_get_last_error_and_peek_return_int_status|setup",
+  "$b": "tests/test_envvar.py::test_envvar_bool_parsing[empty]|setup",
+  "%b": "tests/test_envvar.py::test_envvar_bool_parsing[true-capitalised]|setup",
+  "'b": "tests/test_graph_node_params_lifetime.py::test_attrs_and_num_attrs_are_independent_fields|setup",
+  "(b": "tests/test_graph_node_params_lifetime.py::test_pointer_members_are_plain_int_addresses|setup",
+  ")b": "tests/test_graphics_apis.py::test_cuda_gl_register_image_smoketest[\u003cGraphicsRegisterFlags.WRITE_DISCARD: 2\u003e]|setup",
+  "*b": "tests/test_interoperability.py::test_interop_deviceptr|setup",
+  "+b": "tests/test_interoperability.py::test_interop_memPool|setup",
+  ",b": "tests/test_kernelParams.py::test_kernelParams_c_int_out_of_range_raises|setup",
+  "-b": "tests/test_kernelParams.py::test_module_get_function_errors|setup",
+  ".b": "tests/test_nvfatbin.py::test_get_error_string[\u003cResult.ERROR_INTERNAL: 1\u003e]|setup",
+  "/b": "tests/test_nvfatbin.py::test_get_error_string[\u003cResult.ERROR_INVALID_INDEX: 15\u003e]|setup",
+  ":b": "tests/test_nvjitlink.py::test_add_file[sm_100_8.8]|setup",
+  ";b": "tests/test_nvjitlink.py::test_get_info_log[sm_100_8.8]|setup",
+  "=b": "tests/test_nvrtc.py::test_get_bundled_headers_info|setup",
+  "?b": "tests/test_nvrtc.py::test_get_lowered_name_failure|setup",
+  "@b": "tests/test_nvvm.py::test_create_and_destroy|setup",
+  "[b": "tests/test_nvvm.py::test_get_buffer_empty[get_compiled_result_size-get_compiled_result]|setup",
+  "]b": "tests/test_utils.py::test_cyclical_imports[nvvm]|setup",
+  "^b": "tests/test_utils.py::test_get_handle_error[None]|setup",
+  "_b": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_warning_when_compile_major_newer|setup",
+  "`b": "tests/test_cuda.py::test_cuFuncGetName_failure|run",
+  "{b": "tests/test_cuda.py::test_cuKernelGetName_failure|run",
+  "|b": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|run",
+  "}b": "tests/test_cuda.py::test_cuGraphGetId|run",
+  "~b": "tests/test_cuda.py::test_device_get_host_atomic_capabilities_item_size|run",
+  "ac": "tests/test_cuda.py::test_culogs_register_explicit_callback_address|run",
+  "bc": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[0x1000]|run",
+  "cc": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[None]|run",
+  "dc": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[value1]|run",
+  "ec": "tests/test_cufile.py::test_batch_io_cancel|run",
+  "fc": "tests/test_cufile.py::test_buf_register_already_registered|run",
+  "gc": "tests/test_cufile.py::test_buf_register_invalid_flags|run",
+  "hc": "tests/test_cufile.py::test_buf_register_large_buffer|run",
+  "ic": "tests/test_cufile.py::test_buf_register_multiple_buffers|run",
+  "jc": "tests/test_cufile.py::test_buf_register_simple|run",
+  "kc": "tests/test_interoperability.py::test_interop_deviceptr|run",
+  "lc": "tests/test_interoperability.py::test_interop_event|run",
+  "mc": "tests/test_interoperability.py::test_interop_graph|run",
+  "nc": "tests/test_interoperability.py::test_interop_stream|run",
+  "oc": "tests/test_utils.py::test_get_handle_v2_real_handles|run",
+  "pc": "tests/test_cuda.py::test_invalid_repr_attribute|run",
+  "qc": "tests/test_cuda.py::test_profiler|run",
+  "rc": "tests/test_cuda.py::test_thread_exchange_stream_capture_mode|run",
+  "sc": "tests/test_cufile.py::test_get_bar_size_in_kb|run",
+  "tc": "tests/test_cuda.py::test_locality_domain_id_any_sentinel|run",
+  "uc": "tests/example_tests/test_cuda_bindings_utils.py::test_bare_flag_accepts_documented_and_legacy_forms|teardown",
+  "vc": "tests/example_tests/test_cuda_bindings_utils.py::test_value_flag_accepts_documented_and_legacy_forms[kernel=7-kernel=-7]|teardown",
+  "wc": "tests/example_tests/test_interactive_sample_configuration.py::test_iso_fd_modelling_exposes_no_display_option|teardown",
+  "xc": "tests/example_tests/test_interactive_sample_configuration.py::test_iso_fd_modelling_has_headless_test_configuration|teardown",
+  "yc": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/3_CUDA_Features/cudaGraphsManualNodes]|teardown",
+  "zc": "tests/example_tests/test_samples.py::test_sample[cuda_bindings/4_CUDA_Libraries/nvidiaSmi]|teardown",
+  "Ac": "tests/nvml/test_compute_mode.py::test_compute_mode_supported_nonroot|teardown",
+  "Bc": "tests/nvml/test_cuda.py::test_cuda_device_order|teardown",
+  "Cc": "tests/nvml/test_device.py::test_device_get_running_process_detail_list|teardown",
+  "Dc": "tests/nvml/test_device.py::test_get_nv_link_supported_bw_modes|teardown",
+  "Ec": "tests/nvml/test_gpu.py::test_conf_compute_gpu_certificate_t|teardown",
+  "Fc": "tests/nvml/test_gpu.py::test_gpu_get_platform_info|teardown",
+  "Gc": "tests/nvml/test_init.py::test_init_check_index|teardown",
+  "Hc": "tests/nvml/test_init.py::test_init_ref_count|teardown",
+  "Ic": "tests/nvml/test_nvlink.py::test_device_set_nvlink_device_low_power_threshold|teardown",
+  "Jc": "tests/nvml/test_nvlink.py::test_nvlink_get_link_count|teardown",
+  "Kc": "tests/nvml/test_page_retirement.py::test_page_retirement_notsupported|teardown",
+  "Lc": "tests/nvml/test_page_retirement.py::test_page_retirement_supported|teardown",
+  "Mc": "tests/nvml/test_pci.py::test_bridge_chip_hierarchy_t|teardown",
+  "Nc": "tests/nvml/test_pci.py::test_discover_gpus|teardown",
+  "Oc": "tests/nvml/test_pynvml.py::test_device_get_handle_by_uuid|teardown",
+  "Pc": "tests/nvml/test_pynvml.py::test_device_get_p2p_status[\u003cGpuP2PCapsIndex.PCI: 4\u003e]|teardown",
+  "Qc": "tests/nvml/test_unit.py::test_unit_get_devices_returns_array|teardown",
+  "Rc": "tests/nvml/test_util.py::test_supports_nvlink_queries_a_real_field_id|teardown",
+  "Sc": "tests/test_basics.py::test_enum[MyFastEnum]|teardown",
+  "Tc": "tests/test_basics.py::test_enum[MyIntEnum]|teardown",
+  "Uc": "tests/test_build_hooks.py::TestResolveToolchainShared::test_explicit_toolchain_falls_back_to_ldshared_then_shared_flag|teardown",
+  "Vc": "tests/test_build_hooks.py::TestWithCompiler::test_drops_launcher_before_compiler|teardown",
+  "Wc": "tests/test_callback_threads.py::test_culogs_register_unregister_from_many_threads|teardown",
+  "Xc": "tests/test_cuda.py::test_CUmemDecompressParams_st|teardown",
+  "Yc": "tests/test_cuda.py::test_graph_poly|teardown",
+  "Zc": "tests/test_cudart.py::test_cudart_cudaMemset3D_2D|teardown",
+  "0c": "tests/test_cudart.py::test_cudart_list_access|teardown",
+  "1c": "tests/test_cufile.py::test_batch_io_basic|teardown",
+  "2c": "tests/test_cufile.py::test_batch_io_cancel|teardown",
+  "3c": "tests/test_cufile.py::test_batch_io_large_operations|teardown",
+  "4c": "tests/test_cufile.py::test_buf_register_already_registered|teardown",
+  "5c": "tests/test_cufile.py::test_buf_register_host_memory|teardown",
+  "6c": "tests/test_cufile.py::test_buf_register_invalid_flags|teardown",
+  "7c": "tests/test_cufile.py::test_buf_register_large_buffer|teardown",
+  "8c": "tests/test_cufile.py::test_buf_register_multiple_buffers|teardown",
+  "9c": "tests/test_cufile.py::test_buf_register_simple|teardown",
+  "!c": "tests/test_cufile.py::test_cufile_async_read_write|teardown",
+  "#c": "tests/test_cufile.py::test_cufile_read_async|teardown",
+  "$c": "tests/test_cufile.py::test_cufile_read_write_host_memory|teardown",
+  "%c": "tests/test_cufile.py::test_cufile_read_write_large|teardown",
+  "'c": "tests/test_cufile.py::test_cufile_read_write|teardown",
+  "(c": "tests/test_cufile.py::test_cufile_success_defined|teardown",
+  ")c": "tests/test_cufile.py::test_cufile_write_async|teardown",
+  "*c": "tests/test_cufile.py::test_get_bar_size_in_kb|teardown",
+  "+c": "tests/test_cufile.py::test_get_parameter_min_max_value|teardown",
+  ",c": "tests/test_cufile.py::test_get_stats_l1|teardown",
+  "-c": "tests/test_cufile.py::test_get_stats_l2|teardown",
+  ".c": "tests/test_cufile.py::test_get_stats_l3|teardown",
+  "/c": "tests/test_cufile.py::test_handle_register|teardown",
+  ":c": "tests/test_cufile.py::test_set_get_parameter_bool|teardown",
+  ";c": "tests/test_cufile.py::test_set_get_parameter_size_t|teardown",
+  "=c": "tests/test_cufile.py::test_set_get_parameter_string|teardown",
+  "?c": "tests/test_cufile.py::test_set_parameter_posix_pool_slab_array|teardown",
+  "@c": "tests/test_cufile.py::test_set_stats_level|teardown",
+  "[c": "tests/test_cufile.py::test_stats_start_stop|teardown",
+  "]c": "tests/test_envvar.py::test_envvar_bool_parsing[negative-zero]|teardown",
+  "^c": "tests/test_envvar.py::test_envvar_bool_parsing[zero-padded]|teardown",
+  "_c": "tests/test_graph_node_params_lifetime.py::test_memcpy_batch_assignment_copies_the_struct_bytes|teardown",
+  "`c": "tests/test_graph_node_params_lifetime.py::test_pointer_members_reject_non_addresses[None]|teardown",
+  "{c": "tests/test_graphics_apis.py::test_cuda_gl_register_image_smoketest[\u003cGraphicsRegisterFlags.NONE: 0\u003e]|teardown",
+  "|c": "tests/test_graphics_apis.py::test_cuda_register_image_invalid|teardown",
+  "}c": "tests/test_interoperability.py::test_interop_graphExec|teardown",
+  "~c": "tests/test_interoperability.py::test_interop_stream|teardown",
+  "ad": "tests/test_kernelParams.py::test_kernelParams_buffer_protocol[by-address]|teardown",
+  "bd": "tests/test_kernelParams.py::test_kernelParams_buffer_protocol_numpy|teardown",
+  "cd": "tests/test_nvfatbin.py::test_nvfatbin_add_ptx[sm_80-7.0]|teardown",
+  "dd": "tests/test_nvfatbin.py::test_nvfatbin_add_ptx[sm_80-8.8]|teardown",
+  "ed": "tests/test_nvjitlink.py::test_create_and_destroy_bytes_options|teardown",
+  "fd": "tests/test_nvjitlink.py::test_get_error_log[sm_75]|teardown",
+  "gd": "tests/test_nvrtc.py::test_install_and_remove_bundled_headers|teardown",
+  "hd": "tests/test_nvvm.py::test_get_error_string|teardown",
+  "id": "tests/test_nvvm.py::test_nvvm_ir_version|teardown",
+  "jd": "tests/test_utils.py::test_cyclical_imports[_v2.driver]|teardown",
+  "kd": "tests/test_utils.py::test_get_handle_does_not_report_a_registered_type_as_unknown|teardown",
+  "ld": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_error_when_driver_version_fails|teardown",
+  "md": "tests/test_version_check.py::TestVersionCompatibilityCheck::test_no_warning_when_same_major_version|teardown",
+  "nd": "tests/test_cuda.py::test_CUmemDecompressParams_st|run",
+  "od": "tests/test_cuda.py::test_driver_namespace_naming|run"
 }
     </script>
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -345,7 +351,7 @@
             <a id="nextFileLink" class="nav" href="z_455c44172918477c_nvrtc_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-25 00:56 +0000
+            created at 2026-12-26 00:51 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -2764,14 +2770,14 @@
     <p class="pln"><span class="n"><a id="t2402" href="#t2402">2402</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2403" href="#t2403">2403</a></span><span class="t"><span class="txt">class DriverError(Exception):</span>&nbsp;</span><span class="r"><label for="ctxs2403" class="ctx">(empty)</label></span></p>
     <p class="run"><span class="n"><a id="t2404" href="#t2404">2404</a></span><span class="t"><span class="txt">    def __init__(self, status):</span>&nbsp;</span><span class="r"><label for="ctxs2404" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t2405" href="#t2405">2405</a></span><span class="t"><span class="txt">        self.status = status</span>&nbsp;</span><input type="checkbox" id="ctxs2405"><span class="r"><label for="ctxs2405" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2405" href="#t2405">2405</a></span><span class="t"><span class="txt">        self.status = status</span>&nbsp;</span><input type="checkbox" id="ctxs2405"><span class="r"><label for="ctxs2405" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
     <p class="pln"><span class="n"><a id="t2406" href="#t2406">2406</a></span><span class="t"><span class="txt">        cdef str err</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2407" href="#t2407">2407</a></span><span class="t"><span class="txt">        try:</span>&nbsp;</span><input type="checkbox" id="ctxs2407"><span class="r"><label for="ctxs2407" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
-    <p class="run"><span class="n"><a id="t2408" href="#t2408">2408</a></span><span class="t"><span class="txt">            s = Result(status)</span>&nbsp;</span><input type="checkbox" id="ctxs2408"><span class="r"><label for="ctxs2408" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
-    <p class="run"><span class="n"><a id="t2409" href="#t2409">2409</a></span><span class="t"><span class="txt">            err = f&quot;{s.name} ({s.value})&quot;</span>&nbsp;</span><input type="checkbox" id="ctxs2409"><span class="r"><label for="ctxs2409" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2407" href="#t2407">2407</a></span><span class="t"><span class="txt">        try:</span>&nbsp;</span><input type="checkbox" id="ctxs2407"><span class="r"><label for="ctxs2407" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2408" href="#t2408">2408</a></span><span class="t"><span class="txt">            s = Result(status)</span>&nbsp;</span><input type="checkbox" id="ctxs2408"><span class="r"><label for="ctxs2408" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2409" href="#t2409">2409</a></span><span class="t"><span class="txt">            err = f&quot;{s.name} ({s.value})&quot;</span>&nbsp;</span><input type="checkbox" id="ctxs2409"><span class="r"><label for="ctxs2409" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
     <p class="mis show_mis"><span class="n"><a id="t2410" href="#t2410">2410</a></span><span class="t"><span class="txt">        except ValueError:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t2411" href="#t2411">2411</a></span><span class="t"><span class="txt">            err = f&quot;Unknown error ({status})&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2412" href="#t2412">2412</a></span><span class="t"><span class="txt">        super(DriverError, self).__init__(err)</span>&nbsp;</span><input type="checkbox" id="ctxs2412"><span class="r"><label for="ctxs2412" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2412" href="#t2412">2412</a></span><span class="t"><span class="txt">        super(DriverError, self).__init__(err)</span>&nbsp;</span><input type="checkbox" id="ctxs2412"><span class="r"><label for="ctxs2412" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
     <p class="pln"><span class="n"><a id="t2413" href="#t2413">2413</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2414" href="#t2414">2414</a></span><span class="t"><span class="txt">    def __reduce__(self):</span>&nbsp;</span><span class="r"><label for="ctxs2414" class="ctx">(empty)</label></span></p>
     <p class="mis show_mis"><span class="n"><a id="t2415" href="#t2415">2415</a></span><span class="t"><span class="txt">        return (type(self), (self.status,))</span>&nbsp;</span><span class="r"></span></p>
@@ -2987,9 +2993,9 @@
     <p class="run"><span class="n"><a id="t2625" href="#t2625">2625</a></span><span class="t"><span class="txt">class UnknownError(DriverError):</span>&nbsp;</span><span class="r"><label for="ctxs2625" class="ctx">(empty)</label></span></p>
     <p class="run"><span class="n"><a id="t2626" href="#t2626">2626</a></span><span class="t"><span class="txt">    pass</span>&nbsp;</span><span class="r"><label for="ctxs2626" class="ctx">(empty)</label></span></p>
     <p class="run"><span class="n"><a id="t2627" href="#t2627">2627</a></span><span class="t"><span class="txt">cdef object _driver_error_factory(int status):</span>&nbsp;</span><span class="r"><label for="ctxs2627" class="ctx">(empty)</label></span></p>
-    <p class="run"><span class="n"><a id="t2628" href="#t2628">2628</a></span><span class="t"><span class="txt">    cdef object pystatus = status</span>&nbsp;</span><input type="checkbox" id="ctxs2628"><span class="r"><label for="ctxs2628" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
-    <p class="run"><span class="n"><a id="t2629" href="#t2629">2629</a></span><span class="t"><span class="txt">    if status == 1:</span>&nbsp;</span><input type="checkbox" id="ctxs2629"><span class="r"><label for="ctxs2629" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
-    <p class="run"><span class="n"><a id="t2630" href="#t2630">2630</a></span><span class="t"><span class="txt">        return InvalidValueError(pystatus)</span>&nbsp;</span><input type="checkbox" id="ctxs2630"><span class="r"><label for="ctxs2630" class="ctx">11 ctx</label></span><span class="ctxs">2^ w ]b^b% q N - ~ _ F </span></p>
+    <p class="run"><span class="n"><a id="t2628" href="#t2628">2628</a></span><span class="t"><span class="txt">    cdef object pystatus = status</span>&nbsp;</span><input type="checkbox" id="ctxs2628"><span class="r"><label for="ctxs2628" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2629" href="#t2629">2629</a></span><span class="t"><span class="txt">    if status == 1:</span>&nbsp;</span><input type="checkbox" id="ctxs2629"><span class="r"><label for="ctxs2629" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2630" href="#t2630">2630</a></span><span class="t"><span class="txt">        return InvalidValueError(pystatus)</span>&nbsp;</span><input type="checkbox" id="ctxs2630"><span class="r"><label for="ctxs2630" class="ctx">11 ctx</label></span><span class="ctxs">2^ w `b{b% q N - ~ _ F </span></p>
     <p class="pln"><span class="n"><a id="t2631" href="#t2631">2631</a></span><span class="t"><span class="txt">    elif status == 2:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t2632" href="#t2632">2632</a></span><span class="t"><span class="txt">        return OutOfMemoryError(pystatus)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2633" href="#t2633">2633</a></span><span class="t"><span class="txt">    elif status == 3:</span>&nbsp;</span><span class="r"></span></p>
@@ -3202,10 +3208,10 @@
     <p class="pln"><span class="n"><a id="t2840" href="#t2840">2840</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2841" href="#t2841">2841</a></span><span class="t"><span class="txt">@cython.profile(False)</span>&nbsp;</span><span class="r"><label for="ctxs2841" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t2842" href="#t2842">2842</a></span><span class="t"><span class="txt">cdef int check_status(int status) except 1 nogil:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2843" href="#t2843">2843</a></span><span class="t"><span class="txt">    if status != 0:</span>&nbsp;</span><input type="checkbox" id="ctxs2843"><span class="r"><label for="ctxs2843" class="ctx">252 ctx</label></span><span class="ctxs">2rcGbHbsctcIbucJbvcKbLbwc| MbxcycNbzcObAcPbBcQbRbCcSbDcTbEcUbFcGcVbHcWbXbYbIcJcZbKc0bLc1bMcNc2b3bOcPc_b4bQc^ v 3 RcFbw s ]bP Sci `br j 5 6 ^b7 ? 5b% Q E G B O V U y f 0 p o 2 m = ' |b{bbbM 9 + . q N - ~ _ 6bK F R b l J / ! nc8 ocTc7bUc8bW cbVcbcdbWcX ebXcccfbYc` gbZcdchb0cecib1cfc} 2cgcjb3cL kb4cS lb5c{ mb6cY nb7cZ ob8cpb9cT qb!cpcrb#csb$c( tb%c) ub'c* vb(cwb)cxb*cyb+czb,cAb-cBb.cCb/c:c;c9b!b#b=c$b?c@c%b'b[chcic, @ ]cjc^cD kc(be )bd x t u k n _ch g *bC +b`c{c,b-b|c}c.b~c/bad:b;bbdcddded=b?blc@b[bfdgd</span></p>
-    <p class="run"><span class="n"><a id="t2844" href="#t2844">2844</a></span><span class="t"><span class="txt">        with gil:</span>&nbsp;</span><input type="checkbox" id="ctxs2844"><span class="r"><label for="ctxs2844" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
-    <p class="run"><span class="n"><a id="t2845" href="#t2845">2845</a></span><span class="t"><span class="txt">            raise _driver_error_factory(status)</span>&nbsp;</span><input type="checkbox" id="ctxs2845"><span class="r"><label for="ctxs2845" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw ]b^b% O M q N - ~ _ F 8 C </span></p>
-    <p class="run"><span class="n"><a id="t2846" href="#t2846">2846</a></span><span class="t"><span class="txt">    return status</span>&nbsp;</span><input type="checkbox" id="ctxs2846"><span class="r"><label for="ctxs2846" class="ctx">247 ctx</label></span><span class="ctxs">2rcGbHbsctcIbucJbvcKbLbwc| MbxcycNbzcObAcPbBcQbRbCcSbDcTbEcUbFcGcVbHcWbXbYbIcJcZbKc0bLc1bMcNc2b3bOcPc_b4bQc^ v 3 Rcw s P Sci `br j 5 6 7 ? 5b% Q E G B V U y f 0 p o 2 m = ' |b{bbbM 9 + . q N - _ 6bK F R b l J / ! nc8 ocTc7bUc8bW cbVcbcdbWcX ebXcccfbYc` gbZcdchb0cecib1cfc} 2cgcjb3cL kb4cS lb5c{ mb6cY nb7cZ ob8cpb9cT qb!cpcrb#csb$c( tb%c) ub'c* vb(cwb)cxb*cyb+czb,cAb-cBb.cCb/c:c;c9b!b#b=c$b?c@c%b'b[chcic, @ ]cjc^cD kc(be )bd x t u k n _ch g *bC +b`c{c,b-b|c}c.b~c/bad:b;bbdcddded=b?blc@b[bfdgd</span></p>
+    <p class="run"><span class="n"><a id="t2843" href="#t2843">2843</a></span><span class="t"><span class="txt">    if status != 0:</span>&nbsp;</span><input type="checkbox" id="ctxs2843"><span class="r"><label for="ctxs2843" class="ctx">258 ctx</label></span><span class="ctxs">2GbucHbvcIbwcJbxcKbyczcLbMbAc| NbBcCcDcObPbQbEcRbFcSbGcHcTbIcUbJcVbKcWbLcMcXbYbNcOcPcZb0b1bQc2bRc3bSc4bTc5bUcVc6b|b7bWcXc^ v 3 Fbw s `bP i }br j 5 6 {b7 ? % Q E G B O V U y f 0 p o 2 m 8b= ' ac~bbbM 9 + . q 9bN - ~ _ K F R b Ycl J / ! qc8 rcZc0c!b#bW cb1cecdb2cX eb3cfcfb4c` gb5cgchb6chcib7cicjb8cjckb9cL lb!cS mb#c{ nb$cY ob%cZ pb'cqb(cT rb)cscsb*ctb+c( ub,c) vb-c* wb.cxb/cyb:czb;cAb=cBb?c} @cCb[c$b]c%b^c'b_c(b`c{c)b|ckc*blc, }c@ mcD +bnc~ce d x adt u bdk ,bn h g C -b.b/bcddd:bedfd;b=b?bgd@b[bhdidjd]bkd^bocldmd_b</span></p>
+    <p class="run"><span class="n"><a id="t2844" href="#t2844">2844</a></span><span class="t"><span class="txt">        with gil:</span>&nbsp;</span><input type="checkbox" id="ctxs2844"><span class="r"><label for="ctxs2844" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2845" href="#t2845">2845</a></span><span class="t"><span class="txt">            raise _driver_error_factory(status)</span>&nbsp;</span><input type="checkbox" id="ctxs2845"><span class="r"><label for="ctxs2845" class="ctx">16 ctx</label></span><span class="ctxs">2^ Fbw `b{b% O M q N - ~ _ F 8 C </span></p>
+    <p class="run"><span class="n"><a id="t2846" href="#t2846">2846</a></span><span class="t"><span class="txt">    return status</span>&nbsp;</span><input type="checkbox" id="ctxs2846"><span class="r"><label for="ctxs2846" class="ctx">253 ctx</label></span><span class="ctxs">2GbucHbvcIbwcJbxcKbyczcLbMbAc| NbBcCcDcObPbQbEcRbFcSbGcHcTbIcUbJcVbKcWbLcMcXbYbNcOcPcZb0b1bQc2bRc3bSc4bTc5bUcVc6b|b7bWcXc^ v 3 w s P i }br j 5 6 7 ? % Q E G B V U y f 0 p o 2 m 8b= ' ac~bbbM 9 + . q 9bN - _ K F R b Ycl J / ! qc8 rcZc0c!b#bW cb1cecdb2cX eb3cfcfb4c` gb5cgchb6chcib7cicjb8cjckb9cL lb!cS mb#c{ nb$cY ob%cZ pb'cqb(cT rb)cscsb*ctb+c( ub,c) vb-c* wb.cxb/cyb:czb;cAb=cBb?c} @cCb[c$b]c%b^c'b_c(b`c{c)b|ckc*blc, }c@ mcD +bnc~ce d x adt u bdk ,bn h g C -b.b/bcddd:bedfd;b=b?bgd@b[bhdidjd]bkd^bocldmd_b</span></p>
     <p class="pln"><span class="n"><a id="t2847" href="#t2847">2847</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2848" href="#t2848">2848</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2849" href="#t2849">2849</a></span><span class="t"><span class="txt">@cython.profile(False)</span>&nbsp;</span><span class="r"><label for="ctxs2849" class="ctx">(empty)</label></span></p>
@@ -15909,8 +15915,8 @@
     <p class="pln"><span class="n"><a id="t15547" href="#t15547">15547</a></span><span class="t"><span class="txt">        object _owner</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15548" href="#t15548">15548</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15549" href="#t15549">15549</a></span><span class="t"><span class="txt">    def __init__(self, size=1):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t15550" href="#t15550">15550</a></span><span class="t"><span class="txt">        self._data = _numpy.zeros(size, dtype=mem_decompress_params_dtype_record)</span>&nbsp;</span><input type="checkbox" id="ctxs15550"><span class="r"><label for="ctxs15550" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
-    <p class="run"><span class="n"><a id="t15551" href="#t15551">15551</a></span><span class="t"><span class="txt">        assert self._data.itemsize == sizeof(CUmemDecompressParams), \</span>&nbsp;</span><input type="checkbox" id="ctxs15551"><span class="r"><label for="ctxs15551" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
+    <p class="run"><span class="n"><a id="t15550" href="#t15550">15550</a></span><span class="t"><span class="txt">        self._data = _numpy.zeros(size, dtype=mem_decompress_params_dtype_record)</span>&nbsp;</span><input type="checkbox" id="ctxs15550"><span class="r"><label for="ctxs15550" class="ctx">1 ctx</label></span><span class="ctxs">2nd</span></p>
+    <p class="run"><span class="n"><a id="t15551" href="#t15551">15551</a></span><span class="t"><span class="txt">        assert self._data.itemsize == sizeof(CUmemDecompressParams), \</span>&nbsp;</span><input type="checkbox" id="ctxs15551"><span class="r"><label for="ctxs15551" class="ctx">1 ctx</label></span><span class="ctxs">2nd</span></p>
     <p class="mis show_mis"><span class="n"><a id="t15552" href="#t15552">15552</a></span><span class="t"><span class="txt">            f&quot;itemsize {self._data.itemsize} mismatches struct size { sizeof(CUmemDecompressParams) }&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15553" href="#t15553">15553</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15554" href="#t15554">15554</a></span><span class="t"><span class="txt">    def __repr__(self):</span>&nbsp;</span><span class="r"></span></p>
@@ -15985,8 +15991,8 @@
     <p class="pln"><span class="n"><a id="t15623" href="#t15623">15623</a></span><span class="t"><span class="txt">    @property</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15624" href="#t15624">15624</a></span><span class="t"><span class="txt">    def dst_act_bytes(self):</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15625" href="#t15625">15625</a></span><span class="t"><span class="txt">        r&quot;&quot;&quot;Union[~_numpy.intp, int]: &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t15626" href="#t15626">15626</a></span><span class="t"><span class="txt">        if self._data.size == 1:</span>&nbsp;</span><input type="checkbox" id="ctxs15626"><span class="r"><label for="ctxs15626" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
-    <p class="run"><span class="n"><a id="t15627" href="#t15627">15627</a></span><span class="t"><span class="txt">            return int(self._data[&quot;dst_act_bytes&quot;][0])</span>&nbsp;</span><input type="checkbox" id="ctxs15627"><span class="r"><label for="ctxs15627" class="ctx">1 ctx</label></span><span class="ctxs">2hd</span></p>
+    <p class="run"><span class="n"><a id="t15626" href="#t15626">15626</a></span><span class="t"><span class="txt">        if self._data.size == 1:</span>&nbsp;</span><input type="checkbox" id="ctxs15626"><span class="r"><label for="ctxs15626" class="ctx">1 ctx</label></span><span class="ctxs">2nd</span></p>
+    <p class="run"><span class="n"><a id="t15627" href="#t15627">15627</a></span><span class="t"><span class="txt">            return int(self._data[&quot;dst_act_bytes&quot;][0])</span>&nbsp;</span><input type="checkbox" id="ctxs15627"><span class="r"><label for="ctxs15627" class="ctx">1 ctx</label></span><span class="ctxs">2nd</span></p>
     <p class="mis show_mis"><span class="n"><a id="t15628" href="#t15628">15628</a></span><span class="t"><span class="txt">        return self._data[&quot;dst_act_bytes&quot;]</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15629" href="#t15629">15629</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15630" href="#t15630">15630</a></span><span class="t"><span class="txt">    @dst_act_bytes.setter</span>&nbsp;</span><span class="r"></span></p>
@@ -16658,8 +16664,8 @@
     <p class="pln"><span class="n"><a id="t16296" href="#t16296">16296</a></span><span class="t"><span class="txt">        object _owner</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16297" href="#t16297">16297</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16298" href="#t16298">16298</a></span><span class="t"><span class="txt">    def __init__(self, size=1):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t16299" href="#t16299">16299</a></span><span class="t"><span class="txt">        self._data = _numpy.zeros(size, dtype=dev_sm_resource_group_params_dtype_record)</span>&nbsp;</span><input type="checkbox" id="ctxs16299"><span class="r"><label for="ctxs16299" class="ctx">3 ctx</label></span><span class="ctxs">2w idqc</span></p>
-    <p class="run"><span class="n"><a id="t16300" href="#t16300">16300</a></span><span class="t"><span class="txt">        assert self._data.itemsize == sizeof(CU_DEV_SM_RESOURCE_GROUP_PARAMS), \</span>&nbsp;</span><input type="checkbox" id="ctxs16300"><span class="r"><label for="ctxs16300" class="ctx">3 ctx</label></span><span class="ctxs">2w idqc</span></p>
+    <p class="run"><span class="n"><a id="t16299" href="#t16299">16299</a></span><span class="t"><span class="txt">        self._data = _numpy.zeros(size, dtype=dev_sm_resource_group_params_dtype_record)</span>&nbsp;</span><input type="checkbox" id="ctxs16299"><span class="r"><label for="ctxs16299" class="ctx">3 ctx</label></span><span class="ctxs">2w odtc</span></p>
+    <p class="run"><span class="n"><a id="t16300" href="#t16300">16300</a></span><span class="t"><span class="txt">        assert self._data.itemsize == sizeof(CU_DEV_SM_RESOURCE_GROUP_PARAMS), \</span>&nbsp;</span><input type="checkbox" id="ctxs16300"><span class="r"><label for="ctxs16300" class="ctx">3 ctx</label></span><span class="ctxs">2w odtc</span></p>
     <p class="mis show_mis"><span class="n"><a id="t16301" href="#t16301">16301</a></span><span class="t"><span class="txt">            f&quot;itemsize {self._data.itemsize} mismatches struct size { sizeof(CU_DEV_SM_RESOURCE_GROUP_PARAMS) }&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16302" href="#t16302">16302</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16303" href="#t16303">16303</a></span><span class="t"><span class="txt">    def __repr__(self):</span>&nbsp;</span><span class="r"></span></p>
@@ -16687,7 +16693,7 @@
     <p class="mis show_mis"><span class="n"><a id="t16325" href="#t16325">16325</a></span><span class="t"><span class="txt">        return _cyb_array_ptr(self._data)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16326" href="#t16326">16326</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16327" href="#t16327">16327</a></span><span class="t"><span class="txt">    def __len__(self):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t16328" href="#t16328">16328</a></span><span class="t"><span class="txt">        return self._data.size</span>&nbsp;</span><input type="checkbox" id="ctxs16328"><span class="r"><label for="ctxs16328" class="ctx">1 ctx</label></span><span class="ctxs">2id</span></p>
+    <p class="run"><span class="n"><a id="t16328" href="#t16328">16328</a></span><span class="t"><span class="txt">        return self._data.size</span>&nbsp;</span><input type="checkbox" id="ctxs16328"><span class="r"><label for="ctxs16328" class="ctx">1 ctx</label></span><span class="ctxs">2od</span></p>
     <p class="pln"><span class="n"><a id="t16329" href="#t16329">16329</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16330" href="#t16330">16330</a></span><span class="t"><span class="txt">    def __eq__(self, other):</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t16331" href="#t16331">16331</a></span><span class="t"><span class="txt">        cdef object self_data = self._data</span>&nbsp;</span><span class="r"></span></p>
@@ -16760,15 +16766,15 @@
     <p class="pln"><span class="n"><a id="t16398" href="#t16398">16398</a></span><span class="t"><span class="txt">    @property</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16399" href="#t16399">16399</a></span><span class="t"><span class="txt">    def locality_domain_id(self):</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16400" href="#t16400">16400</a></span><span class="t"><span class="txt">        r&quot;&quot;&quot;Union[~_numpy.uint32, int]: &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t16401" href="#t16401">16401</a></span><span class="t"><span class="txt">        if self._data.size == 1:</span>&nbsp;</span><input type="checkbox" id="ctxs16401"><span class="r"><label for="ctxs16401" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
-    <p class="run"><span class="n"><a id="t16402" href="#t16402">16402</a></span><span class="t"><span class="txt">            return int(self._data[&quot;locality_domain_id&quot;][0])</span>&nbsp;</span><input type="checkbox" id="ctxs16402"><span class="r"><label for="ctxs16402" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
+    <p class="run"><span class="n"><a id="t16401" href="#t16401">16401</a></span><span class="t"><span class="txt">        if self._data.size == 1:</span>&nbsp;</span><input type="checkbox" id="ctxs16401"><span class="r"><label for="ctxs16401" class="ctx">1 ctx</label></span><span class="ctxs">2tc</span></p>
+    <p class="run"><span class="n"><a id="t16402" href="#t16402">16402</a></span><span class="t"><span class="txt">            return int(self._data[&quot;locality_domain_id&quot;][0])</span>&nbsp;</span><input type="checkbox" id="ctxs16402"><span class="r"><label for="ctxs16402" class="ctx">1 ctx</label></span><span class="ctxs">2tc</span></p>
     <p class="mis show_mis"><span class="n"><a id="t16403" href="#t16403">16403</a></span><span class="t"><span class="txt">        return self._data[&quot;locality_domain_id&quot;]</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16404" href="#t16404">16404</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16405" href="#t16405">16405</a></span><span class="t"><span class="txt">    @locality_domain_id.setter</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16406" href="#t16406">16406</a></span><span class="t"><span class="txt">    def locality_domain_id(self, val):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t16407" href="#t16407">16407</a></span><span class="t"><span class="txt">        if not self._data.flags.writeable:</span>&nbsp;</span><input type="checkbox" id="ctxs16407"><span class="r"><label for="ctxs16407" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
+    <p class="run"><span class="n"><a id="t16407" href="#t16407">16407</a></span><span class="t"><span class="txt">        if not self._data.flags.writeable:</span>&nbsp;</span><input type="checkbox" id="ctxs16407"><span class="r"><label for="ctxs16407" class="ctx">1 ctx</label></span><span class="ctxs">2tc</span></p>
     <p class="mis show_mis"><span class="n"><a id="t16408" href="#t16408">16408</a></span><span class="t"><span class="txt">            raise ValueError(&quot;This DevSmResourceGroupParams instance is read-only&quot;)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t16409" href="#t16409">16409</a></span><span class="t"><span class="txt">        self._data[&quot;locality_domain_id&quot;] = val</span>&nbsp;</span><input type="checkbox" id="ctxs16409"><span class="r"><label for="ctxs16409" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
+    <p class="run"><span class="n"><a id="t16409" href="#t16409">16409</a></span><span class="t"><span class="txt">        self._data[&quot;locality_domain_id&quot;] = val</span>&nbsp;</span><input type="checkbox" id="ctxs16409"><span class="r"><label for="ctxs16409" class="ctx">1 ctx</label></span><span class="ctxs">2tc</span></p>
     <p class="pln"><span class="n"><a id="t16410" href="#t16410">16410</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16411" href="#t16411">16411</a></span><span class="t"><span class="txt">    def __getitem__(self, key):</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16412" href="#t16412">16412</a></span><span class="t"><span class="txt">        cdef ssize_t key_</span>&nbsp;</span><span class="r"></span></p>
@@ -18608,22 +18614,22 @@
     <p class="pln"><span class="n"><a id="t18246" href="#t18246">18246</a></span><span class="t"><span class="txt">        bint _readonly</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18247" href="#t18247">18247</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18248" href="#t18248">18248</a></span><span class="t"><span class="txt">    def __init__(self):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t18249" href="#t18249">18249</a></span><span class="t"><span class="txt">        self._ptr = &lt;CUlaunchAttributeValue *&gt;_cyb_calloc(1, sizeof(CUlaunchAttributeValue))</span>&nbsp;</span><input type="checkbox" id="ctxs18249"><span class="r"><label for="ctxs18249" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
-    <p class="run"><span class="n"><a id="t18250" href="#t18250">18250</a></span><span class="t"><span class="txt">        if self._ptr == NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs18250"><span class="r"><label for="ctxs18250" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
+    <p class="run"><span class="n"><a id="t18249" href="#t18249">18249</a></span><span class="t"><span class="txt">        self._ptr = &lt;CUlaunchAttributeValue *&gt;_cyb_calloc(1, sizeof(CUlaunchAttributeValue))</span>&nbsp;</span><input type="checkbox" id="ctxs18249"><span class="r"><label for="ctxs18249" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
+    <p class="run"><span class="n"><a id="t18250" href="#t18250">18250</a></span><span class="t"><span class="txt">        if self._ptr == NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs18250"><span class="r"><label for="ctxs18250" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
     <p class="mis show_mis"><span class="n"><a id="t18251" href="#t18251">18251</a></span><span class="t"><span class="txt">            raise MemoryError(&quot;Error allocating LaunchAttributeValue&quot;)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t18252" href="#t18252">18252</a></span><span class="t"><span class="txt">        self._owns_ptr = True</span>&nbsp;</span><input type="checkbox" id="ctxs18252"><span class="r"><label for="ctxs18252" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
-    <p class="run"><span class="n"><a id="t18253" href="#t18253">18253</a></span><span class="t"><span class="txt">        self._owner = None</span>&nbsp;</span><input type="checkbox" id="ctxs18253"><span class="r"><label for="ctxs18253" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
-    <p class="run"><span class="n"><a id="t18254" href="#t18254">18254</a></span><span class="t"><span class="txt">        self._readonly = False</span>&nbsp;</span><input type="checkbox" id="ctxs18254"><span class="r"><label for="ctxs18254" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
+    <p class="run"><span class="n"><a id="t18252" href="#t18252">18252</a></span><span class="t"><span class="txt">        self._owns_ptr = True</span>&nbsp;</span><input type="checkbox" id="ctxs18252"><span class="r"><label for="ctxs18252" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
+    <p class="run"><span class="n"><a id="t18253" href="#t18253">18253</a></span><span class="t"><span class="txt">        self._owner = None</span>&nbsp;</span><input type="checkbox" id="ctxs18253"><span class="r"><label for="ctxs18253" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
+    <p class="run"><span class="n"><a id="t18254" href="#t18254">18254</a></span><span class="t"><span class="txt">        self._readonly = False</span>&nbsp;</span><input type="checkbox" id="ctxs18254"><span class="r"><label for="ctxs18254" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
     <p class="pln"><span class="n"><a id="t18255" href="#t18255">18255</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18256" href="#t18256">18256</a></span><span class="t"><span class="txt">    def __dealloc__(self):</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18257" href="#t18257">18257</a></span><span class="t"><span class="txt">        cdef CUlaunchAttributeValue *ptr</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t18258" href="#t18258">18258</a></span><span class="t"><span class="txt">        if self._owns_ptr and self._ptr != NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs18258"><span class="r"><label for="ctxs18258" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
-    <p class="run"><span class="n"><a id="t18259" href="#t18259">18259</a></span><span class="t"><span class="txt">            ptr = self._ptr</span>&nbsp;</span><input type="checkbox" id="ctxs18259"><span class="r"><label for="ctxs18259" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
-    <p class="run"><span class="n"><a id="t18260" href="#t18260">18260</a></span><span class="t"><span class="txt">            self._ptr = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs18260"><span class="r"><label for="ctxs18260" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
-    <p class="run"><span class="n"><a id="t18261" href="#t18261">18261</a></span><span class="t"><span class="txt">            _cyb_free(ptr)</span>&nbsp;</span><input type="checkbox" id="ctxs18261"><span class="r"><label for="ctxs18261" class="ctx">2 ctx</label></span><span class="ctxs">2mcI </span></p>
+    <p class="run"><span class="n"><a id="t18258" href="#t18258">18258</a></span><span class="t"><span class="txt">        if self._owns_ptr and self._ptr != NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs18258"><span class="r"><label for="ctxs18258" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
+    <p class="run"><span class="n"><a id="t18259" href="#t18259">18259</a></span><span class="t"><span class="txt">            ptr = self._ptr</span>&nbsp;</span><input type="checkbox" id="ctxs18259"><span class="r"><label for="ctxs18259" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
+    <p class="run"><span class="n"><a id="t18260" href="#t18260">18260</a></span><span class="t"><span class="txt">            self._ptr = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs18260"><span class="r"><label for="ctxs18260" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
+    <p class="run"><span class="n"><a id="t18261" href="#t18261">18261</a></span><span class="t"><span class="txt">            _cyb_free(ptr)</span>&nbsp;</span><input type="checkbox" id="ctxs18261"><span class="r"><label for="ctxs18261" class="ctx">2 ctx</label></span><span class="ctxs">2pcI </span></p>
     <p class="pln"><span class="n"><a id="t18262" href="#t18262">18262</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18263" href="#t18263">18263</a></span><span class="t"><span class="txt">    def __repr__(self):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t18264" href="#t18264">18264</a></span><span class="t"><span class="txt">        return f&quot;&lt;{__name__}.LaunchAttributeValue object at {hex(id(self))}&gt;&quot;</span>&nbsp;</span><input type="checkbox" id="ctxs18264"><span class="r"><label for="ctxs18264" class="ctx">1 ctx</label></span><span class="ctxs">2mc</span></p>
+    <p class="run"><span class="n"><a id="t18264" href="#t18264">18264</a></span><span class="t"><span class="txt">        return f&quot;&lt;{__name__}.LaunchAttributeValue object at {hex(id(self))}&gt;&quot;</span>&nbsp;</span><input type="checkbox" id="ctxs18264"><span class="r"><label for="ctxs18264" class="ctx">1 ctx</label></span><span class="ctxs">2pc</span></p>
     <p class="pln"><span class="n"><a id="t18265" href="#t18265">18265</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18266" href="#t18266">18266</a></span><span class="t"><span class="txt">    @property</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18267" href="#t18267">18267</a></span><span class="t"><span class="txt">    def ptr(self):</span>&nbsp;</span><span class="r"></span></p>
@@ -27400,19 +27406,19 @@
     <p class="pln"><span class="n"><a id="t27038" href="#t27038">27038</a></span><span class="t"><span class="txt">        bint _readonly</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27039" href="#t27039">27039</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27040" href="#t27040">27040</a></span><span class="t"><span class="txt">    def __init__(self):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t27041" href="#t27041">27041</a></span><span class="t"><span class="txt">        self._ptr = &lt;CUDA_MEMCPY_BATCH_NODE_PARAMS_V1 *&gt;_cyb_calloc(1, sizeof(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1))</span>&nbsp;</span><input type="checkbox" id="ctxs27041"><span class="r"><label for="ctxs27041" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
-    <p class="run"><span class="n"><a id="t27042" href="#t27042">27042</a></span><span class="t"><span class="txt">        if self._ptr == NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs27042"><span class="r"><label for="ctxs27042" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
+    <p class="run"><span class="n"><a id="t27041" href="#t27041">27041</a></span><span class="t"><span class="txt">        self._ptr = &lt;CUDA_MEMCPY_BATCH_NODE_PARAMS_V1 *&gt;_cyb_calloc(1, sizeof(CUDA_MEMCPY_BATCH_NODE_PARAMS_V1))</span>&nbsp;</span><input type="checkbox" id="ctxs27041"><span class="r"><label for="ctxs27041" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
+    <p class="run"><span class="n"><a id="t27042" href="#t27042">27042</a></span><span class="t"><span class="txt">        if self._ptr == NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs27042"><span class="r"><label for="ctxs27042" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
     <p class="mis show_mis"><span class="n"><a id="t27043" href="#t27043">27043</a></span><span class="t"><span class="txt">            raise MemoryError(&quot;Error allocating MemcpyBatchNodeParamsV1&quot;)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t27044" href="#t27044">27044</a></span><span class="t"><span class="txt">        self._owns_ptr = True</span>&nbsp;</span><input type="checkbox" id="ctxs27044"><span class="r"><label for="ctxs27044" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
-    <p class="run"><span class="n"><a id="t27045" href="#t27045">27045</a></span><span class="t"><span class="txt">        self._owner = None</span>&nbsp;</span><input type="checkbox" id="ctxs27045"><span class="r"><label for="ctxs27045" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
-    <p class="run"><span class="n"><a id="t27046" href="#t27046">27046</a></span><span class="t"><span class="txt">        self._readonly = False</span>&nbsp;</span><input type="checkbox" id="ctxs27046"><span class="r"><label for="ctxs27046" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
+    <p class="run"><span class="n"><a id="t27044" href="#t27044">27044</a></span><span class="t"><span class="txt">        self._owns_ptr = True</span>&nbsp;</span><input type="checkbox" id="ctxs27044"><span class="r"><label for="ctxs27044" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
+    <p class="run"><span class="n"><a id="t27045" href="#t27045">27045</a></span><span class="t"><span class="txt">        self._owner = None</span>&nbsp;</span><input type="checkbox" id="ctxs27045"><span class="r"><label for="ctxs27045" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
+    <p class="run"><span class="n"><a id="t27046" href="#t27046">27046</a></span><span class="t"><span class="txt">        self._readonly = False</span>&nbsp;</span><input type="checkbox" id="ctxs27046"><span class="r"><label for="ctxs27046" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
     <p class="pln"><span class="n"><a id="t27047" href="#t27047">27047</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27048" href="#t27048">27048</a></span><span class="t"><span class="txt">    def __dealloc__(self):</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27049" href="#t27049">27049</a></span><span class="t"><span class="txt">        cdef CUDA_MEMCPY_BATCH_NODE_PARAMS_V1 *ptr</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t27050" href="#t27050">27050</a></span><span class="t"><span class="txt">        if self._owns_ptr and self._ptr != NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs27050"><span class="r"><label for="ctxs27050" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
-    <p class="run"><span class="n"><a id="t27051" href="#t27051">27051</a></span><span class="t"><span class="txt">            ptr = self._ptr</span>&nbsp;</span><input type="checkbox" id="ctxs27051"><span class="r"><label for="ctxs27051" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
-    <p class="run"><span class="n"><a id="t27052" href="#t27052">27052</a></span><span class="t"><span class="txt">            self._ptr = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs27052"><span class="r"><label for="ctxs27052" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
-    <p class="run"><span class="n"><a id="t27053" href="#t27053">27053</a></span><span class="t"><span class="txt">            _cyb_free(ptr)</span>&nbsp;</span><input type="checkbox" id="ctxs27053"><span class="r"><label for="ctxs27053" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ }b~bac</span></p>
+    <p class="run"><span class="n"><a id="t27050" href="#t27050">27050</a></span><span class="t"><span class="txt">        if self._owns_ptr and self._ptr != NULL:</span>&nbsp;</span><input type="checkbox" id="ctxs27050"><span class="r"><label for="ctxs27050" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
+    <p class="run"><span class="n"><a id="t27051" href="#t27051">27051</a></span><span class="t"><span class="txt">            ptr = self._ptr</span>&nbsp;</span><input type="checkbox" id="ctxs27051"><span class="r"><label for="ctxs27051" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
+    <p class="run"><span class="n"><a id="t27052" href="#t27052">27052</a></span><span class="t"><span class="txt">            self._ptr = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs27052"><span class="r"><label for="ctxs27052" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
+    <p class="run"><span class="n"><a id="t27053" href="#t27053">27053</a></span><span class="t"><span class="txt">            _cyb_free(ptr)</span>&nbsp;</span><input type="checkbox" id="ctxs27053"><span class="r"><label for="ctxs27053" class="ctx">9 ctx</label></span><span class="ctxs">2A : Eb; 1 [ bcccdc</span></p>
     <p class="pln"><span class="n"><a id="t27054" href="#t27054">27054</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27055" href="#t27055">27055</a></span><span class="t"><span class="txt">    def __repr__(self):</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t27056" href="#t27056">27056</a></span><span class="t"><span class="txt">        return f&quot;&lt;{__name__}.MemcpyBatchNodeParamsV1 object at {hex(id(self))}&gt;&quot;</span>&nbsp;</span><span class="r"></span></p>
@@ -27480,13 +27486,13 @@
     <p class="pln"><span class="n"><a id="t27118" href="#t27118">27118</a></span><span class="t"><span class="txt">    @property</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27119" href="#t27119">27119</a></span><span class="t"><span class="txt">    def dsts(self):</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27120" href="#t27120">27120</a></span><span class="t"><span class="txt">        r&quot;&quot;&quot;int: &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t27121" href="#t27121">27121</a></span><span class="t"><span class="txt">        return &lt;intptr_t&gt;(self._ptr[0].dsts)</span>&nbsp;</span><input type="checkbox" id="ctxs27121"><span class="r"><label for="ctxs27121" class="ctx">7 ctx</label></span><span class="ctxs">2Eb; 1 [ }b~bac</span></p>
+    <p class="run"><span class="n"><a id="t27121" href="#t27121">27121</a></span><span class="t"><span class="txt">        return &lt;intptr_t&gt;(self._ptr[0].dsts)</span>&nbsp;</span><input type="checkbox" id="ctxs27121"><span class="r"><label for="ctxs27121" class="ctx">7 ctx</label></span><span class="ctxs">2Eb; 1 [ bcccdc</span></p>
     <p class="pln"><span class="n"><a id="t27122" href="#t27122">27122</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27123" href="#t27123">27123</a></span><span class="t"><span class="txt">    @dsts.setter</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27124" href="#t27124">27124</a></span><span class="t"><span class="txt">    def dsts(self, val):</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t27125" href="#t27125">27125</a></span><span class="t"><span class="txt">        if self._readonly:</span>&nbsp;</span><input type="checkbox" id="ctxs27125"><span class="r"><label for="ctxs27125" class="ctx">7 ctx</label></span><span class="ctxs">2Eb; 1 [ }b~bac</span></p>
+    <p class="run"><span class="n"><a id="t27125" href="#t27125">27125</a></span><span class="t"><span class="txt">        if self._readonly:</span>&nbsp;</span><input type="checkbox" id="ctxs27125"><span class="r"><label for="ctxs27125" class="ctx">7 ctx</label></span><span class="ctxs">2Eb; 1 [ bcccdc</span></p>
     <p class="mis show_mis"><span class="n"><a id="t27126" href="#t27126">27126</a></span><span class="t"><span class="txt">            raise ValueError(&quot;This MemcpyBatchNodeParamsV1 instance is read-only&quot;)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t27127" href="#t27127">27127</a></span><span class="t"><span class="txt">        self._ptr[0].dsts = &lt;CUdeviceptr*&gt;&lt;intptr_t&gt;val</span>&nbsp;</span><input type="checkbox" id="ctxs27127"><span class="r"><label for="ctxs27127" class="ctx">7 ctx</label></span><span class="ctxs">2Eb; 1 [ }b~bac</span></p>
+    <p class="run"><span class="n"><a id="t27127" href="#t27127">27127</a></span><span class="t"><span class="txt">        self._ptr[0].dsts = &lt;CUdeviceptr*&gt;&lt;intptr_t&gt;val</span>&nbsp;</span><input type="checkbox" id="ctxs27127"><span class="r"><label for="ctxs27127" class="ctx">7 ctx</label></span><span class="ctxs">2Eb; 1 [ bcccdc</span></p>
     <p class="pln"><span class="n"><a id="t27128" href="#t27128">27128</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27129" href="#t27129">27129</a></span><span class="t"><span class="txt">    @property</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27130" href="#t27130">27130</a></span><span class="t"><span class="txt">    def srcs(self):</span>&nbsp;</span><span class="r"></span></p>
@@ -28633,11 +28639,11 @@
     <p class="pln"><span class="n"><a id="t28271" href="#t28271">28271</a></span><span class="t"><span class="txt">    being reinterpreted.  With `allow_raw_bytes`, a buffer of single bytes is also accepted, as long</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28272" href="#t28272">28272</a></span><span class="t"><span class="txt">    as its length is a whole number of items (the cybind struct wrappers export their memory that way).</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28273" href="#t28273">28273</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t28274" href="#t28274">28274</a></span><span class="t"><span class="txt">    if &lt;size_t&gt;view.itemsize == itemsize:</span>&nbsp;</span><input type="checkbox" id="ctxs28274"><span class="r"><label for="ctxs28274" class="ctx">2 ctx</label></span><span class="ctxs">2{bl </span></p>
-    <p class="run"><span class="n"><a id="t28275" href="#t28275">28275</a></span><span class="t"><span class="txt">        return view.len // view.itemsize</span>&nbsp;</span><input type="checkbox" id="ctxs28275"><span class="r"><label for="ctxs28275" class="ctx">2 ctx</label></span><span class="ctxs">2{bl </span></p>
-    <p class="run"><span class="n"><a id="t28276" href="#t28276">28276</a></span><span class="t"><span class="txt">    if allow_raw_bytes and view.itemsize == 1 and &lt;size_t&gt;view.len % itemsize == 0:</span>&nbsp;</span><input type="checkbox" id="ctxs28276"><span class="r"><label for="ctxs28276" class="ctx">2 ctx</label></span><span class="ctxs">2{bl </span></p>
+    <p class="run"><span class="n"><a id="t28274" href="#t28274">28274</a></span><span class="t"><span class="txt">    if &lt;size_t&gt;view.itemsize == itemsize:</span>&nbsp;</span><input type="checkbox" id="ctxs28274"><span class="r"><label for="ctxs28274" class="ctx">2 ctx</label></span><span class="ctxs">2~bl </span></p>
+    <p class="run"><span class="n"><a id="t28275" href="#t28275">28275</a></span><span class="t"><span class="txt">        return view.len // view.itemsize</span>&nbsp;</span><input type="checkbox" id="ctxs28275"><span class="r"><label for="ctxs28275" class="ctx">2 ctx</label></span><span class="ctxs">2~bl </span></p>
+    <p class="run"><span class="n"><a id="t28276" href="#t28276">28276</a></span><span class="t"><span class="txt">    if allow_raw_bytes and view.itemsize == 1 and &lt;size_t&gt;view.len % itemsize == 0:</span>&nbsp;</span><input type="checkbox" id="ctxs28276"><span class="r"><label for="ctxs28276" class="ctx">2 ctx</label></span><span class="ctxs">2~bl </span></p>
     <p class="mis show_mis"><span class="n"><a id="t28277" href="#t28277">28277</a></span><span class="t"><span class="txt">        return &lt;Py_ssize_t&gt;(&lt;size_t&gt;view.len // itemsize)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t28278" href="#t28278">28278</a></span><span class="t"><span class="txt">    raise ValueError(f&quot;{name} must hold items of {itemsize} bytes, got {view.itemsize}-byte items&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs28278"><span class="r"><label for="ctxs28278" class="ctx">2 ctx</label></span><span class="ctxs">2{bl </span></p>
+    <p class="run"><span class="n"><a id="t28278" href="#t28278">28278</a></span><span class="t"><span class="txt">    raise ValueError(f&quot;{name} must hold items of {itemsize} bytes, got {view.itemsize}-byte items&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs28278"><span class="r"><label for="ctxs28278" class="ctx">2 ctx</label></span><span class="ctxs">2~bl </span></p>
     <p class="pln"><span class="n"><a id="t28279" href="#t28279">28279</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28280" href="#t28280">28280</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t28281" href="#t28281">28281</a></span><span class="t"><span class="txt">cpdef object device_get_host_atomic_capabilities(object operations, int dev):</span>&nbsp;</span><span class="r"><label for="ctxs28281" class="ctx">(empty)</label></span></p>
@@ -28670,20 +28676,20 @@
     <p class="pln"><span class="n"><a id="t28308" href="#t28308">28308</a></span><span class="t"><span class="txt">    cdef unsigned int count</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28309" href="#t28309">28309</a></span><span class="t"><span class="txt">    cdef object capabilities</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28310" href="#t28310">28310</a></span><span class="t"><span class="txt">    cdef intptr_t caps_ptr</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t28311" href="#t28311">28311</a></span><span class="t"><span class="txt">    acquire_contiguous_buffer(operations, &amp;_ops_view_)</span>&nbsp;</span><input type="checkbox" id="ctxs28311"><span class="r"><label for="ctxs28311" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
-    <p class="run"><span class="n"><a id="t28312" href="#t28312">28312</a></span><span class="t"><span class="txt">    try:</span>&nbsp;</span><input type="checkbox" id="ctxs28312"><span class="r"><label for="ctxs28312" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
-    <p class="run"><span class="n"><a id="t28313" href="#t28313">28313</a></span><span class="t"><span class="txt">        count = _buffer_item_count(&amp;_ops_view_, sizeof(CUatomicOperation), &quot;operations&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs28313"><span class="r"><label for="ctxs28313" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
-    <p class="run"><span class="n"><a id="t28314" href="#t28314">28314</a></span><span class="t"><span class="txt">        capabilities = _numpy.empty(count, dtype=_numpy.uint32)</span>&nbsp;</span><input type="checkbox" id="ctxs28314"><span class="r"><label for="ctxs28314" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
-    <p class="run"><span class="n"><a id="t28315" href="#t28315">28315</a></span><span class="t"><span class="txt">        caps_ptr = capabilities.ctypes.data</span>&nbsp;</span><input type="checkbox" id="ctxs28315"><span class="r"><label for="ctxs28315" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
-    <p class="run"><span class="n"><a id="t28316" href="#t28316">28316</a></span><span class="t"><span class="txt">        with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs28316"><span class="r"><label for="ctxs28316" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
-    <p class="run"><span class="n"><a id="t28317" href="#t28317">28317</a></span><span class="t"><span class="txt">            __status__ = cuDeviceGetHostAtomicCapabilities(</span>&nbsp;</span><input type="checkbox" id="ctxs28317"><span class="r"><label for="ctxs28317" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
+    <p class="run"><span class="n"><a id="t28311" href="#t28311">28311</a></span><span class="t"><span class="txt">    acquire_contiguous_buffer(operations, &amp;_ops_view_)</span>&nbsp;</span><input type="checkbox" id="ctxs28311"><span class="r"><label for="ctxs28311" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
+    <p class="run"><span class="n"><a id="t28312" href="#t28312">28312</a></span><span class="t"><span class="txt">    try:</span>&nbsp;</span><input type="checkbox" id="ctxs28312"><span class="r"><label for="ctxs28312" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
+    <p class="run"><span class="n"><a id="t28313" href="#t28313">28313</a></span><span class="t"><span class="txt">        count = _buffer_item_count(&amp;_ops_view_, sizeof(CUatomicOperation), &quot;operations&quot;)</span>&nbsp;</span><input type="checkbox" id="ctxs28313"><span class="r"><label for="ctxs28313" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
+    <p class="run"><span class="n"><a id="t28314" href="#t28314">28314</a></span><span class="t"><span class="txt">        capabilities = _numpy.empty(count, dtype=_numpy.uint32)</span>&nbsp;</span><input type="checkbox" id="ctxs28314"><span class="r"><label for="ctxs28314" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
+    <p class="run"><span class="n"><a id="t28315" href="#t28315">28315</a></span><span class="t"><span class="txt">        caps_ptr = capabilities.ctypes.data</span>&nbsp;</span><input type="checkbox" id="ctxs28315"><span class="r"><label for="ctxs28315" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
+    <p class="run"><span class="n"><a id="t28316" href="#t28316">28316</a></span><span class="t"><span class="txt">        with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs28316"><span class="r"><label for="ctxs28316" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
+    <p class="run"><span class="n"><a id="t28317" href="#t28317">28317</a></span><span class="t"><span class="txt">            __status__ = cuDeviceGetHostAtomicCapabilities(</span>&nbsp;</span><input type="checkbox" id="ctxs28317"><span class="r"><label for="ctxs28317" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
     <p class="pln"><span class="n"><a id="t28318" href="#t28318">28318</a></span><span class="t"><span class="txt">                &lt;unsigned int*&gt;caps_ptr,</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28319" href="#t28319">28319</a></span><span class="t"><span class="txt">                &lt;const CUatomicOperation*&gt;_ops_view_.buf,</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28320" href="#t28320">28320</a></span><span class="t"><span class="txt">                count,</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28321" href="#t28321">28321</a></span><span class="t"><span class="txt">                &lt;CUdevice&gt;dev,</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28322" href="#t28322">28322</a></span><span class="t"><span class="txt">            )</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t28323" href="#t28323">28323</a></span><span class="t"><span class="txt">        check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs28323"><span class="r"><label for="ctxs28323" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
-    <p class="run"><span class="n"><a id="t28324" href="#t28324">28324</a></span><span class="t"><span class="txt">        return capabilities</span>&nbsp;</span><input type="checkbox" id="ctxs28324"><span class="r"><label for="ctxs28324" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
+    <p class="run"><span class="n"><a id="t28323" href="#t28323">28323</a></span><span class="t"><span class="txt">        check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs28323"><span class="r"><label for="ctxs28323" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
+    <p class="run"><span class="n"><a id="t28324" href="#t28324">28324</a></span><span class="t"><span class="txt">        return capabilities</span>&nbsp;</span><input type="checkbox" id="ctxs28324"><span class="r"><label for="ctxs28324" class="ctx">1 ctx</label></span><span class="ctxs">2~b</span></p>
     <p class="pln"><span class="n"><a id="t28325" href="#t28325">28325</a></span><span class="t"><span class="txt">    finally:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t28326" href="#t28326">28326</a></span><span class="t"><span class="txt">        PyBuffer_Release(&amp;_ops_view_)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28327" href="#t28327">28327</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
@@ -30033,12 +30039,12 @@
     <p class="pln"><span class="n"><a id="t29671" href="#t29671">29671</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29672" href="#t29672">29672</a></span><span class="t"><span class="txt">    .. seealso:: `cuThreadExchangeStreamCaptureMode`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29673" href="#t29673">29673</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t29674" href="#t29674">29674</a></span><span class="t"><span class="txt">    cdef CUstreamCaptureMode c_mode = &lt;CUstreamCaptureMode&gt;mode</span>&nbsp;</span><input type="checkbox" id="ctxs29674"><span class="r"><label for="ctxs29674" class="ctx">1 ctx</label></span><span class="ctxs">2oc</span></p>
+    <p class="run"><span class="n"><a id="t29674" href="#t29674">29674</a></span><span class="t"><span class="txt">    cdef CUstreamCaptureMode c_mode = &lt;CUstreamCaptureMode&gt;mode</span>&nbsp;</span><input type="checkbox" id="ctxs29674"><span class="r"><label for="ctxs29674" class="ctx">1 ctx</label></span><span class="ctxs">2rc</span></p>
     <p class="pln"><span class="n"><a id="t29675" href="#t29675">29675</a></span><span class="t"><span class="txt">    cdef CUresult status</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t29676" href="#t29676">29676</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs29676"><span class="r"><label for="ctxs29676" class="ctx">1 ctx</label></span><span class="ctxs">2oc</span></p>
-    <p class="run"><span class="n"><a id="t29677" href="#t29677">29677</a></span><span class="t"><span class="txt">        status = cuThreadExchangeStreamCaptureMode(&amp;c_mode)</span>&nbsp;</span><input type="checkbox" id="ctxs29677"><span class="r"><label for="ctxs29677" class="ctx">1 ctx</label></span><span class="ctxs">2oc</span></p>
-    <p class="run"><span class="n"><a id="t29678" href="#t29678">29678</a></span><span class="t"><span class="txt">    check_status(status)</span>&nbsp;</span><input type="checkbox" id="ctxs29678"><span class="r"><label for="ctxs29678" class="ctx">1 ctx</label></span><span class="ctxs">2oc</span></p>
-    <p class="run"><span class="n"><a id="t29679" href="#t29679">29679</a></span><span class="t"><span class="txt">    return &lt;int&gt;c_mode</span>&nbsp;</span><input type="checkbox" id="ctxs29679"><span class="r"><label for="ctxs29679" class="ctx">1 ctx</label></span><span class="ctxs">2oc</span></p>
+    <p class="run"><span class="n"><a id="t29676" href="#t29676">29676</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs29676"><span class="r"><label for="ctxs29676" class="ctx">1 ctx</label></span><span class="ctxs">2rc</span></p>
+    <p class="run"><span class="n"><a id="t29677" href="#t29677">29677</a></span><span class="t"><span class="txt">        status = cuThreadExchangeStreamCaptureMode(&amp;c_mode)</span>&nbsp;</span><input type="checkbox" id="ctxs29677"><span class="r"><label for="ctxs29677" class="ctx">1 ctx</label></span><span class="ctxs">2rc</span></p>
+    <p class="run"><span class="n"><a id="t29678" href="#t29678">29678</a></span><span class="t"><span class="txt">    check_status(status)</span>&nbsp;</span><input type="checkbox" id="ctxs29678"><span class="r"><label for="ctxs29678" class="ctx">1 ctx</label></span><span class="ctxs">2rc</span></p>
+    <p class="run"><span class="n"><a id="t29679" href="#t29679">29679</a></span><span class="t"><span class="txt">    return &lt;int&gt;c_mode</span>&nbsp;</span><input type="checkbox" id="ctxs29679"><span class="r"><label for="ctxs29679" class="ctx">1 ctx</label></span><span class="ctxs">2rc</span></p>
     <p class="pln"><span class="n"><a id="t29680" href="#t29680">29680</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29681" href="#t29681">29681</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t29682" href="#t29682">29682</a></span><span class="t"><span class="txt">cpdef list tex_ref_get_border_color(intptr_t h_tex_ref):</span>&nbsp;</span><span class="r"><label for="ctxs29682" class="ctx">(empty)</label></span></p>
@@ -30114,15 +30120,15 @@
     <p class="pln"><span class="n"><a id="t29752" href="#t29752">29752</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29753" href="#t29753">29753</a></span><span class="t"><span class="txt">    cdef CUlogsCallback callback</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29754" href="#t29754">29754</a></span><span class="t"><span class="txt">    cdef CUlogsCallbackHandle callback_out</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t29755" href="#t29755">29755</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;callback_out, 0, sizeof(callback_out))</span>&nbsp;</span><input type="checkbox" id="ctxs29755"><span class="r"><label for="ctxs29755" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
-    <p class="run"><span class="n"><a id="t29756" href="#t29756">29756</a></span><span class="t"><span class="txt">    if callback_func is None:</span>&nbsp;</span><input type="checkbox" id="ctxs29756"><span class="r"><label for="ctxs29756" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
-    <p class="run"><span class="n"><a id="t29757" href="#t29757">29757</a></span><span class="t"><span class="txt">        callback = &lt;CUlogsCallback&gt;_noop_logs_callback</span>&nbsp;</span><input type="checkbox" id="ctxs29757"><span class="r"><label for="ctxs29757" class="ctx">2 ctx</label></span><span class="ctxs">2_b' </span></p>
+    <p class="run"><span class="n"><a id="t29755" href="#t29755">29755</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;callback_out, 0, sizeof(callback_out))</span>&nbsp;</span><input type="checkbox" id="ctxs29755"><span class="r"><label for="ctxs29755" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
+    <p class="run"><span class="n"><a id="t29756" href="#t29756">29756</a></span><span class="t"><span class="txt">    if callback_func is None:</span>&nbsp;</span><input type="checkbox" id="ctxs29756"><span class="r"><label for="ctxs29756" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
+    <p class="run"><span class="n"><a id="t29757" href="#t29757">29757</a></span><span class="t"><span class="txt">        callback = &lt;CUlogsCallback&gt;_noop_logs_callback</span>&nbsp;</span><input type="checkbox" id="ctxs29757"><span class="r"><label for="ctxs29757" class="ctx">2 ctx</label></span><span class="ctxs">2|b' </span></p>
     <p class="pln"><span class="n"><a id="t29758" href="#t29758">29758</a></span><span class="t"><span class="txt">    else:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t29759" href="#t29759">29759</a></span><span class="t"><span class="txt">        callback = &lt;CUlogsCallback&gt;&lt;intptr_t&gt;PyNumber_Index(callback_func)</span>&nbsp;</span><input type="checkbox" id="ctxs29759"><span class="r"><label for="ctxs29759" class="ctx">1 ctx</label></span><span class="ctxs">2|b</span></p>
-    <p class="run"><span class="n"><a id="t29760" href="#t29760">29760</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs29760"><span class="r"><label for="ctxs29760" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
-    <p class="run"><span class="n"><a id="t29761" href="#t29761">29761</a></span><span class="t"><span class="txt">        __status__ = cuLogsRegisterCallback(callback, &lt;void*&gt;user_data, &amp;callback_out)</span>&nbsp;</span><input type="checkbox" id="ctxs29761"><span class="r"><label for="ctxs29761" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
-    <p class="run"><span class="n"><a id="t29762" href="#t29762">29762</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs29762"><span class="r"><label for="ctxs29762" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
-    <p class="run"><span class="n"><a id="t29763" href="#t29763">29763</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;callback_out</span>&nbsp;</span><input type="checkbox" id="ctxs29763"><span class="r"><label for="ctxs29763" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
+    <p class="run"><span class="n"><a id="t29759" href="#t29759">29759</a></span><span class="t"><span class="txt">        callback = &lt;CUlogsCallback&gt;&lt;intptr_t&gt;PyNumber_Index(callback_func)</span>&nbsp;</span><input type="checkbox" id="ctxs29759"><span class="r"><label for="ctxs29759" class="ctx">1 ctx</label></span><span class="ctxs">2ac</span></p>
+    <p class="run"><span class="n"><a id="t29760" href="#t29760">29760</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs29760"><span class="r"><label for="ctxs29760" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
+    <p class="run"><span class="n"><a id="t29761" href="#t29761">29761</a></span><span class="t"><span class="txt">        __status__ = cuLogsRegisterCallback(callback, &lt;void*&gt;user_data, &amp;callback_out)</span>&nbsp;</span><input type="checkbox" id="ctxs29761"><span class="r"><label for="ctxs29761" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
+    <p class="run"><span class="n"><a id="t29762" href="#t29762">29762</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs29762"><span class="r"><label for="ctxs29762" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
+    <p class="run"><span class="n"><a id="t29763" href="#t29763">29763</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;callback_out</span>&nbsp;</span><input type="checkbox" id="ctxs29763"><span class="r"><label for="ctxs29763" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
     <p class="pln"><span class="n"><a id="t29764" href="#t29764">29764</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29765" href="#t29765">29765</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t29766" href="#t29766">29766</a></span><span class="t"><span class="txt">cpdef object graph_exec_update_v2(intptr_t h_graph_exec, intptr_t h_graph):</span>&nbsp;</span><span class="r"><label for="ctxs29766" class="ctx">(empty)</label></span></p>
@@ -30946,9 +30952,9 @@
     <p class="pln"><span class="n"><a id="t30584" href="#t30584">30584</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30585" href="#t30585">30585</a></span><span class="t"><span class="txt">    .. seealso:: `cuInit`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30586" href="#t30586">30586</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t30587" href="#t30587">30587</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30587"><span class="r"><label for="ctxs30587" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKbLb| MbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b_b4b5b6b7b8bcbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30588" href="#t30588">30588</a></span><span class="t"><span class="txt">        __status__ = cuInit(flags)</span>&nbsp;</span><input type="checkbox" id="ctxs30588"><span class="r"><label for="ctxs30588" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKbLb| MbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b_b4b5b6b7b8bcbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30589" href="#t30589">30589</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30589"><span class="r"><label for="ctxs30589" class="ctx">79 ctx</label></span><span class="ctxs">2GbHbIbJbKbLb| MbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b_b4b5b6b7b8bcbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30587" href="#t30587">30587</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30587"><span class="r"><label for="ctxs30587" class="ctx">82 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMb| NbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b|b7b8b9b!b#bcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t30588" href="#t30588">30588</a></span><span class="t"><span class="txt">        __status__ = cuInit(flags)</span>&nbsp;</span><input type="checkbox" id="ctxs30588"><span class="r"><label for="ctxs30588" class="ctx">82 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMb| NbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b|b7b8b9b!b#bcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t30589" href="#t30589">30589</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30589"><span class="r"><label for="ctxs30589" class="ctx">82 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMb| NbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b|b7b8b9b!b#bcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
     <p class="pln"><span class="n"><a id="t30590" href="#t30590">30590</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30591" href="#t30591">30591</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t30592" href="#t30592">30592</a></span><span class="t"><span class="txt">cpdef int driver_get_version() except? -1:</span>&nbsp;</span><span class="r"><label for="ctxs30592" class="ctx">(empty)</label></span></p>
@@ -30988,11 +30994,11 @@
     <p class="pln"><span class="n"><a id="t30626" href="#t30626">30626</a></span><span class="t"><span class="txt">    .. seealso:: `cuDeviceGet`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30627" href="#t30627">30627</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30628" href="#t30628">30628</a></span><span class="t"><span class="txt">    cdef CUdevice device</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t30629" href="#t30629">30629</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;device, 0, sizeof(device))</span>&nbsp;</span><input type="checkbox" id="ctxs30629"><span class="r"><label for="ctxs30629" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7b8bcbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30630" href="#t30630">30630</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30630"><span class="r"><label for="ctxs30630" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7b8bcbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30631" href="#t30631">30631</a></span><span class="t"><span class="txt">        __status__ = cuDeviceGet(&amp;device, ordinal)</span>&nbsp;</span><input type="checkbox" id="ctxs30631"><span class="r"><label for="ctxs30631" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7b8bcbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30632" href="#t30632">30632</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30632"><span class="r"><label for="ctxs30632" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7b8bcbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t30633" href="#t30633">30633</a></span><span class="t"><span class="txt">    return device</span>&nbsp;</span><input type="checkbox" id="ctxs30633"><span class="r"><label for="ctxs30633" class="ctx">78 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b- 6b7b8bcbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t30629" href="#t30629">30629</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;device, 0, sizeof(device))</span>&nbsp;</span><input type="checkbox" id="ctxs30629"><span class="r"><label for="ctxs30629" class="ctx">81 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b- !b#bcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t30630" href="#t30630">30630</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30630"><span class="r"><label for="ctxs30630" class="ctx">81 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b- !b#bcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t30631" href="#t30631">30631</a></span><span class="t"><span class="txt">        __status__ = cuDeviceGet(&amp;device, ordinal)</span>&nbsp;</span><input type="checkbox" id="ctxs30631"><span class="r"><label for="ctxs30631" class="ctx">81 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b- !b#bcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t30632" href="#t30632">30632</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30632"><span class="r"><label for="ctxs30632" class="ctx">81 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b- !b#bcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t30633" href="#t30633">30633</a></span><span class="t"><span class="txt">    return device</span>&nbsp;</span><input type="checkbox" id="ctxs30633"><span class="r"><label for="ctxs30633" class="ctx">81 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b- !b#bcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
     <p class="pln"><span class="n"><a id="t30634" href="#t30634">30634</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30635" href="#t30635">30635</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t30636" href="#t30636">30636</a></span><span class="t"><span class="txt">cpdef int device_get_count() except? -1:</span>&nbsp;</span><span class="r"><label for="ctxs30636" class="ctx">(empty)</label></span></p>
@@ -31151,11 +31157,11 @@
     <p class="pln"><span class="n"><a id="t30789" href="#t30789">30789</a></span><span class="t"><span class="txt">    .. seealso:: `cuDeviceGetAttribute`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30790" href="#t30790">30790</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30791" href="#t30791">30791</a></span><span class="t"><span class="txt">    cdef int pi</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t30792" href="#t30792">30792</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;pi, 0, sizeof(pi))</span>&nbsp;</span><input type="checkbox" id="ctxs30792"><span class="r"><label for="ctxs30792" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o pce d x t u k n h g C </span></p>
-    <p class="run"><span class="n"><a id="t30793" href="#t30793">30793</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30793"><span class="r"><label for="ctxs30793" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o pce d x t u k n h g C </span></p>
-    <p class="run"><span class="n"><a id="t30794" href="#t30794">30794</a></span><span class="t"><span class="txt">        __status__ = cuDeviceGetAttribute(&amp;pi, &lt;CUdevice_attribute&gt;attrib, &lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs30794"><span class="r"><label for="ctxs30794" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o pce d x t u k n h g C </span></p>
-    <p class="run"><span class="n"><a id="t30795" href="#t30795">30795</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30795"><span class="r"><label for="ctxs30795" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o pce d x t u k n h g C </span></p>
-    <p class="run"><span class="n"><a id="t30796" href="#t30796">30796</a></span><span class="t"><span class="txt">    return pi</span>&nbsp;</span><input type="checkbox" id="ctxs30796"><span class="r"><label for="ctxs30796" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o pce d x t u k n h g C </span></p>
+    <p class="run"><span class="n"><a id="t30792" href="#t30792">30792</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;pi, 0, sizeof(pi))</span>&nbsp;</span><input type="checkbox" id="ctxs30792"><span class="r"><label for="ctxs30792" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o sce d x t u k n h g C </span></p>
+    <p class="run"><span class="n"><a id="t30793" href="#t30793">30793</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs30793"><span class="r"><label for="ctxs30793" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o sce d x t u k n h g C </span></p>
+    <p class="run"><span class="n"><a id="t30794" href="#t30794">30794</a></span><span class="t"><span class="txt">        __status__ = cuDeviceGetAttribute(&amp;pi, &lt;CUdevice_attribute&gt;attrib, &lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs30794"><span class="r"><label for="ctxs30794" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o sce d x t u k n h g C </span></p>
+    <p class="run"><span class="n"><a id="t30795" href="#t30795">30795</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs30795"><span class="r"><label for="ctxs30795" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o sce d x t u k n h g C </span></p>
+    <p class="run"><span class="n"><a id="t30796" href="#t30796">30796</a></span><span class="t"><span class="txt">    return pi</span>&nbsp;</span><input type="checkbox" id="ctxs30796"><span class="r"><label for="ctxs30796" class="ctx">14 ctx</label></span><span class="ctxs">2| 7 o sce d x t u k n h g C </span></p>
     <p class="pln"><span class="n"><a id="t30797" href="#t30797">30797</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30798" href="#t30798">30798</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t30799" href="#t30799">30799</a></span><span class="t"><span class="txt">cpdef device_set_mem_pool(int dev, intptr_t pool):</span>&nbsp;</span><span class="r"><label for="ctxs30799" class="ctx">(empty)</label></span></p>
@@ -31387,11 +31393,11 @@
     <p class="pln"><span class="n"><a id="t31025" href="#t31025">31025</a></span><span class="t"><span class="txt">    .. seealso:: `cuDevicePrimaryCtxRetain`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31026" href="#t31026">31026</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31027" href="#t31027">31027</a></span><span class="t"><span class="txt">    cdef CUcontext pctx</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31028" href="#t31028">31028</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;pctx, 0, sizeof(pctx))</span>&nbsp;</span><input type="checkbox" id="ctxs31028"><span class="r"><label for="ctxs31028" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31029" href="#t31029">31029</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31029"><span class="r"><label for="ctxs31029" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31030" href="#t31030">31030</a></span><span class="t"><span class="txt">        __status__ = cuDevicePrimaryCtxRetain(&amp;pctx, &lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31030"><span class="r"><label for="ctxs31030" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31031" href="#t31031">31031</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31031"><span class="r"><label for="ctxs31031" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31032" href="#t31032">31032</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;pctx</span>&nbsp;</span><input type="checkbox" id="ctxs31032"><span class="r"><label for="ctxs31032" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31028" href="#t31028">31028</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;pctx, 0, sizeof(pctx))</span>&nbsp;</span><input type="checkbox" id="ctxs31028"><span class="r"><label for="ctxs31028" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb</span></p>
+    <p class="run"><span class="n"><a id="t31029" href="#t31029">31029</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31029"><span class="r"><label for="ctxs31029" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb</span></p>
+    <p class="run"><span class="n"><a id="t31030" href="#t31030">31030</a></span><span class="t"><span class="txt">        __status__ = cuDevicePrimaryCtxRetain(&amp;pctx, &lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31030"><span class="r"><label for="ctxs31030" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb</span></p>
+    <p class="run"><span class="n"><a id="t31031" href="#t31031">31031</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31031"><span class="r"><label for="ctxs31031" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb</span></p>
+    <p class="run"><span class="n"><a id="t31032" href="#t31032">31032</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;pctx</span>&nbsp;</span><input type="checkbox" id="ctxs31032"><span class="r"><label for="ctxs31032" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb</span></p>
     <p class="pln"><span class="n"><a id="t31033" href="#t31033">31033</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31034" href="#t31034">31034</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31035" href="#t31035">31035</a></span><span class="t"><span class="txt">cpdef device_primary_ctx_release_v2(int dev):</span>&nbsp;</span><span class="r"><label for="ctxs31035" class="ctx">(empty)</label></span></p>
@@ -31412,9 +31418,9 @@
     <p class="pln"><span class="n"><a id="t31050" href="#t31050">31050</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31051" href="#t31051">31051</a></span><span class="t"><span class="txt">    .. seealso:: `cuDevicePrimaryCtxRelease_v2`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31052" href="#t31052">31052</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31053" href="#t31053">31053</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31053"><span class="r"><label for="ctxs31053" class="ctx">29 ctx</label></span><span class="ctxs">2VcWcXcYcZc0c1c} 2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c</span></p>
-    <p class="run"><span class="n"><a id="t31054" href="#t31054">31054</a></span><span class="t"><span class="txt">        __status__ = cuDevicePrimaryCtxRelease(&lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31054"><span class="r"><label for="ctxs31054" class="ctx">29 ctx</label></span><span class="ctxs">2VcWcXcYcZc0c1c} 2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c</span></p>
-    <p class="run"><span class="n"><a id="t31055" href="#t31055">31055</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31055"><span class="r"><label for="ctxs31055" class="ctx">29 ctx</label></span><span class="ctxs">2VcWcXcYcZc0c1c} 2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c</span></p>
+    <p class="run"><span class="n"><a id="t31053" href="#t31053">31053</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31053"><span class="r"><label for="ctxs31053" class="ctx">29 ctx</label></span><span class="ctxs">21c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c:c;c=c?c} @c[c</span></p>
+    <p class="run"><span class="n"><a id="t31054" href="#t31054">31054</a></span><span class="t"><span class="txt">        __status__ = cuDevicePrimaryCtxRelease(&lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31054"><span class="r"><label for="ctxs31054" class="ctx">29 ctx</label></span><span class="ctxs">21c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c:c;c=c?c} @c[c</span></p>
+    <p class="run"><span class="n"><a id="t31055" href="#t31055">31055</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31055"><span class="r"><label for="ctxs31055" class="ctx">29 ctx</label></span><span class="ctxs">21c2c3c4c5c6c7c8c9c!c#c$c%c'c(c)c*c+c,c-c.c/c:c;c=c?c} @c[c</span></p>
     <p class="pln"><span class="n"><a id="t31056" href="#t31056">31056</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31057" href="#t31057">31057</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31058" href="#t31058">31058</a></span><span class="t"><span class="txt">cpdef device_primary_ctx_set_flags_v2(int dev, unsigned int flags):</span>&nbsp;</span><span class="r"><label for="ctxs31058" class="ctx">(empty)</label></span></p>
@@ -31805,13 +31811,13 @@
     <p class="pln"><span class="n"><a id="t31443" href="#t31443">31443</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31444" href="#t31444">31444</a></span><span class="t"><span class="txt">    .. seealso:: `cuCtxCreate_v4`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31445" href="#t31445">31445</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31446" href="#t31446">31446</a></span><span class="t"><span class="txt">    cdef intptr_t _ctx_create_params_ptr_ = 0 if ctx_create_params is None else _cyb_PyNumber_Index(ctx_create_params)</span>&nbsp;</span><input type="checkbox" id="ctxs31446"><span class="r"><label for="ctxs31446" class="ctx">49 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t31446" href="#t31446">31446</a></span><span class="t"><span class="txt">    cdef intptr_t _ctx_create_params_ptr_ = 0 if ctx_create_params is None else _cyb_PyNumber_Index(ctx_create_params)</span>&nbsp;</span><input type="checkbox" id="ctxs31446"><span class="r"><label for="ctxs31446" class="ctx">52 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
     <p class="pln"><span class="n"><a id="t31447" href="#t31447">31447</a></span><span class="t"><span class="txt">    cdef CUcontext pctx</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31448" href="#t31448">31448</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;pctx, 0, sizeof(pctx))</span>&nbsp;</span><input type="checkbox" id="ctxs31448"><span class="r"><label for="ctxs31448" class="ctx">49 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t31449" href="#t31449">31449</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31449"><span class="r"><label for="ctxs31449" class="ctx">49 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t31450" href="#t31450">31450</a></span><span class="t"><span class="txt">        __status__ = cuCtxCreate(&amp;pctx, &lt;CUctxCreateParams*&gt;_ctx_create_params_ptr_, flags, &lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31450"><span class="r"><label for="ctxs31450" class="ctx">49 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t31451" href="#t31451">31451</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31451"><span class="r"><label for="ctxs31451" class="ctx">49 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
-    <p class="run"><span class="n"><a id="t31452" href="#t31452">31452</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;pctx</span>&nbsp;</span><input type="checkbox" id="ctxs31452"><span class="r"><label for="ctxs31452" class="ctx">49 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b</span></p>
+    <p class="run"><span class="n"><a id="t31448" href="#t31448">31448</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;pctx, 0, sizeof(pctx))</span>&nbsp;</span><input type="checkbox" id="ctxs31448"><span class="r"><label for="ctxs31448" class="ctx">52 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t31449" href="#t31449">31449</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31449"><span class="r"><label for="ctxs31449" class="ctx">52 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t31450" href="#t31450">31450</a></span><span class="t"><span class="txt">        __status__ = cuCtxCreate(&amp;pctx, &lt;CUctxCreateParams*&gt;_ctx_create_params_ptr_, flags, &lt;CUdevice&gt;dev)</span>&nbsp;</span><input type="checkbox" id="ctxs31450"><span class="r"><label for="ctxs31450" class="ctx">52 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t31451" href="#t31451">31451</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31451"><span class="r"><label for="ctxs31451" class="ctx">52 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
+    <p class="run"><span class="n"><a id="t31452" href="#t31452">31452</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;pctx</span>&nbsp;</span><input type="checkbox" id="ctxs31452"><span class="r"><label for="ctxs31452" class="ctx">52 ctx</label></span><span class="ctxs">2GbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+b,b-b.b/b:b;b=b?b@b[b]b^b_b</span></p>
     <p class="pln"><span class="n"><a id="t31453" href="#t31453">31453</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31454" href="#t31454">31454</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31455" href="#t31455">31455</a></span><span class="t"><span class="txt">cpdef ctx_destroy_v2(intptr_t ctx):</span>&nbsp;</span><span class="r"><label for="ctxs31455" class="ctx">(empty)</label></span></p>
@@ -31847,9 +31853,9 @@
     <p class="pln"><span class="n"><a id="t31485" href="#t31485">31485</a></span><span class="t"><span class="txt">        explicitly.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31486" href="#t31486">31486</a></span><span class="t"><span class="txt">    .. seealso:: `cuCtxDestroy_v2`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31487" href="#t31487">31487</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31488" href="#t31488">31488</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31488"><span class="r"><label for="ctxs31488" class="ctx">51 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUc:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfdgd</span></p>
-    <p class="run"><span class="n"><a id="t31489" href="#t31489">31489</a></span><span class="t"><span class="txt">        __status__ = cuCtxDestroy(&lt;CUcontext&gt;ctx)</span>&nbsp;</span><input type="checkbox" id="ctxs31489"><span class="r"><label for="ctxs31489" class="ctx">51 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUc:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfdgd</span></p>
-    <p class="run"><span class="n"><a id="t31490" href="#t31490">31490</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31490"><span class="r"><label for="ctxs31490" class="ctx">51 ctx</label></span><span class="ctxs">2rcsctcucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUc:c;c=c?c@c[c]c^c_c`c{c|c}c~cadbdcdddedfdgd</span></p>
+    <p class="run"><span class="n"><a id="t31488" href="#t31488">31488</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31488"><span class="r"><label for="ctxs31488" class="ctx">54 ctx</label></span><span class="ctxs">2ucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUcVcWcXcYcZc0c]c^c_c`c{c|c}c~cadbdcdddedfdgdhdidjdkdldmd</span></p>
+    <p class="run"><span class="n"><a id="t31489" href="#t31489">31489</a></span><span class="t"><span class="txt">        __status__ = cuCtxDestroy(&lt;CUcontext&gt;ctx)</span>&nbsp;</span><input type="checkbox" id="ctxs31489"><span class="r"><label for="ctxs31489" class="ctx">54 ctx</label></span><span class="ctxs">2ucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUcVcWcXcYcZc0c]c^c_c`c{c|c}c~cadbdcdddedfdgdhdidjdkdldmd</span></p>
+    <p class="run"><span class="n"><a id="t31490" href="#t31490">31490</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31490"><span class="r"><label for="ctxs31490" class="ctx">54 ctx</label></span><span class="ctxs">2ucvcwcxcyczcAcBcCcDcEcFcGcHcIcJcKcLcMcNcOcPcQcRcScTcUcVcWcXcYcZc0c]c^c_c`c{c|c}c~cadbdcdddedfdgdhdidjdkdldmd</span></p>
     <p class="pln"><span class="n"><a id="t31491" href="#t31491">31491</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31492" href="#t31492">31492</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31493" href="#t31493">31493</a></span><span class="t"><span class="txt">cpdef ctx_push_current_v2(intptr_t ctx):</span>&nbsp;</span><span class="r"><label for="ctxs31493" class="ctx">(empty)</label></span></p>
@@ -31910,9 +31916,9 @@
     <p class="pln"><span class="n"><a id="t31548" href="#t31548">31548</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31549" href="#t31549">31549</a></span><span class="t"><span class="txt">    .. seealso:: `cuCtxSetCurrent`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31550" href="#t31550">31550</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31551" href="#t31551">31551</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31551"><span class="r"><label for="ctxs31551" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31552" href="#t31552">31552</a></span><span class="t"><span class="txt">        __status__ = cuCtxSetCurrent(&lt;CUcontext&gt;ctx)</span>&nbsp;</span><input type="checkbox" id="ctxs31552"><span class="r"><label for="ctxs31552" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
-    <p class="run"><span class="n"><a id="t31553" href="#t31553">31553</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31553"><span class="r"><label for="ctxs31553" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbib} jbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCb</span></p>
+    <p class="run"><span class="n"><a id="t31551" href="#t31551">31551</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs31551"><span class="r"><label for="ctxs31551" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb</span></p>
+    <p class="run"><span class="n"><a id="t31552" href="#t31552">31552</a></span><span class="t"><span class="txt">        __status__ = cuCtxSetCurrent(&lt;CUcontext&gt;ctx)</span>&nbsp;</span><input type="checkbox" id="ctxs31552"><span class="r"><label for="ctxs31552" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb</span></p>
+    <p class="run"><span class="n"><a id="t31553" href="#t31553">31553</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs31553"><span class="r"><label for="ctxs31553" class="ctx">28 ctx</label></span><span class="ctxs">2cbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBb} Cb</span></p>
     <p class="pln"><span class="n"><a id="t31554" href="#t31554">31554</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31555" href="#t31555">31555</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31556" href="#t31556">31556</a></span><span class="t"><span class="txt">cpdef intptr_t ctx_get_current() except? 0:</span>&nbsp;</span><span class="r"><label for="ctxs31556" class="ctx">(empty)</label></span></p>
@@ -33277,10 +33283,10 @@
     <p class="pln"><span class="n"><a id="t32915" href="#t32915">32915</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t32916" href="#t32916">32916</a></span><span class="t"><span class="txt">    .. seealso:: `cuKernelGetName`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t32917" href="#t32917">32917</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t32918" href="#t32918">32918</a></span><span class="t"><span class="txt">    cdef const char* name = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs32918"><span class="r"><label for="ctxs32918" class="ctx">1 ctx</label></span><span class="ctxs">2^b</span></p>
-    <p class="run"><span class="n"><a id="t32919" href="#t32919">32919</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs32919"><span class="r"><label for="ctxs32919" class="ctx">1 ctx</label></span><span class="ctxs">2^b</span></p>
-    <p class="run"><span class="n"><a id="t32920" href="#t32920">32920</a></span><span class="t"><span class="txt">        __status__ = cuKernelGetName(&amp;name, &lt;CUkernel&gt;hfunc)</span>&nbsp;</span><input type="checkbox" id="ctxs32920"><span class="r"><label for="ctxs32920" class="ctx">1 ctx</label></span><span class="ctxs">2^b</span></p>
-    <p class="run"><span class="n"><a id="t32921" href="#t32921">32921</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs32921"><span class="r"><label for="ctxs32921" class="ctx">1 ctx</label></span><span class="ctxs">2^b</span></p>
+    <p class="run"><span class="n"><a id="t32918" href="#t32918">32918</a></span><span class="t"><span class="txt">    cdef const char* name = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs32918"><span class="r"><label for="ctxs32918" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
+    <p class="run"><span class="n"><a id="t32919" href="#t32919">32919</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs32919"><span class="r"><label for="ctxs32919" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
+    <p class="run"><span class="n"><a id="t32920" href="#t32920">32920</a></span><span class="t"><span class="txt">        __status__ = cuKernelGetName(&amp;name, &lt;CUkernel&gt;hfunc)</span>&nbsp;</span><input type="checkbox" id="ctxs32920"><span class="r"><label for="ctxs32920" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
+    <p class="run"><span class="n"><a id="t32921" href="#t32921">32921</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs32921"><span class="r"><label for="ctxs32921" class="ctx">1 ctx</label></span><span class="ctxs">2{b</span></p>
     <p class="mis show_mis"><span class="n"><a id="t32922" href="#t32922">32922</a></span><span class="t"><span class="txt">    return (&lt;bytes&gt;name) if name != NULL else b&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t32923" href="#t32923">32923</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t32924" href="#t32924">32924</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
@@ -33370,11 +33376,11 @@
     <p class="pln"><span class="n"><a id="t33008" href="#t33008">33008</a></span><span class="t"><span class="txt">    .. seealso:: `cuMemAlloc_v2`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33009" href="#t33009">33009</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33010" href="#t33010">33010</a></span><span class="t"><span class="txt">    cdef CUdeviceptr dptr</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t33011" href="#t33011">33011</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;dptr, 0, sizeof(dptr))</span>&nbsp;</span><input type="checkbox" id="ctxs33011"><span class="r"><label for="ctxs33011" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W bcX ccdcecfcgcL S Y Z T ( ) * hce d </span></p>
-    <p class="run"><span class="n"><a id="t33012" href="#t33012">33012</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs33012"><span class="r"><label for="ctxs33012" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W bcX ccdcecfcgcL S Y Z T ( ) * hce d </span></p>
-    <p class="run"><span class="n"><a id="t33013" href="#t33013">33013</a></span><span class="t"><span class="txt">        __status__ = cuMemAlloc(&amp;dptr, bytesize)</span>&nbsp;</span><input type="checkbox" id="ctxs33013"><span class="r"><label for="ctxs33013" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W bcX ccdcecfcgcL S Y Z T ( ) * hce d </span></p>
-    <p class="run"><span class="n"><a id="t33014" href="#t33014">33014</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs33014"><span class="r"><label for="ctxs33014" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W bcX ccdcecfcgcL S Y Z T ( ) * hce d </span></p>
-    <p class="run"><span class="n"><a id="t33015" href="#t33015">33015</a></span><span class="t"><span class="txt">    return &lt;uint64_t&gt;dptr</span>&nbsp;</span><input type="checkbox" id="ctxs33015"><span class="r"><label for="ctxs33015" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W bcX ccdcecfcgcL S Y Z T ( ) * hce d </span></p>
+    <p class="run"><span class="n"><a id="t33011" href="#t33011">33011</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;dptr, 0, sizeof(dptr))</span>&nbsp;</span><input type="checkbox" id="ctxs33011"><span class="r"><label for="ctxs33011" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W ecX fcgchcicjcL S Y Z T ( ) * kce d </span></p>
+    <p class="run"><span class="n"><a id="t33012" href="#t33012">33012</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs33012"><span class="r"><label for="ctxs33012" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W ecX fcgchcicjcL S Y Z T ( ) * kce d </span></p>
+    <p class="run"><span class="n"><a id="t33013" href="#t33013">33013</a></span><span class="t"><span class="txt">        __status__ = cuMemAlloc(&amp;dptr, bytesize)</span>&nbsp;</span><input type="checkbox" id="ctxs33013"><span class="r"><label for="ctxs33013" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W ecX fcgchcicjcL S Y Z T ( ) * kce d </span></p>
+    <p class="run"><span class="n"><a id="t33014" href="#t33014">33014</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs33014"><span class="r"><label for="ctxs33014" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W ecX fcgchcicjcL S Y Z T ( ) * kce d </span></p>
+    <p class="run"><span class="n"><a id="t33015" href="#t33015">33015</a></span><span class="t"><span class="txt">    return &lt;uint64_t&gt;dptr</span>&nbsp;</span><input type="checkbox" id="ctxs33015"><span class="r"><label for="ctxs33015" class="ctx">25 ctx</label></span><span class="ctxs">22 + N b l J W ecX fcgchcicjcL S Y Z T ( ) * kce d </span></p>
     <p class="pln"><span class="n"><a id="t33016" href="#t33016">33016</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33017" href="#t33017">33017</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t33018" href="#t33018">33018</a></span><span class="t"><span class="txt">cpdef tuple mem_alloc_pitch_v2(size_t width_in_bytes, size_t height, unsigned int element_size_bytes):</span>&nbsp;</span><span class="r"><label for="ctxs33018" class="ctx">(empty)</label></span></p>
@@ -33448,9 +33454,9 @@
     <p class="pln"><span class="n"><a id="t33086" href="#t33086">33086</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33087" href="#t33087">33087</a></span><span class="t"><span class="txt">    .. seealso:: `cuMemFree_v2`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33088" href="#t33088">33088</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t33089" href="#t33089">33089</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs33089"><span class="r"><label for="ctxs33089" class="ctx">29 ctx</label></span><span class="ctxs">2o 2 m + . N b l J / W bcX ccdcecfcgcL S Y Z T ( ) * hce d </span></p>
-    <p class="run"><span class="n"><a id="t33090" href="#t33090">33090</a></span><span class="t"><span class="txt">        __status__ = cuMemFree(&lt;CUdeviceptr&gt;dptr)</span>&nbsp;</span><input type="checkbox" id="ctxs33090"><span class="r"><label for="ctxs33090" class="ctx">29 ctx</label></span><span class="ctxs">2o 2 m + . N b l J / W bcX ccdcecfcgcL S Y Z T ( ) * hce d </span></p>
-    <p class="run"><span class="n"><a id="t33091" href="#t33091">33091</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs33091"><span class="r"><label for="ctxs33091" class="ctx">29 ctx</label></span><span class="ctxs">2o 2 m + . N b l J / W bcX ccdcecfcgcL S Y Z T ( ) * hce d </span></p>
+    <p class="run"><span class="n"><a id="t33089" href="#t33089">33089</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs33089"><span class="r"><label for="ctxs33089" class="ctx">29 ctx</label></span><span class="ctxs">2o 2 m + . N b l J / W ecX fcgchcicjcL S Y Z T ( ) * kce d </span></p>
+    <p class="run"><span class="n"><a id="t33090" href="#t33090">33090</a></span><span class="t"><span class="txt">        __status__ = cuMemFree(&lt;CUdeviceptr&gt;dptr)</span>&nbsp;</span><input type="checkbox" id="ctxs33090"><span class="r"><label for="ctxs33090" class="ctx">29 ctx</label></span><span class="ctxs">2o 2 m + . N b l J / W ecX fcgchcicjcL S Y Z T ( ) * kce d </span></p>
+    <p class="run"><span class="n"><a id="t33091" href="#t33091">33091</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs33091"><span class="r"><label for="ctxs33091" class="ctx">29 ctx</label></span><span class="ctxs">2o 2 m + . N b l J / W ecX fcgchcicjcL S Y Z T ( ) * kce d </span></p>
     <p class="pln"><span class="n"><a id="t33092" href="#t33092">33092</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33093" href="#t33093">33093</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t33094" href="#t33094">33094</a></span><span class="t"><span class="txt">cpdef tuple mem_get_address_range_v2(uint64_t dptr):</span>&nbsp;</span><span class="r"><label for="ctxs33094" class="ctx">(empty)</label></span></p>
@@ -37190,11 +37196,11 @@
     <p class="pln"><span class="n"><a id="t36828" href="#t36828">36828</a></span><span class="t"><span class="txt">    .. seealso:: `cuStreamCreate`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t36829" href="#t36829">36829</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t36830" href="#t36830">36830</a></span><span class="t"><span class="txt">    cdef CUstream ph_stream</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t36831" href="#t36831">36831</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;ph_stream, 0, sizeof(ph_stream))</span>&nbsp;</span><input type="checkbox" id="ctxs36831"><span class="r"><label for="ctxs36831" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T kce d x t u k n h g lc</span></p>
-    <p class="run"><span class="n"><a id="t36832" href="#t36832">36832</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs36832"><span class="r"><label for="ctxs36832" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T kce d x t u k n h g lc</span></p>
-    <p class="run"><span class="n"><a id="t36833" href="#t36833">36833</a></span><span class="t"><span class="txt">        __status__ = cuStreamCreate(&amp;ph_stream, flags)</span>&nbsp;</span><input type="checkbox" id="ctxs36833"><span class="r"><label for="ctxs36833" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T kce d x t u k n h g lc</span></p>
-    <p class="run"><span class="n"><a id="t36834" href="#t36834">36834</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs36834"><span class="r"><label for="ctxs36834" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T kce d x t u k n h g lc</span></p>
-    <p class="run"><span class="n"><a id="t36835" href="#t36835">36835</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;ph_stream</span>&nbsp;</span><input type="checkbox" id="ctxs36835"><span class="r"><label for="ctxs36835" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T kce d x t u k n h g lc</span></p>
+    <p class="run"><span class="n"><a id="t36831" href="#t36831">36831</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;ph_stream, 0, sizeof(ph_stream))</span>&nbsp;</span><input type="checkbox" id="ctxs36831"><span class="r"><label for="ctxs36831" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T nce d x t u k n h g oc</span></p>
+    <p class="run"><span class="n"><a id="t36832" href="#t36832">36832</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs36832"><span class="r"><label for="ctxs36832" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T nce d x t u k n h g oc</span></p>
+    <p class="run"><span class="n"><a id="t36833" href="#t36833">36833</a></span><span class="t"><span class="txt">        __status__ = cuStreamCreate(&amp;ph_stream, flags)</span>&nbsp;</span><input type="checkbox" id="ctxs36833"><span class="r"><label for="ctxs36833" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T nce d x t u k n h g oc</span></p>
+    <p class="run"><span class="n"><a id="t36834" href="#t36834">36834</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs36834"><span class="r"><label for="ctxs36834" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T nce d x t u k n h g oc</span></p>
+    <p class="run"><span class="n"><a id="t36835" href="#t36835">36835</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;ph_stream</span>&nbsp;</span><input type="checkbox" id="ctxs36835"><span class="r"><label for="ctxs36835" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T nce d x t u k n h g oc</span></p>
     <p class="pln"><span class="n"><a id="t36836" href="#t36836">36836</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t36837" href="#t36837">36837</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t36838" href="#t36838">36838</a></span><span class="t"><span class="txt">cpdef intptr_t stream_create_with_priority(unsigned int flags, int priority) except? 0:</span>&nbsp;</span><span class="r"><label for="ctxs36838" class="ctx">(empty)</label></span></p>
@@ -38025,9 +38031,9 @@
     <p class="pln"><span class="n"><a id="t37663" href="#t37663">37663</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37664" href="#t37664">37664</a></span><span class="t"><span class="txt">    .. seealso:: `cuStreamDestroy_v2`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37665" href="#t37665">37665</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t37666" href="#t37666">37666</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs37666"><span class="r"><label for="ctxs37666" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T kce d x t u k n h g lc</span></p>
-    <p class="run"><span class="n"><a id="t37667" href="#t37667">37667</a></span><span class="t"><span class="txt">        __status__ = cuStreamDestroy(&lt;CUstream&gt;h_stream)</span>&nbsp;</span><input type="checkbox" id="ctxs37667"><span class="r"><label for="ctxs37667" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T kce d x t u k n h g lc</span></p>
-    <p class="run"><span class="n"><a id="t37668" href="#t37668">37668</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs37668"><span class="r"><label for="ctxs37668" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T kce d x t u k n h g lc</span></p>
+    <p class="run"><span class="n"><a id="t37666" href="#t37666">37666</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs37666"><span class="r"><label for="ctxs37666" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T nce d x t u k n h g oc</span></p>
+    <p class="run"><span class="n"><a id="t37667" href="#t37667">37667</a></span><span class="t"><span class="txt">        __status__ = cuStreamDestroy(&lt;CUstream&gt;h_stream)</span>&nbsp;</span><input type="checkbox" id="ctxs37667"><span class="r"><label for="ctxs37667" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T nce d x t u k n h g oc</span></p>
+    <p class="run"><span class="n"><a id="t37668" href="#t37668">37668</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs37668"><span class="r"><label for="ctxs37668" class="ctx">22 ctx</label></span><span class="ctxs">2P ? f 0 M b l 8 L S T nce d x t u k n h g oc</span></p>
     <p class="pln"><span class="n"><a id="t37669" href="#t37669">37669</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37670" href="#t37670">37670</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t37671" href="#t37671">37671</a></span><span class="t"><span class="txt">cpdef stream_copy_attributes(intptr_t dst, intptr_t src):</span>&nbsp;</span><span class="r"><label for="ctxs37671" class="ctx">(empty)</label></span></p>
@@ -38119,11 +38125,11 @@
     <p class="pln"><span class="n"><a id="t37757" href="#t37757">37757</a></span><span class="t"><span class="txt">    .. seealso:: `cuEventCreate`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37758" href="#t37758">37758</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37759" href="#t37759">37759</a></span><span class="t"><span class="txt">    cdef CUevent ph_event</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t37760" href="#t37760">37760</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;ph_event, 0, sizeof(ph_event))</span>&nbsp;</span><input type="checkbox" id="ctxs37760"><span class="r"><label for="ctxs37760" class="ctx">2 ctx</label></span><span class="ctxs">2M ic</span></p>
-    <p class="run"><span class="n"><a id="t37761" href="#t37761">37761</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs37761"><span class="r"><label for="ctxs37761" class="ctx">2 ctx</label></span><span class="ctxs">2M ic</span></p>
-    <p class="run"><span class="n"><a id="t37762" href="#t37762">37762</a></span><span class="t"><span class="txt">        __status__ = cuEventCreate(&amp;ph_event, flags)</span>&nbsp;</span><input type="checkbox" id="ctxs37762"><span class="r"><label for="ctxs37762" class="ctx">2 ctx</label></span><span class="ctxs">2M ic</span></p>
-    <p class="run"><span class="n"><a id="t37763" href="#t37763">37763</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs37763"><span class="r"><label for="ctxs37763" class="ctx">2 ctx</label></span><span class="ctxs">2M ic</span></p>
-    <p class="run"><span class="n"><a id="t37764" href="#t37764">37764</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;ph_event</span>&nbsp;</span><input type="checkbox" id="ctxs37764"><span class="r"><label for="ctxs37764" class="ctx">2 ctx</label></span><span class="ctxs">2M ic</span></p>
+    <p class="run"><span class="n"><a id="t37760" href="#t37760">37760</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;ph_event, 0, sizeof(ph_event))</span>&nbsp;</span><input type="checkbox" id="ctxs37760"><span class="r"><label for="ctxs37760" class="ctx">2 ctx</label></span><span class="ctxs">2M lc</span></p>
+    <p class="run"><span class="n"><a id="t37761" href="#t37761">37761</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs37761"><span class="r"><label for="ctxs37761" class="ctx">2 ctx</label></span><span class="ctxs">2M lc</span></p>
+    <p class="run"><span class="n"><a id="t37762" href="#t37762">37762</a></span><span class="t"><span class="txt">        __status__ = cuEventCreate(&amp;ph_event, flags)</span>&nbsp;</span><input type="checkbox" id="ctxs37762"><span class="r"><label for="ctxs37762" class="ctx">2 ctx</label></span><span class="ctxs">2M lc</span></p>
+    <p class="run"><span class="n"><a id="t37763" href="#t37763">37763</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs37763"><span class="r"><label for="ctxs37763" class="ctx">2 ctx</label></span><span class="ctxs">2M lc</span></p>
+    <p class="run"><span class="n"><a id="t37764" href="#t37764">37764</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;ph_event</span>&nbsp;</span><input type="checkbox" id="ctxs37764"><span class="r"><label for="ctxs37764" class="ctx">2 ctx</label></span><span class="ctxs">2M lc</span></p>
     <p class="pln"><span class="n"><a id="t37765" href="#t37765">37765</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37766" href="#t37766">37766</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t37767" href="#t37767">37767</a></span><span class="t"><span class="txt">cpdef event_record(intptr_t h_event, intptr_t h_stream):</span>&nbsp;</span><span class="r"><label for="ctxs37767" class="ctx">(empty)</label></span></p>
@@ -38269,9 +38275,9 @@
     <p class="pln"><span class="n"><a id="t37907" href="#t37907">37907</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37908" href="#t37908">37908</a></span><span class="t"><span class="txt">    .. seealso:: `cuEventDestroy_v2`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37909" href="#t37909">37909</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t37910" href="#t37910">37910</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs37910"><span class="r"><label for="ctxs37910" class="ctx">2 ctx</label></span><span class="ctxs">2M ic</span></p>
-    <p class="run"><span class="n"><a id="t37911" href="#t37911">37911</a></span><span class="t"><span class="txt">        __status__ = cuEventDestroy(&lt;CUevent&gt;h_event)</span>&nbsp;</span><input type="checkbox" id="ctxs37911"><span class="r"><label for="ctxs37911" class="ctx">2 ctx</label></span><span class="ctxs">2M ic</span></p>
-    <p class="run"><span class="n"><a id="t37912" href="#t37912">37912</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs37912"><span class="r"><label for="ctxs37912" class="ctx">2 ctx</label></span><span class="ctxs">2M ic</span></p>
+    <p class="run"><span class="n"><a id="t37910" href="#t37910">37910</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs37910"><span class="r"><label for="ctxs37910" class="ctx">2 ctx</label></span><span class="ctxs">2M lc</span></p>
+    <p class="run"><span class="n"><a id="t37911" href="#t37911">37911</a></span><span class="t"><span class="txt">        __status__ = cuEventDestroy(&lt;CUevent&gt;h_event)</span>&nbsp;</span><input type="checkbox" id="ctxs37911"><span class="r"><label for="ctxs37911" class="ctx">2 ctx</label></span><span class="ctxs">2M lc</span></p>
+    <p class="run"><span class="n"><a id="t37912" href="#t37912">37912</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs37912"><span class="r"><label for="ctxs37912" class="ctx">2 ctx</label></span><span class="ctxs">2M lc</span></p>
     <p class="pln"><span class="n"><a id="t37913" href="#t37913">37913</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t37914" href="#t37914">37914</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t37915" href="#t37915">37915</a></span><span class="t"><span class="txt">cpdef float event_elapsed_time_v2(intptr_t h_start, intptr_t h_end) except? -1.0:</span>&nbsp;</span><span class="r"><label for="ctxs37915" class="ctx">(empty)</label></span></p>
@@ -39281,10 +39287,10 @@
     <p class="pln"><span class="n"><a id="t38919" href="#t38919">38919</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t38920" href="#t38920">38920</a></span><span class="t"><span class="txt">    .. seealso:: `cuFuncGetName`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t38921" href="#t38921">38921</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t38922" href="#t38922">38922</a></span><span class="t"><span class="txt">    cdef const char* name = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs38922"><span class="r"><label for="ctxs38922" class="ctx">1 ctx</label></span><span class="ctxs">2]b</span></p>
-    <p class="run"><span class="n"><a id="t38923" href="#t38923">38923</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs38923"><span class="r"><label for="ctxs38923" class="ctx">1 ctx</label></span><span class="ctxs">2]b</span></p>
-    <p class="run"><span class="n"><a id="t38924" href="#t38924">38924</a></span><span class="t"><span class="txt">        __status__ = cuFuncGetName(&amp;name, &lt;CUfunction&gt;hfunc)</span>&nbsp;</span><input type="checkbox" id="ctxs38924"><span class="r"><label for="ctxs38924" class="ctx">1 ctx</label></span><span class="ctxs">2]b</span></p>
-    <p class="run"><span class="n"><a id="t38925" href="#t38925">38925</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs38925"><span class="r"><label for="ctxs38925" class="ctx">1 ctx</label></span><span class="ctxs">2]b</span></p>
+    <p class="run"><span class="n"><a id="t38922" href="#t38922">38922</a></span><span class="t"><span class="txt">    cdef const char* name = NULL</span>&nbsp;</span><input type="checkbox" id="ctxs38922"><span class="r"><label for="ctxs38922" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
+    <p class="run"><span class="n"><a id="t38923" href="#t38923">38923</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs38923"><span class="r"><label for="ctxs38923" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
+    <p class="run"><span class="n"><a id="t38924" href="#t38924">38924</a></span><span class="t"><span class="txt">        __status__ = cuFuncGetName(&amp;name, &lt;CUfunction&gt;hfunc)</span>&nbsp;</span><input type="checkbox" id="ctxs38924"><span class="r"><label for="ctxs38924" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
+    <p class="run"><span class="n"><a id="t38925" href="#t38925">38925</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs38925"><span class="r"><label for="ctxs38925" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
     <p class="mis show_mis"><span class="n"><a id="t38926" href="#t38926">38926</a></span><span class="t"><span class="txt">    return (&lt;bytes&gt;name) if name != NULL else b&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t38927" href="#t38927">38927</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t38928" href="#t38928">38928</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
@@ -40128,11 +40134,11 @@
     <p class="pln"><span class="n"><a id="t39766" href="#t39766">39766</a></span><span class="t"><span class="txt">    .. seealso:: `cuGraphCreate`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t39767" href="#t39767">39767</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t39768" href="#t39768">39768</a></span><span class="t"><span class="txt">    cdef CUgraph ph_graph</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t39769" href="#t39769">39769</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;ph_graph, 0, sizeof(ph_graph))</span>&nbsp;</span><input type="checkbox" id="ctxs39769"><span class="r"><label for="ctxs39769" class="ctx">16 ctx</label></span><span class="ctxs">2v P i `br j 5 6 f K F R b , @ jc</span></p>
-    <p class="run"><span class="n"><a id="t39770" href="#t39770">39770</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs39770"><span class="r"><label for="ctxs39770" class="ctx">16 ctx</label></span><span class="ctxs">2v P i `br j 5 6 f K F R b , @ jc</span></p>
-    <p class="run"><span class="n"><a id="t39771" href="#t39771">39771</a></span><span class="t"><span class="txt">        __status__ = cuGraphCreate(&amp;ph_graph, flags)</span>&nbsp;</span><input type="checkbox" id="ctxs39771"><span class="r"><label for="ctxs39771" class="ctx">16 ctx</label></span><span class="ctxs">2v P i `br j 5 6 f K F R b , @ jc</span></p>
-    <p class="run"><span class="n"><a id="t39772" href="#t39772">39772</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs39772"><span class="r"><label for="ctxs39772" class="ctx">16 ctx</label></span><span class="ctxs">2v P i `br j 5 6 f K F R b , @ jc</span></p>
-    <p class="run"><span class="n"><a id="t39773" href="#t39773">39773</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;ph_graph</span>&nbsp;</span><input type="checkbox" id="ctxs39773"><span class="r"><label for="ctxs39773" class="ctx">16 ctx</label></span><span class="ctxs">2v P i `br j 5 6 f K F R b , @ jc</span></p>
+    <p class="run"><span class="n"><a id="t39769" href="#t39769">39769</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;ph_graph, 0, sizeof(ph_graph))</span>&nbsp;</span><input type="checkbox" id="ctxs39769"><span class="r"><label for="ctxs39769" class="ctx">16 ctx</label></span><span class="ctxs">2v P i }br j 5 6 f K F R b , @ mc</span></p>
+    <p class="run"><span class="n"><a id="t39770" href="#t39770">39770</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs39770"><span class="r"><label for="ctxs39770" class="ctx">16 ctx</label></span><span class="ctxs">2v P i }br j 5 6 f K F R b , @ mc</span></p>
+    <p class="run"><span class="n"><a id="t39771" href="#t39771">39771</a></span><span class="t"><span class="txt">        __status__ = cuGraphCreate(&amp;ph_graph, flags)</span>&nbsp;</span><input type="checkbox" id="ctxs39771"><span class="r"><label for="ctxs39771" class="ctx">16 ctx</label></span><span class="ctxs">2v P i }br j 5 6 f K F R b , @ mc</span></p>
+    <p class="run"><span class="n"><a id="t39772" href="#t39772">39772</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs39772"><span class="r"><label for="ctxs39772" class="ctx">16 ctx</label></span><span class="ctxs">2v P i }br j 5 6 f K F R b , @ mc</span></p>
+    <p class="run"><span class="n"><a id="t39773" href="#t39773">39773</a></span><span class="t"><span class="txt">    return &lt;intptr_t&gt;ph_graph</span>&nbsp;</span><input type="checkbox" id="ctxs39773"><span class="r"><label for="ctxs39773" class="ctx">16 ctx</label></span><span class="ctxs">2v P i }br j 5 6 f K F R b , @ mc</span></p>
     <p class="pln"><span class="n"><a id="t39774" href="#t39774">39774</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t39775" href="#t39775">39775</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t39776" href="#t39776">39776</a></span><span class="t"><span class="txt">cpdef intptr_t graph_add_kernel_node_v2(intptr_t h_graph, dependencies, node_params) except? 0:</span>&nbsp;</span><span class="r"><label for="ctxs39776" class="ctx">(empty)</label></span></p>
@@ -42575,9 +42581,9 @@
     <p class="pln"><span class="n"><a id="t42213" href="#t42213">42213</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t42214" href="#t42214">42214</a></span><span class="t"><span class="txt">    .. seealso:: `cuGraphDestroy`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t42215" href="#t42215">42215</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t42216" href="#t42216">42216</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs42216"><span class="r"><label for="ctxs42216" class="ctx">14 ctx</label></span><span class="ctxs">2P i `br j 5 6 f 0 K F R b jc</span></p>
-    <p class="run"><span class="n"><a id="t42217" href="#t42217">42217</a></span><span class="t"><span class="txt">        __status__ = cuGraphDestroy(&lt;CUgraph&gt;h_graph)</span>&nbsp;</span><input type="checkbox" id="ctxs42217"><span class="r"><label for="ctxs42217" class="ctx">14 ctx</label></span><span class="ctxs">2P i `br j 5 6 f 0 K F R b jc</span></p>
-    <p class="run"><span class="n"><a id="t42218" href="#t42218">42218</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs42218"><span class="r"><label for="ctxs42218" class="ctx">14 ctx</label></span><span class="ctxs">2P i `br j 5 6 f 0 K F R b jc</span></p>
+    <p class="run"><span class="n"><a id="t42216" href="#t42216">42216</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs42216"><span class="r"><label for="ctxs42216" class="ctx">14 ctx</label></span><span class="ctxs">2P i }br j 5 6 f 0 K F R b mc</span></p>
+    <p class="run"><span class="n"><a id="t42217" href="#t42217">42217</a></span><span class="t"><span class="txt">        __status__ = cuGraphDestroy(&lt;CUgraph&gt;h_graph)</span>&nbsp;</span><input type="checkbox" id="ctxs42217"><span class="r"><label for="ctxs42217" class="ctx">14 ctx</label></span><span class="ctxs">2P i }br j 5 6 f 0 K F R b mc</span></p>
+    <p class="run"><span class="n"><a id="t42218" href="#t42218">42218</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs42218"><span class="r"><label for="ctxs42218" class="ctx">14 ctx</label></span><span class="ctxs">2P i }br j 5 6 f 0 K F R b mc</span></p>
     <p class="pln"><span class="n"><a id="t42219" href="#t42219">42219</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t42220" href="#t42220">42220</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t42221" href="#t42221">42221</a></span><span class="t"><span class="txt">cpdef graph_kernel_node_copy_attributes(intptr_t dst, intptr_t src):</span>&nbsp;</span><span class="r"><label for="ctxs42221" class="ctx">(empty)</label></span></p>
@@ -45686,9 +45692,9 @@
     <p class="pln"><span class="n"><a id="t45324" href="#t45324">45324</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45325" href="#t45325">45325</a></span><span class="t"><span class="txt">    .. seealso:: `cuLogsUnregisterCallback`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45326" href="#t45326">45326</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t45327" href="#t45327">45327</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs45327"><span class="r"><label for="ctxs45327" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
-    <p class="run"><span class="n"><a id="t45328" href="#t45328">45328</a></span><span class="t"><span class="txt">        __status__ = cuLogsUnregisterCallback(&lt;CUlogsCallbackHandle&gt;callback)</span>&nbsp;</span><input type="checkbox" id="ctxs45328"><span class="r"><label for="ctxs45328" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
-    <p class="run"><span class="n"><a id="t45329" href="#t45329">45329</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs45329"><span class="r"><label for="ctxs45329" class="ctx">3 ctx</label></span><span class="ctxs">2_b' |b</span></p>
+    <p class="run"><span class="n"><a id="t45327" href="#t45327">45327</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs45327"><span class="r"><label for="ctxs45327" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
+    <p class="run"><span class="n"><a id="t45328" href="#t45328">45328</a></span><span class="t"><span class="txt">        __status__ = cuLogsUnregisterCallback(&lt;CUlogsCallbackHandle&gt;callback)</span>&nbsp;</span><input type="checkbox" id="ctxs45328"><span class="r"><label for="ctxs45328" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
+    <p class="run"><span class="n"><a id="t45329" href="#t45329">45329</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs45329"><span class="r"><label for="ctxs45329" class="ctx">3 ctx</label></span><span class="ctxs">2|b' ac</span></p>
     <p class="pln"><span class="n"><a id="t45330" href="#t45330">45330</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45331" href="#t45331">45331</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t45332" href="#t45332">45332</a></span><span class="t"><span class="txt">cpdef unsigned int logs_current(unsigned int flags) except? 0:</span>&nbsp;</span><span class="r"><label for="ctxs45332" class="ctx">(empty)</label></span></p>
@@ -46318,9 +46324,9 @@
     <p class="pln"><span class="n"><a id="t45956" href="#t45956">45956</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45957" href="#t45957">45957</a></span><span class="t"><span class="txt">    .. seealso:: `cuProfilerStart`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45958" href="#t45958">45958</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t45959" href="#t45959">45959</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs45959"><span class="r"><label for="ctxs45959" class="ctx">1 ctx</label></span><span class="ctxs">2nc</span></p>
-    <p class="run"><span class="n"><a id="t45960" href="#t45960">45960</a></span><span class="t"><span class="txt">        __status__ = cuProfilerStart()</span>&nbsp;</span><input type="checkbox" id="ctxs45960"><span class="r"><label for="ctxs45960" class="ctx">1 ctx</label></span><span class="ctxs">2nc</span></p>
-    <p class="run"><span class="n"><a id="t45961" href="#t45961">45961</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs45961"><span class="r"><label for="ctxs45961" class="ctx">1 ctx</label></span><span class="ctxs">2nc</span></p>
+    <p class="run"><span class="n"><a id="t45959" href="#t45959">45959</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs45959"><span class="r"><label for="ctxs45959" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
+    <p class="run"><span class="n"><a id="t45960" href="#t45960">45960</a></span><span class="t"><span class="txt">        __status__ = cuProfilerStart()</span>&nbsp;</span><input type="checkbox" id="ctxs45960"><span class="r"><label for="ctxs45960" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
+    <p class="run"><span class="n"><a id="t45961" href="#t45961">45961</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs45961"><span class="r"><label for="ctxs45961" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
     <p class="pln"><span class="n"><a id="t45962" href="#t45962">45962</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45963" href="#t45963">45963</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t45964" href="#t45964">45964</a></span><span class="t"><span class="txt">cpdef profiler_stop():</span>&nbsp;</span><span class="r"><label for="ctxs45964" class="ctx">(empty)</label></span></p>
@@ -46335,9 +46341,9 @@
     <p class="pln"><span class="n"><a id="t45973" href="#t45973">45973</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45974" href="#t45974">45974</a></span><span class="t"><span class="txt">    .. seealso:: `cuProfilerStop`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45975" href="#t45975">45975</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t45976" href="#t45976">45976</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs45976"><span class="r"><label for="ctxs45976" class="ctx">1 ctx</label></span><span class="ctxs">2nc</span></p>
-    <p class="run"><span class="n"><a id="t45977" href="#t45977">45977</a></span><span class="t"><span class="txt">        __status__ = cuProfilerStop()</span>&nbsp;</span><input type="checkbox" id="ctxs45977"><span class="r"><label for="ctxs45977" class="ctx">1 ctx</label></span><span class="ctxs">2nc</span></p>
-    <p class="run"><span class="n"><a id="t45978" href="#t45978">45978</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs45978"><span class="r"><label for="ctxs45978" class="ctx">1 ctx</label></span><span class="ctxs">2nc</span></p>
+    <p class="run"><span class="n"><a id="t45976" href="#t45976">45976</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs45976"><span class="r"><label for="ctxs45976" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
+    <p class="run"><span class="n"><a id="t45977" href="#t45977">45977</a></span><span class="t"><span class="txt">        __status__ = cuProfilerStop()</span>&nbsp;</span><input type="checkbox" id="ctxs45977"><span class="r"><label for="ctxs45977" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
+    <p class="run"><span class="n"><a id="t45978" href="#t45978">45978</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs45978"><span class="r"><label for="ctxs45978" class="ctx">1 ctx</label></span><span class="ctxs">2qc</span></p>
     <p class="pln"><span class="n"><a id="t45979" href="#t45979">45979</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t45980" href="#t45980">45980</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t45981" href="#t45981">45981</a></span><span class="t"><span class="txt">cpdef int vdpau_get_device(VdpDevice vdp_device, intptr_t vdp_get_proc_address) except? -1:</span>&nbsp;</span><span class="r"><label for="ctxs45981" class="ctx">(empty)</label></span></p>
@@ -47548,11 +47554,11 @@
     <p class="pln"><span class="n"><a id="t47186" href="#t47186">47186</a></span><span class="t"><span class="txt">    .. seealso:: `cuGraphGetId`</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t47187" href="#t47187">47187</a></span><span class="t"><span class="txt">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t47188" href="#t47188">47188</a></span><span class="t"><span class="txt">    cdef unsigned int graph_id</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t47189" href="#t47189">47189</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;graph_id, 0, sizeof(graph_id))</span>&nbsp;</span><input type="checkbox" id="ctxs47189"><span class="r"><label for="ctxs47189" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
-    <p class="run"><span class="n"><a id="t47190" href="#t47190">47190</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs47190"><span class="r"><label for="ctxs47190" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
-    <p class="run"><span class="n"><a id="t47191" href="#t47191">47191</a></span><span class="t"><span class="txt">        __status__ = cuGraphGetId(&lt;CUgraph&gt;h_graph, &amp;graph_id)</span>&nbsp;</span><input type="checkbox" id="ctxs47191"><span class="r"><label for="ctxs47191" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
-    <p class="run"><span class="n"><a id="t47192" href="#t47192">47192</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs47192"><span class="r"><label for="ctxs47192" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
-    <p class="run"><span class="n"><a id="t47193" href="#t47193">47193</a></span><span class="t"><span class="txt">    return graph_id</span>&nbsp;</span><input type="checkbox" id="ctxs47193"><span class="r"><label for="ctxs47193" class="ctx">1 ctx</label></span><span class="ctxs">2`b</span></p>
+    <p class="run"><span class="n"><a id="t47189" href="#t47189">47189</a></span><span class="t"><span class="txt">    _cyb_memset(&amp;graph_id, 0, sizeof(graph_id))</span>&nbsp;</span><input type="checkbox" id="ctxs47189"><span class="r"><label for="ctxs47189" class="ctx">1 ctx</label></span><span class="ctxs">2}b</span></p>
+    <p class="run"><span class="n"><a id="t47190" href="#t47190">47190</a></span><span class="t"><span class="txt">    with nogil:</span>&nbsp;</span><input type="checkbox" id="ctxs47190"><span class="r"><label for="ctxs47190" class="ctx">1 ctx</label></span><span class="ctxs">2}b</span></p>
+    <p class="run"><span class="n"><a id="t47191" href="#t47191">47191</a></span><span class="t"><span class="txt">        __status__ = cuGraphGetId(&lt;CUgraph&gt;h_graph, &amp;graph_id)</span>&nbsp;</span><input type="checkbox" id="ctxs47191"><span class="r"><label for="ctxs47191" class="ctx">1 ctx</label></span><span class="ctxs">2}b</span></p>
+    <p class="run"><span class="n"><a id="t47192" href="#t47192">47192</a></span><span class="t"><span class="txt">    check_status(__status__)</span>&nbsp;</span><input type="checkbox" id="ctxs47192"><span class="r"><label for="ctxs47192" class="ctx">1 ctx</label></span><span class="ctxs">2}b</span></p>
+    <p class="run"><span class="n"><a id="t47193" href="#t47193">47193</a></span><span class="t"><span class="txt">    return graph_id</span>&nbsp;</span><input type="checkbox" id="ctxs47193"><span class="r"><label for="ctxs47193" class="ctx">1 ctx</label></span><span class="ctxs">2}b</span></p>
     <p class="pln"><span class="n"><a id="t47194" href="#t47194">47194</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t47195" href="#t47195">47195</a></span><span class="t"><span class="txt">&nbsp;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t47196" href="#t47196">47196</a></span><span class="t"><span class="txt">cpdef unsigned int graph_exec_get_id(intptr_t h_graph_exec) except? 0:</span>&nbsp;</span><span class="r"><label for="ctxs47196" class="ctx">(empty)</label></span></p>
@@ -48697,7 +48703,7 @@
             <a class="nav" href="z_455c44172918477c_nvrtc_pyx.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-25 00:56 +0000
+            created at 2026-12-26 00:51 +0000
         </p>
     </div>
 </footer>
