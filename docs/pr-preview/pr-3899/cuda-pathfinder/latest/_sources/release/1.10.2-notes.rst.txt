@@ -1,0 +1,15 @@
+.. SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+.. SPDX-License-Identifier: Apache-2.0
+
+.. py:currentmodule:: cuda.pathfinder
+
+``cuda-pathfinder`` 1.10.2 Release notes
+=========================================
+
+Bugfixes
+--------
+
+* On Windows, :func:`load_nvidia_dynamic_lib` now finds ``mathdx`` in the
+  architecture-specific CUDA 13 wheel directories used by libmathdx 0.4.2 and
+  later. It continues to search the older flat directories.
+  (`PR #3883 <https://github.com/NVIDIA/cuda-python/pull/3883>`_)

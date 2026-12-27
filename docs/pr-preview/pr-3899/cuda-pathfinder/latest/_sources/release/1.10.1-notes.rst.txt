@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+.. SPDX-License-Identifier: Apache-2.0
+
+.. py:currentmodule:: cuda.pathfinder
+
+``cuda-pathfinder`` 1.10.1 Release notes
+=========================================
+
+Highlights
+----------
+
+* :func:`find_static_lib` and :func:`locate_static_lib` now support
+  ``cudart_static`` from CUDA Toolkit, wheel, and Conda installations on Linux
+  and Windows, and ``cufft_static`` from CUDA Toolkit and Conda installations
+  on Linux.
+  (`PR #3234 <https://github.com/NVIDIA/cuda-python/pull/3234>`_)
+
+Bugfixes
+--------
+
+* :func:`find_nvidia_binary_utility` treats an empty ``CONDA_PREFIX`` as
+  unset. An empty value previously caused it to search the current working
+  directory's ``bin`` subdirectory.
+  (`PR #2498 <https://github.com/NVIDIA/cuda-python/pull/2498>`_)
+
+Documentation
+-------------
+
+* The GitHub README and PyPI package description now list the CUDA
+  components Pathfinder can find and show how to look them up.
+  (`PR #3806 <https://github.com/NVIDIA/cuda-python/pull/3806>`_)
+
+* Added :doc:`/getting_started`, :doc:`/search_order`, and
+  :doc:`/troubleshooting` guides.
+  (`PR #3807 <https://github.com/NVIDIA/cuda-python/pull/3807>`_)
