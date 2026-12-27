@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=c79fb6dfab48111b2addda947b91c78eef3c9ed159f42b201ffc3e3fad11fa08
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=2274ca97584a44b35f0144e9c96f17b7892deab04146ea41fa23b0882cfb8bc3
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -23245,6 +23245,13 @@ cpdef int get_local_runtime_version() except? -1:
     which returns the version statically linked into ``cuda.bindings``, this
     returns the version of the shared library installed in the local
     environment.
+
+    Note that as of CUDA 13.0 on Windows, `runtime_get_version` may not
+    return the CUDA Toolkit version ``cuda.bindings`` was built with;
+    instead, Windows uses the CUDA Runtime packaged with the display driver
+    and reports that version. See the `CUDA Runtime API reference
+    <https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART____VERSION.html#_CPPv421cudaRuntimeGetVersionPi>`__
+    for details.
 
     Returns:
         int: The runtime version, encoded as ``1000 * major + 10 * minor``.

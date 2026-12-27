@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 12.9.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=00d0a1bdf813919e826aa1a49305016d21142d90b891b60be53fe3f632d45d8f
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=469ea6455dc5b40bd353508c36903196f9fdfd495510eab89836bd23fd1994dc
 from typing import Any, Optional
 import cython
 import ctypes
@@ -37121,6 +37121,13 @@ def getLocalRuntimeVersion():
     Unlike :py:obj:`~.cudaRuntimeGetVersion`, which returns the version
     statically linked into ``cuda.bindings``, this returns the version of
     the shared library installed in the local environment.
+
+    Note that as of CUDA 13.0 on Windows, :py:obj:`~.cudaRuntimeGetVersion`
+    may not return the CUDA Toolkit version ``cuda.bindings`` was built
+    with; instead, Windows uses the CUDA Runtime packaged with the display
+    driver and reports that version. See the `CUDA Runtime API reference
+    <https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART____VERSION.html#_CPPv421cudaRuntimeGetVersionPi>`__
+    for details.
 
     Returns
     -------
