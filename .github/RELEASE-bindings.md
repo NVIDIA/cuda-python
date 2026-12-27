@@ -43,7 +43,7 @@ runs to select the maintenance line.
    [docs version selector entries](#prepare-and-publish-docs-version-selectors)
    with the notes. If the Toolkit changes, update the relevant CI matrix rows
    and verify the new redistributable manifest digest in
-   [`ci/tools/fetch_ctk_redistrib.py`](../ci/tools/fetch_ctk_redistrib.py).
+   [`.github/actions/fetch_ctk/fetch_ctk_redistrib.py`](actions/fetch_ctk/fetch_ctk_redistrib.py).
    Check that the registry and packaging metadata agree. Run the CI-tool suite
    and pre-commit checks.
 2. Test the candidate through a reviewed PR or manual CI dispatch on its

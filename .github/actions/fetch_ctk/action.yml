@@ -34,10 +34,6 @@ inputs:
       Override to install from an alternate redistrib server.
     required: false
     default: "https://developer.download.nvidia.com/compute/cuda/redist"
-  redistrib-tool:
-    description: "Path to fetch_ctk_redistrib.py, relative to the runtime workspace"
-    required: false
-    default: "ci/tools/fetch_ctk_redistrib.py"
 
 runs:
   using: composite
@@ -79,9 +75,10 @@ runs:
 
     - name: Set up CTK cache variable
       shell: bash --noprofile --norc -xeuo pipefail {0}
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        # Use the runtime workspace mount so this also works inside container jobs.
-        CTK_REDIST_TOOL="${GITHUB_WORKSPACE}/${{ inputs.redistrib-tool }}"
+        CTK_REDIST_TOOL="${ACTION_PATH}/fetch_ctk_redistrib.py"
         CTK_BASE_URL="${{ inputs.redist-base-url }}"
         # A trailing slash would defeat the public-server comparison below and double up in URLs.
         CTK_BASE_URL="${CTK_BASE_URL%/}"
@@ -138,6 +135,8 @@ runs:
     - name: Get CUDA components
       if: ${{ steps.ctk-get-cache.outputs.cache-hit != 'true' }}
       shell: bash --noprofile --norc -xeuo pipefail {0}
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         # Everything under this folder is packed and stored in the GitHub Cache space,
         # and unpacked after retrieving from the cache.
@@ -145,8 +144,7 @@ runs:
         rm -rf $CACHE_TMP_DIR
         mkdir $CACHE_TMP_DIR
 
-        # Use the runtime workspace mount so this also works inside container jobs.
-        CTK_REDIST_TOOL="${GITHUB_WORKSPACE}/${{ inputs.redistrib-tool }}"
+        CTK_REDIST_TOOL="${ACTION_PATH}/fetch_ctk_redistrib.py"
         # CTK_BASE_URL and the verified manifest at CTK_JSON_FILE come from
         # "Set up CTK cache variable".
         if [[ "${{ inputs.host-platform }}" == linux* ]]; then
@@ -267,6 +265,7 @@ runs:
         if [[ "${{ inputs.host-platform }}" == linux* ]]; then
           CUDA_PATH=$(realpath "${{ inputs.cuda-path }}")
           echo "${CUDA_PATH}/bin" >> $GITHUB_PATH
+          echo "LD_LIBRARY_PATH=${CUDA_PATH}/lib64:${LD_LIBRARY_PATH:-}" >> $GITHUB_ENV
         elif [[ "${{ inputs.host-platform }}" == win* ]]; then
           function normpath() {
             echo "$(echo $(cygpath -w $1) | sed 's/\\/\\\\/g')"
