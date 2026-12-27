@@ -13,7 +13,9 @@ import yaml
 
 from ci.tools.bindings_config import load_config
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+REPO_ROOT = Path(__file__).resolve().parents[3]
+CI_DIR = REPO_ROOT / "ci"
+sys.path.insert(0, str(REPO_ROOT / ".github/actions/fetch_ctk"))
 from fetch_ctk_redistrib import (
     KNOWN_REDISTRIB_SHA256,
     compute_file_sha256,
@@ -23,7 +25,6 @@ from fetch_ctk_redistrib import (
     verify_metadata_sha256,
 )
 
-CI_DIR = Path(__file__).resolve().parents[2]
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 # Minimal redistrib-shaped metadata. "cccl" exercises the cuda_cccl -> cccl
@@ -134,7 +135,7 @@ def test_known_redistrib_sha256_covers_ci_cuda_versions():
     missing = sorted(required - KNOWN_REDISTRIB_SHA256.keys())
     assert not missing, (
         f"CUDA versions used by CI have no pinned redistrib manifest hash: {missing}. "
-        "Add them to KNOWN_REDISTRIB_SHA256 in ci/tools/fetch_ctk_redistrib.py; compute each hash with "
+        "Add them to KNOWN_REDISTRIB_SHA256 in .github/actions/fetch_ctk/fetch_ctk_redistrib.py; compute each hash with "
         "`curl -fsSL https://developer.download.nvidia.com/compute/cuda/redist/redistrib_<ver>.json | sha256sum`."
     )
     for version, sha256 in KNOWN_REDISTRIB_SHA256.items():
