@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated with version 12.9.1. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8584bcede4cc6c30a92820d61f8b74e3e207c21dcadf9baaf7e6ae244f646a25
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=4be6862a0a6061a994a51cef6cf672f3611878b028f6c51209b423543fc6ac04
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -778,11 +778,10 @@ cdef class _py_anon_pod2:
         )
 
     @batch.setter
-    def batch(self, val):
+    def batch(self, _py_anon_pod3 val not None):
         if self._readonly:
             raise ValueError("This _py_anon_pod2 instance is read-only")
-        cdef _py_anon_pod3 val_ = val
-        _cyb_memcpy(<void *>&(self._ptr[0].batch), <void *>(val_._get_ptr()), sizeof(cuda_bindings_cufile__anon_pod3) * 1)
+        _cyb_memcpy(<void *>&(self._ptr[0].batch), <void *>(val._get_ptr()), sizeof(cuda_bindings_cufile__anon_pod3) * 1)
 
     @staticmethod
     def from_buffer(buffer):
