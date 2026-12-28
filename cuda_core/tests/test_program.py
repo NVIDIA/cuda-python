@@ -404,13 +404,19 @@ def test_program_init_valid_code_type():
     assert program.backend == "NVRTC"
     assert program.handle is not None
 
-
-def test_program_init_invalid_code_type():
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param(None, id="default_options"),
+        pytest.param(ProgramOptions(arch="sm_80", use_libdevice=True), id="use_libdevice"),
+    ],
+)
+def test_program_init_invalid_code_type(options):
     code = "goto 100"
     with pytest.raises(
         RuntimeError, match=r"^Unsupported code_type='fortran' \(supported_code_types=\('c\+\+', 'ptx', 'nvvm'\)\)$"
     ):
-        Program(code, "FORTRAN")
+        Program(code, "FORTRAN", options)
 
 
 def test_program_init_invalid_code_format():
@@ -861,6 +867,16 @@ def test_cpp_program_with_extra_sources():
     with pytest.raises(ValueError, match="extra_sources is not supported by the NVRTC backend"):
         Program(code, "c++", options)
 
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_cpp_program_use_libdevice_warns_and_is_ignored(init_cuda):
+    """NVRTC has no libdevice loading path; the option is ignored with a warning."""
+    code = 'extern "C" __global__ void my_kernel(){}'
+    with pytest.warns(UserWarning, match=r"use_libdevice is ignored for code_type='c\+\+'"):
+        program = Program(code, "c++", ProgramOptions(arch="sm_80", use_libdevice=True))
+    try:
+        assert program.backend == "NVRTC"
+    finally:
+        program.close()
 
 def test_program_options_as_bytes_nvrtc():
     """Test ProgramOptions.as_bytes() for NVRTC backend"""
@@ -1030,6 +1046,27 @@ def test_ptx_program_numba_debug_unset_or_false_does_not_warn(init_cuda, ptx_cod
         program = Program(ptx_code_object.code.decode(), "ptx", ProgramOptions(numba_debug=value))
     assert program.compile("cubin") is not None
 
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_ptx_program_use_libdevice_warns_and_is_ignored(init_cuda, ptx_code_object):
+    """PTX inputs go to the linker, which has no libdevice loading path.
+
+    The option is ignored, as it always was, but no longer silently.
+    ``UserWarning``, not ``DeprecationWarning``: ``use_libdevice`` remains
+    supported on the NVVM backend.
+    """
+    with pytest.warns(UserWarning, match="use_libdevice is ignored for code_type='ptx'"):
+        program = Program(ptx_code_object.code.decode(), "ptx", ProgramOptions(use_libdevice=True))
+    assert program.compile("cubin") is not None
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+@pytest.mark.parametrize("value", [None, False])
+def test_ptx_program_use_libdevice_unset_or_false_does_not_warn(init_cuda, ptx_code_object, value):
+    """Only an enabled ``use_libdevice`` asks for something PTX cannot deliver."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        program = Program(ptx_code_object.code.decode(), "ptx", ProgramOptions(use_libdevice=value))
+    assert program.compile("cubin") is not None
 
 def test_ptx_program_handle_is_linker_handle(init_cuda, ptx_code_object):
     """Program.handle for the PTX backend delegates to the linker handle."""
