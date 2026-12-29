@@ -16,12 +16,14 @@ cuda.core.graph.GraphDefinition
    .. automethod:: __init__
    .. automethod:: allocate
    .. automethod:: callback
+   .. automethod:: clone
    .. automethod:: create_condition
    .. automethod:: deallocate
    .. automethod:: debug_dot_print
    .. automethod:: edges
    .. automethod:: embed
    .. automethod:: empty
+   .. automethod:: find_node
    .. automethod:: if_else
    .. automethod:: if_then
    .. automethod:: instantiate
