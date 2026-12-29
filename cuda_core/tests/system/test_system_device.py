@@ -361,7 +361,11 @@ def test_device_attributes(subtests):
             assert isinstance(attributes.gpu_instance_slice_count, int)
             assert isinstance(attributes.compute_instance_slice_count, int)
             assert isinstance(attributes.memory_size_mb, int)
-            assert attributes.memory_size_mb > 0
+            # Thor can report zero local framebuffer capacity through NVML.
+            if re.search(r"\bThor\b", device.name):
+                assert attributes.memory_size_mb >= 0
+            else:
+                assert attributes.memory_size_mb > 0
 
 
 @pytest.mark.agent_authored(model="claude-opus-4.7")
