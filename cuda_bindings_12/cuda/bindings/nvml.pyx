@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=65b53e37e08464301afcc3a7537d23e736d17c19cae9894e9fb39440430c00e7
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=903460e4a0f15c91b293bd5cfe7239203656b3d71236fcfab8fbcdb4847aa892
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -84,6 +84,28 @@ cdef inline intptr_t _cyb_array_ptr(object arr) except? 0:
     ptr = <intptr_t>view.buf
     _cyb_cpython.PyBuffer_Release(&view)
     return ptr
+
+cdef _cyb_array_setitem(data, key, val, lowpp_type):
+    if isinstance(val, lowpp_type):
+        # Copy the elements.  Without this, NumPy would treat `val` as an integer (via `__int__`).
+        if isinstance(key, tuple) and len(key) == 1:
+            key = key[0]
+        if not isinstance(key, slice):
+            try:
+                key = key.__index__()  # int, NumPy integer, 0-d integer array
+            except (AttributeError, TypeError):
+                pass
+            else:
+                size = data.size
+                if key >= size or key <= -(size+1):
+                    raise IndexError("index is out of bounds")
+                if key < 0:
+                    key += size
+                key = slice(key, key+1)
+        val = val._data
+        if data[key].shape != val.shape:
+            raise ValueError("size of the value does not match the size of the destination")
+    data[key] = val
 
 cdef Py_ssize_t _cyb_check_same_length(bint is_set, Py_ssize_t count, Py_ssize_t length, name, names) except -1:
     if is_set and length != count:
@@ -4438,7 +4460,7 @@ cdef class ProcessInfo:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ProcessInfo)
 
     @staticmethod
     def from_buffer(buffer):
@@ -4659,7 +4681,7 @@ cdef class ProcessDetail_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ProcessDetail_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -5399,7 +5421,7 @@ cdef class BridgeChipInfo:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, BridgeChipInfo)
 
     @staticmethod
     def from_buffer(buffer):
@@ -5843,7 +5865,7 @@ cdef class _py_anon_pod0:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, _py_anon_pod0)
 
     @staticmethod
     def from_buffer(buffer):
@@ -6197,7 +6219,7 @@ cdef class ClkMonFaultInfo:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ClkMonFaultInfo)
 
     @staticmethod
     def from_buffer(buffer):
@@ -6631,7 +6653,7 @@ cdef class ProcessUtilizationSample:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ProcessUtilizationSample)
 
     @staticmethod
     def from_buffer(buffer):
@@ -6894,7 +6916,7 @@ cdef class ProcessUtilizationInfo_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ProcessUtilizationInfo_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -7870,7 +7892,7 @@ cdef class _py_anon_pod1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, _py_anon_pod1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -8496,7 +8518,7 @@ cdef class VgpuProcessUtilizationSample:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, VgpuProcessUtilizationSample)
 
     @staticmethod
     def from_buffer(buffer):
@@ -8785,7 +8807,7 @@ cdef class VgpuProcessUtilizationInfo_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, VgpuProcessUtilizationInfo_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -9334,7 +9356,7 @@ cdef class VgpuSchedulerLogEntry:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, VgpuSchedulerLogEntry)
 
     @staticmethod
     def from_buffer(buffer):
@@ -11098,7 +11120,7 @@ cdef class HwbcEntry:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, HwbcEntry)
 
     @staticmethod
     def from_buffer(buffer):
@@ -11808,7 +11830,7 @@ cdef class UnitFanInfo:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, UnitFanInfo)
 
     @staticmethod
     def from_buffer(buffer):
@@ -12174,7 +12196,7 @@ cdef class SystemEventData_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, SystemEventData_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -12637,7 +12659,7 @@ cdef class EncoderSessionInfo:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, EncoderSessionInfo)
 
     @staticmethod
     def from_buffer(buffer):
@@ -13119,7 +13141,7 @@ cdef class FBCSessionInfo:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, FBCSessionInfo)
 
     @staticmethod
     def from_buffer(buffer):
@@ -15617,7 +15639,7 @@ cdef class GpuInstancePlacement:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, GpuInstancePlacement)
 
     @staticmethod
     def from_buffer(buffer):
@@ -16084,7 +16106,7 @@ cdef class ComputeInstancePlacement:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ComputeInstancePlacement)
 
     @staticmethod
     def from_buffer(buffer):
@@ -17350,7 +17372,7 @@ cdef class EccSramUniqueUncorrectedErrorEntry_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, EccSramUniqueUncorrectedErrorEntry_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -17929,7 +17951,7 @@ cdef class NvlinkFirmwareVersion:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, NvlinkFirmwareVersion)
 
     @staticmethod
     def from_buffer(buffer):
@@ -18504,7 +18526,7 @@ cdef class VgpuSchedulerLogEntry_v2:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, VgpuSchedulerLogEntry_v2)
 
     @staticmethod
     def from_buffer(buffer):
@@ -19999,7 +20021,7 @@ cdef class PmgrPwrTuple:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PmgrPwrTuple)
 
     @staticmethod
     def from_buffer(buffer):
@@ -20178,7 +20200,7 @@ cdef class RailMetrics:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, RailMetrics)
 
     @staticmethod
     def from_buffer(buffer):
@@ -20343,7 +20365,7 @@ cdef class PwrModelMetricsDlppm1xPerf:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PwrModelMetricsDlppm1xPerf)
 
     @staticmethod
     def from_buffer(buffer):
@@ -20520,7 +20542,7 @@ cdef class PwrModelMetricsSamplePfpp1x:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PwrModelMetricsSamplePfpp1x)
 
     @staticmethod
     def from_buffer(buffer):
@@ -20699,7 +20721,7 @@ cdef class PwrModelOperatingPointPfpp1x:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PwrModelOperatingPointPfpp1x)
 
     @staticmethod
     def from_buffer(buffer):
@@ -22515,7 +22537,7 @@ cdef class NvlinkTelemetrySample_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, NvlinkTelemetrySample_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -24350,7 +24372,7 @@ cdef class Sample:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, Sample)
 
     @staticmethod
     def from_buffer(buffer):
@@ -24577,7 +24599,7 @@ cdef class VgpuInstanceUtilizationSample:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, VgpuInstanceUtilizationSample)
 
     @staticmethod
     def from_buffer(buffer):
@@ -24828,7 +24850,7 @@ cdef class VgpuInstanceUtilizationInfo_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, VgpuInstanceUtilizationInfo_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -25075,7 +25097,7 @@ cdef class FieldValue:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, FieldValue)
 
     @staticmethod
     def from_buffer(buffer):
@@ -26867,7 +26889,7 @@ cdef class GridLicensableFeature:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, GridLicensableFeature)
 
     @staticmethod
     def from_buffer(buffer):
@@ -28510,7 +28532,7 @@ cdef class CoreRailMetrics:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, CoreRailMetrics)
 
     @staticmethod
     def from_buffer(buffer):
@@ -28736,7 +28758,7 @@ cdef class PwrModelMetricsPfpp1x:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PwrModelMetricsPfpp1x)
 
     @staticmethod
     def from_buffer(buffer):
@@ -29916,7 +29938,7 @@ cdef class PRMCounter_v1:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PRMCounter_v1)
 
     @staticmethod
     def from_buffer(buffer):
@@ -31616,7 +31638,7 @@ cdef class PwrModelMetricsDlppm1x:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PwrModelMetricsDlppm1x)
 
     @staticmethod
     def from_buffer(buffer):
@@ -31779,7 +31801,7 @@ cdef class PerfMetricsPfpp1xSample:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PerfMetricsPfpp1xSample)
 
     @staticmethod
     def from_buffer(buffer):
@@ -31953,7 +31975,7 @@ cdef class PwrModelMetricsDlppm1xDramclkEstimates:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PwrModelMetricsDlppm1xDramclkEstimates)
 
     @staticmethod
     def from_buffer(buffer):
@@ -32178,7 +32200,7 @@ cdef class ObservedMetrics:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, ObservedMetrics)
 
     @staticmethod
     def from_buffer(buffer):
@@ -32341,7 +32363,7 @@ cdef class PerfMetricsDlppc2xSample:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PerfMetricsDlppc2xSample)
 
     @staticmethod
     def from_buffer(buffer):
@@ -32693,7 +32715,7 @@ cdef class PerfMetricControllerSample:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PerfMetricControllerSample)
 
     @staticmethod
     def from_buffer(buffer):
@@ -32867,7 +32889,7 @@ cdef class PerfMetricsSample:
         return out
 
     def __setitem__(self, key, val):
-        self._data[key] = val
+        _cyb_array_setitem(self._data, key, val, PerfMetricsSample)
 
     @staticmethod
     def from_buffer(buffer):
