@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=2274ca97584a44b35f0144e9c96f17b7892deab04146ea41fa23b0882cfb8bc3
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=a92c23bc93a5e328d37c366d2771b955ba56f80fe19b1b875d033a6c5b840485
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -23238,23 +23238,28 @@ KernelNodeAttrValue = LaunchAttributeValue
 ###############################################################################
 
 cpdef int get_local_runtime_version() except? -1:
-    r"""Return the version of the local CUDA Runtime shared library.
+    r"""Returns the CUDA Runtime version of the local shared library.
 
     Locates and loads the local ``cudart`` shared library via
-    ``cuda.pathfinder`` and queries its version. Unlike `runtime_get_version`,
-    which returns the version statically linked into ``cuda.bindings``, this
-    returns the version of the shared library installed in the local
-    environment.
+    ``cuda.pathfinder`` and queries its version. The version is returned as
+    ``(1000 * major + 10 * minor)``. For example, CUDA 9.2 would be
+    represented by 9020.
 
-    Note that as of CUDA 13.0 on Windows, `runtime_get_version` may not
-    return the CUDA Toolkit version ``cuda.bindings`` was built with;
-    instead, Windows uses the CUDA Runtime packaged with the display driver
-    and reports that version. See the `CUDA Runtime API reference
+    Unlike :func:`runtime_get_version`, which returns the version
+    statically linked into ``cuda.bindings``, this returns the version of
+    the shared library installed in the local environment.
+
+    Note that as of CUDA 13.0 on Windows, :func:`runtime_get_version`
+    may not return the CUDA Toolkit version ``cuda.bindings`` was built
+    with; instead, Windows uses the CUDA Runtime packaged with the display
+    driver and reports that version. See the `CUDA Runtime API reference
     <https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART____VERSION.html#_CPPv421cudaRuntimeGetVersionPi>`__
     for details.
 
     Returns:
-        int: The runtime version, encoded as ``1000 * major + 10 * minor``.
+        int: Returns the CUDA Runtime version of the local shared library.
+
+    .. seealso:: :func:`runtime_get_version`, :func:`driver_get_version`, :func:`cuda.bindings._v2.driver.driver_get_version`
     """
     cdef int version = 0
     cdef cudaError_t status
