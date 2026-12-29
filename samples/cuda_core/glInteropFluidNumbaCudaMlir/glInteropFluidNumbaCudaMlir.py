@@ -32,7 +32,7 @@
 # It does not import cuda.core. Run it next to gl_interop_fluid.py to compare.
 #
 # /// script
-# dependencies = ["numba-cuda-mlir", "pyglet", "numpy"]
+# dependencies = ["numba-cuda-mlir", "pyglet>=2.0", "numpy>=1.24"]
 # ///
 
 import colorsys

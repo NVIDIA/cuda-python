@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated across versions from 1.5.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=f96c8084cd273c9d0e4894cc1832975d9491ec841923f81065b74c228f2a8cbf
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3d7529539ed53885ed45f5246627e8478af04003a2b08820b9b3e8e16081ccc5
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -15,6 +15,7 @@ from cpython.buffer cimport (
     PyObject_GetBuffer as _cyb_PyObject_GetBuffer,
     Py_buffer as _cyb_Py_buffer,
 )
+from cpython.number cimport PyNumber_Index as _cyb_PyNumber_Index
 from cython cimport view as _cyb_view
 from libc.stdint cimport (
     intptr_t,
@@ -30,6 +31,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
@@ -57,8 +59,8 @@ cdef class _cyb_BufferGuard:
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
             adj = ""
             if not readonly:
@@ -66,7 +68,7 @@ cdef class _cyb_BufferGuard:
             if wrap_errors:
                 size_msg = ""
                 if check_size:
-                    size_msg = f", of size {size}"
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
@@ -135,7 +137,9 @@ cdef _cyb_from_buffer(buffer, size, lowpp_type):
             raise ValueError("buffer itemsize must be 1 byte")
         if view.len != size:
             raise ValueError(f"buffer length must be {size} bytes")
-        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, buffer)
+        # The memoryview keeps the buffer export active for as long as the wrapper borrows the
+        # storage, so that the exporter (e.g. a bytearray) cannot be resized or freed under it.
+        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, memoryview(buffer))
     finally:
         _cyb_cpython.PyBuffer_Release(&view)
 
@@ -216,6 +220,9 @@ cdef class ExternalMemoryHandleDesc:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExternalMemoryHandleDesc other_
         if not isinstance(other, ExternalMemoryHandleDesc):
@@ -225,6 +232,10 @@ cdef class ExternalMemoryHandleDesc:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudlaExternalMemoryHandleDesc_t), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudlaExternalMemoryHandleDesc_t))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -359,6 +370,9 @@ cdef class ExternalSemaphoreHandleDesc:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ExternalSemaphoreHandleDesc other_
         if not isinstance(other, ExternalSemaphoreHandleDesc):
@@ -368,6 +382,10 @@ cdef class ExternalSemaphoreHandleDesc:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudlaExternalSemaphoreHandleDesc_t), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudlaExternalSemaphoreHandleDesc_t))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -502,6 +520,9 @@ cdef class ModuleTensorDescriptor:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ModuleTensorDescriptor other_
         if not isinstance(other, ModuleTensorDescriptor):
@@ -511,6 +532,10 @@ cdef class ModuleTensorDescriptor:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudlaModuleTensorDescriptor), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudlaModuleTensorDescriptor))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -548,7 +573,8 @@ cdef class ModuleTensorDescriptor:
         if len(buf) >= 81:
             raise ValueError("String too long for field name, max length is 80")
         cdef char *ptr = buf
-        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, 81)
+        _cyb_memset(<void *>(self._ptr[0].name), 0, 81)
+        _cyb_memcpy(<void *>(self._ptr[0].name), <void *>ptr, len(buf))
 
     @property
     def size_(self):
@@ -770,6 +796,9 @@ cdef class Fence:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Fence other_
         if not isinstance(other, Fence):
@@ -779,6 +808,10 @@ cdef class Fence:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(CudlaFence), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(CudlaFence))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -914,6 +947,9 @@ cdef class DevAttribute:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef DevAttribute other_
         if not isinstance(other, DevAttribute):
@@ -923,6 +959,10 @@ cdef class DevAttribute:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudlaDevAttribute), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudlaDevAttribute))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -1060,6 +1100,9 @@ cdef class ModuleAttribute:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef ModuleAttribute other_
         if not isinstance(other, ModuleAttribute):
@@ -1069,6 +1112,10 @@ cdef class ModuleAttribute:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudlaModuleAttribute), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudlaModuleAttribute))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -1228,6 +1275,9 @@ cdef class WaitEvents:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef WaitEvents other_
         if not isinstance(other, WaitEvents):
@@ -1237,6 +1287,10 @@ cdef class WaitEvents:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudlaWaitEvents), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudlaWaitEvents))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -1392,6 +1446,9 @@ cdef class SignalEvents:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef SignalEvents other_
         if not isinstance(other, SignalEvents):
@@ -1401,6 +1458,10 @@ cdef class SignalEvents:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudlaSignalEvents), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudlaSignalEvents))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -1593,6 +1654,9 @@ cdef class Task:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef Task other_
         if not isinstance(other, Task):
@@ -1602,6 +1666,10 @@ cdef class Task:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(cudlaTask), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(cudlaTask))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -1941,6 +2009,7 @@ cpdef inline check_status(int status):
 
 cpdef uint64_t get_version() except? -1:
     cdef uint64_t version
+    _cyb_memset(&version, 0, sizeof(version))
     with nogil:
         __status__ = cudlaGetVersion(&version)
     check_status(__status__)
@@ -1949,6 +2018,7 @@ cpdef uint64_t get_version() except? -1:
 
 cpdef uint64_t device_get_count() except? -1:
     cdef uint64_t p_num_devices
+    _cyb_memset(&p_num_devices, 0, sizeof(p_num_devices))
     with nogil:
         __status__ = cudlaDeviceGetCount(&p_num_devices)
     check_status(__status__)
@@ -1957,6 +2027,7 @@ cpdef uint64_t device_get_count() except? -1:
 
 cpdef intptr_t create_device(uint64_t device, uint32_t flags) except *:
     cdef DevHandle dev_handle
+    _cyb_memset(&dev_handle, 0, sizeof(dev_handle))
     if flags & CUDLA_STANDALONE:
         raise CudlaError(cudlaErrorUnsupportedOperation)
     with nogil:
@@ -1967,6 +2038,7 @@ cpdef intptr_t create_device(uint64_t device, uint32_t flags) except *:
 
 cpdef intptr_t mem_register(intptr_t dev_handle, intptr_t ptr, size_t size, uint32_t flags) except *:
     cdef uint64_t* dev_ptr
+    _cyb_memset(&dev_ptr, 0, sizeof(dev_ptr))
     with nogil:
         __status__ = cudlaMemRegister(<const DevHandle>dev_handle, <const uint64_t* const>ptr, <const size_t>size, &dev_ptr, <const uint32_t>flags)
     check_status(__status__)
@@ -1977,6 +2049,7 @@ cpdef intptr_t module_load_from_memory(intptr_t dev_handle, p_module, size_t mod
     cdef _cyb_BufferGuard _p_module_guard_ = _cyb_BufferGuard(p_module, module_size, True, True, True)
     cdef void* _p_module_ = _p_module_guard_.ptr
     cdef Module h_module
+    _cyb_memset(&h_module, 0, sizeof(h_module))
     with nogil:
         __status__ = cudlaModuleLoadFromMemory(<const DevHandle>dev_handle, <const uint8_t* const>_p_module_, <const size_t>module_size, &h_module, <const uint32_t>flags)
     check_status(__status__)
@@ -1990,7 +2063,7 @@ cpdef module_unload(intptr_t h_module, uint32_t flags):
 
 
 cpdef submit_task(intptr_t dev_handle, ptr_to_tasks, uint32_t num_tasks, intptr_t stream, uint32_t flags):
-    cdef intptr_t _ptr_to_tasks_ptr_ = 0 if ptr_to_tasks is None else int(ptr_to_tasks)
+    cdef intptr_t _ptr_to_tasks_ptr_ = 0 if ptr_to_tasks is None else _cyb_PyNumber_Index(ptr_to_tasks)
     with nogil:
         __status__ = cudlaSubmitTask(<const DevHandle>dev_handle, <const cudlaTask* const>_ptr_to_tasks_ptr_, <const uint32_t>num_tasks, <void* const>stream, <const uint32_t>flags)
     check_status(__status__)

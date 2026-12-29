@@ -571,6 +571,22 @@ def test_find_binary_without_site_packages_entry(monkeypatch, mocker):
 
 
 @pytest.mark.usefixtures("clear_find_binary_cache")
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_find_binary_empty_conda_prefix_does_not_search_cwd(monkeypatch, mocker):
+    # An empty CONDA_PREFIX means "not in a conda environment". Treating it as a
+    # prefix would join to a bare "bin", which resolves against the process CWD.
+    mocker.patch.object(binary_finder_module.supported_nvidia_binaries, "SITE_PACKAGES_BINDIRS", {})
+    mocker.patch.object(binary_finder_module, "find_sub_dirs_all_sitepackages", return_value=[])
+    monkeypatch.setenv("CONDA_PREFIX", "")
+    mocker.patch.object(binary_finder_module, "get_cuda_path_or_home", return_value=None)
+    mocker.patch.object(binary_finder_module, "_resolve_ctk_root_via_canary", return_value=None)
+    checked = _patch_exec_probe(mocker)
+
+    assert binary_finder_module._find_binary_utility("nvcc", LINUX) is None
+    assert checked == []
+
+
+@pytest.mark.usefixtures("clear_find_binary_cache")
 def test_find_binary_cache_negative_result(monkeypatch, mocker):
     mocker.patch.object(binary_finder_module.supported_nvidia_binaries, "SITE_PACKAGES_BINDIRS", {})
     mocker.patch.object(binary_finder_module, "find_sub_dirs_all_sitepackages", return_value=[])

@@ -1,0 +1,68 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+{
+    $schema: "https://docs.renovatebot.com/renovate-schema.json",
+    extends: ["config:recommended"],
+    commitMessagePrefix: "chore(deps):",
+    commitMessageTopic: "{{depName}}",
+    semanticCommits: "enabled",
+    labels: ["dependencies"],
+    prConcurrentLimit: 3,
+
+    // Dependabot owns GitHub Actions and pre-commit hooks.
+    // Pixi updates remain paused; see ci/README.md.
+    enabledManagers: ["pep621", "pep723", "pip_requirements"],
+    pep723: { managerFilePatterns: ["/^samples/.*\\.py$/"] },
+    constraintsFiltering: "strict",
+    ignorePaths: ["**/third_party/**", "**/_vendored/**"],
+    lockFileMaintenance: { enabled: false },
+
+    // Local package floors and CUDA-major selectors require coordinated changes.
+    ignoreDeps: [
+        "cuda-python",
+        "cuda-bindings",
+        "cuda-core",
+        "cuda-pathfinder",
+        "cuda-toolkit",
+        "nvidia-cudla",
+        // These caps exclude NVSHMEM releases with missing bitcode libraries.
+        "nvidia-nvshmem-cu12",
+        "nvidia-nvshmem-cu13",
+    ],
+    packageRules: [
+        {
+            description: "Filter all PEP 621 dependencies against the Python 3.11 baseline",
+            matchManagers: ["pep621"],
+            constraints: { python: "3.11" },
+        },
+        {
+            description: "Bump sample library floors and inline metadata together",
+            matchManagers: ["pip_requirements", "pep723"],
+            matchFileNames: ["samples/**"],
+            matchPackageNames: ["mpi4py", "numpy", "tensorflow"],
+            constraints: { python: "3.11" },
+            rangeStrategy: "bump",
+            groupName: "sample {{depName}}",
+            prBodyNotes: [
+                "Check each affected sample's README and update any minimum versions and installation commands to match the new requirements.",
+            ],
+        },
+        {
+            description: "Keep sample minimums compatible with CI pins and locked environments",
+            matchManagers: ["pip_requirements", "pep723"],
+            matchFileNames: ["samples/**"],
+            matchPackageNames: ["pillow", "pyglet", "torch"],
+            enabled: false,
+        },
+        {
+            description: "Keep supported Python versions under manual control",
+            matchManagers: ["pep621"],
+            matchDepTypes: ["requires-python"],
+            enabled: false,
+        },
+    ],
+    prBodyNotes: [
+        "Keep shared dependency declarations in sync across package manifests, including both bindings roots. Review and validate corresponding Pixi manifests and lockfiles manually while automated Pixi maintenance is paused.",
+    ],
+}

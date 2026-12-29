@@ -8,6 +8,7 @@ from helpers.buffers import PatternGen
 from helpers.child_processes import CHILD_TIMEOUT_SEC, kill_subprocesses
 from helpers.constants import POOL_SIZE
 from helpers.ipc_buffer_children import buffer_peer_access_child, peer_access_not_preserved_child
+from helpers.memory import pool_test_stream
 
 from cuda.core import Device, DeviceMemoryResource, DeviceMemoryResourceOptions
 
@@ -68,7 +69,7 @@ class TestBufferPeerAccessAfterImport:
             assert mr.peer_accessible_by == {dev0}
         else:
             assert mr.peer_accessible_by == set()
-        stream = dev1.default_stream
+        stream = pool_test_stream(dev1)
         buffer = mr.allocate(NBYTES, stream=stream)
         pgen = PatternGen(dev1, NBYTES, stream=stream)
         pgen.fill_buffer(buffer, seed=False)

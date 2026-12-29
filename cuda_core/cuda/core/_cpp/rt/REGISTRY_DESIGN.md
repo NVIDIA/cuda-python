@@ -29,6 +29,12 @@ carries timing/IPC flags, `KernelBox` carries the library dependency).
 Without this level, a round-tripped handle would produce a new Box
 with default metadata, losing information that was set at creation.
 
+For process-wide raw-handle registries, a lookup can recover an owning
+handle but never registers a borrowed one. On a miss, a `_ref` constructor
+returns a new unregistered handle. A borrowed handle can outlive the driver
+resource; if the driver reuses the address, a registry could return stale
+metadata or let the old box's deleter erase the new owner's entry.
+
 Instances: `context_registry`, `stream_registry`, `event_registry`,
 `kernel_registry`, and, per `GraphBox`, one registry for its direct child
 graphs and one for its nodes.
@@ -45,15 +51,12 @@ key would overwrite and erase each other's entries. The cache assumes that no
 code outside cuda.core calls `cuDevicePrimaryCtxReset`; it does not detect a
 reset, and cuda.core has no reset API.
 
-`context_registry` holds green contexts only. A context that cuda.core neither
-retained nor created, such as one another library made current, gets a new
-non-owning handle on every lookup, and that handle is not registered. That
-includes a primary context another library made current before cuda.core
-retained it. A plain handle carries no metadata, and `Context` compares raw
-`CUcontext` values, so sharing it would gain nothing. A registered plain
-handle could outlive its context, and a lookup for a new green context that
-the driver created at the same address would then return it and drop the
-green context's only owner (#3533).
+`context_registry` holds only owning green-context handles. Newly created
+green contexts are registered directly, without a lookup that could return an
+existing handle and discard the new context's owner (#3533). A lookup for a
+context that cuda.core neither retained nor created returns a borrowed handle.
+That includes a primary context another library made current before cuda.core
+retained it.
 
 ### Process-wide state
 

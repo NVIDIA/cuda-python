@@ -606,9 +606,8 @@ def test_make_program_cache_key_nvvm_probe_changes_key(monkeypatch):
     "option_kw",
     [
         pytest.param({"time": True}, id="time_true"),
-        # ``_prepare_driver_options`` checks ``is not None``, so even the
-        # "falsy-but-set" cases must still be rejected at key time.
-        pytest.param({"time": False}, id="time_false"),
+        # ``_prepare_driver_options`` checks ``is not None`` for the fields
+        # below, so even their "falsy-but-set" cases must be rejected.
         pytest.param({"ptxas_options": "-v"}, id="ptxas_options_str"),
         pytest.param({"ptxas_options": ["-v", "-O2"]}, id="ptxas_options_list"),
         pytest.param({"ptxas_options": []}, id="ptxas_options_empty_list"),
@@ -633,6 +632,15 @@ def test_make_program_cache_key_ptx_rejects_driver_linker_unsupported(option_kw,
     monkeypatch.setattr(_linker, "_decide_nvjitlink_or_driver", lambda: True)  # driver
     with pytest.raises(ValueError, match="driver linker"):
         _make_key(code=".version 7.0", code_type="ptx", options=_opts(**option_kw))
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_make_program_cache_key_ptx_driver_linker_accepts_time_false(monkeypatch):
+    """``time=False`` emits no flag, so the driver linker accepts it."""
+    from cuda.core import _linker
+
+    monkeypatch.setattr(_linker, "_decide_nvjitlink_or_driver", lambda: True)  # driver
+    _make_key(code=".version 7.0", code_type="ptx", options=_opts(time=False))  # no raise
 
 
 def test_make_program_cache_key_ptx_accepts_driver_linker_unsupported_with_nvjitlink(monkeypatch):

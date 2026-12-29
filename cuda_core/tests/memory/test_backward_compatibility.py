@@ -8,6 +8,7 @@ from helpers.constants import POOL_SIZE
 from helpers.memory import (
     create_managed_memory_resource_or_skip,
     create_pinned_memory_resource_or_xfail,
+    pool_test_stream,
     skip_if_managed_mempool_unsupported,
     skip_if_pinned_memory_unsupported,
 )
@@ -21,9 +22,10 @@ def test_device_mr_accepts_dict_keyword(init_cuda):
     if not device.properties.memory_pools_supported:
         pytest.skip("Device does not support memory pool operations")
     device.set_current()
+    stream = pool_test_stream(device)
     mr = DeviceMemoryResource(device, options={"max_size": POOL_SIZE})
-    buf = mr.allocate(64, stream=device.default_stream)
-    buf.close(stream=device.default_stream)
+    buf = mr.allocate(64, stream=stream)
+    buf.close(stream=stream)
     mr.close()
 
 
@@ -32,9 +34,10 @@ def test_pinned_mr_accepts_dict_keyword(init_cuda):
     device = Device()
     skip_if_pinned_memory_unsupported(device)
     device.set_current()
+    stream = pool_test_stream(device)
     mr = create_pinned_memory_resource_or_xfail(options={"max_size": POOL_SIZE}, xfail_device=device)
-    buf = mr.allocate(64, stream=device.default_stream)
-    buf.close(stream=device.default_stream)
+    buf = mr.allocate(64, stream=stream)
+    buf.close(stream=stream)
     mr.close()
 
 
@@ -43,7 +46,8 @@ def test_managed_mr_accepts_dict_keyword(init_cuda):
     device = Device()
     skip_if_managed_mempool_unsupported(device)
     device.set_current()
+    stream = pool_test_stream(device)
     mr = create_managed_memory_resource_or_skip(options={})
-    buf = mr.allocate(64, stream=device.default_stream)
-    buf.close(stream=device.default_stream)
+    buf = mr.allocate(64, stream=stream)
+    buf.close(stream=stream)
     mr.close()

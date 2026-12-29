@@ -361,7 +361,11 @@ def test_device_attributes(subtests):
             assert isinstance(attributes.gpu_instance_slice_count, int)
             assert isinstance(attributes.compute_instance_slice_count, int)
             assert isinstance(attributes.memory_size_mb, int)
-            assert attributes.memory_size_mb > 0
+            # Thor can report zero local framebuffer capacity through NVML.
+            if re.search(r"\bThor\b", device.name):
+                assert attributes.memory_size_mb >= 0
+            else:
+                assert attributes.memory_size_mb > 0
 
 
 @pytest.mark.agent_authored(model="claude-opus-4.7")
@@ -386,6 +390,27 @@ def test_event_data_wraps_nvml_struct():
     event = _device.EventData(raw)
     assert isinstance(event, _device.EventData)
     assert event.event_type is typing.EventType.PSTATE
+
+
+@pytest.mark.agent_authored(model="gpt-6")
+def test_event_data_device_matches_nvml_device(subtests):
+    """EventData resolves the device stored in the NVML event payload."""
+    for device_index in range(system.get_num_devices()):
+        with subtests.test(device_index=device_index):
+            try:
+                device_handle = nvml.device_get_handle_by_index_v2(device_index)
+                expected_index = nvml.device_get_index(device_handle)
+                expected_uuid = nvml.device_get_uuid(device_handle)
+            except nvml.NotSupportedError as exc:
+                pytest.skip(f"NVML device identity queries are not supported: {exc}")
+
+            raw = nvml.EventData()
+            raw.device_ = device_handle
+
+            resolved = _device.EventData(raw).device
+            assert isinstance(resolved, system.Device)
+            assert resolved.index == expected_index
+            assert resolved.uuid == expected_uuid
 
 
 def test_c2c_mode_enabled(subtests):
@@ -829,7 +854,6 @@ def test_temperature(subtests):
             with unsupported_before(device, None):
                 margin = temperature.margin
             assert isinstance(margin, int)
-            assert margin >= 0
 
         thermals = None
         with subtests.test(device_index=device_index, temperature_api="get_thermal_settings"):

@@ -184,15 +184,18 @@ functions, classes, or features were added and whether they have complete
 docstrings. Add or edit docstrings as needed — touching docstrings and
 type annotations in code is OK during code freeze.
 
-Write the release notes in `cuda_core/docs/source/release/`. Look at
-historical release notes for guidance on format and structure. Balance all
-entries for length, specificity, tone, and consistency. Highlight a few
-notable items in the highlights section, keeping their full entries in the
-appropriate sections below.
+Write draft notes in `cuda_core/docs/source/release/unreleased-notes.rst` or
+use `1.4.X-notes.rst` in that directory when the intended 1.4 series is public.
+Look at historical release notes for guidance on format and structure.
+Balance all entries for length, specificity, tone, and consistency. Highlight
+a few notable items in the highlights section, keeping their full entries in
+the appropriate sections below.
 
-Numeric release notes can land on `main` before publication. They do not require
-an entry in the documentation version switcher: adding an unreleased version
-would advertise documentation that is not deployed yet.
+During release preparation, rename the draft to `X.Y.Z-notes.rst` for the
+exact release version and add a versioned title. For example, use the title
+`cuda.core 1.4.0 Release Notes` for `1.4.0-notes.rst`. Update the version
+switcher after the package and versioned documentation are published. See
+[Update the docs for the new version](#update-the-docs-for-the-new-version).
 
 ---
 

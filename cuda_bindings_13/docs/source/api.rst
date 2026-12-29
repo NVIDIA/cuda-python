@@ -12,6 +12,7 @@ CUDA Python API Reference
    module/driver
    module/driver_v2
    module/runtime
+   module/runtime_v2
    module/nvrtc
    module/nvrtc_v2
    module/nvjitlink

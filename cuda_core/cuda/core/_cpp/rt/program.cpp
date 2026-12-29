@@ -117,10 +117,12 @@ create_kernel_handle(const LibraryHandle &h_library, const char *name)
         return {};
     }
 
-    auto box = std::make_shared<const KernelBox>(KernelBox{kernel, h_library});
-    KernelHandle h(box, &box->resource);
-    kernel_registry().register_handle(kernel, h);
-    return h;
+    // Repeated queries can return the same CUkernel. Share the live box so
+    // dropping a later wrapper cannot hide the library from raw-handle lookups.
+    return kernel_registry().get_or_create(kernel, [kernel, &h_library] {
+        auto box = std::make_shared<const KernelBox>(KernelBox{kernel, h_library});
+        return KernelHandle(box, &box->resource);
+    });
 }
 
 KernelHandle

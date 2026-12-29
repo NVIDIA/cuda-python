@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import ctypes
+import threading
 
 import helpers
 from cuda_python_test_helpers.marks import requires_module, skipif_need_cuda_headers
-from helpers.misc import StreamWrapper
+from helpers.misc import StreamWrapper, run_in_threads
 
 try:
     import cupy as cp
@@ -315,6 +316,35 @@ def test_launch_priority_is_preserved_in_captured_kernel(init_cuda):
             assert result[0] == 37
 
 
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_launch_shared_config_with_attribute_from_threads(init_cuda):
+    """Threads can launch with one LaunchConfig that sets a launch attribute."""
+    from contextlib import closing
+
+    from cuda.core._utils.cuda_utils import driver, handle_return
+
+    _, greatest = handle_return(driver.cuCtxGetStreamPriorityRange())
+    if not greatest:
+        pytest.skip("device does not support stream priorities")
+    config = LaunchConfig(grid=1, block=32, priority=greatest)
+    num_threads = 8
+    barrier = threading.Barrier(num_threads)
+
+    with closing(Program('extern "C" __global__ void noop() {}', SourceCodeType.CXX)) as program:
+        kernel = program.compile(ObjectCodeFormatType.CUBIN).get_kernel("noop")
+
+        def worker():
+            dev = Device(init_cuda.device_id)
+            dev.set_current()
+            with closing(dev.create_stream()) as stream:
+                barrier.wait()
+                for _ in range(2000):
+                    launch(stream, config, kernel)
+                stream.sync()
+
+        run_in_threads([worker] * num_threads, barrier=barrier, timeout=60)
+
+
 @skipif_need_cuda_headers
 def test_pdl_primary_secondary_overlap_same_stream(init_cuda):
     """Primary + secondary PDL launch on one stream can overlap on Hopper+.
@@ -600,7 +630,7 @@ def test_launch_invalid_values(init_cuda):
     msg = (
         r"Passing foreign stream objects to this function via the stream "
         r"protocol is deprecated\. Convert the object explicitly using "
-        r"Stream\(obj\) instead\."
+        r"device\.create_stream\(obj\) instead\."
     )
     with pytest.warns(DeprecationWarning, match=msg):
         launch(StreamWrapper(stream), config, ker)

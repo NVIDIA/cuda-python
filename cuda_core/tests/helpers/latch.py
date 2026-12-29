@@ -6,9 +6,6 @@ import ctypes
 import gc
 import threading
 
-import pytest
-
-import helpers
 from cuda.core import (
     LaunchConfig,
     LegacyPinnedMemoryResource,
@@ -30,28 +27,26 @@ class LatchKernel:
     """
 
     def __init__(self, device, timeout_sec=60):
-        if helpers.CUDA_INCLUDE_PATH is None:
-            pytest.skip("need CUDA header")
+        # Use inline PTX for the same system-scope relaxed load and store
+        # instructions as `cuda::atomic_ref`. This avoids parsing
+        # `<cuda/atomic>` in NVRTC. Requires sm_70+, matching __nanosleep.
         code = """
-               #include <cuda/atomic>
-
                extern "C"
                __global__ void latch(int* val, unsigned long long timeout_cycles) {
-                   cuda::atomic_ref<int, cuda::thread_scope_system> signal{val[0]};
-                   cuda::atomic_ref<int, cuda::thread_scope_system> timed_out{val[1]};
-
                    // Start time
                    unsigned long long start = clock64();
 
                    while (true) {
                        // Check if signal is set
-                       if (signal.load(cuda::memory_order_relaxed)) {
+                       int signal;
+                       asm volatile("ld.relaxed.sys.b32 %0, [%1];" : "=r"(signal) : "l"(val));
+                       if (signal) {
                            break;
                        }
 
                        // Check for timeout
                        if (clock64() - start >= timeout_cycles) {
-                           timed_out.store(1, cuda::memory_order_relaxed);
+                           asm volatile("st.relaxed.sys.b32 [%0], %1;" :: "l"(val + 1), "r"(1));
                            break;  // Timeout reached
                        }
 
@@ -61,9 +56,7 @@ class LatchKernel:
                }
                """
         program_options = ProgramOptions(
-            std="c++17",
             arch=f"sm_{''.join(f'{i}' for i in device.compute_capability)}",
-            include_path=helpers.CCCL_INCLUDE_PATHS,
         )
         prog = Program(code, code_type="c++", options=program_options)
         mod = prog.compile(target_type="cubin")

@@ -2,8 +2,11 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import textwrap
+
 import numpy as np
 import pytest
+from cuda_python_test_helpers.subprocess_runner import run_python_snippet
 from helpers.contexts import assert_device_operations_use_bound_context, current_context_handle, use_context
 from helpers.misc import run_in_threads
 
@@ -24,6 +27,7 @@ from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda.core.graph import GraphDefinition
 from cuda.core.typing import WorkqueueSharingScopeType
+from cuda_python_test_helpers import IS_WINDOWS, under_compute_sanitizer
 
 # ---------------------------------------------------------------------------
 # Kernel source
@@ -225,6 +229,106 @@ def test_create_context_rejects_unsupported_resource(init_cuda):
     with pytest.raises(TypeError):
         init_cuda.create_context(ContextOptions(resources=[object()]))
     assert current_context_handle() == original_context
+
+
+@pytest.mark.skipif(not IS_WINDOWS, reason="the primary-context probe is Windows-only")
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_create_context_preserves_blocking_stream_capture(sm_resource):
+    code = textwrap.dedent(
+        """
+        from cuda.core import ContextOptions, Device, SMResourceOptions
+        from cuda.core._utils.cuda_utils import driver, handle_return
+
+        dev = Device(0)
+        dev.set_current()
+        groups, _ = dev.resources.sm.split(SMResourceOptions(count=None))
+        options = ContextOptions(resources=[groups[0]])
+        stream = handle_return(driver.cuStreamCreate(driver.CUstream_flags.CU_STREAM_DEFAULT))
+        try:
+            handle_return(driver.cuStreamBeginCapture(stream, driver.CUstreamCaptureMode.CU_STREAM_CAPTURE_MODE_GLOBAL))
+            try:
+                dev.create_context(options).close()
+            finally:
+                status, graph = driver.cuStreamEndCapture(stream)
+                if graph is not None:
+                    handle_return(driver.cuGraphDestroy(graph))
+            handle_return((status,))
+        finally:
+            handle_return(driver.cuStreamDestroy(stream))
+        """
+    )
+    # Make the test exercise the legacy default-stream behavior regardless of
+    # how the parent test process configured cuda-bindings.
+    run_python_snippet(code, timeout=120, unset_env=("CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM",))
+
+
+@pytest.mark.skipif(not IS_WINDOWS, reason="the primary-context probe is Windows-only")
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_create_context_does_not_keep_primary_context_active(sm_resource):
+    code = textwrap.dedent(
+        """
+        from contextlib import closing
+
+        from cuda.core import ContextOptions, Device, SMResourceOptions
+        from cuda.core._utils.cuda_utils import driver, handle_return
+
+        dev = Device(0)
+        groups, _ = dev.resources.sm.split(SMResourceOptions(count=None))
+        options = ContextOptions(resources=[groups[0]])
+        assert not handle_return(driver.cuDevicePrimaryCtxGetState(0))[1]
+        with closing(dev.create_context(options)):
+            # The first green context activates the primary context, so the
+            # second creation probes it even though nothing is current.
+            assert handle_return(driver.cuDevicePrimaryCtxGetState(0))[1]
+            dev.create_context(options).close()
+            assert not int(handle_return(driver.cuCtxGetCurrent()))
+        assert not handle_return(driver.cuDevicePrimaryCtxGetState(0))[1]
+        """
+    )
+    run_python_snippet(code, timeout=120)
+
+
+@pytest.mark.skipif(not IS_WINDOWS, reason="the primary-context probe is Windows-only")
+@pytest.mark.skipif(under_compute_sanitizer(), reason="the child deliberately faults the device")
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_create_context_after_sticky_error_raises(sm_resource):
+    """create_context() raises the sticky error of a poisoned primary context instead of crashing (#3888)."""
+    code = textwrap.dedent(
+        """
+        from cuda.core import ContextOptions, Device, LaunchConfig, Program, ProgramOptions, SMResourceOptions, launch
+        from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
+
+        dev = Device(0)
+        dev.set_current()
+        groups, _ = dev.resources.sm.split(SMResourceOptions(count=None))
+        prog = Program(
+            'extern "C" __global__ void boom() { *(volatile int*)0x1234 = 1; }',
+            code_type="c++",
+            options=ProgramOptions(arch=f"sm_{dev.arch}"),
+        )
+        kernel = prog.compile("cubin").get_kernel("boom")
+        try:
+            launch(dev.default_stream, LaunchConfig(grid=1, block=1), kernel)
+            dev.sync()
+        except CUDAError as exc:
+            assert "CUDA_ERROR_ILLEGAL_ADDRESS" in str(exc), exc
+        else:
+            raise AssertionError("the faulting kernel did not poison the context")
+
+        # The child exits after the check; do not restore the poisoned context.
+        handle_return(driver.cuCtxPopCurrent())
+        assert not int(handle_return(driver.cuCtxGetCurrent()))
+
+        try:
+            dev.create_context(ContextOptions(resources=[groups[0]]))
+        except CUDAError as exc:
+            assert "CUDA_ERROR_ILLEGAL_ADDRESS" in str(exc), exc
+        else:
+            raise AssertionError("create_context() succeeded on a poisoned device")
+        assert not int(handle_return(driver.cuCtxGetCurrent()))
+        """
+    )
+    run_python_snippet(code, timeout=120)
 
 
 @pytest.mark.agent_authored(model="claude-opus-4.8")

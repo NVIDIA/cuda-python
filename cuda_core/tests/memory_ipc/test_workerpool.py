@@ -14,6 +14,7 @@ from helpers.ipc_buffer_children import (
     registry_pool_init_worker,
     registry_pool_process_buffer,
 )
+from helpers.memory import pool_test_stream
 
 NBYTES = 64
 NWORKERS = 2
@@ -40,7 +41,7 @@ class TestIpcWorkerPool:
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
@@ -72,7 +73,7 @@ class TestIpcWorkerPoolUsingIPCDescriptors:
         device = ipc_device
         mrs = [ipc_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]
@@ -112,7 +113,7 @@ class TestIpcWorkerPoolUsingRegistry:
         device = ipc_device
         mrs = [ipc_pool_memory_resource_factory() for _ in range(nmrs)]
         buffers = []
-        stream = device.default_stream
+        stream = pool_test_stream(device)
 
         try:
             buffers = [mr.allocate(NBYTES, stream=stream) for mr, _ in zip(cycle(mrs), range(NTASKS))]

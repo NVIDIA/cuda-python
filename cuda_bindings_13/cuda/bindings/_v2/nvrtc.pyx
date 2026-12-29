@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=91ea13a79072682246234431c49840a12cb810bad288c997dc56c326db8c29f5
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3f58cecacc2af5b9f356a8291fffa1793c57550de4f12c3f834e27a251f1ae3a
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -26,6 +26,7 @@ from libc.string cimport (
     memcmp as _cyb_memcmp,
     memcpy as _cyb_memcpy,
     memmove as _cyb_memmove,
+    memset as _cyb_memset,
 )
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
@@ -54,7 +55,9 @@ cdef _cyb_from_buffer(buffer, size, lowpp_type):
             raise ValueError("buffer itemsize must be 1 byte")
         if view.len != size:
             raise ValueError(f"buffer length must be {size} bytes")
-        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, buffer)
+        # The memoryview keeps the buffer export active for as long as the wrapper borrows the
+        # storage, so that the exporter (e.g. a bytearray) cannot be resized or freed under it.
+        return lowpp_type.from_ptr(<intptr_t><void *>view.buf, view.readonly != 0, memoryview(buffer))
     finally:
         _cyb_cpython.PyBuffer_Release(&view)
 
@@ -289,6 +292,9 @@ cdef class BundledHeadersInfo:
     def __int__(self):
         return <intptr_t>(self._ptr)
 
+    def __index__(self):
+        return <intptr_t>(self._ptr)
+
     def __eq__(self, other):
         cdef BundledHeadersInfo other_
         if not isinstance(other, BundledHeadersInfo):
@@ -298,6 +304,10 @@ cdef class BundledHeadersInfo:
 
     def __getbuffer__(self, _cyb_cpython.Py_buffer *buffer, int flags):
         _cyb___getbuffer(self, buffer, <void *>self._ptr, sizeof(nvrtcBundledHeadersInfo), self._readonly)
+
+    def __bytes__(self):
+        # bytes() would otherwise prefer __index__ and allocate that many zero bytes.
+        return _cyb_cpython.PyBytes_FromStringAndSize(<char *>self._ptr, sizeof(nvrtcBundledHeadersInfo))
 
     def __releasebuffer__(self, Py_buffer *buffer):
         pass
@@ -556,7 +566,9 @@ cpdef tuple version():
     .. seealso:: `nvrtcVersion`
     """
     cdef int major
+    _cyb_memset(&major, 0, sizeof(major))
     cdef int minor
+    _cyb_memset(&minor, 0, sizeof(minor))
     with nogil:
         __status__ = nvrtcVersion(&major, &minor)
     check_status(__status__)
@@ -574,6 +586,7 @@ cpdef int get_num_supported_archs() except? -1:
     .. seealso:: `nvrtcGetNumSupportedArchs`
     """
     cdef int num_archs
+    _cyb_memset(&num_archs, 0, sizeof(num_archs))
     with nogil:
         __status__ = nvrtcGetNumSupportedArchs(&num_archs)
     check_status(__status__)
@@ -597,6 +610,7 @@ cpdef object get_supported_archs():
     cdef _cyb_view.array _supported_archs_alloc_ = _cyb_view.array(shape=(max(<Py_ssize_t>numArchs, 1),), itemsize=sizeof(int), format="i", mode="c")
     cdef int *supported_archs_ptr = <int *>(_supported_archs_alloc_.data)
     cdef object supported_archs = _supported_archs_alloc_[:numArchs]
+    _cyb_memset(<void *>supported_archs_ptr, 0, max(<Py_ssize_t>numArchs, 1) * sizeof(int))
     if numArchs != 0:
         with nogil:
             __status__ = nvrtcGetSupportedArchs(supported_archs_ptr)
@@ -633,6 +647,7 @@ cpdef size_t get_ptx_size(intptr_t prog) except? 0:
     .. seealso:: `nvrtcGetPTXSize`
     """
     cdef size_t ptx_size_ret
+    _cyb_memset(&ptx_size_ret, 0, sizeof(ptx_size_ret))
     with nogil:
         __status__ = nvrtcGetPTXSize(<nvrtcProgram>prog, &ptx_size_ret)
     check_status(__status__)
@@ -677,6 +692,7 @@ cpdef size_t get_cubin_size(intptr_t prog) except? 0:
     .. seealso:: `nvrtcGetCUBINSize`
     """
     cdef size_t cubin_size_ret
+    _cyb_memset(&cubin_size_ret, 0, sizeof(cubin_size_ret))
     with nogil:
         __status__ = nvrtcGetCUBINSize(<nvrtcProgram>prog, &cubin_size_ret)
     check_status(__status__)
@@ -721,6 +737,7 @@ cpdef size_t get_ltoir_size(intptr_t prog) except? 0:
     .. seealso:: `nvrtcGetLTOIRSize`
     """
     cdef size_t ltoir_size_ret
+    _cyb_memset(&ltoir_size_ret, 0, sizeof(ltoir_size_ret))
     with nogil:
         __status__ = nvrtcGetLTOIRSize(<nvrtcProgram>prog, &ltoir_size_ret)
     check_status(__status__)
@@ -765,6 +782,7 @@ cpdef size_t get_optix_ir_size(intptr_t prog) except? 0:
     .. seealso:: `nvrtcGetOptiXIRSize`
     """
     cdef size_t optixir_size_ret
+    _cyb_memset(&optixir_size_ret, 0, sizeof(optixir_size_ret))
     with nogil:
         __status__ = nvrtcGetOptiXIRSize(<nvrtcProgram>prog, &optixir_size_ret)
     check_status(__status__)
@@ -812,6 +830,7 @@ cpdef size_t get_program_log_size(intptr_t prog) except? 0:
     .. seealso:: `nvrtcGetProgramLogSize`
     """
     cdef size_t log_size_ret
+    _cyb_memset(&log_size_ret, 0, sizeof(log_size_ret))
     with nogil:
         __status__ = nvrtcGetProgramLogSize(<nvrtcProgram>prog, &log_size_ret)
     check_status(__status__)
@@ -903,6 +922,7 @@ cpdef size_t get_pch_heap_size() except? 0:
     .. seealso:: `nvrtcGetPCHHeapSize`
     """
     cdef size_t ret
+    _cyb_memset(&ret, 0, sizeof(ret))
     with nogil:
         __status__ = nvrtcGetPCHHeapSize(&ret)
     check_status(__status__)
@@ -968,6 +988,7 @@ cpdef size_t get_pch_heap_size_required(intptr_t prog) except? 0:
     .. seealso:: `nvrtcGetPCHHeapSizeRequired`
     """
     cdef size_t size
+    _cyb_memset(&size, 0, sizeof(size))
     with nogil:
         __status__ = nvrtcGetPCHHeapSizeRequired(<nvrtcProgram>prog, &size)
     check_status(__status__)
@@ -987,6 +1008,7 @@ cpdef size_t get_tile_ir_size(intptr_t prog) except? 0:
     .. seealso:: `nvrtcGetTileIRSize`
     """
     cdef size_t tile_ir_size_ret
+    _cyb_memset(&tile_ir_size_ret, 0, sizeof(tile_ir_size_ret))
     with nogil:
         __status__ = nvrtcGetTileIRSize(<nvrtcProgram>prog, &tile_ir_size_ret)
     check_status(__status__)

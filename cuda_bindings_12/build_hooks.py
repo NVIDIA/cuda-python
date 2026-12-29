@@ -155,6 +155,9 @@ def _tweak_flags(name, extra_compile_args, extra_link_args):
         # supported; suppress the resulting warnings so a future -Werror build
         # is not broken by Cython-generated calls we cannot control.
         extra_compile_args = [*extra_compile_args, "-Wno-deprecated-declarations"]
+    else:
+        # The generated nvml.cpp exceeds MSVC's default object-file section limit (error C1128).
+        extra_compile_args = [*extra_compile_args, "/bigobj"]
     return extra_compile_args, extra_link_args
 
 

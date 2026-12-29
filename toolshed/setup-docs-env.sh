@@ -52,8 +52,7 @@ conda create -y -n "${ENV_NAME}" \
     myst-nb \
     enum_tools \
     furo \
-    sphinx-toolbox \
-    pyclibrary
+    sphinx-toolbox
 
 conda activate "${ENV_NAME}"
 python -m pip install --upgrade pip

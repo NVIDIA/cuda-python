@@ -198,7 +198,36 @@ publish_primary_context(int device_id, CUcontext ctx, const ContextHandle &h)
     return entry.h;
 }
 
-// Create a context handle reference, with optional green context as source.
+// Wrap the CUcontext view of a green context that cuda.core just created, and
+// register the box so later lookups find it. registry must be the result of
+// context_registry(), so the registry is already initialized when the box's
+// deleter runs.
+//
+// There is deliberately no lookup first. A green box erases its entry before
+// its green context is destroyed, and plain handles are never registered, so
+// no live entry can exist for the address of a context that was just created.
+// Returning an existing handle here would discard h_green_ctx and destroy the
+// new green context when the caller returns (#3533).
+ContextHandle
+register_green_context(
+    HandleRegistry<CUcontext, ContextHandle> &registry, CUcontext ctx, const GreenCtxHandle &h_green_ctx
+)
+{
+    // clang-format off
+    auto box = std::shared_ptr<const ContextBox>(
+        new ContextBox{ctx, h_green_ctx},
+        [](const ContextBox *b) {
+            context_registry().unregister_handle(b->resource);
+            delete b;
+        }
+    );
+    // clang-format on
+    ContextHandle h(box, &box->resource);
+    registry.register_handle(ctx, h);
+    return h;
+}
+}  // namespace
+
 // Only owning handles are findable: a retained primary context in
 // primary_context_cache, or a green context's box in context_registry(). Any
 // other context gets a new plain handle that is not registered. It carries no
@@ -207,7 +236,7 @@ publish_primary_context(int device_id, CUcontext ctx, const ContextHandle &h)
 // be returned for a new green context at the same address, dropping that
 // context's only owner (#3533).
 ContextHandle
-create_context_handle_ref(CUcontext ctx, GreenCtxHandle h_green_ctx)
+create_context_handle_ref(CUcontext ctx)
 {
     if (!ctx) {
         return {};
@@ -221,34 +250,17 @@ create_context_handle_ref(CUcontext ctx, GreenCtxHandle h_green_ctx)
     if (auto h = context_registry().lookup(ctx)) {
         return h;
     }
-    if (!h_green_ctx) {
-        auto box = std::make_shared<const ContextBox>(ContextBox{ctx, {}});
-        return ContextHandle(box, &box->resource);
-    }
-    // clang-format off
-    auto box = std::shared_ptr<const ContextBox>(
-        new ContextBox{ctx, std::move(h_green_ctx)},
-        [](const ContextBox *b) {
-            context_registry().unregister_handle(b->resource);
-            delete b;
-        }
-    );
-    // clang-format on
-    ContextHandle h(box, &box->resource);
-    context_registry().register_handle(ctx, h);
-    return h;
-}
-}  // namespace
-
-ContextHandle
-create_context_handle_ref(CUcontext ctx)
-{
-    return create_context_handle_ref(ctx, {});
+    auto box = std::make_shared<const ContextBox>(ContextBox{ctx, {}});
+    return ContextHandle(box, &box->resource);
 }
 
 ContextHandle
 create_context_handle_from_green_ctx(const GreenCtxHandle &h_green_ctx)
 {
+    // Initialize the registry before constructing the context box, so its
+    // deleter never has to initialize it. If initialization fails, the caller
+    // still owns the green context and will release it while unwinding.
+    auto &registry = context_registry();
     GILReleaseGuard gil;
     if (!h_green_ctx) {
         return {};
@@ -258,7 +270,7 @@ create_context_handle_from_green_ctx(const GreenCtxHandle &h_green_ctx)
         return {};
     }
 
-    return create_context_handle_ref(ctx, h_green_ctx);
+    return register_green_context(registry, ctx, h_green_ctx);
 }
 
 GreenCtxHandle
@@ -270,10 +282,52 @@ get_context_green_ctx(const ContextHandle &h) noexcept
     return get_box(h)->h_green_ctx;
 }
 
+#ifdef _WIN32
+namespace {
+// The sticky error of the device's primary context, or CUDA_SUCCESS when that
+// context is inactive or healthy. An inactive primary context cannot hold a
+// sticky error, so it is not retained just to be probed.
+CUresult
+primary_context_sticky_error(CUdevice dev) noexcept
+{
+    unsigned int flags = 0;
+    int active = 0;
+    CUresult status = DRIVER_CALL(cuDevicePrimaryCtxGetState, dev, &flags, &active);
+    if (status != CUDA_SUCCESS || !active) {
+        return status;
+    }
+    CUcontext ctx = nullptr;
+    status = DRIVER_CALL(cuDevicePrimaryCtxRetain, &ctx, dev);
+    if (status != CUDA_SUCCESS) {
+        return status;
+    }
+    // Non-owning handle for invoke_in_context only; never escapes this scope.
+    ContextHandle h_primary(std::shared_ptr<const void>{}, &ctx);
+    // Unlike querying the default stream, this observes the context error
+    // without invalidating captures in the primary context.
+    status = invoke_in_context(h_primary, []() noexcept {
+        size_t free_bytes = 0;
+        size_t total_bytes = 0;
+        return DRIVER_CALL(cuMemGetInfo, &free_bytes, &total_bytes);
+    });
+    pw_cuDevicePrimaryCtxRelease(dev);
+    return status;
+}
+}  // namespace
+#endif
+
 GreenCtxHandle
 create_green_ctx_handle(CUdevResource *resources, unsigned int nbResources, CUdevice dev, unsigned int flags)
 {
     GILReleaseGuard gil;
+#ifdef _WIN32
+    // The Windows driver's cuGreenCtxCreate dereferences NULL instead of
+    // returning the sticky error when the device's primary context is
+    // poisoned (#3888).
+    if (CUDA_SUCCESS != (err = primary_context_sticky_error(dev))) {
+        return {};
+    }
+#endif
     CUdevResourceDesc desc = nullptr;
     if (CUDA_SUCCESS != (err = DRIVER_CALL(cuDevResourceGenerateDesc, &desc, resources, nbResources))) {
         return {};
@@ -294,16 +348,6 @@ create_green_ctx_handle(CUdevResource *resources, unsigned int nbResources, CUde
         }
     );
     // clang-format on
-    return GreenCtxHandle(box, &box->resource);
-}
-
-GreenCtxHandle
-create_green_ctx_handle_ref(CUgreenCtx green_ctx)
-{
-    if (!green_ctx) {
-        return {};
-    }
-    auto box = std::make_shared<const GreenCtxBox>(GreenCtxBox{green_ctx});
     return GreenCtxHandle(box, &box->resource);
 }
 

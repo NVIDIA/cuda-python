@@ -19,7 +19,7 @@ from helpers.ipc_error_children import (
     run_error_child,
     unpickle_dangling_buffer,
 )
-from helpers.memory import is_pool_resource
+from helpers.memory import is_pool_resource, pool_test_stream
 
 from cuda.core import (
     Buffer,
@@ -258,7 +258,7 @@ class TestImportOversizedBufferDescriptorSize(ChildErrorHarness):
     """Reject peer-supplied sizes larger than the mapped allocation extent."""
 
     def PARENT_ACTION(self, queue):
-        stream = self.device.default_stream
+        stream = pool_test_stream(self.device)
         self.buffer = self.mr.allocate(NBYTES, stream=stream)
         desc = self.buffer.ipc_descriptor
         if is_pool_resource(self.mr):
@@ -310,7 +310,7 @@ class TestImportWrongMR(ChildErrorHarness):
             self._extra_mrs.append(mr2)
         else:
             mr2 = VirtualMemoryResource(self.device, config=self.mr.config)
-        stream = self.device.default_stream
+        stream = pool_test_stream(self.device)
         self.buffer = mr2.allocate(NBYTES, stream=stream)
         stream.sync()
         queue.put([self.mr, self.buffer.ipc_descriptor])  # Note: mr does not own this buffer
@@ -333,7 +333,7 @@ class TestImportBuffer(ChildErrorHarness):
     def PARENT_ACTION(self, queue):
         # Note: if the buffer is not attached to something to prolong its life,
         # CUDA_ERROR_INVALID_CONTEXT is raised from Buffer.__del__
-        stream = self.device.default_stream
+        stream = pool_test_stream(self.device)
         self.buffer = self.mr.allocate(NBYTES, stream=stream)
         stream.sync()
         queue.put(self.buffer)
@@ -360,7 +360,7 @@ class TestDanglingBuffer(ChildErrorHarness):
         options = DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True)
         mr2 = DeviceMemoryResource(self.device, options=options)
         self._extra_mrs.append(mr2)
-        stream = self.device.default_stream
+        stream = pool_test_stream(self.device)
         self.buffer = mr2.allocate(NBYTES, stream=stream)
         buffer_s = pickle.dumps(self.buffer)
         stream.sync()
@@ -383,7 +383,7 @@ def test_from_allocation_handle_raw_fd_imports_mapped_pool(ipc_device):
     from helpers.buffers import PatternGen
 
     device = ipc_device
-    stream = device.default_stream
+    stream = pool_test_stream(device)
     exporter = DeviceMemoryResource(device, DeviceMemoryResourceOptions(max_size=POOL_SIZE, ipc_enabled=True))
     try:
         dup_fd = os.dup(exporter.allocation_handle.handle)

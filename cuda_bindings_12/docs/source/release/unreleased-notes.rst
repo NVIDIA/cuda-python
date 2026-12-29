@@ -1,14 +1,7 @@
 .. SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 .. SPDX-License-Identifier: Apache-2.0
 
-:orphan:
-
 .. currentmodule:: cuda.bindings
-
-``cuda-bindings`` 12.X.Y Release notes
-======================================
-
-Unreleased
 
 Breaking Changes
 ----------------
@@ -16,8 +9,25 @@ Breaking Changes
 Enhancements
 ------------
 
+* The struct wrappers of ``nvml`` and ``cufile`` now define ``__index__`` (in addition to ``__int__``), returning the
+  address of the struct, so that they can be used wherever an integer address is expected, such as
+  ``operator.index()`` and ``hex()``. ``int()`` is unchanged. Arguments that take a pointer to a struct (for
+  example ``nvml.device_query_drain_state``) are now converted with ``__index__`` instead of ``int()``, so they accept
+  a struct wrapper or an integer address as before, but a float or a string is now a ``TypeError``.
+  Because ``bytes()`` prefers ``__index__`` over the buffer protocol, these wrappers also define ``__bytes__`` so that
+  ``bytes(wrapper)`` still returns the struct's contents. ``bytearray(wrapper)`` is not covered and now treats the
+  wrapper as a size, so use ``bytes(memoryview(wrapper))`` or ``bytearray(memoryview(wrapper))`` instead.
+
+- ``from_buffer()`` on the struct wrappers of ``nvml`` and ``cufile`` now keeps the buffer export
+  active for as long as the wrapper is alive, as ``memoryview`` does. Resizing the source (for example ``bytearray.append()``) while the wrapper
+  exists now raises ``BufferError`` instead of leaving the wrapper with a dangling address.
+
 Bug Fixes
 ---------
+
+* Output arguments that the C function does not always write are now zero in the ``nvml``, ``cufile``,
+  ``nvfatbin``, ``nvjitlink`` and ``nvvm`` bindings, and so are the elements of a returned array that the C
+  function leaves unwritten. Before, they were uninitialized memory, so the value was unpredictable.
 
 * Fixed a crash on free-threaded Python when callbacks are registered or
   unregistered from multiple threads at the same time. Access to the internal
@@ -57,6 +67,26 @@ Bug Fixes
   ``VgpuPlacementList_v2.placement_ids``) now sets the member to ``NULL`` with size 0. Before, it raised a
   ``ValueError``. A value that cannot be converted still raises, and leaves the member as it was.
   (`Issue #3193 <https://github.com/NVIDIA/cuda-python/issues/3193>`_)
+
+* ``nvml.device_set_nvlink_device_low_power_threshold`` now passes its ``threshold`` argument to NVML. Before, it
+  was ignored.
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
+* ``nvml.device_get_gsp_firmware_version`` no longer overflows the stack, which crashed the process on any GPU
+  running GSP firmware.
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
+* ``nvml.device_set_hostname_v1`` now always sends a null-terminated hostname, and accepts at most 63 characters
+  (it accepted 64).
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
+
+* The ``nvml`` running-process getters (``device_get_compute_running_processes_v3``,
+  ``device_get_graphics_running_processes_v3``, ``device_get_mps_compute_running_processes_v3``,
+  ``device_get_running_process_detail_list`` and ``device_get_processes_utilization_info``) no longer raise
+  ``InsufficientSizeError`` when a process starts while they are running. All but
+  ``device_get_processes_utilization_info`` handle at most 1024 processes. This also fixes
+  ``cuda.core.system.Device.compute_running_processes``.
+  (`Issue #3801 <https://github.com/NVIDIA/cuda-python/issues/3801>`_)
 
 Deprecations
 ------------

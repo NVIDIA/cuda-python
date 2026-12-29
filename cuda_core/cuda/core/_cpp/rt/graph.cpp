@@ -328,14 +328,12 @@ struct PreparedChildGraphUpdateState {
     }
 };
 
-GraphHandle
-create_graph_handle(CUgraph graph)
+// A null root is useful when CUDA will create the graph after its owner has
+// been allocated. Such a handle stays private until setup succeeds.
+static GraphHandle
+make_owned_graph_handle(CUgraph graph)
 {
     ensure_fn_table(FnTable::driver);  // the deleter calls the driver: resolve the table before it can run
-    if (!graph) {
-        return {};
-    }
-
     // clang-format off
     auto hierarchy = std::shared_ptr<GraphHierarchy>(
         new GraphHierarchy{},
@@ -354,6 +352,12 @@ create_graph_handle(CUgraph graph)
 
     GraphHandle h_graph(hierarchy, &root.resource);
     return h_graph;
+}
+
+GraphHandle
+create_graph_handle(CUgraph graph)
+{
+    return graph ? make_owned_graph_handle(graph) : GraphHandle{};
 }
 
 GraphHandle
@@ -620,25 +624,16 @@ graph_commit_attachment(PreparedAttachment &prepared, CUgraphNode node)
     return DRIVER_CALL(cuGraphReleaseUserObject, box->resource, previous->object, 1);
 }
 
-CUresult
-graph_clone_attachments(const GraphHandle &h_clone, const GraphHandle &h_source)
+static CUresult
+copy_graph_metadata(const GraphHandle &h_clone, const GraphBox &source, bool clone_root)
 {
-    if (!h_clone || !h_source) {
-        return CUDA_ERROR_INVALID_VALUE;
-    }
-
     GraphBox *clone = get_box(h_clone);
-    GraphBox *source = get_box(h_source);
-    if (!clone->resource || !source->resource || !clone->attachments.empty()) {
-        return CUDA_ERROR_INVALID_VALUE;
-    }
-
-    // Build and rekey the clone metadata off-hierarchy so a CUDA mapping error
-    // cannot partially publish it.
+    // Stage the clone metadata off-hierarchy before cloning a root, or before
+    // binding metadata to a graph that CUDA has already embedded.
     GraphAttachmentMap attachments;
     std::list<GraphBox> subgraphs;
     StagedGraphMetadataList staged;
-    stage_graph_metadata(*source, *clone, attachments, subgraphs, staged);
+    stage_graph_metadata(source, *clone, attachments, subgraphs, staged);
 
     std::vector<GraphHandle> handles;
     handles.reserve(subgraphs.size());
@@ -649,6 +644,12 @@ graph_clone_attachments(const GraphHandle &h_clone, const GraphHandle &h_source)
     CUresult status;
     {
         GILReleaseGuard gil;
+        if (clone_root) {
+            status = DRIVER_CALL(cuGraphClone, &clone->resource, source.resource);
+            if (status != CUDA_SUCCESS) {
+                return status;
+            }
+        }
         status = rekey_graph_metadata(staged);
     }
     if (status != CUDA_SUCCESS) {
@@ -663,6 +664,43 @@ graph_clone_attachments(const GraphHandle &h_clone, const GraphHandle &h_source)
     clone->hierarchy->graphs.splice(clone->hierarchy->graphs.end(), subgraphs);
     register_child_handles(handles);
     return CUDA_SUCCESS;
+}
+
+CUresult
+clone_graph_definition(const GraphHandle &h_source, GraphHandle *out_clone)
+{
+    if (!h_source || !*h_source) {
+        return CUDA_ERROR_INVALID_VALUE;
+    }
+    *out_clone = make_owned_graph_handle(nullptr);
+    return copy_graph_metadata(*out_clone, *get_box(h_source), true);
+}
+
+CUresult
+rollback_graph_clone(GraphHandle &h_clone) noexcept
+{
+    if (!h_clone) {
+        return CUDA_SUCCESS;
+    }
+    // No clone handles have escaped. Disarm the deleter before calling CUDA:
+    // an asynchronous error can obscure the outcome, making a retry unsafe.
+    CUgraph graph = std::exchange(get_box(h_clone)->resource, nullptr);
+    CUresult status = CUDA_SUCCESS;
+    if (graph) {
+        GILReleaseGuard gil;
+        status = DRIVER_CALL(cuGraphDestroy, graph);
+    }
+    h_clone.reset();
+    return status;
+}
+
+CUresult
+graph_clone_attachments(const GraphHandle &h_clone, const GraphHandle &h_source)
+{
+    if (!h_clone || !h_source || !*h_clone || !*h_source || !get_box(h_clone)->attachments.empty()) {
+        return CUDA_ERROR_INVALID_VALUE;
+    }
+    return copy_graph_metadata(h_clone, *get_box(h_source), false);
 }
 
 namespace {

@@ -37,11 +37,13 @@ wheels and does not replace the exact-tag validation below. Use tag-based dry
 runs to select the maintenance line.
 
 1. Finalize the bindings and metapackage release notes, dependency constraints,
-   and selected Toolkit pin in the release source tree. Prepare both
+   and selected Toolkit pin in the release source tree. Rename each
+   [draft note](../ci/README.md#draft-release-notes) to `X.Y.Z-notes.rst` for
+   the exact release version and add a versioned title. Prepare both
    [docs version selector entries](#prepare-and-publish-docs-version-selectors)
    with the notes. If the Toolkit changes, update the relevant CI matrix rows
    and verify the new redistributable manifest digest in
-   [`ci/tools/fetch_ctk_redistrib.py`](../ci/tools/fetch_ctk_redistrib.py).
+   [`.github/actions/fetch_ctk/fetch_ctk_redistrib.py`](actions/fetch_ctk/fetch_ctk_redistrib.py).
    Check that the registry and packaging metadata agree. Run the CI-tool suite
    and pre-commit checks.
 2. Test the candidate through a reviewed PR or manual CI dispatch on its

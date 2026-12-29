@@ -11,6 +11,7 @@ so the warning tests make Device.properties report no concurrent managed access.
 
 import sys
 import warnings
+from contextlib import closing
 
 import pytest
 from helpers.memory import create_managed_memory_resource_or_skip
@@ -112,7 +113,8 @@ def test_warning_emitted(faked_no_concurrent_managed_access):
 
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        mr = _make_managed_mr(dev_id)
+        with closing(_make_managed_mr(dev_id)):
+            pass
 
         concurrent_warnings = [
             warning for warning in w if "concurrent managed memory access" in str(warning.message).lower()
@@ -120,8 +122,6 @@ def test_warning_emitted(faked_no_concurrent_managed_access):
         assert len(concurrent_warnings) == 1
         assert concurrent_warnings[0].category is UserWarning
         assert "segfault" in str(concurrent_warnings[0].message).lower()
-
-    mr.close()
 
 
 @requires_cuda_13
@@ -132,13 +132,15 @@ def test_warning_emitted_only_once(faked_no_concurrent_managed_access):
 
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        mr1 = _make_managed_mr(dev_id)
-        mr2 = _make_managed_mr(dev_id)
+        # Close the first managed pool before creating the second: managed
+        # pools cannot be capped with max_size, so holding two open at once
+        # can exhaust host virtual address space on VA-constrained platforms.
+        with closing(_make_managed_mr(dev_id)):
+            pass
+        with closing(_make_managed_mr(dev_id)):
+            pass
 
         concurrent_warnings = [
             warning for warning in w if "concurrent managed memory access" in str(warning.message).lower()
         ]
         assert len(concurrent_warnings) == 1
-
-    mr1.close()
-    mr2.close()

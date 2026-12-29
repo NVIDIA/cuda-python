@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=44972636875f177a794a19d5f2568c91f371a78d80381a6a54399f47e15ddf1f
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=6dfe8fe8dbf3fd1d9f28eb544a8e736bf31a009f63f01ed0d683014dc6b50594
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -14,6 +14,7 @@ from cuda.bindings._internal.utils cimport (
     nested_resource as _cyb_nested_resource,
 )
 from libc.stdint cimport intptr_t
+from libc.string cimport memset as _cyb_memset
 
 from cuda.bindings._internal._fast_enum import FastEnum as _cyb_FastEnum
 
@@ -38,8 +39,8 @@ cdef class _cyb_BufferGuard:
         try:
             _cyb_cpython.PyObject_GetBuffer(buf, &self._view, flags)
             self._held = True
-            if check_size and <size_t>self._view.len != size:
-                raise ValueError("buffer size does not match the expected size")
+            if check_size and <size_t>self._view.len < size:
+                raise ValueError("buffer is smaller than the expected size")
         except Exception as e:
             adj = ""
             if not readonly:
@@ -47,7 +48,7 @@ cdef class _cyb_BufferGuard:
             if wrap_errors:
                 size_msg = ""
                 if check_size:
-                    size_msg = f", of size {size}"
+                    size_msg = f", of at least {size} bytes"
                 raise ValueError(
                     "buf must be None, a Python int representing the pointer "
                     f"address to a valid buffer, or a contiguous {adj}"
@@ -168,7 +169,9 @@ cpdef tuple version():
     .. seealso:: `nvvmVersion`
     """
     cdef int major
+    _cyb_memset(&major, 0, sizeof(major))
     cdef int minor
+    _cyb_memset(&minor, 0, sizeof(minor))
     with nogil:
         __status__ = nvvmVersion(&major, &minor)
     check_status(__status__)
@@ -189,9 +192,13 @@ cpdef tuple ir_version():
     .. seealso:: `nvvmIRVersion`
     """
     cdef int major_ir
+    _cyb_memset(&major_ir, 0, sizeof(major_ir))
     cdef int minor_ir
+    _cyb_memset(&minor_ir, 0, sizeof(minor_ir))
     cdef int major_dbg
+    _cyb_memset(&major_dbg, 0, sizeof(major_dbg))
     cdef int minor_dbg
+    _cyb_memset(&minor_dbg, 0, sizeof(minor_dbg))
     with nogil:
         __status__ = nvvmIRVersion(&major_ir, &minor_ir, &major_dbg, &minor_dbg)
     check_status(__status__)
@@ -208,6 +215,7 @@ cpdef intptr_t create_program() except? 0:
     .. seealso:: `nvvmCreateProgram`
     """
     cdef Program prog
+    _cyb_memset(&prog, 0, sizeof(prog))
     with nogil:
         __status__ = nvvmCreateProgram(&prog)
     check_status(__status__)
@@ -404,6 +412,7 @@ cpdef size_t get_compiled_result_size(intptr_t prog) except? 0:
     .. seealso:: `nvvmGetCompiledResultSize`
     """
     cdef size_t buffer_size_ret
+    _cyb_memset(&buffer_size_ret, 0, sizeof(buffer_size_ret))
     with nogil:
         __status__ = nvvmGetCompiledResultSize(<Program>prog, &buffer_size_ret)
     check_status(__status__)
@@ -444,6 +453,7 @@ cpdef size_t get_program_log_size(intptr_t prog) except? 0:
     .. seealso:: `nvvmGetProgramLogSize`
     """
     cdef size_t buffer_size_ret
+    _cyb_memset(&buffer_size_ret, 0, sizeof(buffer_size_ret))
     with nogil:
         __status__ = nvvmGetProgramLogSize(<Program>prog, &buffer_size_ret)
     check_status(__status__)
@@ -487,6 +497,7 @@ cpdef int llvm_version(arch) except? 0:
     cdef bytes _temp_arch_ = (<str>arch).encode()
     cdef char* _arch_ = _temp_arch_
     cdef int major
+    _cyb_memset(&major, 0, sizeof(major))
     with nogil:
         __status__ = nvvmLLVMVersion(<const char*>_arch_, &major)
     check_status(__status__)

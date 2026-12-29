@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.9.0 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=b891b334bfced10b68d02e0b633a991a50b28ed92b6f7aaa66e70d7cafa22a56
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=719e9cc4b07329a18fc00210dc1a96820e55cb06392926cd6a83e90106549b4a
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -45,13 +45,6 @@ ctypedef cudaLaunchAttributeID cudaStreamAttrID
 ctypedef cudaLaunchAttributeID cudaKernelNodeAttrID
 ctypedef cudaLaunchAttributeValue cudaStreamAttrValue
 ctypedef cudaLaunchAttributeValue cudaKernelNodeAttrValue
-
-# dim3 is used as a member type in several CUDA structs
-cdef extern from 'vector_types.h':
-    ctypedef struct dim3 'dim3':
-        unsigned int x
-        unsigned int y
-        unsigned int z
 
 # Opaque CUDA runtime handle types declared as their underlying CU*_st pointer types
 # (matching cydriver's declarations) so that runtime wrapper classes sharing _pvt_ptr
@@ -143,18 +136,7 @@ cdef extern from 'driver_types.h':
         char bytes[16]
     ctypedef CUuuid_st CUuuid 'CUuuid'
 
-cdef extern from 'driver_types.h':
-    cdef struct cudalibraryHostUniversalFunctionAndDataTable 'cudalibraryHostUniversalFunctionAndDataTable':
-        void* functionTable
-        size_t functionWindowSize
-        void* dataTable
-        size_t dataWindowSize
-
 # Forward declarations for types that are SKIPped but referenced in non-skipped structs/functions
-cdef extern from 'driver_types.h':
-    ctypedef struct cudaUUID_t 'cudaUUID_t':
-        char bytes[16]
-
 cdef extern from 'driver_types.h':
     cdef struct cudaGraphicsResource 'cudaGraphicsResource':
         pass
@@ -1393,6 +1375,12 @@ cdef extern from 'driver_types.h':
     ctypedef cudaAsyncCallbackEntry* cudaAsyncCallbackHandle_t 'cudaAsyncCallbackHandle_t'
 
 
+cdef extern from '':
+    cdef struct dim3:
+        unsigned int x
+        unsigned int y
+        unsigned int z
+
 cdef extern from 'driver_types.h':
     cdef struct cudaChannelFormatDesc:
         int x
@@ -1513,100 +1501,9 @@ cdef extern from 'driver_types.h':
         size_t z
 
 cdef extern from 'driver_types.h':
-    cdef struct cudaDeviceProp:
-        char name[256]
-        cudaUUID_t uuid
-        char luid[8]
-        unsigned int luidDeviceNodeMask
-        size_t totalGlobalMem
-        size_t sharedMemPerBlock
-        int regsPerBlock
-        int warpSize
-        size_t memPitch
-        int maxThreadsPerBlock
-        int maxThreadsDim[3]
-        int maxGridSize[3]
-        size_t totalConstMem
-        int major
-        int minor
-        size_t textureAlignment
-        size_t texturePitchAlignment
-        int multiProcessorCount
-        int integrated
-        int canMapHostMemory
-        int maxTexture1D
-        int maxTexture1DMipmap
-        int maxTexture2D[2]
-        int maxTexture2DMipmap[2]
-        int maxTexture2DLinear[3]
-        int maxTexture2DGather[2]
-        int maxTexture3D[3]
-        int maxTexture3DAlt[3]
-        int maxTextureCubemap
-        int maxTexture1DLayered[2]
-        int maxTexture2DLayered[3]
-        int maxTextureCubemapLayered[2]
-        int maxSurface1D
-        int maxSurface2D[2]
-        int maxSurface3D[3]
-        int maxSurface1DLayered[2]
-        int maxSurface2DLayered[3]
-        int maxSurfaceCubemap
-        int maxSurfaceCubemapLayered[2]
-        size_t surfaceAlignment
-        int concurrentKernels
-        int ECCEnabled
-        int pciBusID
-        int pciDeviceID
-        int pciDomainID
-        int tccDriver
-        int asyncEngineCount
-        int unifiedAddressing
-        int memoryBusWidth
-        int l2CacheSize
-        int persistingL2CacheMaxSize
-        int maxThreadsPerMultiProcessor
-        int streamPrioritiesSupported
-        int globalL1CacheSupported
-        int localL1CacheSupported
-        size_t sharedMemPerMultiprocessor
-        int regsPerMultiprocessor
-        int managedMemory
-        int isMultiGpuBoard
-        int multiGpuBoardGroupID
-        int hostNativeAtomicSupported
-        int pageableMemoryAccess
-        int concurrentManagedAccess
-        int computePreemptionSupported
-        int canUseHostPointerForRegisteredMem
-        int cooperativeLaunch
-        size_t sharedMemPerBlockOptin
-        int pageableMemoryAccessUsesHostPageTables
-        int directManagedMemAccessFromHost
-        int maxBlocksPerMultiProcessor
-        int accessPolicyMaxWindowSize
-        size_t reservedSharedMemPerBlock
-        int hostRegisterSupported
-        int sparseCudaArraySupported
-        int hostRegisterReadOnlySupported
-        int timelineSemaphoreInteropSupported
-        int memoryPoolsSupported
-        int gpuDirectRDMASupported
-        unsigned int gpuDirectRDMAFlushWritesOptions
-        int gpuDirectRDMAWritesOrdering
-        unsigned int memoryPoolSupportedHandleTypes
-        int deferredMappingCudaArraySupported
-        int ipcEventSupported
-        int clusterLaunch
-        int unifiedFunctionPointers
-        int deviceNumaConfig
-        int deviceNumaId
-        int mpsEnabled
-        int hostNumaId
-        unsigned int gpuPciDeviceID
-        unsigned int gpuPciSubsystemID
-        int hostNumaMultinodeIpcSupported
-        int reserved[56]
+    cdef struct CUuuid_st:
+        char bytes[16]
+    ctypedef CUuuid_st cudaUUID_t
 
 cdef extern from 'driver_types.h':
     cdef struct cudaIpcEventHandle_st:
@@ -1668,13 +1565,11 @@ cdef extern from 'driver_types.h':
         unsigned int timeoutMs
 
 cdef extern from 'driver_types.h':
-    cdef struct cudaKernelNodeParams:
-        void* func
-        dim3 gridDim
-        dim3 blockDim
-        unsigned int sharedMemBytes
-        void** kernelParams
-        void** extra
+    cdef struct cudalibraryHostUniversalFunctionAndDataTable:
+        void* functionTable
+        size_t functionWindowSize
+        void* dataTable
+        size_t dataWindowSize
 
 cdef extern from 'driver_types.h':
     cdef struct cudaGraphEdgeData_st:
@@ -1845,6 +1740,15 @@ cdef extern from 'driver_types.h':
         cudaExecutionContext_t ctx
 
 cdef extern from 'driver_types.h':
+    cdef struct cudaKernelNodeParams:
+        void* func
+        dim3 gridDim
+        dim3 blockDim
+        unsigned int sharedMemBytes
+        void** kernelParams
+        void** extra
+
+cdef extern from 'driver_types.h':
     ctypedef struct cuda_bindings_runtime__anon_pod4 "std::remove_all_extents<decltype(((cudaResourceDesc*)0)->res.linear)>::type":
         void* devPtr
         cudaChannelFormatDesc desc
@@ -1938,6 +1842,102 @@ cdef extern from 'driver_types.h':
     ctypedef struct cuda_bindings_runtime__anon_pod12 "std::remove_all_extents<decltype(((cudaMemcpy3DOperand*)0)->op.array)>::type":
         cudaArray_t array
         cudaOffset3D offset
+
+cdef extern from 'driver_types.h':
+    cdef struct cudaDeviceProp:
+        char name[256]
+        cudaUUID_t uuid
+        char luid[8]
+        unsigned int luidDeviceNodeMask
+        size_t totalGlobalMem
+        size_t sharedMemPerBlock
+        int regsPerBlock
+        int warpSize
+        size_t memPitch
+        int maxThreadsPerBlock
+        int maxThreadsDim[3]
+        int maxGridSize[3]
+        size_t totalConstMem
+        int major
+        int minor
+        size_t textureAlignment
+        size_t texturePitchAlignment
+        int multiProcessorCount
+        int integrated
+        int canMapHostMemory
+        int maxTexture1D
+        int maxTexture1DMipmap
+        int maxTexture2D[2]
+        int maxTexture2DMipmap[2]
+        int maxTexture2DLinear[3]
+        int maxTexture2DGather[2]
+        int maxTexture3D[3]
+        int maxTexture3DAlt[3]
+        int maxTextureCubemap
+        int maxTexture1DLayered[2]
+        int maxTexture2DLayered[3]
+        int maxTextureCubemapLayered[2]
+        int maxSurface1D
+        int maxSurface2D[2]
+        int maxSurface3D[3]
+        int maxSurface1DLayered[2]
+        int maxSurface2DLayered[3]
+        int maxSurfaceCubemap
+        int maxSurfaceCubemapLayered[2]
+        size_t surfaceAlignment
+        int concurrentKernels
+        int ECCEnabled
+        int pciBusID
+        int pciDeviceID
+        int pciDomainID
+        int tccDriver
+        int asyncEngineCount
+        int unifiedAddressing
+        int memoryBusWidth
+        int l2CacheSize
+        int persistingL2CacheMaxSize
+        int maxThreadsPerMultiProcessor
+        int streamPrioritiesSupported
+        int globalL1CacheSupported
+        int localL1CacheSupported
+        size_t sharedMemPerMultiprocessor
+        int regsPerMultiprocessor
+        int managedMemory
+        int isMultiGpuBoard
+        int multiGpuBoardGroupID
+        int hostNativeAtomicSupported
+        int pageableMemoryAccess
+        int concurrentManagedAccess
+        int computePreemptionSupported
+        int canUseHostPointerForRegisteredMem
+        int cooperativeLaunch
+        size_t sharedMemPerBlockOptin
+        int pageableMemoryAccessUsesHostPageTables
+        int directManagedMemAccessFromHost
+        int maxBlocksPerMultiProcessor
+        int accessPolicyMaxWindowSize
+        size_t reservedSharedMemPerBlock
+        int hostRegisterSupported
+        int sparseCudaArraySupported
+        int hostRegisterReadOnlySupported
+        int timelineSemaphoreInteropSupported
+        int memoryPoolsSupported
+        int gpuDirectRDMASupported
+        unsigned int gpuDirectRDMAFlushWritesOptions
+        int gpuDirectRDMAWritesOrdering
+        unsigned int memoryPoolSupportedHandleTypes
+        int deferredMappingCudaArraySupported
+        int ipcEventSupported
+        int clusterLaunch
+        int unifiedFunctionPointers
+        int deviceNumaConfig
+        int deviceNumaId
+        int mpsEnabled
+        int hostNumaId
+        unsigned int gpuPciDeviceID
+        unsigned int gpuPciSubsystemID
+        int hostNumaMultinodeIpcSupported
+        int reserved[56]
 
 cdef extern from 'driver_types.h':
     ctypedef union cuda_bindings_runtime__anon_pod13 "std::remove_all_extents<decltype(((cudaExternalMemoryHandleDesc*)0)->handle)>::type":
@@ -2539,7 +2539,6 @@ cdef cudaError_t cudaGraphicsResourceGetMappedEglFrame(cudaEglFrame* eglFrame, c
 cdef cudaError_t cudaEventCreateFromEGLSync(cudaEvent_t* phEvent, EGLSyncKHR eglSync, unsigned int flags) except ?cudaErrorCallRequiresNewerDriver nogil
 cdef cudaError_t cudaProfilerStart() except ?cudaErrorCallRequiresNewerDriver nogil
 cdef cudaError_t cudaProfilerStop() except ?cudaErrorCallRequiresNewerDriver nogil
-cdef cudaError_t cudaGLGetDevices(unsigned int* pCudaDeviceCount, int* pCudaDevices, unsigned int cudaDeviceCount, cudaGLDeviceList deviceList) except ?cudaErrorCallRequiresNewerDriver nogil
 cdef cudaError_t cudaGraphicsGLRegisterImage(cudaGraphicsResource** resource, GLuint image, GLenum target, unsigned int flags) except ?cudaErrorCallRequiresNewerDriver nogil
 cdef cudaError_t cudaGraphicsGLRegisterBuffer(cudaGraphicsResource** resource, GLuint buffer, unsigned int flags) except ?cudaErrorCallRequiresNewerDriver nogil
 cdef cudaError_t cudaVDPAUGetDevice(int* device, VdpDevice vdpDevice, VdpGetProcAddress* vdpGetProcAddress) except ?cudaErrorCallRequiresNewerDriver nogil
@@ -2725,3 +2724,7 @@ cdef cudaPos make_cudaPos(size_t x, size_t y, size_t z) except* nogil
 cdef cudaExtent make_cudaExtent(size_t w, size_t h, size_t d) except* nogil
 
 cdef cudaError_t getLocalRuntimeVersion(int* runtimeVersion) except ?cudaErrorCallRequiresNewerDriver nogil
+
+# cudaGLGetDevices is SKIPped in the config: the lowpp binding is hand-written, and the implementation of
+# the internal one is not generated since it is not in libcudart_static.
+cdef cudaError_t cudaGLGetDevices(unsigned int* pCudaDeviceCount, int* pCudaDevices, unsigned int cudaDeviceCount, cudaGLDeviceList deviceList) except ?cudaErrorCallRequiresNewerDriver nogil

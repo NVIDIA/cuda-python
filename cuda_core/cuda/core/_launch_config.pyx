@@ -225,11 +225,12 @@ cdef class LaunchConfig:
             self.cluster_scheduling_policy_preference
         ]
 
-    cdef cydriver.CUlaunchConfig _to_native_launch_config(self):
+    cdef cydriver.CUlaunchConfig _to_native_launch_config(self, vector[cydriver.CUlaunchAttribute]& attrs):
+        # The caller owns attrs so that concurrent launches with one
+        # LaunchConfig share no mutable state.
         cdef cydriver.CUlaunchConfig drv_cfg
         cdef cydriver.CUlaunchAttribute attr
         memset(&drv_cfg, 0, sizeof(drv_cfg))
-        self._attrs.resize(0)
 
         # Handle grid dimensions and cluster configuration
         if self.cluster is not None:
@@ -241,7 +242,7 @@ cdef class LaunchConfig:
             # Set up cluster attribute
             attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_CLUSTER_DIMENSION
             attr.value.clusterDim.x, attr.value.clusterDim.y, attr.value.clusterDim.z = self.cluster
-            self._attrs.push_back(attr)
+            attrs.push_back(attr)
         else:
             drv_cfg.gridDimX, drv_cfg.gridDimY, drv_cfg.gridDimZ = self.grid
 
@@ -251,27 +252,27 @@ cdef class LaunchConfig:
         if self.is_cooperative:
             attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_COOPERATIVE
             attr.value.cooperative = 1
-            self._attrs.push_back(attr)
+            attrs.push_back(attr)
 
         if self.programmatic_stream_serialization:
             attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_STREAM_SERIALIZATION
             attr.value.programmaticStreamSerializationAllowed = 1
-            self._attrs.push_back(attr)
+            attrs.push_back(attr)
 
         if self.cluster_scheduling_policy_preference is not None:
             attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_CLUSTER_SCHEDULING_POLICY_PREFERENCE
             attr.value.clusterSchedulingPolicyPreference = int(
                 self._cluster_sched_policy_driver_value()
             )
-            self._attrs.push_back(attr)
+            attrs.push_back(attr)
 
         if self.priority:
             attr.id = cydriver.CUlaunchAttributeID.CU_LAUNCH_ATTRIBUTE_PRIORITY
             attr.value.priority = self.priority
-            self._attrs.push_back(attr)
+            attrs.push_back(attr)
 
-        drv_cfg.numAttrs = <unsigned int>self._attrs.size()
-        drv_cfg.attrs = self._attrs.data()
+        drv_cfg.numAttrs = <unsigned int>attrs.size()
+        drv_cfg.attrs = attrs.data()
 
         return drv_cfg
 

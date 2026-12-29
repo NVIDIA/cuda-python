@@ -362,6 +362,8 @@ class LinkerOptions:
 
     def __post_init__(self) -> None:
         _lazy_init()
+        if self.name is None:
+            self.name = "<default linker>"
         self._name = self.name.encode()
         # No linking backend reads ``numba_debug``, so warn where the value is
         # supplied rather than in the option builders -- the user learns once,
@@ -388,7 +390,7 @@ class LinkerOptions:
             options.append("-arch=sm_" + "".join(f"{i}" for i in Device().compute_capability))
         if self.max_register_count is not None:
             options.append(f"-maxrregcount={self.max_register_count}")
-        if self.time is not None:
+        if self.time:
             options.append("-time")
         if self.verbose:
             options.append("-verbose")
@@ -415,16 +417,16 @@ class LinkerOptions:
         if self.kernels_used is not None:
             if isinstance(self.kernels_used, str):
                 options.append(f"-kernels-used={self.kernels_used}")
-            elif isinstance(self.kernels_used, list):
+            elif is_sequence(self.kernels_used):
                 for kernel in self.kernels_used:
                     options.append(f"-kernels-used={kernel}")
         if self.variables_used is not None:
             if isinstance(self.variables_used, str):
                 options.append(f"-variables-used={self.variables_used}")
-            elif isinstance(self.variables_used, list):
+            elif is_sequence(self.variables_used):
                 for variable in self.variables_used:
                     options.append(f"-variables-used={variable}")
-        if self.optimize_unused_variables is not None:
+        if self.optimize_unused_variables:
             options.append("-optimize-unused-variables")
         if self.ptxas_options is not None:
             if isinstance(self.ptxas_options, str):
@@ -470,7 +472,7 @@ class LinkerOptions:
         if self.max_register_count is not None:
             formatted_options.append(self.max_register_count)
             option_keys.append(_driver.CUjit_option.CU_JIT_MAX_REGISTERS)
-        if self.time is not None:
+        if self.time:
             raise ValueError("time option is not supported by the driver API")
         if self.verbose:
             formatted_options.append(1)
@@ -503,7 +505,7 @@ class LinkerOptions:
             warn("kernels_used is deprecated in the driver API", DeprecationWarning, stacklevel=3)
         if self.variables_used is not None:
             warn("variables_used is deprecated in the driver API", DeprecationWarning, stacklevel=3)
-        if self.optimize_unused_variables is not None:
+        if self.optimize_unused_variables:
             warn("optimize_unused_variables is deprecated in the driver API", DeprecationWarning, stacklevel=3)
         if self.ptxas_options is not None:
             raise ValueError("ptxas_options option is not supported by the driver API")

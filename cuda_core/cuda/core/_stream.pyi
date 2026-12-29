@@ -123,12 +123,12 @@ class Stream:
         Note
         ----
         A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        :obj:`PER_THREAD_DEFAULT_STREAM`) has no owning context; it
         refers to whichever context is current, so a newly created event is
         associated with the current context at call time.
 
         """
-    def wait(self, event_or_stream: Event | Stream) -> None:
+    def wait(self, event_or_stream: Event | Stream | IsStreamType) -> None:
         """Wait for a CUDA event or a CUDA stream.
 
         Waiting for an event or a stream establishes a stream order.
@@ -139,10 +139,13 @@ class Stream:
 
         Parameters
         ----------
-        event_or_stream : :obj:`~_event.Event` | :obj:`~_stream.Stream`
-            The event or stream to wait for. Objects supporting the
-            ``__cuda_stream__`` protocol are also accepted and treated as
-            streams.
+        event_or_stream : :obj:`~_event.Event` | :obj:`~_stream.Stream` | :obj:`~_stream.IsStreamType`
+            The event or stream to wait for.
+
+            .. deprecated:: 1.4.0
+                Passing a foreign object that implements the ``__cuda_stream__``
+                protocol directly is deprecated. Wrap it with
+                :meth:`Device.create_stream` before passing it to ``wait()``.
 
         """
     @property
@@ -152,23 +155,24 @@ class Stream:
         Note
         ----
         A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        :obj:`PER_THREAD_DEFAULT_STREAM`) has no owning context; it
         refers to whichever context is current, so this returns the device for
         the current context at call time.
 
-        For a created stream, the current context on the device may differ from
-        this stream's context. That case occurs when a different CUDA context is
-        set current after the stream is created.
+        For a created stream, its owning context may differ from the context
+        current on the calling thread.
 
         """
     @property
     def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this stream.
+        """Return this stream's owning :obj:`~_context.Context`.
+
+        The owning context is the context the stream was created in.
 
         Note
         ----
         A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        :obj:`PER_THREAD_DEFAULT_STREAM`) has no owning context; it
         refers to whichever context is current, so this returns the current
         context at call time.
 
@@ -184,7 +188,7 @@ class Stream:
         Note
         ----
         A default stream (:obj:`LEGACY_DEFAULT_STREAM` or
-        :obj:`PER_THREAD_DEFAULT_STREAM`) carries no context of its own; it
+        :obj:`PER_THREAD_DEFAULT_STREAM`) has no owning context; it
         refers to whichever context is current, so this queries the current
         context at call time.
 

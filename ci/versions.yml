@@ -9,7 +9,7 @@ schema_version: 2
 # solely determined by git tags via setuptools_scm.
 # Each version here, and in every LOCAL_CTK: '1' row of ci/test-matrix.yml,
 # needs a pinned manifest hash in KNOWN_REDISTRIB_SHA256 in
-# ci/tools/fetch_ctk_redistrib.py; fetch_ctk fails without one.
+# .github/actions/fetch_ctk/fetch_ctk_redistrib.py; fetch_ctk fails without one.
 cuda:
   bindings:
     package_roots:
