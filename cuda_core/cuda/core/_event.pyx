@@ -120,9 +120,7 @@ cdef class Event:
             is_blocking_sync = True
         if opts.ipc_enabled:
             if is_free:
-                raise TypeError(
-                    "IPC-enabled events must be bound; use Stream.record for creation."
-                )
+                raise TypeError("Create IPC-enabled events with Stream.record().")
             flags |= cydriver.CUevent_flags.CU_EVENT_INTERPROCESS
             ipc_enabled = True
             if timing_enabled:
@@ -317,15 +315,14 @@ cdef class Event:
         return as_py(self._h_event)
 
     @property
-    def device(self) -> Device:
-        """Return the :obj:`~_device.Device` singleton associated with this event.
+    def device(self) -> Device | None:
+        """Return the :obj:`~_device.Device` singleton for the device this event was created on.
 
-        Note
-        ----
-        The current context on the device may differ from this
-        event's context. This case occurs when a different CUDA
-        context is set current after a event is created.
+        The event's owning context may differ from the context current on the
+        calling thread.
 
+        Returns ``None`` if the device is unknown, for example for an event
+        imported through IPC.
         """
         Event_check_open(self)
         cdef int dev_id = get_event_device_id(self._h_event)
@@ -334,8 +331,12 @@ cdef class Event:
             return Device(dev_id)
 
     @property
-    def context(self) -> Context:
-        """Return the :obj:`~_context.Context` associated with this event."""
+    def context(self) -> Context | None:
+        """Return this event's owning :obj:`~_context.Context`, the context it was created in.
+
+        Returns ``None`` if the owning context is unknown, for example for an
+        event imported through IPC.
+        """
         Event_check_open(self)
         cdef ContextHandle h_ctx = get_event_context(self._h_event)
         cdef int dev_id = get_event_device_id(self._h_event)

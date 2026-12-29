@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # This code was automatically generated with version 12.9.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=53ee2eeb0abbc877e74f5719a2ab9682b901d53be29f7651e8daae7205680ad3
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=58006645ed9e536487fc8b6e738f26451734b4977f1c00d5d493c9fe1c8956cc
 from typing import Any, Optional
 import cython
 import ctypes
@@ -45,7 +45,7 @@ ctypedef unsigned long long double_ptr
 ctypedef unsigned long long void_ptr
 
 class nvrtcResult(_FastEnum):
-    """
+    r"""
     The enumerated type :py:obj:`~.nvrtcResult` defines API call result
     codes. NVRTC API functions return :py:obj:`~.nvrtcResult` to
     indicate the call result.
@@ -89,7 +89,7 @@ cdef object _nvrtcResult = nvrtcResult
 cdef object _nvrtcResult_SUCCESS = nvrtcResult.NVRTC_SUCCESS
 
 cdef class nvrtcProgram:
-    """ nvrtcProgram is the unit of compilation, and an opaque handle for a program.
+    r""" nvrtcProgram is the unit of compilation, and an opaque handle for a program.
 
     To compile a CUDA program string, an instance of nvrtcProgram must be created first with nvrtcCreateProgram, then compiled with nvrtcCompileProgram.
 
@@ -124,7 +124,7 @@ cdef class nvrtcProgram:
 
 @cython.embedsignature(True)
 def nvrtcGetErrorString(result not None : nvrtcResult):
-    """ nvrtcGetErrorString is a helper function that returns a string describing the given :py:obj:`~.nvrtcResult` code, e.g., NVRTC_SUCCESS to `"NVRTC_SUCCESS"`. For unrecognized enumeration values, it returns `"NVRTC_ERROR unknown"`.
+    r""" nvrtcGetErrorString is a helper function that returns a string describing the given :py:obj:`~.nvrtcResult` code, e.g., NVRTC_SUCCESS to `"NVRTC_SUCCESS"`. For unrecognized enumeration values, it returns `"NVRTC_ERROR unknown"`.
 
     Parameters
     ----------
@@ -145,7 +145,7 @@ def nvrtcGetErrorString(result not None : nvrtcResult):
 
 @cython.embedsignature(True)
 def nvrtcVersion():
-    """ nvrtcVersion sets the output parameters `major` and `minor` with the CUDA Runtime Compilation version number.
+    r""" nvrtcVersion sets the output parameters `major` and `minor` with the CUDA Runtime Compilation version number.
 
     Returns
     -------
@@ -167,7 +167,7 @@ def nvrtcVersion():
 
 @cython.embedsignature(True)
 def nvrtcGetNumSupportedArchs():
-    """ nvrtcGetNumSupportedArchs sets the output parameter `numArchs` with the number of architectures supported by NVRTC. This can then be used to pass an array to :py:obj:`~.nvrtcGetSupportedArchs` to get the supported architectures.
+    r""" nvrtcGetNumSupportedArchs sets the output parameter `numArchs` with the number of architectures supported by NVRTC. This can then be used to pass an array to :py:obj:`~.nvrtcGetSupportedArchs` to get the supported architectures.
 
     see :py:obj:`~.nvrtcGetSupportedArchs`
 
@@ -188,7 +188,7 @@ def nvrtcGetNumSupportedArchs():
 
 @cython.embedsignature(True)
 def nvrtcGetSupportedArchs():
-    """ nvrtcGetSupportedArchs populates the array passed via the output parameter `supportedArchs` with the architectures supported by NVRTC. The array is sorted in the ascending order. The size of the array to be passed can be determined using :py:obj:`~.nvrtcGetNumSupportedArchs`.
+    r""" nvrtcGetSupportedArchs populates the array passed via the output parameter `supportedArchs` with the architectures supported by NVRTC. The array is sorted in the ascending order. The size of the array to be passed can be determined using :py:obj:`~.nvrtcGetNumSupportedArchs`.
 
     see :py:obj:`~.nvrtcGetNumSupportedArchs`
 
@@ -212,7 +212,7 @@ def nvrtcGetSupportedArchs():
 
 @cython.embedsignature(True)
 def nvrtcCreateProgram(char* src, char* name, int numHeaders, headers : Optional[tuple[bytes] | list[bytes]], includeNames : Optional[tuple[bytes] | list[bytes]]):
-    """ nvrtcCreateProgram creates an instance of :py:obj:`~.nvrtcProgram` with the given input parameters, and sets the output parameter `prog` with it.
+    r""" nvrtcCreateProgram creates an instance of :py:obj:`~.nvrtcProgram` with the given input parameters, and sets the output parameter `prog` with it.
 
     Parameters
     ----------
@@ -267,7 +267,7 @@ def nvrtcCreateProgram(char* src, char* name, int numHeaders, headers : Optional
 
 @cython.embedsignature(True)
 def nvrtcDestroyProgram(prog):
-    """ nvrtcDestroyProgram destroys the given program.
+    r""" nvrtcDestroyProgram destroys the given program.
 
     Parameters
     ----------
@@ -300,7 +300,7 @@ def nvrtcDestroyProgram(prog):
 
 @cython.embedsignature(True)
 def nvrtcCompileProgram(prog, int numOptions, options : Optional[tuple[bytes] | list[bytes]]):
-    """ nvrtcCompileProgram compiles the given program.
+    r""" nvrtcCompileProgram compiles the given program.
 
     It supports compile options listed in :py:obj:`~.Supported Compile
     Options`.
@@ -347,7 +347,7 @@ def nvrtcCompileProgram(prog, int numOptions, options : Optional[tuple[bytes] | 
 
 @cython.embedsignature(True)
 def nvrtcGetPTXSize(prog):
-    """ nvrtcGetPTXSize sets the value of `ptxSizeRet` with the size of the PTX generated by the previous compilation of `prog` (including the trailing `NULL`).
+    r""" nvrtcGetPTXSize sets the value of `ptxSizeRet` with the size of the PTX generated by the previous compilation of `prog` (including the trailing `NULL`).
 
     Parameters
     ----------
@@ -384,7 +384,7 @@ def nvrtcGetPTXSize(prog):
 
 @cython.embedsignature(True)
 def nvrtcGetPTX(prog, char* ptx):
-    """ nvrtcGetPTX stores the PTX generated by the previous compilation of `prog` in the memory pointed by `ptx`.
+    r""" nvrtcGetPTX stores the PTX generated by the previous compilation of `prog` in the memory pointed by `ptx`.
 
     Parameters
     ----------
@@ -418,7 +418,7 @@ def nvrtcGetPTX(prog, char* ptx):
 
 @cython.embedsignature(True)
 def nvrtcGetCUBINSize(prog):
-    """ nvrtcGetCUBINSize sets the value of `cubinSizeRet` with the size of the cubin generated by the previous compilation of `prog`. The value of cubinSizeRet is set to 0 if the value specified to `-arch` is a virtual architecture instead of an actual architecture.
+    r""" nvrtcGetCUBINSize sets the value of `cubinSizeRet` with the size of the cubin generated by the previous compilation of `prog`. The value of cubinSizeRet is set to 0 if the value specified to `-arch` is a virtual architecture instead of an actual architecture.
 
     Parameters
     ----------
@@ -455,7 +455,7 @@ def nvrtcGetCUBINSize(prog):
 
 @cython.embedsignature(True)
 def nvrtcGetCUBIN(prog, char* cubin):
-    """ nvrtcGetCUBIN stores the cubin generated by the previous compilation of `prog` in the memory pointed by `cubin`. No cubin is available if the value specified to `-arch` is a virtual architecture instead of an actual architecture.
+    r""" nvrtcGetCUBIN stores the cubin generated by the previous compilation of `prog` in the memory pointed by `cubin`. No cubin is available if the value specified to `-arch` is a virtual architecture instead of an actual architecture.
 
     Parameters
     ----------
@@ -489,7 +489,7 @@ def nvrtcGetCUBIN(prog, char* cubin):
 
 @cython.embedsignature(True)
 def nvrtcGetLTOIRSize(prog):
-    """ nvrtcGetLTOIRSize sets the value of `LTOIRSizeRet` with the size of the LTO IR generated by the previous compilation of `prog`. The value of LTOIRSizeRet is set to 0 if the program was not compiled with `-dlto`.
+    r""" nvrtcGetLTOIRSize sets the value of `LTOIRSizeRet` with the size of the LTO IR generated by the previous compilation of `prog`. The value of LTOIRSizeRet is set to 0 if the program was not compiled with `-dlto`.
 
     Parameters
     ----------
@@ -526,7 +526,7 @@ def nvrtcGetLTOIRSize(prog):
 
 @cython.embedsignature(True)
 def nvrtcGetLTOIR(prog, char* LTOIR):
-    """ nvrtcGetLTOIR stores the LTO IR generated by the previous compilation of `prog` in the memory pointed by `LTOIR`. No LTO IR is available if the program was compiled without `-dlto`.
+    r""" nvrtcGetLTOIR stores the LTO IR generated by the previous compilation of `prog` in the memory pointed by `LTOIR`. No LTO IR is available if the program was compiled without `-dlto`.
 
     Parameters
     ----------
@@ -560,7 +560,7 @@ def nvrtcGetLTOIR(prog, char* LTOIR):
 
 @cython.embedsignature(True)
 def nvrtcGetOptiXIRSize(prog):
-    """ nvrtcGetOptiXIRSize sets the value of `optixirSizeRet` with the size of the OptiX IR generated by the previous compilation of `prog`. The value of nvrtcGetOptiXIRSize is set to 0 if the program was compiled with options incompatible with OptiX IR generation.
+    r""" nvrtcGetOptiXIRSize sets the value of `optixirSizeRet` with the size of the OptiX IR generated by the previous compilation of `prog`. The value of nvrtcGetOptiXIRSize is set to 0 if the program was compiled with options incompatible with OptiX IR generation.
 
     Parameters
     ----------
@@ -597,7 +597,7 @@ def nvrtcGetOptiXIRSize(prog):
 
 @cython.embedsignature(True)
 def nvrtcGetOptiXIR(prog, char* optixir):
-    """ nvrtcGetOptiXIR stores the OptiX IR generated by the previous compilation of `prog` in the memory pointed by `optixir`. No OptiX IR is available if the program was compiled with options incompatible with OptiX IR generation.
+    r""" nvrtcGetOptiXIR stores the OptiX IR generated by the previous compilation of `prog` in the memory pointed by `optixir`. No OptiX IR is available if the program was compiled with options incompatible with OptiX IR generation.
 
     Parameters
     ----------
@@ -631,7 +631,7 @@ def nvrtcGetOptiXIR(prog, char* optixir):
 
 @cython.embedsignature(True)
 def nvrtcGetProgramLogSize(prog):
-    """ nvrtcGetProgramLogSize sets `logSizeRet` with the size of the log generated by the previous compilation of `prog` (including the trailing `NULL`).
+    r""" nvrtcGetProgramLogSize sets `logSizeRet` with the size of the log generated by the previous compilation of `prog` (including the trailing `NULL`).
 
     Note that compilation log may be generated with warnings and
     informative messages, even when the compilation of `prog` succeeds.
@@ -671,7 +671,7 @@ def nvrtcGetProgramLogSize(prog):
 
 @cython.embedsignature(True)
 def nvrtcGetProgramLog(prog, char* log):
-    """ nvrtcGetProgramLog stores the log generated by the previous compilation of `prog` in the memory pointed by `log`.
+    r""" nvrtcGetProgramLog stores the log generated by the previous compilation of `prog` in the memory pointed by `log`.
 
     Parameters
     ----------
@@ -705,7 +705,7 @@ def nvrtcGetProgramLog(prog, char* log):
 
 @cython.embedsignature(True)
 def nvrtcAddNameExpression(prog, char* name_expression):
-    """ nvrtcAddNameExpression notes the given name expression denoting the address of a global function or device/__constant__ variable.
+    r""" nvrtcAddNameExpression notes the given name expression denoting the address of a global function or device/__constant__ variable.
 
     The identical name expression string must be provided on a subsequent
     call to nvrtcGetLoweredName to extract the lowered name.
@@ -744,7 +744,7 @@ def nvrtcAddNameExpression(prog, char* name_expression):
 
 @cython.embedsignature(True)
 def nvrtcGetLoweredName(prog, char* name_expression):
-    """ nvrtcGetLoweredName extracts the lowered (mangled) name for a global function or device/__constant__ variable, and updates lowered_name to point to it. The memory containing the name is released when the NVRTC program is destroyed by nvrtcDestroyProgram. The identical name expression must have been previously provided to nvrtcAddNameExpression.
+    r""" nvrtcGetLoweredName extracts the lowered (mangled) name for a global function or device/__constant__ variable, and updates lowered_name to point to it. The memory containing the name is released when the NVRTC program is destroyed by nvrtcDestroyProgram. The identical name expression must have been previously provided to nvrtcAddNameExpression.
 
     Parameters
     ----------
@@ -786,7 +786,7 @@ def nvrtcGetLoweredName(prog, char* name_expression):
 
 @cython.embedsignature(True)
 def nvrtcGetPCHHeapSize():
-    """ retrieve the current size of the PCH Heap.
+    r""" retrieve the current size of the PCH Heap.
 
     Returns
     -------
@@ -805,7 +805,7 @@ def nvrtcGetPCHHeapSize():
 
 @cython.embedsignature(True)
 def nvrtcSetPCHHeapSize(size_t size):
-    """ set the size of the PCH Heap.
+    r""" set the size of the PCH Heap.
 
     The requested size may be rounded up to a platform dependent alignment
     (e.g. page size). If the PCH Heap has already been allocated, the heap
@@ -827,7 +827,7 @@ def nvrtcSetPCHHeapSize(size_t size):
 
 @cython.embedsignature(True)
 def nvrtcGetPCHCreateStatus(prog):
-    """ returns the PCH creation status.
+    r""" returns the PCH creation status.
 
     NVRTC_SUCCESS indicates that the PCH was successfully created.
     NVRTC_ERROR_NO_PCH_CREATE_ATTEMPTED indicates that no PCH creation was
@@ -872,7 +872,7 @@ def nvrtcGetPCHCreateStatus(prog):
 
 @cython.embedsignature(True)
 def nvrtcGetPCHHeapSizeRequired(prog):
-    """ retrieve the required size of the PCH heap required to compile the given program.
+    r""" retrieve the required size of the PCH heap required to compile the given program.
 
     Parameters
     ----------
@@ -906,7 +906,7 @@ def nvrtcGetPCHHeapSizeRequired(prog):
 
 @cython.embedsignature(True)
 def nvrtcSetFlowCallback(prog, callback, payload):
-    """ nvrtcSetFlowCallback registers a callback function that the compiler will invoke at different points during a call to nvrtcCompileProgram, and the callback function can decide whether to cancel compilation by returning specific values.
+    r""" nvrtcSetFlowCallback registers a callback function that the compiler will invoke at different points during a call to nvrtcCompileProgram, and the callback function can decide whether to cancel compilation by returning specific values.
 
     The callback function must satisfy the following constraints:
 
@@ -966,7 +966,7 @@ def nvrtcSetFlowCallback(prog, callback, payload):
 
 @cython.embedsignature(True)
 def sizeof(objType):
-    """ Returns the size of provided CUDA Python structure in bytes
+    r""" Returns the size of provided CUDA Python structure in bytes
 
     Parameters
     ----------

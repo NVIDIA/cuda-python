@@ -33,7 +33,8 @@ from dataclasses import replace
 from cuda.pathfinder._dynamic_libs import load_dl_windows
 from cuda.pathfinder._dynamic_libs.lib_descriptor import LIB_DESCRIPTORS
 
-desc = replace(LIB_DESCRIPTORS["cublasLt"], windows_dlls=(sys.argv[1],))
+cublaslt = LIB_DESCRIPTORS["cublasLt"]
+desc = replace(cublaslt, windows=replace(cublaslt.windows, dlls=(sys.argv[1],)))
 loaded = load_dl_windows.load_with_system_search(desc)
 print(json.dumps(None if loaded is None else {
     "abs_path": loaded.abs_path,
@@ -66,8 +67,8 @@ print(json.dumps(None if loaded is None else {
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
 def test_already_loaded_library_checks_known_dlls_in_preference_order(mocker):
     desc = LIB_DESCRIPTORS["cublasLt"]
-    preferred_dll = desc.windows_dlls[0]
-    fallback_dll = desc.windows_dlls[-1]
+    preferred_dll = desc.windows.dlls[0]
+    fallback_dll = desc.windows.dlls[-1]
     queried_dlls: list[str] = []
     handle = 0xBEEF
 
@@ -85,7 +86,7 @@ def test_already_loaded_library_checks_known_dlls_in_preference_order(mocker):
     loaded = load_dl_windows.check_if_already_loaded_from_elsewhere(desc)
 
     assert loaded is not None
-    assert queried_dlls == list(desc.windows_dlls)
+    assert queried_dlls == list(desc.windows.dlls)
 
 
 @pytest.mark.agent_authored(model="gpt-5.6-sol")
@@ -102,7 +103,7 @@ def test_system_search_checks_known_dlls_in_preference_order(mocker):
     loaded = load_dl_windows.load_with_system_search(desc)
 
     assert loaded is None
-    assert queried_dlls == list(desc.windows_dlls)
+    assert queried_dlls == list(desc.windows.dlls)
 
 
 @pytest.mark.parametrize(
@@ -114,7 +115,7 @@ def test_already_loaded_library_registers_resolved_directory_by_descriptor_polic
     mocker, tmp_path, libname, register_directory
 ):
     desc = LIB_DESCRIPTORS[libname]
-    resolved_path = str(tmp_path / desc.windows_dlls[0])
+    resolved_path = str(tmp_path / desc.windows.dlls[0])
     handle = 0xBEEF
     mocker.patch.object(load_dl_windows.kernel32, "GetModuleHandleW", return_value=handle)
     mocker.patch.object(load_dl_windows, "abs_path_for_dynamic_library", return_value=resolved_path)

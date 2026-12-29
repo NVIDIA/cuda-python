@@ -5,7 +5,11 @@ import mmap
 
 import pytest
 from helpers.buffers import DummyDeviceMemoryResource, DummyUnifiedMemoryResource
-from helpers.memory import create_managed_memory_resource_or_skip, skip_if_managed_allocation_unsupported
+from helpers.memory import (
+    create_managed_memory_resource_or_skip,
+    pool_test_stream,
+    skip_if_managed_allocation_unsupported,
+)
 
 from cuda.core import Device, Host, ManagedBuffer
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
@@ -84,8 +88,9 @@ def managed_buffer(request, location_ops_device, location_ops_mr):
     # work uniformly. Do NOT use for cuMemAdvise (see external_managed_buffer).
     size = _MANAGED_TEST_ALLOCATION_SIZE
     if request.param == "pool":
-        buf = location_ops_mr.allocate(size, stream=location_ops_device.default_stream)
-        location_ops_device.default_stream.sync()
+        pool_stream = pool_test_stream(location_ops_device)
+        buf = location_ops_mr.allocate(size, stream=pool_stream)
+        pool_stream.sync()
         yield buf
         buf.close()
     else:
@@ -279,7 +284,8 @@ def test_batch_rejects_single_buffer(location_ops_device, location_ops_mr, fn_na
     from cuda.core import utils
 
     fn = getattr(utils, fn_name)
-    buf = location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=location_ops_device.default_stream)
+    pool_stream = pool_test_stream(location_ops_device)
+    buf = location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=pool_stream)
     stream = location_ops_device.create_stream()
     args = (stream, buf, Host()) if needs_loc else (stream, buf)
     with pytest.raises(TypeError, match="sequence of Buffers"):
@@ -293,10 +299,8 @@ def test_batch_length_mismatch(location_ops_device, location_ops_mr, fn_name):
     from cuda.core import utils
 
     fn = getattr(utils, fn_name)
-    bufs = [
-        location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=location_ops_device.default_stream)
-        for _ in range(2)
-    ]
+    pool_stream = pool_test_stream(location_ops_device)
+    bufs = [location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=pool_stream) for _ in range(2)]
     stream = location_ops_device.create_stream()
     with pytest.raises(ValueError, match="length"):
         fn(stream, bufs, [Host()])
@@ -317,7 +321,8 @@ class TestManagedBuffer:
         # Pool-only: asserts that ManagedMemoryResource.allocate returns
         # a ManagedBuffer subclass. Doesn't apply to from_handle (see
         # test_from_handle below).
-        buf = location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=location_ops_device.default_stream)
+        stream = pool_test_stream(location_ops_device)
+        buf = location_ops_mr.allocate(_MANAGED_TEST_ALLOCATION_SIZE, stream=stream)
         try:
             assert isinstance(buf, ManagedBuffer)
         finally:
@@ -380,7 +385,7 @@ class TestManagedBuffer:
         buf.preferred_location = None
         assert buf.preferred_location is None
 
-    # This test is not currently run in any CI job
+    @pytest.mark.known_to_never_run_in_ci
     @pytest.mark.thread_unsafe(reason="external_managed_buffer is shared between threads")
     def test_preferred_location_roundtrip_host_numa(self, location_ops_device):
         """Host(numa_id=N) round-trips correctly on CUDA 13 builds."""

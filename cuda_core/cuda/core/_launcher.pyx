@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from libc.stdint cimport uintptr_t
+from libcpp.vector cimport vector
 
 from cuda.bindings cimport cydriver
 
@@ -42,9 +43,15 @@ def launch(
 
     Parameters
     ----------
-    stream : :obj:`~_stream.Stream` | :obj:`~graph.GraphBuilder`
+    stream : :obj:`~_stream.Stream` | :obj:`~graph.GraphBuilder` | :obj:`~_stream.IsStreamType`
         The stream establishing the stream ordering semantic of a
         launch.
+
+        .. deprecated:: 0.5.0
+            Passing a foreign object that implements the ``__cuda_stream__``
+            protocol is deprecated and emits a :class:`DeprecationWarning`.
+            Wrap it once with :meth:`Device.create_stream` and reuse the
+            resulting :obj:`~_stream.Stream`.
     config : :obj:`LaunchConfig`
         Launch configurations inline with options provided by
         :obj:`~_launcher.LaunchConfig` dataclass.
@@ -65,7 +72,8 @@ def launch(
 
     cdef cydriver.CUfunction func_handle = <cydriver.CUfunction>as_cu(kernel._h_kernel)
 
-    drv_cfg = conf._to_native_launch_config()
+    cdef vector[cydriver.CUlaunchAttribute] attrs
+    drv_cfg = conf._to_native_launch_config(attrs)
     drv_cfg.hStream = as_cu(s._h_stream)
     if conf.is_cooperative:
         _check_cooperative_launch(kernel, conf, s)
@@ -87,9 +95,15 @@ def host_launch(stream: Stream | GraphBuilder | IsStreamType, fn: Callable[..., 
 
     Parameters
     ----------
-    stream : Stream or graph.GraphBuilder or IsStreamType
+    stream : :obj:`~_stream.Stream` | :obj:`~graph.GraphBuilder` | :obj:`~_stream.IsStreamType`
         The stream establishing execution order, or a graph builder capturing
         the callback.
+
+        .. deprecated:: 1.3.0
+            Passing a foreign object that implements the ``__cuda_stream__``
+            protocol is deprecated and emits a :class:`DeprecationWarning`.
+            Wrap it once with :meth:`Device.create_stream` and reuse the
+            resulting :obj:`~_stream.Stream`.
     fn : callable or ctypes function pointer
         A Python callable taking no arguments, which runs with the GIL, or a
         ctypes function pointer declared as ``CUhostFn``, for example

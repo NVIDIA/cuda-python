@@ -5,64 +5,51 @@ import numpy as np
 import pytest
 from cuda_python_test_helpers.memory import POOL_SIZE, supports_memory_pools
 
-import cuda.bindings.runtime as cudart
-from cuda.bindings._v2 import driver
-
-# NULL dependency array: the node has no dependencies.
-NO_DEPS = 0
+from cuda.bindings._v2 import driver, runtime
 
 
 def test_interop_stream():
     # DRV to RT
     stream = driver.stream_create(0)
-    (err_rt,) = cudart.cudaStreamDestroy(stream)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    runtime.stream_destroy(stream)
 
     # RT to DRV
-    err_rt, stream = cudart.cudaStreamCreate()
-    assert err_rt == cudart.cudaError_t.cudaSuccess
-    driver.stream_destroy_v2(int(stream))
+    stream = runtime.stream_create()
+    driver.stream_destroy_v2(stream)
 
 
 def test_interop_event():
     # DRV to RT
     event = driver.event_create(0)
-    (err_rt,) = cudart.cudaEventDestroy(event)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    runtime.event_destroy(event)
 
     # RT to DRV
-    err_rt, event = cudart.cudaEventCreate()
-    assert err_rt == cudart.cudaError_t.cudaSuccess
-    driver.event_destroy_v2(int(event))
+    event = runtime.event_create()
+    driver.event_destroy_v2(event)
 
 
 def test_interop_graph():
     # DRV to RT
     graph = driver.graph_create(0)
-    (err_rt,) = cudart.cudaGraphDestroy(graph)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    runtime.graph_destroy(graph)
 
     # RT to DRV
-    err_rt, graph = cudart.cudaGraphCreate(0)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
-    driver.graph_destroy(int(graph))
+    graph = runtime.graph_create(0)
+    driver.graph_destroy(graph)
 
 
 def test_interop_graphNode():
     graph = driver.graph_create(0)
 
     # DRV to RT
-    node = driver.graph_add_empty_node(graph, NO_DEPS, 0)
-    (err_rt,) = cudart.cudaGraphDestroyNode(node)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    node = driver.graph_add_empty_node(graph, None)
+    runtime.graph_destroy_node(node)
 
     # RT to DRV
-    err_rt, node = cudart.cudaGraphAddEmptyNode(graph, [], 0)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
-    driver.graph_destroy_node(int(node))
+    node = runtime.graph_add_empty_node(graph, None)
+    driver.graph_destroy_node(node)
 
-    (err_rt,) = cudart.cudaGraphDestroy(graph)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    runtime.graph_destroy(graph)
 
 
 # cudaUserObject_t
@@ -90,34 +77,29 @@ def test_interop_memPool():
 
     try:
         # DRV to RT
-        (err_rt,) = cudart.cudaDeviceSetMemPool(0, pool)
-        assert err_rt == cudart.cudaError_t.cudaSuccess
+        runtime.device_set_mem_pool(0, pool)
 
         # RT to DRV
-        err_rt, rt_pool = cudart.cudaDeviceGetMemPool(0)
-        assert err_rt == cudart.cudaError_t.cudaSuccess
-        assert int(rt_pool) == pool
-        driver.device_set_mem_pool(0, int(rt_pool))
+        rt_pool = runtime.device_get_mem_pool(0)
+        assert rt_pool == pool
+        driver.device_set_mem_pool(0, rt_pool)
     finally:
         driver.mem_pool_destroy(pool)
 
 
 def test_interop_graphExec():
     graph = driver.graph_create(0)
-    node = driver.graph_add_empty_node(graph, NO_DEPS, 0)
+    node = driver.graph_add_empty_node(graph, None)
 
     # DRV to RT
     graphExec = driver.graph_instantiate(graph, 0)
-    (err_rt,) = cudart.cudaGraphExecDestroy(graphExec)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    runtime.graph_exec_destroy(graphExec)
 
     # RT to DRV
-    err_rt, graphExec = cudart.cudaGraphInstantiate(graph, 0)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
-    driver.graph_exec_destroy(int(graphExec))
+    graphExec = runtime.graph_instantiate(graph, 0)
+    driver.graph_exec_destroy(graphExec)
 
-    (err_rt,) = cudart.cudaGraphDestroy(graph)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    runtime.graph_destroy(graph)
 
 
 def test_interop_deviceptr():
@@ -131,12 +113,10 @@ def test_interop_deviceptr():
     assert np.array_equal(h1, h2) is False
 
     # Initialize device memory
-    (err_rt,) = cudart.cudaMemset(dptr, 1, size)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    runtime.memset(dptr, 1, size)
 
     # D to h2
-    (err_rt,) = cudart.cudaMemcpy(h2, dptr, size, cudart.cudaMemcpyKind.cudaMemcpyDeviceToHost)
-    assert err_rt == cudart.cudaError_t.cudaSuccess
+    runtime.memcpy(h2, dptr, size, runtime.MemCpyKind.DEVICE_TO_HOST)
 
     # Validate h1 == h2
     assert np.array_equal(h1, h2)

@@ -2,8 +2,8 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 13.5.0. Do not modify it directly.
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=2bb745714536f71a09dd5dca50500988e0f048ea94e2a8fa6dcb4b034afc7aa7
 
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=3e51161ca1957af71e561bff1125d2ff9fb9ad1f74927dedfc1e0bf2d908dd7f
 ------
 driver
 ------
@@ -6552,7 +6552,6 @@ Data types used by CUDA driver
 .. autoclass:: cuda.bindings.driver.CUDA_HOST_NODE_PARAMS_v1
 .. autoclass:: cuda.bindings.driver.CUDA_HOST_NODE_PARAMS
 .. autoclass:: cuda.bindings.driver.CUDA_HOST_NODE_PARAMS_v2
-.. autoclass:: cuda.bindings.driver.CUDA_CONDITIONAL_NODE_PARAMS
 .. autoclass:: cuda.bindings.driver.CUgraphEdgeData
 .. autoclass:: cuda.bindings.driver.CUDA_GRAPH_INSTANTIATE_PARAMS
 .. autoclass:: cuda.bindings.driver.CUlaunchMemSyncDomainMap
@@ -8297,10 +8296,6 @@ Green context restrictions apply to memory copy operations only when the copy is
         When possible, use non-overlapping workqueue resources with other balanced green contexts.
 
 .. autoclass:: cuda.bindings.driver.CUdevResourceDesc
-.. autoclass:: cuda.bindings.driver.CUdevSmResource
-.. autoclass:: cuda.bindings.driver.CUdevWorkqueueConfigResource
-.. autoclass:: cuda.bindings.driver.CUdevWorkqueueResource
-.. autoclass:: cuda.bindings.driver.CU_DEV_SM_RESOURCE_GROUP_PARAMS
 .. autofunction:: cuda.bindings.driver.cuGreenCtxCreate
 .. autofunction:: cuda.bindings.driver.cuGreenCtxDestroy
 .. autofunction:: cuda.bindings.driver.cuCtxFromGreenCtx

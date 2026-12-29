@@ -311,8 +311,8 @@ def test_object_code_get_module_for_legacy_integration(init_cuda):
         ("const_size_bytes", int),
         ("local_size_bytes", int),
         ("num_regs", int),
-        ("ptx_version", int),
-        ("binary_version", int),
+        ("virtual_arch", int),
+        ("binary_arch", int),
         ("cache_mode_ca", bool),
         ("cluster_size_must_be_set", bool),
         ("max_dynamic_shared_size_bytes", int),
@@ -338,6 +338,57 @@ def test_read_only_kernel_attributes(get_saxpy_kernel_cubin, attr, expected_type
         assert isinstance(value, expected_type), f"Expected {attr} to be of type {expected_type}, but got {type(value)}"
         value = getattr(kernel.attributes[device.device_id], attr)
         assert isinstance(value, expected_type), f"Expected {attr} to be of type {expected_type}, but got {type(value)}"
+
+
+# A PTX module whose ``.version`` (PTX ISA 7.0) and ``.target`` (sm_75) differ,
+# so that the two cannot be confused (see GH #627).
+PTX_ISA_70_TARGET_SM75 = b"""
+.version 7.0
+.target sm_75
+.address_size 64
+
+.visible .entry test_kernel()
+{
+\tret;
+}
+"""
+
+
+@pytest.mark.agent_authored(model="claude-opus-5.5")
+def test_kernel_virtual_and_binary_arch(init_cuda):
+    dev = Device()
+    if int(dev.arch) < 75:
+        pytest.skip("PTX targeting sm_75 cannot be loaded on this device")
+    kernel = ObjectCode.from_ptx(PTX_ISA_70_TARGET_SM75).get_kernel("test_kernel")
+
+    # virtual_arch reports the PTX .target, not the PTX ISA .version (70).
+    assert kernel.attributes.virtual_arch == 75
+    # binary_arch reports the SASS the driver JIT-compiled for this device.
+    assert kernel.attributes.binary_arch == int(dev.arch)
+    assert kernel.attributes[dev].virtual_arch == 75
+    assert kernel.attributes[dev].binary_arch == int(dev.arch)
+
+
+@pytest.mark.agent_authored(model="claude-opus-5.5")
+@pytest.mark.parametrize(
+    "old_name, new_name",
+    [
+        ("ptx_version", "virtual_arch"),
+        ("binary_version", "binary_arch"),
+    ],
+)
+def test_deprecated_kernel_arch_attributes(get_saxpy_kernel_cubin, old_name, new_name):
+    kernel, _ = get_saxpy_kernel_cubin
+
+    with pytest.deprecated_call(match=rf"KernelAttributes\.{old_name} is deprecated.*{new_name}"):
+        value = getattr(kernel.attributes, old_name)
+    assert isinstance(value, int)
+    assert value == getattr(kernel.attributes, new_name)
+
+    for device in Device.get_all_devices():
+        with pytest.deprecated_call(match=rf"KernelAttributes\.{old_name}"):
+            value = getattr(kernel.attributes[device], old_name)
+        assert value == getattr(kernel.attributes[device], new_name)
 
 
 def test_device_node_update_supported(get_saxpy_kernel_cubin):
@@ -850,6 +901,23 @@ def test_kernel_from_handle_library_mismatch_warning(init_cuda):
         assert "does not match" in str(w[0].message)
 
     assert k.attributes.max_threads_per_block > 0
+
+
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_kernel_from_handle_warns_after_duplicate_lookup_is_dropped(init_cuda):
+    source = 'extern "C" __global__ void k() {}'
+    module = Program(source, code_type="c++").compile("cubin")
+    other = ObjectCode.from_cubin(module.code)
+    original = module.get_kernel("k")
+    assert int(other.handle) != int(module.handle)
+
+    duplicate = module.get_kernel("k")
+    assert int(duplicate.handle) == int(original.handle)
+    del duplicate
+
+    # The original wrapper is still alive, so a mismatched library must warn.
+    with pytest.warns(UserWarning, match="does not match"):
+        Kernel.from_handle(int(original.handle), other)
 
 
 def test_kernel_from_handle_foreign_kernel(init_cuda):

@@ -152,6 +152,14 @@ Holding any root or child handle therefore keeps the entire hierarchy
 alive. Only the root graph is destroyed with `cuGraphDestroy`; CUDA itself
 destroys embedded child graphs.
 
+Public graph cloning allocates the root owner and stages attachment metadata
+before calling `cuGraphClone`. If setup fails after CUDA creates the clone,
+rollback destroys the unpublished root and reports a destroy failure on the
+original exception. CUDA can report an earlier asynchronous error from
+`cuGraphDestroy`, so rollback disarms the root owner before the call to avoid
+retrying a potentially stale handle. If the clone survives, CUDA continues to
+own its user-object references.
+
 ```mermaid
 flowchart LR
     subgraph Hierarchy ["**GraphHierarchy**"]

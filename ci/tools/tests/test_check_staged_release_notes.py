@@ -8,8 +8,9 @@ from pathlib import Path
 
 import pytest
 
+from ci.tools import check_staged_release_notes
 from ci.tools.check_staged_release_notes import (
-    _build_indexed_release_notes,
+    _indexed_release_note_paths,
     missing_release_note_pairs,
 )
 
@@ -51,13 +52,13 @@ def test_numeric_notes_require_a_tracked_metapackage_counterpart(repo, package, 
     git(repo, "add", bindings)
     counterpart = f"cuda_python/docs/source/release/{version}-notes.rst"
 
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == [counterpart]
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == [counterpart]
 
     write_note(repo, "cuda_python", version)
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == [counterpart]
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == [counterpart]
 
     git(repo, "add", counterpart)
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == []
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == []
 
 
 @pytest.mark.parametrize(
@@ -74,13 +75,13 @@ def test_metapackage_notes_require_a_tracked_bindings_counterpart(repo, package,
     git(repo, "add", write_note(repo, "cuda_python", version))
     expected = f"{package}/docs/source/release/{version}-notes.rst"
 
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == [expected]
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == [expected]
 
     counterpart = write_note(repo, package, version)
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == [expected]
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == [expected]
 
     git(repo, "add", counterpart)
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == []
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == []
 
 
 @pytest.mark.agent_authored(model="gpt-6")
@@ -94,7 +95,32 @@ def test_templates_and_prerelease_notes_do_not_require_counterparts(repo):
     ]:
         git(repo, "add", write_note(repo, package, version))
 
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == []
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == []
+
+
+@pytest.mark.parametrize(
+    "package,version",
+    [
+        ("cuda_bindings_12", "12.9.x"),
+        ("cuda_bindings_13", "13.x.y"),
+        ("cuda_python", "13.x.Y"),
+        ("cuda_core", "1.X.y"),
+        ("cuda_pathfinder", "1.10.x"),
+    ],
+)
+@pytest.mark.agent_authored(model="GPT-6")
+def test_lowercase_draft_placeholders_fail_when_staged(repo, monkeypatch, capsys, package, version):
+    monkeypatch.setattr(check_staged_release_notes, "ROOT", repo)
+    incorrect = write_note(repo, package, version)
+    assert check_staged_release_notes.main() == 0
+
+    git(repo, "add", incorrect)
+    assert check_staged_release_notes.main() == 1
+    assert f"{incorrect}: rename to {version.upper()}-notes.rst" in capsys.readouterr().err
+
+    corrected = str(Path(incorrect).with_name(f"{version.upper()}-notes.rst"))
+    git(repo, "mv", incorrect, corrected)
+    assert check_staged_release_notes.main() == 0
 
 
 @pytest.mark.parametrize(
@@ -110,13 +136,13 @@ def test_wrong_major_note_does_not_satisfy_the_metapackage_counterpart(repo, pac
     git(repo, "add", write_note(repo, other_package, version))
     counterpart = f"{package}/docs/source/release/{version}-notes.rst"
 
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == [counterpart]
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == [counterpart]
 
     write_note(repo, package, version)
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == [counterpart]
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == [counterpart]
 
     git(repo, "add", counterpart)
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == []
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == []
 
 
 @pytest.mark.parametrize("package", ["cuda_bindings_13", "cuda_python"])
@@ -125,7 +151,7 @@ def test_wrong_major_note_does_not_satisfy_the_metapackage_counterpart(repo, pac
 def test_releases_before_the_pairing_policy_do_not_require_counterparts(repo, package, version):
     git(repo, "add", write_note(repo, package, version))
 
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == []
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == []
 
 
 @pytest.mark.agent_authored(model="gpt-6")
@@ -135,4 +161,4 @@ def test_staged_counterpart_deletion_is_detected_even_if_the_file_remains(repo):
     git(repo, "add", bindings, counterpart)
     git(repo, "rm", "--cached", counterpart)
 
-    assert missing_release_note_pairs(_build_indexed_release_notes(repo)) == [counterpart]
+    assert missing_release_note_pairs(_indexed_release_note_paths(repo)) == [counterpart]

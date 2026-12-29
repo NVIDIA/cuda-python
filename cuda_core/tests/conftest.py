@@ -34,6 +34,7 @@ except ImportError as e:
 pytest_plugins = ["cuda_python_test_helpers._pytest_plugin"]
 # END SYNCED PYTEST PLUGIN BOOTSTRAP
 
+from helpers import sticky_oom
 from helpers.constants import POOL_SIZE
 from helpers.memory import (
     MEMPOOL_RESOURCE_CLASSES,
@@ -86,6 +87,8 @@ def pytest_runtest_makereport(item, call):
     from helpers import oom_diagnostics
 
     oom_diagnostics.record_if_oom(item, call, report)
+    if report.when in ("setup", "call") and sticky_oom.is_oom_failure(report, call):
+        _stop_if_driver_is_stuck_in_oom(item)
     return report
 
 
@@ -93,6 +96,65 @@ def pytest_terminal_summary(terminalreporter):
     from helpers import oom_diagnostics
 
     oom_diagnostics.report_terminal_summary(terminalreporter)
+    if _sticky_oom_nodeid is not None:
+        terminalreporter.write_line("")
+        terminalreporter.write_line(
+            f"Driver stuck in CUDA_ERROR_OUT_OF_MEMORY after {_sticky_oom_nodeid} (NVBugs 7092346, "
+            f"#3472); stopped with exit code {sticky_oom.STICKY_OOM_EXIT_CODE} so CI can resume "
+            "in a fresh process."
+        )
+
+
+# NVBugs 7092346: on Windows a host pinned pool can leave the process stuck in
+# OOM. Stop the run at the first failing test that shows it and exit with a
+# dedicated code; ci/tools/run-tests restarts and skips the finished tests.
+# See helpers/sticky_oom.py.
+_sticky_oom_nodeid = None
+_unfinished_nodeids = set()
+
+
+def _stop_if_driver_is_stuck_in_oom(item):
+    global _sticky_oom_nodeid
+    if _sticky_oom_nodeid is not None or not sticky_oom.is_affected_platform():
+        return
+    if sticky_oom.process_is_stuck_in_oom():
+        _sticky_oom_nodeid = item.nodeid
+        item.session.shouldstop = f"driver stuck in CUDA_ERROR_OUT_OF_MEMORY (NVBugs 7092346) at {item.nodeid}"
+
+
+def pytest_runtest_logstart(nodeid, location):
+    # pytest-rerunfailures calls logstart and logfinish once per attempt.
+    _unfinished_nodeids.discard(nodeid)
+
+
+def pytest_runtest_logreport(report):
+    # Logged outcomes, not makereport's: pytest-rerunfailures relabels a failed
+    # attempt that it will rerun as "rerun" in between.
+    if report.failed or report.outcome == "rerun":
+        _unfinished_nodeids.add(report.nodeid)
+
+
+def pytest_runtest_logfinish(nodeid, location):
+    # The stuck driver may cause non-OOM failures before detection. Leave all
+    # failures for the fresh process, where deterministic failures recur.
+    # The trigger must also rerun even if an in-process rerun passed.
+    if nodeid != _sticky_oom_nodeid and nodeid not in _unfinished_nodeids:
+        sticky_oom.record_finished(nodeid)
+
+
+def pytest_collection_modifyitems(config, items):
+    finished = sticky_oom.finished_nodeids()
+    if not finished:
+        return
+    kept = [item for item in items if item.nodeid not in finished]
+    config.hook.pytest_deselected(items=[item for item in items if item.nodeid in finished])
+    items[:] = kept
+
+
+def pytest_sessionfinish(session, exitstatus):
+    # Only a stop for this reason: an internal or usage error must not be retried.
+    if _sticky_oom_nodeid is not None and exitstatus in (pytest.ExitCode.TESTS_FAILED, pytest.ExitCode.INTERRUPTED):
+        session.exitstatus = sticky_oom.STICKY_OOM_EXIT_CODE
 
 
 def _wrap_worker_cuda_test(func):
@@ -342,7 +404,7 @@ def _device_unset_current() -> bool:
     """
     ctx = handle_return(driver.cuCtxGetCurrent())
     if int(ctx) == 0:
-        # no active context, do nothing
+        # no current context, do nothing
         return False
     handle_return(driver.cuCtxPopCurrent())
     if hasattr(_device._tls, "devices"):
@@ -383,7 +445,7 @@ def deinit_all_contexts_function():
             if _device_unset_current():
                 # context was popped, continue until stack is empty
                 continue
-            # no active context, we are ready
+            # no current context, we are ready
             break
         else:
             raise RuntimeError(f"Number of iterations popping current CUDA contexts, exceded {max_iters}")

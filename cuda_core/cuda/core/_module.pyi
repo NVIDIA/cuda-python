@@ -60,13 +60,51 @@ class KernelAttributes:
         """int : The number of registers used by each thread of this function.
         This attribute is read-only."""
     @property
+    def virtual_arch(self) -> int:
+        """int : The virtual architecture the function's PTX was generated for.
+
+        This is the compute capability ``10 * major + minor`` of the
+        ``.target`` directive in the PTX, that is, the ``compute_XX`` of
+        ``-arch=compute_XX`` (for example, ``86`` for ``.target sm_86``).
+        It is *not* the PTX ISA version given by the ``.version`` directive,
+        which the CUDA driver does not expose.
+        This attribute is read-only.
+
+        .. versionadded:: 1.4.0
+        """
+    @property
+    def binary_arch(self) -> int:
+        """int : The architecture of the binary code (SASS) loaded for the function.
+
+        This is the compute capability ``10 * major + minor`` of the SASS that
+        the driver loaded for the queried device, for example ``89`` when PTX is
+        JIT-compiled for an ``sm_89`` device.
+        This attribute is read-only.
+
+        .. versionadded:: 1.4.0
+        """
+    @property
     def ptx_version(self) -> int:
-        """int : The PTX virtual architecture version for which the function was compiled.
-        This attribute is read-only."""
+        """int : Deprecated alias of :attr:`virtual_arch`.
+
+        Despite its name, this is not the PTX ISA version (``.version``)
+        but the virtual architecture (``.target``) of the PTX.
+        This attribute is read-only.
+
+        .. deprecated:: 1.4.0
+            Use :attr:`virtual_arch` instead. ``ptx_version`` will be removed
+            in ``cuda.core`` 2.0.0.
+        """
     @property
     def binary_version(self) -> int:
-        """int : The binary architecture version for which the function was compiled.
-        This attribute is read-only."""
+        """int : Deprecated alias of :attr:`binary_arch`.
+
+        This attribute is read-only.
+
+        .. deprecated:: 1.4.0
+            Use :attr:`binary_arch` instead. ``binary_version`` will be removed
+            in ``cuda.core`` 2.0.0.
+        """
     @property
     def cache_mode_ca(self) -> bool:
         """bool : Whether the function has been compiled with user specified option "-Xptxas --dlcm=ca" set.

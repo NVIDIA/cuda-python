@@ -36,41 +36,41 @@ def current_context_handle():
     return int(handle_return(driver.cuCtxGetCurrent()))
 
 
-def _assert_event_record_rejected_from_ambient_context(event):
-    """Assert that recording ``event`` into a stream from the ambient context fails.
+def _assert_event_record_rejected_from_current_context(event):
+    """Assert that recording ``event`` into a stream from the current context fails.
 
     An event and the stream it records must belong to the same context;
     otherwise cuEventRecord fails with CUDA_ERROR_INVALID_HANDLE. cuStreamCreate
-    creates the probe stream in whatever context is currently ambient, so this
+    creates the probe stream in whatever context is current, so this
     is a live check that ``event`` was not actually recorded from there.
     """
-    ambient_stream = handle_return(driver.cuStreamCreate(0))
+    probe_stream = handle_return(driver.cuStreamCreate(0))
     try:
-        (record_status,) = driver.cuEventRecord(event.handle, ambient_stream)
+        (record_status,) = driver.cuEventRecord(event.handle, probe_stream)
         assert record_status == driver.CUresult.CUDA_ERROR_INVALID_HANDLE, (
             "Recording an event into a stream from a different context should fail with "
             f"CUDA_ERROR_INVALID_HANDLE, got {record_status!r}"
         )
     finally:
-        handle_return(driver.cuStreamDestroy(ambient_stream))
+        handle_return(driver.cuStreamDestroy(probe_stream))
 
 
 def assert_device_operations_use_bound_context(device):
-    """Check that Device operations use its bound context and preserve the ambient context."""
+    """Check that Device operations use its bound context and preserve the current context."""
     bound_context = device.context
-    ambient_context_handle = current_context_handle()
-    assert int(bound_context.handle) != ambient_context_handle, (
-        "Precondition failed: the device's bound context must not be the current (ambient) context."
+    original_context_handle = current_context_handle()
+    assert int(bound_context.handle) != original_context_handle, (
+        "Precondition failed: the device's bound context must not be the current context."
     )
     stream = event = builder = None
 
     try:
         stream = device.create_stream()
         assert stream.context == bound_context
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
         # Live check: query the driver directly, rather than comparing cached
         # metadata, to confirm the stream was actually created in the bound
-        # context rather than whatever was ambient.
+        # context rather than whatever was current.
         if bound_context.is_green:
             # The legacy query rejects green streams on CUDA 12.9. In v2,
             # pCtx is the primary context; pGreenCtx identifies the green context.
@@ -86,34 +86,34 @@ def assert_device_operations_use_bound_context(device):
 
         event = device.create_event()
         assert event.context == bound_context
-        assert current_context_handle() == ambient_context_handle
-        # Only exercised when the ambient context belongs to a different
+        assert current_context_handle() == original_context_handle
+        # Only exercised when the current context belongs to a different
         # physical device: cuEventRecord's cross-context rejection is
         # guaranteed distinct there. Two contexts on the *same* device (e.g.
         # a green context vs. the primary context) may resolve to the same
         # underlying device context for this check, so skip rather than
         # assert unverified driver behavior.
-        if ambient_context_handle and int(handle_return(driver.cuCtxGetDevice())) != device.device_id:
-            _assert_event_record_rejected_from_ambient_context(event)
+        if original_context_handle and int(handle_return(driver.cuCtxGetDevice())) != device.device_id:
+            _assert_event_record_rejected_from_current_context(event)
 
         builder = device.create_graph_builder()
         assert builder.stream.context == bound_context
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
 
         device.sync()
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
 
         builder.close()
         builder = None
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
 
         event.close()
         event = None
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
 
         stream.close()
         stream = None
-        assert current_context_handle() == ambient_context_handle
+        assert current_context_handle() == original_context_handle
     finally:
         if builder is not None:
             builder.close()

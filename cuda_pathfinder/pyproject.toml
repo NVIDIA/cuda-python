@@ -96,7 +96,7 @@ Documentation = "https://nvidia.github.io/cuda-python/"
 packages = { find = { include = ["cuda*"] } }
 
 [tool.setuptools.dynamic]
-readme = { file = ["DESCRIPTION.rst"], content-type = "text/x-rst" }
+readme = { file = ["README.rst"], content-type = "text/x-rst" }
 
 [build-system]
 # Keep requires in sync with dependency-groups.build.
@@ -121,6 +121,8 @@ markers = [
     "agent_authored(model): agent-authored test not yet materially human-reviewed",
     "human_reviewed: agent-authored test materially reviewed or rewritten by a human",
     "human_authored: test authored primarily by a human",
+    # Search for "known_to_never_run_in_ci(reason, cases)" before editing; ci/tools/find_skipped_tests.py reads it.
+    "known_to_never_run_in_ci(reason, cases): test that no CI configuration runs; cases limits it to matching parameter ids",
 ]
 
 [tool.mypy]
@@ -129,6 +131,9 @@ markers = [
 # Basic settings
 python_version = "3.11"
 explicit_package_bases = true
+# Resolve `cuda.pathfinder` imports from this directory whatever the working
+# directory is. Without it the package's own imports are typed as `Any`.
+mypy_path = "$MYPY_CONFIG_FILE_DIR"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

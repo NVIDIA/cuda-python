@@ -7,6 +7,7 @@ from libcpp.vector cimport vector
 from libcpp cimport bool as cppbool
 from libcpp cimport nullptr_t, nullptr
 from libcpp.memory cimport unique_ptr
+from cpython.buffer cimport Py_buffer
 
 
 cdef extern from * nogil:
@@ -144,6 +145,7 @@ ctypedef fused ResT:
     int
     int32_t
     int64_t
+    size_t
     char
     float
     double
@@ -165,3 +167,4 @@ cdef int get_nested_resource_ptr(nested_resource[ResT] &in_out_ptr, object obj, 
 
 cdef bint is_nested_sequence(data)
 cdef void* get_buffer_pointer(buf, Py_ssize_t size, readonly=*) except*
+cdef int acquire_contiguous_buffer(object obj, Py_buffer* view) except -1

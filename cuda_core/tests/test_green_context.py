@@ -2,9 +2,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import textwrap
+
 import numpy as np
 import pytest
+from cuda_python_test_helpers.subprocess_runner import run_python_snippet
 from helpers.contexts import assert_device_operations_use_bound_context, current_context_handle, use_context
+from helpers.misc import run_in_threads
 
 from cuda.core import (
     ContextOptions,
@@ -23,6 +27,7 @@ from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
 from cuda.core._utils.version import BUILD_CUDA_MAJOR, driver_version
 from cuda.core.graph import GraphDefinition
 from cuda.core.typing import WorkqueueSharingScopeType
+from cuda_python_test_helpers import IS_WINDOWS, under_compute_sanitizer
 
 # ---------------------------------------------------------------------------
 # Kernel source
@@ -226,6 +231,106 @@ def test_create_context_rejects_unsupported_resource(init_cuda):
     assert current_context_handle() == original_context
 
 
+@pytest.mark.skipif(not IS_WINDOWS, reason="the primary-context probe is Windows-only")
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_create_context_preserves_blocking_stream_capture(sm_resource):
+    code = textwrap.dedent(
+        """
+        from cuda.core import ContextOptions, Device, SMResourceOptions
+        from cuda.core._utils.cuda_utils import driver, handle_return
+
+        dev = Device(0)
+        dev.set_current()
+        groups, _ = dev.resources.sm.split(SMResourceOptions(count=None))
+        options = ContextOptions(resources=[groups[0]])
+        stream = handle_return(driver.cuStreamCreate(driver.CUstream_flags.CU_STREAM_DEFAULT))
+        try:
+            handle_return(driver.cuStreamBeginCapture(stream, driver.CUstreamCaptureMode.CU_STREAM_CAPTURE_MODE_GLOBAL))
+            try:
+                dev.create_context(options).close()
+            finally:
+                status, graph = driver.cuStreamEndCapture(stream)
+                if graph is not None:
+                    handle_return(driver.cuGraphDestroy(graph))
+            handle_return((status,))
+        finally:
+            handle_return(driver.cuStreamDestroy(stream))
+        """
+    )
+    # Make the test exercise the legacy default-stream behavior regardless of
+    # how the parent test process configured cuda-bindings.
+    run_python_snippet(code, timeout=120, unset_env=("CUDA_PYTHON_CUDA_PER_THREAD_DEFAULT_STREAM",))
+
+
+@pytest.mark.skipif(not IS_WINDOWS, reason="the primary-context probe is Windows-only")
+@pytest.mark.agent_authored(model="gpt-6.2-sol")
+def test_create_context_does_not_keep_primary_context_active(sm_resource):
+    code = textwrap.dedent(
+        """
+        from contextlib import closing
+
+        from cuda.core import ContextOptions, Device, SMResourceOptions
+        from cuda.core._utils.cuda_utils import driver, handle_return
+
+        dev = Device(0)
+        groups, _ = dev.resources.sm.split(SMResourceOptions(count=None))
+        options = ContextOptions(resources=[groups[0]])
+        assert not handle_return(driver.cuDevicePrimaryCtxGetState(0))[1]
+        with closing(dev.create_context(options)):
+            # The first green context activates the primary context, so the
+            # second creation probes it even though nothing is current.
+            assert handle_return(driver.cuDevicePrimaryCtxGetState(0))[1]
+            dev.create_context(options).close()
+            assert not int(handle_return(driver.cuCtxGetCurrent()))
+        assert not handle_return(driver.cuDevicePrimaryCtxGetState(0))[1]
+        """
+    )
+    run_python_snippet(code, timeout=120)
+
+
+@pytest.mark.skipif(not IS_WINDOWS, reason="the primary-context probe is Windows-only")
+@pytest.mark.skipif(under_compute_sanitizer(), reason="the child deliberately faults the device")
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_create_context_after_sticky_error_raises(sm_resource):
+    """create_context() raises the sticky error of a poisoned primary context instead of crashing (#3888)."""
+    code = textwrap.dedent(
+        """
+        from cuda.core import ContextOptions, Device, LaunchConfig, Program, ProgramOptions, SMResourceOptions, launch
+        from cuda.core._utils.cuda_utils import CUDAError, driver, handle_return
+
+        dev = Device(0)
+        dev.set_current()
+        groups, _ = dev.resources.sm.split(SMResourceOptions(count=None))
+        prog = Program(
+            'extern "C" __global__ void boom() { *(volatile int*)0x1234 = 1; }',
+            code_type="c++",
+            options=ProgramOptions(arch=f"sm_{dev.arch}"),
+        )
+        kernel = prog.compile("cubin").get_kernel("boom")
+        try:
+            launch(dev.default_stream, LaunchConfig(grid=1, block=1), kernel)
+            dev.sync()
+        except CUDAError as exc:
+            assert "CUDA_ERROR_ILLEGAL_ADDRESS" in str(exc), exc
+        else:
+            raise AssertionError("the faulting kernel did not poison the context")
+
+        # The child exits after the check; do not restore the poisoned context.
+        handle_return(driver.cuCtxPopCurrent())
+        assert not int(handle_return(driver.cuCtxGetCurrent()))
+
+        try:
+            dev.create_context(ContextOptions(resources=[groups[0]]))
+        except CUDAError as exc:
+            assert "CUDA_ERROR_ILLEGAL_ADDRESS" in str(exc), exc
+        else:
+            raise AssertionError("create_context() succeeded on a poisoned device")
+        assert not int(handle_return(driver.cuCtxGetCurrent()))
+        """
+    )
+    run_python_snippet(code, timeout=120)
+
+
 @pytest.mark.agent_authored(model="claude-opus-4.8")
 def test_context_handle_alias_and_closed_queries(init_cuda, sm_resource):
     """``Context._handle`` mirrors ``.handle``; after a (non-current) green
@@ -254,6 +359,69 @@ def test_set_current_rejects_closed_context(init_cuda, sm_resource):
     assert bool(ctx) is True  # Preserve backward-compatible truthiness after close.
     with pytest.raises(RuntimeError, match="Context has been closed"):
         init_cuda.set_current(ctx)
+
+
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_close_on_other_thread_keeps_current_green_context_alive(init_cuda, sm_resource):
+    """close() on another thread does not destroy a green context that is still current here (#3534)."""
+    dev = init_cuda
+    primary = dev.context
+    groups, _ = sm_resource.split(SMResourceOptions(count=None))
+    ctx = dev.create_context(ContextOptions(resources=[groups[0]]))
+    dev.set_current(ctx)
+    try:
+        run_in_threads([ctx.close], timeout=60)
+        assert ctx.is_closed
+        # The context is still alive and current on this thread.
+        assert dev.context.is_green
+        dev.create_stream().sync()
+    finally:
+        previous = dev.set_current(primary)
+    assert previous.is_green
+    assert not previous.is_closed
+
+
+@pytest.mark.agent_authored(model="claude-opus-5-5")
+def test_create_context_at_reused_address_is_green(init_cuda, sm_resource):
+    """create_context() returns a live green context when the driver reuses the
+    address of a destroyed context that cuda.core saw only as a plain Context (#3533)."""
+    dev = init_cuda
+    primary = dev.context
+    groups, _ = sm_resource.split(SMResourceOptions(count=None))
+    opts = ContextOptions(resources=[groups[0]])
+    res = handle_return(driver.cuDeviceGetDevResource(dev.device_id, driver.CUdevResourceType.CU_DEV_RESOURCE_TYPE_SM))
+    desc = handle_return(driver.cuDevResourceGenerateDesc([res], 1))
+    flags = driver.CUgreenCtxCreate_flags.CU_GREEN_CTX_DEFAULT_STREAM
+
+    # The plain Context must belong to a context that cuda.core did not
+    # create and that is then destroyed. Retry until the driver reuses its
+    # CUcontext address for the next green context.
+    for _ in range(20):
+        foreign = handle_return(driver.cuGreenCtxCreate(desc, dev.device_id, flags))
+        try:
+            handle_return(driver.cuCtxSetCurrent(handle_return(driver.cuCtxFromGreenCtx(foreign))))
+            # cuda.core did not create this context, so set_current() returns
+            # a plain, non-owning Context for it.
+            stale = dev.set_current(primary)
+        finally:
+            handle_return(driver.cuGreenCtxDestroy(foreign))
+        assert not stale.is_green
+        green = dev.create_context(opts)
+        if int(green.handle) == int(stale.handle):
+            break
+        green.close()
+    else:
+        pytest.skip("driver did not reuse the destroyed context's CUcontext address")
+
+    # Do not compare green with stale: Context equality compares raw CUcontext
+    # values, so they are equal with or without the fix.
+    try:
+        assert green.is_green
+        stream = green.create_stream()
+        stream.sync()
+        stream.close()
+    finally:
+        green.close()
 
 
 # ---------------------------------------------------------------------------
@@ -639,24 +807,28 @@ class TestGreenContextLifecycle:
         ):
             init_cuda.create_texture_object(resource=ResourceDescriptor.from_opaque_array(array))
 
-    def test_close_while_current_raises(self, init_cuda, green_ctx):
-        """close() on a current context raises — test via set_current."""
+    @pytest.mark.agent_authored(model="claude-opus-5-5")
+    def test_close_while_current_keeps_context_alive(self, init_cuda, green_ctx):
+        """close() on the thread where set_current made the context current keeps it usable there."""
         dev = init_cuda
-        with use_context(dev, green_ctx), pytest.raises(RuntimeError, match="while it is current"):
+        with use_context(dev, green_ctx):
             green_ctx.close()
+            assert green_ctx.is_closed
+            assert dev.context.is_green
+            dev.create_stream().sync()
 
     def test_set_current_swap_regression(self, init_cuda, green_ctx):
-        """set_current still works (backward compat) and preserves identity."""
+        """set_current still works (backward compat) and round-trips the context."""
         dev = init_cuda
         with use_context(dev, green_ctx):
             pass  # just verify push/pop works
-        # Swap again and check identity round-trip
+        # Swap again and check the context round-trips
         prev = dev.set_current(green_ctx)
         try:
             assert prev is not None
         finally:
             restored = dev.set_current(prev)
-        assert restored is green_ctx
+        assert restored == green_ctx
         assert restored.is_green
 
 

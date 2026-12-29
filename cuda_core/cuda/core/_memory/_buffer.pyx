@@ -350,7 +350,7 @@ cdef class Buffer:
         cdef int device_id
         if not h_ctx:
             # Spawned processes unpickle arguments before entering their target,
-            # so initialize the context needed to bind the default-stream token.
+            # so initialize the context to assign to the default-stream token.
             device_id = mr.device_id
             (Device(device_id) if device_id >= 0 else Device()).set_current()
         # The parent process's stream is not portable across processes, so the
@@ -497,7 +497,7 @@ cdef class Buffer:
         ------
         RuntimeError
             If the buffer is already closed, or if a default-stream token
-            cannot be bound because no CUDA context is current.
+            cannot be assigned a context because no CUDA context is current.
         TypeError
             If ``stream`` is ``None`` or is not an accepted stream object.
 

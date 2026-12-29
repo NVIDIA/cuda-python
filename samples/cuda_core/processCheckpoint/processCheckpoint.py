@@ -25,7 +25,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # /// script
-# dependencies = ["cuda-python>=13.0.0,<13.3.0", "cuda-core>=1.0.0", "numpy>=2.3.2"]
+# dependencies = ["cuda-core[cu13]>=1.3.0", "numpy>=2.3.2"]
 # ///
 
 """
@@ -59,6 +59,11 @@ from cuda.core import (
 
 EXIT_WAIVED = int(os.environ.get("CUDA_PYTHON_SAMPLE_WAIVER_EXIT_CODE", "2"))
 
+# Prefix of the RuntimeError that cuda.core.checkpoint raises when the driver
+# lacks checkpoint support (e.g. under WSL, where cuCheckpointProcessLock
+# returns CUDA_ERROR_NOT_SUPPORTED).
+CHECKPOINT_NOT_SUPPORTED = "CUDA checkpointing is not supported"
+
 # Small fill kernel: deterministic, non-trivial pattern so the before/after
 # hashes would disagree on any bit flip.
 KERNEL_SRC = r"""
@@ -85,6 +90,10 @@ class StepTiming:
     label: str
     duration_ms: float
     state_after: str
+
+
+class CheckpointNotSupportedError(Exception):
+    """The driver cannot checkpoint this process; nothing was changed."""
 
 
 def _cu_check(result) -> None:
@@ -129,7 +138,16 @@ def run_lifecycle(proc: checkpoint.Process, lock_timeout_ms: int) -> list[StepTi
     """
     timings: list[StepTiming] = [StepTiming("initial", 0.0, proc.state)]
 
-    ms = _time_call(proc.lock, timeout_ms=lock_timeout_ms)
+    # Some drivers report checkpoint support but reject the first lock (e.g.
+    # WSL). lock() is the first step that changes process state, so an
+    # unsupported error here leaves nothing to undo. Errors from later steps
+    # are real failures and propagate.
+    try:
+        ms = _time_call(proc.lock, timeout_ms=lock_timeout_ms)
+    except RuntimeError as e:
+        if not str(e).startswith(CHECKPOINT_NOT_SUPPORTED):
+            raise
+        raise CheckpointNotSupportedError(str(e)) from e
     timings.append(StepTiming("lock", ms, proc.state))
 
     ms = _time_call(proc.checkpoint)
@@ -236,7 +254,11 @@ def main():
         print()
         print("Running checkpoint lifecycle on self ...")
         proc = checkpoint.Process(os.getpid())
-        timings = run_lifecycle(proc, args.lock_timeout_ms)
+        try:
+            timings = run_lifecycle(proc, args.lock_timeout_ms)
+        except CheckpointNotSupportedError as e:
+            print(f"{e} Waiving this sample.")
+            return EXIT_WAIVED
         print_timings(timings)
 
         hash_after = hash_device_buffer(device_buffer, host)

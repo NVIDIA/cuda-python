@@ -13,6 +13,7 @@ reproducers, documentation improvements, and code changes are welcome.
     - [Updating your clone](#updating-your-clone)
     - [Why the clone matters](#why-the-clone-matters)
     - [Symptoms of a bad clone](#symptoms-of-a-bad-clone)
+  - [Dependency groups](#dependency-groups)
   - [Transferring fixes between bindings roots](#transferring-fixes-between-bindings-roots)
   - [Development on Windows](#development-on-windows)
     - [Enabling git symlinks](#enabling-git-symlinks)
@@ -189,6 +190,41 @@ hyphens replaced by underscores: `..._FOR_CUDA_BINDINGS`, `..._FOR_CUDA_CORE`,
 `..._FOR_CUDA_PATHFINDER`, `..._FOR_CUDA_PYTHON`. Use this only when you
 genuinely cannot provide tags; it is not a substitute for a correct clone.
 
+## Dependency groups
+
+Each subpackage (`cuda_bindings_12`, `cuda_bindings_13`, `cuda_core`, and
+`cuda_pathfinder`) defines [PEP 735](https://peps.python.org/pep-0735/)
+`[dependency-groups]` in its `pyproject.toml` so developers and QA can install
+build and test requirements without adding them to package runtime extras.
+
+| Group | Packages | Purpose |
+| --- | --- | --- |
+| `build` | All four | Build-system requirements (useful with `--no-build-isolation`) |
+| `test` | All four | Base test suite dependencies (`pytest` and plugins) |
+| `test-ft` | All four | Additional test dependencies for free-threaded Python builds |
+| `test-cu12`, `test-cu13` | `cuda_core`, `cuda_pathfinder` | `test` plus CUDA 12 or CUDA 13 test dependencies (e.g., CuPy / CTK libraries) |
+
+Using `--group` requires `pip >= 25.1` (or `uv pip`). Run from the target
+package directory (or pass `--group <package>/pyproject.toml:<group>` from the
+repository root):
+
+```console
+# Editable install with base test dependencies (e.g., cuda_bindings_13)
+$ cd cuda_bindings_13
+$ python -m pip install -v -e . --group test
+
+# Editable install with CUDA-major test dependencies (e.g., cuda_core)
+$ cd cuda_core
+$ python -m pip install -v -e ".[cu13]" --group test-cu13
+
+# QA / pre-built wheel testing: install only the test group(s)
+$ cd cuda_bindings_13
+$ python -m pip install --group test
+# On free-threaded Python, also include test-ft:
+$ python -m pip install --group test --group test-ft
+```
+
+`uv pip install` accepts the same `--group` flags.
 
 ## Transferring fixes between bindings roots
 

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # This code was automatically generated across versions from 12.0.1 to 13.5.0. Do not modify it directly.
-# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=75640ee43762d0c259e6720c8d80bafbc5ba178a32133367cf31f2a21d828c6d
+# CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=8be31ef4c1f5208702a11ff44167180821ad89bf5c03d71c4efaee7bde7d72df
 
 
 # <<<< PREAMBLE CONTENT >>>>
@@ -54,6 +54,7 @@ import threading as _cyb_threading
 
 cdef int _cyb___py_nvjitlink_init = 0
 cdef dict _cyb_func_ptrs = None
+cdef object _cyb_func_ptrs_lock = _cyb_threading.Lock()
 cdef object _cyb_symbol_lock = _cyb_threading.Lock()
 
 # <<<< END OF PREAMBLE CONTENT >>>>
@@ -125,25 +126,26 @@ cdef inline int _check_or_init_nvjitlink() except -1 nogil:
     return _init_nvjitlink()
 
 
-cpdef dict _inspect_function_pointers():
-    global _cyb_func_ptrs
-    if _cyb_func_ptrs is not None:
-        return _cyb_func_ptrs
-
+cdef dict _build_function_pointers():
     _check_or_init_nvjitlink()
     cdef dict data = {}
     cdef Py_ssize_t i
     for i in range(_cyb_nvjitlink_n_functions):
         data['__' + _cyb_nvjitlink_names[i].decode()] = <intptr_t>_cyb_nvjitlink_slots[i][0]
-    _cyb_func_ptrs = data
     return data
 
 
-cpdef _inspect_function_pointer(str name):
+cpdef dict _inspect_function_pointers():
     global _cyb_func_ptrs
     if _cyb_func_ptrs is None:
-        _cyb_func_ptrs = _inspect_function_pointers()
-    return _cyb_func_ptrs[name]
+        with _cyb_func_ptrs_lock:
+            if _cyb_func_ptrs is None:
+                _cyb_func_ptrs = _build_function_pointers()
+    return _cyb_func_ptrs
+
+
+cpdef _inspect_function_pointer(str name):
+    return _inspect_function_pointers()[name]
 
 
 

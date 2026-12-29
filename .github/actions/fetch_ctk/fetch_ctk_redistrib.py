@@ -38,11 +38,14 @@ COMPONENT_ALIASES: dict[str, tuple[str, ...]] = {
 #     https://developer.download.nvidia.com/compute/cuda/redist/redistrib_<ver>.json \
 #     | sha256sum
 KNOWN_REDISTRIB_SHA256: dict[str, str] = {
+    "12.0.1": "14edfe941958212d184fac97890ddd2e5eb05383ff3601e27f37a8514a215fef",
     "12.6.3": "9c598598457a6463eb92889080c16b2b9dc04150e501b8bfc1536d403ba70aaf",
     "12.9.1": "8335301010b0023ee1ff61eb11e2600ca62002d76780de4089011ad77e0c7630",
+    "12.9.2": "236b051e6c7915a31ed9da369ea74ddb5b0fbf77eb1dffc10640e7ce6ed10257",
     "13.0.2": "fce66717a81c510ffeb89ecc3e79849ab34af3b80139f750876d9033e31d71c2",
     "13.4.2": "015b97aa3977d4d0bade1631b226b6d4cbe48751cc841aad9193295df7f9047a",
     "13.5.0": "401529e951b845788177f999c0756c520c4d0db1cd4cd05c0a295e331884b596",
+    "13.5.1": "81f1329f2a63653bbc90ca8c4bdbb818490faa2f44073e48085fb72fe8bff443",
 }
 
 

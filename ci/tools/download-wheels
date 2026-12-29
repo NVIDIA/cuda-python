@@ -91,8 +91,7 @@ fi
 IS_BINDINGS_RELEASE=false
 if [[ "$COMPONENT" != "all" \
         && "$COMPONENT" =~ ^cuda-(bindings|python)$ \
-        && ( "$GIT_TAG" == v* \
-            || ( "$COMPONENT" == "cuda-python" && -n "$RESOLVED_BINDINGS_PACKAGE_JSON" ) ) ]]; then
+        && ( "$GIT_TAG" == v* || -n "$RESOLVED_BINDINGS_PACKAGE_JSON" ) ]]; then
     IS_BINDINGS_RELEASE=true
 fi
 
