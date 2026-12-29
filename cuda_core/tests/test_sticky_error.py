@@ -137,6 +137,8 @@ def _run_child_pytest(tmp_path, source, *extra_args):
         "PYTHONPATH": os.pathsep.join(filter(None, (str(tests_dir), os.environ.get("PYTHONPATH")))),
     }
     env.pop(sticky_oom.DONE_FILE_ENV, None)
+    # init_cuda reads device.device_id when this is set, which the fake devices below lack.
+    env.pop("CUDA_CORE_TEST_BLOCKING_SYNC", None)
     result = subprocess.run(  # noqa: S603 - trusted interpreter and test-owned arguments
         [sys.executable, "-m", "pytest", "--noconftest", "-p", "conftest", *extra_args, "-v", test_file.name],
         capture_output=True,
@@ -201,25 +203,124 @@ def test_after_two():
     [(LAUNCH_FAILED, False), (None, True)],
     ids=["poisoned", "context-healthy"],
 )
+@pytest.mark.parametrize(
+    ("marker", "rerun_args"),
+    [("@pytest.mark.flaky(reruns=2)\n", ()), ("", ("--reruns", "2"))],
+    ids=["flaky-marker", "global-reruns"],
+)
 @pytest.mark.thread_unsafe(reason="spawns pytest subprocesses")
 @pytest.mark.agent_authored(model="claude-sonnet-5-5")
-def test_flaky_test_is_not_retried_once_the_context_is_poisoned(tmp_path, probe_result, retried):
-    # A retry would replace the traceback of the attempt that hit the fault.
-    pytest.importorskip("pytest_rerunfailures")
+def test_test_is_not_retried_once_the_context_is_poisoned(tmp_path, probe_result, retried, marker, rerun_args):
+    # A retry would replace the traceback of the attempt that hit the fault. Both ways of
+    # asking for retries must be stopped, including --reruns on a test with no flaky marker.
     returncode, output = _run_child_pytest(
         tmp_path,
         _CHILD_PRELUDE.format(probe=probe_result)
         + f"""
 
+{marker}def test_trigger():
+    raise RuntimeError("{LAUNCH_FAILED}: unspecified launch failure")
+""",
+        "-p",
+        "pytest_rerunfailures",
+        *rerun_args,
+    )
+    assert returncode == pytest.ExitCode.TESTS_FAILED, output
+    assert ("test_poisoned.py::test_trigger RERUN" in output) is retried, output
+
+
+@pytest.mark.thread_unsafe(reason="spawns pytest subprocesses")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_module_fixtures_are_finalized_when_the_run_stops_for_a_poisoned_context(tmp_path):
+    # With a flaky marker that does not set reruns=0, pytest-rerunfailures still counts one
+    # rerun and suspends the module, class and session finalizers for it. The run then stops
+    # instead of rerunning, and the finalizers never run.
+    returncode, output = _run_child_pytest(
+        tmp_path,
+        _CHILD_PRELUDE.format(probe=LAUNCH_FAILED)
+        + f"""
+import pathlib
+
+
+@pytest.fixture(scope="module")
+def module_resource():
+    yield
+    pathlib.Path("module_resource_finalized").write_text("done")
+
+
 @pytest.mark.flaky(reruns=2)
-def test_trigger():
+def test_trigger(module_resource):
     raise RuntimeError("{LAUNCH_FAILED}: unspecified launch failure")
 """,
         "-p",
         "pytest_rerunfailures",
     )
     assert returncode == pytest.ExitCode.TESTS_FAILED, output
-    assert ("test_poisoned.py::test_trigger RERUN" in output) is retried, output
+    assert f"poisoned by {LAUNCH_FAILED}" in output, output
+    assert (tmp_path / "module_resource_finalized").exists(), output
+
+
+@pytest.mark.thread_unsafe(reason="spawns pytest subprocesses")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_stopping_for_a_poisoned_context_needs_no_rerun_plugin(tmp_path):
+    # Without pytest-rerunfailures there is no flaky marker to register: adding one anyway
+    # would warn, and fail the run under --strict-markers.
+    returncode, output = _run_child_pytest(
+        tmp_path,
+        _CHILD_PRELUDE.format(probe=LAUNCH_FAILED)
+        + f"""
+
+def test_trigger():
+    raise RuntimeError("{LAUNCH_FAILED}: unspecified launch failure")
+
+
+def test_after():
+    pass
+""",
+        "--strict-markers",
+        "-W",
+        "error::pytest.PytestUnknownMarkWarning",
+    )
+    assert returncode == pytest.ExitCode.TESTS_FAILED, output
+    assert "INTERNALERROR" not in output, output
+    assert f"poisoned by {LAUNCH_FAILED}" in output, output
+    assert "test_poisoned.py::test_after PASSED" not in output, output
+
+
+@pytest.mark.parametrize(
+    ("probe_result", "exit_code"),
+    [
+        # The fault is the real failure: report it as an ordinary failure, not a restart request.
+        (LAUNCH_FAILED, pytest.ExitCode.TESTS_FAILED),
+        # A stuck driver alone keeps asking for the restart.
+        (None, sticky_oom.STICKY_OOM_EXIT_CODE),
+    ],
+    ids=["poisoned-context", "oom-only"],
+)
+@pytest.mark.thread_unsafe(reason="spawns pytest subprocesses")
+@pytest.mark.agent_authored(model="claude-sonnet-5-5")
+def test_poisoned_context_is_never_reported_as_a_restartable_oom(tmp_path, probe_result, exit_code):
+    # ci/tools/run-tests restarts the run on exit code 75, which would hide the fault behind
+    # a fresh process. Both stop reasons are active here: the OOM checks are forced to match.
+    returncode, output = _run_child_pytest(
+        tmp_path,
+        _CHILD_PRELUDE.format(probe=probe_result)
+        + f"""
+from helpers import sticky_oom
+
+sticky_oom.is_affected_platform = lambda: True
+sticky_oom.process_is_stuck_in_oom = lambda: True
+sticky_oom.is_oom_failure = lambda report, call: True
+
+
+def test_trigger():
+    raise RuntimeError("{LAUNCH_FAILED}: unspecified launch failure")
+""",
+    )
+    assert returncode == exit_code, output
+    # The summary must not promise a restart that will not happen.
+    assert (f"exit code {sticky_oom.STICKY_OOM_EXIT_CODE}" in output) is (probe_result is None), output
+    assert (f"poisoned by {LAUNCH_FAILED}" in output) is (probe_result is not None), output
 
 
 @pytest.mark.parametrize(

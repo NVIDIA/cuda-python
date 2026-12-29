@@ -98,7 +98,7 @@ def pytest_terminal_summary(terminalreporter):
     from helpers import oom_diagnostics
 
     oom_diagnostics.report_terminal_summary(terminalreporter)
-    if _sticky_oom_nodeid is not None:
+    if _sticky_oom_nodeid is not None and _poisoned_context is None:
         terminalreporter.write_line("")
         terminalreporter.write_line(
             f"Driver stuck in CUDA_ERROR_OUT_OF_MEMORY after {_sticky_oom_nodeid} (NVBugs 7092346, "
@@ -147,10 +147,14 @@ def _stop_run_for_poisoned_context(item, error_name):
         _poisoned_context = (item.nodeid, error_name)
         item.session.shouldfail = f"CUDA context poisoned by {error_name} at {item.nodeid}"
     # pytest-rerunfailures retries before pytest looks at shouldfail, and the retry would
-    # replace this attempt's traceback. The plugin re-reads the marker's condition before
-    # each retry, so this stops retries only once the context is known to be poisoned.
-    if item.get_closest_marker("flaky") is not None:
-        item.add_marker(pytest.mark.flaky(condition=False), append=False)
+    # replace this attempt's traceback. The plugin sets execution_count only while its retry
+    # loop is active (@pytest.mark.flaky, --reruns, ...), so the marker is added only then:
+    # adding it without the plugin would warn (or fail under --strict-markers). It re-reads
+    # the marker before each retry, so this stops retries only once the context is known to
+    # be poisoned. reruns=0 matters too: without it the plugin counts one rerun and suspends
+    # the module, class and session finalizers for a retry that never comes.
+    if hasattr(item, "execution_count"):
+        item.add_marker(pytest.mark.flaky(reruns=0, condition=False), append=False)
 
 
 def _stop_if_context_is_poisoned(item, call):
@@ -192,8 +196,13 @@ def pytest_collection_modifyitems(config, items):
 
 
 def pytest_sessionfinish(session, exitstatus):
-    # Only a stop for this reason: an internal or usage error must not be retried.
-    if _sticky_oom_nodeid is not None and exitstatus in (pytest.ExitCode.TESTS_FAILED, pytest.ExitCode.INTERRUPTED):
+    # Only a stop for this reason: an internal or usage error must not be retried. A poisoned
+    # context is never retried either: a fresh process would hide the fault behind a green run.
+    if (
+        _sticky_oom_nodeid is not None
+        and _poisoned_context is None
+        and exitstatus in (pytest.ExitCode.TESTS_FAILED, pytest.ExitCode.INTERRUPTED)
+    ):
         session.exitstatus = sticky_oom.STICKY_OOM_EXIT_CODE
 
 
