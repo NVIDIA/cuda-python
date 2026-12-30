@@ -67,6 +67,8 @@ class ObjectCodeFormatType(StrEnum):
     * ``FATBIN`` — fat binary bundling multiple device images.
     * ``OBJECT`` — host object containing device code.
     * ``LIBRARY`` — device code library.
+    * ``TILEIR`` — CUDA Tile IR bytecode (CUDA 13.3+).
+    * ``ANY`` — generic linker input whose format is detected by nvJitLink (nvJitLink 12.4+, input-only).
     """
 
     PTX = "ptx"
@@ -75,6 +77,8 @@ class ObjectCodeFormatType(StrEnum):
     FATBIN = "fatbin"
     OBJECT = "object"
     LIBRARY = "library"
+    TILEIR = "tileir"
+    ANY = "any"
 
 
 class CompilerBackendType(StrEnum):

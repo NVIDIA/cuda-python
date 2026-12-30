@@ -969,7 +969,8 @@ def test_make_program_cache_key_ptx_ignores_nvrtc_only_options():
     for kw in (
         {"define_macro": "FOO"},
         {"frandom_seed": "1234"},
-        {"ofast_compile": "min"},
+        {"wreorder": True},
+        {"fno_signed_zeros": True},
         {"std": "c++17"},
         {"disable_warnings": True},
     ):
@@ -3083,3 +3084,88 @@ def test_filestream_startup_ignores_temp_that_vanishes_during_accounting(tmp_pat
         assert cache[b"new"] == b"n" * 16
         assert surviving_temp.read_bytes() == b"t" * 16
         assert cache._tracked_size_bytes == 96
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_make_program_cache_key_ptx_includes_ofast_compile_and_device_code_optimize():
+    base = _make_key(code=".version 7.0", code_type="ptx", options=_opts())
+    assert _make_key(code=".version 7.0", code_type="ptx", options=_opts(ofast_compile="min")) != base
+    assert _make_key(code=".version 7.0", code_type="ptx", options=_opts(device_code_optimize=False)) != base
+    assert _make_key(code=".version 7.0", code_type="ptx", options=_opts(device_code_optimize=True)) != base
+    assert _make_key(code=".version 7.0", code_type="ptx", options=_opts(device_code_optimize=False)) != _make_key(
+        code=".version 7.0", code_type="ptx", options=_opts(device_code_optimize=True)
+    )
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_make_program_cache_key_nvvm_latest_and_ptx_version_target():
+    k_none = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts())
+    k_false = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts(nvvm_latest=False))
+    k_true = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts(nvvm_latest=True))
+    assert k_none == k_false
+    assert k_true != k_none
+
+    k_ptx86 = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts(ptx_version_target=86))
+    k_ptx94 = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts(ptx_version_target=94))
+    assert k_ptx86 != k_none
+    assert k_ptx86 != k_ptx94
+
+    for kw in ({"nvvm_latest": True}, {"ptx_version_target": 86}):
+        with pytest.raises(ValueError):
+            _make_key(code=".version 7.0", code_type="ptx", target_type="cubin", options=_opts(**kw))
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_make_program_cache_key_tileir_target():
+    k_tile = _make_key(
+        code="__tile_global__ void k() {}",
+        code_type="c++",
+        target_type="tileir",
+        options=_opts(std="c++20", enable_tile=True),
+    )
+    k_tile_only = _make_key(
+        code="__tile_global__ void k() {}",
+        code_type="c++",
+        target_type="tileir",
+        options=_opts(std="c++20", tile_only=True),
+    )
+    assert k_tile != k_tile_only
+
+    for bad_code_type in ("ptx", "nvvm"):
+        with pytest.raises(ValueError, match="not valid for code_type"):
+            _make_key(code="x", code_type=bad_code_type, target_type="tileir", options=_opts())
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_make_program_cache_key_nvvm_llvm_version_changes_key(monkeypatch):
+    import cuda.core._program as _program_module
+
+    class _FakeNVVM:
+        def __init__(self, llvm_ver):
+            self._llvm_ver = llvm_ver
+
+        def version(self):
+            return (2, 0)
+
+        def ir_version(self):
+            return (2, 0, 3, 2)
+
+        def llvm_version(self, arch):
+            assert arch == "compute_100"
+            return self._llvm_ver
+
+    monkeypatch.setattr(_program_module, "_get_nvvm_module", lambda: _FakeNVVM(21))
+    k21 = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts())
+    monkeypatch.setattr(_program_module, "_get_nvvm_module", lambda: _FakeNVVM(22))
+    k22 = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts())
+    assert k21 != k22
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_make_program_cache_key_ptx_driver_linker_rejects_no_cache_true(monkeypatch):
+    from cuda.core import _linker
+
+    monkeypatch.setattr(_linker, "_decide_nvjitlink_or_driver", lambda: True)
+    with pytest.raises(ValueError, match="driver linker"):
+        _make_key(code=".version 7.0", code_type="ptx", options=_opts(no_cache=True))
+    _make_key(code=".version 7.0", code_type="ptx", options=_opts(no_cache=False))

@@ -17,6 +17,8 @@ import hashlib
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from cuda.bindings._internal.utils import FunctionNotFoundError as _FunctionNotFoundError
+
 # Mutual-dependency contract: this module imports ProgramOptions from
 # cuda.core._program at module level, and cuda.core._program imports
 # ProgramCacheResource / make_program_cache_key from cuda.core.utils
@@ -40,12 +42,12 @@ from cuda.core.typing import SourceCodeType
 # Bump when the key schema changes in a way that invalidates existing caches.
 _KEY_SCHEMA_VERSION = 2
 
-_VALID_TARGET_TYPES = frozenset({"ptx", "cubin", "ltoir"})
+_VALID_TARGET_TYPES = frozenset({"ptx", "cubin", "ltoir", "tileir"})
 
 # code_type -> allowed target_type set, mirroring Program.compile's
 # SUPPORTED_TARGETS matrix in _program.pyx.
 _SUPPORTED_TARGETS_BY_CODE_TYPE = {
-    "c++": frozenset({"ptx", "cubin", "ltoir"}),
+    "c++": frozenset({"ptx", "cubin", "ltoir", "tileir"}),
     "ptx": frozenset({"cubin", "ptx"}),
     "nvvm": frozenset({"ptx", "ltoir"}),
 }
@@ -109,6 +111,8 @@ _LINKER_FIELD_GATES = {
     "max_register_count": _gate_identity,
     "time": _gate_truthy,  # linker emits ``-time`` iff value is truthy
     "link_time_optimization": _gate_truthy,
+    "device_code_optimize": _gate_tristate_bool,
+    "ofast_compile": _gate_identity,
     "debug": _gate_truthy,
     "lineinfo": _gate_truthy,
     "ftz": _gate_tristate_bool,
@@ -156,7 +160,7 @@ def _linker_option_fingerprint(options: ProgramOptions, *, use_driver_linker: bo
 # ``split_compile_extended`` exists on LinkerOptions but is not exposed via
 # ProgramOptions / _translate_program_options, so it cannot reach the driver
 # linker from the cache path and is omitted here.
-_DRIVER_LINKER_UNSUPPORTED_FIELDS = ("time", "ptxas_options", "split_compile")
+_DRIVER_LINKER_UNSUPPORTED_FIELDS = ("time", "ptxas_options", "split_compile", "ofast_compile", "no_cache")
 
 
 def _driver_version() -> int:
@@ -222,7 +226,17 @@ def _nvvm_fingerprint() -> str:
     module = _get_nvvm_module()
     lib_major, lib_minor = module.version()  # type: ignore[attr-defined]
     major, minor, debug_major, debug_minor = module.ir_version()  # type: ignore[attr-defined]
-    return f"lib={lib_major}.{lib_minor};ir={major}.{minor}.{debug_major}.{debug_minor}"
+    fp = f"lib={lib_major}.{lib_minor};ir={major}.{minor}.{debug_major}.{debug_minor}"
+    llvm_version_fn = getattr(module, "llvm_version", None)
+    if llvm_version_fn is not None:
+        try:
+            llvm_major = llvm_version_fn("compute_100")
+        except _FunctionNotFoundError:
+            # libNVVM < 13.1 does not export nvvmLLVMVersion.
+            llvm_major = None
+        else:
+            fp += f";llvm={llvm_major}"
+    return fp
 
 
 # ProgramOptions fields that reference external files whose *contents* the
@@ -496,6 +510,14 @@ class _LinkerBackend(_KeyBackend):
             raise ValueError(
                 "extra_sources is only valid for code_type='nvvm'; Program() rejects it for code_type='ptx'."
             )
+        if getattr(options, "nvvm_latest", None):
+            raise ValueError(
+                "nvvm_latest is only valid for code_type='nvvm'; Program() rejects it for code_type='ptx'."
+            )
+        if getattr(options, "ptx_version_target", None) is not None:
+            raise ValueError(
+                "ptx_version_target is only valid for code_type='nvvm'; Program() rejects it for code_type='ptx'."
+            )
         # ``numba_debug`` is deliberately not rejected here and is absent from
         # ``_LINKER_FIELD_GATES``: for PTX inputs the linker ignores it (with a
         # warning from ``_translate_program_options``), so it cannot change the
@@ -510,13 +532,20 @@ class _LinkerBackend(_KeyBackend):
         # in ``hash_version_probe`` already poisons the key.
         if self._decide_driver() is True:
             # Mirror ``_prepare_driver_options``'s exact gates: ``time`` is
-            # rejected only when truthy; the other fields when ``is not
-            # None``, so ``ptxas_options=[]`` is still a rejection. Do NOT
+            # rejected only when truthy, ``no_cache`` only when ``is True``,
+            # and the other fields when ``is not None``, so ``ptxas_options=[]``
+            # is still a rejection. Do NOT
             # use the truthiness-based ``_option_is_set`` helper here.
             unsupported = [
                 name
                 for name in _DRIVER_LINKER_UNSUPPORTED_FIELDS
-                if (bool(getattr(options, name, None)) if name == "time" else getattr(options, name, None) is not None)
+                if (
+                    bool(getattr(options, name, None))
+                    if name == "time"
+                    else getattr(options, name, None) is True
+                    if name == "no_cache"
+                    else getattr(options, name, None) is not None
+                )
             ]
             if unsupported:
                 raise ValueError(

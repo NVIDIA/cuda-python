@@ -173,7 +173,8 @@ cdef class Program:
         Parameters
         ----------
         target_type : ObjectCodeFormatType | str
-            The compilation target. Must be one of ``"ptx"``, ``"cubin"``, or ``"ltoir"``.
+            The compilation target. Must be one of ``"ptx"``, ``"cubin"``,
+            ``"ltoir"``, or ``"tileir"`` (NVRTC only, CUDA 13.3+).
         name_expressions : tuple | list, optional
             Sequence of name expressions to make accessible in the compiled code.
             Used for template instantiation and similar cases.
@@ -450,7 +451,7 @@ class ProgramOptions:
         Disable the default behavior of adding the directory of each input source to the include path.
         Default: False
     std : str, optional
-        Set language dialect to C++03, C++11, C++14, C++17 or C++20.
+        Set language dialect to C++03, C++11, C++14, C++17, C++20 or C++23.
         Default: c++17
     builtin_move_forward : bool, optional
         Provide builtin definitions of std::move and std::forward.
@@ -488,8 +489,10 @@ class ProgramOptions:
     brief_diagnostics : bool, optional
         Disable or enable showing source line and column info in a diagnostic.
         Default: False
-    time : str, optional
-        Generate a CSV table with the time taken by each compilation phase.
+    time : str | bool, optional
+        On NVRTC, a file path (``str``) to write a CSV table of compilation phase
+        timings. On the PTX/linker backend, a ``bool`` enabling timing output in
+        the compilation info log.
         Default: None
     split_compile : int, optional
         Perform compiler optimizations in parallel.
@@ -513,7 +516,10 @@ class ProgramOptions:
         Set random seed for randomized optimizations (NVRTC only).
         Default: None
     ofast_compile : str, optional
-        Fast compilation mode: "0", "min", "mid", or "max" (NVRTC only).
+        Fast compilation mode: ``"0"``, ``"min"``, ``"mid"``, or ``"max"``.
+        Forwarded as ``--Ofast-compile=<mode>`` on NVRTC and as
+        ``-Ofc=<mode>`` on the PTX/nvJitLink backend (not supported on NVVM
+        or the driver linker backend).
         Default: None
     pch : bool, optional
         Use default precompiled header (NVRTC only, CUDA 12.8+).
@@ -529,13 +535,13 @@ class ProgramOptions:
         Default: None
     pch_verbose : bool, optional
         Verbose PCH output (NVRTC only, CUDA 12.8+).
-        Default: False
+        Default: True
     pch_messages : bool, optional
         Control PCH diagnostic messages (NVRTC only, CUDA 12.8+).
-        Default: False
+        Default: True
     instantiate_templates_in_pch : bool, optional
         Control template instantiation in PCH (NVRTC only, CUDA 12.8+).
-        Default: False
+        Default: True
     extra_sources : list of 2-tuples or tuple of 2-tuples, optional
         Additional NVVM IR modules to compile together with the main program, specified as
         ``((name1, source1), (name2, source2), ...)``. Each name is a string identifier used
@@ -553,6 +559,77 @@ class ProgramOptions:
         ``code_type="ptx"`` is processed by the linker, which cannot honor it,
         so enabling this option there emits a :class:`UserWarning` and the
         option is ignored.
+        Default: None
+    nvvm_latest : bool, optional
+        Use the latest LLVM-based NVVM backend on pre-Blackwell architectures
+        (``sm < 100``; no-op on Blackwell and later where it is already the
+        default). Forwarded as ``-nvvm-latest`` on the NVVM backend (CUDA
+        13.5+); rejected on the NVRTC and PTX backends.
+        Default: False
+    ptx_version_target : int, optional
+        Target PTX ISA version integer (for example ``86`` for PTX 8.6 through
+        ``94`` for PTX 9.4 in CUDA 13.5). Forwarded as
+        ``-ptx-version-target=<version>`` on the NVVM backend (CUDA 13.4+,
+        Blackwell+ or with ``nvvm_latest=True``); rejected on the NVRTC and
+        PTX backends.
+        Default: None
+    warning_as_error : bool | str | list[str] | tuple[str, ...], optional
+        Promote specified warning kinds to errors (NVRTC only, CUDA 13.1+).
+        ``True`` emits ``--warning-as-error=all-warnings``; a string or
+        sequence of strings emits ``--warning-as-error=<kinds>`` (valid kinds
+        include ``"all-warnings"``, ``"reorder"``,
+        ``"deprecated-declarations"``, and ``"conversion"``).
+        Default: None
+    wreorder : bool, optional
+        Warn when class member initializers are reordered (NVRTC only, CUDA
+        13.1+).
+        Default: False
+    wconversion : bool, optional
+        Warn on implicit numeric conversions that may alter a value (NVRTC
+        only, CUDA 13.3+).
+        Default: False
+    fmax_errors : int, optional
+        Maximum number of errors emitted before stopping compilation (NVRTC
+        only, must be >= 1).
+        Default: None
+    fno_signed_zeros : bool, optional
+        Allow optimizations that ignore the sign of zero (NVRTC only).
+        Default: False
+    ffinite_math_only : bool, optional
+        Allow optimizations assuming arguments and results are neither NaN nor
+        infinite (NVRTC only).
+        Default: False
+    utf8 : bool, optional
+        Treat source and execution character sets as UTF-8 via ``--utf-8``
+        (NVRTC only; supported only on platforms where UTF-8 is not the
+        default, such as Windows).
+        Default: False
+    enable_tile : bool, optional
+        Enable CUDA Tile C++ language constructs via ``--enable-tile`` (NVRTC
+        only, CUDA 13.3+, requires ``std="c++20"`` or newer).
+        Default: False
+    tile_only : bool, optional
+        Parse CUDA Tile constructs and emit code only for Tile kernels via
+        ``--tile-only`` (NVRTC only, CUDA 13.3+).
+        Default: False
+    simt_only : bool, optional
+        Parse CUDA Tile constructs and emit code only for SIMT kernels via
+        ``--simt-only`` (NVRTC only, CUDA 13.3+).
+        Default: False
+    tile_as_default_execution_space : bool, optional
+        Treat entities with no execution space annotation as ``__tile__``
+        entities via ``--tile-as-default-execution-space`` (NVRTC only, CUDA
+        13.3+).
+        Default: False
+    diagnose_implicit_tile_var : bool, optional
+        Diagnose static storage duration variables that could not be implicitly
+        annotated ``__tile__`` via ``--diagnose-implicit-tile-var`` (NVRTC
+        only, CUDA 13.3+).
+        Default: False
+    tile_preview : str, optional
+        Enable CUDA Tile preview features via ``--tile-preview=<mode>`` (for
+        example ``"simt"``; normalized to lowercase for NVRTC; NVRTC only,
+        CUDA 13.3+).
         Default: None
     """
 
@@ -592,7 +669,7 @@ class ProgramOptions:
     diag_suppress: int | list[int] | tuple[int] | None = None
     diag_warn: int | list[int] | tuple[int] | None = None
     brief_diagnostics: bool | None = None
-    time: str | None = None
+    time: str | bool | None = None
     split_compile: int | None = None
     fdevice_syntax_only: bool | None = None
     minimal: bool | None = None
@@ -611,6 +688,21 @@ class ProgramOptions:
     extra_sources: list[tuple[str, str | bytes | bytearray]] | tuple[tuple[str, str | bytes | bytearray], ...] | None = None
     use_libdevice: bool | None = None  # For libdevice execution
     numba_debug: bool | None = None  # Custom option for Numba debugging
+    nvvm_latest: bool | None = None
+    ptx_version_target: int | None = None
+    warning_as_error: bool | str | list[str] | tuple[str, ...] | None = None
+    wreorder: bool | None = None
+    wconversion: bool | None = None
+    fmax_errors: int | None = None
+    fno_signed_zeros: bool | None = None
+    ffinite_math_only: bool | None = None
+    utf8: bool | None = None
+    enable_tile: bool | None = None
+    tile_only: bool | None = None
+    simt_only: bool | None = None
+    tile_as_default_execution_space: bool | None = None
+    diagnose_implicit_tile_var: bool | None = None
+    tile_preview: str | None = None
 
     def __post_init__(self) -> None:
         # Set name to default if not provided
@@ -817,6 +909,16 @@ cpdef bint _can_load_generated_ptx() except? -1:
     return (nvrtc_major, nvrtc_minor, 0) <= drv
 
 
+def _require_nvrtc_version(minimum_version: tuple[int, int], feature: str) -> None:
+    """Check that the runtime NVRTC version meets a feature's requirement."""
+    nvrtc_major, nvrtc_minor = handle_return(nvrtc.nvrtcVersion())
+    if (nvrtc_major, nvrtc_minor) < minimum_version:
+        req_major, req_minor = minimum_version
+        raise RuntimeError(
+            f"{feature} requires NVRTC >= {req_major}.{req_minor}, but found {nvrtc_major}.{nvrtc_minor}."
+        )
+
+
 cdef inline object _translate_program_options(object options):
     """Translate ProgramOptions to LinkerOptions for PTX compilation."""
     # ``numba_debug`` is an NVVM/NVRTC compiler option that no linking backend can
@@ -834,12 +936,20 @@ cdef inline object _translate_program_options(object options):
             UserWarning,
             stacklevel=4,
         )
+    if options.device_code_optimize is False:
+        optimization_level = 0
+    elif options.device_code_optimize is True:
+        optimization_level = 3
+    else:
+        optimization_level = None
     return LinkerOptions(
         name=options.name,
         arch=options.arch,
         max_register_count=options.max_register_count,
-        time=options.time,
+        time=bool(options.time) if options.time is not None else None,
         link_time_optimization=options.link_time_optimization,
+        optimization_level=optimization_level,
+        ofast_compile=options.ofast_compile,
         debug=options.debug,
         lineinfo=options.lineinfo,
         ftz=options.ftz,
@@ -912,6 +1022,10 @@ cdef inline int Program_init(Program self, object code, str code_type, object op
         assert_type(code, str)
         if options.extra_sources is not None:
             raise ValueError("extra_sources is not supported by the PTX backend.")
+        if options.nvvm_latest:
+            raise ValueError("nvvm_latest is not supported by the PTX backend.")
+        if options.ptx_version_target is not None:
+            raise ValueError("ptx_version_target is not supported by the PTX backend.")
         code_bytes = code.encode()
         self._code = code_bytes
         self._linker = Linker(
@@ -1013,6 +1127,17 @@ cdef object _nvrtc_compile_and_extract(
         data_ptr = <char*>(<bytearray>data)
         with nogil:
             HANDLE_RETURN_NVRTC(prog, cynvrtc.nvrtcGetCUBIN(prog, data_ptr))
+    elif target_type == "tileir":
+        IF CUDA_CORE_BUILD_MAJOR >= 13:
+            HANDLE_RETURN_NVRTC(prog, cynvrtc.nvrtcGetTileIRSize(prog, &output_size))
+            data = bytearray(output_size)
+            data_ptr = <char*>(<bytearray>data)
+            with nogil:
+                HANDLE_RETURN_NVRTC(prog, cynvrtc.nvrtcGetTileIR(prog, data_ptr))
+        ELSE:
+            raise RuntimeError(
+                'target_type="tileir" requires a CUDA 13 build of cuda.core and NVRTC >= 13.3.'
+            )
     else:  # ltoir
         HANDLE_RETURN_NVRTC(prog, cynvrtc.nvrtcGetLTOIRSize(prog, &output_size))
         data = bytearray(output_size)
@@ -1058,6 +1183,26 @@ cdef object _read_pch_status(cynvrtc.nvrtcProgram prog):
 cdef object Program_compile_nvrtc(Program self, str target_type, object name_expressions, object logs):
     """Compile using NVRTC backend and return ObjectCode."""
     cdef cynvrtc.nvrtcProgram prog = as_cu(self._h_nvrtc)
+    if target_type == "tileir":
+        IF CUDA_CORE_BUILD_MAJOR >= 13:
+            _require_nvrtc_version((13, 3), 'target_type="tileir"')
+        ELSE:
+            raise RuntimeError(
+                'target_type="tileir" requires a CUDA 13 build of cuda.core and NVRTC >= 13.3.'
+            )
+    if (
+        self._options.enable_tile
+        or self._options.tile_only
+        or self._options.simt_only
+        or self._options.tile_as_default_execution_space
+        or self._options.diagnose_implicit_tile_var
+        or self._options.tile_preview is not None
+    ):
+        _require_nvrtc_version((13, 3), "Tile compilation options")
+    if self._options.warning_as_error is not None and self._options.warning_as_error is not False:
+        _require_nvrtc_version((13, 1), "warning_as_error")
+    if self._options.wreorder:
+        _require_nvrtc_version((13, 1), "wreorder")
     cdef list options_list = self._options.as_bytes("nvrtc", target_type) + self._extra_options
 
     result = _nvrtc_compile_and_extract(
@@ -1160,7 +1305,12 @@ cdef object Program_compile_nvvm(Program self, str target_type, object logs):
 
 # Supported target types per backend
 cdef dict SUPPORTED_TARGETS = {
-    CompilerBackendType.NVRTC: (ObjectCodeFormatType.PTX, ObjectCodeFormatType.CUBIN, ObjectCodeFormatType.LTOIR),
+    CompilerBackendType.NVRTC: (
+        ObjectCodeFormatType.PTX,
+        ObjectCodeFormatType.CUBIN,
+        ObjectCodeFormatType.LTOIR,
+        ObjectCodeFormatType.TILEIR,
+    ),
     CompilerBackendType.NVVM: (ObjectCodeFormatType.PTX, ObjectCodeFormatType.LTOIR),
     CompilerBackendType.NVJITLINK: (ObjectCodeFormatType.CUBIN, ObjectCodeFormatType.PTX),
     CompilerBackendType.DRIVER: (ObjectCodeFormatType.CUBIN, ObjectCodeFormatType.PTX),
@@ -1193,11 +1343,27 @@ cdef object Program_compile(Program self, str target_type, object name_expressio
         return Program_compile_nvvm(self, target_type, logs)
 
     else:
-        return self._linker.link(target_type)
+        result = self._linker.link(target_type)
+        if logs is not None:
+            info_log = self._linker.get_info_log()
+            if info_log:
+                logs.write(info_log)
+            error_log = self._linker.get_error_log()
+            if error_log:
+                logs.write(error_log)
+        return result
 
 
 cdef inline list _prepare_nvrtc_options_impl(object opts):
     """Build NVRTC-specific compiler options."""
+    unsupported = []
+    if opts.nvvm_latest:
+        unsupported.append("nvvm_latest")
+    if opts.ptx_version_target is not None:
+        unsupported.append("ptx_version_target")
+    if unsupported:
+        raise CUDAError(f"The following options are not supported by NVRTC backend: {', '.join(unsupported)}")
+
     options = [f"-arch={opts.arch}"]
     if opts.relocatable_device_code is not None:
         options.append(f"--relocatable-device-code={_handle_boolean_option(opts.relocatable_device_code)}")
@@ -1243,7 +1409,10 @@ cdef inline list _prepare_nvrtc_options_impl(object opts):
             for macro in opts.undefine_macro:
                 options.append(f"--undefine-macro={macro}")
     if opts.use_bundled_headers:
-        options.append(f"--use-bundled-headers={_default_cache_dir() / 'nvrtc-bundled-headers'}")
+        nvrtc_major, nvrtc_minor = handle_return(nvrtc.nvrtcVersion())
+        options.append(
+            f"--use-bundled-headers={_default_cache_dir() / 'nvrtc-bundled-headers' / f'{nvrtc_major}.{nvrtc_minor}'}"
+        )
     if opts.include_path is not None:
         if isinstance(opts.include_path, str):
             options.append(f"--include-path={opts.include_path}")
@@ -1333,6 +1502,42 @@ cdef inline list _prepare_nvrtc_options_impl(object opts):
         )
     if opts.numba_debug:
         options.append("--numba-debug")
+    if opts.warning_as_error is not None and opts.warning_as_error is not False:
+        if opts.warning_as_error is True:
+            options.append("--warning-as-error=all-warnings")
+        elif isinstance(opts.warning_as_error, str):
+            options.append(f"--warning-as-error={opts.warning_as_error}")
+        elif is_sequence(opts.warning_as_error):
+            if len(opts.warning_as_error) > 0:
+                options.append(f"--warning-as-error={','.join(opts.warning_as_error)}")
+        else:
+            raise TypeError(
+                f"Expected warning_as_error to be bool, str, or sequence of str, got {type(opts.warning_as_error).__name__}"
+            )
+    if opts.wreorder:
+        options.append("--Wreorder")
+    if opts.wconversion:
+        options.append("--Wconversion")
+    if opts.fmax_errors is not None:
+        options.append(f"--fmax-errors={opts.fmax_errors}")
+    if opts.fno_signed_zeros:
+        options.append("--fno-signed-zeros")
+    if opts.ffinite_math_only:
+        options.append("--ffinite-math-only")
+    if opts.utf8:
+        options.append("--utf-8")
+    if opts.enable_tile:
+        options.append("--enable-tile")
+    if opts.tile_only:
+        options.append("--tile-only")
+    if opts.simt_only:
+        options.append("--simt-only")
+    if opts.tile_as_default_execution_space:
+        options.append("--tile-as-default-execution-space")
+    if opts.diagnose_implicit_tile_var:
+        options.append("--diagnose-implicit-tile-var")
+    if opts.tile_preview is not None:
+        options.append(f"--tile-preview={opts.tile_preview.lower()}")
     return [o.encode() for o in options]
 
 
@@ -1384,6 +1589,10 @@ cdef inline object _prepare_nvvm_options_impl(object opts, bint as_bytes):
         options.append(f"-prec-div={'1' if opts.prec_div else '0'}")
     if opts.fma is not None:
         options.append(f"-fma={'1' if opts.fma else '0'}")
+    if opts.nvvm_latest:
+        options.append("-nvvm-latest")
+    if opts.ptx_version_target is not None:
+        options.append(f"-ptx-version-target={opts.ptx_version_target}")
 
     # Check for unsupported options and raise error if they are set
     unsupported = []
@@ -1473,6 +1682,32 @@ cdef inline object _prepare_nvvm_options_impl(object opts, bint as_bytes):
         unsupported.append("pch_messages")
     if opts.instantiate_templates_in_pch is not None:
         unsupported.append("instantiate_templates_in_pch")
+    if opts.warning_as_error is not None and opts.warning_as_error is not False:
+        unsupported.append("warning_as_error")
+    if opts.wreorder:
+        unsupported.append("wreorder")
+    if opts.wconversion:
+        unsupported.append("wconversion")
+    if opts.fmax_errors is not None:
+        unsupported.append("fmax_errors")
+    if opts.fno_signed_zeros:
+        unsupported.append("fno_signed_zeros")
+    if opts.ffinite_math_only:
+        unsupported.append("ffinite_math_only")
+    if opts.utf8:
+        unsupported.append("utf8")
+    if opts.enable_tile:
+        unsupported.append("enable_tile")
+    if opts.tile_only:
+        unsupported.append("tile_only")
+    if opts.simt_only:
+        unsupported.append("simt_only")
+    if opts.tile_as_default_execution_space:
+        unsupported.append("tile_as_default_execution_space")
+    if opts.diagnose_implicit_tile_var:
+        unsupported.append("diagnose_implicit_tile_var")
+    if opts.tile_preview is not None:
+        unsupported.append("tile_preview")
     if unsupported:
         raise CUDAError(f"The following options are not supported by NVVM backend: {', '.join(unsupported)}")
 

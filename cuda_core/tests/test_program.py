@@ -117,6 +117,20 @@ def _check_nvvm_supports_numba_debug() -> bool:
     return check_nvvm_compiler_options(["-numba-debug"])
 
 
+def _check_nvvm_option(flag: str) -> bool:
+    if not _is_nvvm_available() or not _has_check_nvvm_compiler_options():
+        return False
+    from cuda.bindings.utils import check_nvvm_compiler_options
+
+    return check_nvvm_compiler_options([flag])
+
+
+nvrtc_tile_available = pytest.mark.skipif(
+    (_get_nvrtc_version_for_tests() or 0) < 13300 or _bindings_major < 13,
+    reason="Tile IR compilation requires CUDA 13 build and NVRTC >= 13.3",
+)
+
+
 @pytest.fixture(scope="session")
 def nvvm_ir():
     """Generate working NVVM IR with proper version metadata.
@@ -337,7 +351,8 @@ extern "C" __global__ void my_kernel(int *out) {
     *out = cuda::std::is_integral<int>::value;
 }
 """
-    headers_dir = cache_root / "nvrtc-bundled-headers"
+    nvrtc_major, nvrtc_minor = handle_return(nvrtc.nvrtcVersion())
+    headers_dir = cache_root / "nvrtc-bundled-headers" / f"{nvrtc_major}.{nvrtc_minor}"
     assert not headers_dir.exists()
 
     # Sanity check: without use_bundled_headers, the CCCL header isn't found (proves the
@@ -1366,6 +1381,19 @@ def test_program_options_bad_define_macro_nested_list_invalid_element():
         {"pch_verbose": False},
         {"pch_messages": False},
         {"instantiate_templates_in_pch": False},
+        {"warning_as_error": True},
+        {"wreorder": True},
+        {"wconversion": True},
+        {"fmax_errors": 5},
+        {"fno_signed_zeros": True},
+        {"ffinite_math_only": True},
+        {"utf8": True},
+        {"enable_tile": True},
+        {"tile_only": True},
+        {"simt_only": True},
+        {"tile_as_default_execution_space": True},
+        {"diagnose_implicit_tile_var": True},
+        {"tile_preview": "simt"},
     ],
     ids=lambda kw: next(iter(kw)),
 )
@@ -1582,3 +1610,366 @@ def test_nvrtc_automatic_pch_preserves_compiled_kernel(init_cuda, tmp_path):
         stream.close()
         for path in tmp_path.glob("*.pch"):
             path.unlink()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_nvrtc_as_bytes_new_13_5_options():
+    options = ProgramOptions(
+        arch="compute_100",
+        std="c++23",
+        warning_as_error=True,
+        wreorder=True,
+        wconversion=True,
+        fmax_errors=5,
+        fno_signed_zeros=True,
+        ffinite_math_only=True,
+        utf8=True,
+        enable_tile=True,
+        tile_only=True,
+        simt_only=True,
+        tile_as_default_execution_space=True,
+        diagnose_implicit_tile_var=True,
+        tile_preview="SIMT",
+    )
+    flags = [opt.decode() for opt in options.as_bytes("nvrtc")]
+    assert "--std=c++23" in flags
+    assert "--warning-as-error=all-warnings" in flags
+    assert "--Wreorder" in flags
+    assert "--Wconversion" in flags
+    assert "--fmax-errors=5" in flags
+    assert "--fno-signed-zeros" in flags
+    assert "--ffinite-math-only" in flags
+    assert "--utf-8" in flags
+    assert "--enable-tile" in flags
+    assert "--tile-only" in flags
+    assert "--simt-only" in flags
+    assert "--tile-as-default-execution-space" in flags
+    assert "--diagnose-implicit-tile-var" in flags
+    assert "--tile-preview=simt" in flags
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (False, None),
+        (None, None),
+        (True, "--warning-as-error=all-warnings"),
+        ("reorder", "--warning-as-error=reorder"),
+        (["reorder", "conversion"], "--warning-as-error=reorder,conversion"),
+        (("reorder", "deprecated-declarations"), "--warning-as-error=reorder,deprecated-declarations"),
+        ([], None),
+    ],
+)
+def test_nvrtc_as_bytes_warning_as_error_forms(value, expected):
+    flags = [opt.decode() for opt in ProgramOptions(arch="sm_80", warning_as_error=value).as_bytes("nvrtc")]
+    matching = [f for f in flags if f.startswith("--warning-as-error")]
+    assert matching == ([expected] if expected is not None else [])
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_nvrtc_as_bytes_warning_as_error_invalid_type():
+    with pytest.raises(TypeError, match="warning_as_error"):
+        ProgramOptions(arch="sm_80", warning_as_error=123).as_bytes("nvrtc")
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.parametrize("kwargs", [{"nvvm_latest": True}, {"ptx_version_target": 86}])
+def test_nvrtc_rejects_nvvm_only_options(kwargs):
+    name = next(iter(kwargs))
+    opts = ProgramOptions(arch="sm_80", **kwargs)
+    with pytest.raises(CUDAError, match=rf"not supported by NVRTC backend: {name}"):
+        opts.as_bytes("nvrtc")
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.parametrize("kwargs", [{"nvvm_latest": True}, {"ptx_version_target": 86}])
+def test_ptx_rejects_nvvm_only_options(kwargs):
+    name = next(iter(kwargs))
+    opts = ProgramOptions(arch="sm_80", **kwargs)
+    with pytest.raises(ValueError, match=rf"{name} is not supported by the PTX backend"):
+        Program(".version 7.0\n.target sm_80\n.address_size 64\n", "ptx", opts)
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_nvvm_as_bytes_nvvm_latest_and_ptx_version_target():
+    opts = ProgramOptions(arch="sm_89", nvvm_latest=True, ptx_version_target=88)
+    flags = [opt.decode() for opt in opts.as_bytes("nvvm")]
+    assert "-arch=compute_89" in flags
+    assert "-nvvm-latest" in flags
+    assert "-ptx-version-target=88" in flags
+
+    false_flags = [opt.decode() for opt in ProgramOptions(arch="sm_89", nvvm_latest=False).as_bytes("nvvm")]
+    assert "-nvvm-latest" not in false_flags
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif((_get_nvrtc_version_for_tests() or 0) < 13100, reason="requires NVRTC >= 13.1")
+def test_nvrtc_wreorder_and_warning_as_error():
+    reorder_src = """
+    struct Pair {
+        int a;
+        int b;
+        __device__ Pair() : b(1), a(2) {}
+    };
+    extern "C" __global__ void k(int* out) { Pair p; *out = p.a + p.b; }
+    """
+    prog = Program(reorder_src, "c++", ProgramOptions(arch="compute_80", wreorder=True, warning_as_error="reorder"))
+    try:
+        with pytest.raises(CUDAError):
+            prog.compile("ptx")
+    finally:
+        prog.close()
+
+    prog_all = Program(reorder_src, "c++", ProgramOptions(arch="compute_80", wreorder=True, warning_as_error=True))
+    try:
+        with pytest.raises(CUDAError):
+            prog_all.compile("ptx")
+    finally:
+        prog_all.close()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif((_get_nvrtc_version_for_tests() or 0) < 13400, reason="requires NVRTC >= 13.4")
+def test_nvrtc_wconversion_fmax_errors_and_math_flags():
+    narrow_src = """
+    extern "C" __global__ void k(long long x, int* out) { int y = x; *out = y; }
+    """
+    prog_err = Program(
+        narrow_src,
+        "c++",
+        ProgramOptions(arch="compute_80", wconversion=True, warning_as_error="conversion"),
+    )
+    try:
+        with pytest.raises(CUDAError):
+            prog_err.compile("ptx")
+    finally:
+        prog_err.close()
+
+    ok_src = 'extern "C" __global__ void k(float* out, float x) { *out = x + 0.0f; }'
+    prog_ok = Program(
+        ok_src,
+        "c++",
+        ProgramOptions(
+            arch="compute_80",
+            std="c++23",
+            fmax_errors=5,
+            fno_signed_zeros=True,
+            ffinite_math_only=True,
+        ),
+    )
+    try:
+        ptx = prog_ok.compile("ptx")
+        assert isinstance(ptx.code, bytes) and len(ptx.code) > 0
+    finally:
+        prog_ok.close()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@nvrtc_tile_available
+def test_nvrtc_compile_tileir():
+    tile_src = "__tile_global__ void tile_noop() {}\n"
+    prog = Program(
+        tile_src,
+        "c++",
+        ProgramOptions(arch="compute_100", std="c++20", enable_tile=True),
+    )
+    try:
+        obj = prog.compile("tileir")
+        assert obj.code_type == "tileir"
+        assert isinstance(obj.code, bytes)
+        assert obj.code.startswith(b"\x7fTileIR\x00")
+    finally:
+        prog.close()
+
+    prog_only = Program(
+        tile_src,
+        "c++",
+        ProgramOptions(
+            arch="compute_100",
+            std="c++20",
+            tile_only=True,
+            tile_as_default_execution_space=True,
+            diagnose_implicit_tile_var=True,
+            tile_preview="SIMT",
+        ),
+    )
+    try:
+        obj_only = prog_only.compile("tileir")
+        assert obj_only.code.startswith(b"\x7fTileIR\x00")
+    finally:
+        prog_only.close()
+
+    mixed_src = '__tile_global__ void tile_noop() {}\nextern "C" __global__ void simt_noop() {}\n'
+    prog_simt = Program(
+        mixed_src,
+        "c++",
+        ProgramOptions(arch="compute_100", std="c++20", simt_only=True),
+    )
+    try:
+        ptx = prog_simt.compile("ptx")
+        assert b"simt_noop" in ptx.code
+    finally:
+        prog_simt.close()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.parametrize(
+    ("target_type", "kwargs", "fake_version", "match"),
+    [
+        ("tileir", {}, (13, 2), r'target_type="tileir" requires NVRTC >= 13\.3'),
+        ("ptx", {"enable_tile": True}, (13, 2), r"Tile compilation options requires NVRTC >= 13\.3"),
+        ("ptx", {"warning_as_error": True}, (13, 0), r"warning_as_error requires NVRTC >= 13\.1"),
+        ("ptx", {"wreorder": True}, (13, 0), r"wreorder requires NVRTC >= 13\.1"),
+    ],
+)
+def test_nvrtc_version_gates(monkeypatch, target_type, kwargs, fake_version, match):
+    if target_type == "tileir" and _bindings_major < 13:
+        pytest.skip("CUDA 12 build raises CUDA 13 build error before NVRTC version check")
+    monkeypatch.setattr(nvrtc, "nvrtcVersion", lambda: (nvrtc.nvrtcResult.NVRTC_SUCCESS, *fake_version))
+    prog = Program('extern "C" __global__ void k() {}', "c++", ProgramOptions(arch="compute_80", **kwargs))
+    try:
+        with pytest.raises(RuntimeError, match=match):
+            prog.compile(target_type)
+    finally:
+        prog.close()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@nvvm_available
+@pytest.mark.skipif(not _check_nvvm_option("-nvvm-latest"), reason="libNVVM does not support -nvvm-latest (< 13.5)")
+def test_nvvm_latest_compiles_opaque_pointer_ir_on_pre_blackwell(init_cuda):
+    from cuda.bindings import nvvm as nvvm_bindings
+
+    major, minor, dmajor, dminor = nvvm_bindings.ir_version()
+    opaque_ir = f"""target triple = "nvptx64-unknown-cuda"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-v16:16:16-v32:32:32-v64:64:64-v128:128:128-n16:32:64"
+define void @write_val(ptr %out) {{
+  store i32 77, ptr %out, align 4
+  ret void
+}}
+!nvvm.annotations = !{{!0}}
+!0 = !{{ptr @write_val, !"kernel", i32 1}}
+!nvvmir.version = !{{!1}}
+!1 = !{{i32 {major}, i32 {minor}, i32 {dmajor}, i32 {dminor}}}
+"""
+    # Without -nvvm-latest, pre-Blackwell routes to LLVM 7 and rejects opaque pointers.
+    prog_legacy = Program(opaque_ir, "nvvm", ProgramOptions(arch="sm_89"))
+    try:
+        with pytest.raises(nvvm_bindings.nvvmError):
+            prog_legacy.compile("ptx")
+    finally:
+        prog_legacy.close()
+
+    prog_latest = Program(opaque_ir, "nvvm", ProgramOptions(arch="sm_89", nvvm_latest=True))
+    try:
+        ptx = prog_latest.compile("ptx")
+        assert b".target sm_89" in ptx.code
+        assert b"write_val" in ptx.code
+    finally:
+        prog_latest.close()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@nvvm_available
+@pytest.mark.skipif(
+    not _check_nvvm_option("-ptx-version-target=86"),
+    reason="libNVVM does not support -ptx-version-target (< 13.4)",
+)
+def test_nvvm_ptx_version_target(nvvm_ir):
+    prog = Program(nvvm_ir, "nvvm", ProgramOptions(arch="compute_100", ptx_version_target=86))
+    try:
+        ptx = prog.compile("ptx")
+        assert b".version 8.6" in ptx.code
+    finally:
+        prog.close()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(is_culink_backend, reason="ofast_compile requires nvJitLink")
+def test_ptx_forwards_ofast_compile_and_device_code_optimize(init_cuda):
+    arch = f"sm_{init_cuda.arch}"
+    cpp_prog = Program(
+        'extern "C" __global__ void k(int* out) { *out = 1; }', "c++", ProgramOptions(arch=f"compute_{init_cuda.arch}")
+    )
+    try:
+        ptx_text = cpp_prog.compile("ptx").code.decode("utf-8")
+    finally:
+        cpp_prog.close()
+
+    ptx_prog = Program(
+        ptx_text,
+        "ptx",
+        ProgramOptions(arch=arch, ofast_compile="max", device_code_optimize=False),
+    )
+    try:
+        cubin = ptx_prog.compile("cubin")
+        assert isinstance(cubin.code, bytes) and len(cubin.code) > 0
+    finally:
+        ptx_prog.close()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_use_bundled_headers_uses_versioned_cache_dir(tmp_path, monkeypatch):
+    import cuda.core._program as _program_module
+
+    monkeypatch.setattr(_program_module, "_default_cache_dir", lambda: tmp_path)
+    monkeypatch.setattr(nvrtc, "nvrtcVersion", lambda: (nvrtc.nvrtcResult.NVRTC_SUCCESS, 13, 4))
+    flags_134 = [opt.decode() for opt in ProgramOptions(arch="sm_80", use_bundled_headers=True).as_bytes("nvrtc")]
+    monkeypatch.setattr(nvrtc, "nvrtcVersion", lambda: (nvrtc.nvrtcResult.NVRTC_SUCCESS, 13, 5))
+    flags_135 = [opt.decode() for opt in ProgramOptions(arch="sm_80", use_bundled_headers=True).as_bytes("nvrtc")]
+
+    expected_134 = f"--use-bundled-headers={tmp_path / 'nvrtc-bundled-headers' / '13.4'}"
+    expected_135 = f"--use-bundled-headers={tmp_path / 'nvrtc-bundled-headers' / '13.5'}"
+    assert expected_134 in flags_134
+    assert expected_135 in flags_135
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(is_culink_backend, reason="nvJitLink -time info log requires nvJitLink")
+def test_ptx_program_compile_writes_logs(init_cuda):
+    from io import StringIO
+
+    cpp_prog = Program(
+        'extern "C" __global__ void k(int* out) { *out = 1; }',
+        "c++",
+        ProgramOptions(arch=f"compute_{init_cuda.arch}"),
+    )
+    try:
+        ptx_text = cpp_prog.compile("ptx").code.decode("utf-8")
+    finally:
+        cpp_prog.close()
+
+    logs = StringIO()
+    ptx_prog = Program(ptx_text, "ptx", ProgramOptions(arch=f"sm_{init_cuda.arch}", time=True))
+    try:
+        ptx_prog.compile("cubin", logs=logs)
+    finally:
+        ptx_prog.close()
+    assert len(logs.getvalue().strip()) > 0
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(is_culink_backend, reason="nvJitLink -time requires nvJitLink")
+def test_ptx_translate_time_coerces_str_to_bool(init_cuda, tmp_path):
+    from io import StringIO
+
+    cpp_prog = Program(
+        'extern "C" __global__ void k(int* out) { *out = 1; }',
+        "c++",
+        ProgramOptions(arch=f"compute_{init_cuda.arch}"),
+    )
+    try:
+        ptx_text = cpp_prog.compile("ptx").code.decode("utf-8")
+    finally:
+        cpp_prog.close()
+
+    csv_path = tmp_path / "timing.csv"
+    logs = StringIO()
+    ptx_prog = Program(ptx_text, "ptx", ProgramOptions(arch=f"sm_{init_cuda.arch}", time=str(csv_path)))
+    try:
+        ptx_prog.compile("cubin", logs=logs)
+    finally:
+        ptx_prog.close()
+    assert len(logs.getvalue().strip()) > 0
+    assert not csv_path.exists()

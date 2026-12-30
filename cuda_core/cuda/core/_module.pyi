@@ -430,6 +430,44 @@ class ObjectCode:
             should be mapped to the mangled names before trying to retrieve
             them (default to no mappings).
         """
+    @staticmethod
+    def from_tileir(module: bytes | str | PathLike[str], *, name: str='', symbol_mapping: dict[str, str] | None=None) -> ObjectCode:
+        """Create an :class:`ObjectCode` instance from existing CUDA Tile IR bytecode.
+
+        Parameters
+        ----------
+        module : bytes | str | os.PathLike
+            Either a bytes object containing the in-memory Tile IR bytecode to
+            load, or a file path object (or its string representation) pointing
+            to the on-disk Tile IR file to load.
+        name : str | None
+            A human-readable identifier representing this code object.
+        symbol_mapping : dict | None
+            A dictionary specifying how the unmangled symbol names (as keys)
+            should be mapped to the mangled names before trying to retrieve
+            them (default to no mappings).
+        """
+    @staticmethod
+    def from_any(module: bytes | str | PathLike[str], *, name: str='', symbol_mapping: dict[str, str] | None=None) -> ObjectCode:
+        """Create an :class:`ObjectCode` instance whose format is auto-detected by :class:`~cuda.core.Linker`.
+
+        Forwards the input to nvJitLink as ``NVJITLINK_INPUT_ANY`` (requires
+        nvJitLink 12.4 or newer; not supported by the driver linker backend or
+        direct kernel loading via :meth:`get_kernel`).
+
+        Parameters
+        ----------
+        module : bytes | str | os.PathLike
+            Either a bytes object containing the in-memory binary/PTX input, or
+            a file path object (or its string representation) pointing to an
+            on-disk input file.
+        name : str | None
+            A human-readable identifier representing this code object.
+        symbol_mapping : dict | None
+            A dictionary specifying how the unmangled symbol names (as keys)
+            should be mapped to the mangled names before trying to retrieve
+            them (default to no mappings).
+        """
     def get_kernel(self, name: str | bytes) -> Kernel:
         """Return the :obj:`~_module.Kernel` of a specified name from this object code.
 
