@@ -6,6 +6,32 @@
 New features
 ------------
 
+- Added ``nvvm_latest`` to :class:`ProgramOptions` and :class:`LinkerOptions`
+  (CUDA 13.5+ ``-nvvm-latest``) to opt into the modern LLVM-based NVVM backend
+  on pre-Blackwell architectures (``sm < 100``).
+  (`#3908 <https://github.com/NVIDIA/cuda-python/issues/3908>`__)
+
+- Added ``ObjectCodeFormatType.ANY`` and :meth:`ObjectCode.from_any` to pass
+  ``NVJITLINK_INPUT_ANY`` inputs to :class:`Linker` (nvJitLink 12.4+), and
+  added :meth:`Linker.backend_version` to query the active linking backend's
+  ``(major, minor)`` version.
+
+- Added CUDA Tile IR support: ``ObjectCodeFormatType.TILEIR``,
+  :meth:`ObjectCode.from_tileir`, ``Program.compile("tileir")`` (via
+  ``nvrtcGetTileIR``, CUDA 13.3+), and NVRTC Tile options (``enable_tile``,
+  ``tile_only``, ``simt_only``, ``tile_as_default_execution_space``,
+  ``diagnose_implicit_tile_var``, ``tile_preview``).
+  (`#1322 <https://github.com/NVIDIA/cuda-python/issues/1322>`__,
+  `#1434 <https://github.com/NVIDIA/cuda-python/issues/1434>`__)
+
+- Added :attr:`ProgramOptions.ptx_version_target` (libNVVM
+  ``-ptx-version-target``, CUDA 13.4+), :attr:`LinkerOptions.ofast_compile`
+  (nvJitLink ``-Ofc``, forwarded from :class:`ProgramOptions` on PTX inputs),
+  PTX forwarding of :attr:`ProgramOptions.device_code_optimize`, and new NVRTC
+  options ``warning_as_error``, ``wreorder``, ``wconversion``, ``fmax_errors``,
+  ``fno_signed_zeros``, ``ffinite_math_only``, and ``utf8``.
+  (`#2368 <https://github.com/NVIDIA/cuda-python/issues/2368>`__)
+
 - Added the ``KernelAttributes.virtual_arch`` and ``KernelAttributes.binary_arch``
   properties. ``virtual_arch`` is the virtual architecture the kernel's PTX was
   generated for (the ``.target`` directive, for example ``86`` for

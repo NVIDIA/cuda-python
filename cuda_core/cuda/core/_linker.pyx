@@ -40,6 +40,7 @@ from cuda.core._utils.cuda_utils import (
     driver,
     is_sequence,
 )
+from cuda.core._utils.version import driver_version
 from cuda.core.typing import CompilerBackendType, ObjectCodeFormatType
 
 if TYPE_CHECKING:
@@ -121,9 +122,9 @@ cdef class Linker:
 
             ``"ltoir"`` output contains only the LTOIR carried by the inputs.
             Direct PTX and CUBIN inputs are rejected because they carry no
-            LTOIR. FATBIN, host object, and library inputs are accepted but
-            may carry no LTOIR, in which case they contribute nothing to the
-            output.
+            LTOIR. FATBIN, host object, library, and ``"any"`` inputs are
+            accepted but may carry no LTOIR, in which case they contribute
+            nothing to the output.
         """
         Linker_check_open(self)
         return Linker_link(self, str(target_type))
@@ -236,6 +237,19 @@ cdef class Linker:
         """
         return CompilerBackendType.DRIVER if _decide_nvjitlink_or_driver() else CompilerBackendType.NVJITLINK
 
+    @classmethod
+    def backend_version(cls) -> tuple[int, int]:
+        """Return the ``(major, minor)`` version of the active linking backend.
+
+        Returns the loaded nvJitLink ``(major, minor)`` version when
+        :meth:`which_backend` is :attr:`~CompilerBackendType.NVJITLINK`, or the
+        CUDA driver ``(major, minor)`` version when falling back to
+        :attr:`~CompilerBackendType.DRIVER`.
+        """
+        if _decide_nvjitlink_or_driver():
+            return driver_version()[:2]
+        return _nvjitlink_version
+
 
 # =============================================================================
 # Supporting classes
@@ -255,7 +269,8 @@ class LinkerOptions:
         Name of the linker. If the linking succeeds, the name is passed down to the generated :class:`ObjectCode`.
     arch : str, optional
         Pass the SM architecture value, such as ``sm_<CC>`` (for generating CUBIN) or
-        ``compute_<CC>`` (for generating PTX). If not provided, the current device's architecture
+        ``compute_<CC>`` (for generating PTX), or ``lto_<CC>`` (for LTOIR-only linking on
+        nvJitLink 13.3+). If not provided, the current device's architecture
         will be used.
     max_register_count : int, optional
         Maximum register count.
@@ -280,6 +295,12 @@ class LinkerOptions:
         Default: False.
     optimization_level : int, optional
         Set optimization level. Only 0 and 3 are accepted.
+    ofast_compile : str, optional
+        Fast compilation mode: ``"0"``, ``"min"``, ``"mid"``, or ``"max"``.
+        Forwarded as ``-Ofc=<mode>`` on nvJitLink (``"0"`` and ``"max"``
+        require nvJitLink 12.6+; ``"min"`` and ``"mid"`` require nvJitLink
+        13.0+; not supported by the driver linker backend).
+        Default: None.
     debug : bool, optional
         Generate debug information.
         Default: False.
@@ -322,6 +343,12 @@ class LinkerOptions:
         link-time optimization on nvJitLink versions older than 13.6, to work
         around an nvJitLink bug.
         Default: False.
+    nvvm_latest : bool, optional
+        Use the latest LLVM-based NVVM backend for link-time optimization on
+        pre-Blackwell architectures (``sm < 100``; no-op on Blackwell and
+        later where it is already the default). Forwarded as ``-nvvm-latest``
+        on nvJitLink 13.5 or newer; not supported by the driver linker backend.
+        Default: False.
     numba_debug : bool, optional
         Non-functional. ``numba_debug`` is an NVVM/NVRTC *compiler* option;
         neither nvJitLink nor the driver's cuLink API recognizes it, so no
@@ -344,6 +371,7 @@ class LinkerOptions:
     link_time_optimization: bool | None = None
     ptx: bool | None = None
     optimization_level: int | None = None
+    ofast_compile: str | None = None
     debug: bool | None = None
     lineinfo: bool | None = None
     ftz: bool | None = None
@@ -357,6 +385,7 @@ class LinkerOptions:
     split_compile: int | None = None
     split_compile_extended: int | None = None
     no_cache: bool | None = None
+    nvvm_latest: bool | None = None
     numba_debug: bool | None = None
     incremental: bool | None = None
 
@@ -402,6 +431,8 @@ class LinkerOptions:
             options.append("-ptx")
         if self.optimization_level is not None:
             options.append(f"-O{self.optimization_level}")
+        if self.ofast_compile is not None:
+            options.append(f"-Ofc={self.ofast_compile}")
         if self.debug:
             options.append("-g")
         if self.lineinfo:
@@ -443,6 +474,8 @@ class LinkerOptions:
             _nvjitlink_version < (13, 6) and self.incremental and self.link_time_optimization
         ):
             options.append("-no-cache")
+        if self.nvvm_latest:
+            options.append("-nvvm-latest")
 
         if as_bytes:
             return [o.encode() for o in options]
@@ -487,6 +520,8 @@ class LinkerOptions:
         if self.optimization_level is not None:
             formatted_options.append(self.optimization_level)
             option_keys.append(_driver.CUjit_option.CU_JIT_OPTIMIZATION_LEVEL)
+        if self.ofast_compile is not None:
+            raise ValueError("ofast_compile option is not supported by the driver API")
         if self.debug:
             formatted_options.append(1)
             option_keys.append(_driver.CUjit_option.CU_JIT_GENERATE_DEBUG_INFO)
@@ -516,6 +551,8 @@ class LinkerOptions:
         if self.no_cache is True:
             formatted_options.append(_driver.CUjit_cacheMode.CU_JIT_CACHE_OPTION_NONE)
             option_keys.append(_driver.CUjit_option.CU_JIT_CACHE_MODE)
+        if self.nvvm_latest:
+            raise ValueError("nvvm_latest option is not supported by the driver API")
 
         return formatted_options, option_keys
 
@@ -571,6 +608,11 @@ cdef inline int Linker_init(Linker self, tuple object_codes, object options) exc
     if _use_nvjitlink_backend:
         if options.incremental:
             _require_nvjitlink_version((13, 2), "incremental linking")
+        if options.nvvm_latest:
+            _require_nvjitlink_version((13, 5), "nvvm_latest")
+        if options.ofast_compile is not None:
+            min_ver = (12, 6) if options.ofast_compile in ("0", "max") else (13, 0)
+            _require_nvjitlink_version(min_ver, f"ofast_compile={options.ofast_compile!r}")
         self._use_nvjitlink = True
         options_bytes = options._prepare_nvjitlink_options(as_bytes=True)
         c_num_opts = len(options_bytes)
@@ -634,9 +676,15 @@ cdef inline void Linker_add_code_object(Linker self, object object_code) except 
     input_types = _nvjitlink_input_types if self._use_nvjitlink else _driver_input_types
     py_input_type = input_types.get(object_code.code_type)
     if py_input_type is None:
+        if not self._use_nvjitlink and object_code.code_type == "any":
+            raise ValueError(
+                'code_type="any" is not supported by the driver API; nvJitLink 12.4 or newer is required'
+            )
         raise ValueError(f"Unknown code_type associated with ObjectCode: {object_code.code_type}")
 
     if self._use_nvjitlink:
+        if object_code.code_type == "any":
+            _require_nvjitlink_version((12, 4), 'code_type="any"')
         c_nvjitlink_h = as_cu(self._nvjitlink_handle)
         c_nv_input_type = <cynvjitlink.nvJitLinkInputType><int>py_input_type
         if isinstance(data, bytes):
@@ -838,6 +886,7 @@ def _lazy_init() -> None:
             "ltoir": <int>cynvjitlink.NVJITLINK_INPUT_LTOIR,
             "object": <int>cynvjitlink.NVJITLINK_INPUT_OBJECT,
             "library": <int>cynvjitlink.NVJITLINK_INPUT_LIBRARY,
+            "any": <int>cynvjitlink.NVJITLINK_INPUT_ANY,
         }
     else:
         _driver_input_types = {

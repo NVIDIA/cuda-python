@@ -61,7 +61,8 @@ class Program:
         Parameters
         ----------
         target_type : ObjectCodeFormatType | str
-            The compilation target. Must be one of ``"ptx"``, ``"cubin"``, or ``"ltoir"``.
+            The compilation target. Must be one of ``"ptx"``, ``"cubin"``,
+            ``"ltoir"``, or ``"tileir"`` (NVRTC only, CUDA 13.3+).
         name_expressions : tuple | list, optional
             Sequence of name expressions to make accessible in the compiled code.
             Used for template instantiation and similar cases.
@@ -232,7 +233,7 @@ class ProgramOptions:
         Disable the default behavior of adding the directory of each input source to the include path.
         Default: False
     std : str, optional
-        Set language dialect to C++03, C++11, C++14, C++17 or C++20.
+        Set language dialect to C++03, C++11, C++14, C++17, C++20 or C++23.
         Default: c++17
     builtin_move_forward : bool, optional
         Provide builtin definitions of std::move and std::forward.
@@ -295,7 +296,10 @@ class ProgramOptions:
         Set random seed for randomized optimizations (NVRTC only).
         Default: None
     ofast_compile : str, optional
-        Fast compilation mode: "0", "min", "mid", or "max" (NVRTC only).
+        Fast compilation mode: ``"0"``, ``"min"``, ``"mid"``, or ``"max"``.
+        Forwarded as ``--Ofast-compile=<mode>`` on NVRTC and as
+        ``-Ofc=<mode>`` on the PTX/nvJitLink backend (not supported on NVVM
+        or the driver linker backend).
         Default: None
     pch : bool, optional
         Use default precompiled header (NVRTC only, CUDA 12.8+).
@@ -311,13 +315,13 @@ class ProgramOptions:
         Default: None
     pch_verbose : bool, optional
         Verbose PCH output (NVRTC only, CUDA 12.8+).
-        Default: False
+        Default: True
     pch_messages : bool, optional
         Control PCH diagnostic messages (NVRTC only, CUDA 12.8+).
-        Default: False
+        Default: True
     instantiate_templates_in_pch : bool, optional
         Control template instantiation in PCH (NVRTC only, CUDA 12.8+).
-        Default: False
+        Default: True
     extra_sources : list of 2-tuples or tuple of 2-tuples, optional
         Additional NVVM IR modules to compile together with the main program, specified as
         ``((name1, source1), (name2, source2), ...)``. Each name is a string identifier used
@@ -335,6 +339,77 @@ class ProgramOptions:
         ``code_type="ptx"`` is processed by the linker, which cannot honor it,
         so enabling this option there emits a :class:`UserWarning` and the
         option is ignored.
+        Default: None
+    nvvm_latest : bool, optional
+        Use the latest LLVM-based NVVM backend on pre-Blackwell architectures
+        (``sm < 100``; no-op on Blackwell and later where it is already the
+        default). Forwarded as ``-nvvm-latest`` on the NVVM backend (CUDA
+        13.5+); rejected on the NVRTC and PTX backends.
+        Default: False
+    ptx_version_target : int, optional
+        Target PTX ISA version integer (for example ``86`` for PTX 8.6 through
+        ``94`` for PTX 9.4 in CUDA 13.5). Forwarded as
+        ``-ptx-version-target=<version>`` on the NVVM backend (CUDA 13.4+,
+        Blackwell+ or with ``nvvm_latest=True``); rejected on the NVRTC and
+        PTX backends.
+        Default: None
+    warning_as_error : bool | str | list[str] | tuple[str, ...], optional
+        Promote specified warning kinds to errors (NVRTC only, CUDA 13.1+).
+        ``True`` emits ``--warning-as-error=all-warnings``; a string or
+        sequence of strings emits ``--warning-as-error=<kinds>`` (valid kinds
+        include ``"all-warnings"``, ``"reorder"``,
+        ``"deprecated-declarations"``, and ``"conversion"``).
+        Default: None
+    wreorder : bool, optional
+        Warn when class member initializers are reordered (NVRTC only, CUDA
+        13.1+).
+        Default: False
+    wconversion : bool, optional
+        Warn on implicit numeric conversions that may alter a value (NVRTC
+        only, CUDA 13.3+).
+        Default: False
+    fmax_errors : int, optional
+        Maximum number of errors emitted before stopping compilation (NVRTC
+        only, must be >= 1).
+        Default: None
+    fno_signed_zeros : bool, optional
+        Allow optimizations that ignore the sign of zero (NVRTC only).
+        Default: False
+    ffinite_math_only : bool, optional
+        Allow optimizations assuming arguments and results are neither NaN nor
+        infinite (NVRTC only).
+        Default: False
+    utf8 : bool, optional
+        Treat source and execution character sets as UTF-8 via ``--utf-8``
+        (NVRTC only; supported only on platforms where UTF-8 is not the
+        default, such as Windows).
+        Default: False
+    enable_tile : bool, optional
+        Enable CUDA Tile C++ language constructs via ``--enable-tile`` (NVRTC
+        only, CUDA 13.3+, requires ``std="c++20"`` or newer).
+        Default: False
+    tile_only : bool, optional
+        Parse CUDA Tile constructs and emit code only for Tile kernels via
+        ``--tile-only`` (NVRTC only, CUDA 13.3+).
+        Default: False
+    simt_only : bool, optional
+        Parse CUDA Tile constructs and emit code only for SIMT kernels via
+        ``--simt-only`` (NVRTC only, CUDA 13.3+).
+        Default: False
+    tile_as_default_execution_space : bool, optional
+        Treat entities with no execution space annotation as ``__tile__``
+        entities via ``--tile-as-default-execution-space`` (NVRTC only, CUDA
+        13.3+).
+        Default: False
+    diagnose_implicit_tile_var : bool, optional
+        Diagnose static storage duration variables that could not be implicitly
+        annotated ``__tile__`` via ``--diagnose-implicit-tile-var`` (NVRTC
+        only, CUDA 13.3+).
+        Default: False
+    tile_preview : str, optional
+        Enable CUDA Tile preview features via ``--tile-preview=<mode>`` (for
+        example ``"simt"``; normalized to lowercase for NVRTC; NVRTC only,
+        CUDA 13.3+).
         Default: None
     """
     name: str | None = 'default_program'
@@ -392,6 +467,21 @@ class ProgramOptions:
     extra_sources: list[tuple[str, str | bytes | bytearray]] | tuple[tuple[str, str | bytes | bytearray], ...] | None = None
     use_libdevice: bool | None = None
     numba_debug: bool | None = None
+    nvvm_latest: bool | None = None
+    ptx_version_target: int | None = None
+    warning_as_error: bool | str | list[str] | tuple[str, ...] | None = None
+    wreorder: bool | None = None
+    wconversion: bool | None = None
+    fmax_errors: int | None = None
+    fno_signed_zeros: bool | None = None
+    ffinite_math_only: bool | None = None
+    utf8: bool | None = None
+    enable_tile: bool | None = None
+    tile_only: bool | None = None
+    simt_only: bool | None = None
+    tile_as_default_execution_space: bool | None = None
+    diagnose_implicit_tile_var: bool | None = None
+    tile_preview: str | None = None
 
     def __post_init__(self) -> None: ...
     def _prepare_nvrtc_options(self) -> list[bytes]: ...
@@ -447,6 +537,8 @@ def _find_libdevice_path() -> object:
     """Find libdevice*.bc for NVVM compilation using cuda.pathfinder."""
 def _can_load_generated_ptx() -> bool:
     """Check if the driver can load PTX generated by the current NVRTC version."""
+def _require_nvrtc_version(minimum_version: tuple[int, int], feature: str) -> None:
+    """Check that the runtime NVRTC version meets a feature's requirement."""
 def _assert_single_dashed_nvvm_options(options: list[str]) -> None:
     """Guard against emitting a double-dashed option to libNVVM.
 

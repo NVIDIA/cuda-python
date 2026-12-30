@@ -847,6 +847,58 @@ cdef class ObjectCode:
         """
         return ObjectCode._init(module, ObjectCodeFormatType.LIBRARY, name=name, symbol_mapping=symbol_mapping)
 
+    @staticmethod
+    def from_tileir(
+        module: bytes | str | PathLike[str],
+        *,
+        name: str = "",
+        symbol_mapping: dict[str, str] | None = None,
+    ) -> ObjectCode:
+        """Create an :class:`ObjectCode` instance from existing CUDA Tile IR bytecode.
+
+        Parameters
+        ----------
+        module : bytes | str | os.PathLike
+            Either a bytes object containing the in-memory Tile IR bytecode to
+            load, or a file path object (or its string representation) pointing
+            to the on-disk Tile IR file to load.
+        name : str | None
+            A human-readable identifier representing this code object.
+        symbol_mapping : dict | None
+            A dictionary specifying how the unmangled symbol names (as keys)
+            should be mapped to the mangled names before trying to retrieve
+            them (default to no mappings).
+        """
+        return ObjectCode._init(module, ObjectCodeFormatType.TILEIR, name=name, symbol_mapping=symbol_mapping)
+
+    @staticmethod
+    def from_any(
+        module: bytes | str | PathLike[str],
+        *,
+        name: str = "",
+        symbol_mapping: dict[str, str] | None = None,
+    ) -> ObjectCode:
+        """Create an :class:`ObjectCode` instance whose format is auto-detected by :class:`~cuda.core.Linker`.
+
+        Forwards the input to nvJitLink as ``NVJITLINK_INPUT_ANY`` (requires
+        nvJitLink 12.4 or newer; not supported by the driver linker backend or
+        direct kernel loading via :meth:`get_kernel`).
+
+        Parameters
+        ----------
+        module : bytes | str | os.PathLike
+            Either a bytes object containing the in-memory binary/PTX input, or
+            a file path object (or its string representation) pointing to an
+            on-disk input file.
+        name : str | None
+            A human-readable identifier representing this code object.
+        symbol_mapping : dict | None
+            A dictionary specifying how the unmangled symbol names (as keys)
+            should be mapped to the mangled names before trying to retrieve
+            them (default to no mappings).
+        """
+        return ObjectCode._init(module, ObjectCodeFormatType.ANY, name=name, symbol_mapping=symbol_mapping)
+
     # TODO: do we want to unload in a finalizer? Probably not..
 
     cdef int _lazy_load_module(self) except -1:
@@ -867,10 +919,15 @@ cdef class ObjectCode:
             Newly created kernel object.
 
         """
-        self._lazy_load_module()
-        supported_code_types = (ObjectCodeFormatType.CUBIN, ObjectCodeFormatType.PTX, ObjectCodeFormatType.FATBIN)
+        supported_code_types = (
+            ObjectCodeFormatType.CUBIN,
+            ObjectCodeFormatType.PTX,
+            ObjectCodeFormatType.FATBIN,
+            ObjectCodeFormatType.TILEIR,
+        )
         if self._code_type not in supported_code_types:
             raise RuntimeError(f'Unsupported code type "{self._code_type}" ({supported_code_types=})')
+        self._lazy_load_module()
         try:
             name = self._sym_map[name]
         except KeyError:

@@ -532,6 +532,8 @@ def test_prepare_driver_options_deprecated_warnings(driver_binding, kwargs, matc
         ({"ptxas_options": ["-v"]}, "ptxas_options option is not supported by the driver API"),
         ({"split_compile": 0}, "split_compile option is not supported by the driver API"),
         ({"split_compile_extended": 1}, "split_compile_extended option is not supported by the driver API"),
+        ({"ofast_compile": "min"}, "ofast_compile option is not supported by the driver API"),
+        ({"nvvm_latest": True}, "nvvm_latest option is not supported by the driver API"),
     ],
 )
 def test_prepare_driver_options_unsupported_raises(driver_binding, kwargs, match):
@@ -879,3 +881,169 @@ def test_ltoir_output_requires_lto(compile_ptx_functions):
     linker = Linker(*compile_ptx_functions, options=LinkerOptions(arch=ARCH))
     with pytest.raises(ValueError, match="LTOIR output requires link_time_optimization=True"):
         linker.link("ltoir")
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_backend_version_classmethod(monkeypatch):
+    attr = inspect.getattr_static(Linker, "backend_version")
+    assert isinstance(attr, classmethod)
+
+    monkeypatch.setattr(_linker, "_use_nvjitlink_backend", True)
+    monkeypatch.setattr(_linker, "_nvjitlink_version", (13, 5))
+    assert Linker.backend_version() == (13, 5)
+
+    monkeypatch.setattr(_linker, "_use_nvjitlink_backend", False)
+    monkeypatch.setattr(_linker, "driver_version", lambda: (13, 2, 0))
+    assert Linker.backend_version() == (13, 2)
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_backend_version_live():
+    ver = Linker.backend_version()
+    assert isinstance(ver, tuple) and len(ver) == 2
+    assert all(isinstance(v, int) for v in ver)
+    if not is_culink_backend:
+        assert ver == nvjitlink_version
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(is_culink_backend, reason="as_bytes requires nvJitLink")
+def test_linker_options_nvvm_latest_and_ofast_compile_as_bytes():
+    opts = LinkerOptions(arch="sm_89", nvvm_latest=True, ofast_compile="min")
+    flags = opts.as_bytes("nvjitlink")
+    assert b"-nvvm-latest" in flags
+    assert b"-Ofc=min" in flags
+
+    opts_off = LinkerOptions(arch="sm_89", nvvm_latest=False)
+    assert b"-nvvm-latest" not in opts_off.as_bytes("nvjitlink")
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(is_culink_backend, reason="nvJitLink version gates require nvJitLink")
+@pytest.mark.parametrize(
+    ("fake_ver", "opts_kwargs", "match"),
+    [
+        ((13, 4), {"nvvm_latest": True}, r"nvvm_latest requires nvJitLink 13\.5"),
+        ((12, 5), {"ofast_compile": "max"}, r"ofast_compile='max' requires nvJitLink 12\.6"),
+        ((12, 9), {"ofast_compile": "min"}, r"ofast_compile='min' requires nvJitLink 13\.0"),
+    ],
+)
+def test_linker_option_version_gates(monkeypatch, compile_ptx_functions, fake_ver, opts_kwargs, match):
+    monkeypatch.setattr(_linker, "_nvjitlink_version", fake_ver)
+    with pytest.raises(RuntimeError, match=match):
+        Linker(*compile_ptx_functions, options=LinkerOptions(arch=ARCH, **opts_kwargs))
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(is_culink_backend, reason="nvJitLink version gates require nvJitLink")
+def test_linker_any_input_version_gate(monkeypatch, compile_ptx_functions):
+    monkeypatch.setattr(_linker, "_nvjitlink_version", (12, 3))
+    any_code = ObjectCode.from_any(compile_ptx_functions[0].code)
+    with pytest.raises(RuntimeError, match=r'code_type="any" requires nvJitLink 12\.4'):
+        Linker(any_code, options=LinkerOptions(arch=ARCH))
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_linker_any_input_rejected_on_driver_backend(monkeypatch, init_cuda):
+    monkeypatch.setattr(_linker, "_use_nvjitlink_backend", False)
+    monkeypatch.setattr(_linker, "_driver", driver)
+    monkeypatch.setattr(_linker, "_inited", False)
+    monkeypatch.setattr(_linker, "_driver_input_types", None)
+    any_code = ObjectCode.from_any(b".version 7.0\n.target sm_80\n.address_size 64\n")
+    with pytest.raises(ValueError, match=r'code_type="any" is not supported by the driver API'):
+        Linker(any_code, options=LinkerOptions(arch=f"sm_{init_cuda.arch}"))
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (12, 4),
+    reason='code_type="any" requires nvJitLink 12.4 or newer',
+)
+def test_linker_any_input_round_trip(init_cuda, tmp_path):
+    caller, helper = _compile_incremental_inputs("ptx")
+    helper_path = tmp_path / "helper.ptx"
+    helper_path.write_bytes(helper.code)
+
+    linked = Linker(
+        ObjectCode.from_any(caller.code),
+        ObjectCode.from_any(helper_path),
+        options=LinkerOptions(arch=ARCH),
+    ).link("cubin")
+    _launch_incrementally_linked_kernel(init_cuda, linked)
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (13, 0),
+    reason="ofast_compile='min' requires nvJitLink 13.0 or newer",
+)
+def test_linker_ofast_compile_round_trip(init_cuda):
+    caller, helper = _compile_incremental_inputs("ptx")
+    linked = Linker(
+        caller,
+        helper,
+        options=LinkerOptions(arch=ARCH, ofast_compile="min"),
+    ).link("cubin")
+    _launch_incrementally_linked_kernel(init_cuda, linked)
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(
+    is_culink_backend or nvjitlink_version < (13, 5),
+    reason="nvvm_latest requires nvJitLink 13.5 or newer",
+)
+def test_nvvm_latest_lto_end_to_end(init_cuda):
+    try:
+        from cuda.bindings import nvvm as nvvm_bindings
+
+        major, minor, dmajor, dminor = nvvm_bindings.ir_version()
+    except Exception:
+        pytest.skip("libNVVM not available")
+
+    arch = f"sm_{init_cuda.arch}"
+    helper_ir = f"""target triple = "nvptx64-unknown-cuda"
+target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-v16:16:16-v32:32:32-v64:64:64-v128:128:128-n16:32:64"
+define i32 @incremental_helper() {{
+  ret i32 42
+}}
+!nvvmir.version = !{{!0}}
+!0 = !{{i32 {major}, i32 {minor}, i32 {dmajor}, i32 {dminor}}}
+"""
+    prog_helper = Program(helper_ir, "nvvm", ProgramOptions(arch=arch, nvvm_latest=True))
+    try:
+        helper_ltoir = prog_helper.compile("ltoir")
+    finally:
+        prog_helper.close()
+
+    prog_caller = Program(
+        incremental_caller,
+        "c++",
+        ProgramOptions(arch=arch, relocatable_device_code=True, link_time_optimization=True),
+    )
+    try:
+        caller_ltoir = prog_caller.compile("ltoir")
+    finally:
+        prog_caller.close()
+
+    if init_cuda.compute_capability < (10, 0) and nvjitlink_version < (13, 6):
+        bad_linker = Linker(
+            caller_ltoir,
+            helper_ltoir,
+            options=LinkerOptions(arch=arch, link_time_optimization=True),
+        )
+        try:
+            with pytest.raises(nvJitLinkError):
+                bad_linker.link("cubin")
+        finally:
+            bad_linker.close()
+
+    linker = Linker(
+        caller_ltoir,
+        helper_ltoir,
+        options=LinkerOptions(arch=arch, link_time_optimization=True, nvvm_latest=True),
+    )
+    try:
+        cubin = linker.link("cubin")
+    finally:
+        linker.close()
+    _launch_incrementally_linked_kernel(init_cuda, cubin)

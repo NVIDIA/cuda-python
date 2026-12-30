@@ -1034,3 +1034,31 @@ def test_object_code_file_load_can_retry_after_missing_file(get_saxpy_kernel_cub
     kernel = code.get_kernel("saxpy<float>")
     assert int(kernel.handle) != 0
     assert kernel.attributes.max_threads_per_block > 0
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_object_code_from_any_and_from_tileir(tmp_path, convert_path):
+    raw = b"\x7fTileIR\x00dummy"
+    any_obj = ObjectCode.from_any(raw, name="any_mod")
+    assert any_obj.code == raw
+    assert any_obj.code_type == "any"
+    assert any_obj.name == "any_mod"
+    with pytest.raises(RuntimeError, match=r'Unsupported code type "any"'):
+        any_obj.get_kernel("k")
+
+    any_path = tmp_path / "input.bin"
+    any_path.write_bytes(raw)
+    any_file_obj = ObjectCode.from_any(convert_path(any_path))
+    assert any_file_obj.code == str(any_path)
+    assert any_file_obj.code_type == "any"
+
+    tile_obj = ObjectCode.from_tileir(raw, name="tile_mod")
+    assert tile_obj.code == raw
+    assert tile_obj.code_type == "tileir"
+    assert tile_obj.name == "tile_mod"
+
+    tile_path = tmp_path / "kernel.tileir"
+    tile_path.write_bytes(raw)
+    tile_file_obj = ObjectCode.from_tileir(convert_path(tile_path))
+    assert tile_file_obj.code == str(tile_path)
+    assert tile_file_obj.code_type == "tileir"
