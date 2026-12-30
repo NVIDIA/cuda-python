@@ -60,6 +60,7 @@ class TestIpcSendBuffers:
                 pgen.verify_buffer(buffer, seed=True)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIpcReexport:
     """
     Test re-export of an IPC-enabled memory allocation.

@@ -21,6 +21,7 @@ NBYTES = 64
 pytestmark = pytest.mark.parallel_threads_limit(2)
 
 
+@pytest.mark.imported_ipc_device_access
 @pytest.mark.skipif(Device().compute_capability.major < 7, reason="__nanosleep is only available starting Volta (sm70)")
 class TestEventIpc:
     """Check the basic usage of IPC-enabled events with a latch kernel."""

@@ -10,6 +10,7 @@ on:
     # sync when an unattended CI workflow is added or renamed.
     workflows:
       - "CI"
+      - "CI: Check newest GPU drivers"
       - "CI: Coverage"
       - "CI: Never-run tests report"
       - "CI: Nightly optional-deps"

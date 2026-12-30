@@ -18,6 +18,9 @@
 #                  workflow is expected to skip this script for them.
 #   DRIVER_SHA256  Expected lowercase SHA-256 hex digest of the downloaded
 #                  driver installer.
+#   DRIVER_SOURCE  Optional download directory for DRIVER: 'XFree86' (the
+#                  default) or 'tesla' (data-center releases, which are not
+#                  published under XFree86).
 #   GPU_TYPE       Lower-case GPU label from the matrix (e.g. "v100", "l4",
 #                  "h100"). Used only to pick the kernel module flavor
 #                  (Volta needs the proprietary/legacy module; everything
@@ -60,7 +63,8 @@ case "$(uname -m)" in
     ARCH_SUFFIX=x86_64
     ;;
   aarch64)
-    ARCH_DIR=Linux-aarch64
+    # us.download.nvidia.com serves these from XFree86/aarch64/, not XFree86/Linux-aarch64/.
+    ARCH_DIR=aarch64
     ARCH_SUFFIX=aarch64
     ;;
   *)
@@ -69,11 +73,19 @@ case "$(uname -m)" in
     ;;
 esac
 
-URL="https://us.download.nvidia.com/XFree86/${ARCH_DIR}/${VERSION}/NVIDIA-Linux-${ARCH_SUFFIX}-${VERSION}.run"
+DRIVER_SOURCE="${DRIVER_SOURCE:-XFree86}"
+case "$DRIVER_SOURCE" in
+  XFree86) URL="https://us.download.nvidia.com/XFree86/${ARCH_DIR}/${VERSION}/NVIDIA-Linux-${ARCH_SUFFIX}-${VERSION}.run" ;;
+  tesla)   URL="https://us.download.nvidia.com/tesla/${VERSION}/NVIDIA-Linux-${ARCH_SUFFIX}-${VERSION}.run" ;;
+  *)
+    echo "::error::DRIVER_SOURCE must be 'XFree86' or 'tesla', got '$DRIVER_SOURCE'" >&2
+    exit 1
+    ;;
+esac
 
 # Re-elevate to root if needed (sudo is preinstalled on the runner image).
 if [ "$(id -u)" != 0 ]; then
-  exec sudo -E DRIVER="$DRIVER" DRIVER_SHA256="$DRIVER_SHA256" GPU_TYPE="$GPU_TYPE" "$0" "$@"
+  exec sudo -E DRIVER="$DRIVER" DRIVER_SHA256="$DRIVER_SHA256" DRIVER_SOURCE="$DRIVER_SOURCE" GPU_TYPE="$GPU_TYPE" "$0" "$@"
 fi
 
 echo "install_gpu_driver.sh is ALPHA -- it performs live modifications to the host driver stack and may cause issues" >&2
@@ -232,7 +244,7 @@ if [ -z "${_NVDRV_NSENTERED:-}" ] && in_container; then
   # ours lives in the GH workspace mount (container-only), so we pipe the
   # script body in via stdin instead -- the `< "$0"` fd is opened before
   # nsenter and stays valid across the namespace switch. Env vars (DRIVER,
-  # DRIVER_SHA256, GPU_TYPE, _NVDRV_NSENTERED) are inherited by the
+  # DRIVER_SHA256, DRIVER_SOURCE, GPU_TYPE, _NVDRV_NSENTERED) are inherited by the
   # host-side bash.
   _NVDRV_NSENTERED=1 nsenter -t 1 -m -p -n -i -u -- bash -s < "$0" \
     || { echo "::error::host-side driver install failed (see output above; also check container has 'options: --privileged --pid=host')" >&2; exit 1; }

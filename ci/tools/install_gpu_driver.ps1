@@ -36,8 +36,8 @@ function Install-Driver {
     # Get GPU type from environment variable
     $gpu_type = $env:GPU_TYPE
 
-    $data_center_gpus = @('a100', 'h100', 'l4', 't4', 'v100', 'rtxa6000', 'rtx6000ada')
-    $desktop_gpus = @('rtx2080', 'rtx4090', 'rtxpro6000')
+    $data_center_gpus = @('a100', 'h100', 'l4', 't4', 'v100', 'rtxa6000', 'rtx6000ada', 'rtxpro6000')
+    $desktop_gpus = @('rtx2080', 'rtx4090')
 
     if ($data_center_gpus -contains $gpu_type) {
         Write-Output "Data center GPU detected: $gpu_type"
@@ -84,7 +84,11 @@ function Install-Driver {
 
     # Install the file with the specified path from earlier
     Write-Output 'Running the driver installer...'
-    Start-Process -FilePath $filepath -ArgumentList $install_args -Wait
+    $proc = Start-Process -FilePath $filepath -ArgumentList $install_args -Wait -PassThru
+    if ($proc.ExitCode -ne 0) {
+        Write-Error "NVIDIA driver installer exited with code $($proc.ExitCode)"
+        exit 1
+    }
     Write-Output 'Install complete; driver mode + device cycle handled by configure_driver_mode.ps1.'
 }
 
