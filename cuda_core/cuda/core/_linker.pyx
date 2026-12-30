@@ -549,8 +549,7 @@ class LinkerOptions:
         if self.split_compile_extended is not None:
             raise ValueError("split_compile_extended option is not supported by the driver API")
         if self.no_cache is True:
-            formatted_options.append(_driver.CUjit_cacheMode.CU_JIT_CACHE_OPTION_NONE)
-            option_keys.append(_driver.CUjit_option.CU_JIT_CACHE_MODE)
+            raise ValueError("no_cache option is not supported by the driver API")
         if self.nvvm_latest:
             raise ValueError("nvvm_latest option is not supported by the driver API")
 

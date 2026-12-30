@@ -57,6 +57,24 @@ Deprecations
 Fixes and enhancements
 ----------------------
 
+- :attr:`ProgramOptions.use_bundled_headers` now installs NVRTC bundled headers
+  into a versioned ``nvrtc-bundled-headers/<major>.<minor>`` subdirectory so
+  upgrading NVRTC across minor releases no longer fails with a header version
+  mismatch.
+
+- :meth:`LinkerOptions` on the CUDA driver (``cuLink*``) fallback backend now
+  raises ``ValueError`` for ``no_cache=True`` instead of setting
+  ``CU_JIT_CACHE_MODE`` (which controls GPU L1 load caching rather than the JIT
+  disk cache).
+
+- :meth:`Program.compile` now forwards linker info and error logs to ``logs``
+  for ``code_type="ptx"``, and :attr:`ProgramOptions.time` is coerced to
+  ``bool`` when translated to :class:`LinkerOptions`.
+
+- NVVM program cache keys now include ``nvvm.llvm_version("compute_100")`` when
+  available (CUDA 13.1+), invalidating cached artifacts across LLVM backend
+  upgrades where ``nvvm.version()`` and ``nvvm.ir_version()`` remain unchanged.
+
 - Threads that share a :class:`LaunchConfig` with a launch attribute, such as
   ``cluster`` or ``priority``, no longer corrupt the heap on free-threaded
   Python. Each :func:`launch` and cluster occupancy query rebuilt an attribute

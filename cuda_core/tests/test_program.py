@@ -351,7 +351,8 @@ extern "C" __global__ void my_kernel(int *out) {
     *out = cuda::std::is_integral<int>::value;
 }
 """
-    headers_dir = cache_root / "nvrtc-bundled-headers"
+    nvrtc_major, nvrtc_minor = handle_return(nvrtc.nvrtcVersion())
+    headers_dir = cache_root / "nvrtc-bundled-headers" / f"{nvrtc_major}.{nvrtc_minor}"
     assert not headers_dir.exists()
 
     # Sanity check: without use_bundled_headers, the CCCL header isn't found (proves the
@@ -1906,3 +1907,69 @@ def test_ptx_forwards_ofast_compile_and_device_code_optimize(init_cuda):
         assert isinstance(cubin.code, bytes) and len(cubin.code) > 0
     finally:
         ptx_prog.close()
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_use_bundled_headers_uses_versioned_cache_dir(tmp_path, monkeypatch):
+    import cuda.core._program as _program_module
+
+    monkeypatch.setattr(_program_module, "_default_cache_dir", lambda: tmp_path)
+    monkeypatch.setattr(nvrtc, "nvrtcVersion", lambda: (nvrtc.nvrtcResult.NVRTC_SUCCESS, 13, 4))
+    flags_134 = [opt.decode() for opt in ProgramOptions(arch="sm_80", use_bundled_headers=True).as_bytes("nvrtc")]
+    monkeypatch.setattr(nvrtc, "nvrtcVersion", lambda: (nvrtc.nvrtcResult.NVRTC_SUCCESS, 13, 5))
+    flags_135 = [opt.decode() for opt in ProgramOptions(arch="sm_80", use_bundled_headers=True).as_bytes("nvrtc")]
+
+    expected_134 = f"--use-bundled-headers={tmp_path / 'nvrtc-bundled-headers' / '13.4'}"
+    expected_135 = f"--use-bundled-headers={tmp_path / 'nvrtc-bundled-headers' / '13.5'}"
+    assert expected_134 in flags_134
+    assert expected_135 in flags_135
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(is_culink_backend, reason="nvJitLink -time info log requires nvJitLink")
+def test_ptx_program_compile_writes_logs(init_cuda):
+    from io import StringIO
+
+    cpp_prog = Program(
+        'extern "C" __global__ void k(int* out) { *out = 1; }',
+        "c++",
+        ProgramOptions(arch=f"compute_{init_cuda.arch}"),
+    )
+    try:
+        ptx_text = cpp_prog.compile("ptx").code.decode("utf-8")
+    finally:
+        cpp_prog.close()
+
+    logs = StringIO()
+    ptx_prog = Program(ptx_text, "ptx", ProgramOptions(arch=f"sm_{init_cuda.arch}", time=True))
+    try:
+        ptx_prog.compile("cubin", logs=logs)
+    finally:
+        ptx_prog.close()
+    assert len(logs.getvalue().strip()) > 0
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+@pytest.mark.skipif(is_culink_backend, reason="nvJitLink -time requires nvJitLink")
+def test_ptx_translate_time_coerces_str_to_bool(init_cuda, tmp_path):
+    from io import StringIO
+
+    cpp_prog = Program(
+        'extern "C" __global__ void k(int* out) { *out = 1; }',
+        "c++",
+        ProgramOptions(arch=f"compute_{init_cuda.arch}"),
+    )
+    try:
+        ptx_text = cpp_prog.compile("ptx").code.decode("utf-8")
+    finally:
+        cpp_prog.close()
+
+    csv_path = tmp_path / "timing.csv"
+    logs = StringIO()
+    ptx_prog = Program(ptx_text, "ptx", ProgramOptions(arch=f"sm_{init_cuda.arch}", time=str(csv_path)))
+    try:
+        ptx_prog.compile("cubin", logs=logs)
+    finally:
+        ptx_prog.close()
+    assert len(logs.getvalue().strip()) > 0
+    assert not csv_path.exists()

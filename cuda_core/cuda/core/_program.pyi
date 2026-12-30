@@ -271,8 +271,10 @@ class ProgramOptions:
     brief_diagnostics : bool, optional
         Disable or enable showing source line and column info in a diagnostic.
         Default: False
-    time : str, optional
-        Generate a CSV table with the time taken by each compilation phase.
+    time : str | bool, optional
+        On NVRTC, a file path (``str``) to write a CSV table of compilation phase
+        timings. On the PTX/linker backend, a ``bool`` enabling timing output in
+        the compilation info log.
         Default: None
     split_compile : int, optional
         Perform compiler optimizations in parallel.
@@ -448,7 +450,7 @@ class ProgramOptions:
     diag_suppress: int | list[int] | tuple[int] | None = None
     diag_warn: int | list[int] | tuple[int] | None = None
     brief_diagnostics: bool | None = None
-    time: str | None = None
+    time: str | bool | None = None
     split_compile: int | None = None
     fdevice_syntax_only: bool | None = None
     minimal: bool | None = None

@@ -489,8 +489,10 @@ class ProgramOptions:
     brief_diagnostics : bool, optional
         Disable or enable showing source line and column info in a diagnostic.
         Default: False
-    time : str, optional
-        Generate a CSV table with the time taken by each compilation phase.
+    time : str | bool, optional
+        On NVRTC, a file path (``str``) to write a CSV table of compilation phase
+        timings. On the PTX/linker backend, a ``bool`` enabling timing output in
+        the compilation info log.
         Default: None
     split_compile : int, optional
         Perform compiler optimizations in parallel.
@@ -667,7 +669,7 @@ class ProgramOptions:
     diag_suppress: int | list[int] | tuple[int] | None = None
     diag_warn: int | list[int] | tuple[int] | None = None
     brief_diagnostics: bool | None = None
-    time: str | None = None
+    time: str | bool | None = None
     split_compile: int | None = None
     fdevice_syntax_only: bool | None = None
     minimal: bool | None = None
@@ -944,7 +946,7 @@ cdef inline object _translate_program_options(object options):
         name=options.name,
         arch=options.arch,
         max_register_count=options.max_register_count,
-        time=options.time,
+        time=bool(options.time) if options.time is not None else None,
         link_time_optimization=options.link_time_optimization,
         optimization_level=optimization_level,
         ofast_compile=options.ofast_compile,
@@ -1341,7 +1343,15 @@ cdef object Program_compile(Program self, str target_type, object name_expressio
         return Program_compile_nvvm(self, target_type, logs)
 
     else:
-        return self._linker.link(target_type)
+        result = self._linker.link(target_type)
+        if logs is not None:
+            info_log = self._linker.get_info_log()
+            if info_log:
+                logs.write(info_log)
+            error_log = self._linker.get_error_log()
+            if error_log:
+                logs.write(error_log)
+        return result
 
 
 cdef inline list _prepare_nvrtc_options_impl(object opts):
@@ -1399,7 +1409,10 @@ cdef inline list _prepare_nvrtc_options_impl(object opts):
             for macro in opts.undefine_macro:
                 options.append(f"--undefine-macro={macro}")
     if opts.use_bundled_headers:
-        options.append(f"--use-bundled-headers={_default_cache_dir() / 'nvrtc-bundled-headers'}")
+        nvrtc_major, nvrtc_minor = handle_return(nvrtc.nvrtcVersion())
+        options.append(
+            f"--use-bundled-headers={_default_cache_dir() / 'nvrtc-bundled-headers' / f'{nvrtc_major}.{nvrtc_minor}'}"
+        )
     if opts.include_path is not None:
         if isinstance(opts.include_path, str):
             options.append(f"--include-path={opts.include_path}")

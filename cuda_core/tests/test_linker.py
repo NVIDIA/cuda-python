@@ -485,11 +485,10 @@ def test_prepare_driver_options_all_supported(driver_binding):
         optimization_level=2,
         debug=True,
         lineinfo=True,
-        no_cache=True,
     )
     formatted, keys = opts._prepare_driver_options()
     assert len(formatted) == len(keys)
-    assert len(keys) == 4 + 8  # 4 fixed log-buffer entries + 8 options set above
+    assert len(keys) == 4 + 7  # 4 fixed log-buffer entries + 7 options set above
 
     # Skip log-buffer entries; verify key-to-value mapping (catches swap/dup/wrong-value).
     payload_keys = keys[4:]
@@ -502,7 +501,6 @@ def test_prepare_driver_options_all_supported(driver_binding):
     assert option_to_value[driver.CUjit_option.CU_JIT_OPTIMIZATION_LEVEL] == 2
     assert option_to_value[driver.CUjit_option.CU_JIT_GENERATE_DEBUG_INFO] == 1
     assert option_to_value[driver.CUjit_option.CU_JIT_GENERATE_LINE_INFO] == 1
-    assert option_to_value[driver.CUjit_option.CU_JIT_CACHE_MODE] == driver.CUjit_cacheMode.CU_JIT_CACHE_OPTION_NONE
 
 
 @pytest.mark.parametrize(
@@ -534,6 +532,7 @@ def test_prepare_driver_options_deprecated_warnings(driver_binding, kwargs, matc
         ({"split_compile_extended": 1}, "split_compile_extended option is not supported by the driver API"),
         ({"ofast_compile": "min"}, "ofast_compile option is not supported by the driver API"),
         ({"nvvm_latest": True}, "nvvm_latest option is not supported by the driver API"),
+        ({"no_cache": True}, "no_cache option is not supported by the driver API"),
     ],
 )
 def test_prepare_driver_options_unsupported_raises(driver_binding, kwargs, match):
@@ -952,6 +951,14 @@ def test_linker_any_input_rejected_on_driver_backend(monkeypatch, init_cuda):
     any_code = ObjectCode.from_any(b".version 7.0\n.target sm_80\n.address_size 64\n")
     with pytest.raises(ValueError, match=r'code_type="any" is not supported by the driver API'):
         Linker(any_code, options=LinkerOptions(arch=f"sm_{init_cuda.arch}"))
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_prepare_driver_options_rejects_no_cache_true_and_allows_false(driver_binding):
+    with pytest.raises(ValueError, match="no_cache option is not supported by the driver API"):
+        LinkerOptions(no_cache=True)._prepare_driver_options()
+    formatted, keys = LinkerOptions(no_cache=False)._prepare_driver_options()
+    assert driver_binding.CUjit_option.CU_JIT_CACHE_MODE not in keys
 
 
 @pytest.mark.agent_authored(model="gemini-4-neon")

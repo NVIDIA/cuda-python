@@ -3134,3 +3134,38 @@ def test_make_program_cache_key_tileir_target():
     for bad_code_type in ("ptx", "nvvm"):
         with pytest.raises(ValueError, match="not valid for code_type"):
             _make_key(code="x", code_type=bad_code_type, target_type="tileir", options=_opts())
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_make_program_cache_key_nvvm_llvm_version_changes_key(monkeypatch):
+    import cuda.core._program as _program_module
+
+    class _FakeNVVM:
+        def __init__(self, llvm_ver):
+            self._llvm_ver = llvm_ver
+
+        def version(self):
+            return (2, 0)
+
+        def ir_version(self):
+            return (2, 0, 3, 2)
+
+        def llvm_version(self, arch):
+            assert arch == "compute_100"
+            return self._llvm_ver
+
+    monkeypatch.setattr(_program_module, "_get_nvvm_module", lambda: _FakeNVVM(21))
+    k21 = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts())
+    monkeypatch.setattr(_program_module, "_get_nvvm_module", lambda: _FakeNVVM(22))
+    k22 = _make_key(code="ir", code_type="nvvm", target_type="ptx", options=_opts())
+    assert k21 != k22
+
+
+@pytest.mark.agent_authored(model="gemini-4-neon")
+def test_make_program_cache_key_ptx_driver_linker_rejects_no_cache_true(monkeypatch):
+    from cuda.core import _linker
+
+    monkeypatch.setattr(_linker, "_decide_nvjitlink_or_driver", lambda: True)
+    with pytest.raises(ValueError, match="driver linker"):
+        _make_key(code=".version 7.0", code_type="ptx", options=_opts(no_cache=True))
+    _make_key(code=".version 7.0", code_type="ptx", options=_opts(no_cache=False))
