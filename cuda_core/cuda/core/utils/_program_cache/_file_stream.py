@@ -321,6 +321,19 @@ class FileStreamProgramCache(ProgramCacheResource):
     the entry's ``atime``, and the size enforcer evicts oldest atime
     first.
 
+    .. warning:: **The cache directory is trusted input.**
+
+        Entries are returned as stored, with no content check, and
+        :meth:`cuda.core.Program.compile` wraps a cached entry in an
+        :class:`~cuda.core.ObjectCode` without compiling. Anyone who can
+        write to the cache directory can therefore make every process
+        that uses the cache load code of their choosing. Protect the
+        directory with file permissions, like any other file the program
+        depends on, and share a cache only among users who trust each
+        other. This class creates the cache root and ``entries/`` with
+        default permissions and does not change the permissions of an
+        existing directory.
+
     .. note:: **Best-effort writes.**
 
         On Windows, ``os.replace`` raises ``PermissionError`` (winerror

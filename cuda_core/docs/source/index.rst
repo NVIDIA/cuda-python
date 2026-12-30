@@ -16,6 +16,7 @@ Welcome to the documentation for ``cuda.core``.
    examples
    interoperability
    concurrency
+   ipc
    error_handling
    api
    api_nvml
