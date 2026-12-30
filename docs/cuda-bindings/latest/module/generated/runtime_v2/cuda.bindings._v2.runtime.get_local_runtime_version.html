@@ -44,7 +44,7 @@
 
 
 
-    <script src="../../../_static/documentation_options.js?v=2ba742a7"></script>
+    <script src="../../../_static/documentation_options.js?v=1c5fc8cd"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nvidia.github.io/cuda-python/cuda-bindings/nv-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev265';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '13.5.1.dev266';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -3002,15 +3002,31 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="cuda.bindings._v2.runtime.get_local_runtime_version">
 <span class="sig-prename descclassname"><span class="pre">cuda.bindings._v2.runtime.</span></span><span class="sig-name descname"><span class="pre">get_local_runtime_version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#cuda.bindings._v2.runtime.get_local_runtime_version" title="Link to this definition">#</a></dt>
-<dd><p>Return the version of the CUDA runtime this module was loaded against.</p>
+<dd><p>Returns the CUDA Runtime version of the local shared library.</p>
+<p>Locates and loads the local <code class="docutils literal notranslate"><span class="pre">cudart</span></code> shared library via
+<code class="docutils literal notranslate"><span class="pre">cuda.pathfinder</span></code> and queries its version. The version is returned as
+<code class="docutils literal notranslate"><span class="pre">(1000</span> <span class="pre">*</span> <span class="pre">major</span> <span class="pre">+</span> <span class="pre">10</span> <span class="pre">*</span> <span class="pre">minor)</span></code>. For example, CUDA 9.2 would be
+represented by 9020.</p>
+<p>Unlike <a class="reference internal" href="cuda.bindings._v2.runtime.runtime_get_version.html#cuda.bindings._v2.runtime.runtime_get_version" title="cuda.bindings._v2.runtime.runtime_get_version"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtime_get_version()</span></code></a>, which returns the version
+statically linked into <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code>, this returns the version of
+the shared library installed in the local environment.</p>
+<p>Note that as of CUDA 13.0 on Windows, <a class="reference internal" href="cuda.bindings._v2.runtime.runtime_get_version.html#cuda.bindings._v2.runtime.runtime_get_version" title="cuda.bindings._v2.runtime.runtime_get_version"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtime_get_version()</span></code></a>
+may not return the CUDA Toolkit version <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code> was built
+with; instead, Windows uses the CUDA Runtime packaged with the display
+driver and reports that version. See the <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART____VERSION.html#_CPPv421cudaRuntimeGetVersionPi">CUDA Runtime API reference</a>
+for details.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The runtime version, encoded as <code class="docutils literal notranslate"><span class="pre">1000</span> <span class="pre">*</span> <span class="pre">major</span> <span class="pre">+</span> <span class="pre">10</span> <span class="pre">*</span> <span class="pre">minor</span></code>.</p>
+<dd class="field-odd"><p>Returns the CUDA Runtime version of the local shared library.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="cuda.bindings._v2.runtime.runtime_get_version.html#cuda.bindings._v2.runtime.runtime_get_version" title="cuda.bindings._v2.runtime.runtime_get_version"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtime_get_version()</span></code></a>, <a class="reference internal" href="cuda.bindings._v2.runtime.driver_get_version.html#cuda.bindings._v2.runtime.driver_get_version" title="cuda.bindings._v2.runtime.driver_get_version"><code class="xref py py-func docutils literal notranslate"><span class="pre">driver_get_version()</span></code></a>, <a class="reference internal" href="../driver_v2/cuda.bindings._v2.driver.driver_get_version.html#cuda.bindings._v2.driver.driver_get_version" title="cuda.bindings._v2.driver.driver_get_version"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda.bindings._v2.driver.driver_get_version()</span></code></a></p>
+</div>
 </dd></dl>
 
 </section>
