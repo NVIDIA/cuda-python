@@ -230,3 +230,26 @@ def test_no_windows_dll_name_is_a_helper_or_32_bit_file():
 
     named = [dll for spec in DESCRIPTOR_CATALOG for dll in spec.windows.dlls if is_helper_or_32_bit_file(dll)]
     assert named == []
+
+
+@pytest.mark.agent_authored(model="hy4-flash-free")
+def test_windows_cupti_catalog_covers_published_wheel_dlls():
+    """Published CUPTI wheels ship .0 DLL names alongside their patched counterparts."""
+    dlls = _CATALOG_BY_NAME["cupti"].windows.dlls
+    assert len(dlls) == len(set(dlls))
+    expected = (
+        "cupti64_2022.4.0.dll",
+        "cupti64_2023.1.0.dll",
+        "cupti64_2023.2.0.dll",
+        "cupti64_2023.2.1.dll",
+        "cupti64_2023.3.0.dll",
+        "cupti64_2024.1.0.dll",
+        "cupti64_2024.2.0.dll",
+        "cupti64_2024.3.0.dll",
+        "cupti64_2024.3.1.dll",
+        "cupti64_2025.1.0.dll",
+        "cupti64_2025.2.0.dll",
+        "cupti64_2025.3.0.dll",
+        "cupti64_2025.4.0.dll",
+    )
+    assert set(expected).issubset(set(dlls))
