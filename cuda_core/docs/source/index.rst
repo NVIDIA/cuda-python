@@ -17,6 +17,7 @@ Welcome to the documentation for ``cuda.core``.
    interoperability
    concurrency
    error_handling
+   tips_and_tricks
    api
    api_nvml
    environment_variables
