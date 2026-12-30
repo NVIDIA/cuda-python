@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Page unavailable | CUDA Python documentation</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+            }
+            body {
+                max-width: 40rem;
+                margin: 3rem auto;
+                padding: 0 1rem;
+                font: 1rem/1.5 system-ui, sans-serif;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>This page isn't available</h1>
+            <p>The documentation you requested may have moved or been removed.</p>
+            <p><a id="docs-home" href="https://nvidia.github.io/cuda-python/">Go to the CUDA Python documentation</a></p>
+        </main>
+        <script>
+            const docsHome = document.getElementById("docs-home");
+            const requestedPath = window.location.pathname;
+            const rollingDocs = [
+                ["latest/", "CUDA Python"],
+                ["cuda-bindings/latest/", "CUDA Bindings"],
+                ["cuda-core/latest/", "CUDA Core"],
+                ["cuda-pathfinder/latest/", "CUDA Pathfinder"],
+            ];
+
+            for (const [path, component] of rollingDocs) {
+                const target = new URL(path, docsHome.href);
+                if (requestedPath === target.pathname.slice(0, -1) || requestedPath.startsWith(target.pathname)) {
+                    docsHome.href = target.href;
+                    docsHome.textContent = `Go to the latest ${component} docs`;
+                    break;
+                }
+            }
+        </script>
+    </body>
+</html>

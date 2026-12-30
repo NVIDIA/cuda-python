@@ -435,6 +435,8 @@ jobs:
       group: cuda-python-gh-pages-publish
       queue: max
       cancel-in-progress: false
+    env:
+      SYNC_ROLLING_DOCS: ${{ github.ref == 'refs/heads/main' && !inputs.is-release && !inputs.release-dry-run && inputs.component == 'all' }}
     defaults:
       run:
         shell: bash -el {0}
@@ -477,8 +479,89 @@ jobs:
           fi
           printf 'branch=%s\n' "$branch" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout Pages branch for rolling docs
+        if: ${{ env.SYNC_ROLLING_DOCS == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: refs/heads/gh-pages
+          path: pages
+
+      - name: Sync rolling docs
+        if: ${{ env.SYNC_ROLLING_DOCS == 'true' }}
+        shell: bash --noprofile --norc -euo pipefail {0}
+        env:
+          DOCS_GITHUB_REF: ${{ needs.build.outputs.docs-github-ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha_pattern='^[0-9a-f]{40}$'
+          if [[ ! "$DOCS_GITHUB_REF" =~ $sha_pattern ]]; then
+            echo "::error::The rolling docs payload has no valid source SHA."
+            exit 1
+          fi
+          repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          pages_before=$(git -C pages rev-parse HEAD)
+          {
+            printf '## Rolling Pages deployment\n\n'
+            printf -- '- Docs source [%s](%s/commit/%s)\n' "$DOCS_GITHUB_REF" "$repo_url" "$DOCS_GITHUB_REF"
+            printf -- '- Pages before sync [%s](%s/commit/%s)\n' "$pages_before" "$repo_url" "$pages_before"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+          # Track source order on gh-pages since build completion can reorder jobs.
+          # Keep the record outside the served docs/ folder.
+          source_record=pages/.rolling-docs-source
+          if [[ -f "$source_record" ]]; then
+            last_source=$(<"$source_record")
+            if [[ ! "$last_source" =~ $sha_pattern ]]; then
+              echo "::error::The Pages branch has an invalid rolling docs source SHA."
+              exit 1
+            fi
+            relation=$(gh api "repos/$GITHUB_REPOSITORY/compare/$last_source...$DOCS_GITHUB_REF?per_page=1" --jq .status)
+            case "$relation" in
+              ahead|identical) ;;
+              behind)
+                printf -- '- Skipped stale build. Pages already accepted source [%s](%s/commit/%s).\n' \
+                  "$last_source" "$repo_url" "$last_source" | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+              *)
+                echo "::error::Cannot establish rolling docs source order (compare status: $relation)."
+                exit 1
+                ;;
+            esac
+          else
+            # The first deployment has no recorded source to compare against.
+            main_tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            if [[ ! "$main_tip" =~ $sha_pattern ]]; then
+              echo "::error::Could not resolve the current main commit."
+              exit 1
+            fi
+            if [[ "$DOCS_GITHUB_REF" != "$main_tip" ]]; then
+              printf -- '- Skipped older build. The first sync requires the current main commit [%s](%s/commit/%s).\n' \
+                "$main_tip" "$repo_url" "$main_tip" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+
+          bash ci/tools/sync-rolling-docs artifacts/docs pages/docs
+          # Record newer sources even when the rendered files are identical.
+          printf '%s\n' "$DOCS_GITHUB_REF" > "$source_record"
+          git -C pages add --all -- docs/ .rolling-docs-source
+          if git -C pages diff --cached --quiet -- docs/ .rolling-docs-source; then
+            printf -- '- Pages unchanged at [%s](%s/commit/%s)\n' "$pages_before" "$repo_url" "$pages_before" |
+              tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            git -C pages -c user.name=cuda-python-bot -c user.email=cuda-python-bot@users.noreply.github.com \
+              commit -m "Deploy latest docs: $DOCS_GITHUB_REF"
+            git -C pages push origin HEAD:refs/heads/gh-pages
+            pages_after=$(git -C pages rev-parse HEAD)
+            {
+              printf -- '- Pages commit published by this job [%s](%s/commit/%s)\n' "$pages_after" "$repo_url" "$pages_after"
+              printf -- '- [Changes in this deployment](%s/compare/%s...%s)\n' "$repo_url" "$pages_before" "$pages_after"
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Deploy doc update
-        if: ${{ inputs.deploy-docs && (github.ref_name == 'main' || inputs.is-release) }}
+        if: ${{ env.SYNC_ROLLING_DOCS != 'true' && (github.ref_name == 'main' || inputs.is-release) }}
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445  # v4.9.0
         with:
           git-config-name: cuda-python-bot
