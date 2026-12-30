@@ -62,7 +62,7 @@ def test_neutral_files_do_not_name_python():
     """Every header except the seam and the umbrellas, and every source that does
     not include py.hpp, compiles without a Python include path."""
     neutral_sources = [p for p in SOURCES if "py.hpp" not in quoted_includes(p)]
-    assert {p.name for p in neutral_sources} == {"driver_api.cpp", "error.cpp"}
+    assert {p.name for p in neutral_sources} == {"driver_api.cpp", "error.cpp", "logging.cpp"}
     neutral = [p for p in HEADERS if p.name not in UMBRELLAS | {"py.hpp"}] + neutral_sources
     offenders = {p.name: PYTHON_TOKEN.findall(read(p)) for p in neutral}
     assert {name: hits for name, hits in offenders.items() if hits} == {}
@@ -138,8 +138,8 @@ def test_driver_function_table_matches_the_cuda_bindings_loader():
 def test_driver_calls_go_through_the_table():
     """Every driver call uses DRIVER_CALL or a pw_ wrapper, which resolves the
     table on first use and never dereferences null. The only raw p_ calls are
-    the table's own machinery and the sites under the IPC pointer cache's mutex. Those sites
-    resolve the table before the lock and carry the `// raw:` mark."""
+    the table's own machinery and the IPC pointer cache's site under a mutex,
+    which resolves the table before the lock and carries the `// raw:` mark."""
     machinery = {"driver_api.hpp", "driver_api.cpp", "py_driver_fns.cpp", "internal.hpp"}
     raw_call = re.compile(r"\bp_(cu|nv)\w+\b")  # calls and null checks alike
     offenders = []

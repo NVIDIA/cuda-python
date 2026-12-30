@@ -10,4 +10,5 @@
 #include "types.hpp"
 #include "driver_api.hpp"
 #include "error.hpp"
+#include "logging.hpp"
 #include "api.hpp"
