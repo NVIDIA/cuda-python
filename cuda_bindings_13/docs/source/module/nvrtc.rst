@@ -2,7 +2,7 @@
 .. SPDX-License-Identifier: Apache-2.0
 
 .. This code was automatically generated with version 13.5.0. Do not modify it directly.
-.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=d832c015f2778fb0769aaeea8e01dcc2dac1191215420ebd5999e6c34b2aa742
+.. CYTHON-BINDINGS-GENERATED-DO-NOT-MODIFY-THIS-FILE: format=1; content-sha256=f147ac022504b925e36bd344d0773d15730ea2f34f8f36281d28e2d91a6c7d0c
 
 -----
 nvrtc
@@ -164,7 +164,375 @@ The valid compiler options are:
 
   - ``--gpu-architecture=<arch>`` (``-arch``)
 
-Specify the name of the class of GPU architectures for which the input must be compiled.
+    Specify the name of the class of GPU architectures for which the input must be compiled.
+
+
+
+
+
+
+
+    - Valid ``<arch>``\s:
+
+
+
+
+
+      - ``compute_75`` 
+
+
+
+
+
+
+
+      - ``compute_80`` 
+
+
+
+
+
+
+
+      - ``compute_86`` 
+
+
+
+
+
+
+
+      - ``compute_87`` 
+
+
+
+
+
+
+
+      - ``compute_89`` 
+
+
+
+
+
+
+
+      - ``compute_90`` 
+
+
+
+
+
+
+
+      - ``compute_90a`` 
+
+
+
+
+
+
+
+      - ``compute_100`` 
+
+
+
+
+
+
+
+      - ``compute_100f`` 
+
+
+
+
+
+
+
+      - ``compute_100a`` 
+
+
+
+
+
+
+
+      - ``compute_101`` 
+
+
+
+
+
+
+
+      - ``compute_101f`` 
+
+
+
+
+
+
+
+      - ``compute_101a`` 
+
+
+
+
+
+
+
+      - ``compute_103`` 
+
+
+
+
+
+
+
+      - ``compute_103f`` 
+
+
+
+
+
+
+
+      - ``compute_103a`` 
+
+
+
+
+
+
+
+      - ``compute_120`` 
+
+
+
+
+
+
+
+      - ``compute_120f`` 
+
+
+
+
+
+
+
+      - ``compute_120a`` 
+
+
+
+
+
+
+
+      - ``compute_121`` 
+
+
+
+
+
+
+
+      - ``compute_121f`` 
+
+
+
+
+
+
+
+      - ``compute_121a`` 
+
+
+
+
+
+
+
+      - ``sm_75`` 
+
+
+
+
+
+
+
+      - ``sm_80`` 
+
+
+
+
+
+
+
+      - ``sm_86`` 
+
+
+
+
+
+
+
+      - ``sm_87`` 
+
+
+
+
+
+
+
+      - ``sm_89`` 
+
+
+
+
+
+
+
+      - ``sm_90`` 
+
+
+
+
+
+
+
+      - ``sm_90a`` 
+
+
+
+
+
+
+
+      - ``sm_100`` 
+
+
+
+
+
+
+
+      - ``sm_100f`` 
+
+
+
+
+
+
+
+      - ``sm_100a`` 
+
+
+
+
+
+
+
+      - ``sm_101`` 
+
+
+
+
+
+
+
+      - ``sm_101f`` 
+
+
+
+
+
+
+
+      - ``sm_101a`` 
+
+
+
+
+
+
+
+      - ``sm_103`` 
+
+
+
+
+
+
+
+      - ``sm_103f`` 
+
+
+
+
+
+
+
+      - ``sm_103a`` 
+
+
+
+
+
+
+
+      - ``sm_120`` 
+
+
+
+
+
+
+
+      - ``sm_120f`` 
+
+
+
+
+
+
+
+      - ``sm_120a`` 
+
+
+
+
+
+
+
+      - ``sm_121`` 
+
+
+
+
+
+
+
+      - ``sm_121f`` 
+
+
+
+
+
+
+
+      - ``sm_121a`` 
+
+
+
+
+
+
+
+
+
+    - Default: ``compute_75`` 
 
 
 
@@ -204,7 +572,15 @@ Generate non-relocatable code. It is equivalent to ``--relocatable-device-code=f
 
   - ``--relocatable-device-code={true|false}`` (``-rdc``)
 
-Enable (disable) the generation of relocatable device code.
+    Enable (disable) the generation of relocatable device code.
+
+
+
+
+
+    - Default: ``false`` 
+
+
 
 
 
@@ -214,7 +590,15 @@ Enable (disable) the generation of relocatable device code.
 
   - ``--extensible-whole-program`` (``-ewp``)
 
-Do extensible whole program compilation of device code.
+    Do extensible whole program compilation of device code.
+
+
+
+
+
+    - Default: ``false`` 
+
+
 
 
 
@@ -348,7 +732,55 @@ Enable device code optimization. When specified along with ``-G``, enables limit
 
   - ``--Ofast-compile={0|min|mid|max}`` (``-Ofc``)
 
-Specify the fast-compile level for device code, which controls the tradeoff between compilation speed and runtime performance by disabling certain optimizations at varying levels.
+    Specify the fast-compile level for device code, which controls the tradeoff between compilation speed and runtime performance by disabling certain optimizations at varying levels.
+
+
+
+
+
+    - Levels:
+
+
+
+
+
+      - ``max:`` Focus only on the fastest compilation speed, disabling many optimizations.
+
+
+
+
+
+
+
+      - ``mid:`` Balance compile time and runtime, disabling expensive optimizations.
+
+
+
+
+
+
+
+      - ``min:`` More minimal impact on both compile time and runtime, minimizing some expensive optimizations.
+
+
+
+
+
+
+
+      - ``0``: Disable fast-compile.
+
+
+
+
+
+
+
+
+
+    - The option is disabled by default.
+
+
 
 
 
@@ -386,9 +818,17 @@ Specify the maximum amount of registers that GPU functions can use. Until a func
 
   - ``--ftz={true|false}`` (``-ftz``)
 
-When performing single-precision floating-point operations, flush denormal values to zero or preserve denormal values.
+    When performing single-precision floating-point operations, flush denormal values to zero or preserve denormal values.
 
-``--use_fast_math`` implies ``--ftz=true``.
+    ``--use_fast_math`` implies ``--ftz=true``.
+
+
+
+
+
+    - Default: ``false`` 
+
+
 
 
 
@@ -398,7 +838,15 @@ When performing single-precision floating-point operations, flush denormal value
 
   - ``--prec-sqrt={true|false}`` (``-prec-sqrt``)
 
-For single-precision floating-point square root, use IEEE round-to-nearest mode or use a faster approximation. ``--use_fast_math`` implies ``--prec-sqrt=false``.
+    For single-precision floating-point square root, use IEEE round-to-nearest mode or use a faster approximation. ``--use_fast_math`` implies ``--prec-sqrt=false``.
+
+
+
+
+
+    - Default: ``true`` 
+
+
 
 
 
@@ -424,7 +872,15 @@ For single-precision floating-point square root, use IEEE round-to-nearest mode 
 
   - ``--fmad={true|false}`` (``-fmad``)
 
-Enables (disables) the contraction of floating-point multiplies and adds/subtracts into floating-point multiply-add operations (FMAD, FFMA, or DFMA). ``--use_fast_math`` implies ``--fmad=true``.
+    Enables (disables) the contraction of floating-point multiplies and adds/subtracts into floating-point multiply-add operations (FMAD, FFMA, or DFMA). ``--use_fast_math`` implies ``--fmad=true``.
+
+
+
+
+
+    - Default: ``true`` 
+
+
 
 
 
@@ -474,7 +930,15 @@ Enables more aggressive device code vectorization in the NVVM optimizer.
 
   - ``--modify-stack-limit={true|false}`` (``-modify-stack-limit``)
 
-On Linux, during compilation, use ``setrlimit()`` to increase stack size to maximum allowed. The limit is reset to the previous value at the end of compilation. Note: ``setrlimit()`` changes the value for the entire process.
+    On Linux, during compilation, use ``setrlimit()`` to increase stack size to maximum allowed. The limit is reset to the previous value at the end of compilation. Note: ``setrlimit()`` changes the value for the entire process.
+
+
+
+
+
+    - Default: ``true`` 
+
+
 
 
 
@@ -526,7 +990,15 @@ Specify the case density percentage in switch statements, and use it as a minima
 
   - ``--device-stack-protector={true|false}`` (``-device-stack-protector``)
 
-Enable (disable) the generation of stack canaries in device code.
+    Enable (disable) the generation of stack canaries in device code.
+
+
+
+
+
+    - Default: ``false`` 
+
+
 
 
 
@@ -564,7 +1036,27 @@ The user specified random seed will be used to replace random numbers used in ge
 
   - ``--define-macro=<def>`` (``-D``)
 
-``<def>`` can be either ``<name>`` or ``<name=definitions>``.
+    ``<def>`` can be either ``<name>`` or ``<name=definitions>``.
+
+
+
+
+
+    - ``<name>`` 
+
+Predefine ``<name>`` as a macro with definition ``1``.
+
+
+
+
+
+
+
+    - ``<name>=<definition>`` 
+
+The contents of ``<definition>`` are tokenized and preprocessed as if they appeared during translation phase three in a ``#define`` directive. In particular, the definition will be truncated by embedded new line characters.
+
+
 
 
 
@@ -632,7 +1124,15 @@ The preprocessor by default adds the directory of each input sources to the incl
 
   - ``--std={c++03|c++11|c++14|c++17|c++20|c++23}`` (``-std``)
 
-Set language dialect to C++03, C++11, C++14, C++17, C++20, or C++23
+    Set language dialect to C++03, C++11, C++14, C++17, C++20, or C++23
+
+
+
+
+
+    - Default: ``c++17`` 
+
+
 
 
 
@@ -642,7 +1142,15 @@ Set language dialect to C++03, C++11, C++14, C++17, C++20, or C++23
 
   - ``--builtin-move-forward={true|false}`` (``-builtin-move-forward``)
 
-Provide builtin definitions of ``std::move`` and ``std::forward``, when C++11 or later language dialect is selected.
+    Provide builtin definitions of ``std::move`` and ``std::forward``, when C++11 or later language dialect is selected.
+
+
+
+
+
+    - Default: ``true`` 
+
+
 
 
 
@@ -652,7 +1160,15 @@ Provide builtin definitions of ``std::move`` and ``std::forward``, when C++11 or
 
   - ``--builtin-initializer-list={true|false}`` (``-builtin-initializer-list``)
 
-Provide builtin definitions of ``std::initializer_list`` class and member functions when C++11 or later language dialect is selected.
+    Provide builtin definitions of ``std::initializer_list`` class and member functions when C++11 or later language dialect is selected.
+
+
+
+
+
+    - Default: ``true`` 
+
+
 
 
 
@@ -710,7 +1226,15 @@ When using automatic PCH (``-pch``), look for and create PCH files in the specif
 
   - ``--pch-verbose={true|false}`` (``-pch-verbose``)
 
-In automatic PCH mode, for each PCH file that could not be used in current compilation, print the reason in the compilation log.
+    In automatic PCH mode, for each PCH file that could not be used in current compilation, print the reason in the compilation log.
+
+
+
+
+
+    - Default: ``true`` 
+
+
 
 
 
@@ -720,7 +1244,15 @@ In automatic PCH mode, for each PCH file that could not be used in current compi
 
   - ``--pch-messages={true|false}`` (``-pch-messages``)
 
-Print a message in the compilation log, if a PCH file was created or used in the current compilation.
+    Print a message in the compilation log, if a PCH file was created or used in the current compilation.
+
+
+
+
+
+    - Default: ``true`` 
+
+
 
 
 
@@ -730,7 +1262,15 @@ Print a message in the compilation log, if a PCH file was created or used in the
 
   - ``--instantiate-templates-in-pch={true|false}`` (``-instantiate-templates-in-pch``)
 
-Enable or disable instantiation of templates before PCH creation. Instantiating templates may increase the size of the PCH file, while reducing the compilation cost when using the PCH file (since some template instantiations can be skipped).
+    Enable or disable instantiation of templates before PCH creation. Instantiating templates may increase the size of the PCH file, while reducing the compilation cost when using the PCH file (since some template instantiations can be skipped).
+
+
+
+
+
+    - Default: ``true`` 
+
+
 
 
 
@@ -778,7 +1318,39 @@ Generate a warning when an implicit numeric conversion may narrow the value in t
 
   - ``--warning-as-error=`` <kind>,... (``-Werror``)
 
-Make warnings of the specified kinds into errors. The following is the list of warning kinds accepted by this option:
+    Make warnings of the specified kinds into errors. The following is the list of warning kinds accepted by this option:
+
+
+
+
+
+    - ``all-warnings`` : treat all warnings as errors.
+
+
+
+
+
+
+
+    - ``reorder`` : generate errors when member initializers are reordered.
+
+
+
+
+
+
+
+    - ``deprecated-declarations``: generate error on use of a deprecated entity.
+
+
+
+
+
+
+
+    - ``conversion:`` generate an error when an implicit numeric conversion may narrow the value in the target type (e.g. ``long`` ``long`` narrowed to ``int``)
+
+
 
 
 
@@ -838,7 +1410,15 @@ Allow the ``__float128`` and ``_Float128`` types in device code. Also causes the
 
   - ``--optimization-info=<kind>`` (``-opt-info``)
 
-Provide optimization reports for the specified kind of optimization. The following kind tags are supported:
+    Provide optimization reports for the specified kind of optimization. The following kind tags are supported:
+
+
+
+
+
+    - ``inline`` : emit a remark when a function is inlined.
+
+
 
 
 
@@ -898,7 +1478,15 @@ Emit warning for specified diagnostic message number(s). Message numbers can be 
 
   - ``--brief-diagnostics={true|false}`` (``-brief-diag``)
 
-This option disables or enables showing source line and column info in a diagnostic. The ``--brief-diagnostics=true`` will not show the source line and column info.
+    This option disables or enables showing source line and column info in a diagnostic. The ``--brief-diagnostics=true`` will not show the source line and column info.
+
+
+
+
+
+    - Default: ``false`` 
+
+
 
 
 
@@ -938,7 +1526,39 @@ Ends device compilation after front-end syntax checking. This option does not ge
 
   - ``--minimal`` (``-minimal``)
 
-Omit certain language features to reduce compile time for small programs. In particular, the following are omitted:
+    Omit certain language features to reduce compile time for small programs. In particular, the following are omitted:
+
+
+
+
+
+    - Texture and surface functions and associated types, e.g., ``cudaTextureObject_t``.
+
+
+
+
+
+
+
+    - CUDA Runtime Functions that are provided by the cudadevrt device code library, typically named with prefix "cuda", e.g., ``cudaMalloc``.
+
+
+
+
+
+
+
+    - Kernel launch from device code.
+
+
+
+
+
+
+
+    - Types and macros associated with CUDA Runtime and Driver APIs, provided by ``cuda/tools/cudart/driver_types.h``, typically named with prefix "cuda", e.g., ``cudaError_t``.
+
+
 
 
 
