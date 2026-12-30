@@ -2,13 +2,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from cpython.mem cimport PyMem_Malloc, PyMem_Free
 from libc.stdint cimport (intptr_t,
                           int8_t, int16_t, int32_t, int64_t,
                           uint8_t, uint16_t, uint32_t, uint64_t,)
+from libc.string cimport memcpy
 from libcpp cimport bool as cpp_bool
 from libcpp.complex cimport complex as cpp_complex
-from libcpp cimport nullptr
 from libcpp cimport vector
 
 import ctypes
@@ -18,6 +17,7 @@ import numpy
 
 from cuda.core._memory import Buffer
 from cuda.core._memory._buffer cimport Buffer as cyBuffer, Buffer_check_open
+from cuda.core._rt cimport as_intptr
 from cuda.core._tensor_map import TensorMapDescriptor as _TensorMapDescriptor_py
 from cuda.core._tensor_map cimport TensorMapDescriptor
 from cuda.core.graph._graph_definition cimport GraphCondition
@@ -86,6 +86,7 @@ cdef object ctypes_uint32 = ctypes.c_uint32
 cdef object ctypes_uint64 = ctypes.c_uint64
 cdef object ctypes_float = ctypes.c_float
 cdef object ctypes_double = ctypes.c_double
+cdef object numpy_generic = numpy.generic
 cdef object numpy_bool = numpy.bool_
 cdef object numpy_int8 = numpy.int8
 cdef object numpy_int16 = numpy.int16
@@ -105,35 +106,32 @@ cdef object numpy_complex128 = numpy.complex128
 cdef object tensor_map_descriptor_type = _TensorMapDescriptor_py
 
 
-# limitation due to cython/cython#534
-ctypedef void* voidptr
-
-
 # Cython can't infer the overload without at least one input argument with fused type
 cdef inline int prepare_arg(
-        vector.vector[void*]& data,
+        vector.vector[ScalarSlot]& data,
         vector.vector[void*]& data_addresses,
         arg,  # important: keep it a Python object and don't cast
         const size_t idx,
         const supported_type* __unused=NULL) except -1:
-    cdef void* ptr = PyMem_Malloc(sizeof(supported_type))
+    cdef supported_type value
+    if sizeof(value) > sizeof(ScalarSlot):
+        raise RuntimeError("Kernel argument exceeds scalar storage size")
     # note: this should also work once ctypes has complex support:
     # python/cpython#121248
     if supported_type is cpp_single_complex:
-        (<supported_type*>ptr)[0] = cpp_complex.complex[float](arg.real, arg.imag)
+        value = cpp_complex.complex[float](arg.real, arg.imag)
     elif supported_type is cpp_double_complex:
-        (<supported_type*>ptr)[0] = cpp_complex.complex[double](arg.real, arg.imag)
+        value = cpp_complex.complex[double](arg.real, arg.imag)
     elif supported_type is __half_raw:
-        (<supported_type*>ptr).x = <int16_t>(arg.view(numpy_int16))
+        value.x = <int16_t>(arg.view(numpy_int16))
     else:
-        (<supported_type*>ptr)[0] = <supported_type>(arg)
-    data_addresses[idx] = ptr  # take the address to the scalar
-    data[idx] = ptr  # for later dealloc
+        value = <supported_type>(arg)
+    memcpy(&data[idx], &value, sizeof(value))
+    data_addresses[idx] = &data[idx]
     return 0
 
 
 cdef inline int prepare_tensor_map_arg(
-        vector.vector[void*]& data,
         vector.vector[void*]& data_addresses,
         TensorMapDescriptor arg,
         const size_t idx) except -1:
@@ -144,7 +142,7 @@ cdef inline int prepare_tensor_map_arg(
 
 
 cdef inline int prepare_ctypes_arg(
-        vector.vector[void*]& data,
+        vector.vector[ScalarSlot]& data,
         vector.vector[void*]& data_addresses,
         arg,
         const size_t idx) except -1:
@@ -200,7 +198,7 @@ cdef inline int prepare_ctypes_arg(
 
 
 cdef inline int prepare_numpy_arg(
-        vector.vector[void*]& data,
+        vector.vector[ScalarSlot]& data,
         vector.vector[void*]& data_addresses,
         arg,
         const size_t idx) except -1:
@@ -234,7 +232,8 @@ cdef inline int prepare_numpy_arg(
     elif arg_type is numpy_complex128:
         return prepare_arg[cpp_double_complex](data, data_addresses, arg, idx)
     else:
-        # If no exact types are found, fallback to slower `isinstance` check
+        if not isinstance(arg, numpy_generic):
+            return 1
         if isinstance(arg, numpy_bool):
             return prepare_arg[cpp_bool](data, data_addresses, arg, idx)
         elif isinstance(arg, numpy_int8):
@@ -270,28 +269,26 @@ cdef inline int prepare_numpy_arg(
 cdef class ParamHolder:
 
     def __init__(self, kernel_args: Sequence[Any]) -> None:
-        if len(kernel_args) == 0:
+        # Launch already supplies a tuple. Snapshot other sequences before sizing the vectors.
+        if type(kernel_args) is not tuple:
+            kernel_args = tuple(kernel_args)
+        cdef size_t n_args = len(kernel_args)
+        if n_args == 0:
             self.ptr = 0
             return
 
-        cdef size_t n_args = len(kernel_args)
         cdef size_t i
         cdef int not_prepared
         cdef object arg_type
-        self.data = vector.vector[voidptr](n_args, nullptr)
-        self.data_addresses = vector.vector[voidptr](n_args)
+        # Size the storage up front so every address stays valid through the launch.
+        self.data.resize(n_args)
+        self.data_addresses.resize(n_args)
         for i, arg in enumerate(kernel_args):
             arg_type = type(arg)
             if arg_type is Buffer:
                 Buffer_check_open(<cyBuffer>arg)
-                # we need the address of where the actual buffer address is stored
-                if type(arg.handle) is int:
-                    # see note below on handling int arguments
-                    prepare_arg[intptr_t](self.data, self.data_addresses, arg.handle, i)
-                    continue
-                else:
-                    # it's a CUdeviceptr:
-                    self.data_addresses[i] = <void*><intptr_t>(arg.handle.getPtr())
+                self.data[i].pointer = as_intptr((<cyBuffer>arg)._h_ptr)
+                self.data_addresses[i] = &self.data[i].pointer
                 continue
             elif arg_type is bool:
                 prepare_arg[cpp_bool](self.data, self.data_addresses, arg, i)
@@ -311,7 +308,7 @@ cdef class ParamHolder:
                 prepare_arg[cpp_double_complex](self.data, self.data_addresses, arg, i)
                 continue
             elif arg_type is tensor_map_descriptor_type:
-                prepare_tensor_map_arg(self.data, self.data_addresses, <TensorMapDescriptor>arg, i)
+                prepare_tensor_map_arg(self.data_addresses, <TensorMapDescriptor>arg, i)
                 continue
 
             not_prepared = prepare_numpy_arg(self.data, self.data_addresses, arg, i)
@@ -361,8 +358,3 @@ cdef class ParamHolder:
 
         self.kernel_args = kernel_args
         self.ptr = <intptr_t>self.data_addresses.data()
-
-    def __dealloc__(self) -> None:
-        for data in self.data:
-            if data:
-                PyMem_Free(data)
