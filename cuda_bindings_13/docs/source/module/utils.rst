@@ -12,6 +12,7 @@ Functions
 .. autosummary::
    :toctree: generated/
 
+   demangle
    get_cuda_native_handle
    get_minimal_required_cuda_ver_from_ptx_ver
    get_ptx_ver

@@ -311,17 +311,26 @@ def _build_cuda_bindings(debug=False):
     if sys.platform == "win32":
         cuda_bindings_files = [f for f in cuda_bindings_files if "cufile" not in f]
 
+    utils_files = glob.glob("cuda/bindings/utils/*.pyx")
+    if sys.platform == "win32":
+        # TODO(#1571): cufilt.lib is built with /MT and cannot be linked into
+        # a /MD extension (LNK2038); Windows support is a follow-up step.
+        utils_files = [f for f in utils_files if os.path.basename(f) != "_cufilt.pyx"]
+
     def get_static_libraries(f):
         if os.path.basename(f) in ("runtime.pyx", "runtime_ptds.pyx"):
             if sys.platform == "linux":
                 return ["cudart_static", "rt"]
             else:
                 return ["cudart_static"]
+        if os.path.basename(f) == "_cufilt.pyx":
+            # The CTK ships libcufilt only as a static library.
+            return ["cufilt"]
         return None
 
     sources_list = [
         # utils
-        (["cuda/bindings/utils/*.pyx"], None),
+        *(([f], get_static_libraries(f)) for f in utils_files),
         # public
         *(([f], None) for f in cuda_bindings_files),
         # internal files used by generated bindings
