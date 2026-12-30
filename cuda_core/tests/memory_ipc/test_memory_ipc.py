@@ -44,6 +44,7 @@ NTASKS = 2
 pytestmark = pytest.mark.parallel_threads_limit(2)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIpcMempool:
     @pytest.mark.flaky(reruns=2)
     def test_main(self, ipc_device, ipc_memory_resource):
@@ -86,6 +87,7 @@ class TestIpcMempool:
             pgen.verify_buffer(buffer, seed=True)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIPCMempoolMultiple:
     @pytest.mark.flaky(reruns=2)
     def test_main(self, ipc_device, ipc_memory_resource):
@@ -137,6 +139,7 @@ class TestIPCMempoolMultiple:
             pgen.verify_buffer(buffer2, seed=2)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIPCSharedAllocationHandleAndBufferDescriptors:
     @pytest.mark.flaky(reruns=2)
     def test_main(self, ipc_device, ipc_memory_resource):
@@ -189,6 +192,7 @@ class TestIPCSharedAllocationHandleAndBufferDescriptors:
             pgen.verify_buffer(buffer2, seed=True)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIPCSharedAllocationHandleAndBufferObjects:
     @pytest.mark.flaky(reruns=2)
     def test_main(self, ipc_device, ipc_memory_resource):
@@ -238,6 +242,7 @@ class TestIPCSharedAllocationHandleAndBufferObjects:
             pgen.verify_buffer(buffer2, seed=True)
 
 
+@pytest.mark.imported_ipc_device_access
 class TestIpcImportedBufferDeviceAccess:
     """
     Check that the importing process's device can access an imported buffer.
