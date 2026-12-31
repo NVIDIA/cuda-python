@@ -399,11 +399,8 @@ jobs:
           cuda-version: ${{ matrix.CUDA_VER }}
 
       - name: Set up test repetition on nightly runs
-        env:
-          PYTEST_DESELECT: ${{ matrix.GPU == 'gb300' && '--deselect=tests/example_tests/test_samples.py::test_sample[cuda_core/glInteropMipmapLod]' || '' }}
         shell: bash --noprofile --norc -xeuo pipefail {0}
-        # MCDM only exposes Windows' OpenGL 1.1. This sample requires OpenGL 2.0.
-        run: echo "PYTEST_ADDOPTS=--count=${{ inputs.nruns }} $PYTEST_DESELECT" >> "$GITHUB_ENV"
+        run: echo "PYTEST_ADDOPTS=--count=${{ inputs.nruns }}" >> "$GITHUB_ENV"
 
       # ── Standard test steps (skipped for nightly modes) ──
       - name: Run cuda.pathfinder tests with see_what_works
