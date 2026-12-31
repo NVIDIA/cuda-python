@@ -24,6 +24,12 @@ Lifetime management of the CUDA objects
 All of the Python classes do not manage the lifetime of the underlying CUDA C objects. It is the user's responsibility to use the appropriate APIs to explicitly destruct the objects following the CUDA Programming Guide.
 
 
+Pointers and sizes are not checked
+==================================
+
+``cuda.bindings`` passes the pointers, handles and sizes that you give it to the underlying CUDA libraries. It does not check that a pointer is valid or that a size matches the memory that the pointer refers to. A wrong value can produce a CUDA error, crash the process, or corrupt memory. Validate every value that comes from an untrusted source before you pass it to ``cuda.bindings``. The "Security model" page of the `cuda.core documentation <https://nvidia.github.io/cuda-python/cuda-core/latest/>`_ states what CUDA Python treats as trusted.
+
+
 Getting and setting attributes of extension types
 =================================================
 

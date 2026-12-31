@@ -93,6 +93,19 @@ operating system loader. Setting it does not override a copy that an earlier
 step finds. To use a specific toolkit, make sure no earlier step finds
 another one: for example, uninstall the wheel or leave the conda environment.
 
+The searched places are trusted
+-------------------------------
+
+The search selects code. A dynamic library that
+:func:`load_nvidia_dynamic_lib` finds is loaded into your process and runs
+with the privileges of that process. The other functions return paths to
+headers, libraries and utilities, which the caller then compiles, links or
+runs. Make sure that only users you trust can write to the places listed
+above or set the environment variables that name them. The "Security model"
+page of the `cuda.core documentation
+<https://nvidia.github.io/cuda-python/cuda-core/latest/>`_ states what CUDA
+Python treats as trusted.
+
 Where a component was found
 ---------------------------
 
