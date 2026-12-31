@@ -11,6 +11,8 @@
 #
 # This workflow does NOT build wheels — it downloads them from the latest
 # successful CI run on main and runs integration/standard tests.
+# The one exception is the advisory TSAN job, which must build its own
+# instrumented interpreter and wheels (see test-tsan-linux.yml).
 
 name: "CI: Nightly optional-deps"
 
@@ -380,6 +382,18 @@ jobs:
       sha: ${{ needs.find-wheels.outputs.HEAD_SHA }}
       test-mode: standard
       matrix_filter: 'map(select(.ENV.MODE == "nightly-standard"))'
+
+  # ── ThreadSanitizer (advisory) ──
+  # Builds a TSAN CPython 3.14t and cuda.core from source, then runs the
+  # cuda.core tests with --parallel-threads=4. Reports only; deliberately not
+  # in the `checks` job's needs, so it cannot fail the nightly status.
+
+  test-tsan-linux-64:
+    name: "Nightly TSAN cuda.core (linux-64, advisory)"
+    if: ${{ github.repository_owner == 'nvidia' && !inputs.documentation-links-only }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test-tsan-linux.yml
 
   # ── Status check ──
 

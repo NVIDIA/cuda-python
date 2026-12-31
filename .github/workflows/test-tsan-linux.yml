@@ -1,0 +1,211 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Advisory ThreadSanitizer (TSAN) run of the cuda.core tests on free-threaded
+# Python. TSAN needs an instrumented interpreter and instrumented extension
+# modules, so this job builds both from source instead of testing the shipped
+# wheels:
+#
+#   build: a CPU runner builds CPython 3.14t with -fsanitize=thread (cached),
+#          then cuda-pathfinder, cuda-bindings and cuda-core wheels with it.
+#   test:  a GPU runner runs the cuda.core tests with --parallel-threads=4
+#          and summarizes the TSAN reports.
+#
+# Reports from inside libcuda are suppressed (ci/tsan-suppressions.txt): they
+# belong to the driver team. The job reports; it does not gate. Callers should
+# not list it as a required check.
+
+name: "CI: TSAN tests"
+
+on:
+  workflow_call:
+    inputs:
+      pytest-args:
+        description: >
+          Extra pytest arguments, relative to cuda_core. Empty runs the whole
+          suite (tests/).
+        type: string
+        default: ""
+      fail-on-reports:
+        description: Fail the job when TSAN reports anything outside libcuda.
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -xeuo pipefail {0}
+
+env:
+  # The interpreter is built for this prefix and must be unpacked to the same
+  # path on the test runner.
+  TSAN_PYTHON_PREFIX: /opt/tsan-python
+
+jobs:
+  build:
+    name: Build TSAN Python and wheels
+    if: ${{ github.repository_owner == 'nvidia' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      ctk-version: ${{ steps.ctk-version.outputs.version }}
+    steps:
+      - name: Checkout ${{ github.event.repository.name }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # setuptools-scm needs the commit graph, not historical blobs.
+          fetch-depth: 0
+          filter: blob:none
+          submodules: false
+
+      - name: Checkout CCCL submodule
+        # cuda.core builds against the pinned CCCL headers; see ci/README.md.
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --force --depth=1 --filter=blob:none --recursive
+
+      - name: Set up Python (for CI tools)
+        uses: ./.github/actions/setup-hardened-python
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang-18 lld-18 libclang-rt-18-dev make curl zstd xz-utils \
+            libssl-dev zlib1g-dev libffi-dev libbz2-dev liblzma-dev \
+            libsqlite3-dev libreadline-dev libncurses-dev uuid-dev
+          sudo mkdir -p "${TSAN_PYTHON_PREFIX}"
+          sudo chown "$(id -u):$(id -g)" "${TSAN_PYTHON_PREFIX}"
+
+      - name: Restore TSAN Python cache
+        id: python-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ env.TSAN_PYTHON_PREFIX }}
+          key: tsan-python-ubuntu-24.04-${{ hashFiles('ci/tools/tsan-build-python') }}
+
+      - name: Build TSAN Python
+        if: ${{ steps.python-cache.outputs.cache-hit != 'true' }}
+        run: ci/tools/tsan-build-python "${TSAN_PYTHON_PREFIX}"
+
+      - name: Read CTK version
+        id: ctk-version
+        run: |
+          echo "version=$(yq '.cuda.bindings.package_roots.cuda_bindings_13.toolkit_version' ci/versions.yml)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up mini CTK
+        uses: ./.github/actions/fetch_ctk
+        continue-on-error: false
+        with:
+          host-platform: linux-64
+          cuda-version: ${{ steps.ctk-version.outputs.version }}
+
+      - name: Build TSAN wheels
+        run: |
+          export CUDA_HOME="${CUDA_PATH}"
+          ci/tools/tsan-build-wheels "${TSAN_PYTHON_PREFIX}" "${RUNNER_TEMP}/tsan-wheels"
+
+      - name: Pack TSAN Python
+        run: tar -C "$(dirname "${TSAN_PYTHON_PREFIX}")" -cf - "$(basename "${TSAN_PYTHON_PREFIX}")" | zstd -T0 -3 -o "${RUNNER_TEMP}/tsan-python.tar.zst"
+
+      - name: Upload TSAN Python
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: tsan-python
+          path: ${{ runner.temp }}/tsan-python.tar.zst
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload TSAN wheels
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: tsan-wheels
+          path: ${{ runner.temp }}/tsan-wheels/*.whl
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    name: TSAN cuda.core (advisory), py3.14t, GPU l4
+    needs: build
+    if: ${{ github.repository_owner == 'nvidia' }}
+    timeout-minutes: 240
+    runs-on: linux-amd64-gpu-l4-latest-1
+    permissions:
+      contents: read
+    container:
+      options: -u root --security-opt seccomp=unconfined --shm-size 16g -v /run/udev:/run/udev:ro
+      image: ubuntu:24.04
+      env:
+        NVIDIA_VISIBLE_DEVICES: ${{ env.NVIDIA_VISIBLE_DEVICES }}
+        PIP_CACHE_DIR: "/tmp/pip-cache"
+    steps:
+      - name: Checkout ${{ github.event.repository.name }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Setup proxy cache
+        uses: nv-gha-runners/setup-proxy-cache@main
+        continue-on-error: true
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          # Runtime libraries for the interpreter built on the build runner.
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl jq wget zstd xz-utils g++ \
+            libssl3t64 zlib1g libffi8 libbz2-1.0 liblzma5 libsqlite3-0 \
+            libreadline8t64 libncursesw6 libuuid1
+          apt-get install --only-upgrade -y ca-certificates
+
+      - name: Ensure GPU is working
+        run: nvidia-smi
+
+      - name: Set up Python (for CI tools)
+        uses: ./.github/actions/setup-hardened-python
+        with:
+          python-version: "3.12"
+
+      - name: Download TSAN Python
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: tsan-python
+          path: ${{ runner.temp }}/tsan-python
+
+      - name: Download TSAN wheels
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: tsan-wheels
+          path: ${{ runner.temp }}/tsan-wheels
+
+      - name: Unpack TSAN Python
+        run: |
+          mkdir -p "$(dirname "${TSAN_PYTHON_PREFIX}")"
+          zstd -dc "${RUNNER_TEMP}/tsan-python/tsan-python.tar.zst" | tar -C "$(dirname "${TSAN_PYTHON_PREFIX}")" -xf -
+
+      - name: Set up mini CTK
+        uses: ./.github/actions/fetch_ctk
+        continue-on-error: false
+        with:
+          host-platform: linux-64
+          cuda-version: ${{ needs.build.outputs.ctk-version }}
+
+      - name: Run cuda.core tests under TSAN
+        env:
+          TSAN_FAIL_ON_REPORTS: ${{ inputs.fail-on-reports && '1' || '0' }}
+          PYTEST_EXTRA_ARGS: ${{ inputs.pytest-args }}
+        run: |
+          # Split the optional extra arguments on spaces, as a user would type them.
+          read -r -a extra <<< "${PYTEST_EXTRA_ARGS}"
+          ci/tools/tsan-run-tests "${TSAN_PYTHON_PREFIX}" "${RUNNER_TEMP}/tsan-wheels" "${RUNNER_TEMP}/tsan-logs" "${extra[@]}"
+
+      - name: Upload TSAN logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: tsan-logs
+          path: ${{ runner.temp }}/tsan-logs
+          if-no-files-found: warn
+          retention-days: 14

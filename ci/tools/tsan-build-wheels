@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Build cuda-pathfinder, cuda-bindings and cuda-core wheels with
+# -fsanitize=thread, using the interpreter from tsan-build-python.
+#
+# Usage: tsan-build-wheels <python-prefix> <wheel-dir>
+#
+# Run from the repository root with CUDA_HOME/CUDA_PATH pointing at a CTK.
+
+set -euo pipefail
+
+if [[ $# -ne 2 ]]; then
+  echo "Usage: $0 <python-prefix> <wheel-dir>" >&2
+  exit 2
+fi
+PREFIX="$1"
+WHEEL_DIR="$(mkdir -p "$2" && cd "$2" && pwd)"
+: "${CUDA_HOME:?CUDA_HOME must point at a CUDA Toolkit}"
+ROOT="$(pwd)"
+
+# The package build adds -Wl,--strip-all to optimized links. Stripped symbols
+# make TSAN reports unreadable, so these wrappers drop that flag and add the
+# TSAN and debug-info flags to every compile and link.
+WRAP="$(mktemp -d)"
+trap 'rm -rf "${WRAP}"' EXIT
+for tool in clang clang++; do
+  cat > "${WRAP}/${tool}-18" <<WRAPPER
+#!/usr/bin/env bash
+args=()
+for a in "\$@"; do
+  [[ "\$a" == "-Wl,--strip-all" ]] && continue
+  args+=("\$a")
+done
+exec /usr/bin/${tool}-18 -fsanitize=thread "\${args[@]}" -g -fno-omit-frame-pointer
+WRAPPER
+  chmod +x "${WRAP}/${tool}-18"
+done
+export CC="${WRAP}/clang-18" CXX="${WRAP}/clang++-18"
+export LDFLAGS="-fsanitize=thread"
+CUDA_PYTHON_PARALLEL_LEVEL="$(nproc)"
+export CUDA_PYTHON_PARALLEL_LEVEL
+# clang-tidy is a lint step, not part of what TSAN needs to see.
+export CUDA_PYTHON_SKIP_CLANG_TIDY=1
+
+"${PREFIX}/bin/python3.14t" -m venv "${WRAP}/venv"
+PY="${WRAP}/venv/bin/python"
+"${PY}" -m pip install --upgrade pip
+
+# Build in dependency order: bindings need pathfinder to find the CTK, and
+# core needs the bindings' headers. Each wheel is installed after it is built.
+build() {
+  local dir="$1"
+  (cd "${ROOT}/${dir}" && "${PY}" -m pip install --group build)
+  "${PY}" -m pip wheel --no-build-isolation --no-deps -w "${WHEEL_DIR}" "${ROOT}/${dir}"
+  "${PY}" -m pip install --no-deps --force-reinstall "${WHEEL_DIR}"/"$2"-*.whl
+}
+build cuda_pathfinder cuda_pathfinder
+build cuda_bindings_13 cuda_bindings
+build cuda_core cuda_core
+
+ls -l "${WHEEL_DIR}"
