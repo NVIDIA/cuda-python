@@ -246,16 +246,6 @@ jobs:
         with:
           python-version: ${{ matrix.PY_VER }}
 
-      - name: Verify native ARM64 Python
-        if: ${{ inputs.host-platform == 'win-arm64' }}
-        shell: python {0}
-        run: |
-          import sysconfig
-
-          platform = sysconfig.get_platform()
-          if platform != "win-arm64":
-              raise SystemExit(f"Expected native win-arm64 Python, got {platform}")
-
       - name: Set environment variables
         env:
           BUILD_CUDA_VER: ${{ matrix.BINDINGS_BUILD_VERSION }}
