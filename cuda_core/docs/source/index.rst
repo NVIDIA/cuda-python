@@ -12,6 +12,7 @@ Welcome to the documentation for ``cuda.core``.
 
    getting-started
    install
+   toolkit-compatibility
    10_minutes_to_cuda_core
    examples
    interoperability
