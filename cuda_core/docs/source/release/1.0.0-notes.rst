@@ -13,7 +13,7 @@ Highlights
 - First stable release of ``cuda.core``! As of version 1.0.0, all
   APIs are considered stable and follow Semantic Versioning (SemVer)
   with appropriate deprecation periods for breaking changes. See the
-  :doc:`support policy <support>` for details.
+  :doc:`support policy </support>` for details.
 - Added green context support (CUDA 12.4+). New types :class:`Context`,
   :class:`ContextOptions`, :class:`SMResource`, :class:`SMResourceOptions`,
   :class:`WorkqueueResource`, and :class:`WorkqueueResourceOptions` enable GPU
