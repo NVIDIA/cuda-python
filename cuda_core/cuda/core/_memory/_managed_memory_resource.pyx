@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from cuda.bindings cimport cydriver  # no-cython-lint
 
-from cuda.core._memory._memory_pool cimport _MemPool, _MP_allocate, MP_check_open
+from cuda.core._memory._memory_pool cimport _MemPool, _MP_allocate, MP_acquire_for_alloc
 from cuda.core._memory._memory_pool cimport MP_init_create_pool, MP_init_current_pool  # no-cython-lint
+from cuda.core._rt cimport MemoryPoolHandle
 from cuda.core._stream cimport Stream, Stream_accept
 from cuda.core._utils.cuda_utils cimport check_or_create_options  # no-cython-lint
 from cuda.core._utils.cuda_utils import CUDAError  # no-cython-lint
@@ -121,13 +122,12 @@ cdef class ManagedMemoryResource(_MemPool):
             ``last_prefetch_location``, ``accessed_by``) and instance methods
             (``prefetch``, ``discard``, ``discard_prefetch``).
         """
-        MP_check_open(self)
+        cdef MemoryPoolHandle h_pool
+        MP_acquire_for_alloc(self, h_pool)
         if not isinstance(stream, Stream):
             raise TypeError(f"Only Stream is supported for managed memory allocations, got {type(stream).__name__}")
-        if self.is_mapped:
-            raise TypeError("Cannot allocate from a mapped IPC-enabled memory resource")
         cdef Stream s = Stream_accept(stream)
-        return _MP_allocate(self, size, s, ManagedBuffer)
+        return _MP_allocate(self, h_pool, size, s, ManagedBuffer)
 
     @property
     def device_id(self) -> int:

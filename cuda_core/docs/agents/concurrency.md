@@ -10,11 +10,18 @@ state, host callbacks, destructors, or the C++ handle layer in `cuda/core/_cpp/`
 and agents should flag violations.
 
 - **Reads are safe; mutation is the boundary**: concurrent reads of an object are
-  supported, but concurrent mutation of the same public object (e.g., building one
-  graph from two threads, or `close()` racing another call) is the caller's
-  responsibility -- do not add locks to make it safe. Prefer immutable designs to
-  keep the mutable, thread-unsafe surface small. Protecting library-internal state
-  *is* in scope.
+  supported, but obtaining a defined ordering or outcome under concurrent
+  mutation of the same public object (e.g., building one graph from two threads,
+  or `close()` racing another call) is the caller's responsibility -- do not add
+  locks to serialize operations across driver calls. Prefer immutable designs to
+  keep the mutable, thread-unsafe surface small. Protecting library-internal
+  state and preventing process crashes *is* in scope: on `_MemPool`, a short
+  per-object `cython.critical_section(self)` guards copying the `shared_ptr`
+  handle and Python-object fields out of the object against `_MP_close()`
+  swapping them out (with the swapped-out handle and objects dropped *outside*
+  the critical section), so a racing call either completes on a co-owned handle
+  or raises `RuntimeError` instead of corrupting reference counts or passing a
+  destroyed handle to the driver (#3554).
 - **Distinct objects can still collide via shared driver state**: operating on
   separate objects is not automatically safe when they share driver or context
   state (e.g., changing peer device access while another thread touches affected

@@ -59,6 +59,7 @@ namespace cuda_core::rt {
     /* Context */                                                               \
     X(cuDevicePrimaryCtxRetain, 7000)                                           \
     X(cuDevicePrimaryCtxRelease, 11000)                                         \
+    X(cuDevicePrimaryCtxGetState, 7000)                                         \
     X(cuCtxGetCurrent, 4000)                                                    \
     X(cuCtxSetCurrent, 4000)                                                    \
     X(cuCtxSynchronize, 2000)                                                   \
@@ -89,6 +90,7 @@ namespace cuda_core::rt {
     /* Memory allocation */                                                     \
     X(cuMemAllocFromPoolAsync, 11020)                                           \
     X(cuMemAllocAsync, 11020)                                                   \
+    X(cuMemGetInfo, 3020)                                                       \
     X(cuMemAlloc, 3020)                                                         \
     X(cuMemAllocHost, 3020)                                                     \
     X(cuMemFreeAsync, 11020)                                                    \

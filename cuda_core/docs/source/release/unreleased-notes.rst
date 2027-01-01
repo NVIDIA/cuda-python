@@ -170,6 +170,19 @@ Fixes and enhancements
   holds the view alive. The memory used to leak.
   (`#3802 <https://github.com/NVIDIA/cuda-python/issues/3802>`__)
 
+- Closing a memory pool resource (:class:`DeviceMemoryResource`,
+  :class:`PinnedMemoryResource`, or :class:`ManagedMemoryResource`) while
+  another thread uses it no longer crashes the process under free-threaded
+  Python. Racing calls now either run against a co-owned pool handle or raise
+  ``RuntimeError`` once the resource is closed.
+  (`#3554 <https://github.com/NVIDIA/cuda-python/issues/3554>`__)
+
+- On Windows, :meth:`Device.create_context` now raises :class:`CUDAError`
+  with the sticky error, such as ``CUDA_ERROR_ILLEGAL_ADDRESS``, when the
+  device's primary context has hit an unrecoverable error. It used to crash
+  the process with an access violation inside the CUDA driver.
+  (`#3888 <https://github.com/NVIDIA/cuda-python/issues/3888>`__)
+
 Known issues
 ------------
 

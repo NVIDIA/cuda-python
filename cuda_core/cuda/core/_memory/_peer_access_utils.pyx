@@ -13,8 +13,8 @@ _S = TypeVar("_S")
 from cuda.bindings cimport cydriver
 from cuda.core._memory._device_memory_resource cimport DeviceMemoryResource
 from cuda.core._memory._location cimport cumemlocation_from_id
-from cuda.core._memory._memory_pool cimport MP_check_open
-from cuda.core._rt cimport as_cu
+from cuda.core._memory._memory_pool cimport MP_acquire, MP_check_open
+from cuda.core._rt cimport MemoryPoolHandle, as_cu
 from cuda.core._utils.cuda_utils cimport HANDLE_RETURN
 from cpython.mem cimport PyMem_Malloc, PyMem_Free
 from libcpp.vector cimport vector
@@ -94,13 +94,14 @@ cdef inline tuple _query_peer_access_ids(DeviceMemoryResource mr):
     The full driver loop runs inside a single ``nogil`` block. Because
     ``range(total)`` ascends, the result is already sorted.
     """
-    MP_check_open(mr)
+    cdef MemoryPoolHandle h_pool_owner
+    MP_acquire(mr, h_pool_owner)
     cdef int total
     cdef int dev_id
     cdef int owner_id = mr._dev_id
     cdef cydriver.CUmemAccess_flags flags
     cdef cydriver.CUmemLocation location
-    cdef cydriver.CUmemoryPool h_pool = as_cu(mr._h_pool)
+    cdef cydriver.CUmemoryPool h_pool = as_cu(h_pool_owner)
     cdef vector[int] peers
     cdef size_t i
 
@@ -122,12 +123,13 @@ cdef inline tuple _query_peer_access_ids(DeviceMemoryResource mr):
 
 cdef inline bint _peer_access_includes(DeviceMemoryResource mr, int dev_id):
     """Return True if peer access from ``dev_id`` is currently granted."""
-    MP_check_open(mr)
+    cdef MemoryPoolHandle h_pool
+    MP_acquire(mr, h_pool)
     cdef cydriver.CUmemAccess_flags flags
     cdef cydriver.CUmemLocation location = cumemlocation_from_id(
         cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE, dev_id)
     with nogil:
-        HANDLE_RETURN(cydriver.cuMemPoolGetAccess(&flags, as_cu(mr._h_pool), &location))
+        HANDLE_RETURN(cydriver.cuMemPoolGetAccess(&flags, as_cu(h_pool), &location))
     return flags == cydriver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE
 
 
@@ -142,7 +144,8 @@ def _set_pool_access(DeviceMemoryResource mr, to_add: tuple[int, ...], to_remove
     Preconditions: ``len(to_add) + len(to_remove) > 0`` (the caller is
     responsible for skipping empty diffs).
     """
-    MP_check_open(mr)
+    cdef MemoryPoolHandle h_pool
+    MP_acquire(mr, h_pool)
     cdef size_t count = len(to_add) + len(to_remove)
     cdef cydriver.CUmemAccessDesc* access_desc = NULL
     cdef size_t i = 0
@@ -164,7 +167,7 @@ def _set_pool_access(DeviceMemoryResource mr, to_add: tuple[int, ...], to_remove
             i += 1
 
         with nogil:
-            HANDLE_RETURN(cydriver.cuMemPoolSetAccess(as_cu(mr._h_pool), access_desc, count))
+            HANDLE_RETURN(cydriver.cuMemPoolSetAccess(as_cu(h_pool), access_desc, count))
     finally:
         if access_desc != NULL:
             PyMem_Free(access_desc)

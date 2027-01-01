@@ -7,11 +7,16 @@ from __future__ import annotations
 from cuda.bindings cimport cydriver
 from cuda.core._memory._location cimport cumemlocation_from_id
 from cuda.core._memory._memory_pool cimport (
-    _MemPool, MP_check_open, MP_init_create_pool, MP_raise_release_threshold,
+    _MemPool,
+    MP_acquire,
+    MP_check_open,
+    MP_init_create_pool,
+    MP_raise_release_threshold,
+    MP_require_open_ipc_data,
 )
 from cuda.core._memory cimport _ipc
-from cuda.core._memory._ipc cimport IPCAllocationHandle
-from cuda.core._rt cimport as_cu, get_device_mempool, get_last_error
+from cuda.core._memory._ipc cimport IPCAllocationHandle, IPCDataForMR
+from cuda.core._rt cimport MemoryPoolHandle, as_cu, get_device_mempool, get_last_error
 from cuda.core._utils.cuda_utils cimport (
     check_or_create_options,
     HANDLE_RETURN,
@@ -153,8 +158,8 @@ cdef class DeviceMemoryResource(_MemPool):
         _DMR_init(self, device_id, options)
 
     def __reduce__(self) -> tuple[object, ...]:
-        MP_check_open(self)
-        return DeviceMemoryResource.from_registry, (self.uuid,)
+        cdef IPCDataForMR ipc_data = MP_require_open_ipc_data(self)
+        return DeviceMemoryResource.from_registry, (getattr(ipc_data, 'uuid', None),)
 
     @staticmethod
     def from_registry(uuid: uuid.UUID) -> DeviceMemoryResource:  # no-cython-lint
@@ -249,10 +254,10 @@ cdef class DeviceMemoryResource(_MemPool):
         The handle can be used to share the memory pool with other processes.
         The handle is cached in this `MemoryResource` and owned by it.
         """
-        MP_check_open(self)
-        if not self.is_ipc_enabled:
+        cdef IPCDataForMR ipc_data = MP_require_open_ipc_data(self)
+        if ipc_data is None:
             raise RuntimeError("Memory resource is not IPC-enabled")
-        return self._ipc_data._alloc_handle
+        return ipc_data._alloc_handle
 
     @property
     def device_id(self) -> int:
@@ -381,13 +386,15 @@ cpdef str DMR_mempool_get_access(DeviceMemoryResource dmr, int device_id):
     """
     from .._device import Device
 
+    cdef MemoryPoolHandle h_pool
+    MP_acquire(dmr, h_pool)
     cdef int dev_id = Device(device_id).device_id
     cdef cydriver.CUmemAccess_flags flags
     cdef cydriver.CUmemLocation location = cumemlocation_from_id(
         cydriver.CUmemLocationType.CU_MEM_LOCATION_TYPE_DEVICE, dev_id)
 
     with nogil:
-        HANDLE_RETURN(cydriver.cuMemPoolGetAccess(&flags, as_cu(dmr._h_pool), &location))
+        HANDLE_RETURN(cydriver.cuMemPoolGetAccess(&flags, as_cu(h_pool), &location))
 
     if flags == cydriver.CUmemAccess_flags.CU_MEM_ACCESS_FLAGS_PROT_READWRITE:
         return "rw"
