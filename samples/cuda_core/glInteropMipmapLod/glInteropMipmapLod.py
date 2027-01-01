@@ -283,6 +283,14 @@ def create_window():
     return window, _gl, pyglet
 
 
+def display_waiver_reason(window):
+    # The display shaders use GLSL 3.30.
+    gl_info = window.context.get_info()
+    if not gl_info.have_version(3, 3):
+        return f"OpenGL 3.3 is required (found {gl_info.get_version()})"
+    return gl_context_not_on_nvidia_gpu_reason()
+
+
 def create_display_resources(gl, width, height):
     """Standard GL boilerplate: a shader program, a fullscreen quad, and an
     empty texture that we'll repeatedly fill from a PBO. Not CUDA-specific.
@@ -475,9 +483,12 @@ def main(argv=None):
         print(f"Could not open a pyglet window ({exc}); waiving glInteropMipmapLod.", file=sys.stderr)
         sys.exit(EXIT_WAIVED)
 
-    if reason := gl_context_not_on_nvidia_gpu_reason():
+    if reason := display_waiver_reason(window):
         print(f"{reason}; waiving glInteropMipmapLod.", file=sys.stderr)
         window.close()
+        display_tex.close()
+        mip.close()
+        stream.close()
         sys.exit(EXIT_WAIVED)
 
     shader_prog, quad_vao, tex_id = create_display_resources(gl, WIDTH, HEIGHT)

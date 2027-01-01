@@ -591,14 +591,15 @@ jobs:
           cuda-version: ${{ env.MAINTENANCE_CUDA_VERSION }}
           cuda-path: "./cuda_toolkit_prev"
 
+      # Single-major builds still have the current toolkit active here.
       - name: Build cuda.core test binaries
-        if: ${{ !inputs.single-cuda-major && env.TEST_CORE == 'true' }}
+        if: ${{ env.TEST_CORE == 'true' }}
         run: |
           nvcc --version
           python "${{ env.CUDA_CORE_TEST_BINARIES_DIR }}/build_test_binaries.py"
 
       - name: Upload cuda.core test binaries
-        if: ${{ !inputs.single-cuda-major && env.TEST_CORE == 'true' }}
+        if: ${{ env.TEST_CORE == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: ${{ env.CUDA_CORE_ARTIFACT_NAME }}-test-binaries

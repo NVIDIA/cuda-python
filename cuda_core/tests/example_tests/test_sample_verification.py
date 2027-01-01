@@ -53,6 +53,24 @@ def _load_sample_function(sample_name: str, function_name: str, **namespace):
     return namespace[function_name]
 
 
+@pytest.mark.parametrize("version", [(1, 1), (3, 2), (3, 3)])
+@pytest.mark.agent_authored(model="gpt-6")
+def test_mipmap_lod_sample_checks_its_opengl_context_version(version: tuple[int, int]) -> None:
+    gl_info = SimpleNamespace(
+        have_version=lambda major, minor: version >= (major, minor),
+        get_version=lambda: version,
+    )
+    window = SimpleNamespace(context=SimpleNamespace(get_info=lambda: gl_info))
+    waiver_reason = _load_sample_function(
+        "glInteropMipmapLod", "display_waiver_reason", gl_context_not_on_nvidia_gpu_reason=lambda: None
+    )
+
+    if version < (3, 3):
+        assert "OpenGL 3.3 is required" in waiver_reason(window)
+    else:
+        assert waiver_reason(window) is None
+
+
 @pytest.mark.parametrize(("memory_pools_supported", "host_memory_pools_supported"), [(False, True), (True, False)])
 @pytest.mark.agent_authored(model="GPT-6")
 def test_image_sample_waives_without_required_memory_pools(

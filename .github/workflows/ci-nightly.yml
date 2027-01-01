@@ -32,7 +32,8 @@ on:
         default: false
       run-id:
         description: >
-          Override the CI run ID to download artifacts from.
+          Override the CI run ID to download artifacts from. The run must
+          provide all test artifacts, including Windows ARM64.
           Leave empty to auto-detect the latest successful main run.
         type: string
         default: ''
@@ -381,6 +382,22 @@ jobs:
       test-mode: standard
       matrix_filter: 'map(select(.ENV.MODE == "nightly-standard"))'
 
+  test-standard-windows-arm64:
+    name: "Nightly standard (win-arm64)"
+    needs: find-wheels
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/test-wheel-windows.yml
+    with:
+      build-type: nightly
+      host-platform: win-arm64
+      bindings-config: ${{ needs.find-wheels.outputs.BINDINGS_CONFIG }}
+      run-id: ${{ needs.find-wheels.outputs.RUN_ID }}
+      sha: ${{ needs.find-wheels.outputs.HEAD_SHA }}
+      test-mode: standard
+      matrix_filter: 'map(select(.ENV.MODE == "nightly-standard"))'
+
   # ── Status check ──
 
   checks:
@@ -402,6 +419,7 @@ jobs:
       - test-cuda-core-linux-64
       - test-cuda-core-windows
       - test-standard-linux-aarch64
+      - test-standard-windows-arm64
     steps:
       - name: Exit
         env:
@@ -450,7 +468,8 @@ jobs:
                  needs.test-cuda-core-windows.result == 'cancelled' ||
                  needs.test-cuda-core-windows.result == 'failure' ||
                  needs.test-standard-linux-aarch64.result == 'cancelled' ||
-                 needs.test-standard-linux-aarch64.result == 'failure' }}; then
+                 needs.test-standard-linux-aarch64.result == 'failure' ||
+                 needs.test-standard-windows-arm64.result != 'success' }}; then
             exit 1
           fi
           exit 0

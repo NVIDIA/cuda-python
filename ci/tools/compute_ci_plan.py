@@ -295,6 +295,20 @@ def compute_workplan(
         host: wheel_python_versions(current.toolkit_version, host, bindings_config.python_supported)
         for host in ("linux-64", "linux-aarch64", "win-64", "win-arm64")
     }
+    windows_arm64_single_cuda_major = bindings_config.windows_arm64_single_cuda_major
+    windows_arm64_build = (
+        "windows" in test_platforms
+        and bool(python_versions["win-arm64"])
+        and (
+            (bool(baseline_run_id) and release_package is None)
+            or any(
+                int(package.cuda_major) >= 13
+                and (("bindings", package.package_root) in builds or ("core", package.cuda_variant) in builds)
+                for package in bindings_packages
+            )
+        )
+    )
+    windows_arm64_variants = {current.cuda_variant} if windows_arm64_single_cuda_major else set(cuda_variants)
 
     return {
         "modules": modules,
@@ -307,17 +321,9 @@ def compute_workplan(
         "scheduler": {
             "platform-linux": "linux" in test_platforms,
             "platform-windows": "windows" in test_platforms,
-            "windows-arm64-build": "windows" in test_platforms
-            and bool(python_versions["win-arm64"])
-            and (
-                (bool(baseline_run_id) and release_package is None)
-                or any(
-                    int(package.cuda_major) >= 13
-                    and (("bindings", package.package_root) in builds or ("core", package.cuda_variant) in builds)
-                    for package in bindings_packages
-                )
-            ),
-            "windows-arm64-single-cuda-major": bindings_config.windows_arm64_single_cuda_major,
+            "windows-arm64-build": windows_arm64_build,
+            "windows-arm64-test": windows_arm64_build and bool(test_cuda_variants & windows_arm64_variants),
+            "windows-arm64-single-cuda-major": windows_arm64_single_cuda_major,
             "sdist-tests": bool(sdist_packages),
             "core-api-checks": core_api_checks,
         },

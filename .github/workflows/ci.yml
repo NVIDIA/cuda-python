@@ -113,6 +113,7 @@ jobs:
       platform-linux: ${{ steps.workplan.outputs.platform-linux }}
       platform-windows: ${{ steps.workplan.outputs.platform-windows }}
       windows-arm64-build: ${{ steps.workplan.outputs.windows-arm64-build }}
+      windows-arm64-test: ${{ steps.workplan.outputs.windows-arm64-test }}
       windows-arm64-single-cuda-major: ${{ steps.workplan.outputs.windows-arm64-single-cuda-major }}
       sdist-tests: ${{ steps.workplan.outputs.sdist-tests }}
       core-api-checks: ${{ steps.workplan.outputs.core-api-checks }}
@@ -621,6 +622,27 @@ jobs:
       nruns: ${{ (github.event_name == 'schedule' && 5) || 1}}
       workplan: ${{ needs.detect-changes.outputs.workplan }}
 
+  test-windows-arm64:
+    name: Test win-arm64
+    if: ${{ github.repository_owner == 'nvidia' &&
+            !fromJSON(needs.should-skip.outputs.doc-only) &&
+            needs.detect-changes.outputs.windows-arm64-test == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+    needs:
+      - should-skip
+      - detect-changes
+      - build-linux-64
+      - build-windows-arm64
+    uses: ./.github/workflows/test-wheel-windows.yml
+    with:
+      build-type: pull-request
+      host-platform: win-arm64
+      bindings-config: ${{ needs.detect-changes.outputs.bindings-config }}
+      single-cuda-major: ${{ needs.detect-changes.outputs.windows-arm64-single-cuda-major == 'true' }}
+      workplan: ${{ needs.detect-changes.outputs.workplan }}
+
   doc:
     name: Docs
     if: ${{ github.repository_owner == 'nvidia' }}
@@ -659,6 +681,7 @@ jobs:
       - test-linux-64
       - test-linux-aarch64
       - test-windows
+      - test-windows-arm64
       - api-check-core-vs-release
       - api-check-core-vs-base
       - doc
@@ -685,6 +708,7 @@ jobs:
           linux_selected="${{ needs.detect-changes.outputs.platform-linux }}"
           windows_selected="${{ needs.detect-changes.outputs.platform-windows }}"
           windows_arm64_selected="${{ needs.detect-changes.outputs.windows-arm64-build }}"
+          windows_arm64_test_selected="${{ needs.detect-changes.outputs.windows-arm64-test }}"
           build_selected="${{ needs.detect-changes.outputs.sdist-tests }}"
           run_core_api_check="${{ needs.detect-changes.outputs.core-api-checks }}"
           is_pr="${{ startsWith(github.ref_name, 'pull-request/') }}"
@@ -735,6 +759,11 @@ jobs:
           check_result "test-linux-64"      "$linux_expected"
           check_result "test-linux-aarch64" "$linux_expected"
           check_result "test-windows"       "$windows_expected"
+          expected="skipped"
+          if [[ "$windows_arm64_test_selected" != "false" ]]; then
+            expected="$windows_arm64_expected"
+          fi
+          check_result "test-windows-arm64" "$expected"
 
           # API compatibility checks run for cuda_core source changes and for
           # conservative full runs when reusable base artifacts are unavailable.
