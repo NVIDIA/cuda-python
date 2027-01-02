@@ -66,18 +66,18 @@
   "4": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so.14]|run",
   "5": "tests/test_search_steps.py::TestFindInConda::test_linux_rejects_undeclared_filename_in_lib_dir[libcudart.so]|run",
   "6": "tests/test_search_steps.py::TestWindowsInstallRoots::test_cudnn_arm64_archive_layout_is_not_assumed_for_other_roots|run",
-  "7": "tests/legacy_api/test_legacy_cudart.py::test_getLocalRuntimeVersion|run",
-  "8": "tests/test_ctk_root_discovery.py::test_canary_finds_nvvm|run",
-  "9": "tests/test_ctk_root_discovery.py::test_canary_fires_only_after_all_earlier_steps_fail|run",
-  "!": "tests/test_ctk_root_discovery.py::test_canary_misses_when_ctk_root_unrecognized|run",
-  "#": "tests/test_ctk_root_discovery.py::test_canary_misses_when_nvvm_not_in_ctk_root|run",
-  "$": "tests/test_ctk_root_discovery.py::test_canary_misses_when_subprocess_probe_fails|run",
-  "%": "tests/test_ctk_root_discovery.py::test_canary_skips_when_abs_path_none|run",
-  "'": "tests/test_ctk_root_discovery.py::test_cuda_home_takes_priority_over_canary|run",
-  "(": "tests/test_ctk_root_discovery.py::test_non_discoverable_lib_skips_canary_probe|run",
-  ")": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_finds_nvvm|run",
-  "*": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_misses_when_dir_missing|run",
-  "+": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
+  "7": "tests/test_ctk_root_discovery.py::test_canary_finds_nvvm|run",
+  "8": "tests/test_ctk_root_discovery.py::test_canary_fires_only_after_all_earlier_steps_fail|run",
+  "9": "tests/test_ctk_root_discovery.py::test_canary_misses_when_ctk_root_unrecognized|run",
+  "!": "tests/test_ctk_root_discovery.py::test_canary_misses_when_nvvm_not_in_ctk_root|run",
+  "#": "tests/test_ctk_root_discovery.py::test_canary_misses_when_subprocess_probe_fails|run",
+  "$": "tests/test_ctk_root_discovery.py::test_canary_skips_when_abs_path_none|run",
+  "%": "tests/test_ctk_root_discovery.py::test_cuda_home_takes_priority_over_canary|run",
+  "'": "tests/test_ctk_root_discovery.py::test_non_discoverable_lib_skips_canary_probe|run",
+  "(": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_finds_nvvm|run",
+  ")": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_misses_when_dir_missing|run",
+  "*": "tests/test_ctk_root_discovery.py::test_try_via_ctk_root_regular_lib|run",
+  "+": "tests/test_cudart.py::test_getLocalRuntimeVersion|run",
   ",": "tests/test_driver_lib_loading.py::test_load_lib_no_cache_does_not_dispatch_ctk_lib_to_driver_path|run",
   "-": "tests/test_find_bitcode_lib.py::test_find_bitcode_lib_invalid_name|run",
   ".": "tests/test_find_bitcode_lib.py::test_find_bitcode_lib_not_found_error_includes_cuda_home_directory_listing|run",
@@ -244,7 +244,7 @@
             <a id="nextFileLink" class="nav" href="z_d6709abc2f7034d5_resolve_path_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.1">coverage.py v7.18.1</a>,
-            created at 2027-01-01 01:17 +0000
+            created at 2027-01-02 01:12 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -375,7 +375,7 @@
     <p class="pln"><span class="n"><a id="t114" href="#t114">114</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t115" href="#t115">115</a></span><span class="t"><span class="key">def</span> <span class="nam">current_platform</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">Platform</span><span class="op">:</span>&nbsp;</span><span class="r"><label for="ctxs115" class="ctx">(empty)</label></span></p>
     <p class="pln"><span class="n"><a id="t116" href="#t116">116</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return the platform this process runs on.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t117" href="#t117">117</a></span><span class="t">    <span class="key">return</span> <span class="nam">_CURRENT_PLATFORM</span>&nbsp;</span><input type="checkbox" id="ctxs117"><span class="r"><label for="ctxs117" class="ctx">130 ctx</label></span><span class="ctxs">2a 7 8 9 ! # $ % ' ( d ) * + , - . / : ; = ? @ [ e ] f g h ^ _ ` { | } ~ abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCbDbEbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+bi ,b-b.bj /bk :b;b=b?bl m n @bo [bp ]b^b_b`b{b</span></p>
+    <p class="run"><span class="n"><a id="t117" href="#t117">117</a></span><span class="t">    <span class="key">return</span> <span class="nam">_CURRENT_PLATFORM</span>&nbsp;</span><input type="checkbox" id="ctxs117"><span class="r"><label for="ctxs117" class="ctx">130 ctx</label></span><span class="ctxs">2a 7 8 9 ! # $ % ' d ( ) * + , - . / : ; = ? @ [ e ] f g h ^ _ ` { | } ~ abbbcbdbebfbgbhbibjbkblbmbnbobpbqbrbsbtbubvbwbxbybzbAbBbCbDbEbFbGbHbIbJbKbLbMbNbObPbQbRbSbTbUbVbWbXbYbZb0b1b2b3b4b5b6b7b8b9b!b#b$b%b'b(b)b*b+bi ,b-b.bj /bk :b;b=b?bl m n @bo [bp ]b^b_b`b{b</span></p>
 </main>
 <footer>
     <div class="content">
@@ -385,7 +385,7 @@
             <a class="nav" href="z_d6709abc2f7034d5_resolve_path_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.1">coverage.py v7.18.1</a>,
-            created at 2027-01-01 01:17 +0000
+            created at 2027-01-02 01:12 +0000
         </p>
     </div>
 </footer>
