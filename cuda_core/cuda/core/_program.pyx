@@ -879,6 +879,13 @@ cdef inline int Program_init(Program self, object code, str code_type, object op
         assert_type(code, str)
         if options.extra_sources is not None:
             raise ValueError("extra_sources is not supported by the NVRTC backend (C++ code_type)")
+        if options.use_libdevice:
+            warn(
+                "use_libdevice is ignored for code_type='c++', which is processed by NVRTC; "
+                "it applies only to the NVVM backend.",
+                UserWarning,
+                stacklevel=4,
+            )
 
         if (options.debug or options.lineinfo) and options.name == "default_program":
             debug_path = self._try_materialize_nvrtc_debug_source(code)
@@ -912,6 +919,13 @@ cdef inline int Program_init(Program self, object code, str code_type, object op
         assert_type(code, str)
         if options.extra_sources is not None:
             raise ValueError("extra_sources is not supported by the PTX backend.")
+        if options.use_libdevice:
+            warn(
+                "use_libdevice is ignored for code_type='ptx', which is processed by the linker; "
+                "it applies only to the NVVM backend.",
+                UserWarning,
+                stacklevel=4,
+            )
         code_bytes = code.encode()
         self._code = code_bytes
         self._linker = Linker(
@@ -959,8 +973,6 @@ cdef inline int Program_init(Program self, object code, str code_type, object op
 
     else:
         supported_code_types = tuple(x.value for x in SourceCodeType)
-        if options.use_libdevice:
-            raise ValueError("use_libdevice is only supported by the NVVM backend")
         raise RuntimeError(f"Unsupported {code_type=} ({supported_code_types=})")
 
     return 0
